@@ -16,7 +16,7 @@ TypeScript everywhere, NestJS in `be/`, Next.js with next-intl in `fe/`, Postgre
 - `be/`: the API, shared platform capabilities, verified identity admission, and the passport and storage integrations.
 - `fe/`: the web app; it holds no credential, signs in through `fe/apps/web/src/modules/auth` and reaches data through `fe/apps/web/src/modules/api`.
 - `.starcistacks/`: value-free environment metadata, encrypted-secret custody and the seed levels (`.starcistacks/seeds/` for every environment, `.starcistacks/<env>/<stack>/seeds/` for one unit, each a seeds.yaml manifest of its sql, data and files folders).
-- `.starciwork/`: `.gitignore`, `.starciwork/workspace.yaml` project metadata and repo roles, and optional brand drawing records, references, and assets.
+- `.starcistacks/concepts/`, `.starcistacks/master-plan.yaml`, `.starcistacks/brand/`: the product's Work (see [Work](#work)).
 
 ## Status badges
 
@@ -50,6 +50,6 @@ Create a forward-only migration with `npm run db:new -- <kebab-name>` (it lands 
 
 ## Work
 
-Brand records live in `.starciwork/brand/`. `.starciwork/workspace.yaml` supplies the project id and repo roles so Work tools
-can locate the app root and map brand records to the front end. The product's concepts live in `.starciwork/concepts/`. The app permits this metadata without brand records; the tree
-is required only when brand records or concepts exist, and workspace metadata remains optional.
+The product's Work lives beside the stacks: `.starcistacks/concepts/` (what the owner ruled and why, catalogued in its README),
+`.starcistacks/master-plan.yaml` (the nine layers of decisions, reasons and rules) and `.starcistacks/brand/` (how the app looks and sounds).
+`hfs.json` names the project and its sides.

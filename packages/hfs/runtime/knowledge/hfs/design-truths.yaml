@@ -29,7 +29,7 @@ outsideTheGates:
     entries: [node_modules, dist, build, coverage, .next, storybook-static, "*.tsbuildinfo", __generated__, .starci]
   - id: root-output-and-records
     cite: {rule: R236}
-    entries: [reports, contracts, .starcistacks, .starciwork, package-lock.json]
+    entries: [reports, contracts, .starcistacks, package-lock.json]
 
 # The gate limits of the Sonar gate (knowledge/sonar-gate.yaml): a floor is a number that may not be lower, a ceiling a number that may not be higher.
 # A key is a dotted path suffix of the number in that file (the longest one that names it wins), so each coverage tier keeps its own floor. The coverage

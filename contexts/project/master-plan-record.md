@@ -1,14 +1,14 @@
 # Master Plan: the decisions, reasons and rules of a project
 
 A project's Master Plan is the one record of what it decided, why, and the rules every task holds, kept as data in
-`.starciwork/master-plan.yaml` at the app root. It is product content, committed with the app, written by the owner's rulings
+`.starcistacks/master-plan.yaml` at the app root. It is product content, committed with the app, written by the owner's rulings
 like the concepts ([work.md](work.md) PROJECT-WORK-5, PROJECT-WORK-7): the concepts say what the product's words, data and
 names are; the Master Plan says which choices bind every layer of the build. This file owns its shape, which layers to read
 and how its rules map to the gates.
 
 ## PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data
 
-`.starciwork/master-plan.yaml`, schema `starci/master-plan`, holds `layers`, exactly these nine in this order, and an
+`.starcistacks/master-plan.yaml`, schema `starci/master-plan`, holds `layers`, exactly these nine in this order, and an
 optional `project` name:
 
 | id | holds |
@@ -30,8 +30,8 @@ language. A rule is `{ id, kind, text, enforcedBy? }`: `id` is unique across the
 (`R431`) of [hfs/rules.yaml](../hfs/rules.yaml), a check preset of [ops/checks.yaml](../../ops/checks.yaml), or `review`.
 A later layer never contradicts an earlier one, and a decision changes in this file first, then in the code.
 
-The paths are admitted by slot `app.starciwork` ([hfs/slots.yaml](../hfs/slots.yaml)); `starci app scaffold` writes the
-skeleton (the nine layers with nothing decided) from the template `packages/hfs/templates/app/skeleton/.starciwork/master-plan.yaml`.
+The paths are admitted by slot `app.starcistacks` ([hfs/slots.yaml](../hfs/slots.yaml)); `starci app scaffold` writes the
+skeleton (the nine layers with nothing decided) from the template `packages/hfs/templates/app/skeleton/.starcistacks/master-plan.yaml`.
 The app check judges the file (R449): a file that is not this shape, repeats a rule id or names in `enforcedBy` an hfs rule the
 installed catalog does not hold is `HFS_MASTER_PLAN_INVALID`, an error; an app that tracks none yet is the warning
 `HFS_MASTER_PLAN_MISSING`, never blocking. The check reads the shape and the ids, never whether a decision is right, which is

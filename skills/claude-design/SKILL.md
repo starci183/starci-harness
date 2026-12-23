@@ -32,14 +32,14 @@ makes a screen final; the brief is in [references/production.md](references/prod
 
 ## Method
 
-Read the app's `.starcistacks/brand/` first ([PROJECT-BRAND-3](../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)): its colour token names, voice and illustration concept bound every frame, and an illustration is prompted as its basePrompt plus a subject.
+Read the app's `.starcistacks/brand/` first ([PROJECT-BRAND-3](../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)): its colour token names, voice and art direction bound every frame. A picture a frame needs is a shot in `.starcistacks/brand/shots/`, drawn by `starci brand draw` and by nothing else ([PROJECT-BRAND-6](../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-brand-draw)); until it is drawn, the frame shows an empty box with the shot's subject in it.
 
 A page is designed from exactly two inputs, and the drawer composes the best UX from them:
 
 1. **The business, read from the code.** The page's real backend operations (GraphQL or REST resolvers, commands,
    queries, by their names in the code), the fields they read and write, the states a record goes through, and who may do
    what (permissions, approvals). Read the app's `be/` contracts, resolvers and domain services and its
-   `.starciwork/concepts`. The current `fe/` page and its gallery shots only tell which jobs exist; their layout is never
+   `.starcistacks/concepts`. The current `fe/` page and its gallery shots only tell which jobs exist; their layout is never
    copied or redrawn.
 2. **The Grammar.** Only its elements, kinds, slots and tokens, in the reading order of [the starci skill's UI reference](../starci/references/ui-on-grammar.md):
    `contexts/ui` for what and why, then ONLY the app's own `contexts/grammars/<family>/` (README, look, layout; `sides.fe.grammar` of its

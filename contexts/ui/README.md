@@ -18,7 +18,7 @@ A row suggests: another component is right when the part's `why` says so. Everyt
 ## The system in one page
 
 ```text
-product spec (.starciwork)
+product spec (.starcistacks)
   -> COMPOSITION   regions, rank, actions, states, emphasis   decided before any DOM; no CSS value repairs it
   -> PRESENTATION  values on app-owned boundaries             space, type, paint, room; the grammar owns the inside
   -> RENDER        the grammar's components at their sizes     scale.md places every control on one ramp
@@ -49,7 +49,7 @@ product spec (.starciwork)
 | [../grammars/](../grammars/README.md) | why each family chooses its values, its departures | universal rules |
 | [../vendor/heroui.md](../vendor/heroui.md) | what HeroUI ships and what a grammar must keep | when to use a component |
 | lint packages (`starci-fe/*`, `starci-grammar/*`) | what is checked on app code | reasoning; knowledge cites the rule id |
-| the product's `.starciwork` | brand direction, accepted page archetypes, the spec's acceptance assertions | universal rules |
+| the product's `.starcistacks` | brand direction, accepted page archetypes, the spec's acceptance assertions | universal rules |
 
 Ownership words used across these files, defined once:
 
@@ -92,4 +92,4 @@ depends on it links there. A component that one grammar lacks keeps its page her
 - **Names are the contract's.** Component, prop, token and role names are the grammar contract's
   ([../grammars/contract.md](../grammars/contract.md)); ui/ never writes a value or one family's look.
   Verify against the installed package; a missing capability is a gap to record, never an API to invent.
-- Product records (a brand direction, a worked console example) live in that product's `.starciwork`, never here.
+- Product records (a brand direction, a worked console example) live in that product's `.starcistacks`, never here.

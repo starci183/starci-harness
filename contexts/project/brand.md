@@ -2,8 +2,7 @@
 
 How an app looks and sounds, and how each of its pictures is made: one folder, `.starcistacks/brand/`, that every design or picture starts from.
 It restates no token value and no grammar rule: the colours are the app's own token names, the components are the app's Grammar.
-The Work record of the brand direction (`.starciwork/brand/index.yaml`, [work.md](work.md) PROJECT-WORK) is the owner's decision; this
-folder is the sheet an agent works from, and it points at that record instead of copying it.
+The Work record beside it (`index.yaml`, [work.md](work.md) PROJECT-WORK) is the owner's decision; the other files are the sheet an agent works from, and they point at that record instead of copying it.
 
 **To make a picture:** write `shots/<name>.yaml` (PROJECT-BRAND-2), read the prompt with `starci brand draw <name>`, draw it with `--execute`, then look (PROJECT-BRAND-6).
 
@@ -19,6 +18,7 @@ folder is the sheet an agent works from, and it points at that record instead of
 | `media.yaml`, `media.md` | the same for other media, as named bases: the starter holds `social-image`, `video-broll` and `presenter`. Optional |
 | `references/` | one to three pictures the owner approved (PNG or WebP). A base names each one with what it is there for |
 | `shots/` | one YAML a picture: what this picture shows and where it stands |
+| `index.yaml`, `assets/` | the Work record of the brand direction and its drawings ([work.md](work.md)), of an app that keeps one |
 
 **Scaffold once, never managed.** `starci app scaffold` writes the starter from `templates/app/skeleton*/.starcistacks/brand/` with the project
 name filled and placeholders (`TODO(brand)`) where the app decides. `starci app sync` never renders, compares or overwrites it, because an app must be

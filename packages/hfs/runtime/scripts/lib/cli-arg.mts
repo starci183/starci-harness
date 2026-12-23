@@ -67,10 +67,10 @@ export const needArgs = (args: Readonly<Record<string, unknown>>, names: readonl
   for (const name of names) if (!args[name]) throw new Error(`--${name} is required`);
 };
 
-/** The options of the `.starciwork`-record CLIs. */
+/** The options of the Work-record CLIs. */
 export interface WorkRecordOpts { work?: string; record?: string; cwd?: string }
 
-/** Setter entries the `.starciwork`-record CLIs share: `--work <dir> --record <id> --cwd <dir>`. */
+/** Setter entries the Work-record CLIs share: `--work <dir> --record <id> --cwd <dir>`. */
 export const workRecordSpec: Readonly<Record<string, OptSetter<WorkRecordOpts>>> = {
   '--work': (o, take) => { o.work = take(); },
   '--record': (o, take) => { o.record = take(); },

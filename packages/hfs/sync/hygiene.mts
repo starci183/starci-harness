@@ -1,6 +1,6 @@
-// starci app check --staged: the guard for the two trees an app tracks besides source. A file under the app root's .starciwork must be
-// product content (the .starciwork/.gitignore allowlist admits it, so agent output is refused), and a file under the app root's
-// .starcistacks must not be a plaintext secret (only *.enc is sealed). It is also the secrets guard of the commit: every staged file, in
+// starci app check --staged: the guard for the tree an app tracks besides source, the app root's .starcistacks. A file of its Work (concepts/, writing/, or an entry
+// that is neither a reserved folder nor an environment) must be product content (the managed .gitignore block admits it, so agent output is refused), and no
+// file there may be a plaintext secret (only *.enc is sealed). It is also the secrets guard of the commit: every staged file, in
 // any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secrets.mts: a secret by
 // being, an .enc that is no sops envelope, a line that matches a secret pattern), so no plaintext secret reaches the history whatever
 // .gitignore says (`git add -f`, a path tracked before a rule tightened). There is no override. It also
@@ -26,6 +26,8 @@ import { pathToFileURL } from 'node:url';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 import { stagedSpecFindings } from '../runtime/scripts/hfs/rules/staged-specs.mjs';
 import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
+import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
+import { ENVIRONMENT_LEVELS } from '../runtime/scripts/lib/stack-units.mjs';
 import { DATA_MANIFEST, copyManifestOf, copyRepositoryDeclared, dataCopyFindings, dataInCodeFindings } from '../runtime/scripts/hfs/rules/data-copies.mjs';
 import { ADAPTER_DIR, ADAPTER_OUTPUTS, RAW_DIR, adapterDriftOf, adapterGuardFindings, isAdapterOutput, isAdapterRepository } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
 import { HFS_BYPASS_MARKER, bypassMessage, productBypassHits } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
@@ -47,12 +49,18 @@ const git = (cwd: string, args: string[], options: Record<string, unknown> = {})
 export interface HygieneFinding { file: string; code: string; message: string }
 
 const PLAINTEXT_NAME = /(^|\/)(\.env(\..*)?|[^/]*\.(pem|key|identity|age))$/;
-/** The app root's work tree and stack tree, app-relative (`starci app check --staged` runs at the app root). */
-const WORK = '.starciwork/';
+/** The app root's stack tree, app-relative (`starci app check --staged` runs at the app root); the product's Work lives in it. */
 const STACKS = '.starcistacks/';
 /** The committed check cache: written by the CLI, judged by what its files hold (secret-records.mts through the secret judgement), never by a `secrets/` folder in its path. */
 const CACHE = '.starcistacks/cache/';
-const GUARDED = (file: string): boolean => file.startsWith(WORK) || file.startsWith(STACKS);
+const GUARDED = (file: string): boolean => file.startsWith(STACKS);
+/** A path the ignore rules guard as Work: concepts/, writing/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
+function isWorkPath(file: string): boolean {
+  if (!file.startsWith(STACKS)) return false;
+  const [, top = '', ...rest] = file.split('/');
+  if (rest.length === 0 || top === 'concepts' || top === 'writing') return true;
+  return !RESERVED_STACK_FOLDERS.has(top) && !(ENVIRONMENT_LEVELS as readonly string[]).includes(top);
+}
 
 /** The subset of `files` git ignores (as if untracked), asked in one call: a Set of paths. */
 function ignoredAmong(cwd: string, files: readonly string[]): Set<string> {
@@ -70,8 +78,8 @@ function ignoredAmong(cwd: string, files: readonly string[]): Set<string> {
 export function hygieneFindings(files: readonly string[], ignored: ReadonlySet<string>): HygieneFinding[] {
   const findings: HygieneFinding[] = [];
   for (const file of files) {
-    if (file.startsWith(WORK) && ignored.has(file)) {
-      findings.push({ file, code: 'HFS_WORK_AGENT_DATA', message: 'is agent output, which .starciwork/.gitignore refuses; keep it in the scratchpad or the blob store' });
+    if (ignored.has(file) && isWorkPath(file)) {
+      findings.push({ file, code: 'HFS_WORK_AGENT_DATA', message: 'is agent output, which the .gitignore block of .starcistacks refuses; keep it in the scratchpad or the blob store' });
     }
     if (file.startsWith(STACKS) && !file.startsWith(CACHE) && !/\.enc(?:\.yaml)?$/.test(file) && !file.endsWith('.env.example') && !file.endsWith('/secrets/.gitkeep')) {
       if (file.includes('/secrets/')) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'sits under secrets/ but is not sealed; only <slug>.enc may be tracked' });

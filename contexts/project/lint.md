@@ -60,8 +60,8 @@ Each leaves this list the day a machine checks it.
 - **Interface decisions.** Which component, rank, ramp step, state coverage and composition a screen uses
   ([contexts/ui](../ui/README.md)); [ui/proof/thresholds.yaml](../ui/proof/thresholds.yaml) holds the numbers a
   proof gate would read, and no gate of this repository runs it.
-- **Work record shape.** The schema and fields of a brand, shell or resource record of [work.md](work.md); no check reads
-  them beyond the paths slot `app.starciwork` admits.
+- **Work record shape.** The schema and fields of a brand record of [work.md](work.md); no check reads
+  them beyond the paths slots `app.starcistacks.concepts` and `app.starcistacks.writing` admit.
 - **Who writes which part of the Work.** PROJECT-WORK-5 in [work.md](work.md), held by review.
 - **The `hfs.json` profile key.** Its spelling and default are PROJECT-1 in [README.md](README.md); no check refuses
   a profile under another key.
@@ -180,7 +180,7 @@ gates:
 
 A project's own laws (the shape of one of its packages, a schema its specs follow, a naming rule of its modules, a generated file that must be
 fresh) belong to the project, never to the generic harness: the harness only runs them. They live in one place, the folder `ext/` at the app
-root (slot `app.ext`), with rule implementations under `ext/rules/`, and the words and business rules they hold are written in the project's `.starciwork/concepts`. There is no
+root (slot `app.ext`), with rule implementations under `ext/rules/`, and the words and business rules they hold are written in the project's `.starcistacks/concepts`. There is no
 extension point inside a package: a rule reaches a package by naming its paths. Outside `ext/` a repository keeps no check, lint rule or
 lint plugin of its own (R103).
 

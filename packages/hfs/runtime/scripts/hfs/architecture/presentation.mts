@@ -98,7 +98,7 @@ function checkReadmeHeadings(state: PresentationState, lines: string[]): Heading
   if (!description || /^\s*(?:#|!\[|\[!\[)/u.test(description) || description.trim().length > 240)
     addFinding(state, 'HFS_README_INVALID', 'README.md', 'Place one concise description line directly below the repository name.');
   const headings = lines.map((line, index) => ({ name: README_HEADING.exec(line)?.[1], index })).filter((item): item is Heading => Boolean(item.name));
-  const required = [...README_SECTIONS, ...(tree.hasDir('.starciwork') ? ['Work'] : [])];
+  const required = [...README_SECTIONS, ...(holdsWork(tree) ? ['Work'] : [])];
   let previous = -1;
   for (const section of required) {
     const found = headings.find(item => item.name === section);
@@ -108,6 +108,9 @@ function checkReadmeHeadings(state: PresentationState, lines: string[]): Heading
   }
   return headings;
 }
+
+/** Whether the app root keeps Work records: its concepts, its Master Plan or its writing rules (the brand sheet alone is not Work). */
+const holdsWork = (tree: PresentationState['tree']): boolean => tree.hasDir('.starcistacks/concepts') || tree.hasDir('.starcistacks/writing') || tree.hasFile('.starcistacks/master-plan.yaml');
 
 function checkReadmeDevelopment(state: PresentationState, lines: string[], headings: Heading[]): void {
   if (state.runtime || !headings.some(item => item.name === 'Development')) return;
@@ -121,9 +124,9 @@ function checkReadmeDevelopment(state: PresentationState, lines: string[], headi
 }
 
 function checkReadmeWorkPointer(state: PresentationState, lines: string[], headings: Heading[]): void {
-  if (state.tree.hasDir('.starciwork') && headings.some(item => item.name === 'Work') &&
-      !/\.starciwork\b/u.test(readmeSectionBody(lines, headings, 'Work')))
-    addFinding(state, 'HFS_README_INVALID', 'README.md', 'Work must point at the backend .starciwork tree.');
+  if (holdsWork(state.tree) && headings.some(item => item.name === 'Work') &&
+      !/\.starcistacks\b/u.test(readmeSectionBody(lines, headings, 'Work')))
+    addFinding(state, 'HFS_README_INVALID', 'README.md', 'Work must point at the app root .starcistacks tree.');
 }
 
 function inspectReadmeUrl(state: PresentationState, value: string, line: number): void {

@@ -63,7 +63,7 @@ void test("the CLI's own unscoped name resolves: the packages of the harness are
     )
 })
 
-void test("the install record lands in the untracked tool cache, never in .starciwork, and reads back", (t) => {
+void test("the install record lands in the untracked tool cache, never in .starcistacks, and reads back", (t) => {
     const root = scratch(t)
     const cache = join(root, "..", "tool-cache")
     const before = process.env.STARCI_CACHE_HOME
@@ -74,11 +74,11 @@ void test("the install record lands in the untracked tool cache, never in .starc
     })
     const file = installRecordFile(root)
     assert.ok(file.startsWith(cache), `${file} is under the tool cache ${cache}`)
-    assert.ok(!file.includes(".starciwork"))
+    assert.ok(!file.includes(".starcistacks"))
     assert.equal(readInstallRecord(root), undefined)
     const record = { schema: "starci/deps-install-local" as const, registry: "http://127.0.0.1:4873", packages: [{ name: "starci-harness", version: "1.1.0-alpha.91", pins: [{ file: "package.json", field: "devDependencies", spec: "1.1.0-alpha.90" }] }] }
     writeInstallRecord(root, record)
     assert.deepEqual(readInstallRecord(root), record)
-    assert.equal(existsSync(join(root, ".starciwork")), false)
+    assert.equal(existsSync(join(root, ".starcistacks")), false)
 })
 

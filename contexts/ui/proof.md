@@ -4,8 +4,8 @@ Proof exists only after render. It observes what actually rendered (the computed
 holding focus, the measured rectangle, the composed colour, the frame where motion stopped, the claim the page
 makes) and never what the source intended. Each criterion names the observation that would falsify it, so a pass
 always names something that was looked at. Every number is in [proof/thresholds.yaml](proof/thresholds.yaml);
-gates and briefs read the numbers there, never from this prose. Evidence is stored in the selected `.starciwork`
-node's evidence bundle.
+gates and briefs read the numbers there, never from this prose. Evidence is stored in the lane's
+evidence bundle, never in the product's Work.
 
 Composition commits the intent; proof measures the outcome. Where a criterion tests a composition rule it cites
 that rule and the shared threshold key instead of restating it.
@@ -218,5 +218,5 @@ A direction's regions trace to reality: `direction = real render (anatomy) + bra
 | ANATOMY-4 | each direction asset records the reference renders and brand revision that produced it; a grammar release marks dependent directions stale |
 | ANATOMY-5 | a direction prompt spells containment literally, names the part models get wrong, and grants freedom as two explicit lists (may, may not) |
 | BRAND-1 | the commit's fill and the danger colour match the brand record's tokens in that theme; the brand's primary appears; no record means unproven |
-| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, as a new generation in the masters' style, never the masters' bytes |
+| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, drawn anew by `starci brand draw` with the masters as its references, never the masters' bytes |
 | BRAND-3 | every material saturated colour is a HeroUI token the app set or the family's default, never a literal (`starci-fe/no-raw-brand-value`, stylelint `raw-brand-value`); the colours themselves are the app's and are judged by no gate |

@@ -7,6 +7,7 @@ import { probeTool, runNpm } from "../shared/exec.js"
 import { captureGit } from "../shared/git.js"
 import { formatTable } from "../shared/output.js"
 import { EVERYONE, defineVerb } from "../shared/verb.js"
+import { WORK_DIR } from "./state/work.js"
 
 interface Probe {
     readonly name: string
@@ -26,7 +27,7 @@ interface HarnessState {
 /** The policy profile of the working directory and why, or why it could not be read. */
 type PolicyView = { readonly profile: string; readonly source: string } | { readonly error: string }
 
-/** The `.starciwork` Work folder of the working directory's repository: product content, committed. */
+/** The Work of the working directory's repository, in its `.starcistacks`: product content, committed. */
 interface WorkView {
     readonly repository: string
     readonly exists: boolean
@@ -69,10 +70,11 @@ const workOf = async (cwd: string): Promise<WorkView | null> => {
     const top = await git(cwd, ["rev-parse", "--show-toplevel"])
     const repository = top.exitCode === 0 ? top.stdout.trim() : ""
     if (repository === "") return null
-    const dir = join(repository, ".starciwork")
-    const tracked = await git(repository, ["ls-files", "--", ".starciwork"])
-    const untracked = await git(repository, ["ls-files", "--others", "--exclude-standard", "--", ".starciwork"])
-    const ignored = await git(repository, ["check-ignore", "-q", ".starciwork"])
+    const dir = join(repository, WORK_DIR)
+    const work = ["concepts", "master-plan.yaml", "brand", "writing"].map((entry) => `${WORK_DIR}/${entry}`)
+    const tracked = await git(repository, ["ls-files", "--", ...work])
+    const untracked = await git(repository, ["ls-files", "--others", "--exclude-standard", "--", ...work])
+    const ignored = await git(repository, ["check-ignore", "-q", WORK_DIR])
     return {
         repository,
         exists: existsSync(dir),
@@ -84,24 +86,24 @@ const workOf = async (cwd: string): Promise<WorkView | null> => {
 
 const warningsOf = (work: WorkView | null): string[] => {
     const warnings: string[] = []
-    if (work?.ignored === true) warnings.push(`${work.repository}/.starciwork is git-ignored, but it is product content (Business, Architecture, features) and is committed`)
+    if (work?.ignored === true) warnings.push(`${work.repository}/.starcistacks is git-ignored, but it is product content (the stacks, concepts, Master Plan, brand) and is committed`)
     return warnings
 }
 
 const workLine = (work: WorkView | null): string => {
     if (work === null) return "work: not in a git repository"
-    if (!work.exists) return `work: ${work.repository} has no .starciwork`
-    return `work: ${work.repository}/.starciwork, ${String(work.trackedFiles)} tracked file(s), ${String(work.untrackedFiles)} untracked${work.ignored ? ", git-ignored" : ""}`
+    if (!work.exists) return `work: ${work.repository} has no .starcistacks`
+    return `work: ${work.repository}/.starcistacks, ${String(work.trackedFiles)} tracked Work file(s), ${String(work.untrackedFiles)} untracked${work.ignored ? ", git-ignored" : ""}`
 }
 
 /**
  * `starci doctor`: the host tools a verb may need, the StarCi tree of the folder and its
  * policy profile, where the harness keeps its state (runtime root, state base, how many ledgers core.sqlite lists), and
- * whether the repository's `.starciwork` is committed Work, warning about an old-layout runtime.sqlite left inside it.
+ * whether the repository's `.starcistacks` is committed Work, warning about an old-layout runtime.sqlite left inside it.
  */
 export const doctorVerb = defineVerb({
     path: ["doctor"],
-    summary: "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+    summary: "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starcistacks Work",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/doctor",

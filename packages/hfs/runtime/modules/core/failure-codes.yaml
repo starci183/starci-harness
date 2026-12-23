@@ -2992,11 +2992,11 @@ GENERATED_UNTRACKED:
   kind: check-finding
 
 HFS_AGENT_DATA_TRACKED:
-  title: "`.starciwork` holds product records only"
+  title: "The Work in `.starcistacks/` holds product records only"
   title_vi: "Dữ liệu của agent bị track"
   meaning_vi: "`<path>` là dữ liệu của agent, không phải record sản phẩm. Nó thuộc blob store (trích bằng `{name, sha256}`)."
   causes_vi:
-    - "Vi phạm luật R07: `.starciwork` chỉ chứa record sản phẩm; evidence, log, report, capture, run, sqlite, `_derived/` không được track."
+    - "Vi phạm luật R07: Work trong `.starcistacks/` chỉ chứa record sản phẩm; evidence, log, report, capture, run, sqlite, `_derived/` không được track."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
@@ -4218,7 +4218,7 @@ HFS_PLAINTEXT_SECRET:
 HFS_README_INVALID:
   title: "README breaks its standard shape"
   title_vi: "README không đúng khuôn chuẩn"
-  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do starci app sync quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starciwork của backend, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
+  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do starci app sync quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starcistacks ở gốc app, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
   causes_vi:
     - "Tiêu đề, dòng mô tả hoặc thứ tự mục lệch khuôn"
     - "Thiếu lệnh hoặc chỉ dẫn trong Development và Work"
@@ -4469,7 +4469,7 @@ HFS_SLOT_REQUIRED_MISSING:
   causes_vi:
     - "Vi phạm luật R02: slot bắt buộc thiếu tệp `requires` (vd feature thiếu `index.ts`, app thiếu `main.ts`, FE thiếu `global-error.tsx`)."
     - "Ứng dụng thiếu main.ts hoặc app.module.ts"
-    - "Kho thiếu tệp gốc bắt buộc như README.md, hfs.json, .starciwork, .starcistacks"
+    - "Kho thiếu tệp gốc bắt buộc như README.md, hfs.json, .starcistacks"
   nextStep_vi: "Tạo tệp hoặc thư mục theo mẫu của ô rồi commit; tệp chưa git add vẫn tính là thiếu. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
@@ -4509,7 +4509,7 @@ HFS_SRC_LAYOUT_INVALID:
 HFS_STACKS_IN_SIDE:
   title: "Stack declarations under a side (be/ or fe/) instead of the app root"
   title_vi: "Khai báo stack nằm trong một phía (be/ hoặc fe/) thay vì ở gốc app"
-  meaning_vi: "Một phía của app (be/ hoặc fe/) đang chứa thư mục .starcistacks, trong khi .starcistacks chỉ được đặt ở gốc app, cạnh be/, fe/ và .starciwork."
+  meaning_vi: "Một phía của app (be/ hoặc fe/) đang chứa thư mục .starcistacks, trong khi .starcistacks chỉ được đặt ở gốc app, cạnh be/ và fe/."
   causes_vi:
     - "Còn giữ bố cục cũ be/.starcistacks từ trước khi chuyển về gốc app"
     - "Worker tạo stack trong một phía thay vì ở gốc app"
@@ -4576,16 +4576,16 @@ BE_FAILURE_CLASS_BY_TEXT:
 HFS_CONCEPT_CONVENTIONS_MISSING:
   title: "Every app keeps a conventions concept its catalog links"
   title_vi: "App thiếu concept conventions"
-  meaning_vi: "`.starciwork/concepts/conventions.md` chưa được track, hoặc bảng `.starciwork/concepts/README.md` không có dòng trỏ tới nó; concept này giữ quy ước đặt tên, khóa, khóa ngoại, lớp lỗi và cách chứng minh của app, và được đọc trước khi sửa code."
+  meaning_vi: "`.starcistacks/concepts/conventions.md` chưa được track, hoặc bảng `.starcistacks/concepts/README.md` không có dòng trỏ tới nó; concept này giữ quy ước đặt tên, khóa, khóa ngoại, lớp lỗi và cách chứng minh của app, và được đọc trước khi sửa code."
   causes_vi:
     - "Vi phạm R433: app được tạo trước khi scaffold render concept conventions, hoặc concept bị xóa khỏi catalog."
-  nextStep_vi: "Viết `.starciwork/concepts/conventions.md` theo các heading của PROJECT-WORK-7 và thêm dòng `| [conventions](conventions.md) | <thư mục> | <một dòng> |` vào README của concepts."
+  nextStep_vi: "Viết `.starcistacks/concepts/conventions.md` theo các heading của PROJECT-WORK-7 và thêm dòng `| [conventions](conventions.md) | <thư mục> | <một dòng> |` vào README của concepts."
   kind: check-finding
 
 HFS_MASTER_PLAN_INVALID:
   title: "The Master Plan is nine layers of decisions, a reason and always/never rules"
   title_vi: "Master Plan sai cấu trúc"
-  meaning_vi: "`.starciwork/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
+  meaning_vi: "`.starcistacks/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
   causes_vi:
     - "Vi phạm R449: sửa Master Plan bằng tay mà sai khóa, đổi thứ tự tầng, hoặc gán `enforcedBy` cho một mã luật không tồn tại."
   nextStep_vi: "Sửa tệp theo PROJECT-MASTER-PLAN-1: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`. Chạy `starci app master-plan` để xem luật nào đã có cổng giữ."
@@ -4594,10 +4594,10 @@ HFS_MASTER_PLAN_INVALID:
 HFS_MASTER_PLAN_MISSING:
   title: "The app keeps no Master Plan yet"
   title_vi: "App chưa có Master Plan"
-  meaning_vi: "App root chưa track `.starciwork/master-plan.yaml`, nên brief của task không mang được các tầng quyết định và luật của dự án. Đây là cảnh báo, không phải lỗi."
+  meaning_vi: "App root chưa track `.starcistacks/master-plan.yaml`, nên brief của task không mang được các tầng quyết định và luật của dự án. Đây là cảnh báo, không phải lỗi."
   causes_vi:
     - "App được tạo trước khi scaffold render Master Plan (R449)."
-  nextStep_vi: "Viết `.starciwork/master-plan.yaml` theo PROJECT-MASTER-PLAN-1 (chép khung từ template skeleton của @starci/hfs) rồi điền quyết định, lý do và luật của từng tầng."
+  nextStep_vi: "Viết `.starcistacks/master-plan.yaml` theo PROJECT-MASTER-PLAN-1 (chép khung từ template skeleton của @starci/hfs) rồi điền quyết định, lý do và luật của từng tầng."
   kind: check-finding
 
 HFS_SOPS_RECIPIENTS:
@@ -4659,7 +4659,7 @@ HFS_SOPS_MEMBER_RECIPIENTS:
 HFS_CONCEPT_UNCATALOGUED:
   title: "The concept catalog has one row per concept"
   title_vi: "Concept không có dòng trong catalog, hoặc dòng catalog trỏ tới concept không tồn tại"
-  meaning_vi: "Một tệp `.starciwork/concepts/<topic>.md` được track mà không dòng nào của bảng `.starciwork/concepts/README.md` trỏ tới, hoặc một dòng của bảng trỏ tới concept không được track. Người đọc tìm concept qua catalog, nên concept không có dòng sẽ không bao giờ được đọc trước code."
+  meaning_vi: "Một tệp `.starcistacks/concepts/<topic>.md` được track mà không dòng nào của bảng `.starcistacks/concepts/README.md` trỏ tới, hoặc một dòng của bảng trỏ tới concept không được track. Người đọc tìm concept qua catalog, nên concept không có dòng sẽ không bao giờ được đọc trước code."
   causes_vi:
     - "Vi phạm R433 (PROJECT-WORK-7): thêm concept mà quên thêm dòng catalog, hoặc xóa/đổi tên concept mà để lại dòng cũ."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
@@ -4775,13 +4775,13 @@ STACK_DEAD_LETTER_REPEAT:
   kind: check-finding
 
 HFS_STARCIWORK_FORBIDDEN:
-  title: ".starciwork holds only workspace.yaml, brand/ and the concept records"
-  title_vi: ".starciwork chứa nội dung ngoài phạm vi cho phép"
-  meaning_vi: "Trong ứng dụng, .starciwork chỉ được giữ workspace.yaml, .gitignore, brand/** (bản ghi bản vẽ, tham chiếu và tài sản thương hiệu) và các bản ghi concept (concepts/index.yaml, concepts/<name>/index.yaml). Cây này không bắt buộc khi ứng dụng chưa có bản ghi thương hiệu."
+  title: "The retired folder .starciwork is still in the repository"
+  title_vi: "Kho còn thư mục .starciwork đã bỏ"
+  meaning_vi: "Kho còn thư mục .starciwork. Mọi thứ của nó giờ nằm trong .starcistacks/: concepts/, master-plan.yaml và brand/ giữ nguyên tên, prompts/ đổi thành writing/. Không công cụ nào còn đọc thư mục cũ, nên cả thư mục chỉ là một lỗi duy nhất."
   causes_vi:
-    - "Ứng dụng còn index.yaml, shell/, features/, _resources/, uat hoặc br trong .starciwork"
-    - "Có tệp khác nằm ngoài workspace.yaml, brand/, các bản ghi concept và .gitignore trong .starciwork"
-  nextStep_vi: "Giữ nguyên workspace.yaml, brand/**, các bản ghi concept và .gitignore; xoá features/ và index.yaml (tài liệu theo từng feature đã bỏ, ngữ cảnh chung nằm trong concepts/), chuyển nội dung khác ra khỏi .starciwork, rồi chạy lại kiểm tra."
+    - "Ứng dụng chưa chạy lệnh chuyển sau khi nâng @starci/hfs"
+    - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
+  nextStep_vi: "Chạy `starci app stacks migrate` (chạy thử, liệt kê từng tệp sẽ dời), xem lại rồi chạy với --execute; sau đó `starci app sync --execute` và kiểm tra lại."
   kind: check-finding
 
 HFS_TEXT_CORRUPT:
@@ -4884,11 +4884,11 @@ HFS_WORKFLOW_PIN:
 HFS_WORK_IN_FE:
   title: "Work tree inside the front end (fe/)"
   title_vi: "Hồ sơ Work nằm trong repo giao diện"
-  meaning_vi: "Repo giao diện chứa thư mục .starciwork, trong khi hồ sơ Work chỉ được lưu ở repo backend."
+  meaning_vi: "Phía fe/ chứa thư mục Work, trong khi hồ sơ Work chỉ nằm trong .starcistacks ở gốc app."
   causes_vi:
     - "Tạo hồ sơ Work nhầm repo"
     - "Sao chép nguyên cây Work sang repo giao diện"
-  nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ sang repo backend rồi chạy lại."
+  nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ về .starcistacks ở gốc app rồi chạy lại."
   kind: check-finding
 
 RELEASE_NOTES:
@@ -4953,7 +4953,7 @@ SEALED_CUSTODY_LOCATION:
   title_vi: "Đường dẫn bí mật đã mã hoá không nằm dưới .starcistacks"
   meaning_vi: "Trường custody.sealed của bản ghi danh tính hoặc tài nguyên không trỏ tới .starcistacks/<môi-trường>/secrets/<slug>.enc ở gốc app, nơi duy nhất được phép giữ bí mật đã mã hoá; dạng nằm dưới một phía (be/.starcistacks/...) cũng bị từ chối."
   causes_vi:
-    - "Đường dẫn trỏ vào .starciwork, ví dụ .starciwork/_resources/identities/<id>/secrets.enc.yaml"
+    - "Đường dẫn trỏ vào hồ sơ Work, ví dụ _resources/identities/<id>/secrets.enc.yaml"
     - "Đường dẫn dùng thư mục con hoặc đuôi khác thay vì <slug>.enc"
     - "Ghi 'none' hoặc để trống thay vì nêu đường dẫn sẽ được mã hoá"
   nextStep_vi: "Đây là lỗi bị từ chối; sửa custody.sealed thành .starcistacks/<môi-trường>/secrets/<slug>.enc và chuyển tệp mã hoá (nếu có) tới đó bằng git mv, không đọc nội dung."
@@ -6052,11 +6052,11 @@ HFS_SECRET_TARGET_PLAIN:
 HFS_BRAND_INVALID:
   title: "The brand sheet has a valid basePrompt"
   title_vi: "Tờ thương hiệu có basePrompt hợp lệ"
-  meaning_vi: ".starcistacks/brand/illustration.yaml không phải YAML, hoặc basePrompt không đúng dạng { version: số nguyên từ 1, text: khối chữ không rỗng }; hoặc .starcistacks/brand/media.yaml không đúng dạng bases: { <tên kebab-case khác illustration>: { version: số nguyên từ 1, text: khối chữ không rỗng } }."
+  meaning_vi: ".starcistacks/brand/illustration.yaml không phải YAML, hoặc basePrompt không đúng một trong hai dạng: { version: số nguyên từ 1, text: khối chữ không rỗng }, hay định hướng mỹ thuật theo trường { version, medium, line, colour, texture, light, shape, characters, references, negative } mà chỉ version và medium là bắt buộc; hoặc .starcistacks/brand/media.yaml không đúng dạng bases: { <tên kebab-case khác illustration>: một base theo một trong hai dạng ấy }."
   causes_vi:
     - "Vi phạm R437 (PROJECT-BRAND-2): basePrompt là nơi duy nhất ghi khối mở đầu của mọi prompt ảnh và phiên bản của nó; hỏng thì không kiểm được ảnh nào còn mới."
     - "Sửa tay sai cú pháp, đặt version là chữ hoặc số thập phân, hoặc để text rỗng."
-  nextStep_vi: "Sửa illustration.yaml theo dạng basePrompt: { version: 1, text: ... } trong contexts/project/brand.md (PROJECT-BRAND-2)."
+  nextStep_vi: "Sửa trường mà thông báo nêu, theo bảng trong contexts/project/brand.md (PROJECT-BRAND-2)."
   kind: check-finding
 
 HFS_BRAND_PROMPT_INVALID:
@@ -6066,9 +6066,9 @@ HFS_BRAND_PROMPT_INVALID:
   causes_vi:
     - "Vi phạm R437 (PROJECT-BRAND-1, PROJECT-BRAND-2): ảnh AI phải được prompt từ basePrompt của thư mục brand, nếu không mỗi ảnh một phong cách; app có từ trước khi có thư mục brand, hoặc thư mục bị xoá."
     - "basePrompt đã đổi (version tăng) sau khi ảnh được tạo, nên ảnh mang phong cách cũ; hoặc tệp prompt viết tay, quên ghi basePrompt.version."
-    - "Prompt phải là basePrompt.text rồi đến subject, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
+    - "Prompt phải là khối của base rồi đến cảnh (shot), do `starci brand draw` ghép, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi tạo lại prompt của các ảnh. Cũ: dựng lại prompt = basePrompt.text + subject, tạo lại ảnh, ghi basePrompt.version hiện hành và để người duyệt (approvedBy) duyệt lại. Thiếu phần: ghi subject (một vật, tối đa một chi tiết nhấn) và đặt prompt = basePrompt.text + subject. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
+  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi vẽ lại các ảnh. Cũ hoặc thiếu phần: viết .starcistacks/brand/shots/<tên>.yaml cho ảnh đó rồi chạy `starci brand draw <tên> --execute`; lệnh ghi đủ version, subject và prompt, và một người xem ảnh rồi ghi tên vào approvedBy. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
   kind: check-finding
   localOnly: true
 

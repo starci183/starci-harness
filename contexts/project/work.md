@@ -1,28 +1,48 @@
 # Work: the product context of a project
 
-`.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the
-product resolves. It is product content, committed with the app; harness state never lives there
-([contexts/harness/state.md](../harness/state.md)). Which paths the tree may hold is slot `app.starciwork` of
-[hfs/slots.yaml](../hfs/slots.yaml); what the one edition keeps is in [edition.md](edition.md).
+`.starcistacks/` at the app root holds the product's Work beside its stacks: the concepts the owner ruled, the Master Plan, the
+brand, and how the app's agents write its content. It is product content, committed with the app; harness state never lives there
+([contexts/harness/state.md](../harness/state.md)). Which paths the tree may hold is the slots `app.starcistacks`, `app.starcistacks.concepts`,
+`app.starcistacks.brand` and `app.starcistacks.writing` of [hfs/slots.yaml](../hfs/slots.yaml); what the one edition keeps is in [edition.md](edition.md).
 This file owns the tree, the concepts and who writes what.
 
 ## The tree
 
+```
+.starcistacks/
+  application-stacks.yaml                      the stacks (stacks.md)
+  master-plan.yaml                             what the project decided and why
+  concepts/                                    what the owner ruled, one page a topic
+  brand/                                       how the app LOOKS and SOUNDS
+  writing/                                     how the app's agents WRITE its content (only an app that writes content)
+  canvas/ images/ hosts/ seeds/ dev/ staging/ prod/
+```
+
+Every folder name that is not an environment is reserved, so no environment can take it.
+
 | path | schema | holds |
 |---|---|---|
-| `workspace.yaml` | `work/workspace` | the project id and its repositories as `{role, name}` (`be`, `fe`); the one place a side repository is named |
 | `master-plan.yaml` | `starci/master-plan` | the project's Master Plan: nine layers of decisions, a reason and always/never rules ([master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1) |
 | `concepts/README.md` | Markdown, no schema | the concept catalog: one table row per concept, with the folders it is read for (PROJECT-WORK-7) |
 | `concepts/<topic>.md` | Markdown, no schema | one concept: a topic of the product's persistent shared context (PROJECT-WORK-7) |
-| `prompts/**/*.md` | Markdown, no schema | the app's own authoring prompts: how its agents write its product content (the parts of an item, its voice). The harness loads none of them (the Work readers skip the folder) and no harness rule names them; an agent reads them only when its brief names them, after the harness rules and the concepts, and they never loosen either |
-| `brand/index.yaml`, `brand/assets/**` | `work/brand` | the product's brand direction over its grammar's token names |
-| `shell/index.yaml` | `work/layout-tree` | the app shell every screen sits in (full) |
-| `_resources/{environments,identities,fixtures}/<name>/resource.yaml` | `work/resource` | what a run resolves: an environment's origins and allowed effects, an identity's provider and sealed custody (never a secret value), a fixture's seed (full) |
+| `writing/**/*.md` | Markdown, no schema | optional, only in an app that writes content: how its agents write that content (the parts of an item, its words, diagrams and sources). The harness loads none of them (the Work readers skip the folder) and no harness rule names them; an agent reads them only when its brief names them, after the harness rules and the concepts, and they never loosen either |
+| `brand/index.yaml`, `brand/assets/**` | `work/brand` | the product's brand direction over its grammar's token names, in an app that keeps the record; the sheet beside it is [brand.md](brand.md) |
+
+The project's name and its sides are `hfs.json`'s (`project`, `sides`); no file here repeats them. Shots of a running app
+(`starci app look`) are output, not Work: they land in `reports/look/`, which git ignores.
+
+**The voice has one home.** `brand/` says how the app looks and sounds: its voice and tone, short, in `brand/brand.md`. `writing/` says how content is
+written in that voice, and links to `brand/brand.md` for the voice itself. A rule both would hold stands in `brand/` once; `writing/` keeps what
+only a writer of content needs (the shape of a paragraph, the words to avoid, worked examples). Two copies drift, and the reader of one never
+learns that the other changed.
 
 The tree keeps no per-feature documents and no catalog of features: what stays true across the product is a concept,
 what one task must do is its contract ([README.md](README.md) PROJECT-2), and what was built is the code and its git
-history. Slot `app.starciwork` admits no `features/` and no root `index.yaml`; an app that keeps
-one is refused `HFS_STARCIWORK_FORBIDDEN` (R212).
+history. `.starcistacks/` admits no `features/` and no root `index.yaml`; an app that keeps
+one is refused `HFS_STACKS_SHAPE` (R10).
+
+An app that still keeps its Work in the retired folder beside `.starcistacks/` is refused once, `HFS_STARCIWORK_FORBIDDEN` (R212). `starci app stacks migrate`
+lists every move and `--execute` applies it: the same names, `prompts/` as `writing/`, references rewritten, nothing overwritten; then `starci app sync --execute`.
 
 ## PROJECT-WORK-4 An integration is designed from the provider's current documentation
 
@@ -46,13 +66,13 @@ the current limits differ, and only a dated source shows when the design must be
 | designer | drawings and images cited by the brand record |
 | owner | decisions and taste |
 
-The harness writes no runtime state in `.starciwork`. Scope edits to the affected records.
+The harness writes no runtime state in `.starcistacks`. Scope edits to the affected records.
 
 ## PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code
 
 A concept is one topic of what stays true across the whole source of a product: the words it defines, the shapes of its data, how
 its things are named, the business rules it keeps, and the folders that hold them. It holds across the whole product.
-Every app keeps them, as Markdown with no schema, in `.starciwork/concepts/`:
+Every app keeps them, as Markdown with no schema, in `.starcistacks/concepts/`:
 
 - `README.md` is the catalog: a table `| Concept | Read when you touch (folders) | One line |`, one row per concept. Every app's catalog
   lists a `conventions` concept, `conventions.md`: the app's own naming, keys and foreign key names, error classes and how it proves
@@ -89,7 +109,7 @@ Every app keeps them, as Markdown with no schema, in `.starciwork/concepts/`:
 
 Why: an agent that opens the code first rebuilds the product's words and rules from whatever files it happened to read, and two
 agents rebuild them differently; a short page per topic, read first, gives every reader the same frame, and it stays short only
-while it holds nothing that changes with each commit. The paths are admitted by slot `app.starciwork` (R212 holds the
+while it holds nothing that changes with each commit. The paths are admitted by slot `app.starcistacks.concepts` (R10 holds the
 boundary). No gate reads a concept's content: it and the reading before code are held by review; R433 checks only that the
 `conventions` concept exists, the catalog links it and the catalog has one row per tracked concept. A `work/concept` record
 (`concepts/index.yaml`, `concepts/<name>/index.yaml`) an app still keeps stays admitted; the app rewrites it as Markdown itself.
@@ -100,6 +120,6 @@ Decide the brand once. Deliver and review each environment, reusing valid eviden
 
 ## Read with
 
-[README.md](README.md) (the life cycle this Work feeds), [anatomy.md](anatomy.md) (where `.starciwork` sits in the
-tree), [stacks.md](stacks.md) (the environments a resource names), [edition.md](edition.md)
+[README.md](README.md) (the life cycle this Work feeds), [anatomy.md](anatomy.md) (where `.starcistacks` sits in the
+tree), [stacks.md](stacks.md) (the stacks beside the Work), [brand.md](brand.md) (the brand sheet), [edition.md](edition.md)
 (how much of the tree the edition keeps), [lint.md](lint.md) (which of these facts a machine checks).

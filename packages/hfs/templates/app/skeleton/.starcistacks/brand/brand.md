@@ -18,7 +18,7 @@ The tokens are the app's own, in its theme file (TODO(brand): the path, for exam
 | brand, soft | TODO(brand) | the soft tint and its foreground, for a surface held by the brand |
 | neutral | TODO(brand) | the grey and the cream an illustration may add to the brand colour |
 
-The owner's direction for these tokens is the Work record `.starciwork/brand/index.yaml`; this table points at it and copies nothing from it.
+The owner's direction for these tokens is the Work record `index.yaml` beside this file; this table points at it and copies nothing from it.
 
 ## Voice and tone
 

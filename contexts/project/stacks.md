@@ -21,7 +21,7 @@ runs is in [edition.md](edition.md).
 
 ## PROJECT-STACKS-1 One root per app, laid out as environment then stack
 
-`.starcistacks/` lives only at the app root, the repository that owns `.starciwork`, and covers every side the app
+`.starcistacks/` lives only at the app root, the repository that owns the product's Work ([work.md](work.md)), and covers every side the app
 declares ([README.md](README.md) PROJECT-1). A side repository or a side folder carries none (`HFS_STACKS_IN_SIDE`), so a front end that ships
 from its own repository finds its stack, and its CI credentials, in the app root's custody.
 
@@ -42,7 +42,7 @@ declares under `stacks:`:
   staging or prod, while `control` runs in all three.
 - A stack folder holding only `.gitkeep` is a planned placeholder: it needs no declaration and is never a finding; it becomes a
   unit when `environments.<env>/<stack>` declares it.
-- The reserved folders stay beside the environments: `cache`, `brand`, `canvas`, `security`, `images`, `hosts` and the
+- The reserved folders stay beside the environments: `cache`, `brand`, `concepts`, `writing` (the Work: [work.md](work.md)), `canvas`, `security`, `images`, `hosts` and the
   shared `seeds` level (PROJECT-STACKS-12). None of them is an environment or a stack.
 - The GitHub Environment of a unit is `<env>-<stack>` (`prod-control`); names that cannot hold a slash (a CI job, a
   Docker stack suffix, a variable suffix, a copy-repository label) use that slug. Renaming a GitHub Environment drops
@@ -58,6 +58,12 @@ dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
 `git mv`, rewrites `application-stacks.yaml` (`stacks:` and unit keys), the `.sops.yaml` path rules and every reference
 to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub
 Environment secrets each renamed environment must get again.
+
+**Moving the Work into `.starcistacks/`.** The same command moves the retired Work folder of an app that still has one ([work.md](work.md) "The tree"):
+`concepts/`, `brand/` and `master-plan.yaml` keep their names and `prompts/` becomes `writing/`. The dry run lists every move, removal and rewritten file.
+The whole run is refused, with nothing changed, when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says
+something `hfs.json` does not. A landed migration that names the old folder in a comment stays as it is. A second run finds nothing to move.
+`starci app sync --execute` comes next: it renders the `.gitignore` block that admits the moved files.
 
 Why: one root keeps one manifest, one custody and one runbook per unit; two roots drift, and nobody can say
 which one deployed. Two axes keep a safety level from being confused with a product: `prod` is the same promise for

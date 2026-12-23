@@ -296,7 +296,7 @@ same order until it adopts a board. In a gallery of shapes the record is written
    item 2, plus three checks: the rows of a list or card share one left edge; buttons are 40 (md) or 32 (sm), as
    [../ui/presentation.md](../ui/presentation.md) P7 and PHONE-1 say; every truncation is deliberate (an ellipsis on a long name, never a cut
    label, a clipped chip or a raw `key: value; …` string). Fix, land, sync and look again until it is clean. The shots and their `index.json`
-   go in the lane's evidence bundle (`.starciwork/evidence/look/`, or `--out`) and are what the owner sees first. It is a process step held by
+   go in the lane's evidence bundle (`reports/look/`, or `--out`) and are what the owner sees first. It is a process step held by
    the lane's report ([../authority/lanes.md](../authority/lanes.md) "Processes and cleanup"), not a blocking check.
 3. **Then the gallery, shot from the code.** Every screen the change reaches (PROJECT-GALLERY-8 item 2) is shot at 1440 and 390 into
    `gallery/pages/<area>/<screen>/` with its `screen.yaml` (PROJECT-GALLERY-1 item 2, PROJECT-GALLERY-5); the shots are generated from the running

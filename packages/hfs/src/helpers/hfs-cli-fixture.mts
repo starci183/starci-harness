@@ -50,7 +50,7 @@ export const FORMATTED =Object.freeze({ getFileInfo: async () => ({ ignored: fal
 export const STACKS_DECLARATION = ['schema: starci/application-stacks', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', `    qualityGate: ${loadSonarGate().gate.name}`, '    stack:', '      owner: host', '      root: .claude/ext/sonar', '      environment: dev', ''].join('\n');
 
 const readmeOf = (name: string): string => [`# ${name}`, '', 'A demo app for the starci app check specs.', '', '## Overview', '', 'Demo.', '', '## Stack', '', 'TypeScript.', '', '## Repository layout', '', 'be/ and fe/.', '',
-  '## Development', '', '```sh', 'npm ci', 'npm run typecheck', 'npm run lint', 'npm test', '```', '', '## Work', '', 'Records live in `.starciwork`.', ''].join('\n');
+  '## Development', '', '```sh', 'npm ci', 'npm run typecheck', 'npm run lint', 'npm test', '```', '', '## Work', '', 'Records live in `.starcistacks`.', ''].join('\n');
 
 function fixtureWriters(dir: string): Writers {
   const write: Write = (relative, text) => {
