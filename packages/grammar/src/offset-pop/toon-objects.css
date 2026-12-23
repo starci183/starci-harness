@@ -116,6 +116,10 @@
         translate: 0 var(--offset-pop-shadow-y);
         rotate: 2deg;
     }
+    /* The paper hangs askew, what is read or pressed on it stands straight (TOON-6). */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="used"] .starci-offset-pop-ticket-stub > :not(.starci-offset-pop-ticket-torn) {
+        rotate: -2deg;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-stamp {
         display: grid;
         flex: none;
@@ -248,6 +252,20 @@
         text-align: center;
         overflow-wrap: anywhere;
     }
+    /* On a phone the finish fills its screen, so its buttons stand under the thumb (TOON-9). */
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-center:has(> .starci-core-entry-form > .starci-offset-pop-finish) {
+            padding-block-end: 0;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-form:has(> .starci-offset-pop-finish) {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-form > .starci-offset-pop-finish {
+            flex: 1;
+        }
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-actions {
         display: flex;
         flex-direction: column;
@@ -256,6 +274,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket-stub {
         min-height: 4rem;
+        align-items: center;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket-stamp {
         pointer-events: none;
@@ -474,11 +493,18 @@
         height: 2.5rem;
         border: var(--offset-pop-outline-width) dashed var(--muted);
         border-radius: var(--offset-pop-pill-radius);
-        background:
-            linear-gradient(var(--muted), var(--muted)) 50% 68% / 45% 30% no-repeat,
-            linear-gradient(var(--muted), var(--muted)) 38% 34% / 10% 30% no-repeat,
-            linear-gradient(var(--muted), var(--muted)) 62% 34% / 10% 30% no-repeat,
-            linear-gradient(var(--muted), var(--muted)) 50% 26% / 30% 8% no-repeat;
+    }
+    /* The lock of the road (Journey, art.tsx), the same path in the same 40 box. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-state="unavailable"][data-grammar-leading="false"]::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: 50%;
+        width: 2.5rem;
+        height: 2.5rem;
+        transform: translateY(-50%);
+        background: var(--foreground);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 19h14v10H13zM16 19v-3a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
     }
 }
 @layer starci-grammar-lock-offset-pop {
