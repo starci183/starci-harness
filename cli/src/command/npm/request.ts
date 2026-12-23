@@ -8,8 +8,8 @@ import type { Kind, RunRequest, RunResult } from "../../shared/heavy/index.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { isServer } from "../../shared/heavy/server.js"
 import { assertSmokeable, mayStopPartWay, packageAt, resolveKind, scriptKind, scriptText, toolKind } from "./kind.js"
-import { outcomeOf, passThrough, timeoutMsOf } from "../../shared/outcome.js"
-import type { CommandOutcome } from "../../shared/outcome.js"
+import { handedOn, outcomeOf } from "../../shared/outcome.js"
+import type { CommandOutcome, HandedOn } from "../../shared/outcome.js"
 
 /** The flags `run` and `exec` share. */
 export const SHARED = {
@@ -25,26 +25,27 @@ interface SharedFlags {
     readonly timeout: string | undefined
 }
 
-/** What a caller of the core functions (`npmRun`, `npmExec`) gives beside the command itself. */
-export interface NpmCall {
+/** What a caller of the core functions (`npmRun`, `npmExec`) gives beside the command itself. Without `onOutput` nothing is shown and the result alone holds the output. */
+export interface NpmCall extends HandedOn {
     readonly cwd: string
     /** Needed when the command does not say its own kind. */
     readonly kind?: string | undefined
     readonly smoke?: boolean | undefined
-    readonly timeoutMs?: number | undefined
-    readonly env?: Readonly<Record<string, string>> | undefined
-    readonly maxOutputBytes?: number | undefined
     /** The caller's own knowledge of whether the command may be stopped part way and run again; without it the command's words decide (`mayRestart`). */
     readonly restartable?: boolean | undefined
     /** The words that key the figure, when the program's name alone does not tell two jobs apart. Never an argument that may hold a secret. */
     readonly label?: string | undefined
+    readonly cacheMode?: RunRequest["cacheMode"]
+    /** The most workers a test run may take. */
+    readonly workers?: number | undefined
     readonly lane?: string | undefined
-    /** Gets the output as it arrives; without it nothing is shown and the result alone holds it. */
-    readonly onOutput?: RunRequest["onOutput"]
 }
 
-/** The call a verb's flags make. */
-export const callOf = (context: VerbContext, flags: SharedFlags): NpmCall => ({ cwd: context.cwd, kind: flags.kind, smoke: flags.smoke, timeoutMs: timeoutMsOf(flags.timeout), ...passThrough(context) })
+/** The call a verb's flags make, over what the orchestrator that called it knows of the command. */
+export const callOf = (context: VerbContext, flags: SharedFlags): NpmCall => {
+    const { kind, restartable, label, cacheMode, workers }: Partial<NpmCall> = context.step ?? {}
+    return { cwd: context.cwd, kind: flags.kind ?? kind, smoke: flags.smoke, restartable, label, cacheMode, workers, ...handedOn(context, flags.timeout) }
+}
 
 /** A finished command, with the words and the kind it ran under. */
 export type NpmResult = RunResult & Pick<RunRequest, "label" | "kind">
@@ -58,10 +59,10 @@ const request = (call: NpmCall, words: string, certain: Kind | undefined, argv: 
     const kind = resolveKind(certain, call.kind, words)
     const smokeOnly = call.smoke === true
     if (smokeOnly) assertSmokeable(kind, words)
-    const { cwd, timeoutMs, env, maxOutputBytes, lane, onOutput } = call
+    const { cwd, timeoutMs, env, baseEnv, maxOutputBytes, priority, cacheMode, workers, lane, onOutput } = call
     const server = isServer(argv)
     return {
-        kind, label: call.label ?? words, cwd, argv, lane, timeoutMs, env, maxOutputBytes, onOutput, smokeOnly,
+        kind, label: call.label ?? words, cwd, argv, lane, timeoutMs, env, baseEnv, maxOutputBytes, priority, cacheMode, workers, onOutput, smokeOnly,
         restartable: smokeOnly || (call.restartable ?? mayRestart(certain, text, cwd)),
         workerFlags: argv[0] === "npm" ? "none" : "argv",
         ...(server ? { server } : {}),

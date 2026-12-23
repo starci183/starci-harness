@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { readManifest } from "../../core/deps/packages.js"
-import type { PackageManifest } from "../../core/deps/packages.js"
+import type { Manifest } from "../../core/deps/packages.js"
 import { Refusal, UsageError, EXIT_USAGE } from "../../shared/errors.js"
 import { RUN_KINDS, SMOKE_KINDS } from "../../shared/heavy/index.js"
 import type { Kind } from "../../shared/heavy/index.js"
@@ -58,7 +58,7 @@ const WRITES = /(?:^|\s)(?:--fix|--write|--updateSnapshot|--update-snapshots?|--
 export const writesSources = (words: string): boolean => WRITES.test(words)
 
 /** The package `cwd` lies in: the nearest package.json at or above it, as npm finds it; undefined when there is none. */
-export const packageAt = (cwd: string): PackageManifest | undefined => {
+export const packageAt = (cwd: string): Manifest | undefined => {
     for (let at = cwd; ; at = dirname(at)) {
         if (existsSync(join(at, "package.json"))) return readManifest(join(at, "package.json"))
         if (dirname(at) === at) return undefined

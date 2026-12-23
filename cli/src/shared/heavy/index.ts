@@ -5,6 +5,7 @@ import { allocation, parentKey } from "../allocation.js"
 import { Refusal } from "../errors.js"
 import { EXIT_TIMEOUT, ToolIncomplete, captureCommand } from "../exec.js"
 import type { RunOptions, ToolRun } from "../exec.js"
+import { INTERRUPTED, wasInterrupted } from "../interrupt.js"
 import { peakProbe } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
 import { withCore } from "../state/store.js"
@@ -218,7 +219,8 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     watch?.end()
     const elapsedMs = Date.now() - before
     const tree = probe.finish()
-    if (smoke !== undefined) end = smoke === "time" ? { state: "measured", exitCode: null, reason: SMOKE_LIMIT } : { state: "stopped", exitCode: null, reason: "the free commit fell under commitFloorMb" }
+    if (end.state === "failed" && wasInterrupted()) end = { state: "stopped", exitCode: null, reason: INTERRUPTED }
+    else if (smoke !== undefined) end = smoke === "time" ? { state: "measured", exitCode: null, reason: SMOKE_LIMIT } : { state: "stopped", exitCode: null, reason: "the free commit fell under commitFloorMb" }
     else if (end.state === "failed" && failedToStart === undefined && given.killed?.() === true) end = { state: "stopped", exitCode: null, reason: "killed" }
     // Read from outside its client, or not at all: what a client that only asks a daemon takes says nothing of the work.
     const outside = request.containerPeakMb !== undefined && failedToStart === undefined ? await request.containerPeakMb().catch(() => null) : null
@@ -383,10 +385,12 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
         try {
             const value = await under(id, inside)
             const exitCode = exitOf(value)
-            close(exitCode === 0 ? { state: "passed", exitCode, peakMb: null } : { state: "failed", exitCode, peakMb: null, reason: `exit ${String(exitCode)}` })
+            if (wasInterrupted()) close({ state: "stopped", exitCode: null, peakMb: null, reason: INTERRUPTED })
+            else close(exitCode === 0 ? { state: "passed", exitCode, peakMb: null } : { state: "failed", exitCode, peakMb: null, reason: `exit ${String(exitCode)}` })
             return value
         } catch (error: unknown) {
-            close({ state: "failed", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) })
+            if (wasInterrupted()) close({ state: "stopped", exitCode: null, peakMb: null, reason: INTERRUPTED })
+            else close({ state: "failed", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) })
             throw error
         }
     }

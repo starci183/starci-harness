@@ -11,7 +11,8 @@ import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { installRoot, ownModules, recoverAside, setAside } from "./detach.js"
 import { assertPrivate, npmPorts } from "./install.js"
 import type { NpmPorts } from "./install.js"
-import { outcomeOf, passThrough, timeoutMsOf } from "../../shared/outcome.js"
+import { handedOn, outcomeOf } from "../../shared/outcome.js"
+import type { HandedOn } from "../../shared/outcome.js"
 
 /** Runs one npm command of a clean install and returns its exit code and output. */
 export type NpmRunner = (args: readonly string[], label: string) => Promise<ToolRun>
@@ -26,8 +27,8 @@ export interface CleanInstall {
  * Makes the install of the lockfile folder `root` anew. The old node_modules is set aside whole (npm would delete it, and through a link that is another
  * checkout's), then `install` fills it: from the install cache when the lockfile is one it holds, else by `npm ci`. A failure puts the old one back.
  */
-export const cleanInstall = async (given: { readonly root: string; readonly lane?: string | undefined; readonly timeoutMs?: number | undefined } & ReturnType<typeof passThrough>, ports: NpmPorts, install: (npm: NpmRunner) => Promise<InstallSource>): Promise<CleanInstall> => {
-    const { root, lane, timeoutMs, onOutput } = given
+export const cleanInstall = async (given: { readonly root: string; readonly lane?: string | undefined } & HandedOn, ports: NpmPorts, install: (npm: NpmRunner) => Promise<InstallSource>): Promise<CleanInstall> => {
+    const { root, ...asked } = given
     // Refused at once, not after a wait for a slot; and again inside it, since another worktree may have linked here meanwhile.
     assertPrivate(root)
     return ports.slot(async () => {
@@ -38,7 +39,7 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
         let last: RunResult | null = null
         const npm: NpmRunner = async (args) => {
             // The label keys the measured figure, so it names the command alone and never the lane.
-            last = await ports.run({ kind: "install", label: args[0] === "ci" ? "npm ci" : `npm run ${String(args[1])}`, cwd: root, lane, timeoutMs, onOutput, argv: ["npm", ...args] })
+            last = await ports.run({ ...asked, kind: "install", label: args[0] === "ci" ? "npm ci" : `npm run ${String(args[1])}`, cwd: root, argv: ["npm", ...args] })
             return { exitCode: last.exitCode ?? EXIT_TIMEOUT, stdout: last.stdout, stderr: last.stderr, timedOut: last.reason === TIMED_OUT }
         }
         const ended = (): RunResult | null => last
@@ -73,11 +74,11 @@ export const npmCiVerb = defineVerb({
         const ports = await npmPorts(context)
         const root = installRoot(context.cwd)
         const rules = loadSlotRules()
-        const done = await cleanInstall({ root, lane: ports.lane, timeoutMs: timeoutMsOf(flags.timeout), ...passThrough(context) }, ports, (npm) =>
+        const done = await cleanInstall({ root, lane: ports.lane, ...handedOn(context, flags.timeout) }, ports, (npm) =>
             installWorktree({ root, holder: ports.lane, slots: slotRoot(undefined, rules), rules, wait: undefined, ref: `origin/${landIntoForRepo(root)}`, force: false, devSyncCheckout: devSyncCheckoutOf(root), say: ports.say, npm }),
         )
         // A hit of the cache runs no `npm ci`; its last command, if any, is a lifecycle script of the package.
-        const result = done.result ?? { id: null, state: "passed" as const, exitCode: 0, stdout: "", stderr: "", peakMb: null }
+        const result = done.result ?? { id: null, state: "passed" as const, exitCode: 0, stdout: "", stderr: "", peakMb: null, startedAt: null, endedAt: null }
         const outcome = outcomeOf(context, "npm ci", "install", result)
         return { ...outcome, data: { ...outcome.data, source: done.source } }
     },

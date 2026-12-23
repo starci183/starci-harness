@@ -3,8 +3,7 @@ import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { TIMED_OUT, run } from "../../shared/heavy/index.js"
 import type { RunResult } from "../../shared/heavy/index.js"
 import { dockerBin } from "../../core/testing/uat.js"
-import { exitCodeOf } from "../../shared/outcome.js"
-import type { Outcome } from "../../shared/outcome.js"
+import type { HandedOn, Outcome } from "../../shared/outcome.js"
 import { containerMeter, mayBuild } from "./peak.js"
 import type { DockerRead, Pace } from "./peak.js"
 import { dockerArgv } from "./words.js"
@@ -21,11 +20,9 @@ export interface DockerPorts {
 export const dockerPorts: DockerPorts = { run, client: (args, cwd, options) => captureTool(dockerBin(), args, cwd, options) }
 
 /** Who asks and how the output is handed on. */
-export interface DockerCall {
+export interface DockerCall extends HandedOn {
     readonly cwd: string
     readonly lane?: string | undefined
-    readonly timeoutMs?: number | undefined
-    readonly onOutput?: ((chunk: Buffer, stream: "stdout" | "stderr") => void) | undefined
 }
 
 /** A read may not hold a command up: docker answers these in a second or two. */
@@ -65,9 +62,10 @@ export const dockerUp = async (words: DockerWords, call: DockerCall, ports: Dock
 /** `docker compose down`, outside the pool: it gives memory back, and a full machine is when it is needed most. */
 export const dockerDown = async (words: DockerWords, call: DockerCall, ports: DockerPorts): Promise<Outcome> => {
     const [, ...args] = dockerArgv(words)
-    const { timeoutMs, onOutput } = call
-    const ended = await ports.client(args, call.cwd, { ...(timeoutMs === undefined ? {} : { timeoutMs }), ...(onOutput === undefined ? {} : { onData: onOutput }) })
+    const { env, baseEnv, maxOutputBytes, timeoutMs, onOutput } = call
+    const startedAt = new Date().toISOString()
+    const ended = await ports.client(args, call.cwd, { ...(env === undefined ? {} : { env }), ...(baseEnv === undefined ? {} : { baseEnv }), ...(maxOutputBytes === undefined ? {} : { captureBytes: maxOutputBytes }), ...(timeoutMs === undefined ? {} : { timeoutMs }), ...(onOutput === undefined ? {} : { onData: onOutput }) })
     const exitCode = ended.timedOut ? null : ended.exitCode
     const reason = ended.timedOut ? { reason: TIMED_OUT } : exitCode === 0 ? {} : { reason: `exit ${String(exitCode)}` }
-    return { id: null, state: exitCodeOf({ state: "passed", exitCode, ...reason }) === 0 ? "passed" : "failed", exitCode, peakMb: null, stdout: ended.stdout, stderr: ended.stderr, ...reason }
+    return { id: null, state: exitCode === 0 ? "passed" : ended.timedOut ? "stopped" : "failed", exitCode, peakMb: null, startedAt, endedAt: new Date().toISOString(), stdout: ended.stdout, stderr: ended.stderr, ...reason }
 }

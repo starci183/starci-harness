@@ -12,7 +12,8 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { installRoot, ownModules, recoverAside, setAside, sharedWith } from "./detach.js"
-import { outcomeOf, passThrough, timeoutMsOf } from "../../shared/outcome.js"
+import { handedOn, outcomeOf } from "../../shared/outcome.js"
+import type { HandedOn } from "../../shared/outcome.js"
 
 /** What the install commands run through, so a spec drives them without a queue. */
 export interface NpmPorts {
@@ -69,8 +70,8 @@ export const assertPrivate = (root: string): void => {
  * Adds packages to the manifest in `dir` and to the lockfile, as exact versions. An install the folder shares with another checkout is set aside before npm runs
  * (detach.ts); when npm fails, the old install, the manifest and the lockfile are put back as they were.
  */
-export const installPackages = async (given: { readonly dir: string; readonly packages: readonly string[]; readonly dev: boolean; readonly lane?: string | undefined; readonly timeoutMs?: number | undefined } & ReturnType<typeof passThrough>, ports: NpmPorts): Promise<Installed> => {
-    const { dir, packages, dev, lane, timeoutMs, onOutput } = given
+export const installPackages = async (given: { readonly dir: string; readonly packages: readonly string[]; readonly dev: boolean; readonly lane?: string | undefined } & HandedOn, ports: NpmPorts): Promise<Installed> => {
+    const { dir, packages, dev, ...asked } = given
     const bad = packages.filter((spec) => !PACKAGE.test(spec))
     if (bad.length > 0) throw new UsageError(`${bad.join(", ")}: name packages of the registry (left-pad, @scope/name, either with @<version>), never an option, a path or a URL`)
     if (!existsSync(join(dir, "package.json"))) throw new Refusal("NPM_NO_MANIFEST", `${dir} has no package.json: run it in the folder of the package, or name it with --cwd`)
@@ -91,7 +92,7 @@ export const installPackages = async (given: { readonly dir: string; readonly pa
             for (const { file, bytes } of files) writeFileSync(file, bytes)
         }
         try {
-            const result = await ports.run({ kind: "install", label: "npm install", cwd: dir, lane, timeoutMs, onOutput, argv: ["npm", "install", "--save-exact", ...(dev ? ["--save-dev"] : []), "--no-audit", "--no-fund", "--", ...packages] })
+            const result = await ports.run({ ...asked, kind: "install", label: "npm install", cwd: dir, argv: ["npm", "install", "--save-exact", ...(dev ? ["--save-dev"] : []), "--no-audit", "--no-fund", "--", ...packages] })
             if (result.state !== "passed") {
                 undo()
                 return { result, saved: [], detached: detached ?? null }
@@ -124,7 +125,7 @@ export const npmInstallVerb = defineVerb({
     },
     run: async (context, flags) => {
         const ports = await npmPorts(context)
-        const { result, saved, detached } = await installPackages({ dir: context.cwd, packages: flags.packages, dev: flags.dev, lane: ports.lane, timeoutMs: timeoutMsOf(flags.timeout), ...passThrough(context) }, ports)
+        const { result, saved, detached } = await installPackages({ dir: context.cwd, packages: flags.packages, dev: flags.dev, lane: ports.lane, ...handedOn(context, flags.timeout) }, ports)
         if (saved.length > 0) ports.say(`saved ${saved.join(", ")}`)
         const outcome = outcomeOf(context, "npm install", "install", result)
         return { ...outcome, data: { ...outcome.data, saved, detached } }

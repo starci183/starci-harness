@@ -1,6 +1,6 @@
 import { laneIfAny } from "../../core/slot/holder.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { outcomeOf, passThrough, timeoutMsOf } from "../../shared/outcome.js"
+import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import { dockerBuild, dockerPorts } from "./docker.js"
 import { readWords } from "./words.js"
 
@@ -17,7 +17,7 @@ export const dockerBuildVerb = defineVerb({
     },
     run: async (context, flags) => {
         const words = readWords("build", flags.args)
-        const result = await dockerBuild(words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), timeoutMs: timeoutMsOf(flags.timeout), ...passThrough(context) }, dockerPorts)
+        const result = await dockerBuild(words, { cwd: context.cwd, lane: await laneIfAny(context.cwd), ...handedOn(context, flags.timeout) }, dockerPorts)
         return outcomeOf(context, "docker build", "appBuild", result)
     },
 })

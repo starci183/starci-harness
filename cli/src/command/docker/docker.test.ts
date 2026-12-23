@@ -2,7 +2,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
+import { EXIT_TIMEOUT } from "../../shared/exec.js"
+import type { RunOptions } from "../../shared/exec.js"
+import { TIMED_OUT } from "../../shared/heavy/index.js"
 import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
+import { handedOn } from "../../shared/outcome.js"
 import { dockerBuild, dockerDown, dockerUp } from "./docker.js"
 import type { DockerPorts } from "./docker.js"
 import { usageMb } from "./peak.js"
@@ -139,6 +143,26 @@ void test("down takes no place in the pool and passes docker's exit code on", as
     assert.deepEqual(calls, [["compose", "--project-name=x", "down"]])
     assert.equal(ended.exitCode, 17)
     assert.equal(ended.state, "failed")
+})
+
+void test("the facts of a step reach the docker client, in the pool and out of it, and a deadline is a stop", async () => {
+    const step = { env: { TAG: "7" }, timeoutMs: 5000, maxOutputBytes: 1000, priority: 3 }
+    const handed = handedOn({ json: true, step }, undefined)
+    const { ports, asked } = fake([])
+    await dockerBuild(readWords("build", ["."]), { cwd: ".", ...handed }, ports)
+    const [request] = asked
+    assert.ok(request)
+    assert.deepEqual({ env: request.env, timeoutMs: request.timeoutMs, maxOutputBytes: request.maxOutputBytes, priority: request.priority }, step)
+    const given: RunOptions[] = []
+    const ended = await dockerDown(readWords("down", []), { cwd: ".", ...handed }, {
+        ...ports,
+        client: (_args, _cwd, options) => {
+            given.push(options)
+            return Promise.resolve({ stdout: "", stderr: "", exitCode: EXIT_TIMEOUT, timedOut: true })
+        },
+    })
+    assert.deepEqual(given, [{ env: { TAG: "7" }, captureBytes: 1000, timeoutMs: 5000 }])
+    assert.deepEqual([ended.state, ended.exitCode, ended.reason], ["stopped", null, TIMED_OUT])
 })
 
 void test("docker's memory text is read in MiB", () => {

@@ -350,12 +350,12 @@ slots:
     holds: the one CLI package (starci-harness), how it is built and linted
     rule: the CLI is one package, cli/; CONTRIB-11
   - id: cli.entry
-    path: "cli/src/{main.ts,registry.ts}"
+    path: "cli/src/{main.ts,registry.ts,command-line.ts,call.ts}"
     presence: required
     requires:
       - cli/src/main.ts
       - cli/src/registry.ts
-    holds: the entry point and the registry, the only place verb types are erased
+    holds: the entry point, the registry (the only place verb types are erased), the reader of a command line, and the caller an orchestrator runs its steps through
     rule: CONTRIB-12
   - id: cli.verbs
     path:
@@ -378,9 +378,11 @@ slots:
     holds: test data a harness module's specs read and never compile (the sample host file the host-config specs parse)
     rule: CONTRIB-9
   - id: cli.shared
-    path: "cli/src/shared/*.ts"
+    path:
+      - "cli/src/shared/*.ts"
+      - "cli/src/shared/<group>/*.ts"
     presence: required
-    holds: the plumbing every module uses (verb standard, errors, git, exec, output, role, tree)
+    holds: the plumbing every module uses (verb standard, errors, git, exec, output, role, tree), and in a folder each the host store (state), the one door for heavy work (heavy) and the orchestrator of commands (orchestrate)
     rule: CONTRIB-13 no shell
 
   # --- packages: TypeScript in src/, built to dist/
