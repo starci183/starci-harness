@@ -105,7 +105,7 @@ On the phone list a table with `selectionMode` starts selecting on a long press 
 
 A list that navigates (docs, guides) marks the row of the page on screen with `isCurrent` (the selected fill, `aria-current="page"`), never with `state`.
 
-A `Section` head is ONE row: the label (14, 500) and an optional count or fact (12, muted words, no chip: it is a trait, `chip.choose.repeat`; only a count that is work waiting, `isAttention`, is a chip) at the start; at the end at most ONE thing, a navigation `Link variant="head"` (the label then an arrow `→` that slides about 3px on hover, the hover underline,
+A `Section` head is ONE row: the label (14, 500) and an optional count or fact (12, muted words, no chip: it is a trait, `chip.choose.repeat`; only a count that is work waiting, `isAttention`, is a chip) at the start; at the end at most ONE thing, the pill that shows its data another way (`tabs.choose.role:switch`), a navigation `Link variant="head"` (the label then an arrow `→` that slides about 3px on hover, the hover underline,
 the inherited size; distinct from the inline `↗` Link), an info `IconButton` or a text `Button` (the `border` look, the one control size) with no icon ("Gắn thêm provider" at the end of "Provider đã gắn  2"; never the commit). No description under the label: `description` is drawn as a caption (12, muted) below the list or table, with `caption`. A caption says what is above it (its source, its period); an instruction is read before what it explains, so it is never a caption: it stands above, as the first `Text` of the section or in the form's own field descriptions. Lint `starci-grammar/section-head-action`
 refuses any other `Button` (a commit, `size="lg"`, an icon) in the head action and more than one command.
 
