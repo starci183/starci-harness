@@ -2,12 +2,12 @@
 // and each of those packages' own npm test (CI's package jobs), never the CLI's suite; the FULL level of the train adds every package, the
 // CLI's tests, lint and CI's light gates (core/release/gate.ts).
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../landing/lane-state.js"
-import { CI_LIGHT_GATES, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
+import { ciLightGates, ESM_DIST, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
 import type { GateStep } from "./gate.js"
 import type { Affected } from "./affected.js"
 
@@ -29,10 +29,12 @@ const plan = (over: Partial<Affected> = {}): Affected => ({
     ...over,
 })
 
+const LIGHT = [["check", "shape"], ["contexts", "anchor"]]
+
 const named = (steps: readonly GateStep[]): string[] => steps.map((step) => `${step.kind} ${step.dir}${step.args === undefined ? "" : ` ${step.args.join(" ")}`}`)
 
 void test("the FAST level installs and builds each build order once, then typechecks each affected package, runs its publish checks and its own npm test; no lint, no CLI it does not need", () => {
-    const steps = named(harnessGateSteps(plan(), "dev", scriptsOf))
+    const steps = named(harnessGateSteps(plan(), "dev", scriptsOf, []))
     assert.deepEqual(steps, [
         "install packages/tsconfig",
         "install packages/grammar",
@@ -50,26 +52,53 @@ void test("the FAST level installs and builds each build order once, then typech
 
 void test("a package with bundles:check runs it at the FAST level, then its npm test; a typecheck its test already runs is not run twice", () => {
     const hfs = { "packages/hfs": { build: "tsc", typecheck: "tsc --noEmit", "bundles:check": "node scripts/sync-bundles.mjs --check", test: "npm run typecheck && node-test" } }
-    const steps = named(harnessGateSteps(plan({ packages: [{ name: "@starci/hfs", dir: "packages/hfs", build: ["packages/hfs"] }] }), "dev", (dir): Readonly<Record<string, string>> => (dir === "packages/hfs" ? hfs["packages/hfs"] : {})))
+    const steps = named(harnessGateSteps(plan({ packages: [{ name: "@starci/hfs", dir: "packages/hfs", build: ["packages/hfs"] }] }), "dev", (dir): Readonly<Record<string, string>> => (dir === "packages/hfs" ? hfs["packages/hfs"] : {}), []))
     assert.deepEqual(steps, ["install packages/hfs", "build packages/hfs", "declarations packages/hfs", "bundles packages/hfs", "test packages/hfs"])
 })
 
 void test("the FULL level lints a package once: a lint its npm test already runs is not a second step", () => {
     const pkg = { "packages/mail": { build: "tsc", typecheck: "tsc --noEmit", lint: "eslint .", test: "npm run typecheck && npm run lint && node --test" } }
-    const steps = named(harnessGateSteps(plan({ packages: [{ name: "@starci/mail", dir: "packages/mail", build: ["packages/mail"] }] }), "full", (dir): Readonly<Record<string, string>> => (dir === "packages/mail" ? pkg["packages/mail"] : {})))
+    const steps = named(harnessGateSteps(plan({ packages: [{ name: "@starci/mail", dir: "packages/mail", build: ["packages/mail"] }] }), "full", (dir): Readonly<Record<string, string>> => (dir === "packages/mail" ? pkg["packages/mail"] : {}), []))
     assert.ok(!steps.includes("lint packages/mail") && !steps.includes("typecheck packages/mail"), steps.join(", "))
     assert.ok(steps.includes("test packages/mail"))
 })
 
 void test("an affected CLI is installed, built and typechecked at the FAST level, never tested", () => {
-    const steps = named(harnessGateSteps(plan({ packages: [], harness: true }), "dev", scriptsOf))
+    const steps = named(harnessGateSteps(plan({ packages: [], harness: true }), "dev", scriptsOf, []))
     assert.deepEqual(steps, ["install cli", "build cli", "typecheck cli"])
 })
 
 void test("the FULL level keeps every test suite and adds lint, the CLI and CI's light gates", () => {
-    const steps = named(harnessGateSteps(plan(), "full", scriptsOf))
+    const steps = named(harnessGateSteps(plan(), "full", scriptsOf, LIGHT))
     for (const step of ["test packages/grammar", "test packages/gallery", "test cli", "lint packages/grammar", "lint cli", "declarations packages/grammar"]) assert.ok(steps.includes(step), step)
-    assert.deepEqual(steps.slice(-CI_LIGHT_GATES.length), CI_LIGHT_GATES.map((args) => `check . ${args.join(" ")}`))
+    assert.deepEqual(steps.slice(-3), ["check . check shape", "check . contexts anchor", "check . check esm-dist"])
+})
+
+void test("the FAST level runs CI's light gates first, on the tree's own built CLI, even when the lane left the CLI alone, and never esm-dist", () => {
+    const steps = named(harnessGateSteps(plan(), "dev", scriptsOf, LIGHT))
+    assert.deepEqual(steps.slice(0, 5), ["install cli", "build cli", "check . check shape", "check . contexts anchor", "install packages/tsconfig"])
+    assert.ok(!steps.includes(`check . ${ESM_DIST.join(" ")}`))
+    const own = named(harnessGateSteps(plan({ packages: [], harness: true }), "dev", scriptsOf, LIGHT))
+    assert.deepEqual(own, ["install cli", "build cli", "check . check shape", "check . contexts anchor", "typecheck cli"], "the CLI is prepared once")
+})
+
+void test("a red light gate refuses the FAST gate at once: the other light gates still run, no package step does", async () => {
+    const ran: string[] = []
+    const gate = await runHarnessGate("/r", plan(), "dev", scriptsOf, LIGHT, (_root, step) => {
+        ran.push(named([step])[0] ?? "")
+        return Promise.resolve(step.args?.includes("shape") === true ? { ok: false, output: "verdict: red" } : { ok: true, output: "" })
+    })
+    assert.deepEqual(ran, ["install cli", "build cli", "check . check shape", "check . contexts anchor"])
+    assert.equal(gate.verdict, "red")
+    assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.message]), [["HARNESS_GATE_CHECK", "check check shape in . failed: verdict: red"]])
+})
+
+void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
+    const listed = ciLightGates(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8")).map((args) => args.join(" "))
+    for (const known of ["check heavy-sites", "check secrets --all", "contexts anatomy"]) assert.ok(listed.includes(known), known)
+    for (const text of ["jobs: {}", "jobs: { gates: { strategy: { matrix: { include: [] } } } }"]) {
+        assert.throws(() => ciLightGates(text), (error: unknown) => error instanceof Error && "code" in error && error.code === "HARNESS_GATE_CI_LIST")
+    }
 })
 
 void test("a built declaration naming a .ts specifier is found; .js specifiers and a missing dist are clean", () => {
@@ -87,7 +116,7 @@ void test("a built declaration naming a .ts specifier is found; .js specifiers a
 
 void test("a red build skips what needs it, names the folder in a finding `lane gate` reads, and every other step still runs", async () => {
     const ran: string[] = []
-    const gate = await runHarnessGate("/r", plan(), "dev", scriptsOf, (_root, step) => {
+    const gate = await runHarnessGate("/r", plan(), "dev", scriptsOf, [], (_root, step) => {
         ran.push(`${step.kind} ${step.dir}`)
         return Promise.resolve(step.kind === "build" && step.dir === "packages/grammar" ? { ok: false, output: "TS2322 in src/a.ts" } : { ok: true, output: "" })
     })
@@ -95,7 +124,7 @@ void test("a red build skips what needs it, names the folder in a finding `lane 
     assert.deepEqual(ran, ["install packages/tsconfig", "install packages/grammar", "build packages/grammar"], "grammar's own steps and gallery (which builds against it) are skipped")
     assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.path]), [["HARNESS_GATE_BUILD", "packages/grammar"]])
     assert.deepEqual(blockingFindings(JSON.stringify({ ok: false, data: gate })), [{ code: "HARNESS_GATE_BUILD", path: "packages/grammar", message: gate.findings[0]?.message ?? "" }], "lane gate reads the verdict from the --json envelope")
-    const green = await runHarnessGate("/r", plan(), "dev", scriptsOf, () => Promise.resolve({ ok: true, output: "" }))
+    const green = await runHarnessGate("/r", plan(), "dev", scriptsOf, [], () => Promise.resolve({ ok: true, output: "" }))
     assert.equal(green.verdict, "green")
     assert.deepEqual(blockingFindings(JSON.stringify({ data: green })), [])
 })
@@ -105,7 +134,7 @@ void test("the typechecks of the folders run together, the other steps in order,
     let most = 0
     const release: (() => void)[] = []
     const started: string[] = []
-    const pending = runHarnessGate("/r", plan({ harness: true }), "dev", scriptsOf, async (_root, step) => {
+    const pending = runHarnessGate("/r", plan({ harness: true }), "dev", scriptsOf, [], async (_root, step) => {
         started.push(`${step.kind} ${step.dir}`)
         if (step.kind !== "typecheck") return { ok: true, output: "" }
         active += 1
@@ -122,7 +151,7 @@ void test("the typechecks of the folders run together, the other steps in order,
     })
     const gate = await pending
     assert.equal(most, 2)
-    assert.deepEqual(gate.steps.map((step) => `${step.kind} ${step.dir}`), named(harnessGateSteps(plan({ harness: true }), "dev", scriptsOf)).map((line) => line.replace(/ $/, "")))
+    assert.deepEqual(gate.steps.map((step) => `${step.kind} ${step.dir}`), named(harnessGateSteps(plan({ harness: true }), "dev", scriptsOf, [])).map((line) => line.replace(/ $/, "")))
     assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.path]), [["HARNESS_GATE_TYPECHECK", "cli"]])
     assert.equal(gate.verdict, "red")
 })
@@ -154,7 +183,7 @@ void test("a red package test names its failing tests from node's TAP and spec r
 
 void test("a red package test at the FAST level is a blocking finding `lane gate` reads with its failing names, and the rest of the gate still runs", async () => {
     const ran: string[] = []
-    const gate = await runHarnessGate("/r", plan(), "dev", scriptsOf, (_root, step) => {
+    const gate = await runHarnessGate("/r", plan(), "dev", scriptsOf, [], (_root, step) => {
         ran.push(`${step.kind} ${step.dir}`)
         return Promise.resolve(step.kind === "test" && step.dir === "packages/grammar" ? { ok: false, output: "not ok 1 - renders the empty state\nnpm error code 1" } : { ok: true, output: "" })
     })

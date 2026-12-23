@@ -13,7 +13,8 @@ import { inOrder } from "../../shared/sequential.js"
 
 const argvSchema = z.array(z.string().min(1)).min(1)
 
-const scheduleSchema = z.strictObject({
+/** A schedule a service registers with the host's own scheduler. */
+export const scheduleSchema = z.strictObject({
     kind: z.literal("schedule"),
     name: z.string().regex(/^StarCi [A-Za-z0-9][A-Za-z0-9 -]*$/, "a schedule is named StarCi <words>"),
     everyMinutes: z.number().int().min(1).max(1439).optional(),
@@ -133,7 +134,8 @@ export const loadHost = (dir: string = locateOps()): HostConfig => {
 
 const TOKEN = /\{(starci|node|state|shared-state|runtime|env:[A-Za-z_]\w*)\}/g
 
-const mainScript = (): string => join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
+/** The main.js of this CLI, the script a schedule runs. */
+export const mainScript = (): string => join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 
 const expandToken = (token: string): string =>
     token.replaceAll(TOKEN, (_, name: string) => {
@@ -327,7 +329,7 @@ export interface SchedulePlan {
  * its log, every token double-quoted. So the scheduler's command line holds one quoted path and never the service's own argv,
  * and `/s` strips only the outer pair of quotes, whatever the path holds (spaces, &, ^).
  */
-export const planSchedule = (service: HostService): SchedulePlan => {
+export const planSchedule = (service: HostService, source = "starci host install from ops/host.yaml"): SchedulePlan => {
     if (service.install.kind !== "schedule") throw new Refusal("HOST_NO_SCHEDULE", `${service.id} registers no schedule (install kind none)`)
     const schedule = service.install
     const batch = hostLauncherPath(service.id, "cmd")
@@ -335,7 +337,7 @@ export const planSchedule = (service: HostService): SchedulePlan => {
     const log = schedule.log === undefined ? "" : ` >> ${launcherToken(normalize(expandToken(schedule.log)))} 2>&1`
     const lines = [
         "@echo off",
-        `rem StarCi host service ${service.id}, written by starci host install from ops/host.yaml`,
+        `rem StarCi host service ${service.id}, written by ${source}`,
         `cd /d ${launcherToken(runtimeRoot())}`,
         ...Object.entries(schedule.env ?? {}).map(([key, value]) => `set ${launcherToken(key + "=" + expandToken(value))}`),
         `${expandArgv(schedule.argv).map(launcherToken).join(" ")}${log}`,
@@ -343,7 +345,7 @@ export const planSchedule = (service: HostService): SchedulePlan => {
     ]
     // A VBScript string doubles each quote it holds.
     const hidden = `${launcherToken(system32("cmd.exe"))} /d /s /c "${launcherToken(batch)}"`.replaceAll('"', '""')
-    const vbs = [`' StarCi host service ${service.id}, written by starci host install from ops/host.yaml: runs ${service.id}.cmd hidden and waits`, `CreateObject("WScript.Shell").Run "${hidden}", 0, True`, ""]
+    const vbs = [`' StarCi host service ${service.id}, written by ${source}: runs ${service.id}.cmd hidden and waits`, `CreateObject("WScript.Shell").Run "${hidden}", 0, True`, ""]
     const command = system32("wscript.exe")
     const rest = `//B //Nologo ${launcherToken(script)}`
     const tr = `${trToken(command)} ${rest}`
@@ -372,7 +374,7 @@ export const scheduleState = (plan: SchedulePlan, tasks: readonly ScheduledTask[
     const same = task.command.toLowerCase() === plan.action.command.toLowerCase() && task.arguments.trim().toLowerCase() === plan.action.arguments.toLowerCase()
     if (!same) return { state: "differs", evidence: `${plan.name} runs ${task.command} ${task.arguments}` }
     const stale = plan.launchers.find((launcher) => !existsSync(launcher.path) || readFileSync(launcher.path, "utf8") !== launcher.content)
-    if (stale !== undefined) return { state: "differs", evidence: `${stale.path} is missing or not what ops/host.yaml writes; starci host install ${plan.service} --execute` }
+    if (stale !== undefined) return { state: "differs", evidence: `${stale.path} is missing or not what the harness writes now` }
     if (!task.enabled) return { state: "disabled", evidence: `${plan.name} is disabled` }
     return { state: "installed", evidence: `${plan.name} runs ${plan.launchers.map((launcher) => launcher.path).join(", ")}` }
 }
@@ -432,9 +434,9 @@ const statusOf = async (service: HostService, config: HostConfig, tasks: readonl
     return { ...base, state, evidence: `${schedule?.evidence ?? "no schedule"}${hint}`, ...withSchedule }
 }
 
-const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string): ForeignTask[] => {
+const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string, owned: readonly string[]): ForeignTask[] => {
     if (typeof tasks === "string") return []
-    const ours = new Set(config.services.flatMap((service) => (service.install.kind === "schedule" ? [service.install.name.toLowerCase()] : [])))
+    const ours = new Set([...owned, ...config.services.flatMap((service) => (service.install.kind === "schedule" ? [service.install.name] : []))].map((name) => name.toLowerCase()))
     return tasks
         .filter((task) => /starci/i.test(task.name) && !ours.has(task.name.toLowerCase()))
         .map((task) =>
@@ -444,12 +446,12 @@ const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string)
         )
 }
 
-/** Reads every service of the host and the StarCi-named tasks it does not own; changes nothing. */
-export const hostStatus = async (config: HostConfig, services: readonly HostService[], cwd: string): Promise<HostStatus> => {
+/** Reads every service of the host and the StarCi-named tasks it does not own (`owned`: the schedules of ops/host-roles.yaml); changes nothing. */
+export const hostStatus = async (config: HostConfig, services: readonly HostService[], cwd: string, owned: readonly string[] = []): Promise<HostStatus> => {
     const tasks = process.platform === "win32" ? await listScheduledTasks(cwd) : []
     const statuses = await Promise.all(services.map((service) => statusOf(service, config, tasks, cwd)))
     const scheduler = process.platform === "win32" ? "schtasks" : "none"
-    return { platform: process.platform, services: statuses, others: foreignOf(config, tasks), scheduler: typeof tasks === "string" ? tasks : scheduler }
+    return { platform: process.platform, services: statuses, others: foreignOf(config, tasks, owned), scheduler: typeof tasks === "string" ? tasks : scheduler }
 }
 
 /** The services named and every service they require, ordered so that each comes after what it requires. */
@@ -626,11 +628,11 @@ const scheduled = (services: readonly HostService[], platform: string): { readon
 }
 
 /** Registers each named service's schedule (Windows: its launchers, then `schtasks /Create /F`, so a rerun replaces it); a dry run writes and runs nothing. */
-export const hostInstall = async (services: readonly HostService[], cwd: string, dry: boolean, platform: string): Promise<InstallOutcome[]> => {
+export const hostInstall = async (services: readonly HostService[], cwd: string, dry: boolean, platform: string, source?: string): Promise<InstallOutcome[]> => {
     assertSchedulable(platform)
     const { plans, skipped } = scheduled(services, platform)
     const installed = await inOrder(plans, async (service): Promise<InstallOutcome> => {
-        const plan = planSchedule(service)
+        const plan = planSchedule(service, source)
         if (!dry) {
             for (const launcher of plan.launchers) {
                 mkdirSync(dirname(launcher.path), { recursive: true })
