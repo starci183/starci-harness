@@ -84,16 +84,16 @@ pins:
     source: packages/eslint-grammar-common/package.json
     why: 'the Common layer of the StarCi Grammar component API lint (every renderer, prop and anatomy rule and the Fragment law), versioned with @starci/grammar; the family packages extend it and apps receive it as their peer.'
   '@starci/eslint-grammar-core':
-    version: 0.64.16
-    range: '~0.64.16'
+    version: 0.64.17
+    range: '~0.64.17'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-grammar-core/package.json
     why: 'the core Grammar family lint, versioned with @starci/grammar: Common''s checks with the core family selected; front ends compose this family package with the universal FE canon.'
   '@starci/eslint-grammar-offset-pop':
-    version: 0.64.6
-    range: '~0.64.6'
+    version: 0.64.7
+    range: '~0.64.7'
     group: starci
     install: registry
     side: fe
@@ -498,7 +498,7 @@ pins:
     side: fe
     why: 'the codegen preset of the front-end wire types (fe-stack codegen); the latest registry version on 2026-10-13.'
   'axios':
-    version: 1.20.0
+    version: 1.21.0
     group: framework
     side: fe
     why: 'the REST client of the front end for uploads, presigned URLs and auth endpoints (fe-stack rest).'
