@@ -102,8 +102,6 @@ pins:
   socket.io-client: {version: 4.8.3, group: framework, side: both, why: "the realtime client of the front end (hooks/socketio) and of the back-end realtime specs, which drive a gateway through it (a test library of the third-party owner rule)"}
   eventemitter2: {version: 6.4.9, group: framework, side: both, why: "in-process event emitter on the front end and inside @starci/bus (EventEmitterTransportAdapter for 1-Core server deployments); no back-end app file imports it"}
   '@heroicons/react': {version: 2.2.0, group: ui, side: fe}
-  '@dicebear/core': {version: 10.4.0, group: ui, side: fe, why: "a runtime dependency of the grammar's avatars; apps never import it"}
-  '@dicebear/styles': {version: 10.4.0, group: ui, side: fe, why: "a runtime dependency of the grammar's avatars; apps never import it"}
   next-themes: {version: 0.4.6, group: ui, side: fe}
   framer-motion: {version: 12.42.2, group: ui, side: fe}
   dayjs: {version: 1.11.21, group: framework, side: fe}

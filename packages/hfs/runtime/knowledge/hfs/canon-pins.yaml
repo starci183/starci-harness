@@ -552,16 +552,6 @@ pins:
     group: ui
     side: fe
     why: 'the base of the one application icon set (fe-stack icons, with @starci/heroicons for the glyphs it lacks); eslint-grammar-common (icon.mjs) admits @heroicons/react/24/outline and /16/solid.'
-  '@dicebear/core':
-    version: 10.4.0
-    group: ui
-    side: fe
-    why: 'runtime dependency of @starci/grammar for its seeded circle avatars; apps use the Avatar seed prop and never declare or import @dicebear/*; pinned with @dicebear/styles.'
-  '@dicebear/styles':
-    version: 10.4.0
-    group: ui
-    side: fe
-    why: 'runtime dependency of @starci/grammar supplying its fixed avatar DNA style; apps use the Avatar seed prop and never declare or import @dicebear/*; pinned with @dicebear/core.'
   'next-themes':
     version: 0.4.6
     group: ui

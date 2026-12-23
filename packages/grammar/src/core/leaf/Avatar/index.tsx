@@ -3,7 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
 import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
-import { avatarDataUri } from "./dicebear.js"
+import { avatarDataUri } from "./initialsImage.js"
 import { avatarHue, avatarInitials } from "./identity.js"
 import { PlainPressable } from "../../PlainPressable.js"
 import { navigationClassName } from "../../navigationClassNames.js"
