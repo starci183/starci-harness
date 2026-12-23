@@ -1,13 +1,21 @@
 import { createHash, randomUUID } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { dirname, join, relative, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
-import { captureGitSync } from "../../shared/git.js"
-import { projectIdFor } from "../../shared/state/ledger.js"
-import { profileTable } from "../../shared/state/history.js"
-import { withCore } from "../../shared/state/store.js"
+import { captureGitSync } from "../git.js"
+import { profileTable } from "../state/history.js"
+import { now, projectIdFor } from "../state/ledger.js"
+import { withCore } from "../state/store.js"
+import type { HeavyRules } from "./rules.js"
+import type { FigureSource } from "./types.js"
+import type { Workload } from "./workload.js"
+
+/**
+ * The memory figure of a command, best evidence first: what it took before on this host (the average of its last peaks with a margin), what the app declares
+ * (`heavyMemoryMiB` of application-stacks.yaml), what commands of its family took, else its kind's cap, which says that nothing measured it.
+ */
 
 /** One project-specific request and its current memory bounds. */
 export interface Demand {
@@ -15,14 +23,10 @@ export interface Demand {
     readonly key: string
     readonly file: string
     readonly estimateMb: number
+    readonly source: FigureSource
     readonly heapMb: number
     /** The hash of the command's family (`familyOf`), kept with its measurements so a new command of the family can be estimated from them. */
-    readonly family?: string
-    /**
-     * Nothing measured it: no reading of its own, no declared or flat budget, and no family estimate (`coldJudgement` found no evidence). Such a command
-     * may be probed (core/resources/heavy.ts `governed`): run at once for a short while to be measured.
-     */
-    readonly unmeasured?: boolean
+    readonly family: string
 }
 
 interface Observation {
@@ -45,11 +49,11 @@ const ensure = (db: DatabaseSync): void => {
     db.exec(profileTable)
     const columns = db.prepare("PRAGMA table_info(heavy_history)").all().map((column) => column.name)
     if (!columns.includes("family")) db.exec("ALTER TABLE heavy_history ADD COLUMN family TEXT")
-    // 1 on the figure of a probe stopped part way (`recordPartial`): a first estimate only, never a sample; a copy that knows no column writes null.
+    // 1 on the figure of a smoke stopped part way (`recordPartial`): a first estimate only, never a sample; a copy that knows no column writes null.
     if (!columns.includes("partial")) db.exec("ALTER TABLE heavy_history ADD COLUMN partial INTEGER")
 }
 
-/** Whether a heavy_history row holds the figure of a stopped probe (`recordPartial`) and no complete reading. */
+/** Whether a heavy_history row holds the figure of a stopped smoke (`recordPartial`) and no complete reading. */
 const isPartial = (row: { readonly partial?: unknown }): boolean => Number(row.partial) === 1
 
 const field = "heavyMemoryMiB"
@@ -87,7 +91,7 @@ export const familyOf = (label: string): string => {
     return words.slice(0, end < 0 ? words.length : end).slice(0, 6).join(" ")
 }
 
-/** How a command with no measurement of its own is estimated (.config/formula/tasks.yaml). */
+/** How a command with no measurement of its own is estimated (`cold` of .config/heavy.yaml). */
 export interface ColdRules {
     /** The margin over the highest measured peak of the commands it is estimated from. */
     readonly factor: number
@@ -105,7 +109,7 @@ const JOB = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.(?:(w\d+)\.?)?([a-f0-9]{12
  * folder a light check and the build that needs ten times its kind's cap are both a `build`. The same family measured in the same folder gives its highest
  * peak with the margin; the same family measured in `peers` other folders does too, but never above the cold default. Without either the cold default
  * stands, raised to the most any command of the kind took in this folder, and `evidence` is false. A warm measurement is never evidence for a cold run, and
- * the figure of a stopped probe (`recordPartial`) is no evidence for another command: it is a lower bound, so it may only raise the cold default.
+ * the figure of a stopped smoke (`recordPartial`) is no evidence for another command: it is a lower bound, so it may only raise the cold default.
  */
 export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly scope: string; readonly mode: string; readonly pool: string; readonly family: string }, fallback: number, cold: ColdRules): { readonly mb: number; readonly evidence: boolean } => {
     const measured = rows.flatMap((row) => {
@@ -126,8 +130,39 @@ export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: 
 /** The first estimate of a command never measured (`coldJudgement`). */
 export const coldEstimate = (rows: readonly Record<string, unknown>[], wanted: Parameters<typeof coldJudgement>[1], fallback: number, cold: ColdRules): number => coldJudgement(rows, wanted, fallback, cold).mb
 
-/** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. */
-export const demandFor = (cwd: string, kind: string, label: string, fallback: number, workers?: number, mode: Mode = "no-cache", cold?: ColdRules): Demand | undefined => {
+/** The clients whose work runs in a daemon: what the client's own tree takes says nothing of it. */
+const COMPOSE_UP = "docker-compose-up"
+const DOCKER_BUILD = "docker-build"
+const DAEMON_CLIENTS: ReadonlySet<string> = new Set([COMPOSE_UP, DOCKER_BUILD])
+
+/** Whether the command only asks a daemon to work, so its own process tree is never its figure. */
+export const asksDaemon = (program: string | undefined): boolean => program !== undefined && DAEMON_CLIENTS.has(program)
+
+/** The name `tools` of heavy.yaml and `heavyMemoryMiB` know a command by: its program, or what a docker client asks its daemon for. */
+export const programOf = (argv: readonly string[]): string | undefined => {
+    const program = argv[0] === undefined ? undefined : basename(argv[0]).replace(/\.exe$/iu, "")
+    if (program !== "docker") return program
+    if (argv[1] === "compose" && argv.includes("up")) return COMPOSE_UP
+    return argv[1] === "build" || (["buildx", "compose"].includes(argv[1] ?? "") && argv.includes("build")) ? DOCKER_BUILD : program
+}
+
+/** What a figure is asked for. */
+export interface Wanted {
+    readonly cwd: string
+    readonly kind: string
+    readonly label: string
+    /** The weight nothing measured: the kind's cap, or the tool's own. */
+    readonly fallback: number
+    readonly workers?: number | undefined
+    readonly mode?: Mode | undefined
+    readonly program?: string | undefined
+    /** It is measured from outside its client (`containerPeakMb`), so a reading of it counts although it asks a daemon. */
+    readonly measuredOutside?: boolean | undefined
+}
+
+/** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. Undefined outside a repository. */
+export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined => {
+    const { cwd, kind, label, fallback, workers, mode = "no-cache", program } = wanted
     let root = resolve(cwd)
     while (!existsSync(join(root, ".git")) && !existsSync(join(root, ".starcistacks", "application-stacks.yaml"))) {
         if (dirname(root) === root) return undefined
@@ -136,21 +171,26 @@ export const demandFor = (cwd: string, kind: string, label: string, fallback: nu
     const file = join(root, ".starcistacks", "application-stacks.yaml")
     const { key, path, legacy, tool, scope } = taskName(root, cwd, kind, label, mode, workers)
     const family = digest(familyOf(label.replaceAll(root, ".")))
+    const daemon = asksDaemon(program)
     return withCore((db) => {
-        const project = projectIdFor(db, root)
+        const base = { project: projectIdFor(db, root), file, key, family, heapMb: 0 }
         ensure(db)
-        const row = db.prepare("SELECT mb, heap FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
-        if (row) return { project, file, key, family, estimateMb: Number(row.mb), heapMb: Number(row.heap) }
+        const row = daemon && wanted.measuredOutside !== true ? undefined : db.prepare("SELECT mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(base.project, key)
+        if (row) return { ...base, estimateMb: Number(row.mb), heapMb: Number(row.heap), source: isPartial(row) ? "partial" : "history" }
         const node = existsSync(file) ? declaration(file)?.node : undefined
-        const declared: unknown = node?.getIn(path)
-        const prior: unknown = node?.get(legacy)
+        const budget = (value: unknown): number | undefined => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : undefined)
+        if (daemon) {
+            // Its key is the program's own name, which a person can write: no reading of the client could ever fill it in.
+            const mb = budget(node?.get(program))
+            return { ...base, estimateMb: mb ?? fallback, source: mb === undefined ? "cap" : "declared" }
+        }
+        const declared = budget(node?.getIn(path))
+        if (declared !== undefined) return { ...base, estimateMb: declared, source: "declared" }
         // A flat budget has no evidence of which cache state produced it. Never let it lower a cold start.
-        const flat = typeof prior === "number" && Number.isSafeInteger(prior)
-        const judged = flat ? { mb: Math.max(prior, fallback), evidence: true }
-            : cold === undefined ? { mb: fallback, evidence: false }
-                : coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family }, fallback, cold)
-        const given = typeof declared === "number" && Number.isSafeInteger(declared) && declared > 0
-        return { project, file, key, family, estimateMb: given ? declared : judged.mb, heapMb: 0, unmeasured: !given && !judged.evidence }
+        const flat = budget(node?.get(legacy))
+        if (flat !== undefined) return { ...base, estimateMb: Math.max(flat, fallback), source: "declared" }
+        const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family }, fallback, cold)
+        return { ...base, estimateMb: judged.mb, source: judged.evidence ? "family" : "cap" }
     })
 }
 
@@ -159,17 +199,17 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
     const { project, key, family } = demand
     ensure(db)
     const row = db.prepare("SELECT peaks, mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
-    // The figure of a stopped probe is replaced by the first complete reading, never averaged with it.
+    // The figure of a stopped smoke is replaced by the first complete reading, never averaged with it.
     const previous = row && !isPartial(row) ? JSON.parse(String(row.peaks)) as number[] : []
     const next = nextDemand(previous, Number(row?.mb ?? demand.estimateMb), observation, factor, window)
     if (!next) return undefined
     const heap = Math.max(Number(row?.heap ?? 0), observation.oom ? Math.ceil(observation.heapMb * factor) : 0)
-    db.prepare("INSERT OR REPLACE INTO heavy_history (project, job, peaks, mb, heap, family) VALUES (?, ?, ?, ?, ?, ?)").run(project, key, JSON.stringify(next.peaks), next.mb, heap, family ?? null)
+    db.prepare("INSERT OR REPLACE INTO heavy_history (project, job, peaks, mb, heap, family) VALUES (?, ?, ?, ?, ?, ?)").run(project, key, JSON.stringify(next.peaks), next.mb, heap, family)
     return next.mb
 }
 
 /**
- * Records the figure of a probe stopped part way (core/resources/heavy.ts `governed`): its peak so far with the probe's margin, `mb`. Marked partial, it is the
+ * Records the figure of a smoke stopped part way (smoke.ts): its peak so far with the smoke's margin, `mb`. Marked partial, it is the
  * command's first estimate only: no sample of the average (its window stays empty, so the first complete run replaces it, `recordDemand`), no evidence for
  * another command (`coldJudgement`) and never published as a budget (`syncMemory`). Over a row that exists it may raise the estimate, never lower it.
  * Called inside the same immediate transaction as the memory sample; returns the estimate the row holds now.
@@ -183,7 +223,7 @@ export const recordPartial = (db: DatabaseSync, demand: Demand, mb: number): num
         db.prepare("UPDATE heavy_history SET mb = ? WHERE project = ? AND job = ?").run(kept, project, key)
         return kept
     }
-    db.prepare("INSERT INTO heavy_history (project, job, peaks, mb, heap, family, partial) VALUES (?, ?, '[]', ?, 0, ?, 1)").run(project, key, mb, family ?? null)
+    db.prepare("INSERT INTO heavy_history (project, job, peaks, mb, heap, family, partial) VALUES (?, ?, '[]', ?, 0, ?, 1)").run(project, key, mb, family)
     return mb
 }
 
@@ -232,7 +272,7 @@ export const syncMemory = (demand: Demand): void => {
         if (!source) return
         const { text, node, doc } = source
         ensure(db)
-        // The figure of a stopped probe is a first estimate of this host, never a budget other checkouts seed from.
+        // The figure of a stopped smoke is a first estimate of this host, never a budget other checkouts seed from.
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? AND partial IS NOT 1 ORDER BY job").all(project)
         const block = memoryBlock(doc, learned)
         if (!block) return
@@ -251,3 +291,70 @@ export const syncMemory = (demand: Demand): void => {
         }
     })
 }
+
+/** One local run as measured. Command arguments, environment and child output are never kept. */
+export interface MemorySample {
+    readonly runId: string
+    readonly parentRunId?: string
+    readonly projectId?: string
+    readonly job?: string
+    readonly kind: string
+    readonly folder: string
+    readonly cacheMode: Mode
+    readonly inputs: Workload
+    readonly workers: number | null
+    readonly source: FigureSource
+    readonly sourceEstimateMb?: number
+    readonly estimateMb: number
+    readonly reservedMb: number
+    readonly peakMb: number | null
+    readonly deltaMb: number | null
+    readonly deltaPercent: number | null
+    readonly elapsedMs: number
+    readonly exitCode: number | null
+    readonly failed: boolean
+    readonly oom: boolean
+    readonly samples: number
+    readonly processesAtPeak: number
+    readonly hostTreeMb: number | null
+    readonly scope: "coordinator" | "nested" | "shared" | "command"
+    readonly measurement: "root-rss" | "cgroup-peak" | "tree-rss" | "unmeasured" | "largest-node" | "jest-proxy"
+    /** Set on a smoke: whether it ended by itself, or what stopped it. */
+    readonly smoke?: "finished" | "time" | "commit"
+    readonly nextMb?: number
+}
+
+/** What a run says about the figure of its command. */
+export interface Observed {
+    /** It ran to its own end with exit 0 (or, in-process, without an error). */
+    readonly success: boolean
+    readonly heapMb: number
+    /** The MiB a stopped smoke leaves as the first figure. */
+    readonly partialMb?: number | undefined
+    /** The peak is of a tree that was sampled, or read from outside (a container): never of a client that only asks a daemon. */
+    readonly measurable: boolean
+    /** Read from outside, so no count of samples judges it. */
+    readonly outside: boolean
+}
+
+/**
+ * Keeps one run's reading: a `heavy-memory` event, and the next figure of its command. Called inside the transaction that ends the run's row, so a run has
+ * ended and has been learned from, or neither.
+ */
+export const recordSample = (db: DatabaseSync, rules: HeavyRules, demand: Demand | undefined, sample: MemorySample, observed: Observed): void => {
+    const next = ((): number | undefined => {
+        if (demand === undefined || !observed.measurable) return undefined
+        if (sample.smoke === "time" || sample.smoke === "commit") return observed.partialMb === undefined ? undefined : recordPartial(db, demand, observed.partialMb)
+        // A command that ends before three samples has no true peak. Unrecorded it would keep its cold weight for good, so it is recorded as the most a run that short is given.
+        const command = sample.scope === "command"
+        const short = command && !observed.outside && sample.samples < 3 && sample.elapsedMs <= rules.shortRun.maxMs
+        const success = observed.success && (observed.outside || short || sample.samples >= 3) && sample.scope !== "shared"
+        const peakMb = short ? Math.max(sample.peakMb ?? 0, Math.min(rules.shortRun.mb, sample.estimateMb)) : sample.peakMb
+        return recordDemand(db, demand, { success, oom: sample.oom, peakMb, heapMb: observed.heapMb }, rules.safetyFactor, rules.historySize)
+    })()
+    db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), sample.kind, JSON.stringify({ ...sample, ...(next === undefined ? {} : { nextMb: next }) }))
+}
+
+/** Recent local runs, newest first; rows older copies wrote may lack any field. */
+export const memorySamples = (limit = 12): (Partial<MemorySample> & Pick<MemorySample, "kind" | "folder" | "estimateMb" | "reservedMb" | "peakMb" | "exitCode"> & { readonly at: string })[] =>
+    withCore((db) => db.prepare("SELECT at, data_json FROM host_events WHERE kind = 'heavy-memory' ORDER BY rowid DESC LIMIT ?").all(limit).map((row) => ({ at: String(row.at), ...JSON.parse(String(row.data_json)) as MemorySample })))

@@ -1,0 +1,497 @@
+import type { DatabaseSync } from "node:sqlite"
+import { Refusal } from "../errors.js"
+import { killPidTree, pidAlive } from "../exec.js"
+import { now } from "../state/ledger.js"
+import { logEvent } from "../state/slot-events.js"
+import { withCore } from "../state/store.js"
+import { commitFloorHeld, heavyRules, liveMachine } from "./host.js"
+import type { CgroupMemory, Machine } from "./host.js"
+import { heavyWeight } from "./rules.js"
+import type { HeavyRules } from "./rules.js"
+
+/**
+ * The pool every heavy command of the host shares: so much RAM (`ramLimitMb`) and page file (`pageLimitMb`), never more than the machine, or the cgroup of a
+ * pod or a job, has. A command books its figure in MiB, waits in one queue until that much is free, and gives it back when it ends. A CI job has a pool too,
+ * its own store's, which all its processes share.
+ *
+ * Its rows are `heavy_slots` of the host store (core.sqlite), which CLI copies of every age read and write: each counts the others' rows, so the columns only
+ * ever grow, nullable, and `waiting` and `running` keep their words. `runs` (ledger.ts) is the record beside it; nothing is admitted by it.
+ */
+
+const TABLE = `
+CREATE TABLE IF NOT EXISTS heavy_slots (
+  id TEXT PRIMARY KEY, pid INTEGER NOT NULL, child_pid INTEGER, kind TEXT NOT NULL, label TEXT NOT NULL, cwd TEXT NOT NULL,
+  state TEXT NOT NULL, at TEXT NOT NULL);
+`
+
+/** The columns that came after the first ones, each nullable, so a copy that knows none of them still reads and writes its own rows. */
+const COLUMNS = [
+    ["project_id", "TEXT"],
+    // The running command that started this one and waits for it.
+    ["parent_id", "TEXT"],
+    // Written by older copies only.
+    ["task", "TEXT"],
+    ["page_mb", "INTEGER"],
+    ["weight", "INTEGER"],
+    // The OS start of the holder and of its child, so a kill (`killHeavySlot`) can prove a pid is still the process that took the row.
+    ["pid_start", "TEXT"],
+    ["child_start", "TEXT"],
+    // When a followed server last did any work (server.ts).
+    ["worked_at", "TEXT"],
+    // 1 on the row of a smoke, so the host runs one at a time.
+    ["smoke", "INTEGER"],
+] as const
+
+/** Runs `work` on the host store with the pool's table in place, atomically: two processes never both take the last MiB. */
+const withPool = <T>(work: (db: DatabaseSync) => T): T =>
+    withCore((db) => {
+        db.exec(TABLE)
+        const known = new Set(db.prepare("PRAGMA table_info(heavy_slots)").all().map((column) => column.name))
+        for (const [name, type] of COLUMNS) if (!known.has(name)) db.exec(`ALTER TABLE heavy_slots ADD COLUMN ${name} ${type}`)
+        return work(db)
+    })
+
+/** One row of the pool: a heavy command running (its child's pid once spawned) or waiting for its MiB. */
+export interface HeavySlot {
+    readonly id: string
+    readonly projectId: string | null
+    /** The process that holds the row (the CLI that runs the command) and its OS start; null on a row an older copy wrote. */
+    readonly pid: number
+    readonly pidStart: string | null
+    /** The heavy command itself, once spawned, and when: the process the row maps to, which `killHeavySlot` kills. */
+    readonly childPid: number | null
+    readonly childStart: string | null
+    readonly parentId: string | null
+    /** When a server under this slot last did any work, once it is followed; null for any other command. */
+    readonly workedAt: string | null
+    /** It runs as the host's smoke: admitted at once to be measured, stopped at `smoke.maxSeconds`. */
+    readonly smoke: boolean
+    readonly source: "store"
+    readonly kind: string
+    readonly label: string
+    readonly cwd: string
+    /** The MiB it holds while it runs. */
+    readonly weight: number
+    readonly state: "running" | "waiting"
+    readonly at: string
+}
+
+const textOrNull = (value: unknown): string | null => (typeof value === "string" ? value : null)
+
+/**
+ * The MiB a row holds. Copies of the harness older than MiB bookings wrote a count of units and no `page_mb`: what such a command takes is unknown, so it
+ * holds the whole pool until it ends.
+ */
+const rowWeight = (rules: HeavyRules, row: Record<string, unknown>, wholePool: number): number =>
+    row.page_mb === null && row.weight !== null ? wholePool : typeof row.weight === "number" || typeof row.weight === "bigint" ? Number(row.weight) : heavyWeight(rules, String(row.kind))
+
+const slotOf = (rules: HeavyRules, row: Record<string, unknown>, wholePool: number): HeavySlot => ({
+    id: String(row.id),
+    projectId: textOrNull(row.project_id),
+    pid: Number(row.pid),
+    pidStart: textOrNull(row.pid_start),
+    childPid: row.child_pid === null ? null : Number(row.child_pid),
+    childStart: textOrNull(row.child_start),
+    parentId: textOrNull(row.parent_id),
+    workedAt: textOrNull(row.worked_at),
+    smoke: Number(row.smoke) === 1,
+    source: "store",
+    kind: String(row.kind),
+    label: String(row.label),
+    cwd: String(row.cwd),
+    weight: rowWeight(rules, row, wholePool),
+    state: row.state === "running" ? "running" : "waiting",
+    at: String(row.at),
+})
+
+/** Deletes the row of a holder that is gone and logs it (slot_events). */
+const dropDead = (db: DatabaseSync, row: Record<string, unknown>, by: string): void => {
+    db.prepare("DELETE FROM heavy_slots WHERE id = ?").run(String(row.id))
+    const child = row.child_pid === null || row.child_pid === undefined ? null : Number(row.child_pid)
+    logEvent(db, { action: "reclaimed", slot: `heavy ${String(row.id)}`, holder: String(row.label), pid: Number(row.pid), childPid: child, command: String(row.label), by, evidence: `dead: pid ${String(row.pid)} is not alive` })
+}
+
+const dropAllDead = (db: DatabaseSync, by: string): void => {
+    for (const row of db.prepare("SELECT id, pid, child_pid, label FROM heavy_slots").all()) if (!pidAlive(Number(row.pid))) dropDead(db, row, by)
+}
+
+/** What the pool can give, in MiB: all of it (`cap`), what free RAM holds of it now (`physical`), and what a command may take now (`free`). */
+export interface Room {
+    readonly cap: number
+    readonly physical: number
+    readonly free: number
+}
+
+/** The readings of one moment. */
+export interface Readings {
+    readonly freeMb: number
+    readonly commitMb: number | null
+    readonly pageFileMb: number
+    readonly totalMb: number
+    readonly cgroup: CgroupMemory | null
+}
+
+const readingsOf = (machine: Machine): Readings => {
+    const commitMb = machine.commitMb()
+    return { freeMb: machine.freeMb(), commitMb, pageFileMb: machine.pageFileMb(), totalMb: machine.totalMb, cgroup: machine.cgroup() }
+}
+
+/** The page file the pool may book: `pageLimitMb`, at most what the host has allocated; none where it reports no commit. */
+const pageLimitOf = (rules: HeavyRules, readings: Pick<Readings, "commitMb" | "pageFileMb">): number =>
+    readings.commitMb === null ? 0 : Math.max(0, Math.floor(Math.min(rules.pageLimitMb, readings.pageFileMb)))
+
+/** The RAM the pool may book: the least of `ramLimitMb`, the machine's RAM (rounded to what it was sold as) and its cgroup. Never nothing. */
+export const ramLimitOf = (rules: Pick<HeavyRules, "ramLimitMb">, readings: Pick<Readings, "totalMb" | "cgroup">): number =>
+    Math.max(1, Math.min(rules.ramLimitMb ?? Infinity, Math.max(readings.totalMb, Math.round(readings.totalMb / 1024) * 1024), readings.cgroup?.limitMb ?? Infinity))
+
+/** The whole pool, RAM and page file. */
+export const poolCapMb = (rules: HeavyRules, readings: Readings): number => ramLimitOf(rules, readings) + pageLimitOf(rules, readings)
+
+/** What the running commands hold: their MiB, the part of it beyond free RAM, and what of it was admitted too recently to show in the readings. */
+export interface Used {
+    readonly used: number
+    readonly page: number
+    readonly recent: number
+}
+
+/** The free readings are already net of what running commands took; only the bookings of the ramp are not in them yet. Pure. */
+export const poolRoom = (rules: HeavyRules, readings: Readings, { used, page, recent }: Used): Room => {
+    const available = (mb: number): number => Math.max(0, Math.floor(mb))
+    const cap = poolCapMb(rules, readings)
+    const physical = available(Math.min(readings.freeMb, readings.cgroup?.roomMb ?? Infinity) - recent)
+    const commit = readings.commitMb === null ? Infinity : available(readings.commitMb - rules.commitFloorMb - recent)
+    const free = Math.max(0, Math.min(cap - used, physical + Math.max(0, pageLimitOf(rules, readings) - page), commit))
+    return { cap, physical, free }
+}
+
+/** What one admission says: the load of the pool, and why the command judged may not start. */
+export interface HostLoad {
+    readonly freeMb: number
+    readonly cap: number
+    readonly used: number
+    readonly running: number
+    readonly floors: readonly string[]
+    /** The MiB a new command may take now: none while a floor holds. */
+    readonly free: number
+    readonly need: number
+    readonly admits: boolean
+    readonly reason: string
+}
+
+/** What one admission is judged on. */
+export interface Judged {
+    readonly room: Room
+    readonly used: number
+    readonly running: number
+    readonly need: number
+    readonly what?: string
+    readonly floors?: readonly string[]
+    readonly freeMb?: number
+    /** Nothing but what waits for it runs, and waiting could not make more room: it starts on what there is. */
+    readonly alone?: boolean
+}
+
+/** A command starts when its MiB fit in the pool and in what is free, and no floor holds. Pure. */
+export const admission = (rules: Pick<HeavyRules, "maxHeavyCommands">, judged: Judged): HostLoad => {
+    const { room, used, running, need, floors = [], freeMb = 0, alone = false } = judged
+    const { cap } = room
+    const full = !alone && (used + need > cap || need > room.free)
+    const limited = rules.maxHeavyCommands !== undefined && running >= rules.maxHeavyCommands
+    const held = floors.length > 0 || limited
+    const inUse = `${String(used)} of ${String(cap)} MiB in use${room.free >= cap - used ? "" : `, ${String(room.free)} free now`}`
+    const reasons = [...floors, ...(limited ? [`heavy command limit ${String(rules.maxHeavyCommands)} reached`] : []), ...(full ? [`${inUse}; ${judged.what ?? "the next command"} needs ${String(need)} MiB`] : [])]
+    return { freeMb, cap, used, running, floors, free: held ? 0 : room.free, need, admits: !held && !full, reason: reasons.length === 0 ? inUse : reasons.join("; ") }
+}
+
+/** The head of the queue: the commands a running one waits for come first, whenever they asked, then the oldest. Pure. */
+export const headOf = <S extends Pick<HeavySlot, "state" | "parentId">>(slots: readonly S[]): S | undefined => {
+    const waiting = slots.filter((slot) => slot.state === "waiting")
+    return waiting.find((slot) => slot.parentId !== null) ?? waiting[0]
+}
+
+type Row = Record<string, unknown>
+
+const recentMb = (rules: HeavyRules, rows: readonly Row[], cap: number, nowMs: number): number => {
+    const from = nowMs - rules.commitRampSeconds * 1000
+    return rows.filter((row) => Date.parse(String(row.at)) >= from).reduce((total, row) => total + rowWeight(rules, row, cap), 0)
+}
+
+/**
+ * The page bookings that count: those of the commands that work. A row that waits for a heavy command it started takes no more than it has, and that is in the
+ * free readings already; its booking would be a second charge for it, and the bookings of many waiting checks held the head of the queue for good.
+ */
+const pageMbOf = (rows: readonly Row[], waitedFor: ReadonlySet<unknown>): number => rows.filter((row) => !waitedFor.has(row.id)).reduce((sum, row) => sum + Number(row.page_mb), 0)
+
+/** Every row of the pool, the running ones and the waiting ones in the order they are served, and the ids of the rows something waits under or runs under. */
+const rowsOf = (db: DatabaseSync): { readonly running: Row[]; readonly order: Row[]; readonly parents: ReadonlySet<unknown> } => {
+    const rows = db.prepare("SELECT * FROM heavy_slots ORDER BY rowid").all()
+    const waiting = rows.filter((row) => row.state !== "running")
+    return {
+        running: rows.filter((row) => row.state === "running"),
+        // A command that a running one waits for can let that one end: never behind one that only came earlier.
+        order: [...waiting.filter((row) => row.parent_id !== null), ...waiting.filter((row) => row.parent_id === null)],
+        parents: new Set(rows.map((row) => row.parent_id).filter((id) => id !== null)),
+    }
+}
+
+/**
+ * Whether the pool is locked for good. Every running command waits for one that itself waits in the queue, so none will end first, and none of those waiting
+ * fits in what the bookings leave. A single running command that nothing waits under disproves it: it can end. Memory taken by others is no proof either:
+ * it may come back. Pure.
+ */
+export const deadlocked = (running: readonly { readonly id: unknown; readonly weight: number }[], waiting: readonly { readonly parent: unknown; readonly weight: number }[], parents: ReadonlySet<unknown>, cap: number): boolean => {
+    if (running.some((row) => !parents.has(row.id))) return false
+    const left = cap - running.reduce((sum, row) => sum + row.weight, 0)
+    return waiting.filter((row) => row.parent !== null).every((row) => row.weight > left)
+}
+
+export const HEAVY_DEFERRED = "HEAVY_DEFERRED"
+
+/** What a command asks the pool for. */
+export interface Booking {
+    readonly id: string
+    readonly projectId: string | null
+    readonly kind: string
+    readonly label: string
+    readonly cwd: string
+    readonly mb: number
+    /** The rows it runs under, outermost first. */
+    readonly parents: readonly string[]
+}
+
+interface Tried {
+    readonly load: HostLoad
+    /** Who runs, when the command has to wait; null once it is admitted. */
+    readonly holders: readonly string[] | null
+    readonly place: number
+    readonly smoke: boolean
+}
+
+/** One try, atomically. The row joins the queue in order; `smokeAtMb` is the free memory it may start at as the host's one smoke. */
+const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self: { readonly pid: number; readonly startedAt: string }, smokeAtMb: number | undefined): Tried => {
+    // Read before the store is locked: the commit query takes up to half a second.
+    const readings = readingsOf(machine)
+    const disk = machine.floors(booking.cwd, rules)
+    const cap = poolCapMb(rules, readings)
+    return withPool((db) => {
+        const nowMs = machine.nowMs()
+        const at = new Date(nowMs).toISOString()
+        dropAllDead(db, `${booking.label} (pid ${String(self.pid)})`)
+        // Nothing books more than the pool: a command larger than it runs alone.
+        const need = Math.min(booking.mb, cap)
+        db.prepare("INSERT INTO heavy_slots (id, project_id, pid, pid_start, kind, label, cwd, weight, page_mb, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'waiting', ?) ON CONFLICT (id) DO NOTHING").run(booking.id, booking.projectId, self.pid, self.startedAt, booking.kind, booking.label, booking.cwd, need, at)
+        const running = rowsOf(db).running
+        const parent = [...booking.parents].reverse().find((id) => running.some((row) => row.id === id)) ?? null
+        db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parent, need, booking.id)
+        const { order, parents } = rowsOf(db)
+        const weigh = (row: Row): number => rowWeight(rules, row, cap)
+        const used = running.reduce((sum, row) => sum + weigh(row), 0)
+        const recent = recentMb(rules, running, cap, nowMs)
+        const page = pageMbOf(running, parents)
+        const room = poolRoom(rules, readings, { used, page, recent })
+        const others = running.filter((row) => !booking.parents.includes(String(row.id)))
+        const ancestorsMb = used - others.reduce((sum, row) => sum + weigh(row), 0)
+        // Nothing but its own ancestors runs, and they wait for it. What it needs beyond the pool will never be free, and on CI nothing outside the pool gives
+        // memory back either: it starts on what there is instead of waiting for good, or of being refused.
+        const alone = others.length === 0 && (machine.ci || booking.mb > cap - ancestorsMb)
+        const commit = commitFloorHeld(readings.commitMb, rules.commitFloorMb, alone ? 0 : need, recent)
+        const load = admission(rules, { room, used, running: others.length, need, what: booking.label, floors: [...disk, ...commit], freeMb: readings.freeMb, alone })
+        const start = (smoke: boolean): void => {
+            db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_mb = ?, smoke = ? WHERE id = ?").run(at, Math.max(0, need - room.physical), smoke ? 1 : null, booking.id)
+        }
+        // A smoke starts ahead of the queue and past the sum: the free memory, nothing subtracted, is enough, the floors hold and no other smoke runs.
+        const limited = rules.maxHeavyCommands !== undefined && others.length >= rules.maxHeavyCommands
+        if (smokeAtMb !== undefined && readings.freeMb >= smokeAtMb && disk.length === 0 && commitFloorHeld(readings.commitMb, rules.commitFloorMb, 0, recent).length === 0 && !limited && !running.some((row) => Number(row.smoke) === 1)) {
+            start(true)
+            return { load, holders: null, place: 0, smoke: true }
+        }
+        const nested = order.filter((row) => row.parent_id !== null)
+        if (parent !== null && others.length > 0 && nested.at(-1)?.id === booking.id && deadlocked(running.map((row) => ({ id: row.id, weight: weigh(row) })), order.map((row) => ({ parent: row.parent_id, weight: weigh(row) })), parents, cap)) {
+            throw new Refusal(HEAVY_DEFERRED, `${booking.label} needs ${String(need)} MiB and can never start: ${running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB)`).join(", ")} hold the pool of ${String(cap)} MiB, and each waits for a command that waits too. It gives way, being the youngest, so that the others can end`)
+        }
+        const next = nextOf({ rules, readings, running, order, used, room, weigh, nowMs, ci: machine.ci })
+        if (next?.id !== booking.id || !load.admits) {
+            const place = Math.max(0, order.findIndex((row) => row.id === booking.id))
+            const queued = place === 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
+            return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place, smoke: false }
+        }
+        start(false)
+        return { load, holders: null, place: 0, smoke: false }
+    })
+}
+
+/**
+ * Who may start now. The head of the queue, except while it does not fit and holding the others back would not help it: then the first that fits. Holding
+ * them back helps only when what runs in the pool, once ended, would let the head in. A command that takes more than it booked can make a head look
+ * hopeless for as long as such commands keep coming, so every `outside.passSeconds` nothing new passes for `outside.drainSeconds`.
+ */
+const nextOf = (given: { readonly rules: HeavyRules; readonly readings: Readings; readonly running: readonly Row[]; readonly order: readonly Row[]; readonly used: number; readonly room: Room; readonly weigh: (row: Row) => number; readonly nowMs: number; readonly ci: boolean }): Row | undefined => {
+    const { ci, rules, readings, running, order, used, room, weigh, nowMs } = given
+    const head = order[0]
+    if (head === undefined || weigh(head) <= room.free) return head
+    // What would come back: every running command but those that wait for the head itself.
+    const ancestors = new Set<Row>()
+    for (let row = running.find((one) => one.id === head.parent_id); row !== undefined && !ancestors.has(row);) {
+        ancestors.add(row)
+        const above = row.parent_id
+        row = running.find((one) => one.id === above)
+    }
+    const returned = used - [...ancestors].reduce((sum, row) => sum + weigh(row), 0)
+    // Nothing else runs and waiting makes no more room for it (`tryAcquire` alone): it is its turn.
+    if (ancestors.size === running.length && (ci || weigh(head) > room.cap - (used - returned))) return head
+    const emptied = poolRoom(rules, { ...readings, freeMb: readings.freeMb + returned, commitMb: readings.commitMb === null ? null : readings.commitMb + returned, cgroup: readings.cgroup === null ? null : { ...readings.cgroup, roomMb: readings.cgroup.roomMb + returned } }, { used: used - returned, page: 0, recent: 0 }).free
+    const waited = nowMs - Date.parse(String(head.at))
+    const { passSeconds, drainSeconds } = rules.outside
+    const draining = waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000
+    const pass = weigh(head) > emptied ? !draining : waited < rules.backfillSeconds * 1000
+    return pass ? order.find((row) => weigh(row) <= room.free) ?? head : head
+}
+
+/** What a command was given. */
+export interface Admitted {
+    readonly reservedMb: number
+    readonly freeMb: number
+    readonly smoke: boolean
+}
+
+/** How often a waiting command prints its place, so a hook that waits does not look hung. */
+const WAIT_LINE_MS = 60_000
+
+/** The line of a waiting command: its place, why it waits (the MiB or a floor) and who runs. Waiting holds nothing. */
+export const waitLine = (label: string, place: number, load: Pick<HostLoad, "cap" | "need" | "reason">, holders: readonly string[]): string =>
+    `${label} waits for memory (${String(load.need)} of the ${String(load.cap)} MiB of the pool): ${place === 0 ? "first in the queue" : `${String(place)} ahead of it`}; ${load.reason}; running: ${holders.join("; ") || "none"}`
+
+/**
+ * Waits until the pool admits the command, first come, first served, holding nothing, and re-judging the rules, the floors and the free memory at every
+ * poll. There is no limit to the wait: only a proven deadlock is refused (HEAVY_DEFERRED). Whoever was admitted calls `release`.
+ */
+export const acquire = async (machine: Machine, booking: Booking, self: { readonly pid: number; readonly startedAt: string }, options: { readonly smokeAtMb?: number | undefined; readonly say: (line: string) => void }): Promise<Admitted> => {
+    const started = machine.nowMs()
+    let printed: number | undefined
+    try {
+        for (;;) {
+            const rules = machine.rules()
+            const tried = tryAcquire(machine, rules, booking, self, options.smokeAtMb)
+            const waitedMs = machine.nowMs() - started
+            if (tried.holders === null) {
+                if (printed !== undefined) withPool((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), booking.label, JSON.stringify({ kind: booking.kind, cwd: booking.cwd, waitedMs, pid: self.pid })))
+                return { reservedMb: tried.load.need, freeMb: tried.load.freeMb, smoke: tried.smoke }
+            }
+            if (printed === undefined || machine.nowMs() - printed >= WAIT_LINE_MS) {
+                options.say(waitLine(booking.label, tried.place, tried.load, tried.holders))
+                printed = machine.nowMs()
+            }
+            await machine.sleep(rules.pollSeconds * 1000)
+        }
+    } catch (error: unknown) {
+        release(booking.id)
+        throw error
+    }
+}
+
+/** Gives the MiB of a row back. */
+export const release = (id: string): void => {
+    withPool((db) => db.prepare("DELETE FROM heavy_slots WHERE id = ?").run(id))
+}
+
+/** Records the command itself on the row, so `slot list` shows it and `slot kill` reaches it. */
+export const recordChild = (id: string, pid: number): void => {
+    withPool((db) => db.prepare("UPDATE heavy_slots SET child_pid = ?, child_start = ? WHERE id = ?").run(pid, now(), id))
+}
+
+/** What a running row holds now. */
+export const bookedOf = (id: string): { readonly weight: number; readonly pageMb: number } =>
+    withPool((db) => {
+        const row = db.prepare("SELECT weight, page_mb FROM heavy_slots WHERE id = ?").get(id)
+        return { weight: Number(row?.weight ?? 0), pageMb: Number(row?.page_mb ?? 0) }
+    })
+
+/** Books a followed server at what it takes, and records when it last worked; the start of the watch counts as work. */
+export const rebook = (id: string, booking: { readonly weight: number; readonly pageMb: number }, worked: boolean | undefined): void => {
+    withPool((db) => db.prepare("UPDATE heavy_slots SET weight = ?, page_mb = ?, worked_at = CASE WHEN ? OR worked_at IS NULL THEN ? ELSE worked_at END WHERE id = ? AND state = 'running'").run(booking.weight, booking.pageMb, worked === true ? 1 : 0, now(), id))
+}
+
+/** Every row of a live process, running first; rows of a process that is gone are dropped on the way. */
+export const heavySlots = (rules: HeavyRules = heavyRules(), machine: Machine = liveMachine()): HeavySlot[] => {
+    const cap = poolCapMb(rules, readingsOf(machine))
+    return withPool((db) => {
+        dropAllDead(db, `pid ${String(process.pid)}`)
+        return db.prepare("SELECT * FROM heavy_slots ORDER BY state, at").all().map((row) => slotOf(rules, row, cap))
+    })
+}
+
+/** The load of the pool now, judged for the head of the queue when one waits, and the floors held for work in `cwd`. */
+export const hostLoad = (rules: HeavyRules = heavyRules(), machine: Machine = liveMachine(), cwd: string = process.cwd()): HostLoad => {
+    const readings = readingsOf(machine)
+    const cap = poolCapMb(rules, readings)
+    const head = headOf(heavySlots(rules, machine))
+    const { used, page, recent, running } = withPool((db) => {
+        const rows = rowsOf(db)
+        return { running: rows.running.length, used: rows.running.reduce((sum, row) => sum + rowWeight(rules, row, cap), 0), recent: recentMb(rules, rows.running, cap, machine.nowMs()), page: pageMbOf(rows.running, rows.parents) }
+    })
+    const room = poolRoom(rules, readings, { used, page, recent })
+    return admission(rules, { room, used, running, need: head?.weight ?? 1, ...(head === undefined ? {} : { what: head.label }), floors: machine.floors(cwd, rules), freeMb: readings.freeMb })
+}
+
+/** What a kill of a heavy slot found or did (`killHeavySlot`). */
+export interface HeavyKill {
+    readonly id: string
+    readonly label: string
+    readonly pid: number
+    readonly childPid: number | null
+    /** The process whose tree is (or would be) killed: the heavy command (the child) once spawned, else the row's holder. */
+    readonly target: number
+    readonly evidence: string
+    readonly killed: boolean
+    /** The holder was already gone: the row was only reclaimed. */
+    readonly reclaimedOnly: boolean
+}
+
+/** How far a recorded start may sit from the OS's reading of it and still be the same process (the child's is stamped right after its spawn). */
+const START_MATCH_MS = 2000
+
+/**
+ * The last resort on a heavy slot (`starci slot kill heavy <id>`): kills the process tree of the heavy command the row maps to (its child, else its
+ * holder while nothing is spawned yet) and deletes the row, logged in slot_events. Refused HEAVY_SLOT_UNKNOWN for no such row of the store, SLOT_KILL_UNPROVEN when the row records no start to match, and SLOT_KILL_REUSED when the pid now runs a process
+ * started at another time. A holder already gone is not killed: its row is reclaimed. Dry unless `execute`; `startOf`, `alive` and `kill` are seams.
+ */
+export const killHeavySlot = (
+    id: string,
+    given: { readonly execute: boolean; readonly by: string; readonly startOf: (pid: number) => number | null; readonly alive?: (pid: number) => boolean; readonly kill?: (pid: number) => boolean },
+    rules: HeavyRules = heavyRules(),
+): HeavyKill => {
+    const alive = given.alive ?? pidAlive
+    const row = withPool((db) => {
+        const found = db.prepare("SELECT * FROM heavy_slots WHERE id = ?").get(id)
+        return found === undefined ? undefined : slotOf(rules, found, 0)
+    })
+    if (row === undefined) throw new Refusal("HEAVY_SLOT_UNKNOWN", `no heavy slot ${id} in the host store (starci slot list heavy)`)
+    const childPid = row.childPid
+    const child = childPid !== null && alive(childPid)
+    const target = child ? childPid : row.pid
+    const recorded = child ? row.childStart : row.pidStart
+    const base = { id, label: row.label, pid: row.pid, childPid: row.childPid, target }
+    if (!alive(row.pid)) {
+        const evidence = `dead: pid ${String(row.pid)} is not alive`
+        if (given.execute) {
+            withPool((db) => {
+                dropDead(db, { id, pid: row.pid, child_pid: row.childPid, label: row.label }, `${given.by} (slot kill: nothing left to kill)`)
+            })
+        }
+        return { ...base, evidence, killed: false, reclaimedOnly: given.execute }
+    }
+    if (recorded === null) throw new Refusal("SLOT_KILL_UNPROVEN", `heavy ${id} (${row.label}) records no start for pid ${String(target)}: it cannot be proven to be the process that took the row`)
+    const started = given.startOf(target)
+    if (started === null) throw new Refusal("SLOT_KILL_UNPROVEN", `the host does not report the start of pid ${String(target)}: it cannot be proven to be the process of heavy ${id}`)
+    if (Math.abs(started - Date.parse(recorded)) > START_MATCH_MS) {
+        throw new Refusal("SLOT_KILL_REUSED", `pid ${String(target)} now runs a process started ${new Date(started).toISOString()}, not the one heavy ${id} recorded (${recorded}): nothing is killed`)
+    }
+    const evidence = `pid ${String(target)} (${child ? "the heavy command" : "its holder"}) alive since ${new Date(started).toISOString()}`
+    if (!given.execute) return { ...base, evidence, killed: false, reclaimedOnly: false }
+    ;(given.kill ?? killPidTree)(target)
+    withPool((db) => {
+        db.prepare("DELETE FROM heavy_slots WHERE id = ?").run(id)
+        logEvent(db, { action: "killed", slot: `heavy ${id}`, holder: row.label, pid: row.pid, childPid: row.childPid, command: row.label, by: given.by, evidence: `killed the process tree of pid ${String(target)}: ${evidence}` })
+    })
+    return { ...base, evidence, killed: true, reclaimedOnly: false }
+}
