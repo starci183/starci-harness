@@ -1,8 +1,8 @@
 // Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
 import { Column, Entity, PrimaryColumn } from "typeorm"
 
-@Entity({ schema: "public", name: "identity_sessions" })
-/** One device session, mapped from public.identity_sessions of the baseline migration (the tables of @starci/auth). */
+@Entity({ schema: "{{identitySchema}}", name: "identity_sessions" })
+/** One device session, mapped from {{identitySchema}}.identity_sessions of the baseline migration (the tables of @starci/auth). */
 export class IdentitySessionEntity {
     /** The session id. */
     @PrimaryColumn({ name: "id", type: "uuid" })

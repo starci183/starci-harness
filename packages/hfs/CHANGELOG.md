@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.71 - 2026-12-23
+
+- The managed sign-in entities (slot `be.identity.sign-in`) state the schema of the database that holds them, read from `hfs.json` `databases` (`identity`, else `core`), instead of `public`: an app whose identity service has its own schema reads its own session tables. An app on `public` renders the same files.
+
 ## 6.18.70 - 2026-12-23
 
 - The shape review asks the shared questions in neutral words, then the questions of the app's own Grammar, read from its `hfs.json`.
