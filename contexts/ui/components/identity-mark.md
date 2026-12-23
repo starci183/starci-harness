@@ -35,7 +35,8 @@ A name belongs to its own set: `zalo` is a channel, not a diagram icon. All of t
 | technologies | `logos/techLogos.ts`, aliases in `ext/graph/diagram/techIcons.tsx` | `postgresql`, `mongodb`, `mysql`, `redis`, `express`, `nestjs`, `nodedotjs`, `docker`, `kubernetes`, `rabbitmq`, `apachekafka`, `nginx`, `graphql`, `typescript`, `javascript`, `go`, `python`, `react`, `nextdotjs`, `elasticsearch`, `minio`, `jest`, `rust`; aliases `postgres`, `pg`, `mongo`, `nodejs`, `node`, `kafka`, `k8s`, `nextjs`, `next`, `golang`, `nest`, `elastic`, `ts`, `js`, `rs`; `database` and `service` are outline marks, no brand | a `MermaidDiagram` node's icon |
 | options | `logos/coreLogos.ts`; the prop `logo` of a `RadioGroup` or `Select` option (`LogoSource`) | by name `google`, `github`, `claude`, `openai`, `messenger`, `zalo`; any other channel or technology above by its exported constant (`logo: redisLogo`, `logo: tiktokLogo`) | an option, before its label |
 
-A `ShareTargets` target takes no name: the app passes the logo itself. No component draws the logo of a company that only a sentence mentions.
+An avatar given as data (a list row's `leading`, a tile's `mark`, a `DescriptionList` `lead`) takes a logo of the Grammar as `mark: { logo: <BrandMark name={facebookLogo} /> }`,
+and the owner's own file as `src`. A `ShareTargets` target takes no name: the app passes the logo itself. No component draws the logo of a company that only a sentence mentions.
 
 ## IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt)
 
