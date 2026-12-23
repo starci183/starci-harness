@@ -21,10 +21,10 @@ const coverOf = (thing: LoadedShapes): string | null => {
     return file === undefined ? null : pictureOf(thing, file)
 }
 
-const STATUS_TONE = { none: "neutral", waiting: "neutral", open: "danger", stale: "warning", reviewed: "success" } as const
-/** The order a coordinator reads them: what is wrong, what changed, what waits, what nobody looked at, what is done. */
-const STATUSES: readonly ShapeStatus[] = ["open", "stale", "waiting", "none", "reviewed"]
-const openOf = (thing: LoadedShapes): readonly ShapeFinding[] => (thing.review?.findings ?? []).filter((finding) => finding.verdict === "open")
+const STATUS_TONE = { none: "neutral", waiting: "neutral", owner: "danger", open: "danger", stale: "warning", reviewed: "success" } as const
+/** The order a coordinator reads them: what the owner must answer, what is wrong, what is to be looked at again, what waits, what nobody looked at, what is done. */
+const STATUSES: readonly ShapeStatus[] = ["owner", "open", "stale", "waiting", "none", "reviewed"]
+const openOf = (thing: LoadedShapes): readonly ShapeFinding[] => thing.review?.open ?? []
 const statusWords = (thing: LoadedShapes, labels: Labels): string => (thing.status === "open" ? fill(labels.shapeOpenCount, { n: openOf(thing).length }) : labels.shapeStatuses[thing.status])
 /** Where the review stands, on a picture; a public gallery says nothing of reviews. */
 const badgeOf = (thing: LoadedShapes, labels: Labels) => (data.isPublic ? {} : { badge: { label: statusWords(thing, labels), tone: STATUS_TONE[thing.status] } })
