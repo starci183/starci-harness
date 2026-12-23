@@ -62,8 +62,8 @@ const npmOf = async (root: string, asked: string[] = [], other: Readonly<Record<
     }
 }
 
-/** npm down as npm behaves: the ping fails, while `npm view` still answers from its local cache, so an answer alone proves nothing. */
-const downOf = async (root: string): Promise<LaneQuestions> => ({ ...(await npmOf(root)), reachable: () => Promise.reject(new Refusal("DEPS_REGISTRY_UNREACHABLE", "npm ping failed: ENOTFOUND")) })
+/** npm down as npm behaves: the reachability question fails, while `npm view` still answers from its local cache, so an answer alone proves nothing. */
+const downOf = async (root: string): Promise<LaneQuestions> => ({ ...(await npmOf(root)), reachable: () => Promise.reject(new Refusal("DEPS_REGISTRY_UNREACHABLE", "npm view failed: ENOTFOUND")) })
 
 const gate = async (root: string, ask: LaneQuestions, profile: "app" | "harness" = "harness"): Promise<string[]> => {
     const said: string[] = []
