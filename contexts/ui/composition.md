@@ -35,7 +35,9 @@ ranks below the name it qualifies. Peer regions settle their anchors independent
 
 A name is said once. A title stands outside its surface, on the ground, and the surface does not open with a second title. Two levels are right only
 when the outer heading names a group of two or more things and each inner name tells one of them apart (a grid of tiles). One surface under one
-heading has one title; a smaller title inside that repeats or narrows it goes.
+heading has one title; a smaller title inside that repeats or narrows it goes (lint
+`starci-fe/no-heading-above-card`, R354). SAP Fiori drops one of the two when a section holds only a table or a chart; Cloudscape puts no container in a
+container; Shopify draws no second card for a nested section.
 
 ### HIERARCHY-3 Reading order is task order
 DOM, reading and focus order run prerequisite, decision, consequence, support. Help follows what it explains; an
