@@ -169,7 +169,7 @@ export const hostLoadVerb = defineVerb({
                   ]
                 : [`who holds memory: unknown, the process table could not be read (${holders.unreadable})`]
         const message = [
-            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; free RAM ${String(load.freeMb)} MB`,
+            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; ${String(load.cores.used)} of ${String(load.cores.cap)} cores booked; free RAM ${String(load.freeMb)} MB`,
             `default MiB for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")}`,
             ...runningTable,
             ...idleTable,

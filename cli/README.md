@@ -155,7 +155,9 @@ command whose call says that a stop would leave work behind (`restartable: false
 **The pool.** All heavy work of the host shares `ramLimitMb` of RAM (absent: all the machine has) and `pageLimitMb` of page file, never more than the machine, or the
 cgroup of a pod or a job, has. No RAM is kept in reserve. A command starts when its figure fits in what the bookings leave, in the free memory with the unbooked page file, and in the
 free commit over `commitFloorMb`, and the drive it works on has its disk floor free. What was admitted in the last `commitRampSeconds` counts against the readings, which do not show
-it yet. A figure larger than the pool books all of it and runs alone. The rows are `heavy_slots` of core.sqlite, one store per host that every checkout, worktree and
+it yet. A figure larger than the pool books all of it and runs alone.
+The pool books cores beside MiB, all the machine has less one: a test run its workers, any other child one, a command that waits for its own child none. A test run is given the cores that are
+free, at least one, and hears how many through `onStart`; everything else waits until a core is free. The rows are `heavy_slots` of core.sqlite, one store per host that every checkout, worktree and
 installed copy resolves alike, and the store's lock serialises the admissions. A row names its holder and its child, each with its start, and goes the moment the command ends; the row of a dead
 holder is dropped at the next admission.
 

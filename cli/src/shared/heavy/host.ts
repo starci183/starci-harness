@@ -1,5 +1,5 @@
 import { readFileSync, statfsSync } from "node:fs"
-import { freemem, totalmem } from "node:os"
+import { availableParallelism, freemem, totalmem } from "node:os"
 import { dirname, join, posix } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
@@ -196,6 +196,8 @@ export const heavyRules = (): HeavyRules => {
 export interface Machine {
     readonly rules: () => HeavyRules
     readonly totalMb: number
+    /** Its logical cores. */
+    readonly cores: number
     readonly freeMb: () => number
     /** The free commit, null where the host reports none. */
     readonly commitMb: () => number | null
@@ -218,6 +220,7 @@ export const heavyFloors = (rules: HeavyRules, cwd: string): string[] => floorsH
 export const liveMachine = (): Machine => ({
     rules: heavyRules,
     totalMb: Math.floor(totalmem() / 1_048_576),
+    cores: availableParallelism(),
     freeMb: hostFreeMb,
     commitMb: freeCommitMb,
     watchCommitMb: readCommitMb,

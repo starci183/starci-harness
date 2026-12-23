@@ -92,6 +92,25 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
     assert.equal(must(calls[1]).env.STARCI_WORKER_HEAP_MB, "1536")
 })
 
+void test("a test run hears the workers it was given at its start, runs with them, and teaches the figure of a run of that size", async () => {
+    const cwd = mkdtempSync(join(store.dir, "workers-"))
+    spawnSync("git", ["init", "-q"], { cwd })
+    const three = steadyMachine({ testWorkers: "100%", shortRun: { maxMs: 60_000, mb: 512 } }, { cores: 4 })
+    const argvs: (readonly string[])[] = []
+    const seen = doorOn(three, (argv, at, options) => {
+        argvs.push(argv)
+        return captureTool(process.execPath, ["-e", "setTimeout(() => {}, 1500)"], at, options)
+    })
+    const heard: (number | undefined)[] = []
+    const jest = (label: string): Promise<RunResult> => runOn(seen, { kind: "test", label, cwd, argv: ["node", "jest"], workers: 2, restartable: false, onStart: ({ workers }) => { heard.push(workers) } })
+    const both = await Promise.all([jest("first"), jest("second")])
+    assert.deepEqual(heard, [2, 1])
+    assert.deepEqual(both.map((one) => one.workers).toSorted(), [1, 2])
+    assert.deepEqual(argvs.map((argv) => argv.find((part) => part.startsWith("--maxWorkers"))), ["--maxWorkers=2", "--maxWorkers=1"])
+    const jobs = withCore((db) => db.prepare("SELECT job FROM heavy_history WHERE job LIKE 'test.%'").all().map((row) => String(row.job).split(".")[3])).toSorted()
+    assert.deepEqual(jobs, ["w1", "w2"])
+})
+
 void test("the peak of a docker client is never its figure, and one read from outside is", async () => {
     const cwd = mkdtempSync(join(store.dir, "docker-"))
     spawnSync("git", ["init", "-q"], { cwd })
