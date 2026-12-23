@@ -176,7 +176,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · API · States · Keyboard · Look
 - [grammars/offset-pop/components/keys.md](../grammars/offset-pop/components/keys.md) · 3 KB — Only in `@starci/grammar/offset-pop`.
   - sections: Job · Choose · Space · API · States · Keyboard · Look
-- [grammars/offset-pop/components/objects.md](../grammars/offset-pop/components/objects.md) · 2 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
+- [grammars/offset-pop/components/objects.md](../grammars/offset-pop/components/objects.md) · 3 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
   - sections: Job · Choose · Variants · Size · States · Keyboard · Look · API · Owner split · Rules
 - [grammars/offset-pop/components/speech.md](../grammars/offset-pop/components/speech.md) · 3 KB — Contract: speech `roles[].speech`.
   - sections: Job · Choose · API · States · Keyboard · Look · Owner split · Rules

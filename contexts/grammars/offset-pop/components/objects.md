@@ -11,7 +11,8 @@ Which component: [pick/state/offset-pop-objects.shape](../pick/state/offset-pop-
 ## Variants
 
 `Ticket isUsed`: the stub is torn off and the face stamped; its `action` moves onto the stub as the second-rank button. `FinishScreen album` and
-`earnedId`: the sticker that lands. There is no look prop; a sticker's `shape` and `tone` are its identity in the chapter.
+`earnedId`: the sticker that lands. `FinishScreen note`: one line on the torn stub, what the reader takes along; without it no stub is drawn.
+There is no look prop; a sticker's `shape` and `tone` are its identity in the chapter.
 
 The Common components this family draws another way (`Alert`, `Toast`, `Dialog`, `Drawer`, `EmptyNotice`, `Skeleton`, list rows) keep their API; how they look is
 [look.md](../look.md).
