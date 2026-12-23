@@ -1,6 +1,6 @@
 import { readFileSync, statfsSync } from "node:fs"
 import { join, posix } from "node:path"
-import { captureToolSync } from "../../shared/exec.js"
+import { captureTool, captureToolSync } from "../../shared/exec.js"
 
 /**
  * The host's readings beside the heavy-command count (core/resources/heavy.ts): the free space of the drive a heavy command writes to, the one floor
@@ -46,6 +46,18 @@ export const cgroupRoomMb = (roomMb: number, read: (file: string) => string = (f
     return room
 }
 
+const commitShell = (): string => join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+const COMMIT_QUERY = ["-NoProfile", "-NonInteractive", "-Command", "$os = Get-CimInstance Win32_OperatingSystem -Property FreeVirtualMemory; $pages = (Get-CimInstance Win32_PageFileUsage | Measure-Object AllocatedBaseSize -Sum).Sum; [Console]::Out.Write(('{0},{1}' -f $os.FreeVirtualMemory,$pages))"]
+
+/** Keeps one answer of the commit query as the reading of the next COMMIT_READING_MS. */
+const keepReading = (run: { readonly exitCode: number; readonly stdout: string }): number | null => {
+    const [free, pages] = run.stdout.trim().split(",")
+    const kb = Number(free)
+    allocatedPageMb = run.exitCode === 0 && Number.isSafeInteger(Number(pages)) && Number(pages) > 0 ? Number(pages) : 0
+    commitReading = { atMs: Date.now(), mb: run.exitCode === 0 && Number.isFinite(kb) && kb > 0 ? Math.floor(kb / 1024) : null }
+    return commitReading.mb
+}
+
 /**
  * The commit charge the host can still give, in MB, on Windows (Win32_OperatingSystem FreeVirtualMemory): a process that cannot commit its memory
  * fails to start (STATUS_COMMITMENT_LIMIT, exit 3221225773) or dies in its first fork however much RAM is free, and on a host whose processes commit
@@ -54,13 +66,17 @@ export const cgroupRoomMb = (roomMb: number, read: (file: string) => string = (f
 export const freeCommitMb = (): number | null => {
     if (process.platform !== "win32") return null
     if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb
-    const shell = join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-    const run = captureToolSync(shell, ["-NoProfile", "-NonInteractive", "-Command", "$os = Get-CimInstance Win32_OperatingSystem -Property FreeVirtualMemory; $pages = (Get-CimInstance Win32_PageFileUsage | Measure-Object AllocatedBaseSize -Sum).Sum; [Console]::Out.Write(('{0},{1}' -f $os.FreeVirtualMemory,$pages))"], process.cwd(), 10_000)
-    const [free, pages] = run.stdout.trim().split(",")
-    const kb = Number(free)
-    allocatedPageMb = run.exitCode === 0 && Number.isSafeInteger(Number(pages)) && Number(pages) > 0 ? Number(pages) : 0
-    commitReading = { atMs: Date.now(), mb: run.exitCode === 0 && Number.isFinite(kb) && kb > 0 ? Math.floor(kb / 1024) : null }
-    return commitReading.mb
+    return keepReading(captureToolSync(commitShell(), COMMIT_QUERY, process.cwd(), 10_000))
+}
+
+/**
+ * `freeCommitMb` without blocking: what a running command is watched with (a probe's commit floor, heavy.ts `governed`), since the query takes a third of a
+ * second that a synchronous read would take from the output the CLI collects. Null where `freeCommitMb` is.
+ */
+export const readCommitMb = async (): Promise<number | null> => {
+    if (process.platform !== "win32") return null
+    if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb
+    return keepReading(await captureTool(commitShell(), COMMIT_QUERY, process.cwd(), { timeoutMs: 10_000 }).catch(() => ({ exitCode: 1, stdout: "" })))
 }
 
 /** The free space of the drive holding `path`, in MB, as this user may use it; null when the drive cannot be read. */

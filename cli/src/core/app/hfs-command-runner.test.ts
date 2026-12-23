@@ -77,3 +77,23 @@ void test("the packages lint estimates packages only and side lint keeps its who
     }
     assert.deepEqual(scopes, [join(state, "packages"), undefined])
 })
+
+void test("the app's own commands and a fixing lint are never probed; a check's lint, typecheck and unit tests may be", async () => {
+    const asked: (boolean | undefined)[] = []
+    const record = (_kind: HeavyKind, _label: string, _cwd: string, options: RunOptions): Promise<never> => {
+        asked.push(options.restartable)
+        return Promise.reject(new Error("stop before launch"))
+    }
+    const node = hfsNodeRunner(record)
+    await assert.rejects(node({ kind: "eslint", label: "app check lint eslint be", cwd: state, args: ["eslint-list.cjs", "job.json"], maxBuffer: 1024 }), /stop before launch/)
+    await assert.rejects(node({ kind: "eslint", label: "app check lint stylelint fe", cwd: state, args: ["stylelint", "--fix"], maxBuffer: 1024 }), /stop before launch/)
+    const argv = process.argv
+    process.argv = [...argv, "--fix"]
+    try {
+        await assert.rejects(node({ kind: "eslint", label: "app check lint eslint be", cwd: state, args: ["eslint-list.cjs", "job.json"], maxBuffer: 1024 }), /stop before launch/)
+    } finally {
+        process.argv = argv
+    }
+    await assert.rejects(hfsCommandRunner(record)({ kind: "test", label: "release gate test:integration", cwd: state, argv: ["npm", "run", "test:integration"], env: {} }), /stop before launch/)
+    assert.deepEqual(asked, [undefined, false, false, false])
+})

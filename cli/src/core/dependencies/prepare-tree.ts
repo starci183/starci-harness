@@ -23,7 +23,7 @@ export type ScriptRunner = (root: string, script: string, label: string) => Prom
 
 /** `npm run <script> --silent --if-present` at `root` under a heavy build slot (core/resources/heavy.ts). */
 export const runPrepareScript: ScriptRunner = (root, script, label) =>
-    withHeavySlot("build", `${label}: npm run ${script}`, root, {}, (held) => captureNpm(["run", script, "--silent", "--if-present"], root, held.options))
+    withHeavySlot("build", `${label}: npm run ${script}`, root, { restartable: false }, (held) => captureNpm(["run", script, "--silent", "--if-present"], root, held.options))
 
 /**
  * Runs `scripts` in order at `root` and stops at the first that fails. Returns the scripts that ran green, the failure (undefined when all

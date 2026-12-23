@@ -104,7 +104,7 @@ export const materialiseHooks = async (root: string, worktree: string): Promise<
     const folder = join(worktree, hooks)
     const hooksPathSet = async (): Promise<boolean> => (await declaredHooksPath(worktree)) !== undefined
     if ((!existsSync(folder) || !(await hooksPathSet())) && declaresHusky(worktree)) await installHuskyFromMain(root, worktree)
-    if (!existsSync(folder) && declaresPrepare(worktree)) await withHeavySlot("build", "npm run prepare", worktree, { timeoutMs: 120_000 }, (held) => captureNpm(["run", "--silent", "prepare"], worktree, held.options)).catch(() => undefined)
+    if (!existsSync(folder) && declaresPrepare(worktree)) await withHeavySlot("build", "npm run prepare", worktree, { timeoutMs: 120_000, restartable: false }, (held) => captureNpm(["run", "--silent", "prepare"], worktree, held.options)).catch(() => undefined)
     if (!existsSync(folder)) {
         const source = join(await mainCheckout(root), hooks)
         if (existsSync(source)) cpSync(source, folder, { recursive: true, dereference: true })

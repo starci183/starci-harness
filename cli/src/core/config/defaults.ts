@@ -12,7 +12,13 @@ export const resourceDefaults = {
         "commitRampSeconds": 60,
         "sampleIntervalMs": 250,
         "diskFloorMb": 15360,
-        "diskWarnMb": 51200
+        "diskWarnMb": 51200,
+        "probe": {
+            "minFreeMb": 8192,
+            "maxSeconds": 180,
+            "margin": 1.5,
+            "kinds": ["tsc", "eslint", "test"]
+        }
     },
     "liveness.yaml": {
         "heavy": {

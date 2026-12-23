@@ -104,6 +104,9 @@ type NodeRequest = HeavyNodeRequest & {
  * (`heavyTimeoutMinutes`); one that names `workers` caps a test run's workers at them. Each runs under its heap cap, a test run with the workers the RAM
  * free at its admission holds (`withHeavySlot`); `onAdmit` is told what it was admitted with, and the answer carries the tree's measured RAM peak (`peakProbe`).
  */
+/** Whether a node tool @starci/hfs runs rewrites sources: `--fix` in its own arguments, or in the check's (ESLint's list runner reads it from its job file). */
+const fixes = (args: readonly string[], check: readonly string[] = process.argv): boolean => args.includes("--fix") || check.includes("--fix")
+
 export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): HeavyNodeRun => async (request: NodeRequest) => {
     let peakMb: number | undefined
     const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
@@ -125,6 +128,8 @@ export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): 
             ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
             ...(request.files === undefined ? {} : { files: request.files }),
             ...(request.workers === undefined ? {} : { workers: request.workers }),
+            // A fixing run (`app check --fix`, a linter given --fix) rewrites sources at its end: a stop then could leave one half written, so it is never probed.
+            ...(fixes(request.args) ? { restartable: false } : {}),
         },
         async (held) => {
             request.onAdmit?.({ workers: held.test?.workers, heapMb: held.heapMb })
@@ -184,7 +189,9 @@ export const sizedTestArgv = (argv: readonly string[], held: Held): readonly str
  */
 export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0] & { readonly onAdmit?: ((admitted: { readonly heapMb?: number | undefined }) => void) | undefined }) => {
     let peakMb: number | undefined
-    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { program: programOf(request.argv), baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
+    // The app's own commands (its stack's installs and compose, a release gate's world suites, its CI-parity steps): what a stop part way leaves, the harness
+    // cannot vouch for, so none is probed.
+    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { program: programOf(request.argv), restartable: false, baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
         request.onAdmit?.({ heapMb: held.heapMb })
         const run = withOomNote(await capture(request.kind === "test" ? sizedTestArgv(request.argv, held) : request.argv, request.cwd, held.options), held)
         return {

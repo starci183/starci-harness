@@ -31,7 +31,7 @@ resort. Every slot of the host is a row of core.sqlite, that every CLI copy reso
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
 
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
-reserves memory in MiB for each compiler, linter, build, install or test run. Demand comes from the job’s recent peaks, the app declaration or the initial process budget. The host sets its ceiling, pagefile fraction, reserves and disk thresholds in `.config/resources.yaml`
+reserves memory in MiB for each compiler, linter, build, install or test run. Demand comes from the job’s recent peaks, the app declaration or the initial process budget; a command nothing measured is probed first: it starts at once to be measured and, stopped at its limit, queues again on what it took. The host sets its ceiling, pagefile fraction, reserves and disk thresholds in `.config/resources.yaml`
 ([defaults](../../.config.example/resources.yaml)). A gate acquires resources as its steps start. Running web and API servers
 hold no queue reservations.
 

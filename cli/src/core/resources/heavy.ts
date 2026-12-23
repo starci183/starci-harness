@@ -1,4 +1,4 @@
-import { demandFor, recordDemand, syncMemory } from "./memory-history.js"
+import { demandFor, recordDemand, recordPartial, syncMemory } from "./memory-history.js"
 import { allocation, parentKey } from "../../shared/allocation.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { randomBytes } from "node:crypto"
@@ -11,7 +11,7 @@ import { z } from "zod"
 import { EXIT_HOST_HELD, Refusal } from "../../shared/errors.js"
 import { killPidTree, pidAlive } from "../../shared/exec.js"
 import type { RunOptions } from "../../shared/exec.js"
-import { COMMIT_FLOOR_MB, COMMIT_RAMP_SECONDS, cgroupRoomMb, commitFloorHeld, floorsHeld, freeCommitMb, pageFileMb, readFloors } from "./host-floors.js"
+import { COMMIT_FLOOR_MB, COMMIT_RAMP_SECONDS, cgroupRoomMb, commitFloorHeld, floorsHeld, freeCommitMb, pageFileMb, readCommitMb, readFloors } from "./host-floors.js"
 import { captureGitSync } from "../../shared/git.js"
 import { workloadSchema } from "../services/machines.js"
 import { peakProbe } from "../../shared/peak-rss.js"
@@ -32,6 +32,9 @@ import { followServer, serverBooking } from "./server-booking.js"
 export type HeavyKind = "tsc" | "eslint" | "test" | "build" | "appBuild" | "install" | "uat"
 
 const HEAVY_KINDS = ["tsc", "eslint", "test", "build", "appBuild", "install", "uat"] as const
+
+/** The kinds a probe may be (`probe.kinds` of resources.yaml): never an install, an app's own build or a container, whose stop part way leaves work behind it. */
+const PROBE_KINDS = ["tsc", "eslint", "test", "build"] as const
 
 /** The memory free for heavy commands, in MB: the free RAM, and on Windows never more than the free commit (`freeCommitMb`). */
 export const hostFreeMb = (): number => {
@@ -66,6 +69,12 @@ const heavySchema = z.strictObject({
     ramReserveMb: z.number().int().nonnegative().optional(),
     pageBudgetMb: z.number().int().nonnegative().optional(),
     diskFloorMb: z.number().int().nonnegative(),
+    /**
+     * The probe (`governed`): a command nothing measured (memory-history.ts `Demand.unmeasured`) of one of `kinds` starts at once, ahead of the queue, while
+     * the free memory is at least `minFreeMb` (nothing subtracted), the floors hold and no other probe runs on the host; it is stopped at `maxSeconds`, or
+     * when the free commit falls under `commitFloorMb`, and then queued again booked at its peak so far times `margin`. Absent: nothing is probed.
+     */
+    probe: z.strictObject({ minFreeMb: z.number().int().nonnegative(), maxSeconds: z.number().positive(), margin: z.number().min(1), kinds: z.array(z.enum(PROBE_KINDS)) }).optional(),
     /** The free space under which `lane gate` warns and lists the landed worktrees that can be removed (core/resources/disk-warning.ts); default 50 GB, never under the floor. */
     diskWarnMb: z.number().int().nonnegative().optional(),
     pollSeconds: z.number().positive(),
@@ -296,6 +305,8 @@ const ensureTables = (db: DatabaseSync): void => {
     // When a followed server last did any work (core/resources/server-booking.ts); null on every other row.
     if (!columns.includes("worked_at")) db.exec("ALTER TABLE heavy_slots ADD COLUMN worked_at TEXT")
     if (!columns.includes("child_start")) db.exec("ALTER TABLE heavy_slots ADD COLUMN child_start TEXT")
+    // 1 on the row of a probe (`governed`), so the host runs one at a time; a copy that knows no probe writes null and never probes.
+    if (!columns.includes("probe")) db.exec("ALTER TABLE heavy_slots ADD COLUMN probe INTEGER")
 }
 
 /** A heavy_slots row as a slot. */
@@ -308,6 +319,7 @@ const slotOf = (rules: HeavyRules, row: Record<string, unknown>): HeavySlot => (
     childStart: typeof row.child_start === "string" ? row.child_start : null,
     parentId: typeof row.parent_id === "string" ? row.parent_id : null,
     workedAt: typeof row.worked_at === "string" ? row.worked_at : null,
+    probe: Number(row.probe) === 1,
     kind: String(row.kind),
     label: String(row.label),
     cwd: String(row.cwd),
@@ -370,6 +382,8 @@ export interface HeavySlot {
     readonly parentId: string | null
     /** When a server under this slot last did any work, once it is followed (core/resources/server-booking.ts); null for any other command. */
     readonly workedAt: string | null
+    /** It runs as the host's probe (`governed`): admitted at once to be measured, stopped at `probe.maxSeconds` of resources.yaml. */
+    readonly probe: boolean
     readonly source: "store"
     readonly kind: string
     readonly label: string
@@ -412,7 +426,8 @@ const tryAcquire = (
     totalMb?: number,
     commitMb: number | null = null,
     pageMb?: number,
-): { readonly load: HostLoad; readonly holders: string[] | null; readonly place: number } =>
+    probeFreeMb?: number,
+): { readonly load: HostLoad; readonly holders: string[] | null; readonly place: number; readonly probe: boolean } =>
     withGovernor((db) => {
         ensureTables(db)
         for (const row of db.prepare("SELECT id, pid, child_pid, label FROM heavy_slots").all()) if (!pidAlive(Number(row.pid))) dropDead(db, row, `${slot.label} (pid ${String(process.pid)})`)
@@ -434,6 +449,13 @@ const tryAcquire = (
         const held = ancestors.reduce((sum, row) => sum + rowWeight(rules, row), 0)
         if (held + weight > budget.cap) throw new Refusal(HEAVY_DEFERRED, slot.label + " exceeds host capacity with its ancestors")
         const load = admission(rules, { used, running: running.length - ancestors.length, budget, weight, what: slot.label, floors: [...floors, ...commit], freeMb, ...(totalMb === undefined ? {} : { totalMb }) })
+        // A probe starts at once, ahead of the queue and past the sum: the free memory, nothing subtracted, is at least probe.minFreeMb, the floors (disk,
+        // commit, the command limit) hold and no other probe runs on the host.
+        const limited = rules.maxHeavyCommands !== undefined && running.length - ancestors.length >= rules.maxHeavyCommands
+        if (probeFreeMb !== undefined && freeMb >= probeFreeMb && floors.length === 0 && commit.length === 0 && !limited && db.prepare("SELECT 1 FROM heavy_slots WHERE state = 'running' AND probe = 1").get() === undefined) {
+            db.prepare("UPDATE heavy_slots SET state = 'running', probe = 1, at = ?, page_mb = ? WHERE id = ?").run(now(), Math.max(0, weight - budget.physical), slot.id)
+            return { load: { ...load, reason: `${load.reason}; probed` }, holders: null, place: 0, probe: true }
+        }
         // Descendants can release an ancestor. Do not strand them behind a waiting root.
         const nested = rows.filter((row) => row.parent_id !== null)
         const order = nested.length ? [...nested, ...rows.filter((row) => row.parent_id === null)] : rows
@@ -474,10 +496,10 @@ const tryAcquire = (
         if (next?.id !== slot.id || !load.admits) {
             const place = order.findIndex((row) => row.id === slot.id)
             const queued = place <= 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
-            return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(rowWeight(rules, row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place: Math.max(0, place) }
+            return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(rowWeight(rules, row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place: Math.max(0, place), probe: false }
         }
         db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_mb = ? WHERE id = ?").run(now(), Math.max(0, load.need - budget.physical), slot.id)
-        return { load, holders: null, place: 0 }
+        return { load, holders: null, place: 0, probe: false }
     })
 
 /** Deletes the row of a holder that is gone and logs it (slot_events). */
@@ -682,6 +704,8 @@ export interface Governed {
     readonly commitMb?: () => number | null
     /** Injected pagefile size in MiB for a synthetic host. */
     readonly pageFileMb?: number
+    /** The free commit as a running probe is watched with, without blocking (`readCommitMb`); `commitMb` when absent. */
+    readonly watchCommitMb?: () => Promise<number | null>
 }
 
 /** The host floors held now for work in `cwd`: the free space of its drive under the host's disk floor (`currentHeavyRules`). */
@@ -692,7 +716,7 @@ export const heavyFloors = (rules: HeavyRules, cwd: string): string[] => {
 
 const liveHost = (): Governed => {
     const rules = loadHeavyRules()
-    return { rules, freeMb: hostFreeMb, commitMb: freeCommitMb, reread: (last) => currentHeavyRules(last), floors: (cwd, now) => floorsHeld({ diskFloorMb: now.diskFloorMb, source: (now as { readonly diskFloorSource?: string }).diskFloorSource }, readFloors(cwd)) }
+    return { rules, freeMb: hostFreeMb, commitMb: freeCommitMb, watchCommitMb: readCommitMb, reread: (last) => currentHeavyRules(last), floors: (cwd, now) => floorsHeld({ diskFloorMb: now.diskFloorMb, source: (now as { readonly diskFloorSource?: string }).diskFloorSource }, readFloors(cwd)) }
 }
 
 /** How often a waiting command prints its position, so a hook that waits does not look hung. */
@@ -834,7 +858,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const cacheMode = options.cacheMode ?? "no-cache"
     const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool, cacheMode, coordinator ? undefined : plan?.cold)
     // What the client of a daemon takes says nothing of the images the daemon builds, so a measurement never lowers the declared weight.
-    const estimate = Math.max(profile?.estimateMb ?? mb, options.program === COMPOSE_UP ? mb : 0)
+    let estimate = Math.max(profile?.estimateMb ?? mb, options.program === COMPOSE_UP ? mb : 0)
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
             const sizing = testRunSizing(rules, availableParallelism(), workers)
@@ -847,7 +871,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     })()
     // CI skips the local queue. Several runner services may still share a cgroup (heavyRoomMb).
     let charged = estimate
-    const execute = async (held: Held, local: boolean): Promise<T> => {
+    const execute = async (held: Held, local: boolean, stop?: ProbeStop): Promise<T> => {
         const probe = peakProbe(rules.sampleIntervalMs)
         const before = Date.now()
         let result: unknown
@@ -857,28 +881,36 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
             if (local && coordinator && parents.length === 0) probe.start(process.pid)
             const onSpawn = (pid: number): void => {
                 if (!coordinator) probe.start(pid)
+                stop?.spawned(pid)
                 held.options.onSpawn?.(pid)
             }
             const value = await allocation.run(env[HEAVY_PARENTS_ENV], () => work({ ...held, options: { ...held.options, onSpawn } }))
             result = value
             completed = true
+            // A probe stopped part way: what it answered is the stop's, never the command's.
+            if (stop?.reason !== undefined) throw new ProbeStopped(stop)
             return value
         } catch (error) {
+            if (error instanceof ProbeStopped) throw error
             failure = String(error)
+            if (stop?.reason !== undefined) throw new ProbeStopped(stop)
             throw error
         } finally {
+            stop?.end()
             const observed = probe.finish()
             const { peak: hostTreeMb, samples, processes, rootPeak } = observed
             const reply = result
             const container = kind === "uat" && reply !== null && typeof reply === "object" && "containerPeakMb" in reply
             const peak = coordinator ? rootPeak : container ? typeof reply.containerPeakMb === "number" ? reply.containerPeakMb : undefined : hostTreeMb
             if (peak !== undefined) options.onPeakMb?.(peak)
+            if (stop !== undefined) stop.peakMb = peak
             if (local) {
                 const exit = result !== null && typeof result === "object" ? ("exitCode" in result ? result.exitCode : "status" in result ? result.status : null) : null
                 const output = reply !== null && typeof reply === "object" ? [("stderr" in reply ? reply.stderr : ""), ("stdout" in reply ? reply.stdout : "")].join("\n") : ""
-                const rejected = !completed || (reply !== null && typeof reply === "object" && "ok" in reply && reply.ok === false)
-                const code = typeof exit === "number" ? exit : typeof reply === "number" ? reply : !rejected && coordinator ? 0 : null
-                const oom = code !== 0 && HEAP_EXHAUSTED.test(failure + output)
+                const stopped = stop?.reason
+                const rejected = !completed || stopped !== undefined || (reply !== null && typeof reply === "object" && "ok" in reply && reply.ok === false)
+                const code = stopped !== undefined ? null : typeof exit === "number" ? exit : typeof reply === "number" ? reply : !rejected && coordinator ? 0 : null
+                const oom = code !== 0 && stopped === undefined && HEAP_EXHAUSTED.test(failure + output)
                 const parentRunId = parents.at(-1)
                 const data: MemorySample = {
                     runId: slotId, failed: rejected || (code !== null && code !== 0), ...(parentRunId ? { parentRunId } : {}),
@@ -891,8 +923,16 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                     measurement: peak === undefined ? "unmeasured" : coordinator ? "root-rss" : container ? "cgroup-peak" : "tree-rss",
                     scope: !coordinator ? "command" : parents.length > 0 ? "nested" : "shared" in observed ? "shared" : "coordinator",
                     hostTreeMb: hostTreeMb ?? null, samples, processesAtPeak: processes,
+                    ...(stop === undefined ? {} : { probe: stopped ?? "finished" }),
                 }
                 withGovernor((db) => {
+                    // A probe stopped part way books its peak so far with the probe's margin, as a first estimate only (memory-history.ts recordPartial).
+                    if (stop !== undefined && stopped !== undefined) {
+                        const booked = stop.bookingMb()
+                        const nextMb = profile && booked !== undefined ? recordPartial(db, profile, booked) : booked
+                        db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), data.kind, JSON.stringify({ ...data, nextMb }))
+                        return
+                    }
                     // A command that ends before three samples has no true peak. Unrecorded it would keep its cold weight for good, so it is recorded as the most a run that short is given.
                     const short = !coordinator && !container && samples < 3 && data.elapsedMs <= (plan?.shortRun?.maxMs ?? -1) ? plan?.shortRun : undefined
                     const success = !rejected && code === 0 && (container || short !== undefined || samples >= 3) && data.scope !== "shared"
@@ -910,16 +950,18 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     // The MiB it holds: its kind's planned memory in MiB, a test run's from the workers it is sized to.
     const ceiling = memoryBudget(rules, totalMb, host.commitMb?.() == null ? null : Infinity, 0, 0, 0, totalMb, host.pageFileMb).free
     if (estimate > ceiling) throw new Refusal(HEAVY_DEFERRED, `${label} requires ${String(estimate)} MiB, host capacity ${String(ceiling)}`)
-    const slot = { id: slotId, projectId: profile?.project ?? null, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight: estimate }
-    const started = Date.now()
+    let slot = { id: slotId, projectId: profile?.project ?? null, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight: estimate }
+    // A command nothing measured is probed (`probe` of resources.yaml): admitted at once while the host has room for it to be measured, stopped at the probe's limit.
+    // Never a coordinator, a server, a compose up, a command whose stop leaves work behind it (options.restartable) or a kind probe.kinds leaves out.
+    const probing = rules.probe !== undefined && profile?.unmeasured === true && rules.probe.kinds.some((one) => one === kind) && coordinator === undefined && options.server !== true && options.program !== COMPOSE_UP && options.restartable !== false
     const holdMs = Math.min(Number(process.env[HOLD_ENV] ?? Infinity), parents.length && plan ? plan.nestedWaitSeconds * 1000 : Infinity)
     let live = rules
-    const admit = async (lastLineAt: number | null): Promise<{ readonly load: HostLoad; readonly waited: boolean }> => {
+    const admit = async (started: number, asProbe: boolean, lastLineAt: number | null): Promise<{ readonly load: HostLoad; readonly waited: boolean; readonly probe: boolean }> => {
         // Re-judged at every poll: the rules as they stand now (the host's disk floor and the caps, read again), the running count and the floors now.
         live = host.reread?.(live) ?? live
-        const tried = tryAcquire(slot, live, host.freeMb(), ancestors, host.floors?.(cwd, live) ?? [], host.totalMb, host.commitMb?.() ?? null, host.pageFileMb)
+        const tried = tryAcquire(slot, live, host.freeMb(), ancestors, host.floors?.(cwd, live) ?? [], host.totalMb, host.commitMb?.() ?? null, host.pageFileMb, asProbe ? live.probe?.minFreeMb : undefined)
         const { load } = tried
-        if (tried.holders === null) return { load, waited: lastLineAt !== null }
+        if (tried.holders === null) return { load, waited: lastLineAt !== null, probe: tried.probe }
         if (Number.isFinite(holdMs) && Date.now() - started >= holdMs) {
             release(slot.id)
             withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), label, JSON.stringify({ kind, cwd, waitedMs: Date.now() - started, pid: process.pid, owner, task, held: true })))
@@ -928,37 +970,146 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
         const due = lastLineAt === null || Date.now() - lastLineAt >= WAIT_LINE_MS
         if (due) process.stderr.write(`${waitLine(label, tried.place, load, tried.holders)}\n`)
         await sleep(rules.pollSeconds * 1000)
-        return admit(due ? Date.now() : lastLineAt)
+        return admit(started, asProbe, due ? Date.now() : lastLineAt)
     }
-    let admitted: { readonly load: HostLoad; readonly waited: boolean }
-    try {
-        admitted = await admit(null)
-    } catch (error: unknown) {
-        release(slot.id)
-        throw error
-    }
-    const { load, waited } = admitted
-    charged = load.need
-    if (waited) {
-        const waitedMs = Date.now() - started
-        withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), label, JSON.stringify({ kind, cwd, waitedMs, pid: process.pid, owner, task })))
-    }
-    let unfollow = (): void => undefined
-    try {
-        const onSpawn = (pid: number): void => {
-            setChild(slot.id, pid)
-            if (options.server === true && plan?.server !== undefined) {
-                const { server } = plan
-                const taken = { weight: load.need, pageMb: Number(withGovernor((db) => db.prepare("SELECT page_mb FROM heavy_slots WHERE id = ?").get(slot.id))?.page_mb ?? 0) }
-                unfollow = followServer(pid, server, ({ treeMb, worked }) => { bookServer(slot.id, serverBooking(taken, treeMb, server.margin), worked) })
-            }
-            options.onSpawn?.(pid)
+    // One pass through the queue and one run; the wait of each pass is its own, so the time a stopped probe ran never counts against a verify's bound.
+    const pass = async (asProbe: boolean): Promise<T> => {
+        const started = Date.now()
+        let admitted: { readonly load: HostLoad; readonly waited: boolean; readonly probe: boolean }
+        try {
+            admitted = await admit(started, asProbe, null)
+        } catch (error: unknown) {
+            release(slot.id)
+            throw error
         }
-        return await execute({ options: { ...limits.options, onSpawn }, rules, freeMb: load.freeMb, heapMb: limits.heapMb, test: limits.test }, true)
-    } finally {
-        unfollow()
-        release(slot.id)
+        const { load, waited } = admitted
+        charged = load.need
+        if (waited) {
+            const waitedMs = Date.now() - started
+            withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), label, JSON.stringify({ kind, cwd, waitedMs, pid: process.pid, owner, task })))
+        }
+        const stop = admitted.probe && live.probe !== undefined ? probeStop(live.probe, live.commitFloorMb ?? COMMIT_FLOOR_MB, rules.pollSeconds, host.watchCommitMb ?? (() => Promise.resolve(host.commitMb?.() ?? null)), ceiling) : undefined
+        let unfollow = (): void => undefined
+        try {
+            const onSpawn = (pid: number): void => {
+                setChild(slot.id, pid)
+                if (options.server === true && plan?.server !== undefined) {
+                    const { server } = plan
+                    const taken = { weight: load.need, pageMb: Number(withGovernor((db) => db.prepare("SELECT page_mb FROM heavy_slots WHERE id = ?").get(slot.id))?.page_mb ?? 0) }
+                    unfollow = followServer(pid, server, ({ treeMb, worked }) => { bookServer(slot.id, serverBooking(taken, treeMb, server.margin), worked) })
+                }
+                options.onSpawn?.(pid)
+            }
+            // A probe's own stop must take its whole tree: elsewhere than Windows that needs the child to lead its process group, which a deadline gives it.
+            // The deadline lies a minute past the stop, so the stop, never the deadline, ends a probe at its limit.
+            const deadline = stop === undefined || limits.options.timeoutMs !== undefined ? {} : { timeoutMs: stop.limitMs + PROBE_DEADLINE_SLACK_MS }
+            return await execute({ options: { ...limits.options, ...deadline, onSpawn }, rules, freeMb: load.freeMb, heapMb: limits.heapMb, test: limits.test }, true, stop)
+        } finally {
+            unfollow()
+            release(slot.id)
+        }
     }
+    const runs = async (asProbe: boolean): Promise<T> => {
+        let stopped: ProbeStop
+        try {
+            return await pass(asProbe)
+        } catch (error: unknown) {
+            if (!(error instanceof ProbeStopped)) throw error
+            stopped = error.stop
+        }
+        // Stopped at the probe's limit or the commit floor: it goes back to the queue and runs for real, booked at its peak so far times the margin.
+        const booked = stopped.bookingMb() ?? estimate
+        const why = stopped.reason === "commit" ? "the free commit fell under heavy.commitFloorMb" : `the probe's limit of ${String(stopped.limitMs / 1000)} s`
+        process.stderr.write(`starci: ${label} ran as a probe until ${why} (peak ${stopped.peakMb === undefined ? "unmeasured" : `${String(stopped.peakMb)} MiB`}); it runs again, booked at ${String(booked)} MiB\n`)
+        estimate = booked
+        charged = booked
+        slot = { ...slot, weight: booked }
+        return runs(false)
+    }
+    return runs(probing)
+}
+
+/** How long past a probe's limit the deadline of its child lies (`governed`): the deadline only makes the child lead its process group. */
+const PROBE_DEADLINE_SLACK_MS = 60_000
+
+/** Why a probe was stopped: its limit (`probe.maxSeconds` of resources.yaml) or the free commit under `heavy.commitFloorMb`. */
+type StopReason = "time" | "commit"
+
+/** What a run its probe stop ended throws, past whatever the command answered: the stop, with the reason, the peak it reached and the booking it leaves. */
+class ProbeStopped extends Error {
+    public constructor(public readonly stop: ProbeStop) {
+        super(`stopped as a probe: ${stop.reason ?? "time"}`)
+    }
+}
+
+/** The stop of one probe: armed at its first spawn, it kills every process tree the run spawned at its limit, or once the free commit is under the floor. */
+interface ProbeStop {
+    readonly limitMs: number
+    readonly reason: StopReason | undefined
+    /** The run's peak, set once it ended. */
+    peakMb: number | undefined
+    /** What its run is booked at when queued again: its peak times the margin, never above what the host can give; undefined without a peak. */
+    readonly bookingMb: () => number | undefined
+    readonly spawned: (pid: number) => void
+    readonly end: () => void
+}
+
+/** Kills the process tree of `pid` this process started; where no group leads it, the process itself. */
+const stopTree = (pid: number): void => {
+    if (killPidTree(pid)) return
+    try {
+        process.kill(pid, "SIGKILL")
+    } catch {
+        // It ended on its own between the check and the kill.
+    }
+}
+
+/**
+ * The stop of a probe (`probe` of resources.yaml): at `maxSeconds` after its first spawn every tree it spawned is killed, its own and nothing else; the free commit is read
+ * every `pollSeconds` without blocking, and under `commitFloorMb` (past it Windows gives no process any more memory) it is killed too. No free RAM stop: a
+ * probe that grows past minFreeMb may take the RAM and the page file. `capMb` bounds the booking it leaves at what the host can give at all.
+ */
+const probeStop = (rules: NonNullable<HeavyRules["probe"]>, commitFloorMb: number, pollSeconds: number, commitMb: () => Promise<number | null>, capMb: number): ProbeStop & { readonly kill: (why: StopReason) => void } => {
+    const pids: number[] = []
+    const limitMs = rules.maxSeconds * 1000
+    let reason: StopReason | undefined
+    let timer: NodeJS.Timeout | undefined
+    let watch: NodeJS.Timeout | undefined
+    let reading = false
+    const kill = (why: StopReason): void => {
+        if (reason !== undefined) return
+        reason = why
+        for (const pid of pids) stopTree(pid)
+    }
+    const check = async (): Promise<void> => {
+        if (reading) return
+        reading = true
+        try {
+            const free = await commitMb()
+            if (free !== null && free < commitFloorMb) kill("commit")
+        } finally {
+            reading = false
+        }
+    }
+    const stop = {
+        limitMs,
+        get reason(): StopReason | undefined { return reason },
+        peakMb: undefined as number | undefined,
+        bookingMb: (): number | undefined => (stop.peakMb === undefined ? undefined : Math.min(capMb, Math.ceil(stop.peakMb * rules.margin))),
+        kill,
+        spawned: (pid: number): void => {
+            pids.push(pid)
+            if (reason !== undefined) stopTree(pid)
+            if (timer !== undefined) return
+            timer = setTimeout(() => { kill("time") }, limitMs)
+            watch = setInterval(() => { void check() }, pollSeconds * 1000)
+        },
+        end: (): void => {
+            clearTimeout(timer)
+            clearInterval(watch)
+        },
+    }
+    return stop
 }
 
 /** Megabytes as gigabytes with one decimal ("2.6 GB"), the unit every hold reason speaks in. */
