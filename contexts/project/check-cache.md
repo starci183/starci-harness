@@ -451,6 +451,11 @@ depended on build history, and a warm round on a fresh tree and the gate after i
 of the tracked tree: two runs on one tree write byte-identical records (`packages/hfs/src/check-hfs-built-first.spec.mts`). A failed generation or build leaves the
 program incomplete, so that run's whole-program steps store no record (a held one is still served) and the `types` step reports the failure.
 
+The architecture machine and the unused-symbol rule each build the TypeScript program of a whole side, so neither runs in the process of the check
+(`packages/hfs/cache/side-analysis.mts`): the step hands every analysis its records do not hold to the runner at once, one node child of kind `tsc` per analysis and
+side, before its synchronous rules start, and the rules read the answers. An error an analysis throws is thrown where its answer is read, as if it had run there; a
+child that did not complete is `HFS_NODE_INCOMPLETE`. A run of `--gate secrets` alone starts none (`packages/hfs/src/check-side-analysis.spec.mts`).
+
 ### The structure pass's content rules
 
 The content rules of the pass are kept per file and per read set, not judged over every tracked file on every run. Two declarations, both in the rule runner and proved by `check-cache-structure-rules.spec.mts`

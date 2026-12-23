@@ -9,6 +9,7 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: the steps table counts a child from its admission. A child waiting in the queue read as one that ran, so the parallelism and the RAM peak of a step were too high on a busy host.
 - Changed: `stack doctor` states the machine's RAM against what the environment asks for, not the RAM free at that moment.
 - Removed: `lint/chunk.mts`, which nothing used.
+- Changed: the architecture machine and the unused-symbol rule run in node children of kind `tsc`, one per analysis and side, all handed to the runner at once. They built the TypeScript programs of both sides inside the check's own process.
 
 ## 6.18.77 - 2026-12-23
 

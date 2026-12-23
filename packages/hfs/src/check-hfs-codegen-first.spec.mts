@@ -11,7 +11,7 @@ import { runStructureStep, type AppPassParts } from '../cache/run.mjs';
 import type { ParityRun } from '../cache/parity-family.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../sync/index.mjs';
-import { appRepo, FILES, GENERATED, PORTABLE } from './check-cache-structure-support.mjs';
+import { analysisNode, appRepo, FILES, GENERATED, PORTABLE } from './check-cache-structure-support.mjs';
 
 const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };
 
@@ -30,8 +30,7 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     fs.writeFileSync(path.join(root, GENERATED), 'export const generated = 1;\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
-  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: emit as never, parity, env: { STARCI_CACHE_HOME: home } }, parts);
+  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), parity, env: { STARCI_CACHE_HOME: home } }, parts);
   return { calls, before, parts };
 }
 

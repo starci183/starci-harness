@@ -19,6 +19,7 @@ import { runStructurePass } from '../cache/hfs-family.mjs';
 import { perFileRules, trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { STAGED_FILE_RULES } from '../sync/hygiene.mjs';
 import { bundledPresets } from '../sync/index.mjs';
+import { analysisNode } from './check-cache-structure-support.mjs';
 
 test('every family declares its cost, and the fast level is every static family plus the lane\'s own heavy ones', () => {
   for (const family of FAMILIES) assert.ok(FAMILY_COST[family] !== undefined, `${family} declares a cost in gate-cost.mts`);
@@ -88,7 +89,7 @@ async function pass(root: string, heavy: boolean) {
   let emits = 0;
   const machine: MachineFn = () => { machines += 1; return { ok: true, files: 1, kinds: [], violations: [], errors: [] }; };
   const emit = async () => { emits += 1; return { status: 0, signal: null, stdout: '', stderr: '' }; };
-  const result = await runStructurePass(session, { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' }, heavy });
+  const result = await runStructurePass(session, { repoRoot: root, tracked, hfs: true, secrets: true, presets: bundledPresets(), machine, execute: analysisNode(emit), harness: { version: '0.0.0' }, heavy });
   session.flush();
   return { machines, emits, skipped: result.heavySkipped, secrets: result.secretsReport !== null };
 }
