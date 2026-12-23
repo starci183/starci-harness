@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs"
 import { Refusal } from "../../shared/errors.js"
-import { captureGit, git, refExists } from "../../shared/git.js"
+import { git, refExists } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { APP_KEY, appName, BRANCH_PREFIX, editWorktree, harnessRepository, installPushGuard, topicSlug } from "./edit.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 interface BranchData {
     readonly branch: string
@@ -32,9 +33,9 @@ export const pkgBranchVerb = defineVerb({
         const worktree = editWorktree(harness, branch)
         let created = false
         if (!existsSync(worktree)) {
-            const args = (await refExists(harness, `refs/heads/${branch}`)) ? ["worktree", "add", worktree, branch] : ["worktree", "add", "-b", branch, worktree, "main"]
-            const run = await captureGit(args, harness)
-            if (run.exitCode !== 0) throw new Refusal("PKG_BRANCH_FAILED", `git ${args.join(" ")} failed: ${run.stderr.trim()}`)
+            const args = (await refExists(harness, `refs/heads/${branch}`)) ? ["add", worktree, branch] : ["add", "-b", branch, worktree, "main"]
+            const run = await worktreeGit(harness, args)
+            if (run.exitCode !== 0) throw new Refusal("PKG_BRANCH_FAILED", `git worktree ${args.join(" ")} failed: ${run.stderr.trim()}`)
             created = true
         }
         const current = (await git(worktree, ["branch", "--show-current"])).trim()

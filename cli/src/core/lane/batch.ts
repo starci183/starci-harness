@@ -22,6 +22,7 @@ import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
 import { raisePins } from "./raise-pins.js"
 import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } from "./batch-plan.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate (owner 2026-12-18). Off unless `devSync.laneBatch.enabled`
@@ -144,8 +145,8 @@ const COMMIT = ["-c", "commit.gpgsign=false"]
 /** Creates the batch branch `branch` from `base` in its own worktree `<dir>/_<branch>`, from the main checkout (which is never switched). */
 export const addBatchWorktree = async (main: string, dir: string, branch: string, base: string): Promise<string> => {
     const worktree = join(dir, `_${branch}`)
-    const added = await gitOut(main, ["worktree", "add", "-q", "-b", branch, worktree, base])
-    if (!added.ok) throw new Refusal("LANE_BATCH_WORKTREE", `git worktree add ${worktree}: ${added.err}`)
+    const added = await worktreeGit(main, ["add", "-q", "-b", branch, worktree, base])
+    if (added.exitCode !== 0) throw new Refusal("LANE_BATCH_WORKTREE", `git worktree add ${worktree}: ${added.stderr.trim()}`)
     return worktree
 }
 
