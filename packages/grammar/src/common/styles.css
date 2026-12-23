@@ -2738,7 +2738,10 @@
     :is(.starci-core-list-row-control, .starci-core-list-row-control > .starci-core-skeleton-placeholder) > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
     /* The box and the corner of the 40 button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
+    /* A command whose words are known loads as its own button, laid out unseen: the same width, so the row wraps as the loaded one does. */
+    .starci-core-list-row-skeleton-action[data-grammar-skeleton-command] { display: inline-flex; inline-size: auto; block-size: auto; max-inline-size: 100%; }
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-more] { inline-size: var(--starci-core-control-min-size); }
+    :is(.starci-core-list-row-control, .starci-core-list-row-skeleton-action) > .starci-core-skeleton-placeholder:has(> .starci-core-button:only-child) { border-radius: var(--grammar-radius-pill) !important; }
     .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-pill) !important; }
 
     .starci-core-list-row-detail {
@@ -2890,9 +2893,9 @@
      * under its words, every row's button does.
      */
     @container starci-core-surface (min-width: 17.001rem) and (max-width: 30rem) {
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] { --_row-track-command: [command] auto; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > :is(.starci-core-button:not(.starci-core-row-more), .starci-core-list-row-skeleton-action:not([data-grammar-skeleton-more])))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] { --_row-track-command: [command] auto; }
 
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] > .starci-core-list-row-actions > :not(.starci-core-row-more, [data-grammar-skeleton-more]) {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > :is(.starci-core-button:not(.starci-core-row-more), .starci-core-list-row-skeleton-action:not([data-grammar-skeleton-more])))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] > .starci-core-list-row-actions > :not(.starci-core-row-more, [data-grammar-skeleton-more]) {
             grid-row: 1;
             grid-column: command;
             justify-self: end;
@@ -2900,7 +2903,7 @@
             margin-block: var(--grammar-nav-item-action-margin-block);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > :is(.starci-core-button:not(.starci-core-row-more), .starci-core-list-row-skeleton-action:not([data-grammar-skeleton-more])))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
     }
 
     /* The step mark (the status-mark rule; a number is always 20, owner 2026-12-02): a box for the round 20 item tile it holds; a loading mark keeps the box. */
@@ -6846,7 +6849,7 @@
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inverse pair (accent-foreground ground, accent ink). */
 
-    /* Straddling a border or wire (EdgeSlotContext, A14-02): Badge owns its opaque surface mask and 1px hairline border, and is the 20 the layout counts (`STEP_PILL`). */
+    /* Straddling a border or wire (EdgeSlotContext, A14-02): Badge owns its opaque surface mask and 1px hairline border. A step's chips are the 18 the layout counts (`STEP_PILL`, ext/graph/steps/styles.css). */
     [data-component="Badge"][data-grammar-on-edge="true"] {
         box-sizing: border-box;
         block-size: 1.25rem;
@@ -9596,8 +9599,8 @@
         box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
     }
 
-    /* Waiting is a person's turn, not a step nobody reached: the ring wears the warning tone on its soft plate, inked until it is seen. */
-    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="waiting"]{
+    /* A paused step of a `Stepper`: the ring wears the warning tone on its soft plate, inked until it is seen. Outside one, waiting draws its exclamation mark on the plate. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="waiting"]{
         box-shadow: inset 0 0 0 var(--grammar-stroke-fine) color-mix(in oklab, var(--warning) 60%, var(--foreground)) !important;
     }
 

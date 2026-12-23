@@ -78,11 +78,13 @@ export const StepMarks: Story = {
     </G.SurfaceCard>
   ),
   play: async ({ canvasElement }) => {
-    for (const state of ['notRun', 'skipped', 'waiting']) {
+    for (const state of ['notRun', 'skipped']) {
       const tile = need(canvasElement, `[data-grammar-mark-state="${state}"]`);
       await reads(`the ring of ${state}`, paint(outlineOf(tile), groundOf(tile)), groundOf(tile), 3);
     }
-    // waiting for a person is a warning, never the empty ring of what has not run
+    // waiting for a person is a warning with its glyph, never the empty ring of what has not run
+    const warning = need(canvasElement, '[data-grammar-mark-state="waiting"]');
+    await reads('the glyph of waiting', paint(getComputedStyle(need(warning, '[data-grammar-status-glyph="waiting"]')).color), paint(getComputedStyle(warning).backgroundColor, groundOf(warning)), 3);
     const waiting = getComputedStyle(need(canvasElement, '[data-grammar-mark-state="waiting"]'));
     const notRun = getComputedStyle(need(canvasElement, '[data-grammar-mark-state="notRun"]'));
     await expect(waiting.backgroundColor).not.toBe(notRun.backgroundColor);

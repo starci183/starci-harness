@@ -4,6 +4,7 @@ import { cn, skeletonVariants } from "@heroui/react"
 import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { HeroCheck, HeroXMark } from "../Icon/heroicons.js"
+import { TablerExclamationMark } from "../Icon/tabler.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
@@ -243,12 +244,14 @@ export const IconTile = (props: IconTileProps) => {
             )
         }
         // At the checklist's 24 a line not run yet is the empty circle alone: its plate is the outline, no ring drawn inside it.
-        // Waiting at 20 is a line not reached yet, the same empty circle (owner 2026-11-28: no ring inside a ring).
+        // Waiting at 20 is a warning beside the check and the x (a verdict, a person's turn): the bare exclamation mark on the warning plate, never an empty circle, which
+        // reads as a box nobody ticked. A `Stepper` keeps its own empty ring for a paused step.
         // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.
-        const isEmpty = isItem && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
+        const isWarning = isItem && state === "waiting" && markerHost === false && source === undefined && image === undefined
+        const isEmpty = isItem && !isWarning && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
             <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={props.size ?? "row"}>
-                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
+                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <TablerExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
     }

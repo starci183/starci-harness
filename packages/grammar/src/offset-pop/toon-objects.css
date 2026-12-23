@@ -777,6 +777,8 @@
         border-width: var(--offset-pop-outline-width) !important;
         border-color: var(--foreground) !important;
     }
+    /* The other chips of a step wear the same 2px outline, so they are as tall as its status. */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-step-triggers, .starci-step-state) > [data-component="Badge"][data-grammar-on-edge="true"] { block-size: 1.25rem !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-step-frame, .starci-loop-node, .starci-step-jump):not([data-selected="true"]) {
         border-width: var(--offset-pop-outline-width) !important;
         border-color: var(--foreground) !important;

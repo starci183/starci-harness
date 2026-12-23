@@ -57,6 +57,26 @@ export const RowControls: Story = {
   play: async ({ canvasElement }) => { await compare(canvasElement, '.starci-core-list-row', '.starci-core-list-row-actions > :first-child'); },
 };
 
+const COMMANDS: ReadonlyArray<G.ListRowData> = [
+  { id: 'probes', title: 'Kiểm tra từ server', description: '1/1 probe đạt', action: { label: 'Chạy kiểm tra', press: noop } },
+  { id: 'device', title: 'Máy của bạn', description: 'Kết quả chạy trên máy chỉ là đang luyện.', action: { label: 'Kết nối máy', press: noop } },
+  { id: 'menu', title: 'Bí mật CI', description: 'Đổi nếu bị lộ', action: { label: 'Đổi', press: noop }, menu: { label: 'Việc khác', entries: [{ id: 'copy', label: 'Chép', onAction: noop }] } },
+];
+/** One long command goes under its words on a phone, and then every row's command does. */
+const LONG: ReadonlyArray<G.ListRowData> = [...COMMANDS, { id: 'long', title: 'Cập nhật kết quả của mọi milestone', description: 'Đọc lại từng lần chạy của dự án này', action: { label: 'Cập nhật kết quả từ máy', press: noop } }];
+const commands = (rows: ReadonlyArray<G.ListRowData>, isLoading: boolean) => <G.Section kind="list" layout="settings" title={isLoading ? 'Loading' : 'Loaded'} isLoading={isLoading} items={rows} empty={null} />;
+
+/** A row's button loads with its own width and wraps by the loaded row's rule (0.64.126). */
+export const RowButtons: Story = {
+  render: () => halves((isLoading) => commands(COMMANDS, isLoading)),
+  play: async ({ canvasElement }) => { await compare(canvasElement, '.starci-core-list-row', '.starci-core-list-row-actions .starci-core-button'); },
+};
+
+export const RowButtonsUnderTheWords: Story = {
+  render: () => halves((isLoading) => commands(LONG, isLoading)),
+  play: async ({ canvasElement }) => { await compare(canvasElement, '.starci-core-list-row', '.starci-core-list-row-actions .starci-core-button'); },
+};
+
 export const HeaderCommand: Story = {
   render: () => halves((isLoading) => (
     <G.Page isLoading={isLoading} header={{ title: 'booking-api', meta: 'Postgres, Go, three milestones and a signed run', actions: button('Update') }}>{null}</G.Page>
