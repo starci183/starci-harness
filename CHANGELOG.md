@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.24 - 2026-12-23
 
+- Changed: the CLI requires @starci/hfs@6.18.76, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Fixed: the version comparison of `starci lane gate` asks whether npm answers with `npm view` and an empty cache, a light command under `starci check heavy-sites`, instead of `npm ping`, which that gate refuses.
 
 ## 1.0.23 - 2026-12-23
