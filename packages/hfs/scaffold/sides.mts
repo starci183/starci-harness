@@ -134,7 +134,7 @@ function sidesReadme({ project, sides, contract, api }: { project: string; sides
     '',
     '## Work',
     '',
-    'The Work lives in `.starcistacks/`: `concepts/`, `master-plan.yaml` and `brand/`. `hfs.json` names the project and its sides.',
+    'The Work lives in `.starcistacks/concepts/`, `.starcistacks/master-plan.yaml` and `.starcistacks/brand/`. `hfs.json` names the project and its sides.',
     '',
   ].join('\n');
 }
