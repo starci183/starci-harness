@@ -64,7 +64,6 @@
 // implementation; the published bundle carries a byte copy), its violations and errors reported as findings under their own
 // codes; `fast` limits both to the owners changed since the merge-base. Every finding carries its code and the Vietnamese why text of modules/core/failure-codes.yaml. Only `error`
 // findings fail the check.
-import fs from 'node:fs';
 import { extensionWhy } from '../lib/project-ext.mjs';
 import path from 'node:path';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from './app-wiring.mjs';
