@@ -140,8 +140,14 @@ One verb gates and lands (PROJECT-BRANCH-2):
    treated alike, and a worktree kept only because a process of the moment works in it leaves a marker too). Stale generated contexts files are no work; a worktree with
    other uncommitted changes is kept, and the printed line names the files and the path. A node_modules delete that hits EBUSY, EPERM or ENOTEMPTY (an antivirus scan, a shell standing in the folder) is retried with
    backoff (6 attempts, 0.5 s doubling to 8 s); if it still fails the verb leaves a marker (`<lanes>/_land-cleanup/<lane>.json`), the landing
-   stands, and the next `starci lane remove <worktree> --execute` (which clears it) or `starci lane prune-installs --execute` (the janitor sweeps
-   the markers with the same guard) finishes it. The verb prints one line, `worktree removed` or `kept: <reason>`; it never changes the exit code.
+   stands, and the next `starci lane remove <worktree> --execute` (which clears it), the next landing or `starci lane prune-installs --execute` (the janitor)
+   finishes it. The verb prints one line, `worktree removed` or `kept: <reason>`; it never changes the exit code.
+   A landing then sweeps the markers earlier landings left, with the same guard, and clears the marker of a folder that is gone. A shell of the caller that
+   stands in another lane's worktree keeps that one. It judges no further marker after 60 seconds, prints what went and what stays with why, and never
+   fails the landing.
+   **The agent finishes its own landing** (owner 2026-12-24: "Với lane rồi nhớ xóa worktree"). `kept: pid <n> ... works there` is nearly always the shell of
+   the agent that landed. It leaves the folder, runs `starci lane remove <worktree> --execute` from outside it, and reports the landing only with the
+   worktree gone or with the reason it is not. The branch stays. Held by review.
 
 `starci lane status` prints the dev lock, each lane's landing status and the lanes an integration branch holds that dev lacks.
 
