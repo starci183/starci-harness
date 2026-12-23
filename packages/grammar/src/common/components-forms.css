@@ -354,12 +354,18 @@
      * section step apart: the grid, not the field, sets field -> field.
      */
     .starci-core-form-grid {
+        --_form-grid-gap: var(--grammar-section-gap);
         display: flex;
         inline-size: 100%;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-section-gap);
+        gap: var(--_form-grid-gap);
         container-type: inline-size;
+    }
+
+    /* The fields of one repeated row under its own name (a scene, a price line): a row step apart, so the name stands with them and the next row stays a section away. */
+    .starci-core-form-grid[data-grammar-form-grid-gap="row"] {
+        --_form-grid-gap: var(--grammar-row-gap);
     }
 
     .starci-core-form-grid-row {
@@ -367,7 +373,7 @@
         min-width: 0;
         grid-template-columns: minmax(0, 1fr);
         grid-auto-rows: auto;
-        gap: 0 var(--grammar-section-gap);
+        gap: 0 var(--_form-grid-gap);
         align-items: start;
     }
 
@@ -383,7 +389,7 @@
 
     /* A later field stacks a section gap below the one before it; a vendor `<template>` or hidden node before the first field is not a field. */
     :is(.starci-core-form-grid-row > :is([data-component], .starci-core-field-skeleton-scope) ~ [data-component], .starci-core-form-grid-row > :is([data-component], .starci-core-field-skeleton-scope) ~ .starci-core-field-skeleton-scope > [data-component]) {
-        margin-block-start: var(--grammar-section-gap);
+        margin-block-start: var(--_form-grid-gap);
     }
 
     :is(.starci-core-form-grid-row > [data-component], .starci-core-form-grid-row > .starci-core-field-skeleton-scope > [data-component]) > :is([data-slot="label"], [data-grammar-field-label]) {
@@ -546,6 +552,9 @@
         flex-direction: column;
         align-items: flex-start;
     }
+
+    /* The touch box is taller than the track: the track stands in its middle. */
+    [data-component="Switch"][data-grammar-switch-labelled="false"] { justify-content: center; }
 
     [data-component="Switch"][data-grammar-switch-labelled="false"] > .starci-core-switch-content {
         display: inline-flex !important;
@@ -1103,7 +1112,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-field-required {
-        color: var(--danger) !important;
+        color: var(--danger-soft-foreground) !important;
     }
     .starci-core-field-description {
         color: var(--muted) !important;
@@ -1124,7 +1133,7 @@
         font-variant-numeric: tabular-nums !important;
     }
     .starci-core-field-count[data-grammar-invalid="true"] {
-        color: var(--danger) !important;
+        color: var(--danger-soft-foreground) !important;
     }
     .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
         border: var(--field-border-width) solid var(--field-border) !important;
@@ -1207,7 +1216,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-input-copy[data-grammar-copy-failed="true"] {
-        color: var(--danger) !important;
+        color: var(--danger-soft-foreground) !important;
     }
     @media (forced-colors: active) {
         .starci-core-copy-field-group:has(.starci-core-copy-field-value:focus-visible) {

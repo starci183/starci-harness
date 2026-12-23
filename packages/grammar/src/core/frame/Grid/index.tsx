@@ -1,5 +1,5 @@
 import { Children, type ReactNode } from "react"
-import { FormGrid, type FormGridColumns } from "../FormGrid/index.js"
+import { FormGrid, type FormGridColumns, type FormGridGap } from "../FormGrid/index.js"
 import { PrimaryRailLayout, type PrimaryRailLayoutProps } from "../PrimaryRailLayout/index.js"
 import { FeaturedSurface } from "../../surfaceContext.js"
 import type { NoChildren } from "../../tier.js"
@@ -26,7 +26,8 @@ type GridCardsProps = {
     /**
      * The track floor (0.47.1). `card` (default): 16rem, so a phone holds one card per row. `tile`: 9rem, for small peers (a product, a table, a
      * provider) that stand two to a row on a 390 phone and as many as the width holds on a wide page; `columns` still caps the row. A card in a
-     * `tile` grid keeps its own touch targets: the floor narrows the track, never the control.
+     * `tile` grid keeps its own touch targets: the floor narrows the track, never the control. Cells that are all bare `Image`s hold no words, so in a
+     * host too narrow for three tracks of 9rem they stand three to a row (never under 5rem each).
      */
     readonly size?: "card" | "tile"
 }
@@ -36,6 +37,8 @@ type GridFormProps = {
     readonly kind: "form"
     readonly children: ReactNode
     readonly columns?: FormGridColumns
+    /** `section` (default, 24) between the fields of a form; `row` (12) between the fields of one repeated row under its own name. */
+    readonly gap?: FormGridGap
 }
 
 type GridMainRailProps = Omit<PrimaryRailLayoutProps, "className"> & {
@@ -120,11 +123,12 @@ const WeekGrid = ({ kind, label, children }: GridWeekProps) => {
 
 /**
  * A two-dimensional layout named by what it lays out. `cards` is the Grammar's card grid; `form` is the form layout
- * and `main-rail` the primary-and-rail layout, so each layout has one owner and the app names it by kind. No kind takes a class or a gap: the kind decides both.
+ * and `main-rail` the primary-and-rail layout, so each layout has one owner and the app names it by kind. No kind takes a class; a gap, where a kind has a choice, is named by relation.
  */
 export const Grid = (props: GridProps) => {
     if (props.kind === "form") {
-        return props.columns === undefined ? <FormGrid>{props.children}</FormGrid> : <FormGrid columns={props.columns}>{props.children}</FormGrid>
+        const { kind, ...form } = props
+        return <FormGrid {...form} />
     }
     if (props.kind === "main-rail") {
         const { kind, ...layout } = props

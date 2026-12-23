@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.25 - 2026-12-23
+
+- `starci-fe/swr-hook-family` (R285) admits one more importer of an API query: a server reader, `hooks/<domain>/<name>.server.ts`, for the head and preview picture of a public page. It opens with `import "server-only"`, exports no hook, calls queries only and never a session one, does not throw, and is imported only by a route file or by a feature's exported metadata function.
+- `starci-fe/hooks-folder` admits `*.server.ts` in a domain folder of `hooks`.
+
 ## 9.22.24 - 2026-12-23
 
 - `starci-fe/no-heading-above-card` (R354) also refuses a `SurfaceCard` with a `label` that opens with a second title (a `Heading` or a titled `Section`).

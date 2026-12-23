@@ -17,7 +17,8 @@ The palette is HeroUI's, as tokens in `src/core/theme.css`; an app may replace i
 | a card inside a white host (card, dialog, drawer, popover) | the soft secondary fill, no shadow | `--surface-secondary` |
 | `Inset`, `Quote` | the soft secondary fill, item corner; white inside a card message | `--surface-secondary` |
 | `Section` `callout`, `brand` | the ink band, the accent band | `--foreground`, `--accent` |
-| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. A pane declared `content="cards"` stays on the ground | `--surface` |
+| `PinnedActionBar` | the ground it stands on under its hairline, never a white patch on the grey page | `--background` |
+| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. Beside another pane its content takes the container inset on both sides. A pane declared `content="cards"` stays on the ground | `--surface` |
 | `ResizableSplitPane` primary region, `VaultFrame` editor column | as the main pane | `--surface` |
 
 The Grammar paints all of these. A white box painted by hand is not known as a surface, so a field in it stays white on white.
@@ -29,7 +30,7 @@ Choice: [Boundary](../../ui/presentation.md#boundary).
 - **A surface has a shadow and no border.** `--surface-shadow` is a hairline ring and a small drop. In dark mode the ring is light.
 - **A surface that keeps an edge has no shadow:** the featured one (`FeaturedSurface`: a 1px accent edge and a `--grammar-ring-width` ring of the accent at 22%), `tone`, `isHighlight`.
 - **What floats** (popover, menu, dialog, toast, tooltip) takes `--overlay-shadow` and no border.
-- **No line** between the bar, the sidebar, the page header, the panes and the page, nor beside a docs aside. The line of a split or vault handle shows only under the pointer, on focus or while dragged.
+- **No line** between the bar, the sidebar, the page header, the panes and the page, nor beside a docs aside; a trail alone over panes draws none, as a page header. The phone's bottom bar is white: no hairline over the grey ground, one under a white pane that runs down to it. The line of a split or vault handle shows only under the pointer, on focus or while dragged.
 - **Lines that stay:** the `--separator` hairlines between rows, a card's `actions` line, the closing line of a bar with a second layer, a code block's border.
 - Forced colors bring Common's borders back.
 
@@ -54,7 +55,7 @@ Choice: [Type](../../ui/presentation.md#type). Core keeps Common's roles and cha
 
 | Thing | In Core |
 | --- | --- |
-| face | `--font-sans`: Inter when the app loads it, else the system face |
+| face | `--font-sans`: drawn for Inter, which the app loads ([PROJECT-BRAND-5](../../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it)), else the system face |
 | page title | the `3xl` step with a tight tracking, for every `titleScale` |
 | overlay title | the `lg` step |
 | field label, `Badge` | medium weight |
@@ -72,7 +73,7 @@ Choice: [button](../../ui/components/button.md#variants).
 | --- | --- | --- |
 | `primary` | the accent fill, white words | `--accent`, `--accent-foreground` |
 | `border` | a quiet grey fill, no edge; darker on hover and press | `--default`, `--default-hover` |
-| `danger` | the danger fill | `--danger` |
+| `danger` | the danger fill; under the pointer it and the accent fill step away from their words, never toward them | `--danger`, `--danger-hover`, `--accent-hover` |
 | `border` on a grey ground (a soft message, a card in a surface, an `Inset`) | white, so it keeps its shape | `--surface` |
 | `border` `IconButton` | the same grey circle; white when it floats, clear in a bar | `--default` |
 | disabled | its variant's own paint, dimmed | `--disabled-opacity` |
@@ -136,19 +137,20 @@ Choice: [tabs](../../ui/components/tabs.md#choose), [LAYOUT-6](../../ui/composit
 | `Tabs`, every kind and both appearances | inside a page: `Page header.tabs`, a region, a filter | a segmented track: a `--fill` pill as wide as its tabs, the current one a raised `--segment` pill, no line under it. Tabs that do not fit fold into a small track of their own |
 | `Tabs` in `TopBar` `subnavigation` | page to page | plain words, the current one in ink over an ink bar; the bar ends in one hairline from edge to edge |
 | `Tabs` with progress | either | the pill stays, the line runs inside it |
-| sidebar item, `ListRow isCurrent`, bottom bar place, current | the rail, a pane list, a phone | a neutral `--default` fill with the page's ink, no accent and no bar. An app may set `--starci-core-sidebar-selected*` for the sidebar and the rows |
+| `BottomNav` | a phone's foot | a full-width `--surface` band flush with the screen's edge, 64 plus the safe area (`--grammar-bottom-bar-size`): a 22 glyph over a 12 medium muted name. The current place: a grey `--default` pill behind the glyph alone, a heavier glyph, a true semibold (600) name, the one weight over 500 in a console, both in ink |
+| sidebar item, `ListRow isCurrent`, current | the rail, a pane list | a neutral `--default` fill with the page's ink, no accent and no bar. An app may set `--starci-core-sidebar-selected*` for the sidebar and the rows |
 | collapsed `TableOfContents` | a phone | a white raised control |
 | `ProductFrame` | a landing | a white raised card, its bar on the ground |
 
 ## List and table
 
-Choice: [list-table](../../ui/components/list-table.md#choose), [COLLECTION-4](../../ui/composition.md#collection-4-a-collection-stands-flat-in-a-section).
+Choice: [list-table](../../ui/components/list-table.md#choose); bare or in a surface: [LAYOUT-8](../../ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason).
 
 | Thing | Where | How it looks |
 | --- | --- | --- |
-| `Section kind="list"` | on the page, when a row holds something to press or change | one white raised surface, as tall as its rows, hairlines inset to the words |
-| the same list, only read | on the page | flat on the ground |
-| any list | in a card, pane, rail, overlay or open accordion row | flat, hairlines only |
+| a list in a surface (`Section kind="list"`, `ListBox`; a `FileTree` without lines) | where LAYOUT-8 gives it one | one white raised surface, 8 round its rows, hairlines (n-1) inset to the words; a filled row's corner follows the surface's |
+| `ListBox` groups | in a surface | the heading on the ground at the surface's edge, 8 over it; 24 between groups |
+| a bare list | everywhere else | hairlines only, a `ListBox` none; in a dialog or a drawer its rows keep a card row's 12 above and below |
 | row under the pointer, current row | any list | a fill with the item corner; the hairlines that touch it go |
 | `ListBox` option, chosen | any | the `--default` fill with the page's ink |
 | `Accordion` | on the page | one white raised surface; a list or a table in an open row is flat |
@@ -212,7 +214,7 @@ Choice: [message-bubble](../../ui/components/message-bubble.md#choose), [ai-chat
 | `content="card"` | one soft `--default` fill, its key rows included; code, `Inset`, `Quote`, `ReplyStrip`, buttons and empty marks inside it are white |
 | `ReplyStrip` | the `--fill` ground and its tone bar |
 | `ChoiceCard`, chosen answer | the accent soft pair |
-| `ChatFrame` | the ground of its host, or a raised surface alone; no line under the head or over the foot, the thread fades out at both ends |
+| `ChatFrame` | the ground of its host, or a raised surface alone, round on a phone too where the page keeps its inset; no line under the head or over the foot, the thread fades out at both ends |
 | composer (`Textarea` in a frame) | a `--fill` field without an outline |
 | `AiChat` composer | one white raised box on the ground, its hint centred |
 | reactions, message toolbar | no edge; the reader's own reaction keeps an accent edge |
@@ -245,15 +247,17 @@ Choice: [ACCENT-4](../../ui/composition.md#accent-4-an-accent-fill-states-a-real
 
 The line between two steps is a hairline: solid after a finished step, dashed after the others. In `kind="bar"` the current segment is ink, a failed one danger, a paused one warning.
 
-**`Timeline`** marks are 20 wide: done a check on the success soft plate, error an x on the danger soft plate, running a warning dot in a turning warning arc, waiting, skipped and not run a small
-grey dot with no plate. The 2px connector is success under a done entry, `--separator` under any other.
+**`Timeline`** marks are 20 wide: done a check on the success soft plate, error an x on the danger soft plate, running an info dot in a turning info arc, waiting, skipped and not run a small
+grey dot with no plate. The 2px connector is success under a done entry, the quiet grey under any other. The quiet grey (the dots, the connector, the ring of a 20px step not run yet, the edge of a drawn
+diagram node) is `--muted` with a little `--border`, 3:1 on a card in light and in dark; `--border` alone is a separator, never a mark. An entry that waits for the reader (`isAttention`) is not quiet: ink
+title at medium, a larger dot in the row's tone.
 
 ## Marks and media
 
 Choice: [identity-mark](../../ui/components/identity-mark.md#choose), [image](../../ui/components/image.md#choose), [lesson](../../ui/components/lesson.md#code-palette).
 
 - **`Avatar`:** initials coloured by seed. `lg` is HeroUI's 48. In a cluster the ring between two is the colour of the ground: white on a surface, else the page's.
-- **`IconTile`:** Common's tiles; a neutral one is a muted glyph on `--default`.
+- **`IconTile`:** Common's tiles; a neutral one is a muted glyph on `--default`. A `ShareTargets` cell has no box of its own: the service's logo at 20 on that same plate, its name under it, both fading a little under the pointer.
 - **`Kbd`:** a small muted cap without an edge.
 - **`CodeBlock`:** a white frame with a hairline edge and the code palette (`--grammar-code-*`), never the brand.
 - **`SpecimenCard`** with dark ink stands on white.

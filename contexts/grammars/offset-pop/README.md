@@ -119,7 +119,7 @@ Which renderer fills each role, and where its look is written. A role not named 
 | Stepper | Not exported (`Journey`, [journey](components/journey.md)); `Wizard` still composes it ([look](look.md#progress)) |
 | Speech (only here) | `SpeechBubble`, `SpeakerTag`, `Narration`, `ReplyTray` ([speech](components/speech.md)) |
 | Chat frame and its parts | Common's ([look](look.md#conversation)) |
-| Card keyboard | Not exported (`ReplyTray`). Where Common composes it, it keeps Common's keyboard with the family's 2px ink seam (`--grammar-seam-width`) between rows and keys |
+| Card keyboard | Not exported (`ReplyTray`). Where Common composes it, its keys stand apart, each on its own wall, with no line between them ([look](look.md#button)) |
 
 ## Departures
 

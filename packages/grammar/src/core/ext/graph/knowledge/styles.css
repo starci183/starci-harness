@@ -38,6 +38,32 @@
         --_knowledge-on-ink: var(--danger-foreground);
     }
 
+    /* The group tones (common/tones-group.css): 6 to 10 are the five hues again, told apart by stripes and a dashed region. */
+    .starci-knowledge [data-tone="group-1"],
+    .starci-knowledge [data-tone="group-6"] {
+        --_knowledge-ink: var(--group-1);
+    }
+
+    .starci-knowledge [data-tone="group-2"],
+    .starci-knowledge [data-tone="group-7"] {
+        --_knowledge-ink: var(--group-2);
+    }
+
+    .starci-knowledge [data-tone="group-3"],
+    .starci-knowledge [data-tone="group-8"] {
+        --_knowledge-ink: var(--group-3);
+    }
+
+    .starci-knowledge [data-tone="group-4"],
+    .starci-knowledge [data-tone="group-9"] {
+        --_knowledge-ink: var(--group-4);
+    }
+
+    .starci-knowledge [data-tone="group-5"],
+    .starci-knowledge [data-tone="group-10"] {
+        --_knowledge-ink: var(--group-5);
+    }
+
     .starci-knowledge [data-tone="muted"],
     .starci-knowledge [data-tone="default"],
     .starci-knowledge [data-tone][data-disabled="true"] {
@@ -309,6 +335,14 @@
     .starci-knowledge-bubble[data-kind="concept"] {
         background: var(--_knowledge-deep) !important;
     }
+    .starci-knowledge-bubble[data-kind="document"]:is([data-tone="group-6"], [data-tone="group-7"], [data-tone="group-8"], [data-tone="group-9"], [data-tone="group-10"]),
+    .starci-knowledge-bubble[data-kind="concept"]:is([data-tone="group-6"], [data-tone="group-7"], [data-tone="group-8"], [data-tone="group-9"], [data-tone="group-10"]) {
+        background: repeating-linear-gradient(135deg, var(--_knowledge-ink) 0 2px, var(--_knowledge-wash) 2px 6px) !important;
+    }
+    .starci-knowledge-bubble[data-kind="fact"]:is([data-tone="group-6"], [data-tone="group-7"], [data-tone="group-8"], [data-tone="group-9"], [data-tone="group-10"]) {
+        background: repeating-linear-gradient(135deg, var(--_knowledge-ink) 0 3px, var(--surface) 3px 5px) !important;
+        color: var(--_knowledge-ink) !important;
+    }
     .starci-knowledge-bubble[data-kind="pattern"] {
         border-style: double !important;
         border-width: 4px !important;
@@ -350,6 +384,9 @@
         background: color-mix(in oklab, var(--_knowledge-ink) 7%, transparent) !important;
         border: 1px solid color-mix(in oklab, var(--_knowledge-ink) 40%, transparent) !important;
         border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-knowledge-region:is([data-tone="group-6"], [data-tone="group-7"], [data-tone="group-8"], [data-tone="group-9"], [data-tone="group-10"]) {
+        border-style: dashed !important;
     }
     .starci-knowledge-region[data-tone="danger"] {
         border: 2px solid var(--danger) !important;

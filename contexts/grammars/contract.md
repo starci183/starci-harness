@@ -231,7 +231,8 @@ the frame, the copy action, at the height and in the anatomy of every field so i
 The value is a read-only textbox whose text is the whole value; a value too long for its box gives up its middle
 under an ellipsis and keeps its end, because the end is what tells two keys or URLs apart, and the whole value
 shows in a tooltip on hover and focus. A masked field is a secret: bullets and the last four characters, no
-tooltip, and the clear value exists only in the app's `onCopy`, so the page never holds it. The action names
+tooltip; a longer text that carries the secret (a command, a header) is drawn as the app passes it in `shown`,
+the secret already hidden, truncated and read out as any value. Either way the clear value exists only in the app's `onCopy`, so the page never holds it. The action names
 itself in the app's words; a copy confirms for about two seconds (glyph and name swap, announced politely), and a
 refused copy is the field's error.
 
@@ -272,8 +273,8 @@ native `Link`, whose `onFollow` reports navigation to its owning region. Without
 The title link and any row command or menu are separate targets, never nested. A row that opens something (`onPress`,
 `onAction`, `href`, `chevron`, or `onRowAction` on a table) is itself the one pressable and its title is plain text, never a
 `Link` (lint `row-title-link`); a table's pressable row takes the pointer cursor and the secondary hover fill, and its row
-commands stay separate presses. A list has one look wherever it stands, flat rows divided by hairlines and aligned with the title ([ui/presentation](../ui/presentation.md#boundary)
-BOUNDARY-7; lint `surface-in-surface`). Loading shows the same rows at rest and
+commands stay separate presses. A list has one look wherever it stands, rows divided by hairlines ([ui/presentation](../ui/presentation.md#boundary)
+BOUNDARY-7; lint `surface-in-surface`), bare or in one surface (LAYOUT-8). Loading shows the same rows at rest and
 removes the title link.
 
 **Selected and hover.** A navigation item (a `Sidebar` item, the current one) and a selectable list row (a `ListBox` option, a selected table row and its phone list row) mark the selected state with the accent soft pair: the `--accent-soft` fill, `--accent-soft-foreground` words and glyph, rounded like the item, and NO bar on any one edge. Hover is the neutral soft fill (`--default`; a table row `--surface-secondary`) with the words unchanged, and a selected item under the pointer keeps its accent soft fill. Keyboard focus keeps its ring. A status `edgeTone` bar is not a selected mark and stays. This is Common's paint; a family may fill it another way ([core](core/look.md#tabs-and-navigation), [offset-pop](offset-pop/look.md#tabs-and-navigation)).
@@ -310,7 +311,8 @@ breakpoint overrides.
 
 `Grid kind="cards"` takes `size`: `card` (the default) holds a track floor of 16rem, so a phone shows one card per row; `tile` lowers
 the floor to 9rem for small peers (a product, a table), so two stand side by side at 390 and a wide page fits as many as `columns` allows.
-The floor narrows the track, never the controls inside it (their touch floors stay).
+The floor narrows the track, never the controls inside it (their touch floors stay). A `tile` grid whose cells are all bare `Image`s holds
+no words: in a host too narrow for three tracks of 9rem the pictures stand three to a row, never under 5rem each.
 
 Week kinds take a region `label` and seven consecutive day regions in
 reading order, including empty days; the development check refuses another count. The shared week renderer owns its
@@ -687,7 +689,7 @@ Choreographed product walkthroughs and Remotion reels use the optional demo exte
 
 The shell is the frame of an app: one shell owns the bar, the navigation and the mobile drawer, and one owner
 scrolls each axis. Every bar control is `control`. The only bottom bar is the `BottomNav` in `WorkspaceShell`
-`compactNavigation` (two to five places); otherwise on a phone the navigation is the drawer.
+`compactNavigation` (three to five places); otherwise on a phone the navigation is the drawer.
 
 ### CheckList
 
@@ -718,7 +720,7 @@ and render paragraphs with `Text role="reading.body"` so no app overrides Markdo
 
 ### Step sequence
 
-`IconTile` (`step` arm) draws a round numbered tile (`1`–`99`, tabular numerals) defaulting to `item` (20px) for inline checklists and supporting the existing place ramp (`item` 20px, `row` 40px, `head` 48px) directly or via `StepHostContext`, with `tone="neutral"` or `tone="accent"` for a focal step. `StepSequence` (composite) provides `StepHostContext` (`row`) and composes `IconTile` (`step` arm) into an ordered list of numbered stages whose `relation` states the fact of how the steps connect: `ordered` (independent numbered steps), `chained` (linked stages with connectors, optional per-stage `meta` and `facts`, and optional `footerNote`), or `cycle` (a repeating cycle whose last step returns to the first with `cycleNote`). A single focal step is named by `focalStepId`. A `chained` stage may state the hole between it and the next stage (`gap`): the hole stands between the two stages as its own item of the list, a warning mark and words on the warning soft ground with a dashed warning edge, and the last stage's `gap` is never drawn. A step may name its owner (`avatar`: `name`, optional `src` and `kind`), drawn as an `md` `Avatar` beside its number. A narrated sequence (`currentStepId`: a scroll story pinned in `ScrollStage`, a walkthrough) lights the step the reader is on (accent number and edge, `aria-current="step"`) and fades every other step to `--grammar-opacity-faded`; without it no step fades. Horizontal sequences stack automatically below 48rem with zero horizontal scroll, and `isLoading` preserves box geometry with skeleton parity. Unlike `Stepper`, `StepSequence` presents a timeless sequence rather than live run or form progress.
+`IconTile` (`step` arm) draws a round numbered tile (`1`–`99`, tabular numerals) defaulting to `item` (20px) for inline checklists and supporting the existing place ramp (`item` 20px, `row` 40px, `head` 48px) directly or via `StepHostContext`, with `tone="neutral"` or `tone="accent"` for a focal step. `StepSequence` (composite) provides `StepHostContext` (`row`) and composes `IconTile` (`step` arm) into an ordered list of numbered stages whose `relation` states the fact of how the steps connect: `ordered` (independent numbered steps), `chained` (linked stages with connectors, optional per-stage `meta` and `facts`, and optional `footerNote`), or `cycle` (a repeating cycle whose last step returns to the first with `cycleNote`). A single focal step is named by `focalStepId`. An `ordered` sequence with `orientation="vertical"` is only read: its steps stand on the ground with a hairline between them, no card; a focal or lit step keeps its box. A `chained` stage may state the hole between it and the next stage (`gap`): the hole stands between the two stages as its own item of the list, a warning mark and words on the warning soft ground with a dashed warning edge, and the last stage's `gap` is never drawn. A step may name its owner (`avatar`: `name`, optional `src` and `kind`), drawn as an `md` `Avatar` beside its number. A narrated sequence (`currentStepId`: a scroll story pinned in `ScrollStage`, a walkthrough) lights the step the reader is on (accent number and edge, `aria-current="step"`) and fades every other step to `--grammar-opacity-faded`; without it no step fades. Horizontal sequences stack automatically below 48rem with zero horizontal scroll, and `isLoading` preserves box geometry with skeleton parity. Unlike `Stepper`, `StepSequence` presents a timeless sequence rather than live run or form progress.
 
 ### BentoGrid, TierScale and MediaRow
 

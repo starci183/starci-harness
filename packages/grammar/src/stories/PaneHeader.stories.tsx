@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect } from "storybook/test"
 import * as G from "../common/index.js"
 import { EllipsisGlyph, Matrix, SettingsGlyph, State, noop } from "./fixtures.js"
 
@@ -268,4 +269,28 @@ export const NarrowPrimaryPhone320: Story = {
     name: "Narrow head: primary below the title row (320)",
     ...atPhone320,
     render: () => narrowPrimaryHead,
+}
+
+/**
+ * A SHORT TITLE KEEPS ITS BUTTON BESIDE IT. In a narrow head of words and one Button alone, the Button stays on the title's row while the words fit whole
+ * beside it; a longer title still sends it to the line below.
+ */
+export const NarrowPrimaryBesideTitle: Story = {
+    render: () => (
+        <div style={{ inlineSize: 340 }}>
+            <G.PaneHeader title="Thư" actions={<G.Button variant="primary" onPress={noop}>Soạn thư</G.Button>} />
+            <G.PaneHeader title="Thay đổi đang chờ duyệt của cửa hàng" actions={<G.Button variant="primary" onPress={noop}>Tạo thay đổi</G.Button>} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [short, long] = [...canvasElement.querySelectorAll(".starci-core-pane-header")].map((head) => ({
+            copy: head.querySelector(".starci-core-pane-header-copy")?.getBoundingClientRect(),
+            button: head.querySelector('[data-component="Button"]')?.getBoundingClientRect(),
+            end: head.getBoundingClientRect().right,
+        }))
+        if (short?.copy === undefined || short.button === undefined || long?.copy === undefined || long.button === undefined) throw new Error("the heads are not drawn")
+        await expect(short.button.top).toBeLessThan(short.copy.bottom)
+        await expect(short.end - short.button.right).toBeLessThanOrEqual(16)
+        await expect(long.button.top).toBeGreaterThanOrEqual(long.copy.bottom - 1)
+    },
 }

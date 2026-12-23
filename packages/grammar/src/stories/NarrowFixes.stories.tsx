@@ -69,18 +69,28 @@ const COPY_ROWS = [
   { id: 'bare', title: 'Tên hiển thị', action: { label: 'Đổi tên', press: NOTHING } },
 ];
 
-/** The description counts: a button stands beside a title and a description of three lines in all, and under the text when its room would make them longer. */
+/** The rows of `COPY_ROWS` whose button has room beside its words. */
+const NEAR_ROWS = COPY_ROWS.filter((row) => !['queue', 'claim'].includes(row.id));
+
+/**
+ * The description counts: a button stands beside a title and a description of three lines in all, and under the text when its room would make them longer. One list, one place:
+ * when one row's button goes under its words, every row's does (0.64.119); a list whose buttons all have room keeps them beside.
+ */
 export const LongDescriptionBesideAction: Story = {
   render: () => (
     <div data-host style={{ inlineSize: 366, display: 'grid', gap: 24 }}>
       <G.Section kind="list" layout="settings" title="Settings" items={COPY_ROWS} empty={null} />
       <G.Section kind="list" title="Rows" items={COPY_ROWS} empty={null} />
+      <div data-near style={{ display: 'grid', gap: 24 }}>
+        <G.Section kind="list" layout="settings" title="Settings, short" items={NEAR_ROWS} empty={null} />
+        <G.Section kind="list" title="Rows, short" items={NEAR_ROWS} empty={null} />
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const rows = await waitFor(() => {
       const found = [...canvasElement.querySelectorAll<HTMLElement>('[data-grammar-row-id]')];
-      if (found.length !== COPY_ROWS.length * 2) throw new Error('The rows have not drawn');
+      if (found.length !== (COPY_ROWS.length + NEAR_ROWS.length) * 2) throw new Error('The rows have not drawn');
       return found;
     });
     for (const row of rows) {
@@ -88,7 +98,7 @@ export const LongDescriptionBesideAction: Story = {
       const button = row.querySelector('.starci-core-button');
       if (copy === null || button === null) throw new Error('A row without its parts');
       const isUnder = button.getBoundingClientRect().top >= copy.getBoundingClientRect().bottom;
-      await expect(`${row.dataset.grammarRowId ?? ''}: ${isUnder ? 'under' : 'beside'}`).toBe(`${row.dataset.grammarRowId ?? ''}: ${['queue', 'claim'].includes(row.dataset.grammarRowId ?? '') ? 'under' : 'beside'}`);
+      await expect(`${row.dataset.grammarRowId ?? ''}: ${isUnder ? 'under' : 'beside'}`).toBe(`${row.dataset.grammarRowId ?? ''}: ${row.closest('[data-near]') === null ? 'under' : 'beside'}`);
       if (!isUnder) await expect(copy.getBoundingClientRect().height).toBeLessThanOrEqual(72);
     }
   },

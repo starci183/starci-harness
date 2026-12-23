@@ -57,6 +57,10 @@
         text-decoration-color: var(--accent) !important;
         text-decoration-thickness: var(--offset-pop-outline-width) !important;
     }
+    /* In running words the underline is what says it is a link; a row, a footer and a head say it by their place. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-variant="inline"][data-grammar-link-content="text"]:not([data-grammar-link-host]) {
+        text-decoration-line: underline !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-visited="distinct"]:visited {
         color: var(--muted) !important;
     }
@@ -87,6 +91,11 @@
         background: var(--accent) !important;
         color: var(--accent-foreground) !important;
         box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    /* Room for the current page's shadow, beside the next key and under the list. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] .starci-core-pagination-list {
+        gap: calc(var(--offset-pop-shadow-x) + var(--grammar-identity-gap)) !important;
+        padding-block-end: var(--offset-pop-shadow-x) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-marker] {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
@@ -124,6 +133,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         border-block-end-color: var(--foreground) !important;
     }
+    /* A trail alone is the page's band: it closes on the same ink rule as a page header. */
+    /* @grammar-owner: Page */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-trail {
+        border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    /* @grammar-owner: PageHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"] .starci-core-page-header-title {
         font-weight: var(--grammar-weight-extrabold) !important;
     }
@@ -146,6 +161,17 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
+    /* A square mark wears a square ring: the ring clips a lettered plate to its own corner; a logo still shows whole. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-avatar-shape="square"] {
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-avatar-shape="square"]:has(.starci-core-avatar-initials) {
+        overflow: clip !important;
+    }
+    /* Logos under an ink ring are not told apart when they overlap: only the rings meet. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AvatarGroup"][data-grammar-avatar-layout="row"]:has(.starci-core-avatar-mark-icon) {
+        --avatar-group-overlap: var(--offset-pop-outline-width) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-current="true"] {
         box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--accent), var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-outline-width) var(--offset-pop-shadow-ink, var(--foreground)) !important;
     }
@@ -166,6 +192,11 @@
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag][data-disabled="true"] {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        color: var(--muted) !important;
+    }
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="BottomNav"] [data-grammar-current="true"] > [aria-hidden="true"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current="true"] {
@@ -180,5 +211,119 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-accordion-step[data-grammar-step-state="current"] {
         color: var(--foreground) !important;
+    }
+}
+
+/*
+ * BottomNav, the family's own bar (owner 2026-12-22): a white band closed by a thick ink line, ink glyphs over heavy names, and the current place a pink sticker standing
+ * half out above the line. The shell's slot reaches `--offset-pop-bar-rise` above the line and is clear there, so what measures the bar counts the sticker, and the
+ * content keeps the same step at its end: the sticker never covers the last action.
+ */
+@layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: BottomNav */
+    .grammar-common-root[data-grammar-family="offset-pop"] {
+        --offset-pop-bar-size: 4.375rem;
+        --offset-pop-bar-rise: 1.25rem;
+        --offset-pop-bar-glyph: 2rem;
+        --offset-pop-bar-tile: 3.25rem;
+        --offset-pop-bar-lift: 0.875rem;
+        --offset-pop-bar-line: calc(var(--offset-pop-outline-width) * 1.5);
+    }
+
+    @media (max-width: 47.999rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--offset-pop-bar-size) + var(--offset-pop-bar-rise) + env(safe-area-inset-bottom, 0px)) !important; }
+
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
+            box-sizing: border-box !important;
+            min-block-size: var(--starci-core-bottom-bar-room) !important;
+            align-items: stretch !important;
+            margin-block-start: calc(-1 * var(--offset-pop-bar-rise)) !important;
+            padding-block-start: var(--offset-pop-bar-rise) !important;
+            border: 0 !important;
+            background: transparent !important;
+            pointer-events: none !important;
+        }
+
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) > .starci-core-workspace-shell-layout > .starci-core-workspace-shell-primary:not(:has(.starci-core-pinned-action-bar)) { padding-block-end: var(--offset-pop-bar-rise) !important; }
+
+        /* An action bar stands on the ink line and keeps the rise in its own ground, so nothing scrolls between the two bars. */
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: calc(var(--grammar-inset) + var(--offset-pop-bar-rise)) !important; }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"]:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { inset-block-end: calc(var(--starci-core-bottom-bar-room) - var(--offset-pop-bar-rise)) !important; }
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav {
+        display: flex !important;
+        padding-block: 0 env(safe-area-inset-bottom, 0px) !important;
+        padding-inline: var(--grammar-identity-gap) !important;
+        border-block-start: var(--offset-pop-bar-line) solid var(--border) !important;
+        background: var(--surface) !important;
+        pointer-events: auto !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-list { flex: 1 1 auto !important; min-width: 0 !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item {
+        --grammar-weight-semibold: 600;
+
+        justify-content: flex-end !important;
+        padding-block: var(--grammar-identity-gap) var(--grammar-inline-gap) !important;
+        background: none !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item .starci-core-bottom-nav-label { font-weight: var(--grammar-weight-semibold) !important; }
+    /* The heavy name may lean 2 over each edge of its place, never onto its neighbour; past that it takes a second line. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-label {
+        inline-size: max-content !important;
+        max-width: calc(100% + var(--grammar-identity-gap)) !important;
+        font-weight: var(--grammar-weight-black) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-glyph {
+        block-size: var(--offset-pop-bar-glyph) !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.625rem !important; height: 1.625rem !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-glyph > .starci-core-icon,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-glyph > .starci-core-icon :where(path, circle, line, polyline, polygon, rect, ellipse) { stroke-width: 2 !important; }
+
+    /*
+     * The sticker. It takes the room of a plain glyph (its extra height is given back in margins) and is lifted by `translate`, so nothing in the bar moves. Only a place
+     * that BECOMES current springs up (a transition, TOON-3): a page that opens on it shows it standing.
+     */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph {
+        box-sizing: border-box !important;
+        inline-size: 3.5rem !important;
+        block-size: var(--offset-pop-bar-tile) !important;
+        margin-block: calc((var(--offset-pop-bar-glyph) - var(--offset-pop-bar-tile)) / 2) !important;
+        border: var(--offset-pop-bar-line) solid var(--border) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+        box-shadow: var(--offset-pop-shadow-sm-y) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+        rotate: -5deg !important;
+        translate: 0 calc(-1 * var(--offset-pop-bar-lift)) !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), rotate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.875rem !important; height: 1.875rem !important; color: inherit !important; }
+
+    /* A press pushes the sticker onto its shadow, a plain glyph down by the same step. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-pressed="true"] .starci-core-bottom-nav-glyph { translate: 0 var(--offset-pop-shadow-x) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-pressed="true"] .starci-core-bottom-nav-glyph {
+        translate: var(--offset-pop-shadow-sm-y) calc(var(--offset-pop-shadow-x) - var(--offset-pop-bar-lift)) !important;
+        box-shadow: none !important;
+        transition-duration: var(--offset-pop-fast) !important;
+    }
+
+    /* The ring of the current place goes round its sticker, as a key's does: round the whole place the sticker would cover it, pink on pink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-focus-visible="true"] { outline: none !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-focus-visible="true"] .starci-core-bottom-nav-glyph {
+        outline: var(--offset-pop-bar-line) solid var(--focus) !important;
+        outline-offset: var(--grammar-identity-gap) !important;
+    }
+
+    /* The count stands straight on the sticker's corner (TOON-6) and inside its place. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-badge {
+        inset-block-start: calc(-1 * var(--grammar-inline-gap)) !important;
+        inset-inline: calc(100% - 1.25rem) auto !important;
+        rotate: 5deg !important;
     }
 }

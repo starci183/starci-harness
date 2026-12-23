@@ -25,7 +25,7 @@ export type TimelineItem = {
     readonly state?: PresentationState
     /**
      * The step's status (0.64.64, owner 2026-12-10, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
-     * success soft plate with a small check; `running` a small warning (amber) dot with a thin warning arc turning round it (still under reduced
+     * success soft plate with a small check; `running` a small dot with a thin arc turning round it in the running tone (info) (still under reduced
      * motion); `waiting`, `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
      * small x. The `title` names the step; the meta line under it (time, duration or detail) never repeats the status in words.
      */
@@ -78,7 +78,7 @@ const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADIN
 /**
  * An ordered history of events. Each entry exposes `data-grammar-timeline-state` from the Common
  * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
- * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning amber dot or a grey dot; the 2px connector
+ * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector
  * under a done step is the success tone, under any other the separator. The title names the step; one muted meta line follows it.
  * Contract: list HIERARCHY-3, entry STATE-1 TRUTH-1 (closed presentation states, neutral default), marker A11Y-2.
  */

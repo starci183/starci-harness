@@ -210,3 +210,17 @@ assert.doesNotThrow(() => {
 
 })
 })
+
+test("R56: a domain holds server readers, marked server-only and free of the request; a family and a module of another name do not", () => {
+  const code = 'import "server-only"\nexport const readProjectHead = async () => undefined'
+  assert.doesNotThrow(() => tester.run("hooks-folder-holds-hooks-only", hooksFolderHoldsHooksOnly, {
+    valid: [{ filename: at("apps/web/src/hooks/project/projectHead.server.ts"), code }],
+    invalid: [
+      { filename: at("apps/web/src/hooks/project/projectHead.server.ts"), code: `${code}\nimport { headers } from "next/headers"`, errors: [{ messageId: "server" }] },
+      { filename: at("apps/web/src/hooks/project/useProject.server.ts"), code, errors: [{ messageId: "notHook" }, { messageId: "server" }] },
+      { filename: at("apps/web/src/hooks/project/projectHead.ts"), code, errors: [{ messageId: "notHook" }, { messageId: "server" }] },
+      { filename: at("apps/web/src/hooks/project/deep/projectHead.server.ts"), code, errors: [{ messageId: "notHook" }, { messageId: "server" }] },
+      { filename: at("apps/web/src/hooks/swr/projectHead.server.ts"), code, errors: [{ messageId: "family" }, { messageId: "server" }] },
+    ],
+  }))
+})

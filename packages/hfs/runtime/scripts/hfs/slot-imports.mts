@@ -53,13 +53,17 @@ function privateEntryProblem({ repo, byId }: Scope, to: PlacedPath, toOwner: Own
   return null;
 }
 
+/** Whether a list of `mayImportSlots` names the place of a file: its slot (`fe.hooks.swr`) or one role of a slot (`fe.hooks#server`). No list names every place. */
+const namesPlace = (places: readonly string[] | undefined, side: PlacedPath): boolean =>
+  places === undefined || places.includes(side.slot) || (side.role !== undefined && places.includes(`${side.slot}#${side.role}`));
+
 function tierImportProblem(scope: Scope, from: PlacedPath, to: PlacedPath, fromTier: string, toTier: string): ImportVerdict | null {
   const { mayImport, mayImportKinds, mayImportSlots }: Partial<TierDef> = (scope.manifest.tiers[scope.profile] as Record<string, TierDef>)[fromTier] ?? {};
   if (!mayImport?.includes(toTier)) return { allowed: false, reason: 'tierDirection', fromTier, toTier, mayImport: mayImport ?? [] };
   const kindRestriction = mayImportKinds?.[toTier];
   if (kindRestriction && (!kindRestriction.from.includes(from.kind as string) || !kindRestriction.to.includes(to.kind as string))) return { allowed: false, reason: 'tierDirection', fromTier, toTier, mayImport, kindRestriction, fromKind: from.kind ?? null, toKind: to.kind ?? null };
   const slotRestriction = mayImportSlots?.[toTier];
-  if (slotRestriction && !slotRestriction.from.includes(from.slot)) return { allowed: false, reason: 'tierDirection', fromTier, toTier, mayImport, slotRestriction, fromSlot: from.slot };
+  if (slotRestriction && !(namesPlace(slotRestriction.from, from) && namesPlace(slotRestriction.to, to))) return { allowed: false, reason: 'tierDirection', fromTier, toTier, mayImport, slotRestriction, fromSlot: from.slot, toSlot: to.slot };
   return null;
 }
 

@@ -69,6 +69,8 @@ export const useFillMeasure = (isState = false): RefObject<HTMLDivElement | null
         window.addEventListener("resize", measure)
         const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
         observer?.observe(document.body)
+        // The box itself: one mounted with no box (in a pane a phone shows later) has no top to measure until it is shown, and the body's size may not change then.
+        observer?.observe(node)
         for (let band = node.previousElementSibling; band !== null; band = band.previousElementSibling) observer?.observe(band)
         void document.fonts?.ready.then(measure)
         return () => {

@@ -103,8 +103,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: FE-BOUNDARY-1 Error, not-found and loading files mount a feature owner · FE-BOUNDARY-2 Server first; `"use client"` only where a slot allows it · FE-BOUNDARY-3 The client providers are one file under the locale layout · FE-BOUNDARY-4 A cookie the front end writes states its attributes
 - [code/fe/comment.md](../code/fe/comment.md) · 1 KB — What a front-end comment says beyond the shared law.
   - sections: FE-COMMENT-1 Document the constraint a name cannot carry, and nothing else
-- [code/fe/data.md](../code/fe/data.md) · 5 KB — How a unit reads and writes server data and which store owns which state.
-  - sections: FE-DATA-SWR One SWR hook per operation, and it returns the feature's data · FE-DATA-KEY A key carries every identity that changes the answer · FE-DATA-COMMAND A user-started write runs through a domain command hook · FE-STATE-1 Each kind of state has one owner · FE-STORAGE Browser storage goes through `modules/storage`
+- [code/fe/data.md](../code/fe/data.md) · 7 KB — How a unit reads and writes server data and which store owns which state.
+  - sections: FE-DATA-SWR One SWR hook per operation, and it returns the feature's data · FE-DATA-HEAD The document head and the preview image read as a guest, in a `.server.ts` file · FE-DATA-KEY A key carries every identity that changes the answer · FE-DATA-COMMAND A user-started write runs through a domain command hook · FE-STATE-1 Each kind of state has one owner · FE-STORAGE Browser storage goes through `modules/storage`
 - [code/fe/error.md](../code/fe/error.md) · 2 KB — How a front-end failure is represented and where it goes: a read failure becomes a region status (README), a command failure a field error or a toast, a render failure a boundary ...
   - sections: FE-ERROR-2 A failure is kept, typed and never folded into empty data · FE-ERROR-3 Hard stops where silence would be wrong · FE-ERROR-4 Server text never becomes the reason a user reads
 - [code/fe/folder.md](../code/fe/folder.md) · 11 KB — Which directory and which file a piece of front-end code gets.
@@ -145,11 +145,11 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An author tests what it changed and runs only those tests · SHARED-TEST-3 An author picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 - [code/shared/typing.md](../code/shared/typing.md) · 6 KB — How strict the compiler is and which spellings tell it something it cannot check.
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
-- [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
+- [grammars/README.md](../grammars/README.md) · 16 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
 - [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
-- [grammars/contract.md](../grammars/contract.md) · 82 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammars/contract.md](../grammars/contract.md) · 83 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
 - [grammars/contract.yaml](../grammars/contract.yaml) · 147 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 155 more
@@ -159,7 +159,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Material and why · How core fills the contract · Departures · Lint
 - [grammars/core/layout.md](../grammars/core/layout.md) · 17 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: How a place is drawn · Ground, width, density · The pages · List · Detail · Settings · Something broken · Form · Empty · Loading · Not read
-- [grammars/core/look.md](../grammars/core/look.md) · 19 KB — What each kind of thing looks like in `core`.
+- [grammars/core/look.md](../grammars/core/look.md) · 20 KB — What each kind of thing looks like in `core`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
 - [grammars/offset-pop/README.md](../grammars/offset-pop/README.md) · 13 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
   - sections: The cartoon laws · Only here, and not here · Situations only here · Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
@@ -174,7 +174,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [grammars/offset-pop/layout.md](../grammars/offset-pop/layout.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: A place or a job · How each place is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
   - ids: offset-pop
-- [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 13 KB — What each kind of thing looks like in `offset-pop`.
+- [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 15 KB — What each kind of thing looks like in `offset-pop`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
   - ids: offset-pop
 - [grammars/theme-contract.md](../grammars/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
@@ -199,8 +199,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
 - [hfs/harness.yaml](../hfs/harness.yaml) · 22 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
   - ids: cache.check, charts.chart, charts.config, charts.readme, cli.core-fixtures, cli.entry, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output, never.cli-js and 44 more
-- [hfs/rules.yaml](../hfs/rules.yaml) · 204 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
-  - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 311 more
+- [hfs/rules.yaml](../hfs/rules.yaml) · 206 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
+  - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 312 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 111 KB — The HFS slot manifest: what may exist in an app repository and where.
   - ids: PROJECT-1, R399, app.agent-output, app.browser, app.browser-config, app.build-output, app.ci, app.ci-authorize-deploy-key, app.ci-cache-verify, app.ci-db, app.ci-deploy, app.ci-desktop-release, app.ci-e2e, app.ci-images, app.ci-stack-deploy, app.db, app.db.bootstrap, app.db.grants, app.db.migrations, app.db.migrations.archive, app.db.pending, app.declaration, app.dependabot, app.deploy and 174 more
 - [project/README.md](../project/README.md) · 15 KB — What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read for each kind of task.
@@ -209,8 +209,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Why the tree is shaped this way · Regenerating and the drift check · Read with · Tree
 - [project/branches.md](../project/branches.md) · 19 KB — An app repository has two long-lived branches and one way between them (PROJECT-BRANCH-1, PROJECT-BRANCH-2); the harness repository itself has the same two lines under its own ...
   - sections: PROJECT-BRANCH-1 An app has exactly two long-lived branches, `main` and `dev` · PROJECT-BRANCH-2 A lane lands on `dev` itself: one squashed commit, right after its gate · PROJECT-BRANCH-4 An app's lanes may land into an integration branch; `dev` moves to it only when the owner asks · PROJECT-BRANCH-3 The harness repository itself has `dev` and `main` too
-- [project/brand.md](../project/brand.md) · 10 KB — The brand an app's pictures and designs are made from: one folder, `.starcistacks/brand/`, that every design or image brief reads first.
-  - sections: PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app · PROJECT-BRAND-2 An AI image is its basePrompt plus a subject, and its prompt file says which basePrompt · PROJECT-BRAND-3 A design or image brief reads the brand folder first · PROJECT-BRAND-4 The brand is one source: the site, the app and the canvas read the same colours
+- [project/brand.md](../project/brand.md) · 13 KB — The brand an app's pictures and designs are made from: one folder, `.starcistacks/brand/`, that every design or image brief reads first.
+  - sections: PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app · PROJECT-BRAND-2 An AI image is its basePrompt plus a subject, and its prompt file says which basePrompt · PROJECT-BRAND-3 A design or image brief reads the brand folder first · PROJECT-BRAND-4 The brand is one source: the site, the app and the canvas read the same colours · PROJECT-BRAND-5 One module loads the typeface, `<body>` carries it, and the app serves it
 - [project/business-repo.md](../project/business-repo.md) · 12 KB — How one business is built on StarCi: one repository that holds the business's own services as an app, the business package its agents run from, and the seed standard that gives a ...
   - sections: PROJECT-BUSINESS-1 A business is one repository: an app, its nivoos package and its seed standard
 - [project/check-cache.md](../project/check-cache.md) · 90 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
@@ -237,7 +237,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/shared-services.md](../project/shared-services.md) · 13 KB — A managed VPS can run opt-in shared services beside the app stacks, the way it runs the monitoring stack (monitoring.md): one harness-owned stack per service per server, deployed ...
   - sections: PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle · PROJECT-SHARED-SERVICES-2 The embeddings server · PROJECT-SHARED-SERVICES-3 The key · PROJECT-SHARED-SERVICES-4 A unit opts in · Refusals · Before the first `up` on a server
   - ids: opt-in
-- [project/stacks.md](../project/stacks.md) · 127 KB — `.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments, what each one starts, how traffic enters, where its secrets ...
+- [project/stacks.md](../project/stacks.md) · 128 KB — `.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments, what each one starts, how traffic enters, where its secrets ...
   - sections: PROJECT-STACKS-1 One root per app, laid out as environment then stack · PROJECT-STACKS-2 The manifest declares everything the app runs and reads · PROJECT-STACKS-3 Two kinds of unit, each with its runbook · PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must · PROJECT-STACKS-5 Secrets are sealed, granted least and never regenerated · PROJECT-STACKS-6 Every runbook declares the same operations · PROJECT-STACKS-7 CI holds names; every value stays with its consumer · PROJECT-STACKS-8 Quality services are declared and required · PROJECT-STACKS-9 A remote application API is consumed, not administered · PROJECT-STACKS-10 Local runs · PROJECT-STACKS-11 A customised service is an image the app builds, the same in every environment · PROJECT-STACKS-12 Seed data lives in the seed levels of the stack · PROJECT-STACKS-13 Data lives in seed copies: a standard is how a thing is born, a backup is what it became · PROJECT-STACKS-14 Every store that must be kept has an adapter; every copy is written through a driver · PROJECT-STACKS-15 An object store a dev environment runs has a public route; links are built on it, never on the loopback · Read with · PROJECT-STACKS-16 A stack command whose output is withheld still names why it failed · PROJECT-STACKS-17 Monitoring is the server's, opted into per environment · PROJECT-STACKS-21 Shared services are the server's, opted into per environment · PROJECT-STACKS-22 One web image per sha; its public config is read at runtime · PROJECT-STACKS-18 Moving a stack to new runtime names: standby, copy, adopt · PROJECT-STACKS-19 A Postgres major upgrade is a dump and restore into a declared new volume · PROJECT-STACKS-20 A unit pending its cutover: reported, never deployed
   - ids: shop-backup, shop-standard
 - [project/statics.md](../project/statics.md) · 10 KB — An app's own images and videos (empty-state illustrations, hero art, a product video) are not code and not user data.
@@ -258,10 +258,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/ai-chat.md](../ui/components/ai-chat.md) · 5 KB — Contract: AI chat.
   - sections: Job · Where it lives · API · Look
-- [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 5 KB — Contract: shell.
+- [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/button.md](../ui/components/button.md) · 20 KB — Contract: Button.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
+- [ui/components/button.md](../ui/components/button.md) · 21 KB — Contract: Button.
+  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Send a link to a service (`ShareTargets`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
 - [ui/components/calendar-day.md](../ui/components/calendar-day.md) · 1 KB — Name one date's region without selecting a date.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/card.md](../ui/components/card.md) · 16 KB — Contract: Card.
@@ -276,14 +276,14 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/command-palette.md](../ui/components/command-palette.md) · 5 KB — Contract: dialog.
   - sections: Job · Choose · Variants · Keyboard · Size · States · Owner split · Rules
 - [ui/components/data-views.md](../ui/components/data-views.md) · 13 KB — Contract: data-views.
-  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · Choose
+  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · A board of one column · Choose
 - [ui/components/diagram.md](../ui/components/diagram.md) · 17 KB — Contract: Diagram.
   - sections: Job · Choose · The canvas · Variants · Size · States · Accessibility · Owner split · Rules
 - [ui/components/dialog-drawer.md](../ui/components/dialog-drawer.md) · 6 KB — Contract: Dialog and Drawer.
   - sections: Job · Choose · Variants · Popover width · Popover size · Popover edge and the phone sheet · Scrolling · Size · States · Owner split · Rules
 - [ui/components/editorial.md](../ui/components/editorial.md) · 2 KB — Contract: contract.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/empty-state.md](../ui/components/empty-state.md) · 14 KB — Contract: EmptyState.
+- [ui/components/empty-state.md](../ui/components/empty-state.md) · 15 KB — Contract: EmptyState.
   - sections: Job · Choose · First-run steps and the all-clear state · Variants · Size · States · The plain line, the page title and the way back · Owner split · Frame · Page-level states every web app carries · Rules
 - [ui/components/entry-frame.md](../ui/components/entry-frame.md) · 3 KB — Hold one bounded entry task beside its contextual identity.
   - sections: Job · Choose · Anatomy · Capability questions · Variants · Size · States · Owner split · Rules
@@ -291,10 +291,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · The rhythm · Variants · Size · States · Owner split · Rules · A labelled Switch needs its description (SWITCH-LABEL-DESCRIPTION) · A Switch has two kinds (SWITCH-KIND)
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
-- [ui/components/graph.md](../ui/components/graph.md) · 87 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
+- [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 26 KB — Contract: Avatar and IconTile.
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -302,7 +302,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
 - [ui/components/lesson.md](../ui/components/lesson.md) · 9 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 32 KB — Contract: List and Table.
+- [ui/components/list-table.md](../ui/components/list-table.md) · 33 KB — Contract: List and Table.
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
   - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core
@@ -312,7 +312,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · The chat surfaces · The chat frame · Structured message cards and Markdown in a message · The card keyboard · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
 - [ui/components/motion.md](../ui/components/motion.md) · 7 KB — Contract: motion.
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
-- [ui/components/page-header.md](../ui/components/page-header.md) · 16 KB — Contract: Page, Section.
+- [ui/components/page-header.md](../ui/components/page-header.md) · 17 KB — Contract: Page, Section.
   - sections: Job · The trail on a phone · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
 - [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 19 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
@@ -325,14 +325,14 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/select.md](../ui/components/select.md) · 5 KB — Contract: Select.
   - sections: Job · Choose · Variants · Size · States · Owner split · Leading icon · Compact · Rules
 - [ui/components/sidebar.md](../ui/components/sidebar.md) · 6 KB — Contract: shell.
-  - sections: Job · Choose · The tone of a count · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
+  - sections: Job · Choose · The tone of a count · The count of the "more" item · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
 - [ui/components/tabs.md](../ui/components/tabs.md) · 15 KB — Contract: Tabs.
   - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
-- [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
+- [ui/components/text.md](../ui/components/text.md) · 11 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Headings inside a document (ARTICLE-HEADINGS) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
-- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 9 KB — Contract: Toast and Alert.
+- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 10 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 6 KB — Contract: Upload.
   - sections: Job · Where it lives · Choose · One image · API · States · Keyboard and announcements · Look
@@ -342,14 +342,14 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/wizard.md](../ui/components/wizard.md) · 2 KB — Contract: Wizard.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/composition.md](../ui/composition.md) · 47 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
+- [ui/composition.md](../ui/composition.md) · 49 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
   - sections: 1. Hierarchy · 2. Action and CTA · 3. Accent · 4. State and feedback · 5. Collection · 6. Layout · 7. Responsive · 8. Taste · 9. Coverage
   - ids: ACCENT-2, ACCENT-3, ACCENT-4, ACCENT-5, ACCENT-6, ACTION-1, COLLECTION-1, COLLECTION-2, COLLECTION-3, COLLECTION-4, COLLECTION-5, COVERAGE-1, CTA-1, CTA-2, CTA-3, CTA-4, CTA-5, CTA-6, DISCIPLINE-1, DISCIPLINE-2, DISCIPLINE-3, DISCIPLINE-4, FE-APP-SHELL-1..6, FEEDBACK-1 and 28 more
 - [ui/content.md](../ui/content.md) · 5 KB — What a screen SAYS, before how it looks.
   - sections: CONTENT-1 The reader sees business concepts, never system internals · CONTENT-2 The app declares its audience · CONTENT-3 Wrong versus right, situation by situation · How it is held
 - [ui/loading.md](../ui/loading.md) · 10 KB — A region is in exactly one of four states, and the Grammar owns how each looks.
   - sections: The four states · What the Grammar takes · The code · The region carries it · Choose · Rules
-- [ui/presentation.md](../ui/presentation.md) · 52 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
+- [ui/presentation.md](../ui/presentation.md) · 53 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
   - sections: Space · Type · Paint · Room · Relations at a glance
 - [ui/proof.md](../ui/proof.md) · 21 KB — Proof exists only after render.
   - sections: Who holds each proof · Lenses and verdicts · Accessibility (gating) · Contrast (gating) · Focus (gating) · Motion (gating) · Render truth (gating) · Taste (scored) · UX (scored) · Anatomy source and brand (provenance)

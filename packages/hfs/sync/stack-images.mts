@@ -978,7 +978,14 @@ function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolea
     '# The deploy jobs run only on a release run with this verdict green; the summary says which, so a deploy that does not run is never silent.',
     'if [[ "$RELEASE" != true ]]; then echo "deploy: not run, because this is not a release tag run" >> "$GITHUB_STEP_SUMMARY"',
     'elif [[ "$fail" != 0 ]]; then echo "::error::deploy blocked, because the verdict failed (see the errors above)"; echo "deploy: blocked, because the verdict failed" >> "$GITHUB_STEP_SUMMARY"',
-    `else echo "deploy: runs (release tag run, verdict green): ${names}" >> "$GITHUB_STEP_SUMMARY"; fi`,
+    'else',
+    '  runs="" held=""',
+    `  for unit in ${auto.map(environment => environment.name).join(' ')}; do`,
+    '    if waits "$unit"; then held="$unit"; fi',
+    '    if [[ -z "$held" ]]; then runs="$runs $unit"; else echo "deploy: $unit is not deployed, because $held waits for its cutover" >> "$GITHUB_STEP_SUMMARY"; fi',
+    '  done',
+    '  if [[ -n "$runs" ]]; then echo "deploy: runs (release tag run, verdict green):$runs" >> "$GITHUB_STEP_SUMMARY"; fi',
+    'fi',
   ] : [
     '# No environment declares deploy.auto, so no run of this workflow deploys; the summary says so, so a missing deploy is never mistaken for a skipped one.',
     'echo "deploy: none, no environment declares deploy.auto (it is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"',
@@ -1001,12 +1008,13 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
     const previous = before ? `, ${before}` : '';
     // A skipped need skips its dependents through the whole chain, even past the verdict's always(): a gate switched off (lint, test, coverage
     // left out on purpose) silently cancelled the release deploy. So the deploy runs on its own status check and names every result it needs:
-    // the verdict green (it judged the gates, the off ones included), the images pushed, the environment before it deployed.
+    // the verdict green (it judged the gates, the off ones included), the images pushed, the environment before it deployed. A unit pending its
+    // cutover is not deployed (cutoverVariables), and neither is one after it: the order of the declaration is the order of the promotion.
     const results = ['verdict', ...(collected ? ['images'] : []), ...(before ? [before] : [])].map(job => ` && needs.${job}.result == 'success'`).join('');
     return lines([
       `deploy-${unitSlug(environment.name)}:`,
       `  needs: [plan, verdict${collected ? ', images' : ''}${previous}]`,
-      `  if: \${{ !cancelled() && needs.plan.outputs.release == 'true'${results} }}`,
+      `  if: \${{ !cancelled() && needs.plan.outputs.release == 'true' && ${notPending(environment.name)}${results} }}`,
       '  permissions:', '    contents: read', '    packages: read', '    actions: read',
       '  concurrency:', `    group: deploy-${unitSlug(environment.name)}`, '    cancel-in-progress: false',
       `  uses: ./.github/workflows/${isK3s(environment) ? K3S_DEPLOY_WORKFLOW : 'stack-deploy.yml'}`,
@@ -1034,11 +1042,12 @@ export const preflightUnits = (environments: readonly DeployEnvironment[]): Depl
  * The preflight of ci.yml (contexts/project/edition.md "Deploy targets"): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
  * tag run only, and the images job waits for every one of them, so a cluster that cannot take the release (a chart that does not render, a Secret or key missing, a
  * probe that fails, a server tool missing) fails the run with a named reason before anything is built. On any other run the preflight jobs are skipped and the
- * images job runs as before; without a k3s unit nothing changes:
+ * images job runs as before; without a k3s unit nothing changes. A unit the plan found pending its cutover (cutoverVariables) is not preflighted either:
  *   ciPreflightJobs  the jobs, before the images job
  *   ciImagesNeeds    the needs of the images job
  *   ciImagesIf       its condition: a skipped preflight lets it run, a failed one stops it
- *   verdictPreflightNeed, verdictPreflightCheck   the verdict needs every preflight and wants it green on a release tag, idle on any other run
+ *   verdictPreflightNeed, verdictPreflightCheck   the verdict needs every preflight and wants it green on a release tag, idle on any other run and for a
+ *                    unit pending its cutover, and for no other
  */
 function ciPreflightVariables(environments: readonly DeployEnvironment[]): Record<string, string> {
   const units = preflightUnits(environments);
@@ -1047,7 +1056,7 @@ function ciPreflightVariables(environments: readonly DeployEnvironment[]): Recor
   const jobs = units.map((environment, index) => lines([
     `${ids[index]}:`,
     '  needs: plan',
-    "  if: ${{ needs.plan.outputs.release == 'true' }}",
+    `  if: \${{ needs.plan.outputs.release == 'true' && ${notPending(environment.name)} }}`,
     '  permissions:', '    contents: read',
     `  uses: ./.github/workflows/${K3S_DEPLOY_WORKFLOW}`,
     // The preflight reads the unit's sealed CI transport like the deploy does: the Environment's SOPS_AGE_KEY reaches the called workflow only inherited.
@@ -1063,7 +1072,40 @@ function ciPreflightVariables(environments: readonly DeployEnvironment[]): Recor
     ciImagesNeeds: `[plan, ${ids.join(', ')}]`,
     ciImagesIf: `\${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.images == 'true' && ${passed} }}`,
     verdictPreflightNeed: ids.map(id => `, ${id}`).join(''),
-    verdictPreflightCheck: `\n          for job in ${ids.join(' ')}; do if [[ "$RELEASE" == true ]]; then expect "$job" success; else expect "$job" idle; fi; done`,
+    verdictPreflightCheck: `\n          for unit in ${units.map(environment => environment.name).join(' ')}; do if [[ "$RELEASE" == true ]] && ! waits "$unit"; then expect "preflight-\${unit/\\//-}" success; else expect "preflight-\${unit/\\//-}" idle; fi; done`,
+  };
+}
+
+/** The condition of a job that reaches `unit`: it is no key of the JSON map of the pending units. `"<unit>":` is only ever a key: a quote inside a reason is escaped there. */
+const notPending = (unit: string): string => `!contains(needs.plan.outputs.cutover, '"${unit}":')`;
+
+/**
+ * The cutovers of ci.yml (contexts/project/stacks.md PROJECT-STACKS-20): on a release tag the plan job asks `starci app stack cutover` which units wait for
+ * their cutover, and no job of the run contacts one of them. The question is asked at run time because its answer changes without a sync: a declaration
+ * expires, and the runbook removes it. So the steps are rendered for every app whose release reaches a unit, whatever it declares at the sync. An expired or
+ * unsound declaration fails the plan, so no job that reaches a server, builds an image or reads a secret starts. Empty when a release reaches no unit:
+ *   planCutoverOutput     the output `cutover`, the JSON map of the pending units ({} on a run that is no release)
+ *   planCutoverSteps      the install and the question, on a release only
+ *   verdictCutoverEnv     that map for the verdict
+ *   verdictCutover        `waits <unit>`, true for a pending unit. It reads the date again: a re-run of failed jobs keeps the plan's old answer
+ */
+function cutoverVariables(environments: readonly DeployEnvironment[], nodeMajor: string): Record<string, string> {
+  if (autoDeployed(environments).length === 0 && preflightUnits(environments).length === 0) return { planCutoverOutput: '', planCutoverSteps: '', verdictCutoverEnv: '', verdictCutover: '' };
+  const release = "  if: ${{ steps.plan.outputs.release == 'true' }}";
+  return {
+    planCutoverOutput: block(["cutover: ${{ steps.cutover.outputs.cutover || '{}' }}"], ' '.repeat(6)),
+    planCutoverSteps: block([
+      '# A unit that declares a pending cutover is not contacted by a release (PROJECT-STACKS-20); an expired or unsound declaration fails here, before any unit is.',
+      `- uses: ${SETUP_NODE}`, release, '  with:', `    node-version: ${nodeMajor}`, `    cache: ${NPM_CACHE}`,
+      '- run: npm ci --ignore-scripts', release,
+      '- name: units pending their cutover', '  id: cutover', release, '  run: npx --no-install starci app stack cutover',
+    ], ' '.repeat(6)),
+    verdictCutoverEnv: block(['CUTOVER: ${{ needs.plan.outputs.cutover }}'], ' '.repeat(10)),
+    verdictCutover: block([
+      'today=$(date -u +%F)',
+      `waits() { jq -e --arg unit "$1" --arg today "$today" '.[$unit] != null and .[$unit].until >= $today' <<<"$CUTOVER" >/dev/null; }`,
+      `while IFS= read -r line; do [[ -z "$line" ]] || { echo "::error::HFS_CUTOVER_EXPIRED: $line"; fail=1; }; done < <(jq -r --arg today "$today" 'to_entries[] | select(.value.until < $today) | "\\(.key) was pending its cutover until \\(.value.until), which has passed"' <<<"$CUTOVER")`,
+    ], ' '.repeat(10)),
   };
 }
 
@@ -1125,6 +1167,7 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   imageJobs, imageWorkflowOutputs   the build and collect jobs and the output of images.yml
  *   ciImageSecrets   with ci.imageBuilder remote: `secrets: inherit` on the images call of ci.yml, so images.yml reads the builder secrets
  *   ciDeployJobs     the deploy jobs of ci.yml (one per environment with deploy.auto: stack-deploy.yml for Swarm, k3s-deploy.yml for k3s)
+ *   planCutoverOutput, planCutoverSteps, verdictCutoverEnv, verdictCutover   the units a release leaves alone, pending their cutover (cutoverVariables)
  *   ciPreflightJobs, ciImagesNeeds, ciImagesIf   the preflight jobs of ci.yml and the images job waiting for them (ciPreflightVariables)
  *   stackDispatchEnvironment, stackDispatchStack, stackJobEnvironment, stackPausedVariable   the dispatch choices and the custody of the swarm units (custodyVariables)
  *   k3sDispatchEnvironment, k3sDispatchStack   the dispatch choices of k3s-deploy.yml (the environments and stacks of the k3s units)
@@ -1147,6 +1190,7 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
     ...image,
     ...releaseTextVariables(autoDeployed(deploying), charts.length > 0),
     ...ciDeployVariables(stack, image.imagesCollected === 'true'),
+    ...cutoverVariables(deploying, nodeMajor),
     ...custodyVariables(deploying),
     imageRegistryHost: registry?.host ?? DEFAULT_REGISTRY_HOST,
     imageRegistryUsername: loginUser,

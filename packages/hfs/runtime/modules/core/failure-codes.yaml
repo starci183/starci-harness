@@ -2396,6 +2396,16 @@ FE_BRAND_CANVAS_TOKENS_STALE:
   nextStep_vi: "Chạy `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` ở gốc ứng dụng rồi commit `tokens.css` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
   kind: check-finding
 
+FE_FONT_LOAD:
+  title: "The app's typeface is not served whole from its own origin"
+  title_vi: "Phông chữ của ứng dụng không được phục vụ đầy đủ từ chính origin của nó"
+  meaning_vi: "Mã nguồn front end gọi máy chủ Google Fonts, hoặc gọi `next/font/google` thiếu subset `vietnamese` trong ứng dụng có tiếng Việt, hoặc gửi một Content-Security-Policy không cho trang tải tệp phông của chính nó, hoặc import `next/font` ngoài module phông của thương hiệu và root layout."
+  causes_vi:
+    - "Vi phạm R464: phông được `next/font` tải lúc build và phục vụ từ origin của ứng dụng, chỉ khai ở một module thương hiệu."
+    - "Policy có `default-src 'none'` mà không có `font-src`: trình duyệt chặn mọi tệp phông và vẽ trang bằng phông hệ thống, dù mã nguồn đúng."
+  nextStep_vi: "Bỏ URL Google Fonts và dùng `next/font/google` trong `modules/brand/font.ts`; ghi `subsets: [\"latin\", \"vietnamese\"]`; thêm `font-src 'self'` vào policy của trang (R464; contexts/project/brand.md PROJECT-BRAND-5)."
+  kind: check-finding
+
 FE_GLOBALS_NOT_ONE:
   title: "A web app has a second global stylesheet"
   title_vi: "Ứng dụng web có stylesheet toàn cục thứ hai"
@@ -2513,11 +2523,13 @@ FE_NO_TESTS:
 FE_OP_OUTSIDE_SWR_HOOK:
   title: "An API operation is used outside its SWR wrapper hook"
   title_vi: "Operation API được dùng ngoài hook bọc SWR"
-  meaning_vi: "Tệp <file> import hoặc gọi operation của modules/api trực tiếp ở component, feature hoặc hook miền, bỏ qua hook bọc trong hooks/swr."
+  meaning_vi: "Tệp <file> import hoặc gọi operation của modules/api trực tiếp ở component, feature hoặc hook miền, bỏ qua hook bọc trong hooks/swr. Ngoài hook bọc, chỉ tệp hooks/<miền>/<tên>.server.ts được đọc query, với tư cách khách, và chỉ để làm phần head và ảnh xem trước của trang."
   causes_vi:
     - "Hook miền import operation API trực tiếp"
     - "Component hoặc trang máy chủ gọi operation thay vì dùng hook bọc"
-  nextStep_vi: "Đặt import và lời gọi operation trong hook bọc tương ứng ở hooks/swr; các tệp tiêu thụ chỉ dùng hook đó."
+    - "Tệp .server.ts gọi mutation hay subscription, đọc cookie, token hoặc phiên, ném lỗi ra ngoài, hoặc thiếu import \"server-only\" ở dòng đầu"
+    - "Block, component, thân trang hoặc hook import tệp .server.ts"
+  nextStep_vi: "Đặt import và lời gọi operation trong hook bọc tương ứng ở hooks/swr; các tệp tiêu thụ chỉ dùng hook đó. Nếu chỉ cần cho tiêu đề hoặc ảnh xem trước của trang, đặt trong hooks/<miền>/<tên>.server.ts và gọi từ hàm <x>Metadata hoặc opengraph-image, twitter-image."
   kind: check-finding
 
 FE_OUTCOME_KIND_UNHANDLED:

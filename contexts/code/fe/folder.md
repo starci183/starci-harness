@@ -46,7 +46,8 @@ R92 (`base-import-pair`), R65 (`component-line-budget`), R20 (`file-size-growth`
 `hooks/` holds one hook per `use*.ts` file, a function that calls a hook (React, SWR, Redux, a listed library hook or
 the app's own hook, resolved by symbol), in its families (`swr`, `rhf`, `zustand/<store>`, `effects` with its
 `*SideEffect.tsx`, `reuseables`, `socketio`) and in `hooks/<domain>/` with an `index.ts` and at most one
-`<domain>.shared.ts` for that domain's constants, view types and pure helpers; the transport, session, toast,
+`<domain>.shared.ts` for that domain's constants, view types and pure helpers, and the server readers `<name>.server.ts` of a page's
+head and preview image ([data.md](data.md) FE-DATA-HEAD); the transport, session, toast,
 environment, routes, i18n, storage and brand each live in their `modules/<capability>`.
 
 Why: saying what a hooks folder is also says where everything else goes, so no transport hides in a hook and no helper

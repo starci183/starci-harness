@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fireEvent } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
@@ -96,12 +96,13 @@ export const ThreePaneWorkspace: Story = {
     await expect(leadingHandle?.getAttribute('aria-valuenow')).toBe('240');
     await expect(trailingHandle?.getAttribute('aria-valuenow')).toBe('260');
     if (leadingHandle !== undefined) {
+      // the width is drawn in React's next render, so each step waits for its own value
       fireEvent.keyDown(leadingHandle, { key: 'ArrowRight' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('256');
+      await waitFor(() => { void expect(leadingHandle.getAttribute('aria-valuenow')).toBe('256'); });
       fireEvent.keyDown(leadingHandle, { key: 'Home' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('180');
+      await waitFor(() => { void expect(leadingHandle.getAttribute('aria-valuenow')).toBe('180'); });
       fireEvent.keyDown(leadingHandle, { key: 'End' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('340');
+      await waitFor(() => { void expect(leadingHandle.getAttribute('aria-valuenow')).toBe('340'); });
     }
   },
 };

@@ -10,19 +10,14 @@
  *    (`betterTopDown`).
  * 4. A drawing that needs a zoom under `READABLE_ZOOM` (0.85, caption words under 11px) opens whole and small in a wide frame: the reader zooms in with +,
  *    pinch or a double tap. Reset (0) returns to the first view.
- * 5. A phone opens the drawing fitted to its WIDTH, so nothing is cut on the left or the right; a tall one runs on below. Only a drawing that would need less
- *    than `LEAST_WIDTH_FIT`, or one that is read table by table (`isRead`, an entity diagram), opens at the readable zoom on its start step and is panned. The
+ * 5. A phone opens the drawing at the readable zoom or larger, as every map of the graph ext does: whole when its width fits at that zoom, else on its start
+ *    step and panned (coordinator 2026-12-23: a lesson's architecture opened at 0.6, its words 8px). It is never shrunk until its words cannot be read. The
  *    controls stand along the top (`insetsFor`) and the legend of kinds stands under the canvas.
  */
 
 export interface Size {
     readonly width: number
     readonly height: number
-}
-
-/** A drawing to open: its size, and whether it is read box by box (an entity diagram), so a phone never shrinks it under the readable zoom. */
-export interface Drawing extends Size {
-    readonly isRead?: boolean
 }
 
 export interface Box extends Size {
@@ -58,9 +53,6 @@ export const LEAST_OPEN_ZOOM = 0.2
 /** The zoom under which caption-role words (13px) fall under 11px: the readable zoom a layout aims for (a flowchart turned top-down to reach it). */
 export const READABLE_ZOOM = 0.85
 
-/** The least zoom a phone fits a drawing's width at; under it even the shapes are lost, so the drawing opens at the readable zoom and is panned. */
-const LEAST_WIDTH_FIT = 0.4
-
 /** The tallest the canvas grows to fit a drawing (45rem), and on a phone (35rem: a finger on it pans, so the page must stay in reach past it). */
 export const TALLEST = 720
 export const TALLEST_ON_PHONE = 560
@@ -77,13 +69,10 @@ export const openZoom = (frame: Size, drawing: Size, insets: Insets = INSETS): n
 }
 
 /** The zoom a phone opens a drawing at (rule 5). */
-const phoneZoom = (frameWidth: number, drawing: Drawing): number => {
-    const fit = widthFit(frameWidth, drawing)
-    return fit < LEAST_WIDTH_FIT || drawing.isRead === true ? Math.max(READABLE_ZOOM, fit) : fit
-}
+const phoneZoom = (frameWidth: number, drawing: Size): number => Math.max(READABLE_ZOOM, widthFit(frameWidth, drawing))
 
 /** The canvas height for a frame width: the drawing at its width fit plus the insets, between the reserved box and the tallest (rule 2). */
-export const canvasHeight = (frameWidth: number, drawing: Drawing, reserved: number): number => {
+export const canvasHeight = (frameWidth: number, drawing: Size, reserved: number): number => {
     const isPhone = isPhoneFrame(frameWidth)
     const tallest = isPhone ? TALLEST_ON_PHONE : TALLEST
     const insets = insetsFor(frameWidth)
@@ -116,10 +105,10 @@ const place = (start: number, room: number, drawn: number, anchor: number): numb
     drawn <= room ? start + (room - drawn) / 2 : Math.min(start, Math.max(start + room - drawn, start + room / 2 - anchor))
 
 /**
- * The first view in a frame: the contain-fit zoom, the drawing centred in the room on both axes. A phone fits the width (rule 5); what is still larger than
+ * The first view in a frame: the contain-fit zoom, the drawing centred in the room on both axes. A phone keeps the words readable (rule 5); what is larger than
  * the frame opens on its start step (`entry`, else its top left) and the reader pans.
  */
-export const openView = (frame: Size, drawing: Drawing & { readonly entry?: Box }): { readonly x: number; readonly y: number; readonly zoom: number } => {
+export const openView = (frame: Size, drawing: Size & { readonly entry?: Box }): { readonly x: number; readonly y: number; readonly zoom: number } => {
     const insets = insetsFor(frame.width)
     const zoom = isPhoneFrame(frame.width) ? phoneZoom(frame.width, drawing) : openZoom(frame, drawing, insets)
     const room = roomOf(frame, insets)

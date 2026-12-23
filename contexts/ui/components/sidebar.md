@@ -25,6 +25,10 @@ The default is the neutral tint, so a count that is work for the person sets its
 Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`: `GRAMMAR-GAPS.md:10` (G2: red when the count is work waiting for the person, neutral when it is information; ask `isAttention` or `badgeTone`);
 `pages/01-shell-app.html:236-238` (the drawn rail: Office 4 and Duties 3 in red, the rest neutral chips; "như `isAttention` của `Tabs`"); `pages/01-shell-app.html:248-251` (the same counts on the bottom bar).
 
+## The count of the "more" item
+A count belongs to the entry it counts. At rest the `more` item reads its own label and carries the sum of the counts behind it, in the most urgent tone among them. While the current page is behind it, it wears that page's name and
+that page's own count, tone and `badgeLabel` (no count when the page has none); the counts of the other places are in its menu. Stories `Navigation/Sidebar more (0.64.49)` `CurrentInside`, `CurrentInsideWithCount`.
+
 ## Destination
 `SidebarItem.href` makes an item a real anchor through the app root's router (a new tab on a modifier press, copy link); `onAction(id)` runs alongside. Without `href` the item is a command and `onAction` is its only effect.
 

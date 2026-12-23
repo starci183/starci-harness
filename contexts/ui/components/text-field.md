@@ -14,7 +14,7 @@ Choice `text-field.choose.role`: which field takes the value. The first row that
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | list | the value comes from a known list | not typed: `select.choose.role` | judgement |
-| secret | the reader copies a secret the product holds (a key, a webhook secret) and never edits it | `CopyField masked` with the last four characters; the clear value only in `onCopy` | DNA-COMMON-COPYFIELD-MASKED |
+| secret | the reader copies a secret the product holds (a key, a webhook secret) and never edits it | `CopyField masked` with the last four characters (`lastFour`); a command, URL or header that carries the secret passes `shown` instead, its own words with the secret hidden (`curl … Bearer ••••4387`), and no second copy of it is printed under the field; the clear value only in `onCopy` | DNA-COMMON-COPYFIELD-MASKED |
 | copy | the reader copies a value the product holds (an id, a URL, an account number) and never edits it | `CopyField` | judgement |
 | multi | several values of one kind | one `Input` per value with its remove action and an "add another" command (COLLECTION-1), never one textarea | judgement |
 | file | the reader hands the product files to upload | `Dropzone` of `@starci/grammar/core/ext/dropzone` for EVERY upload ([upload](upload.md)); `FileDropzone` only for a file that submits with a native form and is never uploaded on its own; a file picked as one action among others is `FileButton` (`button.choose.role:file`) | DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY |
@@ -29,6 +29,7 @@ Choice `text-field.choose.columns`: how the fields of one form are laid out. The
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | narrow | the form's owner is narrow (drawer, rail, dialog) or every field is long | one column: `Grid kind="form" columns={1}` or the fields stacked in the `Form` | judgement |
+| repeated | the fields of one repeated row under its own name (each scene, each price line) | `Grid kind="form" gap="row"` per row, the rows a section step apart (FIELD-5) | judgement |
 | pairs | short fields that read as pairs (name and plan, retries and URL) in a wide owner | `Grid kind="form"` (two columns once its own container is 31rem wide, one column below); its rows align on the control line | DNA-COMMON-FIELD-ROW-CONTROL-LINE |
 
 ## Variants

@@ -233,7 +233,7 @@ export const IconTile = (props: IconTileProps) => {
         const isItem = props.size === "item"
         // Timeline marker host (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext.
         if (markerHost === "timeline" && isItem && source === undefined && image === undefined) {
-            const timelineTone = state === "done" ? "success" : state === "running" ? "warning" : state === "error" ? "danger" : "neutral"
+            const timelineTone = state === "done" ? "success" : state === "running" ? MARK_STATE_TONE.running : state === "error" ? "danger" : "neutral"
             return (
                 <StatusTile tone={timelineTone} state={state} label={ariaLabel} size="item">
                     {state === "done" ? <HeroCheck aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="done" />

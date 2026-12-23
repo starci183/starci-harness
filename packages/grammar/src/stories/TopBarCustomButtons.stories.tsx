@@ -49,7 +49,7 @@ const PhoneActions = () => (
   </>
 );
 
-/** The end cluster at 390: two icon commands with no ground stand box against box; a text button and an avatar keep the step on both sides, loose or in a `Cluster`. */
+/** The end cluster at 390: two icon commands with no ground stand box against box; a text button and an avatar keep the step on both sides, loose or in a `Cluster`. Offset Pop draws an icon command as an outlined key, so there it keeps the step too. */
 export const EndClusterAt390: Story = {
   render: () => (
     <div style={{ inlineSize: 390 }}>
@@ -58,6 +58,7 @@ export const EndClusterAt390: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    const drawsKeys = canvasElement.querySelector('[data-grammar-family="offset-pop"]') !== null;
     const phone = window.matchMedia('(max-width: 47.999rem)').matches;
     const bars = await waitFor(() => {
       const found = [...canvasElement.querySelectorAll('.starci-core-top-bar-actions')];
@@ -67,7 +68,7 @@ export const EndClusterAt390: Story = {
     for (const bar of bars) {
       const boxes = [...bar.querySelectorAll('.starci-core-icon-button, .starci-core-button, .starci-core-avatar')].map((part) => part.getBoundingClientRect());
       const steps = boxes.slice(1).map((box, index) => Math.round(box.left - (boxes[index]?.right ?? 0)));
-      await expect(steps).toEqual([phone ? 0 : 8, 8, 8]);
+      await expect(steps).toEqual([phone && !drawsKeys ? 0 : 8, 8, 8]);
     }
   },
 };

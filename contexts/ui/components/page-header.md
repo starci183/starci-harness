@@ -95,7 +95,9 @@ isolated too, so no content rises over the band. An app sets no `z-index` on the
 
 ## Size
 No size. Commands keep the ramp (`scale.choose.step`); the tab bar lands on `md`. At phone width the commands wrap
-under the heading.
+under the heading and its facts; a lone command shares the title's line only when both fit, and never stands between the title and the facts.
+Where they stand beside a heading with a description or facts, the mark and the commands start on the title's line, never at the middle of the header
+(story `Compositions/Page header tiers` TallHeader).
 
 ## States
 Loading renders the same page with `isLoading`, which `Page` passes to the header: every slot keeps its box, the trail

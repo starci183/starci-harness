@@ -1,0 +1,25 @@
+/*
+ * THE GROUP HUES: the categorical set every family and app inherits, for groups that are only different, never good or bad (core/groupTones.ts). Violet, teal,
+ * ochre, plum and moss, each a step of its own per theme. Measured with every pair side by side (OKLab, x100): at least 15 apart in normal vision and 8 under
+ * protanopia and deuteranopia, 3:1 on the surface, and at least 14 from the danger, warning, success and info of both families.
+ */
+@layer starci-grammar-theme {
+    :root,
+    .light,
+    [data-theme="light"] {
+        --group-1: #907ae9;
+        --group-2: #1ea2a8;
+        --group-3: #a77e33;
+        --group-4: #883871;
+        --group-5: #3f5d15;
+    }
+
+    .dark,
+    [data-theme="dark"] {
+        --group-1: #6965e6;
+        --group-2: #2daaa3;
+        --group-3: #bf8b1f;
+        --group-4: #b43694;
+        --group-5: #4f7715;
+    }
+}

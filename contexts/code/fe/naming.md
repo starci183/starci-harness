@@ -55,7 +55,8 @@ A query is `modules/api/graphql/queries/query-<x>.ts` exporting `query<X>`, a mu
 exporting `mutate<X>`, a stream `sse/<area>/stream-<channel>.ts` exporting `stream<Channel>`; their hooks are
 `hooks/swr/api/graphql/queries/useQuery<X>Swr.ts`, `.../mutations/useMutate<X>Swr.ts`, REST
 `use{Get,Post,Put,Patch,Delete}<X>Swr` and `.../subscriptions/useSubscribe<X>Swr.ts`, each exporting its key
-`QUERY_<X>_SWR_KEY = "QUERY_<X>_SWR"` (`MUTATE_`, `SUBSCRIBE_`); a form hook is `hooks/rhf/use<X>Form.ts`.
+`QUERY_<X>_SWR_KEY = "QUERY_<X>_SWR"` (`MUTATE_`, `SUBSCRIBE_`); a form hook is `hooks/rhf/use<X>Form.ts`. A guest read for
+a page's head or preview image is `hooks/<domain>/<name>.server.ts` (`publicCvHead.server.ts`), camelCase, never named like a hook, exporting `read<Name>`.
 
 Why: the name says whether a file is an operation, a cache owner or a form, and which operation a hook wraps.
 

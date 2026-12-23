@@ -53,7 +53,7 @@ The mobile standard is the Grammar's default at a 360 and a 375 phone; an app ad
 - **Round 2 (0.64.65, stories `Mobile standard 2 (0.64.65)/*`):** a `Select` trigger is exactly 40 on a phone in every appearance; `BackToTop`
   is 40; a one-line `Accordion` head is 40 and a wrapped one grows by its lines only. The `TopBar` brand slot is one line: a product chip
   beside the logo never wraps and leaves under 30rem, a switcher `Button` in it takes the room the actions leave and ends its name in an
-  ellipsis (the whole name on hover and in its accessible name). `BottomNav` places stand flush so five labels fit at 375; a longer label
+  ellipsis (the whole name on hover and in its accessible name). `BottomNav` places stand flush so five labels fit at 360; a longer label
   takes a second line, never an ellipsis. A `PageToolbar`'s search and its folded filter button share one row on a phone. A public site's
   header is `SiteHeader` (ghost tools, mega menus, the phone sheet, the full layout from `wideFrom`).
 

@@ -83,6 +83,8 @@ export const FilterSelectAndRowParts: Story = {
     expect(rowHost).not.toBeNull();
 
     const skeletonFull = canvasElement.querySelectorAll('.starci-core-list-row[data-grammar-skeleton="true"] .starci-core-skeleton[data-radius="full"]');
-    expect(skeletonFull.length).toBeGreaterThanOrEqual(2);
+    expect(skeletonFull.length).toBe(1);
+    // A badge whose words are known loads as its own ready box; only a wordless one is a bone.
+    expect(canvasElement.querySelectorAll('.starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-badges .starci-core-skeleton-placeholder').length).toBe(1);
   },
 };

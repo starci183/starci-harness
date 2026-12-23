@@ -9,10 +9,10 @@ import { Sidebar, type SidebarGroup } from "../../composite/Sidebar/index.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 import { Drawer } from "../Drawer/index.js"
-import { BOTTOM_NAV_MAX_PLACES, type BottomNavItem, type BottomNavMore } from "./data.js"
+import { BOTTOM_NAV_MAX_PLACES, BOTTOM_NAV_MIN_PLACES, type BottomNavItem, type BottomNavMore } from "./data.js"
 
 export type BottomNavProps = NoChildren & {
-    /** The places of the bar, in order: two to four with a `more`, two to five without. */
+    /** The places of the bar, in order: two to four with a `more`, three to five without. */
     readonly items: ReadonlyArray<BottomNavItem>
     /** A place of `items` or of `more.items`; the bar marks it (`aria-current="page"`), and the "more" place when it is in the sheet. */
     readonly selectedKey?: string
@@ -62,8 +62,8 @@ const nameProps = ({ label, badge, badgeLabel, badgeMax }: Place): { readonly "a
  */
 export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps) => {
     const places = items.length + (more === undefined ? 0 : 1)
-    if (process.env.NODE_ENV !== "production" && (places < 2 || places > BOTTOM_NAV_MAX_PLACES)) {
-        throw new Error(`BottomNav draws two to ${BOTTOM_NAV_MAX_PLACES} places, the "more" place included; it was given ${places}. Put the rest in \`more.items\` or \`more.groups\`.`)
+    if (process.env.NODE_ENV !== "production" && (places < BOTTOM_NAV_MIN_PLACES || places > BOTTOM_NAV_MAX_PLACES)) {
+        throw new Error(`BottomNav draws ${BOTTOM_NAV_MIN_PLACES} to ${BOTTOM_NAV_MAX_PLACES} places, the "more" place included; it was given ${places}. Put the rest in \`more.items\` or \`more.groups\`.`)
     }
     if (process.env.NODE_ENV !== "production" && more !== undefined && (more.items === undefined) === (more.groups === undefined)) {
         throw new Error("BottomNav `more` takes `items` (flat) or `groups` (under headings), one of them.")

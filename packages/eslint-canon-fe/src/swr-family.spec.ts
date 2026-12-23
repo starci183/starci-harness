@@ -225,3 +225,101 @@ const text = 'export { fakeString } from "./graphql/__generated__/input-bounds"'
     ],
   }))
 })
+
+// ---- the server reader: hooks/<domain>/<name>.server.ts, a guest read for the document head and the preview image of a page ----
+
+const READER_FILE = at("apps/web/src/hooks/orders/orderHead.server.ts")
+const READER_SOURCE = "@/hooks/orders/orderHead.server"
+const PAGE = at("apps/web/src/features/pages/OrderPage/index.tsx")
+const ROUTE = at("apps/web/src/app/[locale]/orders/[slug]/page.tsx")
+const IMAGE = at("apps/web/src/app/[locale]/orders/[slug]/opengraph-image.tsx")
+const MARK = 'import "server-only"; '
+const READ = `import { queryOrders } from "${OP}"; `
+const reading = (body: string, head = MARK + READ): string => `${head}export const readOrderHead = async (slug) => { ${body} }`
+const GUEST_READ = "try { const { data } = await queryOrders({ request: { slug }, isAnonymous: true, signal: AbortSignal.timeout(5000) }); return data?.order.name } catch { return undefined }"
+const refused = (code: string, ...messageIds: string[]) => ({ filename: READER_FILE, code, errors: messageIds.map((messageId) => ({ messageId })) })
+
+test("R285 FE_OP_OUTSIDE_SWR_HOOK: a server reader is marked for the server, holds no hook and reads queries as a guest", () => {
+  assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {
+    valid: [
+      { filename: READER_FILE, code: reading(GUEST_READ) },
+      { filename: READER_FILE, code: reading("return (await getOrder({ slug })).data", `${MARK}import { getOrder } from "@/modules/api/rest/orders/get-order"; `) },
+      { filename: READER_FILE, code: reading("return (await ops.queryOrders({ request: { slug } })).data", `${MARK}import * as ops from "${OP}"; `) },
+      { filename: READER_FILE, code: reading(GUEST_READ, `/** The head. */\n${MARK}${READ}import type { MutateOrderData } from "@/modules/api/graphql/mutations/mutation-order"; `) },
+      // a throw its own handler catches does not leave the file
+      { filename: READER_FILE, code: reading("try { throw new Error(slug) } catch { return undefined }") },
+    ],
+    invalid: [
+      // 1. the marker is the first statement; no client directive; no hook
+      refused(reading(GUEST_READ, READ), "serverMark"),
+      refused(reading(GUEST_READ, `${READ}${MARK}`), "serverMark"),
+      refused(`"use client"; ${reading(GUEST_READ)}`, "serverClient", "serverMark"),
+      refused(reading("const [x] = useState(slug); return x"), "serverHook"),
+      refused(reading("return React.useMemo(() => slug, [])"), "serverHook"),
+      // 2. queries only, one file each, called here
+      refused(reading("return mutateOrder({ slug })", `${MARK}import { mutateOrder } from "@/modules/api/graphql/mutations/mutation-order"; `), "serverQuery"),
+      refused(reading("return subscribeOrder({ slug })", `${MARK}import { subscribeOrder } from "${GRAPHQL_STREAM_OP}"; `), "serverQuery"),
+      refused(reading("return streamOrderStatus({ slug })", `${MARK}import { streamOrderStatus } from "${STREAM_OP}"; `), "serverQuery"),
+      refused(reading("return postOrder({ slug })", `${MARK}import { postOrder } from "@/modules/api/rest/orders/post-order"; `), "serverQuery"),
+      refused(reading("return client.query({})", `${MARK}import { client } from "@/modules/api/graphql/clients/client"; `), "serverQuery"),
+      refused(reading("return queryOrders({ slug })", `${MARK}import { queryOrders } from "@/modules/api"; `), "serverQuery"),
+      refused(`${MARK}export { queryOrders } from "${OP}"`, "serverQuery"),
+      refused(reading(`return import("${OP}")`, MARK), "serverQuery"),
+      refused(`${MARK}${READ}export { queryOrders }`, "serverLeak"),
+      refused(`${MARK}${READ}export const read = queryOrders`, "serverLeak"),
+      // 3. as a guest
+      refused(reading(GUEST_READ, `${MARK}import { cookies } from "next/headers"; ${READ}`), "serverGuest"),
+      refused(reading(GUEST_READ, `${MARK}import { draftMode } from "next/headers"; ${READ}`), "serverGuest"),
+      refused(reading(GUEST_READ, `${MARK}import { readSession } from "@/modules/auth"; ${READ}`), "serverGuest"),
+      refused(reading('const { headers } = await import("next/headers"); return headers()'), "serverGuest"),
+      refused(reading("return queryOrders({ request: { slug }, accessToken: slug })"), "serverGuest"),
+      refused(reading("return queryOrders({ headers: { Authorization: slug } })"), "serverGuest"),
+      refused(reading("return queryOrders(session)"), "serverGuest"),
+      // 5. a failed or empty read returns undefined
+      refused(reading("const { data } = await queryOrders({ slug }); if (!data) throw new Error(slug); return data"), "serverThrow"),
+      refused(reading("try { return await queryOrders({ slug }) } catch (error) { throw error }"), "serverThrow"),
+      // the exception is the place and the name: every neighbour is judged as before
+      { filename: at("apps/web/src/hooks/orders/orders.shared.ts"), code: reading(GUEST_READ), errors: [{ messageId: "outside" }] },
+      { filename: at("apps/web/src/hooks/orders/useOrder.server.ts"), code: reading(GUEST_READ), errors: [{ messageId: "outside" }] },
+      { filename: at("apps/web/src/hooks/orders/deep/orderHead.server.ts"), code: reading(GUEST_READ), errors: [{ messageId: "outside" }] },
+      { filename: at("apps/web/src/hooks/swr/orderHead.server.ts"), code: reading(GUEST_READ), errors: [{ messageId: "outside" }] },
+      { filename: at("apps/web/src/modules/order-head/orderHead.server.ts"), code: reading(GUEST_READ), errors: [{ messageId: "outside" }] },
+    ],
+  }))
+})
+
+test("R285 FE_OP_OUTSIDE_SWR_HOOK: only what makes the head or the preview image of a page imports a server reader", () => {
+  const importing = `import { readOrderHead } from "${READER_SOURCE}"; `
+  const metadata = "export const orderMetadata = async (slug) => ({ title: await readOrderHead(slug) }); "
+  const page = "export const OrderPage = () => null"
+  const red = (filename: string, code: string) => ({ filename, code, errors: [{ messageId: "serverImporter" }] })
+  assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {
+    valid: [
+      { filename: PAGE, code: importing + metadata + page },
+      { filename: PAGE, code: `${importing}async function orderMetadata(slug) { return { title: await readOrderHead(slug) } } export { orderMetadata }; ${page}` },
+      { filename: ROUTE, code: `${importing}export async function generateMetadata() { return { title: await readOrderHead("a") } } export default function Page() { return null }` },
+      { filename: IMAGE, code: `${importing}export default async function Image() { return readOrderHead("a") }` },
+      { filename: at("apps/web/src/app/[locale]/orders/[slug]/twitter-image.tsx"), code: `${importing}export default async function Image() { return readOrderHead("a") }` },
+      { filename: COMPONENT, code: `import type { OrderHead } from "${READER_SOURCE}"; export const Orders = () => null` },
+    ],
+    invalid: [
+      // a page body beside its metadata, and a page with no metadata function
+      red(PAGE, `${importing}${metadata}export const OrderPage = async () => await readOrderHead("a")`),
+      red(PAGE, `${importing}export const OrderPage = async () => await readOrderHead("a")`),
+      red(PAGE, `${importing}const orderMetadata = async () => readOrderHead("a"); ${page}`),
+      // the metadata function called by the page is a drawing by another name
+      red(PAGE, `${importing}${metadata}export const OrderPage = async () => (await orderMetadata("a")).title`),
+      red(ROUTE, `${importing}export default async function Page() { return readOrderHead("a") }`),
+      red(at("apps/web/src/app/[locale]/layout.tsx"), `${importing}export default async function Layout() { return readOrderHead("a") }`),
+      // a block, a hook, another reader, a barrel and a module, whatever the function is called
+      red(COMPONENT, `${importing}export const Orders = async () => readOrderHead("a")`),
+      red(COMPONENT, importing + metadata),
+      red(HOOK, `import { readOrderHead } from "./orderHead.server"; export const useOrders = () => readOrderHead("a")`),
+      red(at("apps/web/src/hooks/orders/otherHead.server.ts"), `${MARK}import { readOrderHead } from "./orderHead.server"; export const readOther = () => readOrderHead("a")`),
+      red(at("apps/web/src/hooks/orders/index.ts"), 'export { readOrderHead } from "./orderHead.server"'),
+      red(at("apps/web/src/hooks/orders/index.ts"), 'export * from "./orderHead.server"'),
+      red(at("apps/web/src/modules/seo/index.ts"), importing + metadata),
+      red(PAGE, `export const orderMetadata = async () => (await import("${READER_SOURCE}")).readOrderHead("a")`),
+    ],
+  }))
+})

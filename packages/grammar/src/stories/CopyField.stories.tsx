@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
@@ -145,4 +145,22 @@ export const WithDescription: Story = {
       <G.CopyField masked label="Webhook secret" lastFour="b7d0" onCopy={() => 'whsec_example_b7d0'} description="Shown once. Copy it now." {...labels} />
     </div>
   ),
+};
+
+/** A command that carries the secret (0.64.125): the field shows the command with the token hidden, and the copy still comes from `onCopy` alone. */
+export const MaskedCommand: Story = {
+  render: () => (
+    <div style={{ ...column, maxWidth: 340 }}>
+      <G.CopyField masked label="Install command" shown="npx starci connect --token ••••4387 --shop hoa-moc" onCopy={async () => `npx starci connect --token ${SECRET} --shop hoa-moc`} {...labels} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const field = fieldOf(canvasElement, 'Install command');
+    const value = part(field, '[data-grammar-copy-value]');
+    await expect(value.textContent).toBe('npx starci connect --token ••••4387 --shop hoa-moc');
+    const { written } = stubClipboard(canvasElement, 'accept');
+    await userEvent.click(part(field, '[data-grammar-copy-action]'));
+    await waitFor(() => expect(written).toEqual([`npx starci connect --token ${SECRET} --shop hoa-moc`]));
+    await expect(field.textContent.includes(SECRET)).toBe(false);
+  },
 };

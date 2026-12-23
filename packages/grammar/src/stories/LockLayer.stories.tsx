@@ -195,7 +195,8 @@ export const FamilyLockBeatsCommonLock: Story = {
     </>
   ),
   play: async ({ canvasElement }) => {
-    const root = canvasElement.closest('[data-grammar-family]');
+    // The canvas holds the family's root, not the other way round.
+    const root = canvasElement.querySelector('[data-grammar-family]');
     const family = root?.getAttribute('data-grammar-family') ?? 'core';
     const button = canvasElement.querySelector('button.starci-core-button');
     expect(button).not.toBeNull();
