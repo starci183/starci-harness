@@ -467,6 +467,8 @@ const useHeadRowMode = () => {
 const STACKED_UNDER_PX = 768
 /** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
 const WIDE_FROM_PX = 1120
+/** The areas that hold the content a list opens; every other pane is a side pane. */
+const CONTENT_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
 
 /**
  * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
@@ -495,8 +497,14 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
+            // In one column a pane has nothing beside it: a side pane is then the page itself, and its lists stand as a page's do (LAYOUT-8). The content pane keeps its own ground.
+            const isOneColumn = areaRows.length > 0 && areaRows.every((row) => new Set(row.slice(1, -1).split(" ")).size === 1)
             for (const pane of tracks.children) {
-                if (footAreas.includes(pane.getAttribute("data-grammar-pane-area") ?? "")) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
+                const area = pane.getAttribute("data-grammar-pane-area") ?? ""
+                const isSide = !CONTENT_AREAS.has(area) || (pane.getAttribute("data-grammar-pane-content") === "cards" && pane.hasAttribute("data-grammar-pane-content-explicit"))
+                if (isOneColumn && isSide && areaRows.some((row) => row === `"${area}"`)) pane.setAttribute("data-grammar-pane-alone", "true")
+                else pane.removeAttribute("data-grammar-pane-alone")
+                if (footAreas.includes(area)) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
                 else pane.removeAttribute("data-grammar-pane-foot")
             }
         }

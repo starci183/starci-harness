@@ -272,8 +272,8 @@ native `Link`, whose `onFollow` reports navigation to its owning region. Without
 The title link and any row command or menu are separate targets, never nested. A row that opens something (`onPress`,
 `onAction`, `href`, `chevron`, or `onRowAction` on a table) is itself the one pressable and its title is plain text, never a
 `Link` (lint `row-title-link`); a table's pressable row takes the pointer cursor and the secondary hover fill, and its row
-commands stay separate presses. A list has one look wherever it stands, flat rows divided by hairlines and aligned with the title ([ui/presentation](../ui/presentation.md#boundary)
-BOUNDARY-7; lint `surface-in-surface`). Loading shows the same rows at rest and
+commands stay separate presses. A list has one look wherever it stands, rows divided by hairlines ([ui/presentation](../ui/presentation.md#boundary)
+BOUNDARY-7; lint `surface-in-surface`), bare or in one surface (LAYOUT-8). Loading shows the same rows at rest and
 removes the title link.
 
 **Selected and hover.** A navigation item (a `Sidebar` item, the current one) and a selectable list row (a `ListBox` option, a selected table row and its phone list row) mark the selected state with the accent soft pair: the `--accent-soft` fill, `--accent-soft-foreground` words and glyph, rounded like the item, and NO bar on any one edge. Hover is the neutral soft fill (`--default`; a table row `--surface-secondary`) with the words unchanged, and a selected item under the pointer keeps its accent soft fill. Keyboard focus keeps its ring. A status `edgeTone` bar is not a selected mark and stays. This is Common's paint; a family may fill it another way ([core](core/look.md#tabs-and-navigation), [offset-pop](offset-pop/look.md#tabs-and-navigation)).

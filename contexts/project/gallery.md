@@ -562,7 +562,7 @@ only the ones someone doubts.
    | 1 | What did the reader come here to do? | one sentence; none means the page is wrong at its root | CONTENT-1 |
    | 2 | Half close your eyes: what is seen first? | the answer to 1, and the only loud thing; one filled button | [composition](../ui/composition.md) Hierarchy, Action |
    | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
-   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
+   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object: every pressable list on the page in one surface, nothing only read in a box; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
    | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
    | 6 | Has each chip, colour and motion a reason? | a chip says how far the work is, one on a row; a kind, a level, a word as normal or one the filter says already is no chip; a status hue reports a state, never a category; one moving card a page | `chip.choose.repeat`, ACCENT-5, ACCENT-6 |
    | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |

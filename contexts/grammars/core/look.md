@@ -144,13 +144,13 @@ Choice: [tabs](../../ui/components/tabs.md#choose), [LAYOUT-6](../../ui/composit
 
 ## List and table
 
-Choice: [list-table](../../ui/components/list-table.md#choose), [COLLECTION-4](../../ui/composition.md#collection-4-a-collection-stands-flat-in-a-section).
+Choice: [list-table](../../ui/components/list-table.md#choose); bare or in a surface: [LAYOUT-8](../../ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason).
 
 | Thing | Where | How it looks |
 | --- | --- | --- |
-| `Section kind="list"` | on the page, when a row holds something to press or change | one white raised surface, as tall as its rows, hairlines inset to the words |
-| the same list, only read | on the page | flat on the ground |
-| any list | in a card, pane, rail, overlay or open accordion row | flat, hairlines only |
+| a list in a surface (`Section kind="list"`, `ListBox`; a `FileTree` without lines) | where LAYOUT-8 gives it one | one white raised surface, 8 round its rows, hairlines (n-1) inset to the words; a filled row's corner follows the surface's |
+| `ListBox` groups | in a surface | the heading on the ground at the surface's edge, 8 over it; 24 between groups |
+| a bare list | everywhere else | hairlines only, a `ListBox` none |
 | row under the pointer, current row | any list | a fill with the item corner; the hairlines that touch it go |
 | `ListBox` option, chosen | any | the `--default` fill with the page's ink |
 | `Accordion` | on the page | one white raised surface; a list or a table in an open row is flat |

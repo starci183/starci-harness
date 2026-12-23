@@ -237,7 +237,7 @@ durable owner. Transient confirmations are toasts; see [components/toast-alert.m
 ### COLLECTION-1 The host surface and list scope pick its owner
 Rows of one kind are one `Section kind="list"` of typed rows wherever they stand: inside an existing surface, and on the
 page canvas whether the list is a bounded worklist or searches, filters or pages (`Tabs kind="filter"` in its filter slot
-when it narrows). A list is never a card; it draws the one look of BOUNDARY-7 ([presentation](presentation.md#boundary)).
+when it narrows). A list is never a card; LAYOUT-8 says when it stands in a surface.
 The section carries the list's one visible heading and accessible name, its count and page command; no free heading repeats that name.
 A published container is used where one exists (see
 [components/list-table.md](components/list-table.md)); none existing is a grammar gap, never a substitute card. Several
@@ -258,7 +258,7 @@ is the object the visitor sends (CARD-OBJECT case-2). See
 [components/card.md](components/card.md).
 
 ### COLLECTION-4 A collection stands flat in a Section
-A collection is never in a card: it stands flat in a `Section`, which carries its title, count, fact, one page command and its
+A collection is never in a card: it stands in a `Section` (whether on a surface: LAYOUT-8), which carries its title, count, fact, one page command and its
 `caption`. Each collection has one owner:
 
 | collection | owner |
@@ -379,16 +379,22 @@ Polaris), a focus view only for a longer task (Stripe), disclosure in moderation
 
 ### LAYOUT-8 Words stand on the ground, a surface has a reason
 The page ground is where reading happens. A surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
-Ask in order; the first yes decides.
+This table alone says when a list is bare and when it stands in a surface; every other page points here, and each family says only how the surface is drawn
+([core](../grammars/core/look.md#list-and-table), [offset-pop](../grammars/offset-pop/look.md#list-and-table)). Ask in order; the first yes decides.
 
 | Ask | Then | Owner |
 | --- | --- | --- |
-| Is it only read: a title, a paragraph, facts, a rule, a note? | on the ground, no surface, told apart by space and at most a hairline | `Text`, `DescriptionList`, a `Section` whose rows have no action |
-| Is it a group of rows the reader presses or changes? | one surface round the group, as tall as its rows | `Section kind="list"`, `Accordion` |
-| Is it an object with its own life, or one of several peers to pick? | one card each | `SurfaceCard`, `Grid kind="cards"` |
+| Is it only read: a title, a paragraph, facts, a rule, a note, rows with no action? | bare on the ground, told apart by space and at most a hairline | `Text`, `DescriptionList`, a `Section` whose rows have no action |
+| Is it a list already inside a surface: a card, a drawer, a dialog, an open fold, the content pane? | bare, hairlines only | the same component; it knows its host |
+| Is it a list column beside the content it opens? | bare: the surface belongs to the content | a side `Pane` in `PaneGrid`, the side region of a split |
+| Is it that column alone in view, so that it is the page (a phone)? | as rows on a page, the next line: inside the page's gutters, its title, filters and tabs above it on the ground | the same `Pane`; `PaneGrid` knows when it stands alone |
+| Is it a group of rows the reader presses or changes, on the page? | one surface round the group, as tall as its rows, never one per row | `Section kind="list"`, `ListBox`, `FileTree`, `Accordion` |
+| Is it a thing with a face of its own, to recognise and pick? | one card each; the same facts compared across peers are rows or a table | `SurfaceCard`, `Grid kind="cards"` |
 | Is it a table, or key figures? | what its component draws, nothing round it (figures stand flat) | `DataTable`, `Section kind="figures"` |
-| Is it a place to work in: a canvas, a thread, an editor, a list beside its detail? | a pane that fills the height | `Pane` in `PaneGrid` |
+| Is it a place to work in: a canvas, a thread, an editor? | a pane that fills the height | `Pane` in `PaneGrid` |
 
+- **One surface per group.** A group's heading stays on the ground over its own surface. An empty or a failed list has none: the notice stands on the ground.
+- **Not lists of this rule:** a sidebar, a menu, a popover's options and the messages of a thread.
 - **Split a mixed group.** What is only read goes above, on the ground; what can be changed goes below, in one surface. Rows with no button between rows with one are the sign.
 - **One region is no pane grid.** A page or a tab of one column is a `Page` with its content on the ground. In a tabbed page only the tab that is a working area takes `chrome="panes"`.
 - **The page is as wide as its job.** A page of rows, facts, prose or fields (a setting, a detail, a form, something broken) takes `Page measure="reading"`: the name and its button stay in
@@ -397,7 +403,7 @@ Ask in order; the first yes decides.
 - **An open fold is its surface.** An `Accordion` is the one surface round its rows: a list or a table in an open row is flat, its rows on the body's words, never a card in the card.
 - **Try without it first.** If the page still reads with the surface taken away, the surface goes.
 
-What refuses it: the family decides when a list has a frame ([core](../grammars/core/look.md#list-and-table), [offset-pop](../grammars/offset-pop/look.md#list-and-table)); the gallery shooter names a surface that runs more than 240 px past
+What refuses it: the Grammar draws the list rows of the table by itself (stories `Surfaces/Pane grid stacked` `ListColumn` and its neighbours); the gallery shooter names a surface that runs more than 240 px past
 its content at 1440 by 900 (`judgeFirstView`), a `workspace: <reason>` lifts it; lint `starci-grammar/card-is-object` and `surface-in-surface` hold the rest. Whether a group reads better
 without its surface is judgement.
 

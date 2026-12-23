@@ -80,9 +80,9 @@ Choice: [tabs](../../ui/components/tabs.md#choose), [bottom nav](../../ui/compon
 - The current breadcrumb is an outlined blush pill; the current page of `Pagination` is a pink one with a hard shadow.
 
 ## List and table
-Choice: [list and table](../../ui/components/list-table.md#choose).
+Choice: [list and table](../../ui/components/list-table.md#choose); bare or in a surface: [LAYOUT-8](../../ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason).
 
-- Rows stand on the ground, with no frame, divided by one 2px ink line.
+- Rows are divided by one 2px ink line. A list in a surface is one sheet: the surface in the ink outline, 8 round its rows, flat (the rows are pressed, never the sheet). A bare one has no frame.
 - With no leading mark of its own, a row draws its state: done (`state: 'affirmative'`) a tilted stamp, the current one (`edgeTone: 'accent'`) a small yellow ticket, locked (`state: 'unavailable'`) a dashed ring with a lock. `informative`, `cautionary` and `negative` draw a 4px bar in the tone on the start edge. Any other `edgeTone` keeps the 2px bar.
 - A pressable or a current row is not filled: neither the pointer nor `isCurrent` gives it a ground.
 - In a `ListBox` and a `DataTable` a selected row has the soft pink fill with `--accent-soft-foreground` words; a pressable table row is blush under the pointer.

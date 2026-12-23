@@ -12,7 +12,7 @@
         .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
         .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
         .starci-core-vault-center,
-        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
+        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-alone])), .starci-core-pane-section:where(:not([data-grammar-pane-alone] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
         .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
     ) {
         --field-background: var(--fill);
@@ -38,7 +38,7 @@
         .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
         .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
         .starci-core-vault-center,
-        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
+        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-alone])), .starci-core-pane-section:where(:not([data-grammar-pane-alone] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
         .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
     ) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]) {
         --field-background: var(--default);

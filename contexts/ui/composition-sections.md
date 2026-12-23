@@ -42,14 +42,14 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
   - 5. Collection · `contexts/ui/composition.md#5-collection` · 1 KB
     - COLLECTION-1 The host surface and list scope pick its owner · `COLLECTION-1` · 1 KB — Rows of one kind are one `Section kind="list"` of typed rows wherever they stand: inside an existing surface, and on the page canvas whether the list is a bounded worklist or ...
     - COLLECTION-2 A card is one object · `COLLECTION-2` · 1 KB — A card is ONE object with its own face (a customer, an agent, a provider, a plan, a message, an approval), a dialog or an overlay.
-    - COLLECTION-4 A collection stands flat in a Section · `COLLECTION-4` · 1 KB — A collection is never in a card: it stands flat in a `Section`, which carries its title, count, fact, one page command and its `caption`.
+    - COLLECTION-4 A collection stands flat in a Section · `COLLECTION-4` · 1 KB — A collection is never in a card: it stands in a `Section` (whether on a surface: LAYOUT-8), which carries its title, count, fact, one page command and its `caption`.
     - COLLECTION-3 A group identity shows its members · `COLLECTION-3` · 1 KB — A group or conversation identity is one composite of its members' identities, distinguishable from one person's, with a count when members overflow; the composite carries the ...
     - COLLECTION-5 One toolbar per collection · `COLLECTION-5` · 1 KB — A collection has exactly one toolbar, in the `Section` that owns it, and it carries the whole way the reader narrows and acts on that collection, in this order: the view picker, ...
   - 6. Layout · `contexts/ui/composition.md#6-layout` · 3 KB — Choice `grid.choose.content`: which track owner carries the content.
     - LAYOUT-1 Which regions exist · `LAYOUT-1` · 1 KB — One task with no support is one region.
     - LAYOUT-5 One axis in a report, panes in a workspace · `LAYOUT-5` · 2 KB — A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` ...
     - LAYOUT-7 Show the decision, fold the rest · `LAYOUT-7` · 5 KB — A first view answers three questions and no more: what state is this in, what should I do now, who or what is it about.
-    - LAYOUT-8 Words stand on the ground, a surface has a reason · `LAYOUT-8` · 3 KB — The page ground is where reading happens.
+    - LAYOUT-8 Words stand on the ground, a surface has a reason · `LAYOUT-8` · 4 KB — The page ground is where reading happens.
     - LAYOUT-2 Every region's owner is a published composition · `LAYOUT-2` · 1 KB — Tracks, slots and bounds belong to a published composition (`WorkspaceShell`, `Page`, `Grid kind="main-rail"`, `PaneGrid`); the spec names only its props.
     - LAYOUT-3 One owner per region and per scroll axis · `LAYOUT-3` · 1 KB — Each region has one composition owner.
     - LAYOUT-4 Regions that leave normal flow · `LAYOUT-4` · 1 KB — Sticky, fixed, drawer and floating regions use their composition's contract and return to flow below its narrow width.
