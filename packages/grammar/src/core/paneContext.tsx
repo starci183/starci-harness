@@ -54,6 +54,12 @@ export const PaneHostContext = createContext<PaneHostKind | null>(null)
 
 export const usePaneHost = (): PaneHostKind | null => useContext(PaneHostContext)
 
+/** Whether the band around is a growing one (`PaneSection grow` or `scroll`): a failed read straight in it takes the pane, so it is the centred notice, not the soft band. */
+export const PaneGrowContext = createContext(false)
+
+/** Whether the part stands straight in a growing band of a pane. */
+export const useInGrowingBand = (): boolean => useContext(PaneGrowContext) && usePaneHost() === "pane-section"
+
 /** Computed shared head-row mode of the outermost PaneGrid (`row`, `lone`, or `none`), read by PaneSections. */
 export type PaneHeadRowMode = "row" | "lone" | "none"
 

@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.69 - 2026-12-23
+
+- The shape review asks whether an empty or failed notice alone in a big pane stands in its middle.
+- Pins Grammar 0.64.123.
+
 ## 6.18.68 - 2026-12-23
 
 - Pins Grammar 0.64.122.

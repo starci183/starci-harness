@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, type ReactNode } from "react"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
-import { PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
+import { PaneGrowContext, PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 
@@ -56,9 +56,12 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const pageChrome = usePageChrome()
     const isLoading = useIsLoading(ownLoading)
     const childHost = paneHost === "pane-head-slot-filter" ? "pane-head-slot-filter" : "pane-section"
-    const children = !isLoading && error !== undefined
-        ? <ErrorView error={error} />
-        : <LoadingScope isLoading={isLoading}><PaneHostContext.Provider value={childHost}>{content}</PaneHostContext.Provider></LoadingScope>
+    const body = !isLoading && error !== undefined ? <ErrorView error={error} /> : <LoadingScope isLoading={isLoading}>{content}</LoadingScope>
+    const children = (
+        <PaneGrowContext.Provider value={grow || scroll !== undefined}>
+            <PaneHostContext.Provider value={childHost}>{body}</PaneHostContext.Provider>
+        </PaneGrowContext.Provider>
+    )
     useEffect(() => pane?.register(), [pane])
     if (pane === undefined) throw new Error("PANE_SECTION_OUTSIDE_PANE")
     const selfHost = paneHost === "pane-head-slot" || paneHost === "pane-head-slot-tabs" || paneHost === "pane-head-slot-filter" || paneHost === "pane-footer" ? paneHost : undefined

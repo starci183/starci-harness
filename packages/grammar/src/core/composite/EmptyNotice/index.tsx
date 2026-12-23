@@ -12,7 +12,7 @@ import { ErrorView, type ErrorReason } from "../../loadingState.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
 import { useInChatThread } from "../../hostContexts.js"
-import { usePaneHost } from "../../paneContext.js"
+import { useInGrowingBand, usePaneHost } from "../../paneContext.js"
 import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -192,7 +192,10 @@ export const EmptyNotice = ({
     const inThread = useInChatThread()
     const inSection = usePaneHost() === "section"
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
-    const fillRef = usePageStateFill(scope === "page" && !isError)
+    // Alone in a growing band of a pane it does the same where the pane has no height of its own (a grid stacked on a phone).
+    const inGrowingBand = useInGrowingBand()
+    const isLine = mark === "none" && !isAllClear && scope === "region"
+    const fillRef = usePageStateFill((scope === "page" || (inGrowingBand && !isLine)) && !isError)
     const framed = frame === "card" && !inCard && scope !== "page"
     // The main action is one look: with `actionHref` it is a link element, with `onAction` a button element.
     const primary = actionLabel === undefined ? null : (
@@ -206,7 +209,6 @@ export const EmptyNotice = ({
     )
     // With steps the primary stands under the first open step; with none open (or no steps) it stands in the actions row.
     const primaryInStep = steps !== undefined && openIndex >= 0
-    const isLine = mark === "none" && !isAllClear && scope === "region"
     return isError ? (
     <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(actionHref === undefined ? {} : { actionHref }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
 ) : (

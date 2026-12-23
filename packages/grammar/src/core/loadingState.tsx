@@ -1,7 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { usePaneContext } from "./paneContext.js"
+import { useInGrowingBand, usePaneContext } from "./paneContext.js"
 import { useSurfaceHost } from "./surfaceContext.js"
 import { usePageStateFill } from "./fillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
@@ -97,19 +97,20 @@ export { LoadingScope, useIsLoading, useRegionOwnsBusy, withRegionGeometry, with
  * the empty line: the message is the title (what happened), the description the way out, and the retry the one next step
  * as an alternative (outlined) command, since a failure is not the page's commit. In a pane's own band it draws as a
  * soft danger band that spans the band (`data-grammar-error-layout="band"`: mark, copy and retry in one row); inside a
- * card, a dialog or on the page it is the centred notice (`"notice"`). Built from leaves only, so a branch may draw it too.
+ * card, a dialog, on the page or straight in a growing band of a pane it is the centred notice (`"notice"`). Built from leaves only, so a branch may draw it too.
  */
 export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
     const inPane = usePaneContext() !== undefined
+    const inGrowingBand = useInGrowingBand()
     const host = useSurfaceHost()
-    const layout = error.isInline === true ? "row" : error.scope === "page" ? "notice" : inPane && host !== "card" && host !== "overlay" ? "band" : "notice"
+    const layout = error.isInline === true ? "row" : error.scope === "page" ? "notice" : inPane && !inGrowingBand && host !== "card" && host !== "overlay" ? "band" : "notice"
     // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too (0.64.27).
     const isOffline = useIsOffline()
     const reason = error.reason === undefined || error.reason === "failed" ? (isOffline ? "offline" : "failed") : error.reason
     const mark = REASON_MARKS[reason]
     // the centred notice is drawn at the empty notice's own sizes: the same place, another reason
     const isNotice = layout === "notice"
-    const fillRef = usePageStateFill(error.scope === "page" && error.isInline !== true)
+    const fillRef = usePageStateFill((error.scope === "page" || inGrowingBand) && error.isInline !== true)
     return (
         <div
             ref={fillRef}
