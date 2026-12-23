@@ -21,3 +21,26 @@ describe("endProcess", () => {
         assert.match(child.output, /hook ran/)
     })
 })
+
+describe("an adapter an app builds itself", () => {
+    const adapterModule = JSON.stringify(new URL("./adapters/nats-jetstream.adapter.ts", import.meta.url).href)
+    // A connection whose one consumer ends by itself, as when its stream is deleted.
+    const lose = (options: string): ReturnType<typeof run> =>
+        run(`const { NatsJetStreamTransportAdapter } = await import(${adapterModule})
+            const ended = { stop() {}, async *[Symbol.asyncIterator]() {} }
+            const jetstream = () => ({ publish: async () => {}, getConsumer: async () => ({ consume: async () => ended }) })
+            const adapter = new NatsJetStreamTransportAdapter({ servers: ["nats://x"], connectFn: async () => ({ jetstream, close: async () => {} }), ${options} })
+            await adapter.connect(); await adapter.subscribe("orders.paid", "one", async () => {}); setTimeout(() => process.exit(0), 3000)`)
+
+    it("ends its process when the transport is lost for good and it gave no onClosed", () => {
+        const child = lose("")
+        assert.ok(child.status === 1 || child.signal === "SIGTERM", `status ${String(child.status)}, signal ${String(child.signal)}`)
+        assert.match(child.output, /the message transport is lost, the process ends/)
+    })
+
+    it("keeps running with its own onClosed", () => {
+        const child = lose('onClosed: (error) => console.log("own " + error.code)')
+        assert.equal(child.status, 0, child.output)
+        assert.match(child.output, /own BUS_TRANSPORT_CLOSED/)
+    })
+})

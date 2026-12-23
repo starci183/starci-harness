@@ -1,6 +1,6 @@
 {
   "name": "@starci/bus",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Transactional outbox, inbox deduplication, typed domain events, and pluggable EventEmitter2 / NATS JetStream transports for a StarCi NestJS back end.",
   "keywords": [
     "bus",

@@ -149,6 +149,7 @@ describe("NatsJetStreamTransportAdapter", () => {
         const adapter = new NatsJetStreamTransportAdapter({
             servers: ["nats://127.0.0.1:4222"],
             connectFn,
+            onClosed: () => undefined,
         })
 
         await adapter.connect()
@@ -218,6 +219,7 @@ describe("NatsJetStreamTransportAdapter", () => {
         const adapter = new NatsJetStreamTransportAdapter({
             servers: ["nats://127.0.0.1:4222"],
             connectFn,
+            onClosed: () => undefined,
             onError: (err) => {
                 pumpErrors.push(err)
             },
@@ -318,6 +320,7 @@ describe("NatsJetStreamTransportAdapter", () => {
             return new NatsJetStreamTransportAdapter({
                 servers: ["nats://127.0.0.1:4222"],
                 connectFn,
+                onClosed: () => undefined,
             })
         })
     })
