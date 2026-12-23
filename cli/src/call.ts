@@ -4,7 +4,8 @@ import { UsageError } from "./shared/errors.js"
 import { coordinate } from "./shared/heavy/index.js"
 import type { CoordinatorKind } from "./shared/heavy/index.js"
 import { heavyRules } from "./shared/heavy/host.js"
-import type { CallCommand, Called, CommandStep } from "./shared/orchestrate/index.js"
+import { STEP_FACTS } from "./shared/orchestrate/index.js"
+import type { CallCommand, Called, CommandStep, StepFacts } from "./shared/orchestrate/index.js"
 import { locateTree } from "./shared/tree.js"
 import { spellingOf } from "./shared/verb.js"
 import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "./shared/verb.js"
@@ -36,6 +37,9 @@ const calledOf = ({ data, exitCode = 0, run }: VerbResult<unknown>): Called => {
     return exitCode === 0 ? { state: "passed", output: data } : { state: "failed", output: data, reason: `exit ${String(exitCode)}` }
 }
 
+/** The facts a step names; one it leaves out is absent, never undefined. */
+const factsOf = (step: CommandStep): StepFacts => Object.fromEntries(STEP_FACTS.flatMap((name) => (step[name] === undefined ? [] : [[name, step[name]]])))
+
 /**
  * The caller of the registry an orchestrator gets as `context.call`: a step is read as the command line a person would type and run in this process, under the row
  * its verb has when typed. It prints nothing: its answer goes back to the orchestrator. The role is not asked again: what a verb runs is part of that verb.
@@ -50,10 +54,9 @@ export const callerOf = (from: { readonly cwd: string; readonly verbs: readonly 
         const cwd = ownsCwd(verb) ? base : resolve(base, options.cwd ?? ".")
         return async () => {
             const { root, tree } = locateTree(cwd)
-            const { kind, env, timeoutMs, maxOutputBytes, restartable, priority } = step
             const context: VerbContext = {
                 cwd, tree, treeRoot: root, verbs: from.verbs, json: true, progress: () => undefined, call: callerOf({ cwd, verbs: from.verbs }),
-                step: { kind, env, timeoutMs, maxOutputBytes, restartable, priority },
+                step: factsOf(step),
             }
             const perform = (): Promise<VerbResult<unknown>> => verb.run(context, flags)
             const profile = profileOf(verb, flags)
