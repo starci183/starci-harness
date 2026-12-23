@@ -152,6 +152,12 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
      * The row's title stays plain text: do not render it as a Link.
      */
     readonly onRowAction?: (id: string) => void
+    /**
+     * The detail of an open row (0.64.121): called per row, it returns what the row opened to, or null while the row is closed. It is drawn in a row of its own under the
+     * record, across every column, and under the row's values in the phone list and cards. Never draw a detail inside a cell: it takes one column's width and stretches the row.
+     * The app keeps which rows are open; a `RowExpander` in the row's last cell opens them. A press inside the detail never runs the row's action or selects it.
+     */
+    readonly renderDetail?: (row: Row) => ReactNode
     /** Container inline size in px below which `low` priority columns collapse into the row. Default 640. */
     readonly collapseBelow?: number
     /**
@@ -201,6 +207,14 @@ const SELECTION_COLUMN = "starci-data-table-selection"
 
 /** The key of the totals row: a body row of the grid, held out of selection and action by `disabledKeys`. */
 const TOTALS_ID = "starci-data-table-totals"
+
+/** The key prefix of an open row's detail row: a body row a reader can enter with the arrows, never selected or pressed. */
+const DETAIL_PREFIX = "starci-data-table-detail-"
+
+const isDetailKey = (key: string | number): boolean => String(key).startsWith(DETAIL_PREFIX)
+
+/** A press inside an open detail is the detail's own: it never runs the row's action. */
+const keepPress = (event: { readonly stopPropagation: () => void }) => event.stopPropagation()
 
 /** How long a press must hold on a phone list row to start selecting (ms), and how far the pointer may drift meanwhile (px). */
 const LONG_PRESS_MS = 500
@@ -369,7 +383,7 @@ const CellBody = <Row extends DataTableRow>({ row, column, renderBody, collapsed
 
 const toSortDescriptor = (sort: DataTableSort): SortDescriptor => ({ column: sort.columnId, direction: sort.direction })
 
-const toIds = (selection: Selection): ReadonlyArray<string> | "all" => selection === "all" ? "all" : [...selection].map(String)
+const toIds = (selection: Selection): ReadonlyArray<string> | "all" => selection === "all" ? "all" : [...selection].map(String).filter((id) => !isDetailKey(id))
 
 const toSelection = (ids: ReadonlyArray<string> | "all"): Selection => ids === "all" ? "all" : new Set(ids)
 
@@ -418,6 +432,7 @@ export const DataTable = <Row extends DataTableRow>({
     stickyHeader = false,
     maxBlockSize,
     onRowAction,
+    renderDetail,
     collapseBelow = DEFAULT_COLLAPSE_BELOW,
     footer,
     resizable = false,
@@ -505,6 +520,11 @@ export const DataTable = <Row extends DataTableRow>({
         : groups === undefined
             ? visibleRows.map((row) => ({ group: undefined, row }))
             : groups.filter((group) => group.rows.length > 0).flatMap((group) => [{ group, row: undefined }, ...group.rows.map((row) => ({ group: undefined, row }))])
+    const detailOf = (row: Row): ReactNode => {
+        const detail = renderDetail?.(row)
+        return detail === undefined || detail === false || detail === "" ? null : detail
+    }
+    const openIds = renderDetail === undefined ? [] : visibleRows.filter((row) => detailOf(row) !== null).map((row) => row.id)
     const showTotals = totals !== undefined && !isLoading && !failed && rows.length > 0
     const columnCount = shown.length + (multiple ? 1 : 0)
     const state = isLoading ? "loading" : failed ? "error" : rows.length === 0 ? "empty" : "ready"
@@ -536,7 +556,9 @@ export const DataTable = <Row extends DataTableRow>({
                     className="starci-core-data-table-content"
                     data-contract="FOCUS-2 STATE-1"
                     selectionMode={isLoading ? "none" : selectionMode}
-                    {...(showTotals ? { disabledKeys: [TOTALS_ID] } : {})}
+                    {...(showTotals || openIds.length > 0 ? { disabledKeys: [...(showTotals ? [TOTALS_ID] : []), ...openIds.map((id) => `${DETAIL_PREFIX}${id}`)] } : {})}
+                    // A detail holds real controls: its row leaves selection but the arrows still reach it.
+                    {...(openIds.length > 0 ? { disabledBehavior: "selection" as const } : {})}
                     {...(sort === undefined ? {} : { sortDescriptor: toSortDescriptor(sort) })}
                     {...(onSortChange === undefined ? {} : {
                         onSortChange: (descriptor: SortDescriptor) => onSortChange({ columnId: String(descriptor.column), direction: descriptor.direction }),
@@ -547,7 +569,7 @@ export const DataTable = <Row extends DataTableRow>({
                         if (selectedIds === undefined) setUncontrolledSelection(ids)
                         onSelectionChange?.(ids)
                     }}
-                    {...(onRowAction === undefined ? {} : { onRowAction: (key: string | number) => onRowAction(String(key)) })}
+                    {...(onRowAction === undefined ? {} : { onRowAction: (key: string | number) => { if (!isDetailKey(key) && key !== TOTALS_ID) onRowAction(String(key)) } })}
                 >
                     <HeroTable.Header className="starci-core-data-table-header">
                         {multiple ? (
@@ -591,7 +613,7 @@ export const DataTable = <Row extends DataTableRow>({
                                 ))}
                             </HeroTable.Row>
                         ))}
-                        {entries.map(({ group, row }) => group !== undefined ? (
+                        {entries.flatMap(({ group, row }) => group !== undefined ? [(
                             <HeroTable.Row key={`group-${group.id}`} id={`group-${group.id}`} textValue={group.label} className="starci-core-data-table-row starci-core-data-table-group-row" data-grammar-table-group="true" data-grammar-selected="false">
                                 <HeroTable.Cell className="starci-core-data-table-cell starci-core-data-table-group-cell" colSpan={columnCount}>
                                     <div className="starci-core-data-table-group-line">
@@ -600,13 +622,14 @@ export const DataTable = <Row extends DataTableRow>({
                                     </div>
                                 </HeroTable.Cell>
                             </HeroTable.Row>
-                        ) : row === undefined ? null : (
+                        )] : row === undefined ? [] : [(
                             <HeroTable.Row
                                 key={row.id}
                                 id={row.id}
                                 className="starci-core-data-table-row"
                                 data-contract="FOCUS-1"
                                 data-grammar-table-row="true"
+                                {...(openIds.includes(row.id) ? { "data-grammar-table-row-open": "true" } : {})}
                                 {...(row.href === undefined ? {} : { href: row.href })}
                                 data-grammar-table-row-link={row.href === undefined ? "false" : "true"}
                                 {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
@@ -656,7 +679,13 @@ export const DataTable = <Row extends DataTableRow>({
                                         </HeroTable.Cell>
                                     })}
                             </HeroTable.Row>
-                        ))}
+                        ), ...(openIds.includes(row.id) ? [(
+                            <HeroTable.Row key={`${DETAIL_PREFIX}${row.id}`} id={`${DETAIL_PREFIX}${row.id}`} textValue="" className="starci-core-data-table-row starci-core-data-table-detail-row" data-grammar-table-detail="true" data-grammar-selected="false">
+                                <HeroTable.Cell className="starci-core-data-table-cell starci-core-data-table-detail-cell" colSpan={columnCount}>
+                                    <div className="starci-core-data-table-detail">{detailOf(row)}</div>
+                                </HeroTable.Cell>
+                            </HeroTable.Row>
+                        )] : [])])}
                         {showTotals ? (
                             <HeroTable.Row key={TOTALS_ID} id={TOTALS_ID} textValue={totals.label} className="starci-core-data-table-row starci-core-data-table-totals-row" data-grammar-table-totals="true" data-grammar-selected="false">
                                 {multiple ? <HeroTable.Cell className="starci-core-data-table-cell" data-grammar-table-selection="true">{null}</HeroTable.Cell> : null}
@@ -728,7 +757,7 @@ export const DataTable = <Row extends DataTableRow>({
     }
     const selectionHandlers = (row: Row) => !selectableList ? {} : {
         onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
-            if (event.button !== 0 || (event.target instanceof Element && event.target.closest("[data-grammar-list-select]") !== null)) return
+            if (event.button !== 0 || (event.target instanceof Element && event.target.closest("[data-grammar-list-select], [data-grammar-table-detail]") !== null)) return
             clearPress()
             press.current = { timer: undefined, x: event.clientX, y: event.clientY, fired: false, touch: event.pointerType === "touch" }
             press.current.timer = window.setTimeout(() => {
@@ -747,7 +776,7 @@ export const DataTable = <Row extends DataTableRow>({
         // The platform's long-press menu (and a selected word) must not open over the selection a long press just made.
         onContextMenu: (event: MouseEvent<HTMLDivElement>) => { if (press.current.touch) event.preventDefault() },
         onClickCapture: (event: MouseEvent<HTMLDivElement>) => {
-            if (event.target instanceof Element && event.target.closest("[data-grammar-list-select]") !== null) return
+            if (event.target instanceof Element && event.target.closest("[data-grammar-list-select], [data-grammar-table-detail]") !== null) return
             // The click that ends a long press is not a tap: it neither toggles the row again nor follows its action or link.
             if (press.current.fired) {
                 press.current.fired = false
@@ -761,6 +790,9 @@ export const DataTable = <Row extends DataTableRow>({
             toggleRow(row.id)
         },
     }
+    const stackedDetail = (row: Row) => openIds.includes(row.id)
+        ? <div className="starci-core-data-table-detail" data-grammar-table-detail="true" onClick={keepPress}>{detailOf(row)}</div>
+        : null
     const listRow = (row: Row) => {
         const title = titleColumn === undefined ? null : renderCell(row, titleColumn.id)
         // A row with an `href` is a real anchor: the title is the link (stretched over the row, as `ListRow`'s is), so the platform owns Enter, middle-click,
@@ -808,6 +840,7 @@ export const DataTable = <Row extends DataTableRow>({
                 <div className="starci-core-data-table-list-meta">
                     {factColumns.map((column) => listValue(column, renderCell(row, column.id)))}
                 </div>
+                {stackedDetail(row)}
             </div>
         )
     }
@@ -899,6 +932,7 @@ export const DataTable = <Row extends DataTableRow>({
                         ))}
                     </dl>
                 )}
+                {stackedDetail(row)}
             </div>
         )
     }
