@@ -2,7 +2,7 @@
  * The built-in tech logos of a diagram: `techIcons` maps the name a node gives with Mermaid's `R@{ icon: "redis" }` to a mark, so every app draws the same
  * logos. A mark fills with `currentColor`; the chip it stands in (`LogoChip`) sets that colour to the brand's own hex (`techIconColors`, simple-icons' `hex`)
  * when the hex keeps a 3:1 contrast against the chip in the theme in force, else leaves the node's ink (`logoInk.ts`). A mark is hidden from a screen reader
- * (the node's words name it). The brand paths and colours are vendored from simple-icons (`techIconPaths.ts`, CC0, no runtime dependency); `database` and
+ * (the node's words name it). The brand paths and colours are vendored from simple-icons (`core/logos/techLogos.ts`, part of the one registry of logos, CC0, no runtime dependency); `database` and
  * `service` are Grammar's own outline marks for a store or a program no logo names, always in the ink.
  *
  * Why simple-icons and not Iconify's `logos:` set: the full multi-colour originals would add a dependency (or vendored multi-path art under mixed
@@ -11,7 +11,7 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react"
 import { IconTile } from "../../../leaf/IconTile/index.js"
-import { TECH_ICON_HEX, TECH_ICON_PATHS } from "./techIconPaths.js"
+import { TECH_LOGOS } from "../../../logos/techLogos.js"
 
 const brand = (path: string): ReactElement => (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -44,12 +44,14 @@ const ALIASES: Readonly<Record<string, string>> = {
     rs: "rust",
 }
 
-const BRANDS: Readonly<Record<string, ReactElement>> = Object.fromEntries(Object.entries(TECH_ICON_PATHS).map(([name, path]) => [name, brand(path)]))
+const LOGOS: Readonly<Record<string, { readonly label: string; readonly hex?: string; readonly path: string }>> = TECH_LOGOS
+
+const BRANDS: Readonly<Record<string, ReactElement>> = Object.fromEntries(Object.entries(LOGOS).map(([name, logo]) => [name, brand(logo.path)]))
 
 /** Each built-in logo name (aliases included) and its brand colour, `#` and six hex digits; `database` and `service` have none. */
 export const techIconColors: Readonly<Record<string, string>> = {
-    ...Object.fromEntries(Object.entries(TECH_ICON_HEX).map(([name, hex]) => [name, `#${hex}`])),
-    ...Object.fromEntries(Object.entries(ALIASES).flatMap(([alias, name]) => (TECH_ICON_HEX[name] === undefined ? [] : [[alias, `#${TECH_ICON_HEX[name]}`]]))),
+    ...Object.fromEntries(Object.entries(LOGOS).flatMap(([name, logo]) => (logo.hex === undefined ? [] : [[name, `#${logo.hex}`]]))),
+    ...Object.fromEntries(Object.entries(ALIASES).flatMap(([alias, name]) => (LOGOS[name]?.hex === undefined ? [] : [[alias, `#${LOGOS[name].hex}`]]))),
 }
 
 /**
@@ -85,33 +87,8 @@ export const LogoChip = ({ icon, color, plate = false }: { readonly icon: ReactN
     </span>
 )
 
-/** The names a reader knows each built-in logo by, for the brief card's "Tech" line (`techNameOf`). */
-const TECH_NAMES: Readonly<Record<string, string>> = {
-    postgresql: "PostgreSQL",
-    mongodb: "MongoDB",
-    mysql: "MySQL",
-    mariadb: "MariaDB",
-    redis: "Redis",
-    express: "Express",
-    nestjs: "NestJS",
-    nodedotjs: "Node.js",
-    docker: "Docker",
-    kubernetes: "Kubernetes",
-    rabbitmq: "RabbitMQ",
-    apachekafka: "Kafka",
-    nginx: "Nginx",
-    graphql: "GraphQL",
-    typescript: "TypeScript",
-    javascript: "JavaScript",
-    go: "Go",
-    python: "Python",
-    react: "React",
-    nextdotjs: "Next.js",
-    elasticsearch: "Elasticsearch",
-    minio: "MinIO",
-    jest: "Jest",
-    rust: "Rust",
-}
+/** Technologies the Grammar can name but holds no logo of. */
+const NAMED_ONLY: Readonly<Record<string, string>> = { mariadb: "MariaDB" }
 
 /**
  * The name of the technology an icon name stands for (`express` gives `Express`, the alias `kafka` gives `Kafka`); a name the Grammar does not know is
@@ -119,7 +96,7 @@ const TECH_NAMES: Readonly<Record<string, string>> = {
  */
 export const techNameOf = (icon: string | undefined): string | undefined => {
     if (icon === undefined || icon === "database" || icon === "service") return undefined
-    return TECH_NAMES[ALIASES[icon] ?? icon] ?? icon
+    return LOGOS[ALIASES[icon] ?? icon]?.label ?? NAMED_ONLY[icon] ?? icon
 }
 
 /**

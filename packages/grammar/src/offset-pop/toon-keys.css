@@ -614,6 +614,10 @@
         flex-direction: column !important;
         align-items: stretch !important;
     }
+    /* Keys with a logo stand side by side, equal; the letter stays the mark of the chosen one. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options {
+        display: grid !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
@@ -652,6 +656,20 @@
         align-items: center !important;
         gap: 0.75rem !important;
         padding: 0.5rem 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] .starci-core-choice-row .starci-core-choice-content {
+        gap: 0.5rem !important;
+        padding-inline: 0.5rem !important;
+    }
+    /* Three on a phone: the letter and the logo on one line, the name under them. */
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content {
+            flex-flow: row wrap !important;
+            align-content: center !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content [data-grammar-field-label] {
+            flex-basis: 100% !important;
+        }
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content [data-grammar-field-label] {
         flex: 1 1 auto !important;

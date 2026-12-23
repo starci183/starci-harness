@@ -108,6 +108,29 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after {
             content: none !important;
         }
+        /* On a phone the track fills its row and the tabs share it equally; a tab is never narrower than its words, so a strip without room for them scrolls (or folds). */
+        @media (max-width: 47.999rem) {
+            .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"]) .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
+            .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"]) .starci-core-tabs > .tabs__list {
+                width: 100% !important;
+            }
+            .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"]) .starci-core-tabs .tabs__tab {
+                flex: 1 1 0 !important;
+                min-width: max-content !important;
+                padding-inline: var(--grammar-row-gap) !important;
+            }
+            .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"])[data-grammar-tabs-folds="true"] .starci-core-tabs {
+                flex: 1 1 auto !important;
+            }
+            /* Tabs alone on the toolbar's row take the row; beside a lead, a search or the end they keep their own width. */
+            .grammar-common-root[data-grammar-family="core"] .starci-core-page-toolbar-tabs:only-child {
+                flex: 1 1 auto !important;
+            }
+            /* Nothing is folded: no menu stands there to give the room back to. */
+            .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"])[data-grammar-tabs-folds="true"]:not(:has(> .starci-core-tabs-more)) {
+                inline-size: 100% !important;
+            }
+        }
         /* @grammar-owner: PaneSection */
         /* A band that ends in a strip draws no line under the pill (a header band keeps its own). */
         .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section:not(header):not(:has(> .starci-core-pane-header)):has(> .starci-core-tabs-frame:last-child:not([data-grammar-tabs-variant="primary"])) {

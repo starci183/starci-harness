@@ -13,7 +13,7 @@ import type { IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { TablerMessageDots } from "../Icon/tabler.js"
-import { CHANNEL_LOGOS } from "./channelLogos.js"
+import { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 import { useAvatarGroupContext } from "../../avatarGroupContext.js"
 
 /**
@@ -94,7 +94,7 @@ export type AvatarProps = NoChildren & {
 }
 
 export { avatarInitials, avatarHue, avatarGroupTiles, avatarGroupSlots, avatarClusterCells, AVATAR_PALETTE, type AvatarTile, type AvatarClusterCell, type AvatarClusterSlot } from "./identity.js"
-export { CHANNEL_LOGOS } from "./channelLogos.js"
+export { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 
 /**
  * The generated avatar image (DiceBear Initials, drawn locally): two letters on a solid Grammar tone, the colour from `seed` (else the name). The same image

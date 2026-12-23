@@ -1,6 +1,6 @@
 /**
  * GENERATED, do not edit by hand. The channel logos of `Avatar channel`: the path data of each, vendored from simple-icons 16.38.1
- * (https://github.com/simple-icons/simple-icons, license CC0-1.0, 24x24 single-path SVGs), the same source as the diagram's `techIconPaths.ts`. A brand whose
+ * (https://github.com/simple-icons/simple-icons, license CC0-1.0, 24x24 single-path SVGs), the same source as the diagram's `techLogos.ts`. A brand whose
  * colours are the tokens `--grammar-channel-<name>` of ramps.css (a brand whose colour is black, TikTok and X, takes the logo ink). The marks belong to their owners; they
  * are drawn only to name the channel a customer writes from.
  */

@@ -38,7 +38,7 @@ export { Form, type FormProps, type FormValidationErrors } from "../core/frame/F
 export type { FormGridColumns } from "../core/frame/FormGrid/index.js"
 export { CheckboxGroup, type CheckboxGroupProps, type ChoiceOption, type ChoiceOrientation } from "../core/composite/CheckboxGroup/index.js"
 export { RadioGroup, radioGroupAppearanceOf, radioVerdictOf, type RadioGroupAppearance, type RadioGroupProps, type RadioOption, type RadioResult, type RadioResultLabels } from "../core/composite/RadioGroup/index.js"
-export { Select, type ListOption, type SelectProps } from "../core/branch/Select/index.js"
+export { Select, type ListOption, type SelectOption, type SelectProps } from "../core/branch/Select/index.js"
 export { CopyField, type CopyFieldMaskedProps, type CopyFieldPlainProps, type CopyFieldProps, type CopyFieldState } from "../core/branch/CopyField/index.js"
 export { ComboBox, type ComboBoxProps } from "../core/branch/ComboBox/index.js"
 export { DatePicker, type DatePickerProps } from "../core/branch/DatePicker/index.js"

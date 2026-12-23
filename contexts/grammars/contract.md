@@ -224,6 +224,12 @@ control, the help, error or counter 4 below it, and fields stand 24 apart, set b
 ([ui/components/field](../ui/components/field.md) FIELD-1..4). A hand-made label beside a control is refused by lint
 `field-label`.
 
+An option of a `RadioGroup` or a `Select` that names a tool, a provider or a channel may carry its `logo`: a name of the
+Grammar's one closed registry (`LogoName`, `src/core/logos`: identity providers, AI vendors, channels, technologies), drawn by
+`BrandMark` as the plain mark beside the name and hidden from a screen reader, because the name says it. A mark whose brand
+colour is black takes the ink of the words, so it reads in the dark. Options with a logo and no sentence are tiles: two or three
+stand side by side in equal widths at every size of screen.
+
 ### CopyField
 
 A copy field is a read-only value the reader takes away: a field whose control is the value and, at its end inside
@@ -239,7 +245,8 @@ refused copy is the field's error.
 ### Select
 
 A select is a field whose control opens a list in a popover. It keeps the vendor's required trigger and popover;
-the popover portals into the root so it keeps the grammar; its options are list rows. Inside a `Section` filter row,
+the popover portals into the root so it keeps the grammar; its options are list rows. An option may carry a `logo`, drawn before its label in
+the list and in the trigger. Inside a `Section` filter row,
 `Select` reads `SectionFilterContext` and owns its single-line trigger wrapping in its own section. One step, `md`.
 
 ### Dialog
@@ -595,7 +602,7 @@ its column and empty cells are not drawn, and a loading grid keeps its headings 
 sparklines are the charts extension's (`@starci/grammar/core/ext/recharts`); core draws no chart of its own.
 
 The Grammar has no group of attached buttons: a choice among a few has one component by meaning. `Tabs` switches a view or, with
-`kind="filter"`, narrows a list that stays in place (the same underline at the same size, inside the list pane under its search field, a `count` per tab drawn as a grey chip, an attention count (`isAttention`) on the accent soft pair, a strip wider than its row scrolls sideways with the selected tab always visible); a `Select` or `RadioGroup` chooses a value
+`kind="filter"`, narrows a list that stays in place (the same underline at the same size, inside the list pane under its search field, a `count` per tab drawn as a grey chip, an attention count (`isAttention`) on the accent soft pair, a strip wider than its row scrolls sideways with the selected tab always visible). On a phone a tab track inside a page fills its row and its tabs share it equally, never narrower than their words, and the loading strip has the same width; a `Select` or `RadioGroup` chooses a value
 of a form, since a tablist is not a form field; a date is the `Calendar` and a time a `Select` of its free times; actions are separate `Button`s or a
 `DropdownMenu`.
 

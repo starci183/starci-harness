@@ -59,7 +59,7 @@ Choice: [text field](../../ui/components/text-field.md#choose), [field](../../ui
 ## Choice
 Choice: [select](../../ui/components/select.md#choose), [field](../../ui/components/field.md#choose); a phone question: [keys](components/keys.md#choose).
 
-- `RadioGroup` is separate latch keys lettered A, B, C, whatever its options hold; the whole key is pressed and the chosen one lies down on a blush face, its letter inverted. `ChoiceCard` and `GradedChoice` are latch keys too.
+- `RadioGroup` is separate latch keys lettered A, B, C, whatever its options hold; the whole key is pressed and the chosen one lies down on a blush face, its letter inverted. Keys with a `logo` stand side by side in equal widths, the logo at 20 between the letter and the name; three on a phone put the name under both. `ChoiceCard` and `GradedChoice` are latch keys too.
 - Graded: right is a star stamp with a tick; wrong is a yellow torn key, struck through, with a cross; the answer named beside a wrong choice has a thick dashed edge.
 - `Checkbox` is a carved square; checked is a pink star stamp with the tick, partly checked with a dash. Disabled, it is the dashed square and the tick alone.
 - `Switch` alone is a lever with a ring on the knob when off and a tick when on. In a row, or with `kind="compact"`, it is a small flat outlined track, pink when on.
@@ -76,7 +76,7 @@ Choice: [chip](../../ui/components/chip.md#choose).
 ## Tabs and navigation
 Choice: [tabs](../../ui/components/tabs.md#choose), [bottom nav](../../ui/components/bottom-nav.md), [sidebar](../../ui/components/sidebar.md#choose).
 
-- Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. A pill strip keeps the vendor's pill on its track.
+- Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. The words keep their own width on a phone too, the first on the content edge: the line already spans the row. A pill strip keeps the vendor's pill on its track, and on a phone that track fills the row with tabs of equal shares.
 - `BottomNav` is a white band flush with the screen's edge, 70 plus the safe area, closed on top by a 3px ink line: ink glyphs of 26 with a bold stroke over 12 semibold names. The current place is a pink tile (56 by 52, ink outline, hard shadow, turned -5deg) that stands half out above the line, its name extra bold and straight. It springs up once when the place changes and a press pushes it onto its shadow. The page, a pinned bar and a toast keep the tile's rise (`--offset-pop-bar-rise`) at their end, so it covers nothing. Opening a page moves nothing (TOON-3).
 - `Sidebar`: the current item has the soft pink fill with `--accent-soft-foreground` words, hover is blush. As a drawer it wears the outline and the hard shadow.
 - `TopBar`, the page header and a trail alone over panes are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
