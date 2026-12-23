@@ -1,5 +1,5 @@
-import { writeFileSync } from "node:fs"
-import { resolve } from "node:path"
+import { readFileSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureCommand, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
@@ -39,6 +39,45 @@ export const npmWorkload = (argv: readonly string[], fallback: HeavyKind = "buil
     return fallback
 }
 
+/** The manifest of the package an npm argv runs in (its `--prefix`, else `cwd`), or undefined when it cannot be read. */
+const manifestOf = (argv: readonly string[], cwd: string): { readonly scripts: Readonly<Record<string, string>>; readonly world: boolean } | undefined => {
+    const dir = argv[0] === "npm" && argv[1] === "--prefix" && argv[2] !== undefined ? resolve(cwd, argv[2]) : cwd
+    try {
+        const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
+        const names = [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {})]
+        return { scripts: manifest.scripts ?? {}, world: names.includes("@starci/test-world") }
+    } catch {
+        return undefined
+    }
+}
+
+/** The text of an npm script and of every `npm run` script it names in turn, each once. */
+const scriptText = (scripts: Readonly<Record<string, string>>, name: string, seen: Set<string> = new Set()): string => {
+    if (seen.has(name)) return ""
+    seen.add(name)
+    const text = scripts[name] ?? ""
+    return [text, ...[...text.matchAll(/npm(?:\.cmd)? run(?:-script)? ([\w:.-]+)/gu)].map((match) => scriptText(scripts, match[1] ?? "", seen))].join("\n")
+}
+
+const FIXES = /(?:^|\s)--(?:fix|write)(?=[\s=]|$)/mu
+const WORLD_SUITE = /\b(?:integration|e2e|contract)\b/u
+
+/**
+ * Whether a governed npm or npx command may be stopped part way and run again (RunOptions `restartable`, a probe of core/resources/heavy.ts): not when it, or
+ * the script it runs, rewrites sources (`--fix`, `--write`), nor a test run of a package with a test world (`@starci/test-world`) unless it selects only the
+ * unit project, since a world's globalSetup starts containers and migrates databases that a stop leaves behind. Pure but for the manifest it reads.
+ */
+export const restartableArgv = (argv: readonly string[], cwd: string, kind: HeavyKind): boolean => {
+    const manifest = manifestOf(argv, cwd)
+    const at = argv[0] === "npm" && argv[1] === "--prefix" ? 3 : 1
+    const verb = argv[0] === "npm" ? argv[at] : undefined
+    const script = verb === "test" ? "test" : verb === "run" || verb === "run-script" ? argv[at + 1] : undefined
+    const text = [argv.join(" "), script === undefined || manifest === undefined ? "" : scriptText(manifest.scripts, script)].join("\n")
+    if (FIXES.test(text)) return false
+    if (kind !== "test" || manifest?.world !== true) return true
+    return !WORLD_SUITE.test(text) && /--selectProjects[ =]unit(?![\w,-])/u.test(text)
+}
+
 /** Other programs govern their own heavy children. */
 export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: HeavyKind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
     const [tool, ...args] = argv
@@ -51,7 +90,8 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
         const task = workload === "stylelint" ? "stylelint " + label : label
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
         const serial = argv.includes("--runInBand") || argv.includes("-i")
-        const options = kind === "test" && serial ? { ...spawned, workers: 1 } : { ...spawned, ...(isServer(argv) ? { server: true } : {}) }
+        const restartable = restartableArgv(argv, cwd, kind) ? {} : { restartable: false }
+        const options = kind === "test" && serial ? { ...spawned, ...restartable, workers: 1 } : { ...spawned, ...restartable, ...(isServer(argv) ? { server: true } : {}) }
         const adjustWorkers = kind === "test" && direct && !serial
         return withHeavySlot(kind, task, cwd, options, (held) => captureCommand(adjustWorkers ? testWorkerArgs(argv, held) : argv, cwd, held.options))
     }

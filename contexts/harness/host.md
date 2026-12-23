@@ -116,6 +116,9 @@ Lists replace their defaults. Invalid settings refuse the first load. A waiting 
 Legacy host settings take precedence where present. Keep a value in one file only.
 
 Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. The machine ceiling is `memoryLimitMb`. Each request reserves its own MiB amount.
+A RAM reserve of 0 keeps none: a queued command then sees the free RAM less only the commands just admitted, a test run's pool is sized from the whole
+installed RAM, and the commit floor stays the one guard of the page file. The probe of a command nothing measured judges the free RAM with no reserve
+subtracted whatever the reserve is ([cli/README.md](../../cli/README.md) "Heavy-command governor").
 `bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
 `maxTestWorkers` can tighten the test worker limit from `.config.example/liveness.yaml`.
 `pageBudgetMb` limits the fraction (`pageFraction`) of allocated Windows pagefile available to the queue. The governor debits the excess over available physical MiB
