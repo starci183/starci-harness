@@ -101,9 +101,6 @@ These hold for every role and every task. A rule with a gate names it; the other
    decisions and data integrity with tests that exercise the code. A rule checking a decorator cannot establish that
    the caller was refused. Follow [PROJECT-LINT-7 and PROJECT-LINT-8](../project/lint.md) and [SHARED-TEST-1](../code/shared/test.md).
    Held by review.
-14. **The CLI changes or runs; reading is yours, and so is the order.** Call a `starci` verb to change something, or to run or check something. To read, use the native tools: open the
-   file, `git`, `gh`, `docker ps`, a query of the state database (owner 2026-12-24: "Mutate only mới chạy cli còn read thì tự xử"). Each verb is one small tool that
-   does one thing; this tree and the skill decide which verb to use, when and in what order (owner 2026-12-24: "Cli là bộ công cụ lập trình mỗi cái lệnh nhỏ còn
-   harness mới quyết định dùng cli nào thông qua context"). What protects the machine or the data stays inside the verb, because an agent can forget it: the memory pool,
-   the record and log of a run, a refusal to delete volumes. An install, a build, a test, a lint and a container go through `starci npm` and `starci docker`
-   ([cli/README.md](../../cli/README.md) "npm and docker"), never through npm or docker directly. A new verb that only reads is not added. Held by review.
+14. **The CLI changes or runs; reading is yours, and so is the order.** Read with the native tools, and take the command and the order from the contexts:
+   [cli.md](cli.md) HARNESS-CLI-6 and HARNESS-CLI-8. An install, a build, a test, a lint and a container go through `starci npm` and `starci docker`
+   ([cli/README.md](../../cli/README.md) "npm and docker"), never through npm or docker directly. Held by review.

@@ -279,7 +279,7 @@ the data stays inside them, since a caller can forget it: the memory pool, the r
 | `starci docker down [-- <options> <services>]` | `docker compose down`; it takes no place in the pool, because it gives memory back |
 
 - **Kind.** `build`, `test`, `lint` and `typecheck`, and the programs tsc, eslint, stylelint, jest, vitest, `next build` and `vite build`, say what they are; docker is `appBuild`.
-  Anything else needs `--kind` (`RUN_KIND_REQUIRED` lists them). Only a command that says its own kind and writes no source (`--fix`, `-u`, a generator, read through the scripts it calls)
+  Anything else needs `--kind` (`RUN_KIND_REQUIRED` lists them). Only a command that says its own kind, writes no source (`--fix`, `-u`, a generator, read through the scripts it calls) and starts no test world
   may be stopped part way to be measured; any other unmeasured command books its kind's cap. `--smoke` is the caller's own word that it may be stopped.
 - **An install changes no other checkout.** `npm ci` and `npm install` hold an npm slot. A `node_modules` that is a link, or was made from a cache, is set aside before npm runs, so npm never
   writes through it; it is deleted when the install succeeds and put back, with the manifest and lockfile, when it fails (`command/npm/detach.ts`). A `node_modules` another worktree links to is refused (`NPM_INSTALL_SHARED`).

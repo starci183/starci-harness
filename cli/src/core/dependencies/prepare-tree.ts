@@ -1,5 +1,4 @@
 import { tail } from "../deps/packages.js"
-import { captureNpm } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 

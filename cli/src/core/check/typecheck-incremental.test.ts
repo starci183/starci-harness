@@ -6,7 +6,6 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
-import { captureTool } from "../../shared/exec.js"
 import { buildInfoFor, typecheckArgs } from "./scope.js"
 
 const tsc = join(createRequire(import.meta.url).resolve("typescript/package.json"), "..", "bin", "tsc")
