@@ -644,3 +644,27 @@
         }
     }
 }
+
+@layer starci-grammar-lock-offset-pop {
+    /* ---------------------------------------------------------------- a card that needs the reader wears the Alert's tape along its top edge */
+    /* @grammar-owner: SurfaceCard */
+    /* Core glows and runs a streak; here the edge stays ink and the tape says it without colour: torn is broken, striped is waiting, plain is a remark. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:is([data-grammar-tone-edge], [data-grammar-surface-highlight]) {
+        --_tape: 0.75rem;
+        --_tape-ink: linear-gradient(var(--border), var(--border)) 0 calc(var(--_tape) - var(--offset-pop-outline-width)) / 100% var(--offset-pop-outline-width) no-repeat;
+        --_tape-face: linear-gradient(var(--_tone-edge), var(--_tone-edge)) 0 0 / 100% var(--_tape) no-repeat;
+        padding-block-start: var(--_tape) !important;
+        border-color: var(--border) !important;
+        background: var(--_tape-ink), var(--_tape-face), var(--surface) !important;
+        background-clip: padding-box !important;
+        animation: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:is([data-grammar-tone-edge="warning"], [data-grammar-surface-highlight="warning"]) {
+        --_tape-face: repeating-linear-gradient(-45deg, var(--warning-foreground) 0 0.5rem, var(--warning) 0.5rem 1.25rem) 0 0 / 100% var(--_tape) no-repeat;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:is([data-grammar-tone-edge="danger"], [data-grammar-surface-highlight="danger"]) {
+        --_tape: 1rem;
+        --_tape-ink: linear-gradient(var(--danger), var(--danger)) 0 0 / 100% 0.5rem no-repeat;
+        --_tape-face: conic-gradient(from -45deg at 50% 100%, var(--danger) 90deg, transparent 0) 50% 0.5rem / 1rem 0.5rem repeat-x;
+    }
+}
