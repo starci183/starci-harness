@@ -51,6 +51,7 @@ Choice `field.choose.rhythm`: who sets a distance of a form. The first row that 
 | FIELD-2 | control to its help, error or counter | 4 (`--grammar-identity-gap`); a group's description stands 8 on each side, between the label and the options | the control |
 | FIELD-3 | field to field | 24 (`--grammar-section-gap`), set by the `Form`, the `Grid kind="form"` rows and columns, the `Fieldset` or the field stack, never by a field (a field has no outer margin) | the form |
 | FIELD-4 | `Fieldset` legend to its fields; its fields to its actions | 8; 24 | the `Fieldset` |
+| FIELD-5 | field to field inside ONE repeated row that has its own name | 12 (`Grid kind="form" gap="row"`), so the name stands nearer its own fields than the row before it; the rows stay 24 apart | the form |
 
 A read-only field shows no required star: nothing is asked of a reader who may only read.
 

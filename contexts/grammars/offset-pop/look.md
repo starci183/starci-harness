@@ -147,6 +147,7 @@ Choice: [identity mark](../../ui/components/identity-mark.md), [image](../../ui/
 - An `Avatar` wears a 2px ink ring; the current identity adds a pink one.
 - The 404 draws the family's broken road and leaning sign in place of the app's picture. The 500 draws the picture the app gives.
 - `FileDropzone` is a 2px dashed ink frame on the surface; while files are over it the frame is solid pink on a soft pink ground with a hard shadow. The `Dropzone` extension has no family look: a 1px dashed frame, info colours while files are over it.
+- A `ShareTargets` cell has no outline of its own: the service's logo at 20 on the family's soft pink plate, its name under it.
 - Inline code is a blush plate with a thin ink edge, a `Kbd` a small outlined key, a `Terminal` an ink panel with a pink hard shadow. A code block takes the ink outline.
 
 ## Motion

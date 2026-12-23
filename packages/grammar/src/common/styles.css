@@ -778,6 +778,64 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* The places a link can be sent to (`ShareTargets`): equal cells that share the width, each cell the whole press target, its mark over its name. */
+    .starci-core-share-targets {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+        gap: var(--grammar-inline-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-core-share-targets-item {
+        display: grid;
+        min-width: 0;
+    }
+
+    .starci-core-share-target {
+        display: flex;
+        min-width: 0;
+        min-block-size: var(--grammar-touch-size);
+        flex-direction: column;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-inline-gap);
+        padding-inline: 0;
+        border: 0;
+        border-radius: var(--grammar-radius-item);
+        background: transparent;
+        color: var(--foreground);
+        cursor: pointer;
+        font: inherit;
+        text-align: center;
+        text-decoration: none;
+        transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-share-target:hover { opacity: var(--grammar-opacity-hover); }
+
+    .starci-core-share-target:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    /* A service's own logo on the neutral plate of the row tile, whatever size its file is, so it stands level with a glyph's tile. */
+    .starci-core-share-target-logo {
+        display: grid;
+        inline-size: var(--grammar-tile-row-size);
+        block-size: var(--grammar-tile-row-size);
+        place-items: center;
+        border-radius: var(--grammar-radius-round);
+        background: var(--default);
+    }
+
+    .starci-core-share-target-logo > * {
+        inline-size: var(--grammar-icon-row);
+        block-size: var(--grammar-icon-row);
+        object-fit: contain;
+    }
+
     .starci-core-page-header-description {
         min-width: 0;
     }
@@ -5430,6 +5488,9 @@
     .starci-core-stack[data-grammar-align="start"] { align-items: flex-start; }
     .starci-core-stack[data-grammar-align="center"] { align-items: center; }
     .starci-core-stack[data-grammar-align="end"] { align-items: flex-end; }
+
+    /* A heading or a lead that wraps in a centred stack centres its lines too: the box alone would stand in the middle with its words at its start edge. */
+    .starci-core-stack[data-grammar-align="center"] > :is([data-component="Heading"], [data-component="Text"]) { text-align: center; }
 
     .starci-core-stack[data-grammar-measure="reading"] {
         width: min(100%, var(--starci-core-reading-measure));

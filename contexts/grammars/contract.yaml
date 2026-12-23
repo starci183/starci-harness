@@ -150,9 +150,9 @@ roles:
 
   - id: button
     ui: ui/components/button.md
-    renderers: [Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn]
+    renderers: [Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn, ShareTargets]
     vendorParity: [button, link, spinner]
-    slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
+    slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "ShareTargets: label, targets (id, label, logo or source, href or onPress; equal cells, the mark on the neutral round tile over its name, the whole cell the press target)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
       variant: { values: [primary, border, danger], default: border, chosenBy: app from button.choose.variant }
       tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }
@@ -359,7 +359,7 @@ roles:
     vendorParity: [textfield, input-group, tooltip]
     slots: [label, control (the value and the copy action at its end), description, "errorMessage (copyErrorLabel)", "action: copyLabel, copiedLabel"]
     variants:
-      masked: { values: [false, true], meaning: { false: "the value, truncated in the middle with the whole value in a tooltip", true: "bullets and the last four characters; the clear value comes only from onCopy" }, chosenBy: app from the fact (a secret) }
+      masked: { values: [false, true], meaning: { false: "the value, truncated in the middle with the whole value in a tooltip", true: "bullets and the last four characters (lastFour), or a longer text with its secret hidden (shown); the clear value comes only from onCopy" }, chosenBy: app from the fact (a secret) }
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, pending, copied (about 2s, announced politely), failed, disabled, skeleton]

@@ -231,7 +231,8 @@ the frame, the copy action, at the height and in the anatomy of every field so i
 The value is a read-only textbox whose text is the whole value; a value too long for its box gives up its middle
 under an ellipsis and keeps its end, because the end is what tells two keys or URLs apart, and the whole value
 shows in a tooltip on hover and focus. A masked field is a secret: bullets and the last four characters, no
-tooltip, and the clear value exists only in the app's `onCopy`, so the page never holds it. The action names
+tooltip; a longer text that carries the secret (a command, a header) is drawn as the app passes it in `shown`,
+the secret already hidden, truncated and read out as any value. Either way the clear value exists only in the app's `onCopy`, so the page never holds it. The action names
 itself in the app's words; a copy confirms for about two seconds (glyph and name swap, announced politely), and a
 refused copy is the field's error.
 

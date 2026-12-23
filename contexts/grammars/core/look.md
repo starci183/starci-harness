@@ -257,7 +257,7 @@ title at medium, a larger dot in the row's tone.
 Choice: [identity-mark](../../ui/components/identity-mark.md#choose), [image](../../ui/components/image.md#choose), [lesson](../../ui/components/lesson.md#code-palette).
 
 - **`Avatar`:** initials coloured by seed. `lg` is HeroUI's 48. In a cluster the ring between two is the colour of the ground: white on a surface, else the page's.
-- **`IconTile`:** Common's tiles; a neutral one is a muted glyph on `--default`.
+- **`IconTile`:** Common's tiles; a neutral one is a muted glyph on `--default`. A `ShareTargets` cell has no box of its own: the service's logo at 20 on that same plate, its name under it, both fading a little under the pointer.
 - **`Kbd`:** a small muted cap without an edge.
 - **`CodeBlock`:** a white frame with a hairline edge and the code palette (`--grammar-code-*`), never the brand.
 - **`SpecimenCard`** with dark ink stands on white.

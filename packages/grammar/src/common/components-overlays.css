@@ -712,6 +712,16 @@
             width: auto;
             margin-inline: 0;
         }
+
+        /* An open overlay's commands stand at the bottom of a phone, so the toasts leave that edge to them and stand at the top until it closes, newest still nearest the edge. */
+        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster {
+            top: max(var(--grammar-page-inset), env(safe-area-inset-top));
+            bottom: auto;
+        }
+
+        :root:has([data-grammar-overlay-backdrop] .starci-core-overlay-footer) .starci-core-toaster > .starci-core-toaster-list {
+            flex-direction: column;
+        }
     }
 
     /* ---------------------------------------------------------------- alert banner */

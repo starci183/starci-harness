@@ -38,15 +38,23 @@ export type CopyFieldPlainProps = CopyFieldBase & {
 }
 
 /**
- * A secret: the field shows bullets and the last four characters, and only `onCopy` knows the clear value. It resolves the
- * text to copy (a server reveal may take a moment); the field writes it to the clipboard and keeps no copy of it.
+ * A secret, or a text that holds one: only `onCopy` knows the clear value. It resolves the text to copy (a server reveal may
+ * take a moment); the field writes it to the clipboard and keeps no copy of it. A bare secret shows bullets and its last four
+ * characters (`lastFour`); a command, a URL or a header that carries the secret shows its own words with the secret hidden by
+ * the app (`shown`), so the reader sees what they copy instead of a lone key.
  */
 export type CopyFieldMaskedProps = CopyFieldBase & {
     readonly masked: true
+    readonly onCopy: () => string | Promise<string>
+} & ({
     /** The trailing characters the app may show; only the last four are drawn. */
     readonly lastFour: string
-    readonly onCopy: () => string | Promise<string>
-}
+    readonly shown?: never
+} | {
+    /** The text to draw, its secret already hidden ("curl -H 'Authorization: Bearer ••••4387' …"). Never the clear value. */
+    readonly shown: string
+    readonly lastFour?: never
+})
 
 export type CopyFieldProps = NoChildren & (CopyFieldPlainProps | CopyFieldMaskedProps)
 
@@ -92,7 +100,8 @@ const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
  * with the value and a Suffix action, description, error) at the height of every single-line field, so it sits level with
  * Input, Select and NumberField in a row. The value is a read-only textbox named by the label; its text content is the whole
  * value (screen readers read all of it), drawn truncated in the middle when it does not fit, with the full value in a
- * Tooltip on hover and focus. A masked field draws only bullets and the last four characters and has no Tooltip.
+ * Tooltip on hover and focus. A masked field draws only bullets and the last four characters and has no Tooltip; with `shown`
+ * it draws that text as a plain value is drawn, and the Tooltip says the same hidden text.
  */
 const CopyFieldControl = (props: CopyFieldProps) => {
     const { label, isLabelHidden = false, description, copyLabel, copiedLabel, copyErrorLabel, isDisabled = false, isLoading = false } = props
@@ -102,8 +111,9 @@ const CopyFieldControl = (props: CopyFieldProps) => {
     const errorId = `${id}-error`
     const [state, setState] = useState<CopyFieldState>("idle")
     const failed = state === "failed" && !isLoading
-    const shown = props.masked === true ? `${MASK}${props.lastFour.slice(-4)}` : props.value
-    const [head, tail] = props.masked === true ? [MASK, props.lastFour.slice(-4)] as const : splitForMiddle(props.value)
+    const lastFour = props.masked === true ? props.lastFour?.slice(-4) : undefined
+    const shown = props.masked !== true ? props.value : props.shown ?? `${MASK}${lastFour ?? ""}`
+    const [head, tail] = lastFour === undefined ? splitForMiddle(shown) : [MASK, lastFour] as const
     const headRef = useRef<HTMLSpanElement>(null)
     const [isTruncated, setIsTruncated] = useState(false)
     const { anchor, container } = useOverlayContainer("Tooltip")
@@ -144,7 +154,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
     const actionName = state === "copied" ? copiedLabel : copyLabel
     const Glyph = state === "copied" ? TablerCircleCheck : failed ? TablerAlertCircle : TablerCopy
     const announcement = state === "copied" ? copiedLabel : failed ? copyErrorLabel : ""
-    const showsTooltip = props.masked !== true && isTruncated && !isLoading
+    const showsTooltip = lastFour === undefined && isTruncated && !isLoading
 
     return (
         <div

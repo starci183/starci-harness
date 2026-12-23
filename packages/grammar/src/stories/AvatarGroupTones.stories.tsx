@@ -14,7 +14,7 @@ const people = ['Ada Lovelace', 'Bo Chen', 'Cy Young'].map((name, index) => ({
     { soft: 'var(--success-soft)', ink: 'var(--success-soft-foreground)' },
     { soft: 'var(--warning-soft)', ink: 'var(--warning-soft-foreground)' },
     { soft: 'var(--danger-soft)', ink: 'var(--danger-soft-foreground)' },
-  ] as const)[index] ?? 'default',
+  ] as const)[index] ?? ('default' as const),
 }));
 const overflowLabel = (hidden: number) => `${String(hidden)} more`;
 const Marks = () => (

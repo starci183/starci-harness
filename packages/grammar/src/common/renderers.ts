@@ -31,6 +31,7 @@ export { RelativeTime, type RelativeTimeFormat, type RelativeTimeMode, type Rela
 export { CalendarDay, type CalendarDayProps, type CalendarDayValue } from "../core/leaf/CalendarDay/index.js"
 export { TextAction, type TextActionAppearance, type TextActionProps, type TextActionSize } from "../core/leaf/TextAction/index.js"
 export { BrandMark, type BrandMarkName, type BrandMarkProps } from "../core/leaf/BrandMark/index.js"
+export { ShareTargets, type ShareTarget, type ShareTargetsProps } from "../core/composite/ShareTargets/index.js"
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"
 export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"
 export { MediaRow, type MediaRowPosition, type MediaRowProps } from "../core/frame/MediaRow/index.js"
