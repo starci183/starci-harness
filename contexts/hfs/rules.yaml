@@ -1581,7 +1581,7 @@ rules:
     covers: repo/hfs-coverage-scope-drift
   - id: R212
     code: HFS_STARCIWORK_FORBIDDEN
-    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
+    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: the Work is `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`, and `writing/` in an app that writes content) and admits no `features/`; an app that still has the retired Work folder beside it is refused once, with `starci app stacks migrate`, which moves it. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     failureCodes:
       - HFS_STARCIWORK_FORBIDDEN
       - HFS_BACKING_UNDECLARED
@@ -1589,7 +1589,7 @@ rules:
     enforcers:
       - {kind: hfs, id: edition}
       - {kind: hfs, id: brand-work}
-    covers: repo/hfs-starciwork-forbidden
+    covers: repo/hfs-work-folder
   - id: R213
     code: DB_MIGRATION_SHAPE
     law: "A migration is `db/migrations/<ts14>_<kebab>.sql` with a valid unique stamp sorting after the committed active migrations, parses as PostgreSQL, carries no transaction control (it is applied in one transaction with its history row), and is immutable once on the base. A declared one-time baseline reset (hfs.json `db.baselineReset` = `{ baseline, ruling, date, reason }`, declared by an app that keeps no data worth migrating) makes the one declared baseline file (`-- starci:baseline-reset <ruling>` header) the new base chain while it is not yet on the base branch: the removal of every older active file and of the archive is accepted (R213 immutability, R257 archive immutability); exactly one file may carry the marker, no older active file may stay, and later migrations sort after the baseline. While it is pending the baseline is the base chain concatenated: every active migration of the base follows its own `-- starci:baseline-source <ts14>_<name>.sql` line, whole and unchanged, in stamp order, beside the sources the branch brought (DB_BASELINE_SHAPE otherwise). Once the baseline is on the base branch the declaration is spent and every rule applies to it unchanged; without the declaration nothing changes."
@@ -2796,7 +2796,7 @@ rules:
     covers: repo/branch-main-not-on-dev
   - id: R07
     code: HFS_AGENT_DATA_TRACKED
-    law: "`.starciwork` holds product records only; agent and session data never lives there."
+    law: "The Work in `.starcistacks/` holds product records only; agent and session data never lives there."
     failureCodes:
       - HFS_AGENT_DATA_TRACKED
     enforcers:
@@ -3049,7 +3049,7 @@ rules:
     covers: repo/be-failure-class-by-text
   - id: R433
     code: HFS_CONCEPT_CONVENTIONS_MISSING
-    law: "Every app keeps a `conventions` concept: `.starciwork/concepts/conventions.md` is tracked and the catalog `.starciwork/concepts/README.md` has a row linking it, and the catalog has one row per concept (every tracked `.starciwork/concepts/<topic>.md` is linked by a row, and every row links a tracked concept); the check reads the tree and the catalog, never the concept's content, which is held by review."
+    law: "Every app keeps a `conventions` concept: `.starcistacks/concepts/conventions.md` is tracked and the catalog `.starcistacks/concepts/README.md` has a row linking it, and the catalog has one row per concept (every tracked `.starcistacks/concepts/<topic>.md` is linked by a row, and every row links a tracked concept); the check reads the tree and the catalog, never the concept's content, which is held by review."
     failureCodes:
       - HFS_CONCEPT_CONVENTIONS_MISSING
       - HFS_CONCEPT_UNCATALOGUED
@@ -3173,7 +3173,7 @@ rules:
     covers: repo/be-boot-entry-failed
   - id: R449
     code: HFS_MASTER_PLAN_INVALID
-    law: "An app root keeps its Master Plan in `.starciwork/master-plan.yaml` (schema `starci/master-plan`): the nine layers business, tech, patterns, ui, data, testing, security, observability and domains in that order, each with its decisions, its reason, its always/never rules (ids unique, each optionally `enforcedBy` an hfs rule id, a check preset or `review`) and an optional roadmap; a malformed file or an `enforcedBy` naming an hfs rule the catalog does not hold is refused, and an app that tracks none yet is a warning."
+    law: "An app root keeps its Master Plan in `.starcistacks/master-plan.yaml` (schema `starci/master-plan`): the nine layers business, tech, patterns, ui, data, testing, security, observability and domains in that order, each with its decisions, its reason, its always/never rules (ids unique, each optionally `enforcedBy` an hfs rule id, a check preset or `review`) and an optional roadmap; a malformed file or an `enforcedBy` naming an hfs rule the catalog does not hold is refused, and an app that tracks none yet is a warning."
     failureCodes:
       - HFS_MASTER_PLAN_INVALID
       - HFS_MASTER_PLAN_MISSING

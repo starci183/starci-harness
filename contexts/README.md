@@ -14,7 +14,7 @@ Read the files of your task's row, in order, before planning or editing. A task 
 row starts with [harness/rules.md](harness/rules.md), the rules no task may bend, then
 [authority/README.md](authority/README.md), what your role may edit, commit, merge, push and publish and which tier of
 checks it runs. Then, in the repository the task changes and before its code: its `.starcistacks/application-stacks.yaml`
-whole and the `.starcistacks/<env>/<stack>/README.md` of each unit the task touches, then its `.starciwork/concepts` (the catalog
+whole and the `.starcistacks/<env>/<stack>/README.md` of each unit the task touches, then its `.starcistacks/concepts` (the catalog
 `concepts/README.md`, the `conventions` concept and the concept of every folder the task touches), once per repository the task edits; a
 task that contradicts a declaration stops and asks ([harness/rules.md](harness/rules.md) rule 10).
 
@@ -26,10 +26,10 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | edit the harness itself (`cli/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
 | draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | `skills/claude-design/SKILL.md` (`/claude-design`), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI reading order of `skills/starci/references/ui-on-grammar.md` |
-| author app code or UI | "Reading order by task" below and the files it routes you to (and [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22 before introducing any new general runtime capability); a change a user can see starts with its approved board section, or canvas page in an app without a board ([project/gallery.md](project/gallery.md) PROJECT-GALLERY-7); the app's own `hfs.json` and `.starciwork/`, its `concepts/` before any design ([project/work.md](project/work.md) PROJECT-WORK-7) |
+| author app code or UI | "Reading order by task" below and the files it routes you to (and [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22 before introducing any new general runtime capability); a change a user can see starts with its approved board section, or canvas page in an app without a board ([project/gallery.md](project/gallery.md) PROJECT-GALLERY-7); the app's own `hfs.json` and `.starcistacks/`, its `concepts/` before any design ([project/work.md](project/work.md) PROJECT-WORK-7) |
 | install or repair a VPS (the harness stacks on a server, beside whatever else runs there) | `skills/install-vps/SKILL.md` (`/install-vps <id>`), then [harness/managed-vps.md](harness/managed-vps.md) "Install from one file" |
 | change a gate, a profile, a banned marker or the secret scan | [policy/README.md](../policy/README.md) and the file it names; the code of the gate is under `cli/src/core/check/` |
-| write or change an app's docs site (`docs/<site>/`, Nextra or Docusaurus, Vietnamese and English) | [project/docs.md](project/docs.md) PROJECT-DOCS-1..6, then the sources each page documents (the app's packages and their READMEs, each command line's README and `--help`, `.starciwork/concepts`) |
+| write or change an app's docs site (`docs/<site>/`, Nextra or Docusaurus, Vietnamese and English) | [project/docs.md](project/docs.md) PROJECT-DOCS-1..6, then the sources each page documents (the app's packages and their READMEs, each command line's README and `--help`, `.starcistacks/concepts`) |
 | birth a new `@starci/*` package or change an existing canon/runtime package | [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22, [authority/packages.md](authority/packages.md), [packages/README.md](../packages/README.md), then the package's own README |
 
 The verbs available in the working directory, with flags, effect and json schema, come from `starci explain`
@@ -100,7 +100,7 @@ Before you send a brief, a plan or an answer, check it:
 
 How app code is written: what an agent needs to decide how an app is built, and the data the gates and generators read
 to hold it. It is product-agnostic and English only; a product's own records (requirements, brand direction, screen
-records, worked examples) live in that product's `.starciwork`. Policy (which gates run, loosening, secrets, coverage)
+records, worked examples) live in that product's `.starcistacks`. Policy (which gates run, loosening, secrets, coverage)
 is `policy/`, not this tree.
 
 ```
@@ -199,7 +199,7 @@ specific to contexts:
    (`owner: @starci/grammar src/common/spacing.ts`), never restated. A rule cites other rules by their rule ids and never
    a decision of the owner by its id, a decision log or a date: the rule says what holds now, and its history lives in git.
 2. **Product-agnostic, English only.** No product names, locales as examples, or product records; those belong to the
-   product's `.starciwork`. The law for every source of the harness is [harness/rules.md](harness/rules.md) rule 9.
+   product's `.starcistacks`. The law for every source of the harness is [harness/rules.md](harness/rules.md) rule 9.
 3. **Shortest wording that keeps the reasoning.** State the rule, then why. No generated census copies, no prose
    that restates a lint rule (link its id).
 4. **Markdown for reasoning, YAML for data.** YAML only when a machine reads it, with a `schema`. Every folder has a

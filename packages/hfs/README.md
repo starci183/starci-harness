@@ -1,6 +1,6 @@
 # @starci/hfs
 
-The HFS command line of a StarCi app: the one repository of a product, `<app>/` with its root (the `app.*` slots: the one `package.json`, lockfile and `node_modules`, the `hfs.json` declaration of kind `app`, CI, hooks, the `app.starciwork` work area) and its two sides `be/` and `fe/` (slot `app.sides`). It is installed from the npm registry as the exact dependency of the CLI that runs it in-process, `starci-harness` (see [`packages/README.md`](../README.md)), which passes `main` its own version as `harness`,
+The HFS command line of a StarCi app: the one repository of a product, `<app>/` with its root (the `app.*` slots: the one `package.json`, lockfile and `node_modules`, the `hfs.json` declaration of kind `app`, CI, hooks, the `.starcistacks/` stacks and Work) and its two sides `be/` and `fe/` (slot `app.sides`). It is installed from the npm registry as the exact dependency of the CLI that runs it in-process, `starci-harness` (see [`packages/README.md`](../README.md)), which passes `main` its own version as `harness`,
 and it is self-contained: `runtime/` carries the slot manifest, the canon pins, the Vietnamese why
 catalog slice, the loader and the architecture machine with every file it imports, so it runs where there is no runtime
 checkout. The machine loads `typescript` from the app it checks (never its own copy), so run `npm ci` first.
@@ -104,13 +104,12 @@ the `db` service of its stack), its Passport identity and its S3 storage; a fail
 partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` drives that database (default `DATABASE_URL`).
 `starci app db size` prints the bytes of every declared database as json; `db dump --passphrase-env <NAME>` writes one encrypted file that passphrase opens, and `db restore <file> --passphrase-env <NAME> [--replace] [--execute]` puts it back into the same databases, one transaction each (all three run from the migrate image: contexts/project/edition.md "An installer backs up, measures and restores through the migrate image").
 
-The `app.starciwork` slot is optional when the app has no brand records and no concepts. When present, it holds only `.gitignore`,
-optional `workspace.yaml` metadata, the Master Plan `master-plan.yaml` (R449), `brand/**` (the existing brand record, drawing records, references and assets) and the concepts:
-`concepts/README.md` and `concepts/<topic>.md`, and the records `concepts/index.yaml` and `concepts/<name>/index.yaml` of an app that still keeps them (R212).
-Workspace metadata supplies the project id and repo roles for app-root detection and front-end role mapping. Readers
-read workspace metadata normally and skip the shell. The scaffold writes `.gitignore` and `workspace.yaml` and retains
-`brand/` only when present. `app.starciwork` admits no per-feature Work documents (`features/`) and no feature
-catalog (a root `index.yaml`).
+The product's Work lives in `.starcistacks/`, beside the stacks: the Master Plan `master-plan.yaml` (R449), `brand/**` (slot `app.starcistacks.brand`),
+`concepts/` (slot `app.starcistacks.concepts`: `README.md`, `<topic>.md`, and the records `index.yaml` and `<name>/index.yaml` of an app that still keeps
+them) and, in an app that writes content, `writing/**/*.md` (slot `app.starcistacks.writing`). The three folder names are reserved, so no environment takes
+one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
+An app that still has the retired Work folder beside `.starcistacks/` gets one error, whose next step is `starci app stacks migrate`: a dry run that lists
+every move, `--execute` to apply it with `git mv` (`prompts/` becomes `writing/`), and a refusal of the whole run when one file cannot move.
 
 The verbs are deliberately narrow:
 
@@ -243,7 +242,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_SLOT_AMBIGUOUS` | error | two slots own the path equally (a manifest gap) |
 | `HFS_TRACKED_MUST_BE_IGNORED` | error | a tracked path in an `ignored` slot (build output, generated) |
 | `HFS_FORBIDDEN_PRESENT` | error | a tracked path in a forbidden / `external` slot |
-| `HFS_STARCIWORK_FORBIDDEN` | error | content outside the `app.starciwork` boundary: ".starciwork holds only workspace.yaml, brand/ and the concept records concepts/index.yaml and concepts/<name>/index.yaml (plus .gitignore)" (R212) |
+| `HFS_STARCIWORK_FORBIDDEN` | error | the retired Work folder is still in the repository, tracked or on disk: one finding, whose next step is `starci app stacks migrate` (R212, `path-findings`) |
 | `HFS_SLOT_REQUIRED_MISSING` | error | a file or directory a required slot, app or instance must contain |
 | `HFS_MIN_INSTANCES` | error | fewer instances of a slot than `minInstances` |
 | `HFS_CANON_PIN_DRIFT` | error | a dependency not at the exact version of `knowledge/hfs/canon-pins.yaml`, or `starci-harness` not at the version of the CLI that runs the check (`runtime/scripts/hfs/canon-pins.mts`) |
@@ -273,9 +272,9 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `BE_BOOT_ENTRY_UNJUDGED` | warning | the declared boot entry failed before its wiring was judged (an import that throws, a config parser the stub `boot.env` does not satisfy): it says nothing of the wiring, and names the cause (R448) |
 | `HFS_PROJECT_CHECK_FAILED` | error | a project check ext/manifest.json `checks` declares exited other than 0, or its file is missing; the `checks` step of `starci app check` names its exit and last lines (R402) |
 | `HFS_LINT_SUPPRESSION_FILE` | error | an `eslint.suppressions*` file, a `lint:suppressions` script, an eslint suppress flag or a suppressions config (R104) |
-| `HFS_CONCEPT_UNCATALOGUED` | error (report-only in `--env local`) | a tracked `.starciwork/concepts/<topic>.md` no row of the catalog `.starciwork/concepts/README.md` links, or a catalog row linking a concept that is not tracked (R433, PROJECT-WORK-7, `rules/concepts-conventions`) |
-| `HFS_MASTER_PLAN_INVALID` | error | `.starciwork/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (R449, PROJECT-MASTER-PLAN-1, `rules/master-plan`) |
-| `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starciwork/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (R449) |
+| `HFS_CONCEPT_UNCATALOGUED` | error (report-only in `--env local`) | a tracked `.starcistacks/concepts/<topic>.md` no row of the catalog `.starcistacks/concepts/README.md` links, or a catalog row linking a concept that is not tracked (R433, PROJECT-WORK-7, `rules/concepts-conventions`) |
+| `HFS_MASTER_PLAN_INVALID` | error | `.starcistacks/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (R449, PROJECT-MASTER-PLAN-1, `rules/master-plan`) |
+| `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starcistacks/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (R449) |
 | `HFS_CUTOVER_DECLARATION_INVALID` | error | an `environments.<env>/<stack>.cutover` block of `.starcistacks/application-stacks.yaml` that is not `{ state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> or <member>/<KEY>] }`; an unsound block tolerates nothing and still refuses every deploy (R450, PROJECT-STACKS-20, `check-cutover`) |
 | `HFS_CUTOVER_EXPIRED` | error | a pending cutover whose `until` has passed; judged on every run outside the cache, and an expired declaration tolerates nothing (R450) |
 | `STACKS_SEALED_MEMBER_MISSING` | error (report-only for a unit pending its cutover) | a sealed member the declaration names (`secrets[].where`, a `deploy.secrets` member) that the unit has not sealed, or a declared key its member does not hold yet (R450, PROJECT-STACKS-20) |

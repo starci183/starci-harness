@@ -4,8 +4,8 @@ Proof exists only after render. It observes what actually rendered (the computed
 holding focus, the measured rectangle, the composed colour, the frame where motion stopped, the claim the page
 makes) and never what the source intended. Each criterion names the observation that would falsify it, so a pass
 always names something that was looked at. Every number is in [proof/thresholds.yaml](proof/thresholds.yaml);
-gates and briefs read the numbers there, never from this prose. Evidence is stored in the selected `.starciwork`
-node's evidence bundle.
+gates and briefs read the numbers there, never from this prose. Evidence is stored in the lane's
+evidence bundle, never in the product's Work.
 
 Composition commits the intent; proof measures the outcome. Where a criterion tests a composition rule it cites
 that rule and the shared threshold key instead of restating it.

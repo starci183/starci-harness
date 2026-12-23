@@ -11,6 +11,7 @@ import { slotOwnsSecrets } from './rules/secrets.mjs';
 import { specPlacementFindings } from './rules/spec-placement.mjs';
 import { APP_SCOPE } from './slots.mjs';
 import type { Resolver } from './slots.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_CODE, LEGACY_WORK_DIR, legacyWorkMessage } from '../lib/legacy-work.mjs';
 import type { PlacedPath } from './slot-classify.mjs';
 import type { RuleParams, Slot } from './manifest-shape.mjs';
 
@@ -114,8 +115,6 @@ function forbiddenPathFinding(file: string, c: PlacedPath, resolver: Resolver): 
 }
 
 function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null {
-  const workFinding = starciworkFinding(file, resolver);
-  if (workFinding) return workFinding;
   const c = resolver.classifyPath(file);
   if (c.status === 'no-slot') {
     const nearestNote = c.nearest ? `; nearest slot ${c.nearest.slot} (${c.nearest.pattern}), matched ${c.nearest.matchedPrefix || '.'} then expected ${c.nearest.expectedNext ?? 'nothing'}` : '';
@@ -128,38 +127,26 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
   return null;
 }
 
-/** The Work boundary, read from app.starciwork's admission list, including paths a narrower slot owns. */
-export function starciworkFinding(file: string, resolver: Resolver, { dir = false }: { dir?: boolean } = {}): PathFinding | null {
-  if (!resolver.slot('app.starciwork')) return null;
-  const p = resolver.classifyPath(file).path;
-  if (!p.startsWith('.starciwork/')) return null;
-  // A directory is admitted when the slot admits any file below it (`brand/**`), the record it holds (`concepts/index.yaml`) or its
-  // README (`prompts/README.md` of `prompts/**/*.md`).
-  const admits = (probe: string): boolean => {
-    const admitted = allowsFile(resolver, probe);
-    return admitted?.slot === 'app.starciwork' && admitted.allowed;
-  };
-  if (dir ? admits(`${p}/.probe`) || admits(`${p}/index.yaml`) || admits(`${p}/README.md`) : admits(p)) return null;
-  return { code: 'HFS_STARCIWORK_FORBIDDEN', level: 'error', path: p, slot: 'app.starciwork', message: `${p}: .starciwork holds only workspace.yaml, master-plan.yaml, brand/, the concepts (concepts/README.md and concepts/<topic>.md; the records concepts/index.yaml and concepts/<name>/index.yaml of an app that still keeps them) and the app's own authoring prompts (prompts/**/*.md) (plus .gitignore); remove this path (per-feature Work documents are retired; full also admits shell/, _resources/ and _derived/)` };
-}
+/** The one finding of a repository that still has the retired Work folder (R212): `at` is the folder, its message the command that moves it. */
+export const legacyWorkFinding = (at: string = LEGACY_WORK_DIR): PathFinding => ({ code: LEGACY_WORK_CODE, level: 'error', path: at, message: legacyWorkMessage(at) });
 
-/** Local Work leftovers, including metadata ignored by an old .gitignore. */
-export function starciworkTreeFindings(repoRoot: string, resolver: Resolver, tracked: string[]): PathFinding[] {
-  if (!resolver.slot('app.starciwork')) return [];
-  let entries: fs.Dirent[] = [];
-  try { entries = fs.readdirSync(path.join(repoRoot, '.starciwork'), { withFileTypes: true }); } catch { /* Work is optional. */ }
-  const trackedSet = new Set(tracked);
-  return entries.flatMap(entry => {
-    const file = `.starciwork/${entry.name}`;
-    if (trackedSet.has(file)) return [];
-    const finding = starciworkFinding(file, resolver, { dir: entry.isDirectory() });
-    return finding ? [finding] : [];
-  });
+/** The retired Work folder a tracked path lies in (`.../<folder>`), or null. */
+const legacyFolderOf = (file: string): string | null => {
+  const parts = file.split('/'), at = parts.indexOf(LEGACY_WORK_DIR);
+  return at < 0 ? null : parts.slice(0, at + 1).join('/');
+};
+
+/** A local leftover of the retired folder no commit holds (evidence of an old run, a folder a checkout kept): the same one finding. */
+export function legacyWorkTreeFindings(repoRoot: string, tracked: readonly string[]): PathFinding[] {
+  if (tracked.some((file) => legacyFolderOf(file) === LEGACY_WORK_DIR) || !fs.existsSync(path.join(repoRoot, LEGACY_WORK_DIR))) return [];
+  return [legacyWorkFinding()];
 }
 
 /** The findings of the slot manifest over `files` (repository-relative tracked paths) of a repository of `profile`. */
-export function pathFindings({ files, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
-  const findings: PathFinding[] = [];
+export function pathFindings({ files: tracked, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
+  // A retired Work folder is one finding, however many files it holds: its files are judged where the migration puts them.
+  const findings: PathFinding[] = [...new Set(tracked.map(legacyFolderOf))].filter((at) => at !== null).map((at) => legacyWorkFinding(at));
+  const files = tracked.filter((file) => !isLegacyWorkPath(file));
   for (const file of files) {
     if (profile === 'fe' && isFeTestPath(file)) continue;   // a test path of a front end is FE_NO_TESTS's, the one finding of that file
     const finding = pathStatusFinding(file, resolver);

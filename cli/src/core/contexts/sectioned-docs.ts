@@ -16,7 +16,7 @@ export interface SectionedDoc {
  */
 export const SECTIONED_DOCS: readonly SectionedDoc[] = [
     { source: "cli/README.md", index: "harness/cli-sections.md", title: "CLI sections", owns: "how the CLI is built and how the harness inside it works", scope: "harness" },
-    { source: "contexts/project/work.md", index: "project/work-sections.md", title: "Work sections", owns: "the `.starciwork` record families, their state, who writes what, UAT flows and evidence", scope: "project" },
+    { source: "contexts/project/work.md", index: "project/work-sections.md", title: "Work sections", owns: "the Work of `.starcistacks/`: its record families, their state, who writes what, UAT flows and evidence", scope: "project" },
     { source: "contexts/project/stacks.md", index: "project/stacks-sections.md", title: "Stacks sections", owns: "how an app runs: `.starcistacks/`, its environments, custody and operations", scope: "project" },
     { source: "contexts/ui/composition.md", index: "ui/composition-sections.md", title: "Composition sections", owns: "the composition rules of a page: regions, rank, the decisive action, conditions and emphasis", scope: "ui" },
     { source: "contexts/grammars/contract.md", index: "grammars/contract-sections.md", title: "Grammar contract sections", owns: "the reasoning behind each entry of the grammar contract every grammar implements", scope: "grammars" },

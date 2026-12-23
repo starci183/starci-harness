@@ -1,16 +1,9 @@
-// starciwork-boundary.mts — the executable form of the .starciwork boundary (docs/ledger-db.md,
-// modules/schemas/work-layout.yaml shape.productPaths). A repository's .starciwork holds product content only:
-// the explicit path list below. Every other path is agent data (reports, checks, captures, draw rounds, UAT runs,
-// logs, caches, ledgers, worktrees), which lives in runtime.sqlite rows and content-addressed blobs outside
-// every repository. STARCIWORK_GITIGNORE is the .starciwork/.gitignore content of a product repository.
+// work-boundary.mts - the executable form of the Work boundary (contexts/project/work.md). The product's Work lives in .starcistacks/ beside the stacks:
+// the Master Plan, the brand, the concepts and, in an app that writes content, its writing rules. A Work reader opens the paths below and nothing else of that
+// folder: never a unit (<env>/<stack>/), its sealed custody, the check cache, the canvas or the writing rules, which an agent reads only when its brief names them.
+// Every other path is agent data (reports, checks, captures, draw rounds, logs, ledgers, worktrees) or belongs to another slot.
 //
-// Paths are relative to the .starciwork root, '/'-separated.
-import fs from 'node:fs';
-import path from 'node:path';
-
-// The one source of the .starciwork/.gitignore text: the app root template `starci app sync` renders (packages/hfs/templates).
-const TEMPLATE = path.join(import.meta.dirname, '..', '..', 'packages', 'hfs', 'templates', 'app', 'starciwork.gitignore');
-
+// Paths are relative to the .starcistacks root, '/'-separated.
 const RECORD_FILE = /^(index|evidence).yaml$/;
 const ANY = /^.+$/;
 const REST = '**';
@@ -21,7 +14,7 @@ const REST = '**';
 type Pattern = readonly (string | RegExp)[];
 
 const PRODUCT_PATTERNS: readonly Pattern[] = Object.freeze([
-  ['.gitignore'], ['.gitattributes'], ['workspace.yaml'], ['master-plan.yaml'],
+  ['master-plan.yaml'],
   ['brand', RECORD_FILE], ['brand', 'assets', REST],
   ['concepts', 'index.yaml'], ['concepts', ANY, 'index.yaml'],
   ['shell', RECORD_FILE],
@@ -45,11 +38,11 @@ function walk(pattern: Pattern, p: number, parts: string[], i: number, prefix: b
 }
 const matchFile = (pattern: Pattern, parts: string[]): boolean => walk(pattern, 0, parts, 0, false);
 
-/** The app boundary: its optional Work tree holds .gitignore, workspace.yaml, master-plan.yaml, brand/** and the concept records only. */
+/** The app boundary: of .starcistacks/ a Work reader opens master-plan.yaml, brand/** and the concept records only. */
 export function isProductPath(rel: unknown, { dir = false }: { dir?: boolean } = {}): boolean {
   const parts = segs(rel);
   if (parts[0] === 'concepts') return dir ? parts.length <= 2 : CONCEPT_PATTERNS.some((p) => matchFile(p, parts));
-  return (!dir && parts.length === 1 && ['.gitignore', 'workspace.yaml', 'master-plan.yaml'].includes(parts[0] as string))
+  return (!dir && parts.length === 1 && parts[0] === 'master-plan.yaml')
     || (parts[0] === 'brand' && (parts.length > 1 || dir));
 }
 
@@ -58,7 +51,7 @@ const ROOT_CACHE_FILE = /^(.*\.tmp\.json|tmp-.*\.json|scan-i18n.*\.json|runtime-
 
 /**
  * The §5.2 category of a KNOWN agent-data path, or null when the path is not one. Known agent data — the
- * categories scripts/work/validate/check-example-work.mjs refuses in a .starciwork tree [HFS_AGENT_DATA_TRACKED]:
+ * categories scripts/work/validate/check-example-work.mjs refuses in a Work tree [HFS_AGENT_DATA_TRACKED]:
  * ledger, logs-db, worktrees, kernel-evidence, kernel-strays, evidence-bundle, layout-capture (shell/assets),
  * draw-round, stray-report, cache. A path that is neither known agent data nor on the §5.1 list
  * (isProductPath) is drift: product records in a retired layout, kept and reported, never removed by a script.
@@ -91,32 +84,3 @@ export function agentDataCategory(rel: unknown, { dir = false }: { dir?: boolean
   const name = dir ? null : parts.at(-1);
   return rootAgentDataCategory(parts, dir, top) ?? nestedAgentDataCategory(dirs, name);
 }
-
-/**
- * The .starciwork/.gitignore of a product repository: deny everything at the root, re-admit
- * the §5.1 roots, then deny agent output inside them. Tracked files are not affected by an ignore rule; a tracked
- * agent file is removed by the change that drops it, not by this ignore.
- *
- * The template is read on first use, never at import: a caller that only needs the boundary predicates
- * (cli.mts reaches this module through check-example-work.mjs) must keep loading on a tree that carries no
- * packages/hfs/templates copy; the read still fails loudly the moment the text itself is asked for.
- */
-let cachedLines: readonly string[] | undefined;
-const gitignoreLines = (): readonly string[] => (cachedLines ??= Object.freeze(fs.readFileSync(TEMPLATE, 'utf8').trimEnd().split(/\r?\n/)));
-const frozenWrite = (): never => { throw new TypeError('STARCIWORK_GITIGNORE is a frozen view of the hfs template'); };
-export const STARCIWORK_GITIGNORE: readonly string[] = new Proxy<string[]>([], {
-  get: (_t, p) => Reflect.get(gitignoreLines(), p),
-  has: (_t, p) => Reflect.has(gitignoreLines(), p),
-  ownKeys: () => Reflect.ownKeys(gitignoreLines()),
-  getOwnPropertyDescriptor: (_t, p) => {
-    const d = Reflect.getOwnPropertyDescriptor(gitignoreLines(), p);
-    // The proxy target holds none of these slots: every index must report configurable, and 'length' must keep
-    // the writable shape of its non-configurable target slot.
-    if (!d) return d;
-    return p === 'length' ? { ...d, writable: true } : { ...d, configurable: true };
-  },
-  set: frozenWrite,
-  deleteProperty: frozenWrite,
-  defineProperty: frozenWrite,
-  setPrototypeOf: frozenWrite,
-});

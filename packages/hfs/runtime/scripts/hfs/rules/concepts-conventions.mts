@@ -1,9 +1,9 @@
 // concepts-conventions.mts - the presence of an app's concepts (contexts/project/work.md PROJECT-WORK-7), read from the tracked tree and the
-// catalog `.starciwork/concepts/README.md` only, never a concept's content, which is held by review:
-//   HFS_CONCEPT_CONVENTIONS_MISSING (R433)  every app keeps a `conventions` concept: `.starciwork/concepts/conventions.md` is tracked and the
+// catalog `.starcistacks/concepts/README.md` only, never a concept's content, which is held by review:
+//   HFS_CONCEPT_CONVENTIONS_MISSING (R433)  every app keeps a `conventions` concept: `.starcistacks/concepts/conventions.md` is tracked and the
 //                                            catalog has a row that links it (the app's own naming, data model and code conventions, read before
 //                                            any change like every concept). The scaffold renders both.
-//   HFS_CONCEPT_UNCATALOGUED (R433)          the catalog has one row per concept: every tracked `.starciwork/concepts/<topic>.md` is linked by a
+//   HFS_CONCEPT_UNCATALOGUED (R433)          the catalog has one row per concept: every tracked `.starcistacks/concepts/<topic>.md` is linked by a
 //                                            row, and every row links a tracked concept. A concept no row links is never opened, since a reader
 //                                            finds concepts through the catalog; a row whose concept is gone sends the reader nowhere. Reported in
 //                                            `--env local`, blocking in `--env prod` (the code is localOnly). Judged only once the catalog is tracked
@@ -14,7 +14,7 @@ import type { Finding } from './rule-types.mjs';
 
 export const HFS_CONCEPT_CONVENTIONS_MISSING = 'HFS_CONCEPT_CONVENTIONS_MISSING';
 export const HFS_CONCEPT_UNCATALOGUED = 'HFS_CONCEPT_UNCATALOGUED';
-const DIR = '.starciwork/concepts/';
+const DIR = '.starcistacks/concepts/';
 const CATALOG = `${DIR}README.md`;
 const CONCEPT = `${DIR}conventions.md`;
 /** A catalog table row whose first cell links the concept: `| [conventions](conventions.md) | ... |`. */

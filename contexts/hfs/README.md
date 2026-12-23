@@ -14,7 +14,7 @@ backing services and its grammar). `sides` holds any non-empty subset of `be`, `
 the root workspace packages), and `nivoos` (`{ "packages": [{ "name": "<folder of packages/>" }] }`, the business packages authored with the nivoos SDK, which implies the packages side; [project/business-repo.md](../project/business-repo.md), R436), and `desktop` (`{ "app": "<fe app>", "name": "...", "identifier": "...", "origin": "https://..." }`, the Tauri shell that wraps a front-end app at `desktop/`; [project/desktop.md](../project/desktop.md)); only a declared side's slots and checks apply ([project/README.md](../project/README.md)
 PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An app may also declare `publishes`, the workspace package folders `starci deps publish-local` puts on the local registry ([authority/packages.md](../authority/packages.md) "An app's own packages"), and `docs` (`{ "sites": [{ "name": "<site>", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" }] }`), its developer documentation sites at `docs/<site>/` ([project/docs.md](../project/docs.md), R452; owner `@starci/hfs runtime/scripts/hfs/docs-sites.mts`). An api app of be may add `contract`, `graphql` (the default) or `rest`
 ([code/be/transport.md](../code/be/transport.md) BE-TRANSPORT-1, owner `@starci/hfs runtime/scripts/hfs/contract-kind.mts`); a client cli (kind `client-cli`) adds the npm
-`package` it is published as and the `bin` it installs ([code/be/cli.md](../code/be/cli.md) BE-CLI-5). No product content lives here; product records belong in the app's `.starciwork`.
+`package` it is published as and the `bin` it installs ([code/be/cli.md](../code/be/cli.md) BE-CLI-5). No product content lives here; product records belong in the app's `.starcistacks`.
 
 ## One word, one meaning: "slot"
 
@@ -92,7 +92,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 
 | Rule | Protects | When it fires |
 |---|---|---|
-| R07 | `.starciwork` stays product records | Move agent or session data out of `.starciwork`; it holds product records only. |
+| R07 | the Work in `.starcistacks` stays product records | Move agent or session data out of `.starcistacks`; its concepts, brand, writing rules and Master Plan hold product records only. |
 | R09 | identity custody | Point an identity's secret at `secrets/identity-<slug>.enc`; UAT chooses an identity by role. |
 | R385 | `scripts/` stays standing tooling | Delete the one-off codemod or fix script; only tooling the app keeps running is committed. |
 | R225 | the hook model | Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy. |

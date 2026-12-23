@@ -18,7 +18,7 @@ provenance:
   publicEntry: "@starci/grammar/common"
   familyEntry: "@starci/grammar/offset-pop"
   limitations: |
-    Use this playbook only when Offset Pop is selected in the current .starciwork specification. The
+    Use this playbook only when Offset Pop is selected in the current product specification. The
     shapes are package usage written from the family's source, not observations of a shipped product;
     verify installed exports, props and CSS before promising a capability, and do not invent Grammar
     APIs absent from the installed exports and their types. Reading steps are reasoning within one op, not an

@@ -5,6 +5,8 @@
 // (sealed members move byte-identical: nothing is decrypted, and the run proves each digest unchanged), then stages the result. Nothing else
 // reads the old layout: every check and verb refuses it naming this verb (stack-units.mts STACKS_LEGACY_LAYOUT).
 //
+// It also moves the retired Work folder of an app into .starcistacks/ (work-migrate.mts), planned before anything changes and applied after the units.
+//
 // The map: `--map <old>=<env>/<stack>` names the unit of an old environment. Stack names are an app's own, so an old name only maps by itself
 // when it is unambiguous: dev, staging, production and prod map to their environment with the stack --stack names (default: the app's one stack,
 // `app`). Any other old name (control, local) needs --map: stack names are the app's own and never guessed. `--placeholder <stack>` adds a
@@ -16,13 +18,11 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
+import { gitIn, MigrateRefusal, type GitRun } from './migrate-git.mjs';
+import { applyWorkMigration, planWorkMigration, workPlanLines } from './work-migrate.mjs';
 import { ENVIRONMENT_LEVELS, isUnitId, legacyEnvironmentKeys, STACK_NAME, UNIT_ENTRIES, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
-/** The refusal of a migration that cannot be planned. */
-export class MigrateRefusal extends Error {
-  readonly code: string;
-  constructor(code: string, message: string) { super(message); this.code = code; }
-}
+export { MigrateRefusal } from './migrate-git.mjs';
 
 /** The options of one run. */
 export interface MigrateOptions {
@@ -213,18 +213,11 @@ export function planUnitsMigration(root: string, options: MigrateOptions = {}): 
   return { plan: { root, map, stacks, moves, rewrites: [...texts.keys()].sort(), placeholders, githubEnvironments, notes }, texts };
 }
 
-/** Runs git in `root`; throws STACKS_MIGRATE_GIT naming the command when it fails. */
-export type GitRun = (args: string[]) => void;
-const defaultGit = (root: string): GitRun => (args) => {
-  const run = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  if (run.status !== 0) throw new MigrateRefusal('STACKS_MIGRATE_GIT', `git ${args.join(' ')} failed: ${String(run.stderr).trim()}`);
-};
-
 /**
  * Applies a plan: writes the rewritten texts, moves each folder with git mv (through a temporary name when the unit lies inside the old folder,
  * dev -> dev/<stack>), writes the placeholders, stages everything and proves every sealed member byte-identical after its move.
  */
-export function applyUnitsMigration(root: string, plan: MigratePlan, texts: ReadonlyMap<string, string>, git: GitRun = defaultGit(root)): void {
+export function applyUnitsMigration(root: string, plan: MigratePlan, texts: ReadonlyMap<string, string>, git: GitRun = gitIn(root)): void {
   const before = new Map(plan.moves.flatMap((move) => move.sealed.map((file) => [file, digest(path.join(root, file))] as const)));
   for (const [file, text] of texts) fs.writeFileSync(path.join(root, file), text);
   // -f: the declaration and the rosters sit below the deny-all custody rule of .gitignore, re-included one by one; every file here is text the run rewrote.
@@ -289,7 +282,17 @@ export function stacksMain(argv: string[], io: { cwd: string; stdout: (text: str
     } else throw new MigrateRefusal('STACKS_MIGRATE_USAGE', `stacks migrate takes no ${flag}`);
   }
   const { plan, texts } = planUnitsMigration(io.cwd, { maps, ...(stack === undefined ? {} : { stack }), placeholders });
-  if (execute) applyUnitsMigration(io.cwd, plan, texts);
-  io.stdout(json ? `${JSON.stringify({ ...plan, executed: execute }, null, 2)}\n` : planText(plan, execute));
+  // Both halves are planned before either changes a file, so a refusal of the second leaves the app as it was.
+  let work = planWorkMigration(io.cwd);
+  if (execute) {
+    applyUnitsMigration(io.cwd, plan, texts);
+    if (texts.size || plan.moves.length) work = planWorkMigration(io.cwd); // the first half rewrote and moved files the second reads
+    if (work.plan.present) applyWorkMigration(io.cwd, work.plan, work.texts, gitIn(io.cwd));
+  }
+  const workLines = workPlanLines(work.plan);
+  const unitsMove = Object.keys(plan.map).length > 0 || plan.placeholders.length > 0;
+  const human = workLines.length === 0 ? planText(plan, execute)
+    : `${unitsMove ? planText(plan, execute) : `stacks migrate${execute ? '' : ' (dry run: add --execute to apply)'}:\n`}${workLines.join('\n')}\n`;
+  io.stdout(json ? `${JSON.stringify({ ...plan, work: work.plan, executed: execute }, null, 2)}\n` : human);
   return 0;
 }

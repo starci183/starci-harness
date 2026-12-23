@@ -38,7 +38,7 @@ capability the package lacks is a gap to record (`COMMON_CAPABILITY_MISSING`), n
    [contract.md](../../../contexts/grammars/contract.md) and [common.md](../../../contexts/grammars/common.md).
 
 An auditor starts at [audit.md](../../../contexts/ui/audit.md) instead. Product records
-(brand direction, accepted archetypes, acceptance assertions) live in the app's `.starciwork/`.
+(brand direction, accepted archetypes, acceptance assertions) live in the app's `.starcistacks/` (`brand/`, `concepts/`).
 
 ## The app writes layout only
 

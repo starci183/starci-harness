@@ -2,7 +2,7 @@
 
 The brand an app's pictures and designs are made from: one folder, `.starcistacks/brand/`, that every design or image brief reads first.
 It restates no token value and no grammar rule: the colours are the app's own token names, the components are the app's Grammar.
-The Work record of the brand direction (`.starciwork/brand/index.yaml`, [work.md](work.md) PROJECT-WORK) is the owner's decision; this
+The Work record of the brand direction (`.starcistacks/brand/index.yaml`, [work.md](work.md) PROJECT-WORK) is the owner's decision; this
 folder is the sheet an agent prompts from, and it points at that record instead of copying it.
 
 ## PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app

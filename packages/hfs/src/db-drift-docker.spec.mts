@@ -96,7 +96,7 @@ test('the CHECKs of a partitioned parent are not reported on its partitions, a l
   assert.deepEqual(rows.map((row: { relation: string; name: string }) => `${row.relation}.${row.name}`).sort(),
     ['records.records_data_check', 'records.records_entity_check', 'records_order.records_order_stray_check']);
   const catalog: EngineCatalog = { partitions: [{ name: 'records_order', parent: 'records' }, { name: 'records_note', parent: 'records' }], views: [], checks: rows, indexes: [] };
-  const engine = { capability: 'entity-engine', tables: ['records'], partitionsOf: 'records', views: 'v_*', manifest: '.starciwork/entities.manifest.json' };
+  const engine = { capability: 'entity-engine', tables: ['records'], partitionsOf: 'records', views: 'v_*', manifest: 'ext/entities.manifest.json' };
   const manifest = { version: 1 as const, entities: [{ entity: 'order', partition: 'records_order' }, { entity: 'note', partition: 'records_note' }] };
   assert.deepEqual(compareEngineCatalog(engine, manifest, catalog).map(({ kind, table }) => `${kind} ${table}`), ['check-undeclared records_order.records_order_stray_check']);
 });

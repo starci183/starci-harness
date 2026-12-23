@@ -22,7 +22,7 @@ provenance:
     - "Lint canon consulted for rule names only: @starci/eslint-canon-fe."
   limitations: |
     Patterns place code and shape it. They do not approve business requirements or architecture, which belong to
-    .starciwork, and static checks do not prove rendered behavior. Inspect actual source, manifest, lockfile, aliases and lint
+    .starcistacks/concepts, and static checks do not prove rendered behavior. Inspect actual source, manifest, lockfile, aliases and lint
     configuration in the selected app. Verify the installed Grammar's exports against the explicitly
     selected family's component contract.
 guidance:

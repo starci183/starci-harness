@@ -34,6 +34,7 @@ import type { SqliteDb } from '../lib/sqlite.mjs';
 import type { EventPayload, EventRow } from '../lib/event-items.mjs';
 import { ASSET_SLOT_ATTR, COMPONENT_ATTR, parseHtml, walkElements, type HtmlElement } from './draw/draw-dna.mjs';
 import { isDir, isFile, slash } from './work-io.mjs';
+import { WORK_DIR_NAME } from '../lib/roots.mjs';
 
 export { ASSET_SLOT_ATTR };
 
@@ -140,12 +141,12 @@ function pushRequest(id: string, file: string, out: AssetRequest[]): AssetReques
 /** The Set of slot ids the render source's asset-request.md files request. */
 export const assetRequestIdsFor = (htmlFile: string, dirs: string[] = []): Set<string> => new Set(readAssetRequests(requestFilesFor(htmlFile, dirs)).map((r) => r.id));
 
-/** The .starciwork directory above `file`, or null. */
+/** The .starcistacks directory above `file`, or null. */
 function workRootAbove(file: string): string | null {
   let dir = path.dirname(path.resolve(file));
   for (let i = 0; i < 12; i++) {
-    if (path.basename(dir) === '.starciwork') return dir;
-    if (isDir(path.join(dir, '.starciwork')) && isFile(path.join(dir, '.starciwork', 'brand', 'index.yaml'))) return path.join(dir, '.starciwork');
+    if (path.basename(dir) === WORK_DIR_NAME) return dir;
+    if (isDir(path.join(dir, WORK_DIR_NAME)) && isFile(path.join(dir, WORK_DIR_NAME, 'brand', 'index.yaml'))) return path.join(dir, WORK_DIR_NAME);
     const up = path.dirname(dir);
     if (up === dir) break;
     dir = up;

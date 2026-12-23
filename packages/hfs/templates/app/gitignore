@@ -14,9 +14,13 @@ fe/apps/*/AGENTS.md
 !.starcistacks/**/KEYS.md
 !.starcistacks/**/.gitkeep
 !.starcistacks/application-stacks.yaml
+!.starcistacks/master-plan.yaml
 !.starcistacks/brand/**
 !.starcistacks/cache/**
 !.starcistacks/canvas/**
+!.starcistacks/concepts/**/*.md
+!.starcistacks/concepts/**/index.yaml
+!.starcistacks/writing/**/*.md
 !.starcistacks/security/audit-exceptions.yaml
 !.starcistacks/images/*/Dockerfile
 !.starcistacks/images/*/Dockerfile.dockerignore

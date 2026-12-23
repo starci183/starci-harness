@@ -1,4 +1,4 @@
-# The stack declaration of the app, at the app root beside be/, fe/ and .starciwork.
+# The stack declaration of the app, at the app root beside be/ and fe/.
 # The source models declare intended compute; they prove no completed deployment.
 # All-zero application digests are illustrative and must be replaced by verified release digests.
 schema: starci/application-stacks
