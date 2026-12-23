@@ -53,7 +53,7 @@ test('the brand codes ship with the check, the prompt code is localOnly, and the
   const slot = loadSlotManifest().slots.find((entry) => entry.id === 'app.starcistacks.brand');
   assert.equal(slot?.path, '.starcistacks/brand/');
   assert.equal(slot?.tracked, 'tracked');
-  for (const file of ['brand.md', 'illustration.md', 'illustration.yaml', 'media.md', 'media.yaml', 'references/**']) assert.ok(slot?.allows?.includes(file), file);
+  for (const file of ['brand.md', 'illustration.md', 'illustration.yaml', 'media.md', 'media.yaml', 'references/**', 'shots/*.yaml']) assert.ok(slot?.allows?.includes(file), file);
 });
 
 test(`an app with no prompt file and no brand folder has no finding, and neither does a sheet with no prompt file`, (t) => {
@@ -124,9 +124,31 @@ test(`a repository that is not an app root has no finding, and a file other than
 });
 
 test('parseBasePrompt: the version is a positive integer and the text is not empty', () => {
-  assert.deepEqual(parseBasePrompt('basePrompt:\n  version: 3\n  text: hello\n'), { base: { version: 3, text: 'hello' }, problem: null });
+  assert.deepEqual(parseBasePrompt('basePrompt:\n  version: 3\n  text: hello\n'), { base: { version: 3, text: 'hello', plain: true, references: [], negative: [] }, problem: null });
   assert.match(parseBasePrompt('basePrompt: 1\n').problem ?? '', /no `basePrompt` object/u);
   assert.match(parseBasePrompt('basePrompt:\n  text: hello\n').problem ?? '', /not a positive integer/u);
+});
+
+// The art direction in place of a text: its block is rendered in one order, and a prompt file is judged against that block.
+const DIRECTED = (version = 1, line = 'thick black ink'): string => `basePrompt:\n  version: ${String(version)}\n  negative: [text, blur]\n  line: ${line}\n  medium: comic cartoon\n`;
+const BLOCK = 'MEDIUM: comic cartoon\nLINE: thick black ink\nNEVER DRAW: text, blur';
+
+test('an art direction is a base: its block comes in the fixed order whatever the order of its fields, and a prompt that starts with it is green', (t) => {
+  assert.equal(parseBasePrompt(DIRECTED()).base?.text, BLOCK);
+  assert.deepEqual(run(app(t, { [SHEET_FILE]: DIRECTED(), [IMAGE]: PROMPT({ prompt: JSON.stringify(`${BLOCK}\n\nSUBJECT: a contact card`) }) })), []);
+  assert.equal(parseMediaBases('bases:\n  x1:\n    version: 2\n    medium: a photo\n').bases?.get('x1')?.text, 'MEDIUM: a photo');
+});
+
+test('a changed field of the art direction leaves the older prompt files stale, with or without a new version', (t) => {
+  const file = { [IMAGE]: PROMPT({ prompt: JSON.stringify(`${BLOCK}\n\nSUBJECT: a contact card`) }) };
+  assert.deepEqual(codes(run(app(t, { [SHEET_FILE]: DIRECTED(1, 'thin line'), ...file }))), ['HFS_BRAND_PROMPT_INVALID']);
+  assert.match(run(app(t, { [SHEET_FILE]: DIRECTED(2), ...file }))[0]?.message ?? '', /current one is 2/u);
+});
+
+test('HFS_BRAND_INVALID for an art direction with no medium, or a field of another form', (t) => {
+  for (const field of ['line: x', 'medium: ""', 'medium: x\n  light: 3', 'medium: x\n  characters: [fox]', 'medium: x\n  negative: text', 'medium: x\n  references: [{ file: ../secret.png, use: x }]', 'medium: x\n  references: [{ file: references/a.png, use: x, keep: maybe }]']) {
+    assert.deepEqual(codes(run(app(t, { [SHEET_FILE]: `basePrompt:\n  version: 1\n  ${field}\n` }))), ['HFS_BRAND_INVALID'], field);
+  }
 });
 
 test('the starter the scaffold writes is a valid, version 1 sheet with the default concept, and its prompt is judged green', (t) => {
@@ -134,10 +156,11 @@ test('the starter the scaffold writes is a valid, version 1 sheet with the defau
   const { base, problem } = parseBasePrompt(sheet);
   assert.equal(problem, null);
   assert.equal(base?.version, 1);
-  for (const phrase of ['3D clay', 'top left', 'No text', 'no faces', 'medical crosses']) assert.ok(base?.text.includes(phrase), phrase);
+  assert.equal(base?.plain, false);
+  for (const phrase of ['MEDIUM: calm, flat editorial', 'LIGHT: ', 'NEVER DRAW: text, letters']) assert.ok(base?.text.includes(phrase), phrase);
   for (const file of ['brand.md', 'illustration.md']) assert.match(fs.readFileSync(path.join(TEMPLATE, file), 'utf8'), /TODO\(brand\)/u);
   assert.ok(fs.existsSync(path.join(TEMPLATE, 'references', '.gitkeep')));
-  const root = app(t, { [SHEET_FILE]: sheet, [IMAGE]: PROMPT({ prompt: `${base?.text as string} a contact card` }) });
+  const root = app(t, { [SHEET_FILE]: sheet, [IMAGE]: PROMPT({ prompt: JSON.stringify(`${base?.text as string}\n\nSUBJECT: a contact card`) }) });
   assert.deepEqual(run(root), []);
 });
 
@@ -147,7 +170,7 @@ test(`starci app scaffold writes .starcistacks/brand/ once, with the project nam
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const lockedOk = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
   const { root, files } = scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
-  for (const file of ['brand.md', 'illustration.md', 'illustration.yaml', 'media.md', 'media.yaml', 'references/.gitkeep']) assert.ok(files.includes(`.starcistacks/brand/${file}`), file);
+  for (const file of ['brand.md', 'illustration.md', 'illustration.yaml', 'media.md', 'media.yaml', 'references/.gitkeep', 'shots/not-found.yaml']) assert.ok(files.includes(`.starcistacks/brand/${file}`), file);
   const brand = fs.readFileSync(path.join(root, '.starcistacks', 'brand', 'brand.md'), 'utf8');
   assert.match(brand, /^# demo brand$/mu);
   assert.ok(!brand.includes('{{'), 'every skeleton variable is filled');

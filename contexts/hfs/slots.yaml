@@ -1770,6 +1770,7 @@ slots:
       - media.md
       - media.yaml
       - references/**
+      - shots/*.yaml
     rules:
       - HFS_BRAND_INVALID
       - HFS_BRAND_PROMPT_INVALID
