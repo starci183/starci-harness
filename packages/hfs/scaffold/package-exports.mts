@@ -171,6 +171,13 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       names: ["DEFAULT_SEED_ENV", "SeedRunnerService"],
       beforeSource: "./database.options",
     },
+    {
+      // The cli entry hands a failed command to it, so the process exits non-zero (BE_CLI_FAILURE_EXIT).
+      file: "be/src/modules/platform/logging/index.ts",
+      source: "./command-failure.service",
+      names: ["createCommandFailureHandler"],
+      beforeSource: "./json-logger.service",
+    },
   ],
 })
 

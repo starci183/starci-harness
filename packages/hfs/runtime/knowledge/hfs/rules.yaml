@@ -2119,17 +2119,20 @@ rules:
     docs: [docs/backend-cli.md#back-end-cli-rules]
     proves:
       - {path: packages/eslint/be/cli-coverage.spec.mjs, codes: [BE_CLI_BOOTSTRAP]}
+      - {path: packages/hfs/src/cli-failure.spec.mjs, codes: [BE_CLI_FAILURE_EXIT]}
     exemplifiedBy:
       - packages/hfs/templates/be/skeleton/apps/cli/src/main.ts
       - {path: packages/eslint/be/cli-coverage.spec.mjs, codes: [BE_CLI_BOOTSTRAP]}
     witness:
       - {path: packages/eslint/be/cli-coverage.spec.mjs, codes: [BE_CLI_BOOTSTRAP]}
-    law: "A cli app (the ops cli, kind cli; a client cli, kind client-cli) boots in its `main.ts` with `CommandFactory.run(...)` of nest-commander and never serves: `NestFactory.create*` of `@nestjs/core`, a `.listen()`, a microservice connection, an `@nestjs/platform-*` adapter or `@nestjs/microservices` in a cli app is refused (by the import that binds each name)."
-    kinds: [lint]
+      - {path: packages/hfs/src/cli-failure.spec.mjs, codes: [BE_CLI_FAILURE_EXIT]}
+    law: "A cli app (the ops cli, kind cli; a client cli, kind client-cli) boots in its `main.ts` with `CommandFactory.run(...)` of nest-commander and never serves: `NestFactory.create*` of `@nestjs/core`, a `.listen()`, a microservice connection, an `@nestjs/platform-*` adapter or `@nestjs/microservices` in a cli app is refused (by the import that binds each name). A command that fails ends the process non-zero: the entry hands `CommandFactory` a `serviceErrorHandler` that sets the exit code, because the default one of nest-commander prints the error and exits 0."
+    kinds: [lint, check]
     gates: [pre-commit, settle, land, ci]
-    failureCodes: ["BE_CLI_BOOTSTRAP"]
+    failureCodes: ["BE_CLI_BOOTSTRAP", "BE_CLI_FAILURE_EXIT"]
     enforcers:
       - {kind: eslint-be, id: cli-bootstrap}
+      - {kind: hfs, id: cli-failure, at: scripts/hfs/rules/cli-failure.mjs}
   - id: R149
     code: "BE_CLI_COMMAND_SHAPE"
     docs: [docs/backend-cli.md#back-end-cli-rules]

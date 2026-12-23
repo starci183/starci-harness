@@ -1255,11 +1255,13 @@ rules:
     covers: repo/be-cli-required
   - id: R148
     code: BE_CLI_BOOTSTRAP
-    law: A cli app, the ops cli or a client cli, boots through nest-commander's `CommandFactory.run` and never serves.
+    law: A cli app, the ops cli or a client cli, boots through nest-commander's `CommandFactory.run` and never serves; a command that fails ends the process non-zero.
     failureCodes:
       - BE_CLI_BOOTSTRAP
+      - BE_CLI_FAILURE_EXIT
     enforcers:
       - {kind: eslint-be, id: cli-bootstrap}
+      - {kind: hfs, id: cli-failure}
     covers: code/be-cli-bootstrap
   - id: R149
     code: BE_CLI_COMMAND_SHAPE

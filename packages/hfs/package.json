@@ -52,6 +52,7 @@
     "class-validator": "0.15.1",
     "eslint": "10.17.0",
     "graphql": "16.14.2",
+    "nest-commander": "3.21.0",
     "pg": "8.23.1",
     "prettier": "3.9.6",
     "reflect-metadata": "0.2.2",
