@@ -8,8 +8,14 @@ The answer of a phone screen, under the thumb: choose one value (`PickRow`), put
 ## Choose
 
 Which component: [pick/choose/offset-pop-keys.role](../pick/choose/offset-pop-keys.role.yaml) `offset-pop-keys.choose.role` for blocks and
-verdicts, [pick/choose/select.role](../pick/choose/select.role.yaml) `select.choose.role` for `PickRow`. Two or three short names are keys laid out by a
-`RadioGroup`; from about four on the choices open from a `PickRow` (owner 2026-12-23).
+verdicts, [pick/choose/select.role](../pick/choose/select.role.yaml) `select.choose.role` for `PickRow`.
+
+A `PickRow` hides its keys behind a press, so something else must need the room. The place decides first, then the number:
+
+- **The only question of a screen** keeps its keys in sight, in a `RadioGroup`, as many as the screen holds; more are a list to search.
+- **Among other values on a settings page** two or three short names are keys in sight under their label; from four on a `PickRow` says the value
+  and opens its keys (owner 2026-12-23), and so it does when the names are nearly sentences. At the end of a row stands a `Switch`, never keys, never a pill.
+- **Anywhere else** up to four short names are keys in sight; from five on they open from a `PickRow`.
 
 ## Space
 `PickRow`: the row is a block of 8, its sheet's keys stand 12 apart. `TokenBank`: blocks stand 12 by 8. `CheckBar`: the bar's inset is 12, the verdict stands 8 over the button.

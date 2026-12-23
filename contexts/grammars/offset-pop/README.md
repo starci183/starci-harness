@@ -42,7 +42,7 @@ The owner approved these on 2026-12-22. Each can be checked on the picture or in
 | Core has | Offset Pop has instead | Why |
 | --- | --- | --- |
 | `Stepper` | `Journey` (`kind="road"` or `"strip"`) | on a phone the reader asks where I am and what I do now, not for a row of circles |
-| `Select`, `ComboBox` | `RadioGroup` for 2 or 3 short names, `PickRow` from about four on, a `SearchField` over a list on its own screen when one sheet cannot show them all | a small popover hides the choices; keys as wide as the column show them |
+| `Select`, `ComboBox` | `RadioGroup` for a few short names and for a screen's only question, `PickRow` for more of them ([where it begins](components/keys.md#choose)), a `SearchField` over a list on its own screen when one sheet cannot show them all | a small popover hides the choices; keys as wide as the column show them |
 | `Slider` | `NumberField`, or keys with ready levels | the thumb covers the handle |
 | `MessageBubble` | `SpeechBubble`, `SpeakerTag`, `Narration` | the tail and the shape say who speaks and how; long words leave the bubble |
 | `AiChatThread`, `CardKeyboard` | `SpeechBubble` and `ReplyTray`, steps as a `Journey` | the answers stand under the thumb |

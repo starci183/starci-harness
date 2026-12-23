@@ -54,7 +54,7 @@ Choice: [text field](../../ui/components/text-field.md#choose), [field](../../ui
 - A date or time field and `CopyField` are flat outlined boxes; their focus is the hard offset shadow, red while invalid.
 - Invalid: the bottom edge of an `Input`, a `Textarea` or a `SearchField` is torn, and an icon stands before the sentence that fixes it.
 - Read-only and disabled: the line is dashed and the shade is gone.
-- One value of a setting is a [PickRow](components/keys.md), not a `Select`.
+- There is no `Select`: a few short names are keys in sight ([Choice](#choice)), more of them open from a [PickRow](components/keys.md#choose).
 
 ## Choice
 Choice: [select](../../ui/components/select.md#choose), [field](../../ui/components/field.md#choose); a phone question: [keys](components/keys.md#choose).
