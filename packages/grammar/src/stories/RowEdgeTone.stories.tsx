@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { BellGlyph, noop } from './fixtures.js';
 
@@ -52,4 +53,45 @@ const Page = () => (
 /** Four tones on list rows and two on table rows (at 390 the table is a list and its rows draw the same bar). */
 export const Rows: Story = {
   render: () => <Page />,
+};
+
+const TONES = ['accent', 'success', 'info', 'warning', 'danger'] as const;
+const CARDS: readonly Job[] = [
+  ...TONES.map((tone): Job => ({ id: tone, title: `A job with the ${tone} edge`, owner: 'Sales assistant', due: '5 h', edgeTone: tone })),
+  { id: 'both', title: 'A job on a toned ground', owner: 'Accounting assistant', due: 'Stopped 08:30', edgeTone: 'danger', groundTone: 'danger' },
+  { id: 'none', title: 'A job with no edge', owner: 'Chatbot', due: '7 h' },
+];
+
+/** The rows of a phone table drawn as cards (`phone="cards"`) carry the same bar, on the page and in a card. */
+export const Cards: Story = {
+  render: () => {
+    const table = (rows: readonly Job[]) => (
+      <G.DataTable<Job> label="Jobs" phone="cards" columns={COLUMNS} rows={rows} renderCell={(row, columnId) => (columnId === 'title' ? row.title : columnId === 'owner' ? row.owner : row.due)} emptyContent={<G.EmptyNotice message="No jobs." />} />
+    );
+    return (
+      <div style={{ maxInlineSize: '23rem' }}>
+        <G.Stack gap="region">
+          {table(CARDS)}
+          <G.SurfaceCard kind="body" label="In a card">{table(CARDS.slice(0, 1))}</G.SurfaceCard>
+        </G.Stack>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll<HTMLElement>('.starci-core-data-table-card')];
+    await expect(cards).toHaveLength(CARDS.length + 1);
+    // the card's box stands on the content edge, so its bar is never pushed past it
+    const edge = canvasElement.querySelector('.starci-core-stack')?.getBoundingClientRect().left;
+    await expect(cards[0]?.getBoundingClientRect().left).toBe(edge);
+    for (const card of cards) {
+      const tone = card.dataset.edgeTone;
+      const bars = getComputedStyle(card).boxShadow.split(/,(?![^(]*\))/u).filter((shadow) => shadow.includes('inset'));
+      if (tone === undefined) { await expect(bars).toHaveLength(0); continue; }
+      const probe = card.appendChild(document.createElement('i'));
+      probe.style.setProperty('color', `var(--${tone})`, 'important');
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      await expect(bars.map((bar) => bar.trim())).toEqual([`${color} 2px 0px 0px 0px inset`]);
+    }
+  },
 };

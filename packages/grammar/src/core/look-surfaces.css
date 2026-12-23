@@ -196,7 +196,7 @@
     }
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { border-width: 0 !important; box-shadow: var(--surface-shadow) !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card[data-edge-tone]:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color), var(--surface-shadow) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-card[data-edge-tone]:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color), var(--surface-shadow) !important; }
     }
 
     /* @grammar-owner: Board */

@@ -1781,6 +1781,8 @@
      * PHONE CARDS (`phone="cards"`). Under 768px (or inside a narrow container) each row becomes a card:
      * the row-header column as its title, and every remaining column stacked below with its column label.
      */
+    /* A card's box is its edge, so the bleed of bare rows does not push it past the content edge. */
+    .starci-core-data-table:has(> .starci-core-data-table-cards) { --_table-bleed: 0rem; }
     .starci-core-data-table-cards {
         display: flex;
         flex-direction: column;
@@ -3458,7 +3460,7 @@
         background: var(--surface) !important;
     }
     .starci-core-data-table-card[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color) !important;
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
     }
     .starci-core-data-table-card[data-ground-tone] {
         background: var(--starci-core-row-ground) !important;

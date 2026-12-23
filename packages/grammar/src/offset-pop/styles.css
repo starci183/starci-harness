@@ -212,11 +212,6 @@
         color: var(--muted) !important;
     }
 
-    /* The soft tones are drawn for the white ground: on a band every line is the band's ink. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-grammar-on-band]:not([data-loading="true"]){
-        color: inherit !important;
-    }
-
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"]{
         border-block-end-color: var(--accent) !important;
         color: var(--accent-soft-foreground) !important;

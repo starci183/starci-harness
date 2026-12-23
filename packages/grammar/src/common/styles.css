@@ -9860,8 +9860,8 @@
     [data-component="Text"][data-tone="muted"][data-grammar-on-accent]{ opacity: var(--grammar-opacity-secondary) !important;
     }
 
-    /* On a callout or brand band (`Section sectionRole`, read through `BandInkScope`), the line takes the band's own ink; muted reads it at the secondary emphasis. A status tone keeps its own words. */
-    [data-component="Text"][data-grammar-on-band]:is([data-tone="default"], [data-tone="muted"]){ color: inherit !important;
+    /* On a callout or brand band (`Section sectionRole`, read through `BandInkScope`), the line takes the band's own ink; muted reads it at the secondary emphasis. The status tones are drawn for the page's ground and cannot be read on a band, so there the words alone say the status. */
+    [data-component="Text"][data-grammar-on-band]:not([data-loading="true"]){ color: inherit !important;
     }
 
     [data-component="Text"][data-tone="muted"][data-grammar-on-band]{ opacity: var(--grammar-opacity-secondary) !important;
