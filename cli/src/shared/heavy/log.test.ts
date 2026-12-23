@@ -9,7 +9,7 @@ import { Writable } from "node:stream"
 import test from "node:test"
 import type { TestContext } from "node:test"
 import { stripVTControlCharacters } from "node:util"
-import { LOG_CAP_BYTES, LineRedactor, cleanText, pruneRunLogs, runLogOn, runLogPath } from "./log.js"
+import { LOG_CAP_BYTES, LineRedactor, cleanText, consoleLine, pruneRunLogs, runLogOn, runLogPath } from "./log.js"
 
 const ID = "9f3a1c7be2d04411"
 // Put together here, so that no file of the repository holds the shape of a credential.
@@ -64,8 +64,23 @@ void test("events and output are JSON lines of one file, and only the events rea
     assert.deepEqual([lines[0]?.run, lines[0]?.kind, lines[0]?.fields], [ID, "tsc", { reservedMb: 1200 }])
     const shown = text().trimEnd().split("\n")
     assert.equal(shown.length, 2)
-    assert.match(shown[0] ?? "", /^\d\d:\d\d:\d\dZ {2}INFO {3}tsc {7}9f3a1c7b {2}queued$/u)
-    assert.match(shown[1] ?? "", /^\d\d:\d\d:\d\dZ {2}ERROR {2}tsc {7}9f3a1c7b {2}failed: exit 2$/u)
+    assert.match(shown[0] ?? "", /^\d\d:\d\d:\d\d {2}INFO {3}tsc {7}9f3a1c7b {2}queued$/u)
+    assert.match(shown[1] ?? "", /^\d\d:\d\d:\d\d {2}ERROR {2}tsc {7}9f3a1c7b {2}failed: exit 2$/u)
+})
+
+void test("the console shows the time of the host's own zone, the file keeps UTC", (t) => {
+    const zone = process.env.TZ
+    t.after(() => {
+        if (zone === undefined) delete process.env.TZ
+        else process.env.TZ = zone
+    })
+    process.env.TZ = "Asia/Ho_Chi_Minh"
+    const at = "2026-12-23T22:48:12.094Z"
+    assert.equal(stripVTControlCharacters(consoleLine(at, "info", "tsc", ID, "queued", screen(false).stream)), "05:48:12  INFO   tsc       9f3a1c7b  queued\n")
+    const dir = folder(t)
+    const log = runLogOn({ runtimeDir: dir, silent: true }, ID, "tsc")
+    log.event("info", "queued")
+    assert.match(String(linesOf(log.path)[0]?.at), /Z$/u)
 })
 
 void test("the console has colour on a terminal only, and says nothing under --json", (t) => {
