@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.13 - 2026-12-24
+
+- The FE patterns' limitations now name `.starcistacks/concepts` as where business requirements and architecture live (the retired `.starciwork` folder moved there).
+
 ## 0.64.12 - 2026-12-22
 
 - Added `starci-grammar/fold-shape` at error level (FOLD-SHAPE, the source-readable parts of LAYOUT-7): refuses an `Accordion` item without a `summary` (a FAQ says `kind="faq"` and needs none), a `kind="faq"` item whose static title is no question, a third folding level or a second `Disclosure` in one item, `Dialog` or `Drawer`, a `negative` or `cautionary` `Alert` folded into an Accordion item or a `Disclosure`, and a trigger that only says "more", "details" or "other" (`docs/fold-shape.md`).
