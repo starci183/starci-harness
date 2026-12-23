@@ -198,7 +198,6 @@ import { SYNC_USAGE } from '../sync/cli.mjs';
 import { MigrateRefusal, stacksMain } from '../stack/units-migrate.mjs';
 import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
-import type { PickBook } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import type { VerbIo } from '../release/index.mjs';
 import type { GhSpawn } from '../ci/github.mjs';
 import type { Prompt } from '../runtime/scripts/hfs/secret-prompt.mjs';
@@ -225,7 +224,7 @@ const booleanFlag = (opts: Opts, flag: string): boolean | undefined => { const g
 const listFlag = (opts: Opts, flag: string): string[] | undefined => { const given = opts[flag]; return Array.isArray(given) ? given : undefined; };
 /** The app IO every verb receives: the working directory, writers, environment and the injectable seams. */
 interface AppIo {
-  cwd: string; harness?: { version?: string; role?: string; openTicket?: (ticket: unknown) => unknown; /** The pick files of the CLI's contexts/ (shape-yaml.mts PickBook). */ pick?: PickBook } | undefined;
+  cwd: string; harness?: { version?: string; role?: string; openTicket?: (ticket: unknown) => unknown } | undefined;
   stdout: (text: string) => unknown; stderr: (text: string) => unknown; presets?: Presets | undefined; prettier?: Prettier | undefined; lock?: ((root: string) => LockResult) | undefined;
   /** The git settle of a new app (settleScaffoldBranches); a spec hands a double. */
   settleBranches?: ((root: string, name: string) => ScaffoldBranches) | undefined;
@@ -1164,7 +1163,7 @@ async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stder
   return run(argv, { cwd, out, err }) as Promise<number>;
 }
 
-const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['shape', async (argv: string[], io: AppIo) => (await import('../uiaudit/shape-cli.mjs')).shapeMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr, pick: io.harness?.pick })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
+const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['shape', async (argv: string[], io: AppIo) => (await import('../uiaudit/shape-cli.mjs')).shapeMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
 
 /** The verbs whose `--env` names a unit of the stack declaration (`<env>/<stack>`, or a bare environment holding one stack). */
 const UNIT_VERBS: ReadonlySet<string> = new Set(['stack', 'secret', 'db', 'data', 'ci']);
