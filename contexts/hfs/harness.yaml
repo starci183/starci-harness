@@ -350,7 +350,7 @@ slots:
     holds: the one CLI package (starci-harness), how it is built and linted
     rule: the CLI is one package, cli/; CONTRIB-11
   - id: cli.entry
-    path: "cli/src/{main.ts,registry.ts,command-line.ts,call.ts}"
+    path: "cli/src/{main.ts,registry.ts,command-line.ts,call.ts,call.test.ts}"
     presence: required
     requires:
       - cli/src/main.ts

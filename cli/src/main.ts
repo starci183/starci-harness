@@ -17,7 +17,6 @@ import type { OutputMode } from "./shared/output.js"
 import { assertRole } from "./shared/role.js"
 import { locateTree } from "./shared/tree.js"
 import { hooksReminder } from "./core/worktree/worktree.js"
-import { spellingOf } from "./shared/verb.js"
 import type { AnyVerb, VerbContext } from "./shared/verb.js"
 
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */

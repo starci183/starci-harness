@@ -6,6 +6,7 @@ import { planOf } from "./plan.js"
 import type { Planned } from "./plan.js"
 import type { CallCommand, JudgeStep, Orchestration, Step, StepResult } from "./types.js"
 
+export { STEP_FACTS } from "./types.js"
 export type { CallCommand, Called, CommandStep, JudgeStep, More, Orchestration, Step, StepFacts, StepResult } from "./types.js"
 
 /**
@@ -20,6 +21,9 @@ export interface OrchestrateHost {
     readonly coordinate: <T>(asked: Coordination, work: () => Promise<T>) => Promise<T>
     readonly nowMs: () => number
 }
+
+/** What a judge's own verdict needs of a step it asked for. Never the output, which may be large and is the judge's to keep or let go. */
+type Ended = Pick<StepResult, "id" | "state">
 
 type Outcome = Pick<StepResult, "state" | "runId" | "output" | "reason">
 
@@ -45,23 +49,24 @@ const verdictOf = (output: unknown): string | undefined => {
 
 /** Runs a judge to its end, and what it asked for to theirs, also when it threw or did not wait for them. */
 const judged = async (judge: JudgeStep["judge"], runMore: (steps: readonly Step[]) => Promise<readonly StepResult[]>): Promise<Outcome> => {
-    const asked: Promise<readonly StepResult[]>[] = []
+    const asked: Promise<readonly Ended[]>[] = []
     let over = false
     /** The end of all it asked for; throws for a plan that was wrong, whether or not the judge looked. */
-    const settled = async (): Promise<readonly StepResult[]> => {
+    const settled = async (): Promise<readonly Ended[]> => {
         over = true
         await Promise.allSettled(asked)
         return (await Promise.all(asked)).flat()
     }
     let output: unknown
-    let children: readonly StepResult[]
+    let children: readonly Ended[]
     try {
         output = await judge((steps) => {
             if (over) throw new Refusal("ORCHESTRATE_JUDGE_ENDED", "a judge asked for steps after it had answered")
             const running = runMore(steps)
             // It may wait for something else first: a wrong plan is told in `settled`, never as an unhandled rejection.
-            running.catch(() => undefined)
-            asked.push(running)
+            const ended = running.then((results) => results.map(({ id, state }) => ({ id, state })))
+            ended.catch(() => undefined)
+            asked.push(ended)
             return running
         })
         children = await settled()

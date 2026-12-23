@@ -1,4 +1,4 @@
-import type { CoordinatorKind, EndState, Kind } from "../heavy/index.js"
+import type { CoordinatorKind, EndState, RunRequest } from "../heavy/index.js"
 
 /** What an orchestrator (index.ts) names, and what it gets back. */
 
@@ -14,18 +14,11 @@ interface StepOrder {
     readonly priority?: number | undefined
 }
 
-/** What an orchestrator knows of a heavy command and its command line does not say. The command reads it as `context.step`. */
-export interface StepFacts {
-    readonly kind?: Kind | undefined
-    readonly env?: Readonly<Record<string, string>> | undefined
-    /** The deadline, counted from the start of the child and never from the queue. */
-    readonly timeoutMs?: number | undefined
-    /** Past this many bytes of output the run fails: output is never cut silently. */
-    readonly maxOutputBytes?: number | undefined
-    /** False when a stop part way leaves work that running it again does not undo. */
-    readonly restartable?: boolean | undefined
-    readonly priority?: number | undefined
-}
+/** The facts of a heavy command its command line does not say and an orchestrator knows; each means what it means to `run` (`RunRequest`). */
+export const STEP_FACTS = ["kind", "label", "env", "baseEnv", "timeoutMs", "maxOutputBytes", "restartable", "priority", "cacheMode", "workers", "workloadDir"] as const satisfies readonly (keyof RunRequest)[]
+
+/** What the called command reads as `context.step`: only the facts the step names, so spreading it over a request of the command's own replaces no other field. */
+export type StepFacts = Partial<Pick<RunRequest, (typeof STEP_FACTS)[number]>>
 
 /** A step that is one CLI command, with its arguments as a person would type them. */
 export interface CommandStep extends StepOrder, StepFacts {

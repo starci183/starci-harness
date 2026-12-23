@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process"
 import { join } from "node:path"
 import test from "node:test"
 import { pathToFileURL } from "node:url"
+import { setFlagsFromString } from "node:v8"
+import { runInNewContext } from "node:vm"
 import { UsageError } from "../errors.js"
 import { coordinateOn, runOn } from "../heavy/index.js"
 import type { Coordination } from "../heavy/index.js"
@@ -174,6 +176,28 @@ void test("a judge that says nothing of a step that failed is failed itself; onl
     ])
     assert.deepEqual(statesOf(results), ["silent failed", "talks failed", "zero failed", "vouches passed", "nothing passed", "green passed", "both failed", "smoked too measured", "next skipped"])
     assert.deepEqual([results[0]?.reason, results[0]?.output, codes], ["red failed", undefined, [1]])
+})
+
+void test("what a step answered is the judge's alone: nothing keeps it once the judge lets it go", async () => {
+    setFlagsFromString("--expose-gc")
+    const collect = runInNewContext("gc") as () => void
+    const large: CallCommand = () => () => Promise.resolve({ state: "passed", output: { text: "x".repeat(100_000) } })
+    const letsGo: JudgeStep["judge"] = async (more) => {
+        // Read in a function of its own, so that nothing of this one still names it.
+        const read = async (): Promise<WeakRef<object>> => {
+            const [ended] = await more([step("large"), judge("deep", async (deeper) => (await deeper([step("large")]))[0]?.output)])
+            assert.equal((ended?.output as { readonly text: string }).text.length, 100_000)
+            return new WeakRef(ended?.output as object)
+        }
+        const kept = await read()
+        for (let turn = 0; turn < 3; turn += 1) {
+            await new Promise((later) => setImmediate(later))
+            collect()
+        }
+        return { ok: kept.deref() === undefined }
+    }
+    const results = await orchestrateOn({ nowMs: Date.now, coordinate: (_asked, work) => work() }, [judge("reads", letsGo)], { call: large, label: "spec memory", cwd: store.dir })
+    assert.deepEqual([statesOf(results), results[0]?.output], [["reads passed"], { ok: true }])
 })
 
 void test("a judge that throws, or answers that it is red, is a failed step; what it had started ends first", async () => {
