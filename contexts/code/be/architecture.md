@@ -28,7 +28,7 @@ Enforced by: `tier-direction`, `package-imports-app`, `owner-cycle`, `feature-im
 within its slot budget, counted in lines excluding imports. Each app declares its `appKinds.be` kind (`api`, `worker`,
 `cli`, `client-cli`, or `server` with explicit `transports: [...]` for custom 24/7 Lego assembly; BE-BACKGROUND-1) and
 composes only the feature Lego blocks allowed for that kind. `main.ts` builds `EnvSource` once, calls `read<App>Env`, boots `AppModule.register(options)`,
-applies the edge settings and logs a startup failure with the failing key. `<app>.env.ts` declares the `<App>Options`
+applies the edge settings and logs a startup failure with the failing key. A worker's `main.ts` then calls `process.exit(1)` (`BE_WORKER_START_EXIT`, R189): it serves no port, its health check sees only the process, and an open connection keeps a failed one alive. `<app>.env.ts` declares the `<App>Options`
 interface of parsed members and `read<App>Env` (BE-CONFIG-1). `<app>.options.ts` holds port maps (`{ notifier:
 NotifierService }`) and re-exports the options type, with no parsing. A `compose/<area>.ts` returns a typed
 `Array<DynamicModule>` for one area; `app.module.ts` spreads the groups and provides only `APP_FILTER` and the

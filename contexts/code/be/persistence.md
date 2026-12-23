@@ -96,7 +96,7 @@ interface. Domain code takes the injected manager; specs, builders, fixtures and
 Anything an entity cannot express, and any table the application role holds no grant on (the pgmq bus, the `auth` schema), is reached by a database function, called through `callDbFunction(manager, name, args)` of
 `platform/database/database.client.ts`, which accepts only a function `ruleParams.be.dbFunctions` (the canon's) or hfs.json
 `sides.be.dbFunctions` (the app's own, each with its reason) lists: a function of a migration or an extension is named
-schema-qualified (`public.job_claim`, `be_access.chat_target_member`), a pg built-in the canon lists is named bare and called in
+schema-qualified (`public.job_claim`, `be_access.chat_target_member`) and an active migration creates it (`DB_FUNCTION_MISSING`, R332: a capability copied without its migration), a pg built-in the canon lists is named bare and called in
 `pg_catalog`. `callDbFunction` refuses any other name with `DATABASE_IDENTIFIER_REJECTED`, double-quotes each checked part and
 passes the arguments as numbered parameters. That file alone composes SQL text: the call statement and `LISTEN`, from parts its
 validator checked (R68); `advisoryXactLock(manager, key)` is `callDbFunction` of `hashtextextended(key, 0)` then

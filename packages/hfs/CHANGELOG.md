@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.75 - 2026-12-23
+
+- New check `DB_FUNCTION_MISSING` (R332): a listed database function the back end calls by name (`public.queue_write`, `${schema}.job_claim`) is created by an active migration, so a queue or jobs capability copied without its migration is refused. An app whose baseline predates the provider doors adds `templates/app/auth-provider-doors.sql.partial` as one migration.
+- New check `BE_WORKER_START_EXIT` (R189): a worker's `main.ts` calls `process.exit(1)` when its start fails; `process.exitCode` alone leaves a process that looks healthy and consumes nothing. The worker `starci app add worker` writes already does.
+- The bundled canon pins name `@starci/bus` 0.1.2 (consumer names with a dot on NATS).
+
 ## 6.18.74 - 2026-12-23
 
 - A release tag run leaves a unit pending its cutover alone and names it; new `stack cutover`.
