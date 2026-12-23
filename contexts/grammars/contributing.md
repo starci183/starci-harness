@@ -260,7 +260,7 @@ mà? Bỏ vụ chụp hình đi, xoá luôn"). A Grammar lane that changes a com
    font). The story is the proof; a state no story draws is unproven.
 3. **Its contract row**: the component's role in [contract.yaml](contract.yaml) (`roles[]`, its `dna` ids and the `mustKeep` laws
    it owns), rewritten to what the component does now.
-4. **Its family section**: the part of [common.md](common.md), [core.md](core.md) or [offset-pop.md](offset-pop.md) that says how that
+4. **Its family section**: the part of [common.md](common.md), [core.md](core/README.md) or [offset-pop.md](offset-pop/README.md) that says how that
    family fills the role, rewritten the same way (CONTRIB-6).
 
 The harness FAST gate (`starci check --level dev`) prints a `grammar-proof` notice for a component changed without a story that

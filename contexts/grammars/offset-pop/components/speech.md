@@ -1,7 +1,7 @@
 # Speech: SpeechBubble, SpeakerTag, Narration, ReplyTray (Offset Pop)
 
-Contract: [speech](../../grammars/contract.yaml) `roles[].speech`. Offset Pop only, from `@starci/grammar/offset-pop`; it has no
-`MessageBubble`. Core draws a conversation with [MessageBubble](message-bubble.md).
+Contract: [speech](../../contract.yaml) `roles[].speech`. Offset Pop only, from `@starci/grammar/offset-pop`; it has no
+`MessageBubble`. Core draws a conversation with [MessageBubble](../../../ui/components/message-bubble.md).
 
 ## Job
 Show who speaks and how in a chat on a phone, and let the reader answer with the thumb. The frame is `ChatFrame`; the reader's ready

@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.124 - 2026-12-23
+
+- Offset Pop: a `SurfaceCard` with a `tone` or `isHighlight` wears the tape of the family's `Alert` along its top edge: torn for danger, striped for what waits on the reader, plain for the rest. It drew nothing before.
+- Each family's laws and look lie in their own folder of the harness, `contexts/grammars/<family>/`; `contexts/ui` holds only what is true in both.
+
 ## 0.64.123 - 2026-12-23
 
 - A notice alone in a big pane stands in its middle by itself, on a wide screen and on a phone: a growing or scrolling `PaneSection`, or a pane's only band. An app passes no `align` or `scope` for it.

@@ -32,9 +32,8 @@ Choice `text-field.choose.columns`: how the fields of one form are laid out. The
 | pairs | short fields that read as pairs (name and plan, retries and URL) in a wide owner | `Grid kind="form"` (two columns once its own container is 31rem wide, one column below); its rows align on the control line | DNA-COMMON-FIELD-ROW-CONTROL-LINE |
 
 ## Variants
-None to pass (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no `variant`): the host decides. In Core a field is white with a soft shadow on
-the gray ground, and the gray `--fill` without a shadow in a white surface (`packages/grammar/src/core/look-fields.css`, HeroUI's secondary field);
-in Offset Pop every field keeps its ink line on any ground. Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
+None to pass (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no `variant`): the host decides, and a field parts from the ground it stands on
+([core](../../grammars/core/look.md#field), [offset-pop](../../grammars/offset-pop/look.md#field)). Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
 card, a dialog, a drawer and a popover, parts from its ground by fill or by line. The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`)
 and the field ring hooks (owner: @starci/grammar `src/common/theme-hooks.json`).
 
@@ -44,8 +43,8 @@ The parts of every field stand on the Field rule (label 8, help 4, field to fiel
 holds a field is an `md` row. Fields inside a narrow owner stay one column (RESPONSIVE-1).
 
 ## States
-The label is always visible (a placeholder never replaces it) and is plain text: the body size, the regular weight, the main
-foreground, never muted; only the help under the field is muted (`DNA-COMMON-TYPE-FIELD-LABEL`). Error lives on the field, once (FEEDBACK-1);
+The label is always visible (a placeholder never replaces it) and is plain text: the body size, the main
+foreground, never muted (its weight: [core](../../grammars/core/look.md#type), [offset-pop](../../grammars/offset-pop/look.md#type)); only the help under the field is muted (`DNA-COMMON-TYPE-FIELD-LABEL`). Error lives on the field, once (FEEDBACK-1);
 standing guidance is the `description`, under the control (`DNA-COMMON-FIELD-ANATOMY-ORDER`). Exactly one focus
 ring, on the field frame: an Input with an end action (a secret's reveal eye, its copy) is ONE box, its edge and ring drawn round the value
 and the actions together, never cut at the action. Each end action is the Grammar's link-look icon button inside the box (the 40 hit area,

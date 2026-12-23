@@ -2,7 +2,7 @@
 
 ## Job
 
-Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only ([the family](../../grammars/offset-pop.md), TOON-2).
+Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only ([the family](../README.md), TOON-2).
 
 ## Choose
 
@@ -21,12 +21,8 @@ Choice `offset-pop-objects.choose.shape`: what a thing on an Offset Pop screen i
 `Ticket isUsed`: the stub is torn off and the face stamped; its `action` moves onto the stub as the second-rank button. `FinishScreen album` and
 `earnedId`: the sticker that lands. There is no look prop; a sticker's `shape` and `tone` are its identity in the chapter.
 
-The Common components drawn another way here keep their API: `Alert` (a tape across: hazard stripes for cautionary, a torn edge for negative,
-a ringed mark otherwise), `Toast` (a speech bubble at the foot; it is not anchored to its cause), `Dialog` and `AlertDialog` (a tilted panel,
-words straight), a bottom `Drawer` (a sheet whose grab handle is an index tab), `EmptyNotice` (icon in a dashed ring; a failed read without the
-ring, one wobble; the 404 wears the broken road sign in place of the app's picture), `Skeleton` (the dashed outline of what will come), list rows
-(`state: 'affirmative'` a done stamp; `edgeTone: 'accent'` with no leading a small ticket, the current one; `state: 'unavailable'` with no leading
-a dashed lock ring).
+The Common components this family draws another way (`Alert`, `Toast`, `Dialog`, `Drawer`, `EmptyNotice`, `Skeleton`, list rows) keep their API; how they look is
+[look.md](../look.md).
 
 ## Size
 
@@ -35,8 +31,8 @@ None. A ticket fills its column; an album's six places share its width.
 ## States
 
 `Ticket`: ready, used, loading. `StickerAlbum`: none to all earned, loading. `FinishScreen`: the last frame is the whole content; the stamp, the
-tear and the sticker follow one another within 1.8 s, nothing waits for them, and reduced motion shows the last frame at once. A toast, a tape and
-a row never carry their meaning in colour alone.
+tear and the sticker follow one another within 1.8 s, nothing waits for them, and reduced motion shows the last frame at once. A sticker never
+carries its meaning in colour alone.
 
 ## Keyboard
 
@@ -44,7 +40,9 @@ A ticket and a finish screen hold ordinary buttons and links, in reading order; 
 
 ## Look
 
-[offset-pop](../../grammars/offset-pop.md), and the page shapes in [its layout](../../grammars/layout/offset-pop.md).
+`Ticket` is two pieces of one paper joined by a dashed line, bitten on both sides where they join, with the hard shadow and a large number; used, the stub hangs below with a toothed
+edge and a round mint stamp stands on the face. `StickerAlbum` is a row of six places, each sticker tilted, a dashed hole where one is missing. The pages that hold them
+are in [the layout](../layout.md).
 
 ## API
 
@@ -60,4 +58,4 @@ earned.
 
 ## Rules
 
-TOON-1 to TOON-9 of [offset-pop](../../grammars/offset-pop.md).
+TOON-1 to TOON-9 of [offset-pop](../README.md).

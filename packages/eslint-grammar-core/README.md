@@ -2,7 +2,7 @@
 
 The core Grammar's lint entry. The core grammar changes paint inside its scope and nothing else, so it judges nothing differently from any other grammar: this package is
 the Common lint (`@starci/eslint-grammar-common`, which holds every rule, its docs and specs) with the `core` family selected. It adds no rule of its own; a rule that judged
-the core grammar's own paint would live here, and none does today ([contexts/grammars/core.md](../../contexts/grammars/core.md#lint)).
+the core grammar's own paint would live here, and none does today ([contexts/grammars/core/README.md](../../contexts/grammars/core/README.md#lint)).
 
 The managed `fe/eslint.config.mjs` consumes the universal canon and the selected family:
 
