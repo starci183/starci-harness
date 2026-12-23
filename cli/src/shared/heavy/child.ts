@@ -107,7 +107,7 @@ export const oomNote = (output: string, limits: ChildLimits, freeMb: number): st
         ? `starci: heap cap ${String(limits.heapMb)} MB reached${limits.test === undefined ? "" : ` (workers ${String(limits.test.workerMb)} MB each)`}; free RAM was ${String(freeMb)} MB at admission; the caps are in .config/heavy.yaml\n`
         : ""
 
-/** The limits @starci/hfs reads from its environment, from their one owner here: the heaps of its ESLint and tsc children, their time budget and that of the boot proof's worker. */
+/** The limits @starci/hfs reads from its environment, from their one owner here: the heap of its ESLint children, their time budget and that of the boot proof's worker. */
 export const hfsLimitsEnv = (rules: HeavyRules): Readonly<Record<string, string>> => ({
     STARCI_ESLINT_HEAP_MB: String(rules.caps.eslint.capMb),
     STARCI_BOOT_PROOF_TIMEOUT_MS: String(rules.bootProofTimeoutSeconds * 1000),
