@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto"
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve, sep } from "node:path"
-import { workspaceBuildCachePath } from "../state/ledger.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { workspaceBuildCachePath } from "../../shared/state/ledger.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { installCheckout, lockfileFolders } from "../dependencies/install-cache.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { RunOptions } from "../../shared/exec.js"
@@ -197,7 +197,7 @@ export const buildWorkspaceDependencies = async (root: string, given: readonly W
             return
         }
         const before = snapshot(pkg.dir)
-        const run = await withHeavySlot("build", `npm run build ${pkg.name}`, pkg.dir, options, (held) => captureNpm(["run", "build"], pkg.dir, held.options))
+        const run = asToolRun(await runHeavy({ ...options, kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "run", "build"] }))
         const still = missingEntries(pkg)
         if (run.exitCode !== 0 || still.length > 0) {
             failed.add(pkg)

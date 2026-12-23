@@ -9,7 +9,7 @@ schema: starci/machines
 host:
   diskFloorMb: 15360
   diskWarnMb: 30720
-  # Resource settings live in .config/resources.yaml and .config/formula/.
+  # The limits of heavy work live in .config/heavy.yaml.
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
 # `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of ops/host-roles.yaml `roles`.

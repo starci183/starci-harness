@@ -103,7 +103,7 @@ function host(root: string, { platform = 'linux', missing = [], decrypt, startMs
 }
 
 // `kill` is always injected: the fake spawn's pids (4242) are not this spec's processes, so no case may reach a real `process.kill` or `taskkill`.
-const deps = (extra: LocalDeps = {}): LocalDeps => ({ kill: () => undefined, portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ free: 8000, total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, adopt: async () => 0, ...extra });
+const deps = (extra: LocalDeps = {}): LocalDeps => ({ kill: () => undefined, portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, adopt: async () => 0, ...extra });
 const run = (_root: string, argv: string[], h: ReturnType<typeof host>, extra: LocalDeps = {}): Promise<number> => stackMain(argv, { ...h.io, localDeps: deps(extra) });
 
 test('the local block is judged: closed fields, one port each, an own role, the app role with its password', () => {
@@ -142,7 +142,7 @@ test('doctor refuses an old Node, a held port (naming the holder), low disk and 
   const root = app(t);
   fs.writeFileSync(path.join(root, '.nvmrc'), '24\n');
   const h = host(root);
-  const code = await run(root, ['doctor', '--env', 'dev/app'], h, { portFree: async (port) => port !== 3001, diskFreeGb: () => 2, memoryMb: () => ({ free: 100, total: 1000 }) });
+  const code = await run(root, ['doctor', '--env', 'dev/app'], h, { portFree: async (port) => port !== 3001, diskFreeGb: () => 2, memoryMb: () => ({ total: 1000 }) });
   assert.equal(code, 1);
   const text = h.out.join('');
   assert.match(text, /FAIL {2}node: node 22\.15\.0 found, 24 or newer wanted/u);

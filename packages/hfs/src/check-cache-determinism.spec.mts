@@ -24,6 +24,7 @@ import { CACHE_DIR } from '../cache/types.mjs';
 import { readTypeScriptProject } from '../runtime/scripts/hfs/typescript-programs.mjs';
 import { trackedFiles, type MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../sync/index.mjs';
+import { analysisNode } from './check-cache-structure-support.mjs';
 import { nativeTestNode } from './fixtures/heavy-node.mts';
 
 const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
@@ -95,8 +96,7 @@ async function check(root: string): Promise<{ written: readonly string[]; remove
   const tracked = trackedFiles(root);
   const env = { STARCI_CACHE_HOME: path.join(root, 'node_modules', '.tool-cache') };
   const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
-  const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
-  await runStructurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' } });
+  await runStructurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: analysisNode(), harness: { version: '0.0.0' } });
   const tsc = createTscRunner({ appRoot: root, typescriptFrom: path.resolve(import.meta.dirname, '..', 'package.json'), execute: nativeTestNode });
   const types = await runTypesForApp(session, { repoRoot: root, tracked, env, tsc });
   await runDbFamily(session, { repoRoot: root, tracked });

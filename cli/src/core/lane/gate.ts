@@ -1,4 +1,4 @@
-import { withCoordinator } from "../resources/heavy.js"
+import { coordinate } from "../../shared/heavy/index.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -250,7 +250,7 @@ export const laneGateVerb = defineVerb({
         await assertLaneVersions({ root, profile: profileName, onto: ref, say })
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
-        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? withCoordinator("land", "lane land " + lane, root, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
+        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: "lane land " + lane, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
         // After a landing the worktree is removed (core/landing/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
         const tidy = async (landed: LaneLanded | null): Promise<LandCleanup | null> => (landed === null ? null : cleanupLanded({ root, lane, branch, laneSha: landed.laneSha, dir: lanesDir(flags.dir), keep: flags.keep }))
         if (profileName === "harness") {

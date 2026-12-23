@@ -1,3 +1,7 @@
+import { existsSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { readManifest } from "../../core/deps/packages.js"
+import type { PackageManifest } from "../../core/deps/packages.js"
 import { Refusal, UsageError, EXIT_USAGE } from "../../shared/errors.js"
 import { RUN_KINDS, SMOKE_KINDS } from "../../shared/heavy/index.js"
 import type { Kind } from "../../shared/heavy/index.js"
@@ -52,6 +56,39 @@ const WRITES = /(?:^|\s)(?:--fix|--write|--updateSnapshot|--update-snapshots?|--
 
 /** Whether a command's words say it writes sources. */
 export const writesSources = (words: string): boolean => WRITES.test(words)
+
+/** The package `cwd` lies in: the nearest package.json at or above it, as npm finds it; undefined when there is none. */
+export const packageAt = (cwd: string): PackageManifest | undefined => {
+    for (let at = cwd; ; at = dirname(at)) {
+        if (existsSync(join(at, "package.json"))) return readManifest(join(at, "package.json"))
+        if (dirname(at) === at) return undefined
+    }
+}
+
+/** The text of a script with what npm runs around it (`pre`, `post`) and the scripts it calls by `npm run`, each once. */
+export const scriptText = (scripts: Readonly<Record<string, string>>, script: string, seen = new Set<string>()): string => {
+    if (seen.has(script)) return ""
+    seen.add(script)
+    const own = [`pre${script}`, script, `post${script}`].map((name) => (Object.hasOwn(scripts, name) ? scripts[name] : "")).join("\n")
+    const called = [...own.matchAll(/\bnpm(?:\.cmd)?\s+(?:run|run-script)\s+([\w:.-]+)/gu)].map((match) => scriptText(scripts, match[1] ?? "", seen))
+    return [own, ...called].join("\n")
+}
+
+const WORLD_SUITE = /\b(?:integration|e2e|contract)\b/u
+const UNIT_ONLY = /--selectProjects[ =]unit(?![\w,-])/u
+
+/**
+ * Whether a command may be stopped part way and run again (RunRequest `restartable`, a smoke of shared/heavy): not when its words say it writes sources, nor a
+ * test run of a package with a test world (`@starci/test-world`) unless it selects only the unit project, since a world's globalSetup starts containers and
+ * migrates databases that a stop leaves behind.
+ */
+export const mayStopPartWay = (words: string, cwd: string, kind: Kind): boolean => {
+    if (writesSources(words)) return false
+    if (kind !== "test") return true
+    const manifest = packageAt(cwd)
+    const world = manifest?.dependencies?.["@starci/test-world"] ?? manifest?.devDependencies?.["@starci/test-world"]
+    return world === undefined || (!WORLD_SUITE.test(words) && UNIT_ONLY.test(words))
+}
 
 /** Refuses --smoke for a kind whose stop part way leaves work behind it. */
 export const assertSmokeable = (kind: Kind, words: string): void => {

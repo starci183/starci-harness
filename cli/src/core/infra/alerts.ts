@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
-import { openCore } from "../state/ledger.js"
+import { openCore } from "../../shared/state/ledger.js"
 import { isUnitId, unitSlug } from "../../shared/stack-units.js"
 import { shellQuote } from "./ssh.js"
 

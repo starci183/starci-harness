@@ -5,7 +5,6 @@
 import path from 'node:path';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { checkRepo, checkRepository, trackedFiles, type CheckFinding, type MachineFn, type MachineReport, type RepositoryResult } from '../runtime/scripts/hfs/check.mjs';
-import { checkArchitecture } from '../runtime/scripts/hfs/architecture/index.mjs';
 import { withoutBootProof } from '../runtime/scripts/hfs/rules/boot-proof.mjs';
 import { withUnusedSymbolMemo, type UnusedSymbolMemo } from '../runtime/scripts/hfs/rules/unused-symbol.mjs';
 import { contractEmitFindingsAsync } from '../runtime/scripts/hfs/rules/contract.mjs';
@@ -20,6 +19,7 @@ import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMem
 import { makeReport } from './report.mjs';
 import { SECRETS_FOLDER, SECRET_CODES, safeSecretFinding, safeSecretRecords } from './secret-records.mjs';
 import { hashText } from './hash.mjs';
+import { analyseSides, type SideAnalysis } from './side-analysis.mjs';
 import { sideKey } from './side-key.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from './types.mjs';
 
@@ -76,8 +76,9 @@ function findingRecords(findings: readonly CheckFinding[], hashOf: (path: string
   return [...byPath].map(([file, list]) => ({ path: file, step, hash: hashOf(file) ?? 'absent', findings: list }));
 }
 
-const beDeclaration = (repoRoot: string): unknown => {
-  try { return readRepoDeclaration(loadSlotManifest(), repoRoot).sides?.be ?? null; } catch { return null; }
+/** The declared sides of the app, by name; none when hfs.json is not valid (the check reports that itself). */
+const declaredSides = (repoRoot: string): ReadonlyMap<string, { readonly profile?: string | undefined }> => {
+  try { return new Map(Object.entries(readRepoDeclaration(loadSlotManifest(), repoRoot).sides ?? {})); } catch { return new Map(); }
 };
 
 /** The structure pass of `starci app check`, with the architecture machine and the contract emit reused by side key. */
@@ -96,7 +97,8 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
   let checked = 0;
   let reused = 0;
   let contracts: PassResult['contracts'] = null;
-  const be = beDeclaration(repoRoot);
+  const sides = declaredSides(repoRoot);
+  const be = sides.get('be') ?? null;
   const heavy = input.heavy !== false;
   // The heavy parts the fast level left to the main cut, by name: printed in the family's line and asserted by the specs.
   const skipped: string[] = [];
@@ -128,34 +130,49 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     contracts = { status: 'checked', apps: value.apps };
   }
   const reasons: Record<string, boolean> = {};
-  const baseMachine: MachineFn = input.machine ?? checkArchitecture;
+  // An HFS-only run or a nonblocking lint profile cannot reuse a machine verdict that delegated checks to the canon.
+  const machineKeyOf = (side: string): string | undefined => {
+    const key = keys.get(side)?.key;
+    const nativeLint = input.nativeLint?.get(side);
+    return key === undefined || nativeLint === undefined ? key : hashText([key, ...[...nativeLint].sort()].join('\0'));
+  };
+  const heldOf = (side: string, step: SideAnalysis['step'], key: string | undefined): JsonValue | undefined => (reuse && key !== undefined ? records.matching(side, step, key)?.data : undefined);
+  // The whole-program analyses no record holds run first, each in a child of its own; the rules below read their answers.
+  const missing: SideAnalysis[] = !input.hfs || !heavy ? [] : [...sides].flatMap(([side, { profile }]): SideAnalysis[] => {
+    const sideRoot = path.join(repoRoot, side);
+    const nativeLint = input.nativeLint?.get(side);
+    return [
+      ...(input.machine !== undefined || heldOf(side, 'machine', machineKeyOf(side)) !== undefined ? [] : [{ step: 'machine' as const, side, sideRoot, ...(nativeLint === undefined ? {} : { nativeLint: [...nativeLint] }) }]),
+      ...(heldOf(side, 'unused-symbol', keys.get(side)?.key) !== undefined ? [] : [{ step: 'unused-symbol' as const, side, sideRoot, files: tracked.filter((file) => file.startsWith(`${side}/`)).map((file) => file.slice(side.length + 1)), profile }]),
+    ];
+  });
+  const answers = await analyseSides(input.execute, repoRoot, missing);
   const cachedMachine: MachineFn = (call) => {
     const side = path.basename(call.repositoryRoot);
-    const key = keys.get(side);
-    if (key === undefined || call.fast === true || call.paths !== undefined) return baseMachine(call);
-    // An HFS-only run or a nonblocking lint profile cannot reuse a machine verdict that delegated checks to the canon.
-    const nativeLint = input.nativeLint?.get(side);
-    const machineKey = nativeLint === undefined ? key.key : hashText([key.key, ...[...nativeLint].sort()].join('\0'));
-    const held = reuse ? records.matching(side, 'machine', machineKey) : undefined;
-    if (held?.data !== undefined) { reasons[side] = true; reused += 1; return hostData(held.data, session.root, path.sep) as unknown as MachineReport; }
+    const machineKey = machineKeyOf(side);
+    const held = heldOf(side, 'machine', machineKey);
+    if (held !== undefined) { reasons[side] = true; reused += 1; return hostData(held, session.root, path.sep) as unknown as MachineReport; }
     if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
-    const report = baseMachine({ ...call, nativeLint });
+    const report = input.machine === undefined ? answers.of('machine', side) as MachineReport : input.machine({ ...call, nativeLint: input.nativeLint?.get(side) });
     checked += 1;
-    if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
+    const key = keys.get(side);
+    if (machineKey !== undefined && key !== undefined && input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
       records.put({ path: side, step: 'machine', hash: machineKey, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
     }
     return report;
   };
-  // The whole-program unused-symbol analysis is the costliest rule of the pass (92 of 141 seconds on a 13.7k-file app): a scoped step keyed on the side.
+  // The whole-program unused-symbol analysis is a scoped step keyed on the side. Its findings are of the hfs family, so a run of `secrets` alone asks for none. The app's root
+  // declares nothing it judges: the rule answers for it at once.
   const unusedMemo: UnusedSymbolMemo = {
     run: (root, compute) => {
       const side = path.basename(root);
       const key = keys.get(side);
-      if (key === undefined) return compute();
-      const held = reuse ? records.matching(side, 'unused-symbol', key.key) : undefined;
-      if (held?.data !== undefined) { reused += 1; return hostData(held.data, session.root, path.sep) as unknown as ReturnType<typeof compute>; }
+      if (!sides.has(side) || key === undefined) return compute();
+      if (!input.hfs) return [];
+      const held = heldOf(side, 'unused-symbol', key.key);
+      if (held !== undefined) { reused += 1; return hostData(held, session.root, path.sep) as unknown as ReturnType<typeof compute>; }
       if (!heavy) { skipped.push(`unused-symbol (${side})`); return [] as ReturnType<typeof compute>; }
-      const found = compute();
+      const found = answers.of('unused-symbol', side) as ReturnType<typeof compute>;
       checked += 1;
       if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
         const list = found as unknown as CheckFinding[];

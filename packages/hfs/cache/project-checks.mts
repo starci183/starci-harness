@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { hashText } from './hash.mjs';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { judgeChecks, PROJECT_EXT_API, PROJECT_EXT_MANIFEST, PROJECT_EXT_SCHEMA, type ExtCheck } from '../runtime/scripts/lib/project-ext.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
@@ -80,6 +81,7 @@ export async function runProjectChecks({ repoRoot, run, env, session, packagesLi
 async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
+  const children = childrenInTurn();
   for (const check of checks) {
     if (!fs.statSync(path.join(repoRoot, check.run), { throwIfNoEntry: false })?.isFile()) {
       findings.push({ code: PROJECT_CHECK_FAILED, level: 'error', path: check.run, message: `project check ${check.id} runs ${check.run}, which the app does not hold: restore the file or remove the check from ext/manifest.json checks` });
@@ -100,7 +102,8 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRu
       }
       continue;
     }
-    const result = await run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env }));
+    if (result === undefined) continue;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
@@ -115,5 +118,6 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRu
     lines.push(`  project check ${check.id} (${check.run}): red (${exit})`);
   }
   book?.finish();
+  children.end();
   return { findings, lines };
 }

@@ -1,6 +1,5 @@
-import { captureCommand } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { testWorkerArgs, withHeavySlot, withOomNote } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { changedCoverageScope, runsJest, scopedTests, withCoverageArgs } from "./coverage-scope.js"
 import { assertKeysHanded, custodyFor, scrubbed } from "./custody.js"
 import type { Custody } from "./custody.js"
@@ -17,10 +16,14 @@ export interface CommandOptions {
     /** Variables for this run's child only (a world run's cache and worker switches); a custody key of the same name wins. */
     readonly env?: Readonly<Record<string, string>>
 }
+/**
+ * A world suite's run (integration, e2e, contract) through the one door for heavy work. Never smoked (`restartable: false`): its globalSetup starts the world's containers and
+ * migrates its databases, and a contract may reach a provider's sandbox, all of which a stop part way leaves behind.
+ */
 export const heavyCommand = async (argv: readonly string[], cwd: string, options: CommandOptions): Promise<ToolRun> => {
     const { custody, keysOf, env, ...rest } = options
     const given = custody === undefined ? env : { ...env, ...custody.env }
-    const ran = await withHeavySlot("test", argv.slice(0, 3).join(" "), cwd, given === undefined ? rest : { ...rest, env: given }, async (held) => withOomNote(await captureCommand(testWorkerArgs(argv, held), cwd, held.options), held))
+    const ran = asToolRun(await runHeavy({ ...rest, kind: "test", label: argv.slice(0, 3).join(" "), cwd, argv, env: given, restartable: false, privateOutput: custody !== undefined }))
     const run = custody === undefined ? ran : { ...ran, stdout: scrubbed(ran.stdout, custody.values), stderr: scrubbed(ran.stderr, custody.values) }
     if (run.exitCode !== 0 && keysOf !== undefined) await assertKeysHanded(`${run.stdout}
 ${run.stderr}`, keysOf)

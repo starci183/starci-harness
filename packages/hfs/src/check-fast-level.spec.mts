@@ -201,7 +201,7 @@ test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar imp
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\), stylelint 1 file\(s\) \(includes 2 Grammar importer\(s\)\), 0 finding\(s\)/u);
 });
 
-test('the lane lint names ESLint only files its config lints, one workspace child after another, and is red on a scope it cannot read', async (t) => {
+test('the lane lint names ESLint only files its config lints, hands one child per workspace over at once, and is red on a scope it cannot read', async (t) => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lane-shard-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }] } } }));
@@ -228,7 +228,7 @@ test('the lane lint names ESLint only files its config lints, one workspace chil
     },
   });
   assert.deepEqual(lists, [['apps/admin/src/b.tsx'], ['apps/web/src/a.tsx', 'apps/web/src/c.tsx']], 'one child per workspace, the file the config never selects left out');
-  assert.equal(most, 1, 'the workspace children run one after another');
+  assert.equal(most, 2, 'the pool, not the lint, decides how many run together');
   assert.equal(lane.eslint.engine.sides['fe']?.files, 3);
   assert.deepEqual(lane.eslint.errors, ['eslint source scope is unavailable in be/: no installed canon']);
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\) in 2 workspace children/u);

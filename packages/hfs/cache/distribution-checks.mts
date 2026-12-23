@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { ParityRun } from './parity-family.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
@@ -203,8 +204,10 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     return false;
   };
   /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
+  const children = childrenInTurn();
   const exec = async (label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
-    const result = await run({ kind, label: `app check distribution ${label}`, cwd, argv, env });
+    const result = await children.of(() => run({ kind, label: `app check distribution ${label}`, cwd, argv, env }));
+    if (result === undefined) return { green: false, stdout: '' };
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
     if (green) lines.push(`  distribution ${label}: green`);
@@ -233,7 +236,8 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     }
     const folder = path.join(copy, chart);
     const label = `helm dependency build ${chart}`;
-    const result = await run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env });
+    const result = await children.of(() => run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env }));
+    if (result === undefined) return null;
     if (result.status === 0 && result.error === undefined) { lines.push(`  distribution ${label}: green`); return folder; }
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
@@ -292,5 +296,6 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   if (found.scripts.length > 0 && have('shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) {
     await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
   }
+  children.end();
   return { findings, lines };
 }

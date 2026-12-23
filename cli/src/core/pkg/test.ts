@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { withHeavySlot } from "../resources/heavy.js"
-import type { HeavyKind } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import type { Kind } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureCommand } from "../../shared/exec.js"
 import { captureGit, git } from "../../shared/git.js"
@@ -56,7 +56,7 @@ const editTreesOf = async (harness: string, app: string, folder: string): Promis
 }
 
 /** The steps a package's scripts give: its typecheck and lint unless its test script runs them already, then its specs. */
-const stepsOf = (scripts: Readonly<Record<string, string>>): { readonly step: string; readonly kind: HeavyKind; readonly argv: readonly string[] }[] => {
+const stepsOf = (scripts: Readonly<Record<string, string>>): { readonly step: string; readonly kind: Kind; readonly argv: readonly string[] }[] => {
     const test = scripts.test ?? ""
     const own = (script: string): boolean => scripts[script] !== undefined && !test.includes(`run ${script}`)
     return [
@@ -70,7 +70,7 @@ const stepsOf = (scripts: Readonly<Record<string, string>>): { readonly step: st
  * `starci pkg test <package>`: a package fix's behavioural proof (the `package-specs` check preset). The fix lives on this app's
  * package edit branch (`pkg branch`), outside the task's checkout, so it runs there: in `packages/<folder>` of the newest package
  * edit worktree of this app that changes the package (or `--worktree`), the package's typecheck and lint scripts its test script
- * does not run already, then `npm test`, each under a heavy-command slot (core/resources/heavy.ts). Red when any exits non-zero.
+ * does not run already, then `npm test`, each through the one door for heavy work (shared/heavy). Red when any exits non-zero.
  */
 export const pkgTestVerb = defineVerb({
     path: ["pkg", "test"],
@@ -100,7 +100,7 @@ export const pkgTestVerb = defineVerb({
         if (scripts.test === undefined) throw new Refusal("PKG_NO_SPECS", `${flags.package} has no test script; a package proves itself with its own specs (CONTRIBUTING.md CONTRIB-2): add them and its test script`)
         const steps: Step[] = []
         await inOrder(stepsOf(scripts), async (step) => {
-            const run = await withHeavySlot(step.kind, `${step.step} ${folder}`, dir, {}, (held) => captureCommand(step.argv, dir, held.options))
+            const run = asToolRun(await runHeavy({ kind: step.kind, label: `${step.step} ${folder}`, cwd: dir, argv: step.argv }))
             steps.push({ step: step.step, status: run.exitCode === 0 ? "green" : "red", exitCode: run.exitCode, output: `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-TAIL_LINES).join("\n") })
         })
         const verdict = steps.every((step) => step.status === "green") ? "green" : "red"

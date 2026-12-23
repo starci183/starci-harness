@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { git, nulPaths } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { now, openLedger } from "../state/ledger.js"
+import { now, openLedger } from "../../shared/state/ledger.js"
 
 /** The green rows of the project's checks, keyed by the digest of their inputs (`checkDigest`); additive, created when missing. */
 const TABLE = "CREATE TABLE IF NOT EXISTS check_rows (digest TEXT PRIMARY KEY, gate TEXT NOT NULL, package TEXT NOT NULL, command TEXT NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL)"

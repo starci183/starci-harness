@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs"
-import { basename, dirname, join } from "node:path"
-import { readManifest } from "../../core/deps/packages.js"
+import { basename } from "node:path"
 import { laneIfAny } from "../../core/slot/holder.js"
 import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { installTarget } from "../../core/dependencies/install-guard.js"
@@ -8,8 +6,8 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { run } from "../../shared/heavy/index.js"
 import type { Kind, RunRequest, RunResult } from "../../shared/heavy/index.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
-import { isServer } from "../../core/resources/server-booking.js"
-import { assertSmokeable, resolveKind, scriptKind, toolKind, writesSources } from "./kind.js"
+import { isServer } from "../../shared/heavy/server.js"
+import { assertSmokeable, mayStopPartWay, packageAt, resolveKind, scriptKind, scriptText, toolKind } from "./kind.js"
 import { outcomeOf, passThrough, timeoutMsOf } from "../../shared/outcome.js"
 import type { CommandOutcome } from "../../shared/outcome.js"
 
@@ -64,34 +62,24 @@ const request = (call: NpmCall, words: string, certain: Kind | undefined, argv: 
     const server = isServer(argv)
     return {
         kind, label: call.label ?? words, cwd, argv, lane, timeoutMs, env, maxOutputBytes, onOutput, smokeOnly,
-        restartable: smokeOnly || (call.restartable ?? mayRestart(certain, text)),
+        restartable: smokeOnly || (call.restartable ?? mayRestart(certain, text, cwd)),
         workerFlags: argv[0] === "npm" ? "none" : "argv",
         ...(server ? { server } : {}),
     }
 }
 
-/** The scripts of the package `cwd` lies in: the nearest package.json at or above it, as npm finds it. */
+/** The scripts of the package `cwd` lies in. */
 const scriptsOf = (cwd: string): Readonly<Record<string, string>> => {
-    for (let at = cwd; ; at = dirname(at)) {
-        if (existsSync(join(at, "package.json"))) return readManifest(join(at, "package.json")).scripts ?? {}
-        if (dirname(at) === at) throw new Refusal("NPM_NO_MANIFEST", `no package.json in ${cwd} or above it: name the folder of the package with --cwd`)
-    }
-}
-
-/** The text of a script with what npm runs around it (`pre`, `post`) and the scripts it calls by `npm run`, each once. */
-const scriptText = (scripts: Readonly<Record<string, string>>, script: string, seen = new Set<string>()): string => {
-    if (seen.has(script)) return ""
-    seen.add(script)
-    const own = [`pre${script}`, script, `post${script}`].map((name) => (Object.hasOwn(scripts, name) ? scripts[name] : "")).join("\n")
-    const called = [...own.matchAll(/\bnpm\s+(?:run|run-script)\s+([\w:.-]+)/gu)].map((match) => scriptText(scripts, match[1] ?? "", seen))
-    return [own, ...called].join("\n")
+    const manifest = packageAt(cwd)
+    if (manifest === undefined) throw new Refusal("NPM_NO_MANIFEST", `no package.json in ${cwd} or above it: name the folder of the package with --cwd`)
+    return manifest.scripts ?? {}
 }
 
 /**
- * Whether the pool may stop the command part way to measure it and run it again: only when its own name says what it is and nothing in it writes sources. An
+ * Whether the pool may stop the command part way to measure it and run it again: only when its own name says what it is and nothing in it leaves work behind. An
  * unmeasured command that may not be stopped books its kind's cap. A `--smoke` is the caller's own word that it may.
  */
-const mayRestart = (certain: Kind | undefined, text: string): boolean => certain !== undefined && !writesSources(text)
+const mayRestart = (certain: Kind | undefined, text: string, cwd: string): boolean => certain !== undefined && mayStopPartWay(text, cwd, certain)
 
 /** `npm run <script> -- <args>` as a request; refuses NPM_SCRIPT_UNKNOWN before anything queues. */
 export const scriptRequest = (call: NpmCall, script: string, args: readonly string[]): RunRequest => {

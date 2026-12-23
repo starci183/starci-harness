@@ -7,9 +7,10 @@ import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
-import { loadHeavyRules, withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { heavyRules } from "../../shared/heavy/host.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { stateBase } from "../state/ledger.js"
+import { stateBase } from "../../shared/state/ledger.js"
 import { locateOps } from "../config/ops.js"
 import { trimEndChars } from "../../shared/trim.js"
 
@@ -99,7 +100,7 @@ export const prepareImage = async (config: UatConfig, image: string, cwd: string
         writeFileSync(join(context, "Dockerfile"), dockerfile)
         copyFileSync(preambleFile(), join(context, "preamble.mjs"))
         const labels = ["--label", "starci.uat=1", "--label", `starci.uat.base=${image}`, "--label", `starci.uat.playwright=${version}`]
-        const build = await withHeavySlot("uat", "docker build (uat image)", cwd, { timeoutMs: config.prepareTimeoutMs }, (held) => captureTool(dockerBin(), ["build", "--tag", runImage, ...labels, context], cwd, held.options))
+        const build = asToolRun(await runHeavy({ kind: "uat", label: "docker build (uat image)", cwd, argv: [dockerBin(), "build", "--tag", runImage, ...labels, context], timeoutMs: config.prepareTimeoutMs }))
         if (build.exitCode !== 0) {
             const failure = headline(build.stderr) || "exit " + String(build.exitCode)
             const why = build.timedOut ? "timed out after " + String(config.prepareTimeoutMs) + " ms" : failure
@@ -169,9 +170,12 @@ export interface UatRunSpec {
     readonly args: readonly string[]
 }
 
-const containerMemory = (result: ToolRun): ToolRun & { containerPeakMb: number | null } => {
-    const mb = Number(/^starci-uat-peak (\d+)\r?$/mu.exec(result.stderr)?.[1])
-    return { ...result, containerPeakMb: Number.isSafeInteger(mb) && mb > 0 ? mb : null, stderr: result.stderr.replace(/^starci-uat-peak \d+\r?\n?/mu, "") }
+/** The line in which the container's preamble tells the peak of its own cgroup. */
+const PEAK_LINE = /^starci-uat-peak (\d+)\r?(?:\n|$)/mu
+
+const containerPeak = (stderr: string): number | null => {
+    const mb = Number(PEAK_LINE.exec(stderr)?.[1])
+    return Number.isSafeInteger(mb) && mb > 0 ? mb : null
 }
 
 /** The prefix of the variables the harness itself sets in the container; a script's --env may not name one. */
@@ -203,9 +207,9 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
         "starci.uat=1",
         "--shm-size",
         spec.shmSize,
-        // The container's memory cap is the uat kind's of the heavy-command rules (.config/formula/heavy.yaml caps).
+        // The container's memory cap is the uat kind's of the heavy-command rules (.config/heavy.yaml caps).
         "--memory",
-        `${String(loadHeavyRules().caps.uat.capMb)}m`,
+        `${String(heavyRules().caps.uat.capMb)}m`,
         ...host,
         ...user,
         "--mount",
@@ -224,8 +228,14 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     ]
     const started = Date.now()
     let run: ToolRun
+    let told = ""
     try {
-        run = await withHeavySlot("uat", "playwright (uat run)", cwd, { timeoutMs: spec.timeoutMs }, (held) => captureTool(dockerBin(), args, cwd, held.options).then(containerMemory))
+        const ran = await runHeavy({
+            kind: "uat", label: "playwright (uat run)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
+            onOutput: (chunk, stream) => { if (stream === "stderr") told += chunk.toString() },
+            containerPeakMb: () => Promise.resolve(containerPeak(told)),
+        })
+        run = { ...asToolRun(ran), stderr: ran.stderr.replace(PEAK_LINE, "") }
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
         await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })

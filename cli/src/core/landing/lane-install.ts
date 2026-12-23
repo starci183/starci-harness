@@ -1,8 +1,7 @@
 import { Refusal } from "../../shared/errors.js"
-import { captureNpm } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { isOutOfMemory } from "./lane-state.js"
 import { cacheLaneInstall, followsBase, sharedInstall } from "../dependencies/shared-install.js"
 import { withSlot } from "../resources/slots.js"
@@ -50,7 +49,7 @@ export const devSyncCheckoutOf = (root: string): string | undefined => {
 /** Installs `root`; refuses LANE_GATE_INSTALL with the tail of a failed `npm ci`. */
 export const installWorktree = async (given: InstallWorktree): Promise<InstallSource> => {
     const { root, holder, slots, rules, wait, say } = given
-    const npm = given.npm ?? ((args, label, spawned) => withHeavySlot("install", label, root, { onSpawn: spawned }, (held) => captureNpm(args, root, held.options)))
+    const npm = given.npm ?? ((args, label, spawned) => runHeavy({ kind: "install", label, cwd: root, argv: ["npm", ...args], onSpawn: spawned }).then(asToolRun))
     const source = await withSlot(slots, rules, "npm", holder, { waitSeconds: wait, say }, async (taken) => {
         const runScript = async (script: string): Promise<boolean> => (await npm(["run", script, "--ignore-scripts", "--silent"], `${holder}: npm run ${script}`, taken.spawned)).exitCode === 0
         if (given.force) say("--install: npm ci, no shared install")

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
-import { stateBase } from "../state/ledger.js"
+import { stateBase } from "../../shared/state/ledger.js"
 import { configDir } from "../services/machines.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { runSteps, sessionFor } from "../infra/fleet.js"

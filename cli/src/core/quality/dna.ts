@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 
 /*
  * The DNA measurement: the one owner of the shape a measured law of contexts/grammars/contract.yaml takes, and of how a measured

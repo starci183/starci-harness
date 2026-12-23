@@ -1,23 +1,25 @@
 import { runtimeConfig } from "../config/runtime-config.js"
 import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs"
-import { hostname, uptime } from "node:os"
+import { hostname } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureToolSync, killPidTree, pidAlive } from "../../shared/exec.js"
-import { hostFreeMb } from "./heavy.js"
+import { hostFreeMb } from "../../shared/heavy/host.js"
+import { bootMs, processStartMs, selfStartMs } from "../../shared/process-start.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import { registerRun } from "../state/runs.js"
-import { deleteRow, insertRow, logEvent, recordEvent, rememberLockFolders, selfStartMs, slotRows, withSlotStore } from "./slot-store.js"
+import { logEvent, recordEvent } from "../../shared/state/slot-events.js"
+import { deleteRow, insertRow, rememberLockFolders, slotRows, withSlotStore } from "./slot-store.js"
 import type { SlotRow } from "./slot-store.js"
-import { sharedStateBase } from "../state/ledger.js"
+import { sharedStateBase } from "../../shared/state/ledger.js"
 
 /**
  * Machine-wide lane slots (.config/slots.yaml): a bounded number per kind (`npm`, `gate`, `shoot`, `stack`), each a row of `lane_slots` in the host
  * store (core.sqlite, ledger.ts `corePath`: one file per host that every checkout, installed CLI and working folder resolves alike;
- * core/resources/slot-store.ts). The heavy-command governor (core/resources/heavy.ts) keeps its rows in the same store.
+ * core/resources/slot-store.ts). The heavy-command governor (shared/heavy/pool.ts) keeps its rows in the same store.
  *
  * A row maps 1-1 to the process doing the work: it names the lane, the ONE process it lives as long as (pid and its OS start, required: SLOT_PID_REQUIRED,
  * SLOT_START_UNKNOWN), the command and, once spawned, the child running it. It is taken inside one transaction (no two takers get one number), deleted
@@ -138,27 +140,6 @@ export const takeLockFile = (file: string, content: string): boolean => {
 /** How far two readings of one boot time, or of one process start, may differ and still be the same (clock steps, rounding). */
 const BOOT_TOLERANCE_MS = 300_000
 const START_TOLERANCE_MS = 2000
-
-/**
- * The host's boot time, epoch ms rounded to the second: now less the uptime. It names the boot session, whose processes are all gone
- * once the host boots again. A suspend that pauses the uptime clock moves the reading, so a boot difference never outweighs a pid
- * proven alive with its recorded start (`judgeHolder`).
- */
-export const bootMs = (): number => Math.round((Date.now() - uptime() * 1000) / 1000) * 1000
-
-/** When process `pid` started, epoch ms, read from the OS; null when it is not running or the host does not say. */
-export const processStartMs = (pid: number): number | null => {
-    if (process.platform === "win32") {
-        const shell = join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-        const script = `$p = Get-Process -Id ${String(pid)} -ErrorAction SilentlyContinue; if ($p -and $p.StartTime) { [Console]::Out.Write([long]($p.StartTime.ToUniversalTime() - [datetime]'1970-01-01').TotalMilliseconds) }`
-        const run = captureToolSync(shell, ["-NoProfile", "-NonInteractive", "-Command", script], process.cwd(), 15_000)
-        const ms = Number(run.stdout)
-        return run.exitCode === 0 && run.stdout !== "" && Number.isFinite(ms) ? ms : null
-    }
-    const run = captureToolSync("ps", ["-o", "lstart=", "-p", String(pid)], process.cwd(), 15_000)
-    const ms = Date.parse(run.stdout)
-    return run.exitCode === 0 && Number.isFinite(ms) ? ms : null
-}
 
 /**
  * The line a holder writes: `<holder> <taken> pid=<pid> start=<iso> boot=<iso> host=<host>`. Refused without a live pid whose start the OS

@@ -19,6 +19,7 @@ import { URGENT_RULING, l4Path, readUrgent, recordRow, writeUrgent } from './rec
 import { sonarQualityGate } from './sonar-quality-gate.mjs';
 import type { SpawnResult, VerbContext, VerbResult } from './index.mjs';
 import type { HeavyRequest } from '../stack/context.mjs';
+import { judgedRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { readVerifyLock, type VerifyLock } from './cache-verify-lock.mjs';
 import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import type { ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
@@ -425,14 +426,15 @@ export const withoutCredentials = (values: Record<string, string | undefined> | 
 };
 
 /**
- * Runs a row's command. A heavy command (`heavyKindOf`) goes through the governor the CLI hands in (`ctx.heavy`: a slot of the host-wide semaphore, the heap
- * caps of its kind in NODE_OPTIONS and, for a test run, the workers and worker heap its room holds); an orchestrator (`starci` verbs govern their own steps)
+ * Runs a row's command. A heavy command (`heavyKindOf`) goes through the runner the CLI hands in (`ctx.heavy`: the one pool of the host, the heap caps of its
+ * kind in NODE_OPTIONS and, for a test run, its workers and their heap), and one that was only measured is no row's verdict (`judgedRun`); an orchestrator (`starci` verbs govern their own steps)
  * and a registry call run as plain children. Without a governor (@starci/hfs run on its own, a spec) every row is a plain child.
  */
 async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; args: string[] }, env: NodeJS.ProcessEnv): Promise<SpawnResult> {
   const kind = ctx.heavy ? heavyKindOf(gate) : null;
   if (kind === null || !ctx.heavy) return tool(ctx, argv.command, argv.args, { cwd: ctx.cwd, env });
-  return ctx.heavy({ kind, label: `release gate ${gate.name}`, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env });
+  const label = `release gate ${gate.name}`;
+  return judgedRun(await ctx.heavy({ kind, label, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env }), label);
 }
 
 export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false, freshFamilies = [] }: RunOptions): Promise<GateRow> {

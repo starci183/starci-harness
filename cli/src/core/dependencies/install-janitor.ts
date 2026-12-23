@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs"
 import { basename, isAbsolute, join, relative, resolve } from "node:path"
 import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
-import { freeDiskMb } from "../resources/host-floors.js"
+import { freeDiskMb } from "../../shared/heavy/host.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import { readStatuses } from "../landing/lane-state.js"

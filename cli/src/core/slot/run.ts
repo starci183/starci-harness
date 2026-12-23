@@ -1,14 +1,14 @@
 import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { captureCommand, captureTool } from "../../shared/exec.js"
+import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { scriptKind, toolKind } from "../../command/npm/kind.js"
-import { testWorkerArgs, withHeavySlot } from "../resources/heavy.js"
-import type { HeavyKind } from "../resources/heavy.js"
+import { mayStopPartWay, packageAt, scriptKind, scriptText, toolKind } from "../../command/npm/kind.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import type { Kind } from "../../shared/heavy/index.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
-import { isServer } from "../resources/server-booking.js"
+import { isServer } from "../../shared/heavy/server.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
@@ -29,17 +29,23 @@ const npmNames = (argv: readonly string[]): { readonly script?: string; readonly
 }
 
 /** A slot limits concurrent launches. A known command uses its own memory budget inside that slot (command/npm/kind.ts says which). */
-export const npmWorkload = (argv: readonly string[], fallback: HeavyKind = "build"): HeavyKind | "stylelint" => {
+export const npmWorkload = (argv: readonly string[], fallback: Kind = "build"): Kind | "stylelint" => {
     const { script, tool } = npmNames(argv)
     if (tool?.[0] === "stylelint") return "stylelint"
     return (script === undefined ? toolKind(tool ?? []) : scriptKind(script)) ?? fallback
 }
 
+/** Whether a governed npm or npx command may be stopped part way and run again, by its own words and those of the script it runs (command/npm/kind.ts). */
+export const restartableArgv = (argv: readonly string[], cwd: string, kind: Kind): boolean => {
+    const dir = argv[0] === "npm" && argv[1] === "--prefix" && argv[2] !== undefined ? resolve(cwd, argv[2]) : cwd
+    const { script } = npmNames(argv)
+    return mayStopPartWay([argv.join(" "), script === undefined ? "" : scriptText(packageAt(dir)?.scripts ?? {}, script)].join("\n"), dir, kind)
+}
+
 /** Other programs govern their own heavy children. */
-export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: HeavyKind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
+export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: Kind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
     const [tool, ...args] = argv
     if (tool === undefined) throw new Refusal("CLI_USAGE", "name the command after --: starci slot run <kind> -- <command...>")
-    const spawned = onSpawn === undefined ? {} : { onSpawn }
     if (tool === "npm" || tool === "npx") {
         assertNotRemoving(cwd)
         const workload = npmWorkload(argv, heavy)
@@ -47,11 +53,17 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
         const task = workload === "stylelint" ? "stylelint " + label : label
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
         const serial = argv.includes("--runInBand") || argv.includes("-i")
-        const options = kind === "test" && serial ? { ...spawned, workers: 1 } : { ...spawned, ...(isServer(argv) ? { server: true } : {}) }
-        const adjustWorkers = kind === "test" && direct && !serial
-        return withHeavySlot(kind, task, cwd, options, (held) => captureCommand(adjustWorkers ? testWorkerArgs(argv, held) : argv, cwd, held.options))
+        return asToolRun(
+            await runHeavy({
+                kind, label: task, cwd, argv, onSpawn,
+                restartable: restartableArgv(argv, cwd, kind),
+                server: kind !== "test" && isServer(argv),
+                workers: kind === "test" && serial ? 1 : undefined,
+                workerFlags: direct ? "argv" : "none",
+            }),
+        )
     }
-    return captureTool(tool === "node" ? process.execPath : tool, args, cwd, spawned)
+    return captureTool(tool === "node" ? process.execPath : tool, args, cwd, onSpawn === undefined ? {} : { onSpawn })
 }
 
 /**

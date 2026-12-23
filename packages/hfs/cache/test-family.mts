@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { childrenInTurn, completedNode, isMeasured, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { canonicalJson, recordLine, toLazyRecord } from './jsonl.mjs';
 import { keyWithReads, readsContext, readsJson, readsOfData, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
@@ -235,6 +235,10 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
       let outcome: RunOutcome;
       try {
         outcome = await jest.run(toRun, scratch);
+      } catch (error) {
+        // A run that was only measured leaves no record, so what its reporter had journaled goes too.
+        if (isMeasured(error) && journal !== undefined) fs.rmSync(journal.file, { force: true });
+        throw error;
       } finally {
         clearInterval(timer);
       }
@@ -407,12 +411,16 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
       }
       let status = 0;
       let output = '';
+      const children = childrenInTurn();
       for (const chunk of chunks) {
         const args = chunk.length > 0 ? [...base, '--runTestsByPath', ...chunk] : base;
-        const result = completedNode(await runHeavyNode(execute, { kind: 'test', cacheMode: everything ? 'no-cache' : 'cache', label: `app check test jest ${project} coverage`, args, cwd: root, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: coverageDir }, maxBuffer: 256 * 1024 * 1024 }), 'jest coverage');
+        const ran = await children.of(() => runHeavyNode(execute, { kind: 'test', cacheMode: everything ? 'no-cache' : 'cache', label: `app check test jest ${project} coverage`, args, cwd: root, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: coverageDir }, maxBuffer: 256 * 1024 * 1024 }));
+        if (ran === undefined) continue;
+        const result = completedNode(ran, 'jest coverage');
         status = status || (result.status ?? 1);
         output += `${result.stdout}${result.stderr}`;
       }
+      children.end();
       return { status, output };
     },
     readCoverage(coverageDir, skip) {

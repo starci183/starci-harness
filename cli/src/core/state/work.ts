@@ -4,7 +4,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { mainCheckout, repositoryRoot, samePath } from "../../shared/git.js"
 import { locateTree } from "../../shared/tree.js"
-import { ensureLedgerId, findLedgerId } from "./ledger.js"
+import { ensureLedgerId, findLedgerId } from "../../shared/state/ledger.js"
 
 /** The folder of a repository that holds its product Work; the repository that has it is a Work root. */
 export const WORK_DIR = ".starciwork"
