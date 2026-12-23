@@ -67,7 +67,7 @@ Defaults below are from Core (`@starci/grammar/core/theme.css`) and `tones-info.
 | `--field-foreground` | field | `var(--foreground)` | `var(--foreground)` | Input value ink inside form fields |
 | `--field-placeholder` | field | `var(--muted)` | `var(--muted)` | Placeholder ink inside empty form fields |
 | `--field-border` | field | `transparent` | `transparent` | Resting border colour of form fields |
-| `--font-sans` | typography | `ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` | same | Primary UI and reading sans-serif font stack |
+| `--font-sans` | typography | `ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` | same | Primary UI and reading sans-serif font stack, set by the app's font module ([PROJECT-BRAND-5](../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it)) |
 | `--font-mono` | typography | `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` | same | Monospace font stack for code, IDs, and terminal output |
 | `--radius` | shape | `0.5rem` | `0.5rem` | Base corner radius from which all Grammar corner roles derive |
 | `--surface-shadow` | elevation | `0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07)` | `0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07)` | Elevation shadow for raised cards and popovers |

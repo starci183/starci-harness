@@ -93,3 +93,33 @@ Enforced by (R445, `packages/hfs/runtime/scripts/hfs/rules/brand-one.mts`):
 - `FE_BRAND_CANVAS_TOKENS_STALE`: `.starcistacks/canvas/tokens.css` is absent or is not what the brand file generates.
 
 The colour literals in TypeScript, in CSS and in inline styles are the lint of R61 ([FE-CSS-3](../code/fe/ui.md#fe-css-3-colour-lives-in-one-brand-file): eslint `no-raw-brand-value`, which also refuses a Tailwind arbitrary named colour and a default-palette class, and stylelint `raw-brand-value`, which also refuses a named colour in a colour property).
+
+## PROJECT-BRAND-5 One module loads the typeface, `<body>` carries it, and the app serves it
+
+One module of the app's brand code holds the face (`modules/brand/font.ts`, or the brand package several apps share), and the root layout puts its class on `<body>` once:
+
+```tsx
+// modules/brand/font.ts
+import { Inter } from "next/font/google"   // next/font/local for a font file of your own
+
+const brandFont = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans", display: "swap" })
+
+/** The class of `<body>`: it defines `--font-sans` and sets the family. */
+export const brandFontClass: string = `${brandFont.variable} ${brandFont.className}`
+
+// the root layout, and the document `global-error.tsx` draws in its place
+<body className={brandFontClass}>
+```
+
+- **`<body>`, once.** Every page inherits it, and so does every overlay, which is portalled to `<body>`. The class carries `className` beside `variable`, because an overlay outside `GrammarRoot` inherits a family and does not read the variable.
+- **`--font-sans` is the only name.** Grammar reads it and nothing else. No component, page or stylesheet names a font family, and no CSS sets the variable again beside the module. A demo that draws another company's product keeps that product's face.
+- **`vietnamese` is always among the subsets** when the app has Vietnamese: a subset that is not listed is not preloaded, so the marked letters show in the fallback face first.
+- **The app's own origin.** Next fetches the face at build and serves it with the app: no link, `@import` or preconnect to `fonts.googleapis.com` or `fonts.gstatic.com`.
+- **A page with a Content-Security-Policy says `font-src 'self'`**, exactly that.
+- **Which face is the brand's choice.** Core's theme is drawn for Inter. An app that wants the system face says so on purpose, in this module or in its brand sheet.
+
+Why the policy line: the public Harness Monitor sent `default-src 'none'` with no `font-src`, so the browser refused every font file and drew the page in Arial while the code was right. No build, test or
+gallery picture showed it, because the pictures were taken without the policy. So the proof is the served page: the computed `font-family` is the brand's face, and the console has no policy error.
+
+Enforced by R464 (`FE_FONT_LOAD`, `packages/hfs/runtime/scripts/hfs/rules/font-load.mts`), an error in `--env local` and `--env prod`, at `--level dev` too: a Google Fonts URL, a
+`next/font/google` call without `vietnamese` in an app that has Vietnamese, and a page policy that refuses the app's own font files.

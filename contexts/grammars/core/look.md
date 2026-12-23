@@ -54,7 +54,7 @@ Choice: [Type](../../ui/presentation.md#type). Core keeps Common's roles and cha
 
 | Thing | In Core |
 | --- | --- |
-| face | `--font-sans`: Inter when the app loads it, else the system face |
+| face | `--font-sans`: drawn for Inter, which the app loads ([PROJECT-BRAND-5](../../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it)), else the system face |
 | page title | the `3xl` step with a tight tracking, for every `titleScale` |
 | overlay title | the `lg` step |
 | field label, `Badge` | medium weight |
