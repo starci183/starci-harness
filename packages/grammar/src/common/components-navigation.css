@@ -1360,6 +1360,17 @@
 
     /* A group heading row: one cell across the table, 12 / 600 muted over a `--border` line, no fill; its label at the start and its fact at the end. */
 
+    /* AN OPEN ROW'S DETAIL (0.64.121): a row of its own across every column, no line between the record and what it opened to. Its content is a page's, so its words wrap. */
+    .starci-core-data-table-detail {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .starci-core-data-table :is(.starci-core-data-table-list-row, .starci-core-data-table-card) > .starci-core-data-table-detail {
+        margin-block-start: var(--grammar-row-gap);
+        cursor: auto;
+    }
+
     .starci-core-data-table-group-line {
         display: flex;
         min-width: 0;
@@ -3266,6 +3277,17 @@
     .starci-core-data-table-group-cell {
         white-space: normal !important;
     }
+    .starci-core-data-table .table__row.starci-core-data-table-detail-row .table__cell.starci-core-data-table-detail-cell {
+        padding-block-start: 0 !important;
+        vertical-align: top !important;
+        white-space: normal !important;
+        cursor: auto !important;
+    }
+    .starci-core-data-table .table__row[data-grammar-table-row-open="true"] .table__cell {
+        border-block-end-width: 0 !important;
+    }
+    /* The detail closes the record, so its row carries the line the record gave up, except the last row of the body. */
+    .starci-core-data-table .table__row.starci-core-data-table-detail-row { cursor: auto !important; }
     .starci-core-data-table-group-fact {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-regular) !important;

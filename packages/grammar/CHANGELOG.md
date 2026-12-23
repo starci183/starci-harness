@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.121 - 2026-12-23
+
+- `DataTable renderDetail`: an open row's detail stands in a row of its own across every column (under the row's values on a phone), with no line between record and detail. A press inside it never runs the row's action, and it never counts as a selected row.
+
 ## 0.64.120 - 2026-12-23
 
 - Tabs: a tab under a strip's page control counts as cut (the control's cover is measured, in either direction) and the selected tab is brought clear of it; the control's gutter is as wide as the 40px control.

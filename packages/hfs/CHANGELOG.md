@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.67 - 2026-12-23
+
+- Pins Grammar 0.64.121; `list-table.md`: an open row's detail is `DataTable renderDetail`, never content in a cell.
+
 ## 6.18.66 - 2026-12-23
 
 - The canon pins take `@starci/grammar` 0.64.120 and `@starci/gallery` 0.1.66.
