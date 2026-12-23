@@ -103,8 +103,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: FE-BOUNDARY-1 Error, not-found and loading files mount a feature owner · FE-BOUNDARY-2 Server first; `"use client"` only where a slot allows it · FE-BOUNDARY-3 The client providers are one file under the locale layout · FE-BOUNDARY-4 A cookie the front end writes states its attributes
 - [code/fe/comment.md](../code/fe/comment.md) · 1 KB — What a front-end comment says beyond the shared law.
   - sections: FE-COMMENT-1 Document the constraint a name cannot carry, and nothing else
-- [code/fe/data.md](../code/fe/data.md) · 5 KB — How a unit reads and writes server data and which store owns which state.
-  - sections: FE-DATA-SWR One SWR hook per operation, and it returns the feature's data · FE-DATA-KEY A key carries every identity that changes the answer · FE-DATA-COMMAND A user-started write runs through a domain command hook · FE-STATE-1 Each kind of state has one owner · FE-STORAGE Browser storage goes through `modules/storage`
+- [code/fe/data.md](../code/fe/data.md) · 7 KB — How a unit reads and writes server data and which store owns which state.
+  - sections: FE-DATA-SWR One SWR hook per operation, and it returns the feature's data · FE-DATA-HEAD The document head and the preview image read as a guest, in a `.server.ts` file · FE-DATA-KEY A key carries every identity that changes the answer · FE-DATA-COMMAND A user-started write runs through a domain command hook · FE-STATE-1 Each kind of state has one owner · FE-STORAGE Browser storage goes through `modules/storage`
 - [code/fe/error.md](../code/fe/error.md) · 2 KB — How a front-end failure is represented and where it goes: a read failure becomes a region status (README), a command failure a field error or a toast, a render failure a boundary ...
   - sections: FE-ERROR-2 A failure is kept, typed and never folded into empty data · FE-ERROR-3 Hard stops where silence would be wrong · FE-ERROR-4 Server text never becomes the reason a user reads
 - [code/fe/folder.md](../code/fe/folder.md) · 11 KB — Which directory and which file a piece of front-end code gets.
@@ -174,7 +174,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [grammars/offset-pop/layout.md](../grammars/offset-pop/layout.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: A place or a job · How each place is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
   - ids: offset-pop
-- [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 14 KB — What each kind of thing looks like in `offset-pop`.
+- [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 15 KB — What each kind of thing looks like in `offset-pop`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
   - ids: offset-pop
 - [grammars/theme-contract.md](../grammars/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
@@ -205,7 +205,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: PROJECT-1, R399, app.agent-output, app.browser, app.browser-config, app.build-output, app.ci, app.ci-authorize-deploy-key, app.ci-cache-verify, app.ci-db, app.ci-deploy, app.ci-desktop-release, app.ci-e2e, app.ci-images, app.ci-stack-deploy, app.db, app.db.bootstrap, app.db.migrations, app.db.migrations.archive, app.db.pending, app.declaration, app.dependabot, app.deploy, app.desktop and 173 more
 - [project/README.md](../project/README.md) · 15 KB — What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read for each kind of task.
   - sections: PROJECT-1 A project is one app root that declares its sides and holds the Work of each · PROJECT-2 Work travels from a goal to a settled commit · PROJECT-3 An app's shared code lives in root workspace packages · Where to read for a task · Files
-- [project/anatomy.md](../project/anatomy.md) · 50 KB — The canonical tree of an app, one per place (the app root, `be/`, `fe/`).
+- [project/anatomy.md](../project/anatomy.md) · 51 KB — The canonical tree of an app, one per place (the app root, `be/`, `fe/`).
   - sections: Why the tree is shaped this way · Regenerating and the drift check · Read with · Tree
 - [project/branches.md](../project/branches.md) · 19 KB — An app repository has two long-lived branches and one way between them (PROJECT-BRANCH-1, PROJECT-BRANCH-2); the harness repository itself has the same two lines under its own ...
   - sections: PROJECT-BRANCH-1 An app has exactly two long-lived branches, `main` and `dev` · PROJECT-BRANCH-2 A lane lands on `dev` itself: one squashed commit, right after its gate · PROJECT-BRANCH-4 An app's lanes may land into an integration branch; `dev` moves to it only when the owner asks · PROJECT-BRANCH-3 The harness repository itself has `dev` and `main` too
@@ -260,8 +260,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Where it lives · API · Look
 - [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/button.md](../ui/components/button.md) · 20 KB — Contract: Button.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
+- [ui/components/button.md](../ui/components/button.md) · 21 KB — Contract: Button.
+  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Send a link to a service (`ShareTargets`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
 - [ui/components/calendar-day.md](../ui/components/calendar-day.md) · 1 KB — Name one date's region without selecting a date.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/card.md](../ui/components/card.md) · 16 KB — Contract: Card.
@@ -332,7 +332,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
 - [ui/components/text.md](../ui/components/text.md) · 11 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Headings inside a document (ARTICLE-HEADINGS) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
-- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 9 KB — Contract: Toast and Alert.
+- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 10 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 6 KB — Contract: Upload.
   - sections: Job · Where it lives · Choose · One image · API · States · Keyboard and announcements · Look
