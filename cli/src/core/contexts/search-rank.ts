@@ -1,6 +1,6 @@
 import type { Chunk } from "./search-corpus.js"
 
-export const STOPWORDS = new Set(
+const STOPWORDS = new Set(
     "a an and are as at be by can do does for from has have how i in is it its my of on or the that this to was what when where which who why with without".split(" "),
 )
 
@@ -11,7 +11,7 @@ const DOUBLED = /([b-df-hj-km-np-rtv-y])\1$/
 const undouble = (word: string): string => (DOUBLED.test(word) ? word.slice(0, -1) : word)
 
 /** A light English stemmer: plural and -ing/-ed endings only, so ids and code names stay recognisable. */
-export const stem = (word: string): string => {
+const stem = (word: string): string => {
     if (/\d/.test(word) || word.length <= 3) return word
     if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`
     if (word.endsWith("sses")) return word.slice(0, -2)

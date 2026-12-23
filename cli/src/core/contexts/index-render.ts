@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { ruleIdsIn } from "../../shared/rule-paths.js"
 import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
+import { isPickIndex } from "./pick-index.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 
 /** The index's place under contexts/: beside the project map, linking every other file of the tree. */
@@ -88,19 +89,20 @@ const entryOf = (contexts: string, path: string): string[] => {
     ]
 }
 
+const REPEATING: ReadonlySet<string> = new Set([INDEX_FILE, ...SECTIONED_DOCS.map((doc) => doc.index), ...SLICE_SIDES.map((side) => `project/${sliceFile(side)}`)])
+
 /**
- * The generated files of contexts/ that repeat another file, relative to contexts/: this index, the anatomy slices (which
- * repeat anatomy.md) and the section indexes (each repeating its SECTIONED_DOCS source). Neither the index nor the search corpus lists them.
+ * Whether a file, relative to contexts/, is generated from another and repeats it: this index, the anatomy slices (which repeat anatomy.md), the
+ * section indexes (each repeating its SECTIONED_DOCS source) and the indexes of choices (the pick files). Neither the index nor the search corpus lists them.
  */
-export const repeatingFiles = (): Set<string> => new Set([INDEX_FILE, ...SECTIONED_DOCS.map((doc) => doc.index), ...SLICE_SIDES.map((side) => `project/${sliceFile(side)}`)])
+export const isRepeating = (file: string): boolean => REPEATING.has(file) || isPickIndex(file)
 
 /**
  * The contexts index: every file of the tree with its size, a one-line summary, its sections and the rule or record ids it
  * names. A Kernel reads it instead of the whole tree, then opens only the files its tasks need.
  */
 export const renderIndex = (contexts: string): string => {
-    const skipped = repeatingFiles()
-    const files = treeFiles(contexts).filter((path) => !skipped.has(path))
+    const files = treeFiles(contexts).filter((path) => !isRepeating(path))
     const lines = [
         "# Contexts index",
         "",

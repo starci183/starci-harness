@@ -3,41 +3,36 @@ import { join, relative } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { choiceIds, isDottedId } from "./anchors-parse.js"
-import { gapsOf, meet, sameFacts } from "./pick-facts.js"
-import type { FactRule } from "./pick-facts.js"
 
 /**
  * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<name>.yaml` owns one choice
  * (its question, its rows, each a situation), `<name>` being the choice id without `.choose`; `contexts/grammars/<family>/pick/<job>/<name>.yaml`
  * holds the rows one Grammar family answers itself (`answers: <choice id>`), or a whole choice only that family has (`id`). This module reads
- * them and says what is wrong with them; what they answer is pick.ts. They suggest, they never refuse app code: the check is of the harness's own files.
+ * them and says what is wrong with them; one family's view of them is pick.ts, its index pick-index.ts. They suggest, they never refuse app code: the
+ * check is of the harness's own files.
  */
 
 const WHEN_CHARS = 140
 const HOW_CHARS = 200
-const CODE_LINES = 6
 
 /** `use` of a row whose answer is no component (then `how` says what is done instead), and of one each family answers in its own file. */
 export const NO_COMPONENT = "none"
 export const BY_GRAMMAR = "by-grammar"
 
 const words = z.string().trim().min(1)
-const fact = z.union([z.number(), z.string(), z.boolean(), z.tuple([z.number().nullable(), z.number().nullable()])])
-// What a row asks of the counted facts; a list where one of several counts is enough (four options, or a long name).
-const factRule = z.record(z.string().regex(/^[a-z][a-zA-Z]*$/), fact)
-const facts = z.record(z.string().regex(/^[a-z][a-zA-Z]*$/), z.union([z.number(), z.string(), z.boolean()]))
-const code = z.string().refine((text) => text.trimEnd().split("\n").length <= CODE_LINES, { message: `code is longer than ${String(CODE_LINES)} lines` })
 
 /** What one family draws a situation with. */
 const answerFields = {
     use: z.string().regex(/^(?:none|by-grammar|[A-Z][A-Za-z0-9]*)$/, { message: "use is ONE exported component, `none` or `by-grammar`: the variant and the partner go in `how`" }),
     how: words.max(HOW_CHARS).optional(),
     not: z.record(z.string(), words).optional(),
-    code: code.optional(),
+    // the lint, type or law that refuses the wrong one; a row without it is judgement
     check: words.optional(),
     story: words.optional(),
     why: words.optional(),
 }
+
+const VIETNAMESE_MARK = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
 
 const see = z.union([words, z.array(words).min(1)]).optional()
 
@@ -45,22 +40,19 @@ const see = z.union([words, z.array(words).min(1)]).optional()
 const rowSchema = z.strictObject({
     row: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     when: words.max(WHEN_CHARS),
-    if: z.union([factRule, z.array(factRule).min(1)]).optional(),
-    say: z.array(words).min(2).max(4),
     ...answerFields,
     use: answerFields.use.optional(),
     see,
 }).refine((row) => row.use !== undefined || row.see !== undefined, { message: "a row names its component (`use`), or the choice that answers it (`see`)" })
 
-const caseSchema = z.strictObject({ say: words, facts: facts.optional(), is: words })
-
 const choiceSchema = z.strictObject({
     id: words,
     ask: words,
+    // the choice in the words a Vietnamese request uses: the tree is English, and this is all a Vietnamese search finds it by
+    vi: words.optional(),
     look: z.array(words).min(1),
     see,
     rows: z.array(rowSchema).min(1),
-    cases: z.array(caseSchema).min(1),
 })
 
 const familySchema = z.strictObject({
@@ -70,9 +62,8 @@ const familySchema = z.strictObject({
 
 const jobsSchema = z.object({ jobs: z.array(z.object({ job: words, reader: words })).min(1) })
 
-export type PickRow = z.infer<typeof rowSchema>
-export type PickCase = z.infer<typeof caseSchema>
-type FamilyRow = z.infer<typeof familySchema>["rows"][number]
+type PickRow = z.infer<typeof rowSchema>
+type OwnRow = z.infer<typeof familySchema>["rows"][number]
 
 /** One choice as its file holds it: in every family (`family` undefined), or in the one family that has the situation. */
 export interface PickChoice {
@@ -81,10 +72,10 @@ export interface PickChoice {
     readonly file: string
     readonly family: string | undefined
     readonly ask: string
+    readonly vi?: string | undefined
     readonly look: readonly string[]
     readonly see?: string | readonly string[] | undefined
     readonly rows: readonly PickRow[]
-    readonly cases: readonly PickCase[]
 }
 
 /** One fault of the pick files: where, and what to write instead. */
@@ -98,7 +89,7 @@ export interface PickTree {
     readonly jobs: readonly { readonly job: string; readonly reader: string }[]
     readonly families: readonly string[]
     readonly choices: readonly PickChoice[]
-    readonly answers: ReadonlyMap<string, ReadonlyMap<string, { readonly file: string; readonly row: FamilyRow }>>
+    readonly answers: ReadonlyMap<string, ReadonlyMap<string, { readonly file: string; readonly row: OwnRow }>>
     readonly faults: readonly PickFault[]
 }
 
@@ -128,7 +119,7 @@ export const readPicks = (knowledge: string): PickTree => {
     const faults: PickFault[] = []
     const choices: PickChoice[] = []
     const families = familiesOf(knowledge)
-    const answers = new Map(families.map((family) => [family, new Map<string, { file: string; row: FamilyRow }>()]))
+    const answers = new Map(families.map((family) => [family, new Map<string, { file: string; row: OwnRow }>()]))
     const indexFile = join(knowledge, "ui", "pick", "index.yaml")
     const jobs = existsSync(indexFile) ? jobsSchema.parse(parse(read(indexFile))).jobs : []
     const parsed = <T>(name: string, schema: z.ZodType<T>, doc: unknown): T | undefined => {
@@ -212,37 +203,19 @@ export const familyComponents = (knowledge: string, families: readonly string[])
     )
 }
 
-/** The counts a row asks for: none, one, or several of which one is enough. */
-export const rulesOf = (row: PickRow): readonly FactRule[] => [row.if ?? []].flat()
-
-const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
-
-/** What is wrong with the rows and cases of one choice, on its own. */
+/** What is wrong with the rows of one choice, on its own. */
 const choiceFaults = (choice: PickChoice): string[] => {
     const out: string[] = []
     const names = choice.rows.map((row) => row.row)
+    if (choice.vi === undefined || !VIETNAMESE_MARK.test(choice.vi)) out.push("needs `vi`: one line of what a person asks for here, in Vietnamese with its marks")
     for (const name of new Set(names.filter((one, at) => names.indexOf(one) !== at))) out.push(`has two rows ${name}`)
     for (const row of choice.rows) {
-        if (!row.say.some((say) => VIETNAMESE.test(say)) || row.say.every((say) => VIETNAMESE.test(say))) out.push(`${row.row}: say needs one phrase in Vietnamese with its marks and one in English`)
         if (row.use === NO_COMPONENT && row.how === undefined && row.see === undefined) out.push(`${row.row}: no component, so \`how\` says what is done instead`)
-        if (row.use !== undefined && row.use !== BY_GRAMMAR && row.check === undefined) out.push(`${row.row}: needs check, the lint, type or law that refuses the wrong one, or \`judgement\``)
-        if (!choice.cases.some((one) => one.is === row.row)) out.push(`no case leads to ${row.row}`)
-    }
-    const counted = choice.rows.filter((row) => row.if !== undefined)
-    for (const [at, left] of counted.entries()) for (const right of counted.slice(at + 1)) if (rulesOf(left).some((mine) => rulesOf(right).some((theirs) => meet(mine, theirs)))) out.push(`${left.row} and ${right.row} both match one set of facts`)
-    out.push(...gapsOf(counted.flatMap(rulesOf)))
-    for (const one of choice.cases) {
-        if (!names.includes(one.is)) out.push(`the case "${one.say}" leads to ${one.is}, which is no row`)
-        else if (one.facts !== undefined) {
-            const given = one.facts
-            const led = counted.filter((row) => rulesOf(row).some((rule) => sameFacts(rule, given))).map((row) => row.row)
-            if (led[0] !== one.is) out.push(`the facts of the case "${one.say}" lead to ${led[0] ?? "no row"}, not to ${one.is}`)
-        }
     }
     return out
 }
 
-/** Every fault of the pick files: their form, their ids, that each family answers every row once with a component it has, their references and their counted rows. */
+/** Every fault of the pick files: their form, their ids, that each family answers every row once with a component it has, and their references. */
 export const pickFaults = (knowledge: string): PickFault[] => {
     const tree = readPicks(knowledge)
     const faults = [...tree.faults]
@@ -271,7 +244,6 @@ export const pickFaults = (knowledge: string): PickFault[] => {
                 if (use === undefined) faults.push({ file: choice.file, detail: `${ref} has no answer in ${family}: write it in contexts/grammars/${family}/pick/${choicePath(choice.job, choice.id)}` })
                 else if (!allowed(family, use)) faults.push({ file: own?.file ?? choice.file, detail: `${ref} uses ${use}, which ${family} does not have: name one of its exported components, or write \`use: ${BY_GRAMMAR}\` and answer it in each family's file` })
                 if (own !== undefined && row.use !== undefined && row.use !== BY_GRAMMAR && allowed(family, row.use) && own.row.why === undefined) faults.push({ file: own.file, detail: `${ref} answers otherwise than the shared row, which ${family} could follow: say why` })
-                if (own !== undefined && row.use === BY_GRAMMAR && own.row.check === undefined) faults.push({ file: own.file, detail: `${ref} needs check` })
             }
         }
     }

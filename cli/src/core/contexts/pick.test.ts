@@ -1,39 +1,53 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import type { VerbContext } from "../../shared/verb.js"
 import { runtimeRoot } from "../state/ledger.js"
-import { gapsOf, meet, sameFacts } from "./pick-facts.js"
+import { regenerateContexts } from "./anatomy.js"
+import { BEGIN_MARKER, END_MARKER } from "./anatomy-render.js"
 import { pickFaults, readPicks } from "./pick-files.js"
-import { pickRanker } from "./pick-rank.js"
+import { pickIndexes } from "./pick-index.js"
 import { contextsPickVerb } from "./pick-verb.js"
-import { pickBook } from "./pick.js"
-import { chunksOf } from "./search-corpus.js"
+import { familyChoices } from "./pick.js"
+import { chunksOf, corpusFiles } from "./search-corpus.js"
 
 const CHOICE = `id: select.choose.role
 ask: How is a value picked?
+vi: "chọn một trong hai công cụ"
 look: [how many options]
 rows:
   - row: words
-    when: one value, 2 or 3 short options
-    if: { values: 1, options: [2, 3], label: [0, 16] }
+    when: one value, a few short names seen at a glance
     use: RadioGroup
-    say: ["chọn một trong hai công cụ", "pick one of two tools"]
-    check: judgement
+    not: { Select: "hides two answers behind a press" }
   - row: select
     when: one value, more options
-    if: [{ values: 1, options: [4, null] }, { values: 1, options: [2, 3], label: [17, null] }]
     use: by-grammar
-    say: ["chọn khung giờ", "pick a time slot"]
-cases:
-  - { say: "chọn một trong hai ngôn ngữ", facts: { values: 1, options: 2, label: 10 }, is: words }
-  - { say: "chọn khung giờ giao hàng", facts: { values: 1, options: 9, label: 5 }, is: select }
+  - row: view
+    when: the choice swaps the view
+    see: tabs.choose.role
 `
-const answer = (use: string, why = ""): string => `answers: select.choose.role\nrows:\n  - row: select\n    use: ${use}\n    check: judgement\n${why}`
+const TABS = `id: tabs.choose.role
+ask: What does the pick change?
+vi: "chuyển chế độ xem"
+look: [what changes]
+rows:
+  - { row: switch, when: the view changes, use: none, how: a link, check: judgement }
+`
+const KEYS = `id: keys.choose.role
+ask: How is a question answered?
+vi: "trả lời câu hỏi"
+look: [the thumb]
+rows:
+  - { row: order, when: an order of pieces, use: PickRow, check: judgement }
+`
+const answer = (use: string): string => `answers: select.choose.role\nrows:\n  - row: select\n    use: ${use}\n    check: judgement\n`
 const TREE = {
-    "contexts/ui/pick/index.yaml": 'jobs:\n  - { job: choose, reader: "picks a value" }\n',
+    "contexts/ui/pick/index.yaml": 'jobs:\n  - { job: go, reader: "moves on" }\n  - { job: choose, reader: "picks a value" }\n',
+    "contexts/ui/pick/go/tabs.role.yaml": TABS,
+    "contexts/grammars/offset-pop/pick/choose/keys.role.yaml": KEYS,
     "contexts/ui/pick/choose/select.role.yaml": CHOICE,
     "contexts/grammars/contract.yaml": "grammars: [core, offset-pop]\n",
     "contexts/grammars/core/pick/choose/select.role.yaml": answer("Select"),
@@ -62,79 +76,99 @@ const choice = (from: string, to: string): Readonly<Record<string, string>> => {
     return { "contexts/ui/pick/choose/select.role.yaml": CHOICE.replace(from, to) }
 }
 
-void test("a right tree of pick files has no fault, and each family gets its own answer", () => {
+void test("a right tree of pick files has no fault, and each family gets its own answers first and never another's", () => {
     assert.equal(faults({}), "")
     inTree({}, (_root, knowledge) => {
-        const book = pickBook(readPicks(knowledge))
-        assert.deepEqual(book.families.map((family) => book.answer("select.choose.role:select", family)?.use), ["Select", "PickRow"])
-        assert.deepEqual(book.families.map((family) => book.answer("select.choose.role:words", family)?.use), ["RadioGroup", "RadioGroup"])
-        assert.equal(book.has("select.choose.role:words"), true)
-        assert.equal(book.has("select.choose.role:word"), false)
-        assert.ok(book.near("select.choose.role:word").includes("select.choose.role:words"))
+        const tree = readPicks(knowledge)
+        const rows = (family: string): readonly string[] => familyChoices(tree, family).find((one) => one.id === "select.choose.role")?.rows.map((row) => `${row.row} ${row.use ?? row.see.join()}`) ?? []
+        assert.deepEqual(rows("core"), ["select Select", "words RadioGroup", "view tabs.choose.role"])
+        assert.deepEqual(rows("offset-pop"), ["select PickRow", "words RadioGroup", "view tabs.choose.role"])
+        assert.deepEqual(tree.families.map((family) => familyChoices(tree, family).map((one) => one.id)), [["tabs.choose.role", "select.choose.role"], ["tabs.choose.role", "select.choose.role", "keys.choose.role"]])
     })
 })
 
 void test("a broken pick file is a fault that names what to write", () => {
     assert.match(faults(choice("    use: RadioGroup\n", "    use: RadioGroup or Select\n")), /ONE exported component/)
     assert.match(faults(choice("    use: RadioGroup\n", "    use: RadioGruop\n")), /RadioGruop, which core does not have/)
+    assert.match(faults(choice("    use: RadioGroup\n", "    use: Select\n")), /Select, which offset-pop does not have.*by-grammar/)
     assert.match(faults(choice("    use: RadioGroup\n", "")), /or the choice that answers it/)
-    assert.match(faults(choice('say: ["chọn khung giờ", "pick a time slot"]', 'say: ["pick a slot", "pick a time slot"]')), /one phrase in Vietnamese/)
+    assert.match(faults(choice("    see: tabs.choose.role", "    see: tabs.choose.rule")), /names tabs\.choose\.rule/)
     assert.match(faults(choice("when: one value, more options", `when: ${"x".repeat(141)}`)), /when/)
     assert.match(faults(choice("  - row: select\n", "  - row: words\n")), /two rows words/)
     assert.match(faults(choice("id: select.choose.role", "id: select.choose.kind")), /choose\/select\.kind\.yaml/)
+    assert.match(faults(choice("look: [how many options]", "looks: [how many options]")), /look/)
+    assert.match(faults(choice('vi: "chọn một trong hai công cụ"', "vi: pick one of two tools")), /needs `vi`/)
     assert.match(faults({ "contexts/ui/pick/choose/broken.role.yaml": "id: [\n" }), /is not YAML/)
     assert.match(faults({ "contexts/grammars/offset-pop/pick/choose/select.role.yaml": "answers: select.choose.role\nrows:\n  - { row: words, use: PickRow, check: judgement }\n" }), /select has no answer in offset-pop/)
 })
 
-void test("counted rows never meet and leave no gap, and the facts of a case lead to its row", () => {
-    assert.match(faults(choice("options: [4, null]", "options: [3, null]")), /both match one set of facts/)
-    assert.match(faults(choice("options: [4, null]", "options: [6, null]")), /no counted row answers options 4 to 5/)
-    assert.match(faults(choice("options: 9, label: 5 }, is: select", "options: 2, label: 5 }, is: select")), /lead to words, not to select/)
-    assert.match(faults(choice('  - { say: "chọn khung giờ giao hàng", facts: { values: 1, options: 9, label: 5 }, is: select }\n', "")), /no case leads to select/)
-    assert.equal(sameFacts({ options: [2, 3] }, { options: 3, label: 40 }), true)
-    assert.equal(sameFacts({ options: [2, 3] }, { label: 4 }), false)
-    assert.equal(meet({ a: 1, b: [1, 4] }, { b: [4, null] }), true)
-    assert.deepEqual(gapsOf([{ n: [1, 2] }, { n: [3, null] }]), [])
+void test("a key the form does not have is a fault", () => {
+    for (const key of ["if: { options: [2, 3] }", 'say: ["chọn một"]', "code: <RadioGroup />"])
+        assert.match(faults(choice("    use: RadioGroup\n", `    use: RadioGroup\n    ${key}\n`)), new RegExp(`Unrecognized key.*${key.split(":")[0] ?? ""}`))
+    assert.match(faults({ "contexts/ui/pick/choose/select.role.yaml": `${CHOICE}cases:\n  - { say: "chọn", is: nothing }\n` }), /Unrecognized key.*cases/)
 })
 
-void test("what is counted in the code leads to a suggestion only where the component answers a counted row", () => {
+void test("the index of a family has one line a choice, by job, with the components of that family alone", () => {
     inTree({}, (_root, knowledge) => {
-        const book = pickBook(readPicks(knowledge))
-        assert.equal(book.suggest("Select", { values: 1, options: 2, label: 11 }, "core")?.use, "RadioGroup")
-        assert.equal(book.suggest("PickRow", { values: 1, options: 2, label: 11 }, "offset-pop")?.use, "RadioGroup")
-        assert.equal(book.suggest("Select", { values: 1, options: 9, label: 11 }, "core"), undefined)
-        assert.equal(book.suggest("Select", { options: 2 }, "core"), undefined)
-        assert.equal(book.suggest("Tabs", { values: 1, options: 7 }, "core"), undefined)
+        const [core = "", pop = ""] = pickIndexes(knowledge).map((one) => one.text)
+        const lines = (text: string): string[] => text.split("\n").filter((line) => /^(?:##|-) /.test(line))
+        const shared = ["## go: moves on", "- tabs.choose.role: What does the pick change? no component", "## choose: picks a value"]
+        assert.deepEqual(lines(core), [...shared, "- select.choose.role: How is a value picked? Select, RadioGroup"])
+        assert.deepEqual(lines(pop), [...shared, "- select.choose.role: How is a value picked? PickRow, RadioGroup", "- keys.choose.role: How is a question answered? PickRow"])
     })
 })
 
-void test("a pick file is searched by its ids, and its cases are not", () => {
+void test("the generator writes the index of each family, and neither the contexts index nor the search corpus repeats it", () => {
+    const harness = {
+        "contexts/hfs/slots.yaml": "slots: []\n",
+        "contexts/hfs/rules.yaml": "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n",
+        "contexts/code/be/.keep": "",
+        "contexts/code/fe/.keep": "",
+        "contexts/project/anatomy.md": `# Anatomy\n\n${BEGIN_MARKER}\nstale\n${END_MARKER}\n`,
+    }
+    inTree(harness, (root, knowledge) => {
+        const written = regenerateContexts(knowledge)
+        for (const file of ["contexts/grammars/core/pick.md", "contexts/grammars/offset-pop/pick.md"]) {
+            assert.ok(written.includes(file), file)
+            assert.ok(!corpusFiles(root).includes(file), file)
+        }
+        assert.ok(!readFileSync(join(knowledge, "project", "index.md"), "utf8").includes("pick.md"))
+        assert.deepEqual(regenerateContexts(knowledge), [], "a second run changes nothing")
+    })
+})
+
+void test("a pick file is searched by its ids, and its choice in Vietnamese too", () => {
     const chunks = chunksOf("contexts/ui/pick/choose/select.role.yaml", CHOICE)
-    assert.deepEqual(chunks.map((chunk) => chunk.anchor), ["select.choose.role", "select.choose.role:words", "select.choose.role:select"])
-    assert.match(chunks[1]?.text ?? "", /chọn một trong hai công cụ/)
-    assert.ok(chunks.every((chunk) => !chunk.text.includes("ngôn ngữ")))
+    assert.deepEqual(chunks.map((chunk) => chunk.anchor), ["select.choose.role", "select.choose.role:words", "select.choose.role:select", "select.choose.role:view"])
+    assert.match(chunks[0]?.text ?? "", /chọn một trong hai công cụ/)
+    assert.match(chunks[1]?.text ?? "", /a few short names/)
     const own = chunksOf("contexts/grammars/core/pick/choose/select.role.yaml", answer("Select"))
     assert.deepEqual(own.map((chunk) => chunk.anchor), ["contexts/grammars/core/pick/choose/select.role.yaml#top", "contexts/grammars/core/pick/choose/select.role.yaml#select"])
 })
 
-const ask = async (root: string, flags: { readonly question?: string; readonly grammar?: string }, cwd = root): Promise<string> =>
-    (await contextsPickVerb.run({ cwd, json: false } as VerbContext, { question: flags.question, grammar: flags.grammar, limit: undefined, cwd: root })).message
+const ask = async (root: string, flags: { readonly id?: string; readonly grammar?: string }, cwd = root): Promise<string> =>
+    (await contextsPickVerb.run({ cwd, json: false } as VerbContext, { id: flags.id, grammar: flags.grammar, cwd: root })).message
 
-void test("contexts pick answers for one family: the flag's, the app's, or the one it says it assumed", async () => {
+void test("contexts pick prints the index or one choice, for the flag's family, the app's, or the one it says it assumed; it guesses nothing", async () => {
     const root = mkdtempSync(join(tmpdir(), "pick-verb-"))
     try {
         for (const [path, content] of Object.entries({ ...TREE, "app/hfs.json": '{ "sides": { "fe": { "grammar": "offset-pop" } } }' })) {
             mkdirSync(dirname(join(root, path)), { recursive: true })
             writeFileSync(join(root, path), content)
         }
-        const question = "chọn khung giờ"
-        assert.match(await ask(root, { question }), /^core \(assumed[\s\S]*1\. Select {2}select\.choose\.role:select/)
-        assert.match(await ask(root, { question }, join(root, "app")), /^offset-pop \(hfs\.json\)[\s\S]*1\. PickRow/)
-        assert.match(await ask(root, { question, grammar: "offset-pop" }), /^offset-pop \(--grammar\)[\s\S]*1\. PickRow/)
-        assert.doesNotMatch(await ask(root, { question, grammar: "offset-pop" }), /1\. Select/)
-        assert.match(await ask(root, { question: "zzz qqq" }), /Nothing fits[\s\S]*contexts\/ui\/pick\/choose\//)
-        await assert.rejects(async () => await ask(root, { question, grammar: "cubist" }), /no Grammar family/)
-        await assert.rejects(async () => await ask(root, {}), /needs the request/)
+        const id = "select.choose.role"
+        assert.match(await ask(root, {}), /^core \(assumed[\s\S]*# Choices of core[\s\S]*- select\.choose\.role: How is a value picked\? Select, RadioGroup$/)
+        assert.match(await ask(root, { id }), /^core \(assumed[\s\S]*itself:\n- select: [\s\S]*→ Select\n[\s\S]*every family:\n- words: [\s\S]*not Select: hides/)
+        assert.match(await ask(root, { id }, join(root, "app")), /^offset-pop \(hfs\.json\)[\s\S]*→ PickRow/)
+        assert.match(await ask(root, { id, grammar: "offset-pop" }), /^offset-pop \(--grammar\)[\s\S]*→ PickRow/)
+        const one = await ask(root, { id: `${id}:words` })
+        assert.match(one, /- words:/)
+        assert.doesNotMatch(one, /- select:/)
+        await assert.rejects(async () => await ask(root, { id: "chọn khung giờ" }), /never the words of a request/)
+        await assert.rejects(async () => await ask(root, { id: "select.choose.kind" }), /near: select\.choose\.role/)
+        await assert.rejects(async () => await ask(root, { id: `${id}:word` }), /its rows: select, words, view/)
+        await assert.rejects(async () => await ask(root, { id: "keys.choose.role" }), /of offset-pop alone/)
+        await assert.rejects(async () => await ask(root, { id, grammar: "cubist" }), /no Grammar family/)
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
@@ -146,14 +180,9 @@ void test("the pick files of this harness have no fault", () => {
     assert.deepEqual(pickFaults(shipped), [])
 })
 
-void test("every case of every choice is among the first three of contexts pick, in each family", () => {
-    const tree = readPicks(shipped)
-    const book = pickBook(tree)
-    const missed = tree.families.flatMap((family) => {
-        const rank = pickRanker(tree, book, family)
-        return tree.choices
-            .filter((one) => one.family === undefined || one.family === family)
-            .flatMap((one) => one.cases.filter((given) => !rank(given.say, 3).some((hit) => [hit.ref, ...hit.answers.map((own) => own.ref)].includes(`${one.id}:${given.is}`))).map((given) => `${family} ${one.id}:${given.is}: ${given.say}`))
-    })
-    assert.deepEqual(missed, [])
+// An agent reads the whole index of its family before it draws, so it stays under 2,000 tokens; these pages hold about 4.15 characters a token (o200k).
+const INDEX_CHARS = 8300
+
+void test("the index of each family stays short enough to be read whole", () => {
+    for (const { file, text } of pickIndexes(shipped)) assert.ok(text.length <= INDEX_CHARS, `${file} has ${String(text.length)} characters, over ${String(INDEX_CHARS)}: shorten the questions (\`ask\`)`)
 })

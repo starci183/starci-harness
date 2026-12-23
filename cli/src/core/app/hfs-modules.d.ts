@@ -10,7 +10,7 @@ declare module "@starci/hfs" {
     interface HfsIo {
         readonly cwd: string
         /** The CLI that runs @starci/hfs: its version is the starci-harness an app is judged and scaffolded at. */
-        readonly harness: { readonly version: string; /** The pick files (contexts/ui/pick), read by `shape review`; a release without the port ignores it. */ readonly pick?: unknown }
+        readonly harness: { readonly version: string }
         /** Replaces the process stdin of a verb that reads one (`secret set`): the value it returns stays in memory. */
         readonly stdin?: (() => string) | undefined
         /** The harness .config/secret.env's age identity, the last place `secret` looks: its path, and its reader (read only when needed). */

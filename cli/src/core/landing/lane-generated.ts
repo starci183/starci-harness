@@ -6,8 +6,8 @@ import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit, isCacheRecordPath, trac
 import type { LandProfileName } from "./land-profile.js"
 
 /**
- * The generated files of a harness lane (contexts/authority/lanes.md "Gate and land"): `contexts/project/index.md`, the slices of anatomy.md and the section
- * indexes record the size and first sentence of every page of the tree, so a lane that edits a page makes them stale, and the full release gate (`contexts
+ * The generated files of a harness lane (contexts/authority/lanes.md "Gate and land"): `contexts/project/index.md`, the slices of anatomy.md, the section
+ * indexes and the `pick.md` of each grammar record the size and first sentence of every page of the tree, so a lane that edits a page makes them stale, and the full release gate (`contexts
  * anatomy`) goes red on the first stale line after forty minutes. `lane gate` of a harness lane therefore regenerates them in its own worktree before it gates
  * and commits what changed as part of the lane, so a docs-changing lane never lands a stale index. A lane that changed nothing generated commits nothing.
  */

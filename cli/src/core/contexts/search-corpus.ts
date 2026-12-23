@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { choiceIds, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { repeatingFiles } from "./index-render.js"
+import { isRepeating } from "./index-render.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
 export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack", "project", "harness"] as const
@@ -11,7 +11,7 @@ export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack"
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
 /** Bumped whenever chunking changes, so an index built by another chunker reads as stale. */
-export const CHUNKER_VERSION = 6
+export const CHUNKER_VERSION = 7
 
 /** One searchable piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
@@ -58,7 +58,6 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
 
 /** The files searched, relative to the runtime root: contexts/, the op files and ops data, policy/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {
-    const skip = new Set([...repeatingFiles()].map((file) => `contexts/${file}`))
     const docs = ["README.md", "CONTRIBUTING.md", "cli/README.md", "packages/README.md"].filter((file) => existsSync(join(root, file)))
     return [
         ...filesUnder(root, "contexts", /\.(md|ya?ml)$/),
@@ -68,7 +67,7 @@ export const corpusFiles = (root: string): string[] => {
         ...filesUnder(root, "skills", /\.md$/),
         ...docs,
     ]
-        .filter((file) => !skip.has(file))
+        .filter((file) => !(file.startsWith("contexts/") && isRepeating(file.slice("contexts/".length))))
         .sort(byCodeUnit)
 }
 
@@ -259,23 +258,21 @@ const PICK_HEAD = /^(id|answers):\s*(\S+)/
 const PICK_ROW = /^ {2}- row:\s*([a-z0-9-]+)/
 
 /**
- * The chunks of a pick file: the choice by its id (`select.choose.role`) and each row by `<id>:<row>`, its request phrases (`say`) in its text.
- * What one family answers to a shared row is named by its file, since the id is the shared row's. The cases test the file and are not searched.
+ * The chunks of a pick file: the choice by its id (`select.choose.role`) and each row by `<id>:<row>`.
+ * What one family answers to a shared row is named by its file, since the id is the shared row's.
  */
 const pickChunks = (path: string, lines: readonly string[]): Chunk[] => {
     const head = lines.flatMap((line) => PICK_HEAD.exec(line)?.slice(1, 3) ?? [])
     const [kind, id = path] = head
-    const end = lines.findIndex((line) => line.startsWith("cases:"))
-    const body = end < 0 ? lines : lines.slice(0, end)
-    const starts = body.flatMap((line, at) => (PICK_ROW.test(line) ? [at] : []))
-    const text = (from: number, to: number | undefined): string => body.slice(from, to).join("\n").trim()
+    const starts = lines.flatMap((line, at) => (PICK_ROW.test(line) ? [at] : []))
+    const text = (from: number, to: number | undefined): string => lines.slice(from, to).join("\n").trim()
     const scope = scopeOf(path)
     const owns = kind === "id"
     const choice: Chunk = { anchor: owns ? id : `${path}#top`, aliases: owns ? [`${path}#top`] : [], path, line: 1, scope, title: `${path} › ${id}`, text: text(0, starts[0]) }
     return [
         choice,
         ...starts.map((from, at) => {
-            const row = PICK_ROW.exec(body[from] ?? "")?.[1] ?? ""
+            const row = PICK_ROW.exec(lines[from] ?? "")?.[1] ?? ""
             const place = `${path}#${row}`
             return { anchor: owns ? `${id}:${row}` : place, aliases: owns ? [place] : [], path, line: from + 1, scope, title: `${path} › ${id}:${row}`, text: text(from, starts[at + 1]) }
         }),

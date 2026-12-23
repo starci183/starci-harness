@@ -1,5 +1,4 @@
 import { defineVerb, WRITERS } from "../../shared/verb.js"
-import { loadPickBook } from "../contexts/pick.js"
 import { FORWARDED, runHfs } from "./hfs.js"
 
 /** `starci shape review <kind>s/<Name>`: prepare the next review round of a gallery record and print the reviewer's brief; the harness never calls a model, a reviewer that did not build it fills the round. */
@@ -11,7 +10,7 @@ export const shapeReviewVerb = defineVerb({
     schema: "starci/shape-review",
     forward: true,
     flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "shape", ["review", ...flags.args], false, undefined, { pick: loadPickBook() }),
+    run: (context, flags) => runHfs(context, "shape", ["review", ...flags.args], false),
 })
 
 /** `starci shape status`: where the review of each gallery record stands. */
@@ -23,7 +22,7 @@ export const shapeStatusVerb = defineVerb({
     schema: "starci/shape-status",
     forward: true,
     flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "shape", ["status", ...flags.args], true, undefined, { pick: loadPickBook() }),
+    run: (context, flags) => runHfs(context, "shape", ["status", ...flags.args], true),
 })
 
 /** `starci shape migrate`: the screens and the older records of a gallery as schema 2 records. */

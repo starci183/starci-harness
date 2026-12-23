@@ -9,7 +9,6 @@ import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts
 import type { HeavyCommandRun } from "@starci/hfs"
 import { loadPolicy } from "../config/policy.js"
 import { hostAgeIdentity } from "../config/secret-env.js"
-import type { PickBook } from "../contexts/pick.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { packageVersion } from "../version.js"
 import { ALLOW_SKEW_ENV, runSkew, writes, type Skew } from "./skew.js"
@@ -25,8 +24,6 @@ export type HfsVerb = "add" | "artifact" | "remove" | "check" | "ci" | "coverage
 export interface HfsHarness {
     readonly hostIdentity?: { readonly label: string; readonly read: () => string | undefined }
     readonly role?: string
-    /** The pick files (contexts/ui/pick), which ship with this CLI and not with @starci/hfs: what `shape review` compares a drawn component with. */
-    readonly pick?: PickBook
 }
 
 /** What one `starci app` run did: the @starci/hfs argv, its exit code and, under `--json`, what it printed. */
@@ -216,7 +213,7 @@ export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
  * `--json` to a verb that `printsJson` and carries what it printed in the one envelope on stdout. The CLI passes its own version as `harness`: it is the starci-harness an app is judged and scaffolded at,
  * never a pin bundled in @starci/hfs. The exit code is @starci/hfs's (0 clean, 1 findings or red, 2 refusal or usage, 3 an unarmed mutation).
  * `stdin`, when given, replaces the process stdin of a verb that reads one (`app secret set`): what it returns stays in memory
- * and reaches @starci/hfs alone. `extra` adds the role and the pick files of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
+ * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
  * environment (`hfsLimitsEnv`: the ESLint heap, the boot proof's budget) and the branch profile policy are set on this process
  * first, so the children it spawns inherit them.
  */
