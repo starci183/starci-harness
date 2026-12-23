@@ -12,7 +12,7 @@ import type { NoChildren } from "../../tier.js"
 export type AreaChartSeries<Row extends ChartRow> = {
     readonly key: keyof Row & string
     readonly label: string
-    /** One of Grammar's tones. Default: the next tone of the categorical order (`success`, `warning`, `danger`, `info`). */
+    /** One of Grammar's tones. Default: the next of the group hues (`group-2` for the first further series). */
     readonly tone?: ChartTone
 }
 

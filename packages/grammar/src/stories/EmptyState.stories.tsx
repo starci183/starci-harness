@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope, noop } from './fixtures.js';
 
@@ -91,6 +91,18 @@ const FIRST_RUN_STEPS: ReadonlyArray<G.EmptyNoticeStep> = [
  * notice's one primary action under its words, and the later steps are grey numbers. The steps read from the start edge inside the centred stack.
  */
 export const FirstRunSteps: Story = {
+  play: async ({ canvasElement }) => {
+    const steps = [...canvasElement.querySelectorAll('.starci-core-notice-step')];
+    await expect(steps.length).toBeGreaterThan(0);
+    // the mark stands on the first line of the step's title
+    for (const step of steps) {
+      const mark = step.querySelector('.starci-core-accordion-step')?.getBoundingClientRect();
+      const title = step.querySelector('.starci-core-notice-step-body')?.firstElementChild;
+      if (mark === undefined || title == null) throw new Error('a step without its mark or its title');
+      const line = title.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(title).lineHeight) / 2;
+      await expect(Math.abs((mark.top + mark.bottom) / 2 - line)).toBeLessThanOrEqual(1.5);
+    }
+  },
   render: () => (
     <Matrix maxWidth={560}>
       <State label="steps: one done, the second carries the action" direction="column">
@@ -251,6 +263,94 @@ export const LoneNoticeCentredInScrollBand: Story = loneStory('Lone notice centr
 
 /** A failed read that takes the whole pane stands where the empty one does. */
 export const LoneFailureCentredInPane: Story = loneStory('Lone failure centred in a pane', false, <G.EmptyNotice isError message="The note did not load" actionLabel="Try again" onAction={noop} />);
+
+/** A drawer whose body holds one notice, and how far that notice's stack stands from the body's middle. */
+const drawerStory = (name: string, placement: G.DrawerPlacement, children: ReactNode): Story => ({
+  name,
+  parameters: { layout: 'fullscreen' },
+  render: () => <G.Drawer title="Version history" description="Every approval makes a new version." closeLabel="Close" placement={placement} isOpen onOpenChange={noop}>{children}</G.Drawer>,
+  play: async () => {
+    await waitFor(() => {
+      const body = document.querySelector('.starci-core-drawer > .starci-core-overlay-body');
+      const notice = body?.querySelector('.starci-core-empty-notice');
+      if (body == null || notice == null) throw new Error('no notice in a drawer');
+      const parts = [...notice.children].map((part) => part.getBoundingClientRect());
+      const box = body.getBoundingClientRect();
+      const [top, bottom] = [Math.min(...parts.map((part) => part.top)), Math.max(...parts.map((part) => part.bottom))];
+      void expect(Math.abs((top + bottom) / 2 - (box.top + box.bottom) / 2)).toBeLessThanOrEqual(2);
+      // a side drawer is as tall as the window; a sheet is as tall as its content, so only the notice's own inset stands round it
+      if (placement === 'bottom') void expect(box.height).toBeLessThan(bottom - top + 80);
+      else void expect(box.height).toBeGreaterThan(window.innerHeight / 2);
+    });
+  },
+});
+
+/** Nothing yet, as the `empty` of the drawer's one list: the middle of the body. */
+export const LoneNoticeCentredInDrawer: Story = drawerStory('Lone notice centred in a drawer', 'right', <G.Section kind="list" ariaLabel="Versions" items={[]} empty={<G.EmptyNotice message="No version yet" />} />);
+
+/** A failed read straight in the body stands in the same place. */
+export const LoneFailureCentredInDrawer: Story = drawerStory('Lone failure centred in a drawer', 'right', <G.EmptyNotice isError message="The versions did not load" actionLabel="Try again" onAction={noop} />);
+
+/** A bottom sheet is as tall as its content, so the notice adds no height to it. */
+export const LoneNoticeCompactInSheet: Story = drawerStory('Lone notice compact in a sheet', 'bottom', <G.EmptyNotice message="No version yet" />);
+
+/** A tall head (a description, two commands, tabs) over panes that swap on a phone: the notice still stands in the middle of the space left, above the bottom navigation. */
+export const LoneNoticeUnderATallHead: Story = {
+  name: 'Lone notice under a tall head',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page
+          chrome="panes"
+          header={{
+            breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'home', label: 'Studio', href: '#home' }, { id: 'notes', label: 'Knowledge' }] },
+            title: 'Knowledge',
+            description: '0 notes, nothing to approve',
+            actions: <><G.Button variant="border" onPress={noop}>Try a question</G.Button><G.Button variant="primary" onPress={noop}>New note</G.Button></>,
+            tabs: { label: 'Views', items: [{ id: 'notes', label: 'Notes' }, { id: 'graph', label: 'Graph' }, { id: 'facts', label: 'Facts' }], selectedKey: 'notes', onSelect: noop },
+          }}
+        >
+          {lonePane('Note', false, <G.EmptyNotice message="No notes yet" description="Add a price list, a policy or a help page so the agent answers right." media={{ icon: BookGlyph }} actionVariant="border" actionLabel="Add a source" onAction={noop} />)}
+        </G.Page>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(offMiddle(canvasElement)).toBeLessThanOrEqual(24));
+  },
+};
+
+const SwappedPanes = ({ globals }: { readonly globals: Readonly<Record<string, unknown>> }) => {
+  const [isReading, setReading] = useState(false);
+  return (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page chrome="panes" header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'notes', label: 'Notes' }] }, title: 'Notes', actions: <G.Button variant="border" onPress={() => { setReading(true); }}>Read</G.Button> }}>
+          <G.PaneGrid label="Notes" areas={{ base: [isReading ? 'read' : 'list'], medium: ['list read'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+            <G.Pane area="list" content="full" label="List"><G.PaneSection><G.EmptyNotice mark="none" message="No note matches" /></G.PaneSection></G.Pane>
+            <G.Pane area="read" content="full" label="Note"><G.PaneSection grow><G.EmptyNotice message="No notes yet" description="Add a price list." media={{ icon: BookGlyph }} /></G.PaneSection></G.Pane>
+          </G.PaneGrid>
+        </G.Page>
+      )}
+    />
+  );
+};
+
+/** A pane that a phone shows only later: the notice in it is measured when it appears, not while it had no box, so it stands in the middle and not a head lower. */
+export const LoneNoticeShownLater: Story = {
+  name: 'Lone notice in a pane shown later',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => <SwappedPanes globals={globals} />,
+  play: async ({ canvasElement }) => {
+    const read = [...canvasElement.querySelectorAll('button')].find((button) => button.textContent === 'Read');
+    read?.click();
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await waitFor(() => expect(offMiddle(canvasElement)).toBeLessThanOrEqual(24));
+  },
+};
 
 /** Why there is nothing to show: one mark per reason, chosen by Grammar (`ErrorReason`). While the browser is offline, `failed` draws the offline mark. */
 export const ReadFailedByReason: Story = {

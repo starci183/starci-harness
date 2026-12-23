@@ -87,6 +87,9 @@
         padding: var(--grammar-inset-nested);
     }
 
+    /* The selected tick stands over the option's end edge: its own column is kept free, so it never covers a count or the last word. */
+    .starci-core-list-box .starci-core-list-box-item[data-grammar-list-ticked="true"] { padding-inline-end: calc(var(--grammar-inset-nested) + var(--grammar-icon-control) + var(--grammar-inline-gap)); }
+
     /*
      * Table: the column labels take the inline step above and below them, a body cell the row step; every cell takes the row step on its
      * sides, which the table's bleed (components-navigation.css) puts back outside the content edge, so the first and last words align with it.

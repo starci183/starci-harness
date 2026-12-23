@@ -290,12 +290,13 @@ rules:
       hooks/ holds React hooks (use*.ts, one hook per file): hooks/swr (one SWR wrapper per modules/api operation, plus
       SwrSideEffects.tsx), hooks/rhf (forms), hooks/zustand/<store> (a store and its hooks), hooks/socketio (sockets.ts,
       SocketIoSideEffects.tsx, enums/, types/), hooks/effects (app-wide side effects), hooks/reuseables (generic hooks) and
-      hooks/<domain>/ with exactly one <domain>.shared.ts for shared non-hook helpers of that domain. A file in hooks/ that is
+      hooks/<domain>/ with exactly one <domain>.shared.ts for shared non-hook helpers of that domain, and its
+      server readers <name>.server.ts (one guest query for a page's document head and preview image). A file in hooks/ that is
       none of these is a finding. The Apollo clients and their links, one file per query and mutation, the GraphQLResponse
       envelope, the generated wire types (from be/contracts/, through the root codegen) and the axios calls live in
       modules/api; the session lives in modules/auth; mutation feedback in modules/toast; environment reading in
       modules/config; every href builder in modules/routes; locale routing in modules/i18n; colour values in modules/brand.
-      Only hooks/swr imports the API transport operations; feature owners and other hooks consume those SWR hooks.
+      Only hooks/swr and those server readers import the API transport operations; feature owners and other hooks consume those SWR hooks.
       A helper name defined twice across hook files is a finding.
     rationale: |
       A rule that says what a hooks folder is also says where everything else goes, so nobody copies a helper sixteen

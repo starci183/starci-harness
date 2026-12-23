@@ -13,6 +13,8 @@
      * Common holds the shared structural base and universal component rules; Core holds only real core-family deltas.
      */
     .grammar-common-root[data-grammar-family="core"] {
+        /* The phone's bottom bar, less the device's safe area: the one number every part that stands over the bar reads. */
+        --grammar-bottom-bar-size: 4rem;
         min-width: 0;
         background: var(--background);
         color: var(--foreground);

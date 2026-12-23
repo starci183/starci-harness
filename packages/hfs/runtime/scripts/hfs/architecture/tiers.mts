@@ -31,6 +31,7 @@ interface TierVerdict extends ImportVerdict {
   toTier?: string | null;
   mayImport: string[];
   kindRestriction?: { from: string[]; to: string[] };
+  slotRestriction?: { from?: string[]; to?: string[] };
   fromKind?: string | null;
   toKind?: string | null;
   fromLayer: string;
@@ -59,7 +60,8 @@ interface TraversalState {
   work: TraversalFrame[];
 }
 
-function tierDirectionText({ fromTier, toTier, mayImport, kindRestriction, fromKind, toKind }: TierVerdict): string {
+function tierDirectionText({ fromTier, toTier, mayImport, kindRestriction, slotRestriction, fromKind, toKind }: TierVerdict): string {
+  if (slotRestriction?.to) return `a ${fromTier} may import of the ${toTier} tier only ${slotRestriction.to.join(', ')}`;
   if (!kindRestriction) return `a ${fromTier} may import only ${mayImport.join(', ') || 'nothing'}; it imports a ${toTier}`;
   const source = fromKind ?? 'no folder kind';
   const target = toKind ?? 'no folder kind';

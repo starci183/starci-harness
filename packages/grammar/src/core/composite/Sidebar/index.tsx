@@ -65,14 +65,15 @@ export type SidebarGroup = {
 /**
  * The rest of the destinations behind ONE item (0.64.49): after the groups the rail draws a separator and this item, whose press opens a menu of
  * the destinations in their groups. The item carries the SUM of the counts inside it; while the current page is one of them, the item is drawn
- * current and its label becomes that page's name. Collapsed, it is the glyph alone with the sum as its count.
+ * current, its label becomes that page's name and its count becomes that page's own (none when it has none): a count belongs to the entry it
+ * counts, and the menu says the others. Collapsed, it is the glyph alone with the same count.
  */
 export type SidebarMore = {
     readonly label: string
     readonly source: IconSource
     /** The destinations, grouped (the group label is the menu's section heading). Their ids are the sidebar's ids: `selectedKey` and `onAction` speak them. */
     readonly groups: ReadonlyArray<SidebarGroup>
-    /** The words of the sum ("5 waiting"); default is the count itself. */
+    /** The words of the sum ("5 waiting"); default is the count itself. While the item wears a page's name, that page's own `badgeLabel` speaks. */
     readonly badgeLabel?: string
 }
 
@@ -154,9 +155,12 @@ export const Sidebar = ({
     const moreItems = more?.groups.flatMap((group) => group.items) ?? []
     const moreCurrent = moreItems.find((item) => item.id === selectedKey)
     const moreSum = moreItems.reduce((sum, item) => sum + (typeof item.badge === "number" ? item.badge : 0), 0)
-    const moreBadgeText = iconButtonBadgeText(moreSum)
+    // the item wears the current page's name, so it carries that page's own count, never the sum of the others
+    const moreBadgeText = moreCurrent === undefined ? iconButtonBadgeText(moreSum) : iconButtonBadgeText(moreCurrent.badge, moreCurrent.badgeMax)
+    const moreBadgeLabel = moreCurrent === undefined ? more?.badgeLabel : moreCurrent.badgeLabel
     // the sum takes the most urgent tone of a count inside: danger before warning before the rest
-    const moreTone = (["danger", "warning", "accent", "success", "info"] as const).find((tone) => moreItems.some((item) => typeof item.badge === "number" && item.badge > 0 && item.badgeTone === tone)) ?? "neutral"
+    const sumTone = (["danger", "warning", "accent", "success", "info"] as const).find((tone) => moreItems.some((item) => typeof item.badge === "number" && item.badge > 0 && item.badgeTone === tone)) ?? "neutral"
+    const moreTone = moreCurrent === undefined ? sumTone : moreCurrent.badgeTone ?? "neutral"
     const moreName = moreCurrent?.label ?? more?.label ?? ""
     const moreEntries: ReadonlyArray<DropdownMenuEntry> = (more?.groups ?? []).map((group) => ({
         kind: "section",
@@ -283,7 +287,7 @@ export const Sidebar = ({
                         trigger={
                             <HeroButton
                                 variant="ghost"
-                                aria-label={moreBadgeText === null ? moreName : `${moreName}, ${more.badgeLabel ?? moreBadgeText}`}
+                                aria-label={moreBadgeText === null ? moreName : `${moreName}, ${moreBadgeLabel ?? moreBadgeText}`}
                                 className={sidebarItemClassName}
                                 data-component="SidebarMore"
                                 data-grammar-current={moreCurrent === undefined ? "false" : "true"}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { userEvent } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
@@ -86,7 +86,7 @@ const PressableTable = ({ onOpen }: { readonly onOpen: (id: string) => void }) =
   </G.Section>
 );
 
-/** The whole row opens the drawer on a click or on Enter at the focused row; the row command inside stays its own press. */
+/** The whole row opens the drawer on a click or on Enter at the focused row; the row command inside stays its own press. A phone draws the rows as a list, whose rows press the same way. */
 export const PressableTableRows: Story = {
   render: () => {
     const [opened, setOpened] = useState<string>('none');
@@ -98,14 +98,19 @@ export const PressableTableRows: Story = {
     );
   },
   play: async ({ canvasElement }) => {
-    const row = canvasElement.querySelector<HTMLElement>('[data-grammar-table-row="true"]');
-    if (row === null) throw new Error('a row renders');
+    const rows = () => canvasElement.querySelectorAll<HTMLElement>('[data-grammar-table-row="true"], .starci-core-data-table-list-row');
+    const opened = () => canvasElement.querySelector('[data-story-opened]')?.textContent;
+    const row = rows()[0];
+    if (row === undefined) throw new Error('a row renders');
     await userEvent.click(row.querySelector('[role="rowheader"], [role="gridcell"]') ?? row);
-    const second = canvasElement.querySelectorAll<HTMLElement>('[data-grammar-table-row="true"]')[1];
+    await waitFor(() => expect(opened()).toBe('inv-1'));
+    const second = rows()[1];
     if (second === undefined) throw new Error('a second row renders');
     second.focus();
     await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(opened()).toBe('inv-2'));
     // The command inside a row is its own press: it does not open the drawer.
     await userEvent.click(canvasElement.querySelectorAll<HTMLElement>('button')[0] as HTMLElement);
+    await expect(opened()).toBe('inv-2');
   },
 };

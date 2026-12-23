@@ -1,3 +1,4 @@
+import type { GroupTone } from "../../../groupTones.js"
 import type { GraphTone } from "../types.js"
 
 /**
@@ -15,8 +16,11 @@ export type KnowledgeState = "ready" | "pending" | "stale" | "error"
 export interface KnowledgeCluster {
     readonly id: string
     readonly name: string
-    /** The tone of its bubbles; left out, the clusters take the tones in turn. In the placed layout a `danger` cluster's region is outlined in the danger tone. */
-    readonly tone?: GraphTone
+    /**
+     * The tone of its bubbles; left out, the clusters take the group tones in turn (`group-1` to `group-10`, then muted). An app whose list can be filtered
+     * names it (`groupToneAt` of the cluster's place in the whole list), so a topic keeps its colour. In the placed layout a `danger` cluster's region is outlined in the danger tone.
+     */
+    readonly tone?: GraphTone | GroupTone
     /** One caption line under the cluster's name (the app's words: "asked 3 times, no document yet"). */
     readonly note?: string
 }

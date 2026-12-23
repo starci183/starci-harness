@@ -160,10 +160,15 @@ tiers:
     route:
       mayImport:
         - feature
+        - hooks
         - foundation
         - modules
         - transport
         - package
+      mayImportSlots:
+        hooks:
+          to:
+            - "fe.hooks#server"
     feature:
       mayImport:
         - feature
@@ -197,6 +202,7 @@ tiers:
         transport:
           from:
             - fe.hooks.swr
+            - "fe.hooks#server"
     foundation:
       mayImport:
         - foundation
@@ -3770,9 +3776,13 @@ slots:
       - index.ts
       - use<name>.ts
       - <domain>.shared.ts
+      - "*.server.ts"
     roles:
       entry: index.ts
       shared: <domain>.shared.ts
+      server: "*.server.ts"
+    entries:
+      - "*.server.ts"
     tests: none
     budget:
       file: 200

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react"
+import { useCallback, useEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react"
 import { useDrop } from "react-aria-components"
 import { BoardCardContext } from "../../boardCardContext.js"
+import { BoardStageNameContext, type SaidStage } from "../../boardStageNameContext.js"
 import { HorizontalScrollRegionPart } from "../HorizontalScrollRegion/index.js"
 import { ListRow } from "../../composite/ListRow/index.js"
 import { Badge } from "../../leaf/Badge/index.js"
@@ -104,6 +105,8 @@ export type BoardProps = {
     /**
      * The row that narrows the board: `Tabs kind="filter"`, a `SearchField` and its `Select`s, drawn above the columns as the same flat
      * wrapping row a `Section`'s `filter` draws, never a card. A loading board keeps its geometry; an error replaces the columns, not the row.
+     * A phone that shows one stage at a time puts the stage strip (`Tabs kind="filter"`) here: while its selected tab says the lone column's title and
+     * count, the column draws no head and the title is its accessible name.
      */
     readonly filter?: ReactNode
     /** Accessible names of the previous and next page controls of the scroller (the app's words). */
@@ -186,10 +189,12 @@ type StageProps = {
     readonly refusal: string | undefined
     readonly place: DropPlace | null
     readonly carriedId: string | undefined
+    /** The filter row above already says this lone stage's name and count: the head is not drawn, the name stays the column's accessible name. */
+    readonly isNamedAbove: boolean
 }
 
 /** One stage: the tinted column with its head, its refusal note and its cards (or its empty state), and a drop place while cards move. */
-const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId }: StageProps) => {
+const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId, isNamedAbove }: StageProps) => {
     const { ref, dropProps } = useBoardDrop(column.id, place)
     const slot = state === undefined || state === "refused" ? null : (
         <li className="starci-core-board-slot" data-grammar-board-slot={state} aria-hidden="true">
@@ -204,13 +209,14 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId 
             data-grammar-board-column={column.id}
             {...(state === undefined ? {} : { "data-grammar-drop": state })}
             // A keyboard or screen-reader drag focuses the stage it would drop on and reads its name.
-            {...(place === null ? {} : { role: "group", "aria-label": column.title, tabIndex: -1 })}
+            {...(place === null && !isNamedAbove ? {} : { role: "group", "aria-label": column.title })}
+            {...(place === null ? {} : { tabIndex: -1 })}
             {...dropProps}
         >
-            <div className="starci-core-board-column-head" data-contract="GAP-2">
+            {isNamedAbove ? null : <div className="starci-core-board-column-head" data-contract="GAP-2">
                 <Heading level={3} isLoading={isLoading}>{column.title}</Heading>
                 {column.count === undefined || isLoading ? null : <OverlayCountContext.Provider value="board"><span data-grammar-board-count="true"><Badge kind="count" tone="neutral">{String(column.count)}</Badge></span></OverlayCountContext.Provider>}
-            </div>
+            </div>}
             {refusal === undefined ? null : <p className="starci-core-board-refusal" data-grammar-board-refusal="true">{refusal}</p>}
             {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (
                 <BoardCardContext.Provider value="card">
@@ -270,7 +276,7 @@ const prefersReducedMotion = (): boolean => typeof window.matchMedia === "functi
  * Items in stages: peer columns side by side that scroll as one row, each column a tinted surface (`--surface-secondary`) with its title and
  * a count chip in its head and its items as white cards (a sales pipeline, a hiring funnel, a task board). An item is a real object, so it is
  * a card: the Board draws each `ListRow` on its own card face (a `<ul>` of rows per column, never `SurfaceCard`). Columns share one width from 16rem, and snap into view as the row
- * scrolls, so a phone shows one stage at a time. Each column answers for its own empty state; a loading board draws the
+ * scrolls, so a phone shows one stage at a time. A lone column fills the width, and draws no head while the strip in `filter` already says its name and count. Each column answers for its own empty state; a loading board draws the
  * columns it was given with placeholder rows (three each when it was given none). With `onMove` a card moves between stages
  * by drag or by keyboard, and a card with `onPress` opens by pressing anywhere on it. The drag is react-aria's (`useDrag`, `useDrop`): a mouse drags a card at once, a touch
  * screen lifts it on a long press, and a card held near the left or right edge of the stages scrolls them one stage at a time; a keyboard starts it with Enter on a focused
@@ -290,6 +296,9 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
     const [refusal, setRefusal] = useState<{ readonly columnId: string; readonly reason: string } | null>(null)
     const clearRefusalTimer = useRef<number | undefined>(undefined)
     useEffect(() => () => { if (clearRefusalTimer.current !== undefined) window.clearTimeout(clearRefusalTimer.current) }, [])
+    /** What the strips of the filter row say of the tab each has chosen. */
+    const [saidStages, setSaidStages] = useState<Readonly<Record<string, SaidStage | null>>>({})
+    const sayStage = useCallback((stripId: string, said: SaidStage | null) => setSaidStages((current) => ({ ...current, [stripId]: said })), [])
     const root = useRef<HTMLDivElement | null>(null)
     const scroller = useRef<HTMLDivElement | null>(null)
     /** When the last edge step ran (the drag event clock); the first step of a drag is never held back. */
@@ -306,7 +315,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
 
     const header = filter === undefined ? null : (
         <div className="starci-core-board-header" data-grammar-board-header="true" role="group" aria-label={label}>
-            <FilterRow filter={filter} isLoading={isLoading} />
+            <BoardStageNameContext.Provider value={sayStage}><FilterRow filter={filter} isLoading={isLoading} /></BoardStageNameContext.Provider>
         </div>
     )
     if (!isLoading && error !== undefined) {
@@ -315,6 +324,9 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
     const shown: readonly BoardColumn[] = isLoading && columns.length === 0
         ? Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: `loading-${index}`, title: " ", items: [], empty: null }))
         : columns
+    const lone = shown.length === 1 ? shown[0] : undefined
+    /** The lone column's head would only repeat the chosen tab: the same name, and no count the tab does not say. */
+    const isNamedAbove = lone !== undefined && Object.values(saidStages).some((said) => said !== null && said.label === lone.title && (lone.count === undefined || lone.count === said.count))
     const movable = onMove !== undefined && !isLoading
     /** The places a card can land: every stage, then the end band. */
     const targets: readonly Target[] = [
@@ -462,7 +474,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                 className="starci-core-board"
                 {...(isLoading ? { "aria-busy": true } : {})}
             >
-                <div className="starci-core-board-columns" data-contract="GAP-3">
+                <div className="starci-core-board-columns" {...(lone === undefined ? {} : { "data-grammar-board-lone": "true" })} data-contract="GAP-3">
                     {shown.map((column, index) => (
                         <BoardStage
                             key={column.id}
@@ -473,6 +485,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                             refusal={refusalOf(column.id)}
                             place={place}
                             carriedId={carriedId}
+                            isNamedAbove={isNamedAbove}
                         />
                     ))}
                 </div>

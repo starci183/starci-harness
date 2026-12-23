@@ -15,12 +15,20 @@ export type ProportionBarPart = {
     readonly id: string
     /** What the part is, drawn in the legend. */
     readonly label: string
-    /** The amount; each part is its share of the sum of all of them. A part of zero draws no segment but keeps its legend row. */
+    /** The amount; each part is its share of the sum of all of them, or of `total` when the bar has one. A part of zero draws no segment but keeps its legend row. */
     readonly value: number
     /** How the amount reads in the legend (a formatted number); defaults to the number. */
     readonly valueLabel?: string
     /** The part's tone; the parts take accent, success, warning, danger and neutral in order when it is left out. */
     readonly tone?: ProportionBarTone
+}
+
+/** The legend row of what the parts leave of `total`: its words, and what the amount reads as. */
+export type ProportionBarRest = {
+    /** What is left, e.g. "Free". */
+    readonly label: string
+    /** How what is left reads in the legend (a formatted number); defaults to the number. */
+    readonly valueLabel?: string
 }
 
 /** The track's height, HeroUI ProgressBar's own: sm 4px, md 8px (default), lg 12px, each at the vendor's corner for that size. */
@@ -30,7 +38,14 @@ export type ProportionBarProps = NoChildren & {
     /** Names the bar for assistive technology, e.g. "Receivables by age". */
     readonly label: string
     readonly parts: readonly ProportionBarPart[]
-    /** What shows in place of the bar when there are no parts or their sum is zero. Required: a bar answers for its empty state. */
+    /**
+     * The known whole the parts are measured against, in their unit (a storage quota): what they leave of it stays the empty track, never a part of its own.
+     * Left out, zero, or under the parts' sum, the whole is their sum and the bar is full.
+     */
+    readonly total?: number
+    /** Names what the parts leave of `total`: the last legend row, its dot in the track's colour. Drawn only while something is left. */
+    readonly rest?: ProportionBarRest
+    /** What shows in place of the bar when there is nothing to measure: the parts' sum is zero and there is no `total`. Required: a bar answers for its empty state. */
     readonly empty: ReactNode
     /** The first read has no data yet: one shimmering track with a legend of as many rows as it was given (three when none). */
     readonly isLoading?: boolean
@@ -46,15 +61,17 @@ type SegmentStyle = CSSProperties & { readonly "--starci-core-proportion-share":
 
 /**
  * One track split into segments, each part's share of the whole, with a legend under it (a dot in the part's tone, its label and
- * its amount as real text). The track is HeroUI ProgressBar's (8px at md, its corner, never a pill). A list for assistive technology: every item reads "label, amount". It draws no axis, no percentage
+ * its amount as real text). With a `total` the parts fill only their share of it and the rest of the track stays empty. The track is HeroUI ProgressBar's (8px at md, its corner, never a pill). A list for assistive technology: every item reads "label, amount". It draws no axis, no percentage
  * and no animation; two or three parts of one whole are this, many columns on one scale are the ext `BarChart`.
  */
-export const ProportionBar = ({ label, parts, empty, isLoading: ownLoading, error, size = "md" }: ProportionBarProps) => {
+export const ProportionBar = ({ label, parts, total, rest, empty, isLoading: ownLoading, error, size = "md" }: ProportionBarProps) => {
     const isLoading = useIsLoading(ownLoading)
     const ownsBusy = useRegionOwnsBusy()
     if (!isLoading && error !== undefined) return <ErrorView error={error} />
-    const sum = parts.reduce((total, part) => total + Math.max(0, part.value), 0)
-    if (!isLoading && (parts.length === 0 || sum === 0)) return <>{empty}</>
+    const sum = parts.reduce((amount, part) => amount + Math.max(0, part.value), 0)
+    const whole = total !== undefined && Number.isFinite(total) ? Math.max(sum, total) : sum
+    if (!isLoading && whole === 0) return <>{empty}</>
+    const left = whole - sum
     const shown: readonly ProportionBarPart[] = isLoading && parts.length === 0
         ? Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: `loading-${index}`, label: " ", value: 1 }))
         : parts
@@ -69,7 +86,7 @@ export const ProportionBar = ({ label, parts, empty, isLoading: ownLoading, erro
         >
             <BarTrack className="starci-core-proportion-track" size={size}>
                 {shown.map((part, index) => {
-                    const share = isLoading ? 100 / shown.length : (Math.max(0, part.value) / sum) * 100
+                    const share = isLoading ? 100 / shown.length : (Math.max(0, part.value) / whole) * 100
                     const style: SegmentStyle = { "--starci-core-proportion-share": `${share}%` }
                     return share === 0 ? null : (
                         <BarFill
@@ -90,6 +107,13 @@ export const ProportionBar = ({ label, parts, empty, isLoading: ownLoading, erro
                         <span className="starci-core-proportion-value">{isLoading ? null : part.valueLabel ?? String(part.value)}</span>
                     </li>
                 ))}
+                {rest === undefined || isLoading || left === 0 ? null : (
+                    <li className="starci-core-proportion-item">
+                        <span className="starci-core-proportion-dot" aria-hidden="true" data-grammar-proportion-rest="true" />
+                        <span className="starci-core-proportion-label">{rest.label}</span>
+                        <span className="starci-core-proportion-value">{rest.valueLabel ?? String(left)}</span>
+                    </li>
+                )}
             </ul>
         </div>
     )

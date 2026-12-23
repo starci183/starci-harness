@@ -424,18 +424,18 @@
         color: var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote[data-grammar-in-chat] {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote:is([data-grammar-in-chat], [data-grammar-on-accent]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
         border-radius: var(--offset-pop-control-radius) !important;
         background: var(--surface-secondary) !important;
         color: var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote[data-grammar-in-chat] .starci-core-quote-mark {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote:is([data-grammar-in-chat], [data-grammar-on-accent]) .starci-core-quote-mark {
         color: var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] blockquote.starci-core-quote[data-grammar-in-chat] .starci-core-quote-words {
+    .grammar-common-root[data-grammar-family="offset-pop"] blockquote.starci-core-quote:is([data-grammar-in-chat], [data-grammar-on-accent]) .starci-core-quote-words {
         font-size: var(--grammar-text-lg) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }

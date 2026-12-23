@@ -24,7 +24,7 @@ Choice `empty-state.choose.scope`: how large the state is, which decides its med
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | page | the state is the whole page: a first visit, a page with nothing yet, a paywall, a not-found (404), a server failure (500) | `scope="page"`, and its mark is an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage` | type: an `illustration` only with `systemPage`, on `scope="page"` |
-| line | a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section | `mark="none"`: the plain line, one muted 14 / 400 line at the region's start edge, no tile, no picture, no card; its action, if any, a small button after it | `DNA-COMMON-EMPTY-LINE-PLAIN`, `DNA-COMMON-EMPTY-LINE-NO-MARK`; type: `media` is refused with it |
+| line | a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section | `mark="none"`: the plain line, one muted 14 / 400 line at the region's start edge, no tile, no picture, no card; its action, if any, a small button after it, its own width on a phone too | `DNA-COMMON-EMPTY-LINE-PLAIN`, `DNA-COMMON-EMPTY-LINE-NO-MARK`; type: `media` is refused with it |
 | region | the state is inside a page: an empty Section, list or table that the reader can fill | `scope="region"` (the default), and its `media` is an `icon` | type: `illustration` is refused on a region |
 
 Why icons: a picture on every empty page is a picture the reader meets on every new screen, and each one has to be drawn, checked and kept in one style. The 404 and the 500 are the two pages with no
@@ -37,6 +37,7 @@ Choice `empty-state.choose.place`: where the notice stands (owner, 2026-12-23). 
 | page | the whole page has nothing, or could not be read | in the middle of the page body, both axes (`scope="page"`) | story `Media/Empty state` PageEmptyStateCentred |
 | line | a filter or a search found nothing | one line at the start of the list (`mark="none"`) | `DNA-COMMON-EMPTY-LINE-PLAIN` |
 | pane | it is alone in a big pane: a reading pane, an editor, a detail with nothing picked, a failed read of the pane | in the middle of the pane, by itself: put it straight in a `PaneSection grow` (or `scroll`) and pass no `align` | stories LoneNoticeCentredInPane, LoneNoticeCentredInScrollBand, LoneFailureCentredInPane |
+| drawer | it is alone in a `Drawer`'s body, straight in it or as the `empty` of its one headless `Section`: nothing yet, or a failed read | in the middle of the body, by itself; a phone sheet as tall as its content stays compact | stories LoneNoticeCentredInDrawer, LoneFailureCentredInDrawer, LoneNoticeCompactInSheet |
 | region | it is in a card, a `Section` or a list further down a page | where the content will be, as tall as its words: the card never grows to fill the screen | judgement |
 
 Why: a notice under the top edge of a tall empty pane reads as a page that stopped loading. In a short region the middle and the top are the same place, and a card made tall to centre three words pushes the rest of the page away.
@@ -92,7 +93,7 @@ Recovery pending is forwarded through the notice (CTA-3). The empty state keeps 
 the layout does not jump (TASTE-10). Its illustration loads under a shimmer in its own box and keeps the stack when the file fails.
 
 ## The plain line, the page title and the way back
-The illustration rule: a picture only on the 404 and the 500. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge (`DNA-COMMON-EMPTY-LINE-PLAIN`, `-EMPTY-LINE-NO-MARK`). A page-level state is titled at the page-title tier, 18 / 26 / 500 (`DNA-COMMON-EMPTY-PAGE-TITLE-18`); a region's title stays 16 / 500.
+The illustration rule: a picture only on the 404 and the 500. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge (`DNA-COMMON-EMPTY-LINE-PLAIN`, `-EMPTY-LINE-NO-MARK`). In a `DataTable`'s empty slot the line starts under the first column's head. A page-level state is titled at the page-title tier, 18 / 26 / 500 (`DNA-COMMON-EMPTY-PAGE-TITLE-18`); a region's title stays 16 / 500.
 
 ### A read that failed
 Size the failure to what is missing. It stands in the place of the content, says once what could not be read, and holds the retry of exactly that read.

@@ -31,7 +31,7 @@ Choice: [Radius](../../ui/presentation.md#radius).
 Choice: [Type](../../ui/presentation.md#type).
 
 - Sizes and ranks are Common's. A display heading, the words on a key and a number, a field's label and its error are 800, on a ticket, a finish and a dialog title 900; reading text keeps 400 and 500.
-- A link is ink with a 2px pink underline; the current one has a thicker underline. A visited link that says so is muted.
+- A link is ink with a 2px pink underline; the current one has a thicker underline. One that stands alone (a section head's, a footer's) has no underline. A visited link that says so is muted.
 - An accent word reads `--accent-soft-foreground`, danger as text is the red mixed toward the ink.
 
 ## Button
@@ -40,7 +40,8 @@ Choice: [button](../../ui/components/button.md#choose).
 - A key: a face with an ink outline over its wall. `primary` is the pink face with ink words and the highest wall; `border` a white face; `danger` a white face over a striped wall; `link` flat, with no outline.
 - Pressed, it goes down into the wall and springs back; the command has already run.
 - Disabled: only a flat dashed socket with muted words. Pending: held half way down, three little hopping squares. Loading: the same shape, dashed.
-- `IconButton` is the round key, at least 44 across; `isActive` lies down and turns yellow.
+- `IconButton` is the round key, at least 44 across; `isActive` lies down and turns yellow. `BackToTop` is one too.
+- The keys of a message card's keyboard stand apart, each on its own wall, with no line between them; a key with no room for its longest word takes the next line.
 - At least 44 tall; the words wrap and never clip.
 
 ## Field
@@ -48,6 +49,7 @@ Choice: [text field](../../ui/components/text-field.md#choose), [field](../../ui
 
 - Every field keeps its 2px ink line and the surface fill on any ground, inside a card or a dialog too: the line parts it, not the fill.
 - Typed into (`Input`, `Textarea`, `SearchField`, `NumberField`, `OtpInput`): carved, with a hard blush shade inside the top edge. On focus an `Input`, a `Textarea`, a `SearchField` and a `NumberField` also grow a pink bar along the bottom.
+- An `Input` with a command at its end is one box: the line goes round both, and the command draws none of its own. `ColorPicker` is a field like the others.
 - `NumberField` is two round keys beside a carved window that can still be typed into.
 - A date or time field and `CopyField` are flat outlined boxes; their focus is the hard offset shadow, red while invalid.
 - Invalid: the bottom edge of an `Input`, a `Textarea` or a `SearchField` is torn, and an icon stands before the sentence that fixes it.
@@ -59,13 +61,14 @@ Choice: [select](../../ui/components/select.md#choose), [field](../../ui/compone
 
 - `RadioGroup` is separate latch keys lettered A, B, C, whatever its options hold; the whole key is pressed and the chosen one lies down on a blush face, its letter inverted. `ChoiceCard` and `GradedChoice` are latch keys too.
 - Graded: right is a star stamp with a tick; wrong is a yellow torn key, struck through, with a cross; the answer named beside a wrong choice has a thick dashed edge.
-- `Checkbox` is a carved square; checked is a pink star stamp with the tick, partly checked with a dash.
+- `Checkbox` is a carved square; checked is a pink star stamp with the tick, partly checked with a dash. Disabled, it is the dashed square and the tick alone.
 - `Switch` alone is a lever with a ring on the knob when off and a tick when on. In a row, or with `kind="compact"`, it is a small flat outlined track, pink when on.
 
 ## Chip and status
 Choice: [chip](../../ui/components/chip.md#choose).
 
 - A `Badge` is a flat hanging tag with a point and a hole at its start, an ink outline and no wall. `neutral` is white, `accent` blush, `success` mint, `warning` yellow, each with ink words; `info` and `danger` take the soft fill of their tone with ink words; `muted` is dashed.
+- On a wire or on the edge of a graph's box it is a plain 20px pill in ink, with no point and no hole: the layout counts that box, and the wire ends on it.
 - `isDot` is drawn here: the dot takes the place of the hole. A `StatusDot` has a thin ink ring.
 - In light a bare danger or warning mark (nothing tinted behind it) wears the soft foreground, because the pastel is too pale alone; in dark it keeps its tone.
 - Outcomes are fills with ink on them, never coloured words alone.
@@ -74,15 +77,15 @@ Choice: [chip](../../ui/components/chip.md#choose).
 Choice: [tabs](../../ui/components/tabs.md#choose), [bottom nav](../../ui/components/bottom-nav.md), [sidebar](../../ui/components/sidebar.md#choose).
 
 - Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. A pill strip keeps the vendor's pill on its track.
-- `BottomNav`: the current place has a blush ground and ink words, no outline and no wall.
+- `BottomNav` is a white band flush with the screen's edge, 70 plus the safe area, closed on top by a 3px ink line: ink glyphs of 26 with a bold stroke over 12 semibold names. The current place is a pink tile (56 by 52, ink outline, hard shadow, turned -5deg) that stands half out above the line, its name extra bold and straight. It springs up once when the place changes and a press pushes it onto its shadow. The page, a pinned bar and a toast keep the tile's rise (`--offset-pop-bar-rise`) at their end, so it covers nothing. Opening a page moves nothing (TOON-3).
 - `Sidebar`: the current item has the soft pink fill with `--accent-soft-foreground` words, hover is blush. As a drawer it wears the outline and the hard shadow.
-- `TopBar` and the page header are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
+- `TopBar`, the page header and a trail alone over panes are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
 - The current breadcrumb is an outlined blush pill; the current page of `Pagination` is a pink one with a hard shadow.
 
 ## List and table
-Choice: [list and table](../../ui/components/list-table.md#choose).
+Choice: [list and table](../../ui/components/list-table.md#choose); bare or in a surface: [LAYOUT-8](../../ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason).
 
-- Rows stand on the ground, with no frame, divided by one 2px ink line.
+- Rows are divided by one 2px ink line. A list in a surface is one sheet: the surface in the ink outline, 8 round its rows, flat (the rows are pressed, never the sheet). A bare one has no frame.
 - With no leading mark of its own, a row draws its state: done (`state: 'affirmative'`) a tilted stamp, the current one (`edgeTone: 'accent'`) a small yellow ticket, locked (`state: 'unavailable'`) a dashed ring with a lock. `informative`, `cautionary` and `negative` draw a 4px bar in the tone on the start edge. Any other `edgeTone` keeps the 2px bar.
 - A pressable or a current row is not filled: neither the pointer nor `isCurrent` gives it a ground.
 - In a `ListBox` and a `DataTable` a selected row has the soft pink fill with `--accent-soft-foreground` words; a pressable table row is blush under the pointer.
@@ -110,6 +113,7 @@ Choice: [dialog and drawer](../../ui/components/dialog-drawer.md#choose).
 
 - A `Dialog` and an `AlertDialog` are a white panel tilted by one degree over a tilted ink one; the words stay straight. `size="full"` is not tilted.
 - A bottom `Drawer` is a sheet whose grab handle is an index tab above its edge, its shadow thrown upward. A side or top drawer, a popover and a menu keep the outline and the hard shadow, a popover on a phone too.
+- A `PaneDrawer` is a side drawer: the outline, the hard shadow and the same backdrop.
 - A menu item is blush under the pointer; groups are divided by a 2px line.
 - The backdrop is a blush tint, in dark near black with a little pink.
 
@@ -126,6 +130,7 @@ Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../u
 
 - A Board card has the ink outline and the small hard shadow; lifted, the full one. The slot it left is dashed.
 - `Meter`, `ProportionBar`, `SegmentBar` and `FunnelChart` stand in an ink outline; a `Meter` in segments has none. A `Meter` with no tone fills pink.
+- A graph's frame, its boxes, frames and loops are drawn in the 2px ink line; a box still ahead or skipped is dashed.
 - A chart draws its series in the tone tokens, its grid and axes in ink.
 
 ## Progress
@@ -142,6 +147,7 @@ Choice: [identity mark](../../ui/components/identity-mark.md), [image](../../ui/
 - An `Avatar` wears a 2px ink ring; the current identity adds a pink one.
 - The 404 draws the family's broken road and leaning sign in place of the app's picture. The 500 draws the picture the app gives.
 - `FileDropzone` is a 2px dashed ink frame on the surface; while files are over it the frame is solid pink on a soft pink ground with a hard shadow. The `Dropzone` extension has no family look: a 1px dashed frame, info colours while files are over it.
+- A `ShareTargets` cell has no outline of its own: the service's logo at 20 on the family's soft pink plate, its name under it.
 - Inline code is a blush plate with a thin ink edge, a `Kbd` a small outlined key, a `Terminal` an ink panel with a pink hard shadow. A code block takes the ink outline.
 
 ## Motion

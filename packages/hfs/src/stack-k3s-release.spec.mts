@@ -180,11 +180,11 @@ test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the 
   const variables = stackWorkflowVariables(stack, 'nivo', [{ name: 'admin', file: 'fe/apps/admin/Dockerfile' }, { name: 'admin-control', file: 'fe/apps/admin/Dockerfile' }], '22');
   const job = variables.ciDeployJobs ?? '';
   assert.match(job, /deploy-prod-control:\n\s+needs: \[plan, verdict, images\]/);
-  assert.match(job, /needs\.plan\.outputs\.release == 'true' && needs\.verdict\.result == 'success' && needs\.images\.result == 'success'/);
+  assert.match(job, /needs\.plan\.outputs\.release == 'true' && !contains\(needs\.plan\.outputs\.cutover, '"prod\/control":'\) && needs\.verdict\.result == 'success' && needs\.images\.result == 'success'/);
   assert.match(job, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n\s+secrets: inherit\n\s+with:\n\s+environment: prod\n\s+stack: control\n\s+operation: deploy\n/);
   assert.doesNotMatch(job, /stack-deploy\.yml|ci_run|images: \$/);
   assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys prod\/control \(a k3s environment with approval reviewers once a reviewer of its GitHub Environment approves\)/);
-  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): prod\/control/);
+  assert.match(variables.verdictDeploy ?? '', /for unit in prod\/control; do[\s\S]*deploy: runs \(release tag run, verdict green\):\$runs/);
   assert.match(variables.k3sInstallAge ?? '', /- name: install age/);
   assert.equal(readDeclaredStack(tree(t)).k3sCi, false);
   const root = tree(t);
@@ -315,7 +315,7 @@ test('deploy.auto beside deploy.dispatch: ci.yml deploys a green release tag one
   assert.match(deployJobs, /operation: deploy/);
   assert.match(variables.ciPreflightJobs ?? '', /preflight-prod-control:/, 'the preflight runs before the images');
   assert.match(variables.ciImagesNeeds ?? '', /preflight-prod-control/);
-  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): prod\/control/);
+  assert.match(variables.verdictDeploy ?? '', /for unit in prod\/control; do[\s\S]*deploy: runs \(release tag run, verdict green\):\$runs/);
   const guard = variables.k3sDispatchGuard ?? '';
   assert.match(guard, /prod\/control\) allowed=" release-bot "; on_tag=" preflight deploy " ;;/);
   assert.match(guard, /if \[\[ -n "\$allowed" && "\$EVENT" == push && "\$on_tag" == \*" \$OPERATION "\* \]\]; then/);

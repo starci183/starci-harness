@@ -123,6 +123,11 @@ so in its own content (the field's error or description, an `Alert`), not throug
 (`BrandMark`: Google's four-colour "G", GitHub's monochrome mark, both Grammar's own SVG at 16) and the app's label, then the `Divider` ("hoặc") that leads to the credential form. The pressed provider shows the spinner and `pendingLabel` (it names the provider);
 every button is disabled while `pendingId` is set. An id with no logo draws its label alone. Every word comes from the app; the block holds none. Story `Controls/Social sign-in (0.64.30)`.
 
+## Send a link to a service (`ShareTargets`)
+`ShareTargets` is the row of places a link can be sent to: `label` (the row's accessible name) and `targets`, each with `id`, `label`, its mark (`logo`, the app's own logo of the service, or `source`, a glyph) and what a press does:
+`href` (a real link, opened in a new tab) or `onPress` (a command of the page, such as the system's share sheet). Links and commands are drawn alike: equal cells 8 apart, the mark on the neutral 40 round tile, the name under it, the whole cell
+the press target (at least 44 on both axes), wrapping when the width runs out. It stands above the `CopyField` that holds the address. An app never builds the row from `IconTile`, `IconButton` and `Text`. Story `Controls/Share targets (0.64.125)`.
+
 ## Icon and size
 A leading icon (`startGlyph`, `startContent`) is for the primary only. The type still refuses a start icon at the deprecated `size="sm"`
 (drop the size). `Alert` and `EmptyNotice` draw every action at the one control size, 40.

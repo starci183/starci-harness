@@ -53,7 +53,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"] [data-grammar-button-label] {
         font-weight: var(--grammar-weight-black) !important;
         overflow: visible !important;
-        min-inline-size: 0 !important;
+        min-inline-size: min-content !important;
         white-space: normal !important;
         overflow-wrap: break-word !important;
         text-align: center !important;
@@ -89,6 +89,30 @@
         --_lift: var(--offset-pop-line);
         --_face: var(--warning);
         color: var(--warning-foreground) !important;
+    }
+
+    /* the key that floats back to the top is a round key too */
+    /* @grammar-owner: BackToTop */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-back-to-top-button.starci-core-back-to-top-button {
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        box-shadow: 0 calc(var(--offset-pop-wall) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall) 0 0 var(--foreground) !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-back-to-top-button.starci-core-back-to-top-button:is(:active, [data-pressed="true"]) {
+        translate: 0 var(--offset-pop-wall) !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+    /* @grammar-owner: Button */
+
+    /* keys in one cluster keep room between their outlines */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-cluster:has(> [data-component="IconButton"] + [data-component="IconButton"]) {
+        gap: var(--grammar-inline-gap) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) {
+        gap: var(--grammar-inline-gap) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > * + * {
+        margin-inline-start: 0 !important;
     }
 
     /* a destructive key stands on a hazard wall: readable without colour */
@@ -198,7 +222,8 @@
     }
 
     /* ---------- CARVED: you put something in ---------- */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field,
+    /* An Input with an end action is one box: the line stands round the value and the action, the value inside draws nothing. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-control > :is(.starci-core-input-field, .input-group),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input {
@@ -209,7 +234,7 @@
         box-shadow: var(--offset-pop-dent) !important;
         transition: background-size var(--offset-pop-beat) var(--offset-pop-ease-pop) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field:focus,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-control > :is(.starci-core-input-field:focus, .input-group:has(.starci-core-input-field:focus)),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"]:focus-within,
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"]:focus-within,
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input:focus {
@@ -225,7 +250,7 @@
         outline: 0 !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-control > :is(.starci-core-input-field, .input-group) {
         min-block-size: var(--offset-pop-touch) !important;
         block-size: var(--offset-pop-touch) !important;
     }
@@ -241,9 +266,12 @@
         border-color: var(--muted) !important;
         box-shadow: none !important;
     }
-    /* wrong: a torn bottom edge, an icon and the sentence that fixes it */
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group),
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-grammar-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group) {
+    /* wrong: a torn bottom edge, an icon and the sentence that fixes it; the vendor's red ring would be a second outline */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group):not(:focus, :focus-within) {
+        outline: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-invalid="true"] :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group),
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-grammar-invalid="true"] :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group) {
         border-block-end-width: 0 !important;
         border-end-start-radius: 0 !important;
         border-end-end-radius: 0 !important;
@@ -275,11 +303,11 @@
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error):empty::before {
         content: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"])[data-grammar-readonly="true"] :is(.starci-core-input-field, [data-grammar-field-control="true"], .starci-core-number-field-input) {
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"])[data-grammar-readonly="true"] :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), [data-grammar-field-control="true"], .starci-core-number-field-input) {
         border-style: dashed !important;
         box-shadow: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]):is([data-disabled="true"], [data-grammar-disabled="true"]) :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group, .starci-core-number-field-input) {
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]):is([data-disabled="true"], [data-grammar-disabled="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group, .starci-core-number-field-input) {
         border-style: dashed !important;
         border-color: var(--muted) !important;
         color: var(--muted) !important;
@@ -301,9 +329,12 @@
         padding: 0 0 var(--offset-pop-wall) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input {
-        flex: 0 1 8rem !important;
-        min-inline-size: 0 !important;
-        inline-size: 6rem !important;
+        /* As wide as its number, so a long one is never cut. */
+        flex: 0 1 auto !important;
+        field-sizing: content !important;
+        min-inline-size: 6rem !important;
+        max-inline-size: 100% !important;
+        inline-size: auto !important;
         block-size: 3.5rem !important;
         font-size: var(--grammar-text-2xl) !important;
         font-weight: var(--grammar-weight-black) !important;
@@ -349,7 +380,12 @@
         translate: 0 calc(var(--offset-pop-wall-small) * -1) !important;
     }
 
-    /* a loading field is its ready shape, dashed */
+    /* a loading field is its ready shape, dashed: the bone draws the line, so the box that holds it draws none */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field-control="true"]:has(> .starci-core-field-skeleton-bone) {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
         border: var(--offset-pop-line) dashed var(--muted) !important;
     }
@@ -432,6 +468,18 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"] [data-grammar-choice-control] {
         border: var(--offset-pop-line) dashed var(--muted) !important;
         box-shadow: none !important;
+    }
+    /* a stamp that cannot be moved is only its dashed square and the tick */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-grammar-disabled="true"], [data-disabled="true"]) [data-grammar-choice-control="checkbox"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-grammar-disabled="true"], [data-disabled="true"]) [data-grammar-choice-control="checkbox"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-option][data-disabled="true"] [data-grammar-choice-control="checkbox"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-option][data-disabled="true"] [data-grammar-choice-control="checkbox"]::after {
+        content: none !important;
+    }
+    /* with no pink under it the tick takes the page's ink */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-grammar-disabled="true"], [data-disabled="true"]) [data-slot="checkbox-indicator"],
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-option][data-disabled="true"] [data-slot="checkbox-indicator"] {
+        background: var(--foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"])[data-grammar-invalid="true"] [data-grammar-choice-control] {
         border-color: var(--danger) !important;
@@ -863,23 +911,40 @@
         color: var(--warning-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled) {
-        --_wall: var(--danger);
+        --_plate: var(--surface);
+        isolation: isolate !important;
+        overflow: visible !important;
+        border-color: transparent !important;
+        background: transparent !important;
         color: var(--offset-pop-error) !important;
-        box-shadow: 0 0 0 0 var(--foreground) !important;
+        box-shadow: none !important;
     }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"][data-chosen="true"]:not(:disabled) {
+        --_plate: var(--accent-soft);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"][data-confirming="true"]:not(:disabled) {
+        --_plate: var(--warning);
+        color: var(--warning-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled)::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled)::after {
         content: "" !important;
         position: absolute !important;
-        inset-inline: var(--offset-pop-line-out) !important;
-        inset-block-start: calc(100% - var(--offset-pop-line)) !important;
-        block-size: var(--offset-pop-wall) !important;
+        inset: var(--offset-pop-line-out) !important;
+        z-index: -1 !important;
         border: var(--offset-pop-line) solid var(--foreground) !important;
-        border-radius: 0 0 var(--grammar-radius-field) var(--grammar-radius-field) !important;
+        border-radius: inherit !important;
+        background: var(--_plate) !important;
+        pointer-events: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled)::after {
+        inset-block: calc(var(--_lift) - var(--offset-pop-line)) calc(var(--_lift) * -1 - var(--offset-pop-line)) !important;
+        z-index: -2 !important;
         background: var(--offset-pop-stripes) !important;
     }
 
     /* ---------- TAG: only read, so flat; never a wall ---------- */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"]) {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
         position: relative !important;
         isolation: isolate !important;
         overflow: visible !important;
@@ -894,7 +959,7 @@
         border-end-end-radius: var(--grammar-radius-item) !important;
         box-shadow: none !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"])::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *)::before {
         content: "" !important;
         position: absolute !important;
         z-index: -1 !important;
@@ -909,10 +974,10 @@
         background: inherit !important;
         rotate: 45deg !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"]):dir(rtl)::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *):dir(rtl)::before {
         rotate: -45deg !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-badge-dot="true"])::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-badge-dot="true"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *)::after {
         content: "" !important;
         position: absolute !important;
         inset-block-start: calc(50% - 0.1875rem) !important;
@@ -937,6 +1002,10 @@
         background: var(--warning) !important;
         color: var(--warning-foreground) !important;
     }
+    /* These two grounds stay bright in dark, where a status in the badge would keep the pale words of the soft pair: it takes the badge's ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-tone="success"], [data-tone="warning"]):not([data-kind="count"]) .starci-core-inline-status {
+        color: inherit !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"])::before {
         border-style: dashed !important;
@@ -947,6 +1016,13 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-loading="true"]:not([data-kind="count"]) {
         border-style: dashed !important;
+    }
+    /* On a wire or a node's edge the layout has measured the words: a plain outlined pill in that box, with no point and no hole. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
+        border-color: var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        box-shadow: none !important;
+        font-weight: var(--grammar-weight-medium) !important;
     }
 
     /* ---------- PickRow ---------- */

@@ -76,7 +76,7 @@
     .starci-graph-diagram-node,
     .starci-graph-diagram-group {
         --_graph-diagram-fill: var(--surface);
-        --_graph-diagram-edge: var(--border);
+        --_graph-diagram-edge: var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border)));
         --_graph-diagram-ink: var(--foreground);
     }
 
@@ -112,7 +112,7 @@
 
     :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="info"] {
         --_graph-diagram-fill: var(--info-soft);
-        --_graph-diagram-edge: var(--info);
+        --_graph-diagram-edge: var(--_info-mark, var(--info));
         --_graph-diagram-ink: var(--info-soft-foreground);
     }
 
@@ -292,7 +292,7 @@
     }
 
     .starci-graph-diagram-legend-line[data-tone="info"] {
-        --_graph-diagram-legend-tone: var(--info);
+        --_graph-diagram-legend-tone: var(--_info-mark, var(--info));
     }
 
     /*
@@ -446,7 +446,7 @@
     }
 
     .starci-graph-diagram-message[data-tone="info"] {
-        --_graph-diagram-line: var(--info);
+        --_graph-diagram-line: var(--_info-mark, var(--info));
     }
 
     .starci-graph-diagram-message[data-reply="true"] .starci-graph-diagram-message-line {
@@ -749,7 +749,7 @@
         color: var(--accent) !important;
     }
     .starci-graph .react-flow__edge.starci-graph-diagram-edge--info {
-        color: var(--info) !important;
+        color: var(--_info-mark, var(--info)) !important;
     }
     .starci-graph :is(.starci-graph-diagram-edge--danger, .starci-graph-diagram-edge--success, .starci-graph-diagram-edge--accent, .starci-graph-diagram-edge--info) .react-flow__edge-path {
         stroke: currentcolor !important;
@@ -905,7 +905,7 @@
     }
     [data-grammar-mermaid-svg] :where(rect.actor, .node rect, .node polygon, .node circle, .node path.basic, .node ellipse) {
         fill: var(--surface) !important;
-        stroke: var(--border) !important;
+        stroke: var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
         stroke-width: var(--grammar-hairline) !important;
     }
     [data-grammar-mermaid-svg] :where(.node text, .node tspan, .nodeLabel) {
@@ -981,7 +981,7 @@
         fill: currentcolor !important;
     }
     .starci-graph .react-flow__edge.starci-graph-diagram-edge--message {
-        color: var(--info) !important;
+        color: var(--_info-mark, var(--info)) !important;
     }
     .starci-graph .starci-graph-diagram-edge--message .react-flow__edge-path {
         stroke: currentcolor !important;
@@ -990,6 +990,6 @@
         fill: var(--accent) !important;
     }
     .starci-graph-diagram-kind[data-kind="message"] path {
-        stroke: var(--info) !important;
+        stroke: var(--_info-mark, var(--info)) !important;
     }
 }

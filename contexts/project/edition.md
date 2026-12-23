@@ -167,7 +167,7 @@ slot or rule is the authority, not this page.
   `preflight-<env>-<stack>` job per k3s unit a release deploys (`deploy.auto`, or `deploy.dispatch` actors; not a unit with approval reviewers, whose
   Environment would hold the images for a reviewer), calling `k3s-deploy.yml` with operation
   `preflight`; the images job needs every one (a skipped preflight on a non-release run lets it run, a failed one stops it), the verdict judges them (green on
-  a release tag, idle otherwise), and CI_STANDARD (`preflightJobPrefix`) holds that shape. The deploy job of `k3s-deploy.yml` runs the preflight before
+  a release tag, idle otherwise; idle too for a unit pending its cutover, which a release does not contact, [stacks.md](stacks.md) PROJECT-STACKS-20), and CI_STANDARD (`preflightJobPrefix`) holds that shape. The deploy job of `k3s-deploy.yml` runs the preflight before
   `stack deploy`, and `preflight` is an operation of its own there; the actor guard of a `deploy.dispatch` unit admits the preflight on a release tag push by one
   of its actors (it deploys nothing), and the deploy too when the unit also declares `deploy.auto`. Owner: [`stack/preflight.mts`](../../packages/hfs/stack/preflight.mts); an app gets the wiring by `npx starci app sync --execute`.
 - **A k3s release from CI.** A k3s unit with `deploy.auto: true` deploys ONLY from a release tag `v*` on main (with `deploy.dispatch.actors` beside it, only from a tag one of those logins pushed). ci.yml gets a

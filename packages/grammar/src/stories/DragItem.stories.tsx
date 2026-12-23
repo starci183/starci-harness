@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect } from "storybook/test"
 import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
 
@@ -27,4 +28,22 @@ export const States: Story = {
             </State>
         </Matrix>
     ),
+    play: async ({ canvasElement }) => {
+        const items = [...canvasElement.querySelectorAll<HTMLElement>(".starci-core-drag-item")]
+        await expect(items).toHaveLength(7)
+        for (const item of items) {
+            const drawn = getComputedStyle(item)
+            const tone = item.dataset.grammarDragTone ?? (item.dataset.grammarInvalid === "true" ? "danger" : "separator")
+            const probe = item.appendChild(document.createElement("i"))
+            probe.style.setProperty("color", `var(--${tone})`, "important")
+            const color = getComputedStyle(probe).color
+            probe.remove()
+            // the leading edge says the tone, 4 wide, and the family's own line closes the other three sides
+            await expect([drawn.borderInlineStartWidth, drawn.borderInlineStartColor]).toEqual(["4px", color])
+            await expect(new Set([drawn.borderBlockStartWidth, drawn.borderBlockEndWidth, drawn.borderInlineEndWidth]).size).toBe(1)
+            await expect(parseFloat(drawn.borderBlockStartWidth)).toBeGreaterThanOrEqual(1)
+            await expect(drawn.borderBlockStartStyle).toBe(item.dataset.grammarDashed === "true" ? "dashed" : "solid")
+            await expect(parseFloat(drawn.paddingInlineStart)).toBeGreaterThanOrEqual(8)
+        }
+    },
 }

@@ -150,3 +150,18 @@ export const showRowStates = async (hovered: Element | undefined, focused: HTMLE
 export const noop = () => undefined;
 
 export const pageLabel = (page: number) => `Page ${page}`;
+
+/** A drawn colour as its relative luminance, read back from a canvas so that oklch and color-mix read too. */
+const luminance = (color: string): number => {
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+  if (pen === null) throw new Error('no canvas');
+  pen.fillStyle = color;
+  pen.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0] = [...pen.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** The contrast of two drawn, opaque colours, for a play that measures words on their ground. */
+export const contrast = (ink: string, ground: string): number => {
+  const [low = 0, high = 0] = [luminance(ink), luminance(ground)].sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
+};

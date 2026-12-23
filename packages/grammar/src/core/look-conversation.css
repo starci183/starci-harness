@@ -150,6 +150,12 @@
         }
     }
 
+    /* On a phone it is square only where it runs edge to edge; in a standard page, which keeps its inset, it is a card like the others. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="standard"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
+        border-radius: var(--grammar-radius-surface) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+
     .grammar-common-root[data-grammar-family="core"] .starci-core-drawer[data-grammar-drawer-chat] { background: var(--surface) !important; }
 
     /* @grammar-owner: PaneGrid, Pane, PaneSection */
@@ -172,6 +178,16 @@
         background: linear-gradient(var(--_look-ground) 0 0) top / 100% var(--_pane-head-size) no-repeat !important;
     }
 
+    /* A change of ground is the edge. The trail over panes draws no line, as the page header draws none; the phone's white bottom bar draws one only under a white pane. */
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-trail { border-block-end: 0 !important; }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell:not(:has(.starci-core-page[data-grammar-page-chrome="panes"] .starci-core-pane[data-grammar-pane-foot="true"]:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-pane:not([data-grammar-pane-foot]) *))) > .starci-core-workspace-shell-compact-navigation { border-block-start: 0 !important; }
+    }
+
+    /* No line between the panes (LAYOUT): a head standing alone in its row draws none either, so one column looks the same whatever its neighbour shows. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section[data-grammar-pane-head="lone"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)) { border-block-end-color: transparent !important; }
+
     /* The shared head line would cross the raised pane. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks::after { background: transparent !important; }
 
@@ -189,6 +205,11 @@
             margin-inline: .5rem !important;
             border-radius: var(--grammar-radius-surface) !important;
             box-shadow: var(--surface-shadow) !important;
+        }
+
+        /* A raised pane beside another is a card with two like sides: its content stands the container inset from both, never the page inset on the side at the page's edge. A lone pane keeps the page's edges. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:has(> .starci-core-pane ~ .starci-core-pane) > .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
+            --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline) !important;
         }
     }
 

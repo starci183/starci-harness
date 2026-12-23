@@ -1,5 +1,5 @@
 ---
-slots: [fe.hooks.swr, fe.hooks.zustand, fe.redux, fe.hooks.effects, fe.components.providers, fe.modules]
+slots: [fe.hooks, fe.hooks.swr, fe.hooks.zustand, fe.redux, fe.hooks.effects, fe.components.providers, fe.modules]
 ---
 # Data and state
 
@@ -35,6 +35,39 @@ export const useQueryKnowledgeSwr = () => {
 
 Enforced by: R285 (`swr-only-in-family`, `operations-only-in-swr-hooks`), R50 (`no-data-fetch-in-effect`), R65
 (`no-hand-rolled-polling`).
+
+## FE-DATA-HEAD The document head and the preview image read as a guest, in a `.server.ts` file
+
+What a page says before it is opened (its title, its description, its preview picture) may read one query on the server, in
+`hooks/<domain>/<name>.server.ts` and nowhere else. The file starts with `import "server-only"`, holds no `"use client"` and no
+hook, calls query files only (`query-<x>`, REST `get-<x>`) and reads as a guest: no `cookies()`, `headers()`, `draftMode()`, token
+or session, so a head shows only what anyone may see. A failed or empty read returns `undefined` and never throws, and the page
+keeps its general head. It is imported by its own path, never through the domain's `index.ts`, by `opengraph-image` and
+`twitter-image` of a route and inside the exported `<x>Metadata` function of a page owner (`generateMetadata` of the route); a
+block, a component, a page body, a layout body or a hook never imports it, and nothing it answers is drawn on the page: content
+comes from the `hooks/swr` wrappers. Pure helpers both sides need (how a name is shown, how a title is worded) live apart from it,
+in a module without an operation.
+
+Why: a crawler and a chat preview run no JavaScript, so the head needs the server; one guest read in one named place gives it
+that without opening a second way to load a page or letting one reader's data into a shared picture.
+
+```ts
+import "server-only"
+import { queryPublicCv } from "@/modules/api/graphql/queries/query-public-cv"
+
+/** Reads the head of one public CV as a guest; a CV that is private, missing or fails to load answers nothing. */
+export const readPublicCvHead = async (slug: string): Promise<PublicCvHead | undefined> => {
+    try {
+        const { data } = await queryPublicCv({ request: { slug }, isAnonymous: true, signal: AbortSignal.timeout(5_000) })
+        return data && { name: data.publicCv.displayName, count: data.publicCv.lines.length }
+    } catch {
+        return undefined
+    }
+}
+```
+
+Enforced by: R285 (`operations-only-in-swr-hooks`), R56 (`hooks-folder-holds-hooks-only`); lint refuses a `throw` that leaves the
+file, and that a read which fails inside the operation is caught is review only.
 
 ## FE-DATA-KEY A key carries every identity that changes the answer
 
