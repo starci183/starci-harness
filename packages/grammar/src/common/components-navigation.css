@@ -1590,6 +1590,10 @@
 
     .starci-core-data-table-list-meta:empty { display: none; }
 
+    /* A tab cut by the strip's edge says nothing: it is hidden whole until it scrolls into view (it keeps its place, its name and its press). */
+    .starci-core-tabs-frame [role="tab"][data-grammar-tab-cut] > [data-grammar-tab-id],
+    .starci-core-tabs-frame [role="tab"][data-grammar-tab-count-cut] [data-grammar-tab-count] { visibility: hidden; }
+
     /* A row whose title starts with an avatar or a tile: its facts stand under the words, on their edge, not under the picture. */
     :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
         padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
@@ -1635,6 +1639,10 @@
         margin-block-start: calc((var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2);
         margin-block-end: calc(-1 * var(--grammar-identity-gap));
     }
+
+    /* A button has a ground, so it keeps a step from the card's edge: it is pulled up one identity step only, and the title stands on its middle. */
+    .starci-core-data-table-stacked-head > .starci-core-data-table-stacked-end:has([data-component="Button"]) { margin-block-start: calc(-1 * var(--grammar-identity-gap)); }
+    .starci-core-data-table-stacked-head:has(> .starci-core-data-table-stacked-end [data-component="Button"]) > :first-child { align-self: center; }
 
     .starci-core-data-table-stacked-head:has(> :first-child .starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) { align-items: center; }
     .starci-core-data-table-stacked-head:has(> :first-child .starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) > .starci-core-data-table-stacked-end { margin-block: 0; }

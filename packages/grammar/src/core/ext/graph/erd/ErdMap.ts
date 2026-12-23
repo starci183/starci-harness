@@ -273,6 +273,9 @@ const Canvas = (props: ErdMapProps): ReactElement => {
     const [lit, setLit] = useState<Lit>({ edge: undefined, node: undefined })
     const model = useMemo(() => resolveErd(entities, relations, maxFields), [entities, relations, maxFields])
     const direction = useLayoutDirection<"RIGHT" | "DOWN">("RIGHT", "DOWN")
+    const [frameWidth, setFrameWidth] = useState(0)
+    // A map that takes its drawing's height leaves one finger to the page; it is dragged once zoomed in.
+    const [zoomedIn, setZoomedIn] = useState(false)
     const key = `${direction}|${erdStructureKey(model)}`
 
     useEffect(() => {
@@ -285,6 +288,14 @@ const Canvas = (props: ErdMapProps): ReactElement => {
         }
         // The layout depends on the structure (ids, rows, relations) only.
     }, [key])
+
+    useEffect(() => {
+        const node = anchor.current
+        if (node === null || typeof ResizeObserver === "undefined") return
+        const observer = new ResizeObserver(() => { setFrameWidth(node.clientWidth) })
+        observer.observe(node)
+        return () => { observer.disconnect() }
+    })
 
     const outer = { className: "starci-graph", role: "region", "aria-label": label, "data-mode": "erd", ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
@@ -346,9 +357,12 @@ const Canvas = (props: ErdMapProps): ReactElement => {
         }
     }
     const bounds = erdBounds(model, ready)
+    const hugs = props.phoneHeight === "content" && direction === "DOWN" && frameWidth > 0
+    const hugZoom = Math.max(PHONE_LEAST_OPEN, Math.min(1, (frameWidth - PHONE_OPEN_INSETS.left - PHONE_OPEN_INSETS.right) / Math.max(1, bounds.width)))
+    const hugHeight = Math.ceil(bounds.height * hugZoom) + PHONE_OPEN_INSETS.top + PHONE_OPEN_INSETS.bottom
     return h(
         "div",
-        { ...outer, onKeyDown },
+        { ...outer, onKeyDown, ...(hugs ? { style: { blockSize: hugHeight } } : {}) },
         h(
             "div",
             {
@@ -371,6 +385,9 @@ const Canvas = (props: ErdMapProps): ReactElement => {
                     nodesDraggable: false,
                     nodesConnectable: false,
                     elementsSelectable: false,
+                    panOnDrag: !hugs || zoomedIn,
+                    preventScrolling: !hugs,
+                    onMove: (_event: unknown, view: { readonly zoom: number }) => { setZoomedIn(view.zoom > hugZoom + 0.01) },
                     onNodeClick: (event: MouseEvent, node: Node) => {
                         // A field's link opens the entity it points at, not its own; a file field's button opens its files.
                         if ((event.target as Element).closest("a, button") !== null) return
@@ -394,7 +411,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
                 h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
-                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId ?? (isPhoneScreen() ? selectedId : undefined)), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
+                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId ?? (isPhoneScreen() ? selectedId : undefined)), shapes: shapesOf(model, ready), token: hugs ? `${key}|${String(hugHeight)}` : key, words: zoomWords(props.ariaLabelConfig) }),
             ),
         ),
     )

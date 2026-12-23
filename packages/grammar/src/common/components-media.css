@@ -173,6 +173,7 @@
     }
 
     .starci-core-video-controls {
+        container: starci-video-controls / inline-size;
         display: flex;
         min-width: 0;
         flex-wrap: wrap;
@@ -189,6 +190,18 @@
     .starci-core-video-seek {
         min-width: 0;
         flex: 1 1 0;
+    }
+
+    /* A narrow player (a portrait video, a phone): the track takes a row of its own, over play, the time and the sound. */
+    @container starci-video-controls (inline-size < 18rem) {
+        .starci-core-video-seek {
+            flex-basis: 100%;
+            order: -1;
+        }
+
+        .starci-core-video-time {
+            margin-inline-end: auto;
+        }
     }
 
     /* The player says its time beside the track, so the slider draws no head (its hidden label still names the thumb). */

@@ -100,3 +100,16 @@ export const OpenByDefault: Story = {
     </div>
   ),
 };
+
+/** An avatar as a row's mark keeps its small step, so two wide initials stay whole. */
+export const AvatarMarks: Story = {
+  render: () => (
+    <div style={{ minHeight: '14rem' }}>
+      <G.DropdownMenu
+        defaultOpen
+        trigger={<G.Button variant="border">Workspace</G.Button>}
+        entries={['Hoa Mộc Spa', 'Minh Quân Vũ'].map((name) => ({ id: name, label: name, mark: <G.Avatar name={name} size="sm" tone="accent" isDecorative />, onAction: noop }))}
+      />
+    </div>
+  ),
+};

@@ -59,3 +59,13 @@ export const HienMaiSpa: Story = {
     </div>
   ),
 };
+
+/** A phone: the whole graph is in view with every name; the boxes keep their size and are drawn closer, never shrunk under reading size. */
+export const Phone: Story = {
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => (
+    <div style={{ height: '28rem' }}>
+      <KnowledgeGraph nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} />
+    </div>
+  ),
+};

@@ -1,7 +1,7 @@
 "use client"
 
 import { BaseEdge, Background, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore, useStoreApi, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react"
-import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react"
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react"
 import { Focusable } from "react-aria-components"
 import { Icon, IconButton, IconTile, Popover, Tooltip } from "../../../index.js"
 import { TablerAdjustmentsHorizontal, TablerArrowsMaximize, TablerDatabase, TablerFile, TablerFileText, TablerMinus, TablerPlus } from "../../../leaf/Icon/tabler.js"
@@ -144,6 +144,58 @@ const boundsView = (
     return { zoom, x: pane.width / 2 - centre.x * zoom, y: head + room / 2 - centre.y * zoom }
 }
 
+/** The least gap kept between two boxes drawn closer on a phone, in graph units. */
+const PHONE_BOX_GAP = 8
+/** The zooms a phone tries, from real size down: names stay readable. */
+const PHONE_ZOOMS = [1, 0.9, 0.8, 0.75] as const
+
+/**
+ * A phone too narrow for the server's layout: the CENTRES are drawn closer (each axis by one factor, every box keeping its size) until the whole graph fits
+ * the pane with all its names, at the largest readable zoom at which no two boxes meet. Undefined when the graph already fits, or no such zoom exists.
+ */
+export const phoneArrange = (
+    nodes: readonly KnowledgeGraphNode[],
+    pane: { readonly width: number; readonly height: number },
+): { readonly nodes: readonly KnowledgeGraphNode[]; readonly bounds: GraphViewBounds } | undefined => {
+    if (nodes.length === 0 || pane.width <= 0 || pane.height <= 0) return undefined
+    const boxes = nodes.map((node) => ({ node, ...knowledgeNodeSize(node) }))
+    const lefts = Math.min(...boxes.map((box) => box.node.x - box.width / 2))
+    const rights = Math.max(...boxes.map((box) => box.node.x + box.width / 2))
+    const tops = Math.min(...boxes.map((box) => box.node.y - box.height / 2))
+    const bottoms = Math.max(...boxes.map((box) => box.node.y + box.height / 2))
+    const xs = boxes.map((box) => box.node.x)
+    const ys = boxes.map((box) => box.node.y)
+    const span = { x: Math.max(...xs) - Math.min(...xs), y: Math.max(...ys) - Math.min(...ys) }
+    const middle = { x: Math.min(...xs) + span.x / 2, y: Math.min(...ys) + span.y / 2 }
+    const widest = Math.max(...boxes.map((box) => box.width))
+    const tallest = Math.max(...boxes.map((box) => box.height))
+    for (const zoom of PHONE_ZOOMS) {
+        const room = { width: (pane.width * FIT_MARGIN) / zoom, height: (pane.height * FIT_MARGIN) / zoom }
+        if (rights - lefts <= room.width && bottoms - tops <= room.height) return undefined
+        const fx = span.x === 0 ? 1 : Math.min(1, (room.width - widest) / span.x)
+        const fy = span.y === 0 ? 1 : Math.min(1, (room.height - tallest) / span.y)
+        if (fx <= 0 || fy <= 0) continue
+        const moved = boxes.map((box) => ({ ...box, x: middle.x + (box.node.x - middle.x) * fx, y: middle.y + (box.node.y - middle.y) * fy }))
+        const meet = moved.some((a, index) => moved.slice(index + 1).some((b) => Math.abs(a.x - b.x) < (a.width + b.width) / 2 + PHONE_BOX_GAP && Math.abs(a.y - b.y) < (a.height + b.height) / 2 + PHONE_BOX_GAP))
+        if (meet) continue
+        const left = Math.min(...moved.map((box) => box.x - box.width / 2))
+        const top = Math.min(...moved.map((box) => box.y - box.height / 2))
+        return {
+            nodes: moved.map((box) => ({ ...box.node, x: box.x, y: box.y })),
+            bounds: { left, top, width: Math.max(...moved.map((box) => box.x + box.width / 2)) - left, height: Math.max(...moved.map((box) => box.y + box.height / 2)) - top },
+        }
+    }
+    return undefined
+}
+
+/** Hands the canvas the pane's size once measured (inside the xyflow store). */
+const PaneSize = ({ onSize }: { readonly onSize: (width: number, height: number) => void }): null => {
+    const width = useStore((state) => state.width)
+    const height = useStore((state) => state.height)
+    useEffect(() => { onSize(width, height) }, [width, height, onSize])
+    return null
+}
+
 /** The room the compact canvas keeps under the graph for its row of small zoom buttons (32 + the 12 inset on both sides). */
 const COMPACT_FOOT = 56
 
@@ -188,7 +240,7 @@ const ZoomControls = ({ labels, compact, onFit }: { readonly labels: KnowledgeGr
     )
 }
 
-const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: KnowledgeGraphProps): ReactElement => {
+const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: KnowledgeGraphProps): ReactElement => {
     const anchor = useRef<HTMLDivElement | null>(null)
     const scheme = useGraphScheme(anchor)
     const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)
@@ -200,6 +252,11 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
     const [hover, setHover] = useState<string | null>(null)
     const [zoomHidden, setZoomHidden] = useState(false)
     const fitRef = useRef<() => void>(() => undefined)
+    const [pane, setPane] = useState({ width: 0, height: 0 })
+    const onSize = useCallback((width: number, height: number) => setPane((now) => (now.width === width && now.height === height ? now : { width, height })), [])
+    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(served, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, served, pane])
+    const nodes = arranged?.nodes ?? served
+    const bounds = arranged?.bounds ?? servedBounds
 
     const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
     const byId = useMemo(() => new Map(shown.nodes.map((node) => [node.id, node] as const)), [shown.nodes])
@@ -306,7 +363,8 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
                         {...(labels.minimap === undefined ? {} : { ariaLabelConfig: { "minimap.ariaLabel": labels.minimap } })}
                     >
                         <Background gap={22} size={1.4} color="var(--_graph-grid)" />
-                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} least={compact ? FIT_MIN_ZOOM_COMPACT : FIT_MIN_ZOOM} focus={focus} onFit={(fit) => { fitRef.current = fit }} />
+                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} least={compact ? FIT_MIN_ZOOM_COMPACT : arranged === undefined ? FIT_MIN_ZOOM : MIN_ZOOM} focus={focus} onFit={(fit) => { fitRef.current = fit }} />
+                        <PaneSize onSize={onSize} />
                         <LabelZoom threshold={settings.labelZoom} onHidden={setZoomHidden} />
                         <ZoomControls labels={labels} compact={compact} onFit={() => fitRef.current()} />
                         {compact ? null : (

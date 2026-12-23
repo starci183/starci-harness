@@ -595,7 +595,24 @@ const TabsInner = (props: TabsProps) => {
         if (!isClientReady || frame === null || folds) return
         const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => { reveal() })
         let watched: HTMLElement | null = null
-        const reveal = () => {
+        // A tab the strip's edge cuts is hidden whole (its page control says more wait), so no sliver of a word and no bare count stands at an edge.
+        const trim = () => {
+            const scroller = frame.querySelector<HTMLElement>(".tabs__list-container__scroller, .starci-core-tabs-pill-scroller")
+            if (scroller === null) return
+            const box = scroller.getBoundingClientRect()
+            for (const tab of frame.querySelectorAll<HTMLElement>("[role='tab']")) {
+                const words = tab.querySelector<HTMLElement>("[data-grammar-tab-id]")?.getBoundingClientRect()
+                const count = tab.querySelector<HTMLElement>("[data-grammar-tab-count]")?.getBoundingClientRect()
+                const isShown = words !== undefined && words.width > 0 && box.width > 0 && tab.getAttribute("aria-selected") !== "true"
+                // The count follows the label: a label that is whole stays and only its cut count goes; a label cut at either side takes the whole tab.
+                const labelEnd = count === undefined ? words?.right ?? 0 : count.left
+                const isCut = isShown && (words.left < box.left - 1 || labelEnd > box.right + 1)
+                tab.toggleAttribute("data-grammar-tab-cut", isCut)
+                tab.toggleAttribute("data-grammar-tab-count-cut", isShown && !isCut && words.right > box.right + 1)
+            }
+        }
+        const reveal = () => { bring(); trim() }
+        const bring = () => {
             const scroller = frame.querySelector<HTMLElement>(".tabs__list-container__scroller")
             const tab = frame.querySelector<HTMLElement>("[role='tab'][aria-selected='true']")
             if (scroller === null || tab === null) return
@@ -639,13 +656,15 @@ const TabsInner = (props: TabsProps) => {
         // A viewport that changes and settles back to the strip's old width reports no resize to the observer, yet clamped the scroll: the window event does.
         const refit = () => { leftByReader.current = null; reveal() }
         window.addEventListener("resize", refit)
+        // `scroll` does not bubble: caught on the way down.
+        frame.addEventListener("scroll", trim, { capture: true, passive: true })
         const leave = (event: Event) => {
             if (event.type === "click" && event.target instanceof Element && event.target.closest("[role='tab']") !== null) return
             leftByReader.current = frame.querySelector("[role='tab'][aria-selected='true']")?.id ?? null
         }
         const moves = ["wheel", "touchmove", "click"] as const
         for (const move of moves) frame.addEventListener(move, leave, { capture: true, passive: true })
-        return () => { live = false; for (const move of moves) frame.removeEventListener(move, leave, { capture: true }); window.removeEventListener("resize", refit); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
+        return () => { live = false; for (const move of moves) frame.removeEventListener(move, leave, { capture: true }); window.removeEventListener("resize", refit); frame.removeEventListener("scroll", trim, { capture: true }); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
     }, [isClientReady, awaitsPath, selectedKey, labelSignature, folds])
 
     if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="pending" />

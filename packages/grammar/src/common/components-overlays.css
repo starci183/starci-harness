@@ -544,6 +544,12 @@
         justify-content: center;
     }
 
+    /* An avatar is not artwork to shrink into the icon box: it keeps its small step, so two wide initials stay whole. */
+    .starci-core-icon[data-grammar-menu-mark]:has(> .starci-core-avatar) {
+        inline-size: var(--grammar-avatar-sm-size);
+        block-size: var(--grammar-avatar-sm-size);
+    }
+
     [data-grammar-menu-mark] > * {
         width: 100%;
         height: 100%;

@@ -27,3 +27,8 @@ export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <Scene /> };
 export const OffsetPopLight: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <Scene /> };
 export const OffsetPopDark: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'dark' }, render: () => <Scene /> };
+
+/** An agent's sender line: the role is a trait, said as quiet text after the name, never a chip in every message. */
+export const AgentSender: Story = {
+  render: () => <G.MessageBubble side="incoming" author="Bán hàng" isAgent agentLabel="Agent" meta="09:41" body={<G.Text>Dạ bên em còn đủ 20 chậu ạ.</G.Text>} />,
+};

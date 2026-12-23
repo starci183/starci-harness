@@ -240,3 +240,17 @@ export const StepFactsAndReader: Story = {
     expect(canvasElement.querySelectorAll('[data-component="PlacedGraphReader"] [aria-current="step"]').length).toBe(1);
   },
 };
+
+/** A run that follows a step: the first view is the whole graph, fitted above the legend's own row; the camera moves only when the step changes. */
+export const RunLegendFitted: Story = {
+  render: () => (
+    <PlacedGraph
+      label="Run"
+      nodes={SAMPLE_NODES}
+      edges={SAMPLE_EDGES}
+      height="panel"
+      followId="receive"
+      footer={<WireLegend label="Legend" items={[{ label: 'Taken', run: 'taken' }, { label: 'Not taken', run: 'untaken' }]} />}
+    />
+  ),
+};

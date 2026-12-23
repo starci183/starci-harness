@@ -52,9 +52,9 @@ type MessageBubbleMessage = {
     readonly side?: MessageBubbleSide
     /** Who wrote it, shown above the body. Omit on consecutive messages from the same author. */
     readonly author?: ReactNode
-    /** The author is an AI agent: a small neutral "AI" Chip follows the name on the sender line (`AgentName`). Only with `author`; the app never places the Chip by hand. */
+    /** The author is an AI agent: the word "AI" follows the name on the sender line as quiet text (`AgentName`, `isPlain`): a trait, no Chip. Only with `author`. */
     readonly isAgent?: boolean
-    /** The Chip's word in the app's language; "AI" when omitted. Only with `isAgent`. */
+    /** The word in the app's language; "AI" when omitted. Only with `isAgent`. */
     readonly agentLabel?: string
     /** An `Avatar` or `IconTile` beside the bubble, on every bubble of a chat, both sides (an outgoing bubble draws it at the end). Omit (or pass the same width of nothing) on grouped follow-ups. */
     readonly avatar?: ReactNode
@@ -251,7 +251,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
                 {hasHead ? (
                     <div className="starci-core-message-bubble-head">
                         {author == null ? null : (
-                            <AgentName isAgent={isAgent} {...(agentLabel === undefined ? {} : { agentLabel })} name={<span className="starci-core-message-bubble-author">{author}</span>} />
+                            <AgentName isPlain isAgent={isAgent} {...(agentLabel === undefined ? {} : { agentLabel })} name={<span className="starci-core-message-bubble-author">{author}</span>} />
                         )}
                         {status}
                         {meta == null ? null : <span className="starci-core-message-bubble-meta">{meta}</span>}

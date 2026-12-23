@@ -127,17 +127,20 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
 const NARROW_LINE = 38
 const NARROW_COPY = 17
 const NARROW_COPY_LINES = 3
+/** From this much room (two thirds of the line) the words are no thin column: the button stays beside them however many lines they take. */
+const NARROW_ROOMY = 24
 const NARROW_LEADING = 7
 const NARROW_MENU = 6
 
 /**
  * The one command that stands beside the copy on a narrow row (law "Rows at 390"): a control (the stylesheet sends a wide one, a select or an input, under the copy),
- * else a button while its label leaves the title and the description three lines in all at most; `none` when every command but the "..." goes under the copy.
+ * else a button while its label leaves the words most of the line, or leaves the title and the description three lines in all at most; `none` when every command but the "..." goes under the copy.
  */
 const narrowCommandOf = (row: ListRowData, hasLeading: boolean): "action" | "control" | "none" => {
     if (row.control != null) return "control"
     if (row.action === undefined) return "none"
     const room = NARROW_LINE - textLength(row.action.label) - (hasLeading ? NARROW_LEADING : 0) - (row.menu === undefined ? 0 : NARROW_MENU)
+    if (room >= NARROW_ROOMY) return "action"
     // Inline content (not a string) has no length to count: it is one line of marks and words.
     const words = [row.title, ...(row.description === undefined ? [] : [typeof row.description === "string" ? row.description : ""])].map(textLength)
     if (room < Math.min(NARROW_COPY, Math.max(...words))) return "none"

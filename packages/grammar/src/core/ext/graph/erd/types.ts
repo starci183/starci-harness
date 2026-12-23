@@ -77,6 +77,11 @@ export interface ErdMapProps {
     readonly emptyLabel?: string
     /** The entity the first view is centred on when the map is larger than its frame (it opens at 100% on every screen); left out, the map opens at its top-left corner. */
     readonly focusId?: string
+    /**
+     * `frame` (default): the map fills its parent and is dragged. `content`: on a phone the frame takes the height of the whole one-column drawing, so the page
+     * scrolls through every entity and nothing is cut; the parent must then have no fixed height on a phone.
+     */
+    readonly phoneHeight?: "frame" | "content"
     /** The labels of the zoom controls (xyflow's `ariaLabelConfig`). */
     readonly ariaLabelConfig?: Readonly<Record<string, string>>
 }
