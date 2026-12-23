@@ -182,7 +182,7 @@ const addon = z.strictObject({
     /** Per-app namespaces of a shared registry: <app>/** is pushed by the robot <app>-push and pulled by <app>-pull, nothing else. */
     namespaces: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,25}$/)).optional(),
     /** The off-host copies of encrypted database dumps, per namespace: <namespace>/<repository> is written by the robot <namespace>-backup alone, which
-     * can neither delete nor overwrite a copy, and is the one kind of repository the registry expires (keepDays, never fewer than the keepLast newest). */
+     * can neither delete nor overwrite a copy, read by <namespace>-backup-read (a machine that only pulls copies holds that one), and is the one kind of repository the registry expires (keepDays, never fewer than the keepLast newest). */
     backups: z
         .array(
             z.strictObject({
@@ -307,12 +307,14 @@ const COMMON_FIELDS: readonly (keyof RawAddon)[] = ["on", "use", "domains", "ali
 
 /** The robot that writes a namespace's backups. */
 export const backupRobot = (namespace: string): string => `${namespace}-backup`
+/** The robot that only reads them. */
+export const backupReader = (namespace: string): string => `${namespace}-backup-read`
 
-/** A registry's accounts: the declared ones, then a push and a pull robot per namespace, then the robot of each namespace's backups. */
+/** A registry's accounts: the declared ones, then a push and a pull robot per namespace, then the writing and the reading robot of each namespace's backups. */
 export const registryAccounts = (addon: Pick<RawAddon, "accounts" | "namespaces" | "backups">): string[] => [
     ...(addon.accounts ?? []),
     ...(addon.namespaces ?? []).flatMap((ns) => [`${ns}-push`, `${ns}-pull`]),
-    ...(addon.backups ?? []).map((backup) => backupRobot(backup.namespace)),
+    ...(addon.backups ?? []).flatMap((backup) => [backupRobot(backup.namespace), backupReader(backup.namespace)]),
 ]
 
 /** One addon, resolved: its kind, its one platform, and its fields with their defaults. */
@@ -527,7 +529,7 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
         for (const [index, backup] of (kind === "registry" ? (raw.backups ?? []) : []).entries()) {
             if (!(raw.namespaces ?? []).includes(backup.namespace)) add("HOST_ADDON_REF_UNKNOWN", `${at}.backups.${String(index)}`, `${backup.namespace} is no namespace of this registry (${(raw.namespaces ?? []).join(", ") || "none declared"})`)
             if ((raw.backups ?? []).findIndex((other) => other.namespace === backup.namespace) !== index) add("HOST_CONFIG_INVALID", `${at}.backups.${String(index)}`, `${backup.namespace} declares its backups twice; one robot writes one repository`)
-            if ((raw.accounts ?? []).includes(backupRobot(backup.namespace))) add("HOST_CONFIG_INVALID", `${at}.accounts`, `${backupRobot(backup.namespace)} is the robot of the backups of ${backup.namespace}; an account of that name would read and write more`)
+            for (const robot of [backupRobot(backup.namespace), backupReader(backup.namespace)].filter((entry) => (raw.accounts ?? []).includes(entry))) add("HOST_CONFIG_INVALID", `${at}.accounts`, `${robot} is a robot of the backups of ${backup.namespace}; an account of that name would read and write more`)
         }
         if (kind === "registry" && raw.mirror !== undefined) {
             if (registryAccounts(raw).length > 0) add("HOST_CONFIG_INVALID", at, "a pull mirror holds no account: its clients bring the bearer token's grants (drop accounts: and namespaces:)")

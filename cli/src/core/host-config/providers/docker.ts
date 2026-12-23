@@ -6,7 +6,7 @@ import type { ObservedDaemon } from "../probe.js"
 import { observedRoutes, servedTarget } from "../edge.js"
 import { unchanged } from "../model.js"
 import type { AddonProvider, ApplyStep, PlatformProvider, ProviderContext } from "../model.js"
-import { backupRobot, mebibytes, registryAccounts } from "../schema.js"
+import { backupReader, backupRobot, mebibytes, registryAccounts } from "../schema.js"
 import type { Addon, DockerPlatform, Limits } from "../schema.js"
 
 /**
@@ -181,7 +181,7 @@ export const zotConfig = (addon: Addon): string => {
     const backups = Object.fromEntries(
         (addon.backups ?? []).map((backup) => [
             `${backup.namespace}/${backup.repository}`,
-            { policies: [...(pusher === undefined ? [] : [{ users: [pusher], actions: ["read", "create", "update", "delete"] }]), { users: [backupRobot(backup.namespace)], actions: ["read", "create"] }], defaultPolicy: [] },
+            { policies: [...(pusher === undefined ? [] : [{ users: [pusher], actions: ["read", "create", "update", "delete"] }]), { users: [backupRobot(backup.namespace)], actions: ["read", "create"] }, { users: [backupReader(backup.namespace)], actions: ["read"] }], defaultPolicy: [] },
         ]),
     )
     // Retention names the backup repositories only: a repository no policy names keeps every tag.
@@ -413,7 +413,7 @@ const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
 
 /** What the plan says of each namespace's backups. */
 const backupLines = (addon: Addon): string[] =>
-    (addon.backups ?? []).map((backup) => `backups ${backup.namespace}/${backup.repository}: robot ${backupRobot(backup.namespace)} reads and creates, kept ${String(backup.keepDays)} days and never fewer than the ${String(backup.keepLast)} newest`)
+    (addon.backups ?? []).map((backup) => `backups ${backup.namespace}/${backup.repository}: robot ${backupRobot(backup.namespace)} reads and creates, ${backupReader(backup.namespace)} only reads, kept ${String(backup.keepDays)} days and never fewer than the ${String(backup.keepLast)} newest`)
 
 export const registryAddon: AddonProvider = {
     kind: "registry",

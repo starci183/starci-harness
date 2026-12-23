@@ -69,12 +69,13 @@ void test("the backups' robot reads and creates its one repository; no other rob
         policies: [
             { users: ["ci"], actions: ["read", "create", "update", "delete"] },
             { users: ["shop-backup"], actions: ["read", "create"] },
+            { users: ["shop-backup-read"], actions: ["read"] },
         ],
         defaultPolicy: [],
     })
     const elsewhere = Object.entries(repositories).filter(([pattern]) => pattern !== "shop/db-backup")
-    assert.ok(elsewhere.every(([, rule]) => rule.policies.every((policy) => !policy.users.includes("shop-backup"))))
-    assert.deepEqual(registryAccounts(registryOf(withBackups())), ["ci", "deploy", "shop-push", "shop-pull", "shop-backup"])
+    assert.ok(elsewhere.every(([, rule]) => rule.policies.every((policy) => !policy.users.some((user) => user.startsWith("shop-backup")))))
+    assert.deepEqual(registryAccounts(registryOf(withBackups())), ["ci", "deploy", "shop-push", "shop-pull", "shop-backup", "shop-backup-read"])
 })
 
 void test("retention names the backup repositories and no other, by days and by a count that outlives a stopped dump", () => {
@@ -101,6 +102,7 @@ void test("a backup of an unknown namespace, a second one of the same, and an ac
     refusedWith(withBackups("    backups: [{ namespace: other, keepDays: 14, keepLast: 14 }]\n"), "HOST_ADDON_REF_UNKNOWN", "addons.registry.backups.0")
     refusedWith(withBackups("    backups: [{ namespace: shop, keepDays: 14, keepLast: 14 }, { namespace: shop, repository: more, keepDays: 1, keepLast: 1 }]\n"), "HOST_CONFIG_INVALID", "addons.registry.backups.1")
     refusedWith(withBackups().replace("accounts: [ci, deploy]", "accounts: [ci, shop-backup]"), "HOST_CONFIG_INVALID", "addons.registry.accounts")
+    refusedWith(withBackups().replace("accounts: [ci, deploy]", "accounts: [ci, shop-backup-read]"), "HOST_CONFIG_INVALID", "addons.registry.accounts")
 })
 
 void test("the plan says what is kept, and the accounts step keeps the line of an account the registry knows", (t) => {
@@ -109,7 +111,7 @@ void test("the plan says what is kept, and the accounts step keeps the line of a
     const step = change.steps.find((entry) => entry.id === "addon.registry.accounts")
     assert.ok(step !== undefined)
     const lines = step.script.split("\n").filter((line) => line.startsWith("grep -m1 "))
-    assert.equal(lines.length, 5)
+    assert.equal(lines.length, 6)
     // A password is made only for an account that has neither a file nor a line.
     assert.match(step.script, /^\[ -s '\/srv\/registry\.accounts\/shop-backup' \] \|\| grep -q '\^shop-backup:' '\/srv\/registry\.accounts\/htpasswd' 2>\/dev\/null \|\| openssl rand /m)
     const bash = process.platform === "win32" ? "C:/Program Files/Git/bin/bash.exe" : "/bin/bash"
@@ -123,8 +125,8 @@ void test("the plan says what is kept, and the accounts step keeps the line of a
         const script = ["set -euo pipefail", "docker() { cat >/dev/null; echo made:new; }", ...lines.map((line) => line.replaceAll("/srv/registry.accounts/", "./").replace(/< '\.\/[a-z-]+'/, "< /dev/null"))].join("\n")
         const run = spawnSync(bash, ["-c", script], { cwd: dir, encoding: "utf8" })
         assert.equal(run.status, 0, run.stderr)
-        // Known accounts keep their line; the three the file does not hold are made.
-        assert.equal(readFileSync(join(dir, "htpasswd.new"), "utf8"), "ci:old-ci\nmade:new\nshop-push:old-push\nmade:new\nmade:new\n")
+        // Known accounts keep their line; the four the file does not hold are made.
+        assert.equal(readFileSync(join(dir, "htpasswd.new"), "utf8"), "ci:old-ci\nmade:new\nshop-push:old-push\nmade:new\nmade:new\nmade:new\n")
     } finally {
         rmSync(dir, { recursive: true, force: true })
     }
