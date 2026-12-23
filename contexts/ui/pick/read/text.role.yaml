@@ -32,7 +32,7 @@ rows:
   - row: lesson-prose
     when: a lesson's headline, question, story or steps that a learner reads at length, never console text
     use: Text
-    how: "`role=\"reading.title\"` for the headline, `role=\"reading.body\"` for the prose"
+    how: "`role=\"reading.title\"` for the headline, `role=\"reading.body\"` for the hook that stands on the page; inside a titled `Section` the copy is `body` (T3)"
     not: { Heading: "it ranks a console page, a step too small to read at length" }
     story: content-lesson-page-parts-0-55-1--reading-roles
   - row: emphasis
