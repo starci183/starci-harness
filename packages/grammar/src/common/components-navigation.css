@@ -3252,6 +3252,8 @@
         text-align: start !important;
         white-space: nowrap !important;
     }
+    /* The totals row takes no press, which the vendor draws as disabled: half faded, with the rows under it reading through. Its own fade is set to none. */
+    .starci-core-data-table-totals-row { --disabled-opacity: 1; }
     .starci-core-data-table .table__row.starci-core-data-table-totals-row .table__cell {
         border-block-start: 1px solid var(--border) !important;
         border-block-end: 0 !important;

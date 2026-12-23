@@ -45,6 +45,7 @@ import { restContractFindings } from './rest-contract.mjs';
 import { projectSidesFindings } from './project-sides.mjs';
 import { dataBoundaryFindings } from './data-copies.mjs';
 import { brandOneFindings, canvasBrandFindings } from './brand-one.mjs';
+import { fontLoadFindings } from './font-load.mjs';
 import { globalsOneFindings } from './globals-one.mjs';
 import { statePageFindings } from './state-pages.mjs';
 import { dataStoresFindings } from './data-stores.mjs';
@@ -84,7 +85,7 @@ export const A15_CODES = [
   'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED', 'HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_IDENTITY_MISMATCH',
   'HFS_APP_GALLERY_BOARD_INVALID', 'HFS_APP_GALLERY_BOARD_ROUTE_MISSING', 'HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED',
   'HFS_APP_GALLERY_SHAPE_INVALID', 'HFS_APP_GALLERY_SHAPE_MISSING',
-  'HFS_BRAND_INVALID', 
+  'HFS_BRAND_INVALID', 'FE_FONT_LOAD',
   'HFS_TEXT_CORRUPT',
   'FE_PUBLIC_BUILD_ARG_MISSING',
   'HFS_WORKFLOW_CONTEXT',
@@ -122,6 +123,7 @@ export const FINDERS = [
   assetsFindings,
   statePageFindings,
   globalsOneFindings,
+  fontLoadFindings,
   brandOneFindings,
   canvasBrandFindings,
   unusedSymbolFindings,

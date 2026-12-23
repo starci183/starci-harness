@@ -4,6 +4,20 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.124 - 2026-12-23
 
+- `AvatarGroup kind="grid"`: every member is drawn again, not only the last one.
+- `DataTable`: the totals row that stays in view is opaque; the rows scrolling under it no longer show through.
+- `ListBox`: every row keeps the tick's room, so a count or a time never lies under the tick.
+- A row with an edge bar keeps its mark clear of the bar, and the bar stays under the pointer.
+- The dot of an eyebrow pill is drawn; a loading heading in a `PaneHeader` shows no words; a `Switch` with no visible label stands in the middle of its touch box.
+- Step graph: a wire meets the pill on a box, and the ports of a loop box stand on its edge.
+- Offset Pop: labels, errors and other 800 words are 800; they were drawn at 500.
+- Offset Pop: an `Input` with a command at its end is one outlined box; an invalid field has one outline, not a red one outside the ink; `ColorPicker` is drawn as a field.
+- Offset Pop: disabled and loading are dashed on every field, `TagGroup` and `Checkbox`; loading words no longer show under the shape.
+- Offset Pop: `PaneDrawer` wears the family's outline, shadow and backdrop, `BackToTop` is a round key, a `Slider` knob is one outlined knob.
+- Offset Pop: the keys of a card's keyboard stand apart and a word is never broken inside; icon keys in a row keep a gap.
+- Offset Pop: a graph's boxes, frames and loops are drawn in the ink line, and a badge on a wire is a plain pill.
+- Offset Pop: the grounds of a version diff are back; accent words, words on a band and the dark `Terminal` title read against their ground.
+- Offset Pop: a `Quote` in the reader's own bubble wears the ink outline, a done step its ring, and a note editor stands clear of its tabs.
 - Offset Pop: a `SurfaceCard` with a `tone` or `isHighlight` wears the tape of the family's `Alert` along its top edge: torn for danger, striped for what waits on the reader, plain for the rest. It drew nothing before.
 - Each family's laws and look lie in their own folder of the harness, `contexts/grammars/<family>/`; `contexts/ui` holds only what is true in both.
 

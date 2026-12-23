@@ -430,8 +430,8 @@
     }
 
     /* ---------------------------------------------------------------- loading: the outline of the thing to come */
-    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::before,
-    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::after {
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.skeleton--shimmer, .starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.skeleton--shimmer, .starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::after {
         display: none;
     }
     /* ---------------------------------------------------------------- list rows: the shape of the mark is the state */
@@ -563,7 +563,7 @@
         width: 2.5rem !important;
         height: 2.5rem !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-edge-tone="accent"]) {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-edge-tone="accent"][data-grammar-leading="false"]) {
         box-shadow: none !important;
     }
 
@@ -666,5 +666,133 @@
         --_tape: 1rem;
         --_tape-ink: linear-gradient(var(--danger), var(--danger)) 0 0 / 100% 0.5rem no-repeat;
         --_tape-face: conic-gradient(from -45deg at 50% 100%, var(--danger) 90deg, transparent 0) 50% 0.5rem / 1rem 0.5rem repeat-x;
+    }
+}
+
+@layer starci-grammar-lock-offset-pop {
+    /* ---------------------------------------------------------------- one ink line round what Common and the extensions frame with a hairline */
+    /* @grammar-owner: DragItem */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drag-item {
+        border-block: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-inline-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        padding: var(--grammar-inset-nested) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drag-item[data-grammar-dashed="true"] {
+        border-style: dashed !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drag-item[data-grammar-invalid="true"] {
+        border-block-color: var(--danger) !important;
+        border-inline-end-color: var(--danger) !important;
+    }
+    /* @grammar-owner: Badge */
+    /* A count over a glyph stands out by its own outline, so the glyph under it stays readable. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-badge-count[data-grammar-overlay-count="true"] {
+        margin-block-start: calc(var(--offset-pop-outline-width) * -2) !important;
+        margin-inline-end: calc(var(--offset-pop-outline-width) * -2) !important;
+        box-shadow: none !important;
+    }
+    /* @grammar-owner: PageHeader */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-page-header-eyebrow-pill {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    /* @grammar-owner: Tabs */
+    /* A pill strip marks its choice by the pill on the track, never by a shadow. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tabs-frame[data-grammar-tabs-shape="pill"] .tabs__indicator {
+        box-shadow: none !important;
+    }
+    /* @grammar-owner: EmptyNotice */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-error-layout="band"] {
+        background: transparent !important;
+        color: var(--foreground) !important;
+    }
+    /* Pink is never text: what Common writes in the bare accent reads its text-safe pair. */
+    /* @grammar-owner: Calendar, Clause, SidePanel, MessageStatus, Button, IconButton, SiteHeader */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(
+        .starci-core-calendar-day-label[data-grammar-calendar-day-today="true"],
+        .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-number,
+        .starci-core-side-panel-tab[data-active="true"],
+        .starci-core-message-status[data-grammar-message-status-state="seen"] .starci-core-message-status-label,
+        .starci-core-button[data-grammar-variant="link"]:is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]),
+        .starci-core-icon-button[data-variant="link"]:is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]),
+        .starci-core-site-header-entry[data-grammar-current="true"],
+        .starci-core-site-header-entry[data-grammar-current="true"] > a
+    ) {
+        color: var(--accent-soft-foreground) !important;
+    }
+    /* @grammar-owner: FunnelChart */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-step[data-grammar-drop="largest"] {
+        color: var(--offset-pop-error) !important;
+    }
+    /* @grammar-owner: VaultFrame */
+    /* The rail, the head and the status bar are the frame's edges; the lines between its panes stay 1px. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-vault-ribbon.starci-core-vault-ribbon {
+        border-inline-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-vault-head {
+        border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-vault-status {
+        border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    /* An outlined editor under the tabs keeps its own line off theirs. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-vault-main:has(> [data-component="Textarea"]) {
+        padding: var(--grammar-inset-nested) !important;
+    }
+    /* @grammar-owner: CardKeyboard */
+    /* Its keys are keys: a gap parts them, no seam. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard:not([data-grammar-keyboard-kind="input"], [data-grammar-keyboard-kind="settled"]) {
+        gap: var(--grammar-row-gap) !important;
+        padding: var(--grammar-inset-nested) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: var(--grammar-row-gap) var(--grammar-inline-gap) !important;
+    }
+    /* A key is never narrower than its longest word: one that has no room takes the next line. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-key {
+        flex: 1 1 0 !important;
+        min-inline-size: min-content !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-row + .starci-core-card-keyboard-row,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-key + .starci-core-card-keyboard-key {
+        border: 0 !important;
+    }
+    /* @grammar-owner: AiChat */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-ai-chat-box {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
+    /* @grammar-owner: FlowGraph */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph .starci-graph-minimap {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-graph-node, .starci-graph-entity):not([data-selected="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-loop-node, .starci-step-jump) {
+        --_step-line-width: var(--offset-pop-outline-width) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-inline-status[data-grammar-on-edge="true"] {
+        block-size: 1.25rem !important;
+        border-width: var(--offset-pop-outline-width) !important;
+        border-color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-step-frame, .starci-loop-node, .starci-step-jump):not([data-selected="true"]) {
+        border-width: var(--offset-pop-outline-width) !important;
+        border-color: var(--foreground) !important;
+    }
+    /* A step not reached is dashed and quiet; its words keep their contrast. */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-graph-node--todo, .starci-graph-node--skipped):not([data-dimmed="true"]) {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        background: var(--surface) !important;
+        opacity: 1 !important;
+    }
+    /* @grammar-owner: DemoStage */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-demo-stage-toast {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-demo-stage-carry-card {
+        filter: drop-shadow(calc(var(--grammar-demo-stage-lift) * var(--offset-pop-shadow-x)) calc(var(--grammar-demo-stage-lift) * var(--offset-pop-shadow-y)) 0 var(--offset-pop-shadow-ink, var(--foreground))) !important;
     }
 }

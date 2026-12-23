@@ -3309,3 +3309,13 @@ rules:
     enforcers:
       - {kind: eslint-grammar-core, id: fold-shape}
     covers: code/fe-fold-shape
+  - id: R464
+    code: FE_FONT_LOAD
+    law: "A web app loads its typeface from its own origin with `next/font`, imported by the one brand font module or the root layout alone (lint `next-font-owner`). Three faults are refused in every environment: a Google Fonts URL (`fonts.googleapis.com`, `fonts.gstatic.com`) in the front end's source or in a policy; a `next/font/google` call whose literal `subsets` leaves out `vietnamese` in an app that has a Vietnamese catalog or document; and a Content-Security-Policy of a page (its `script-src` runs the app's own files) that allows no font of its own origin (`font-src`, else `default-src`, without 'self') while the app uses `next/font`. A computed value, an API answer's policy and a framed document's policy are not judged."
+    failureCodes:
+      - FE_FONT_LOAD
+    enforcers:
+      - {kind: hfs, id: font-load}
+      - {kind: eslint-fe, id: next-font-owner}
+    covers: split/fe-font-load
+    split: "eslint-fe judges which file imports `next/font`; hfs font-load reads the whole front end: the Google Fonts URLs, the subsets beside the app's languages and the policy beside its use of `next/font`."

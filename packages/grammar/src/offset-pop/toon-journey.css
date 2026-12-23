@@ -208,7 +208,9 @@
     /* ---------------------------------------------------------------- composed elsewhere: Core's Stepper in a Wizard, numbered tiles in a StepSequence */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"][data-grammar-stepper-kind="bar"] .starci-core-step-bar { box-sizing: border-box !important; block-size: 0.875rem !important; border: var(--offset-pop-outline-width) solid var(--border) !important; border-radius: var(--offset-pop-pill-radius) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"][data-grammar-stepper-kind="bar"] .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-bar { border-style: dashed !important; background: var(--surface) !important; }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-step]:not([data-grammar-in-marker]) { border: var(--offset-pop-outline-width) solid var(--border) !important; color: var(--foreground) !important; }
+    /* The done step of a numbered list is the same ringed mark, filled. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-notice-step .starci-core-icon-tile[data-grammar-mark-state="done"] { border: var(--offset-pop-outline-width) solid var(--border) !important; background: var(--success) !important; color: var(--success-foreground) !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-step]:not([data-grammar-in-marker]) { border: var(--offset-pop-outline-width) solid var(--border) !important; box-shadow: none !important; color: var(--foreground) !important; }
 
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps) { border-color: CanvasText !important; box-shadow: none !important; }

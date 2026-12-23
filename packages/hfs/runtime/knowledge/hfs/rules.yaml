@@ -5894,3 +5894,18 @@ rules:
       - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
     witness:
       - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
+
+  - id: R464
+    code: "FE_FONT_LOAD"
+    law: "A web app loads its typeface from its own origin with `next/font`, imported by the one brand font module or the root layout alone (lint `next-font-owner`). Three faults are refused in every environment: a Google Fonts URL (`fonts.googleapis.com`, `fonts.gstatic.com`) in the front end's source or in a policy; a `next/font/google` call whose literal `subsets` leaves out `vietnamese` in an app that has a Vietnamese catalog or document; and a Content-Security-Policy of a page (its `script-src` runs the app's own files) that allows no font of its own origin (`font-src`, else `default-src`, without 'self') while the app uses `next/font`. A computed value, an API answer's policy and a framed document's policy are not judged."
+    kinds: [check, lint]
+    gates: [settle, land, ci]
+    failureCodes: ["FE_FONT_LOAD"]
+    enforcers:
+      - {kind: hfs, id: font-load, at: runtime/scripts/hfs/rules/font-load.mjs}
+      - {kind: eslint-fe, id: next-font-owner}
+    docs:
+      - contexts/project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it
+    proves:
+      - packages/hfs/src/font-load.spec.mts
+      - packages/eslint-canon-fe/src/type-scale.spec.ts

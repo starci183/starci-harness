@@ -324,6 +324,12 @@
         inset-block-end: calc(-1 * var(--_step-line-width));
     }
 
+    /* The ports are counted from the same outer edge. */
+    .starci-loop-node > .starci-step-shape-port {
+        margin-block-start: calc(-1 * var(--_step-line-width));
+        margin-inline-start: calc(-1 * var(--_step-line-width));
+    }
+
     /* An edit tag in the top slot (rule 7): the status chip's pill, neutral (the app's neutral tag badge), its words in the foreground. */
 
     /* The round strip: one row of round 20 status tiles numbered under, the counts and the jump under them, the selected round's word last. */

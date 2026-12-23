@@ -547,6 +547,9 @@
         align-items: flex-start;
     }
 
+    /* The touch box is taller than the track: the track stands in its middle. */
+    [data-component="Switch"][data-grammar-switch-labelled="false"] { justify-content: center; }
+
     [data-component="Switch"][data-grammar-switch-labelled="false"] > .starci-core-switch-content {
         display: inline-flex !important;
         gap: 0 !important;

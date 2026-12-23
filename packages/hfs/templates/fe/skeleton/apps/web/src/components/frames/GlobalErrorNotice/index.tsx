@@ -1,5 +1,6 @@
 import { GrammarRoot } from "@starci/grammar/common"
 import { ErrorNotice } from "@/components/composites/ErrorNotice"
+import { bodyClassName } from "./classNames"
 
 interface GlobalErrorWords {
     readonly title: string
@@ -11,6 +12,8 @@ interface GlobalErrorWords {
 /** The document language, the words of the failure, its way home and its retry. */
 type GlobalErrorNoticeProps = {
     readonly lang: string
+    /** The class of `<body>` that carries the brand typeface, as the root layout sets it. */
+    readonly fontClass: string
     /** The catalog's words of the failure: the title, the description, the way home and the retry. */
     readonly words: GlobalErrorWords
     /** Re-render the whole app. */
@@ -25,7 +28,7 @@ type GlobalErrorNoticeProps = {
  */
 export const GlobalErrorNotice = (props: GlobalErrorNoticeProps) => (
     <html lang={props.lang}>
-        <body>
+        <body className={bodyClassName(props.fontClass)}>
             <GrammarRoot>
                 <ErrorNotice
                     title={props.words.title}
