@@ -74,6 +74,7 @@ Before you send a brief, a plan or an answer, check it:
 |---|---|
 | [harness/rules.md](harness/rules.md) | the hard rules every role and task holds |
 | [harness/state.md](harness/state.md) | where harness state and product Work live, how a project is found, the bootstrap an app carries |
+| [harness/run-ledger.md](harness/run-ledger.md) | what a monitor reads of the heavy runs: the table `runs`, its states, how a true `running` is told from a stale one, queries, the log file of a run, and what never reaches a public page |
 | [harness/host.md](harness/host.md) | the host environment: how a process is spawned on Windows and from Devin, the host stack, the host services every app reaches (embeddings), Docker's disk (anonymous volumes, the sweep, compacting the WSL vhdx), and the file tools that bite |
 | [harness/managed-vps.md](harness/managed-vps.md) | the owner's managed VPS fleet (`starci vps`, ops/vps.yaml): only the stacks it installs, bootstrap beside a panel, the managed layer and a project's deploy access, keys never passwords, the gitignored inventory, doors under the owner's domain (tunnel, Traefik) |
 | [harness/host-config.md](harness/host-config.md) | the host file of an app (`.starcistacks/hosts/<host>.yaml`): platforms and addons, `starci host plan|apply|status <host>`, validation codes, secrets made on the host, the providers |

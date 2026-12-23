@@ -120,7 +120,7 @@ plain unlink (`unlinkInstallLinks`), never a recursive delete through it.
 
 ### Core history limits
 
-The shared core.sqlite bounds host_events, slot_events and heavy_history. Their row limits come from Core defaults or .config/retention.yaml (hostEvents, slotEvents and memoryProfiles). Run starci slot prune for counts, then starci slot prune --execute to apply the limits and trim history. Persistent SQLite triggers enforce them on each insert across CLI versions. Events expire in insertion order. Replacing a memory profile refreshes its position and keeps its complete sample window. Active reservations, project identities, handoffs and notifications are outside this policy. SQLite reuses freed pages without an exclusive rebuild.
+The shared core.sqlite bounds host_events, slot_events, heavy_history and the finished rows of [runs](../contexts/harness/run-ledger.md). Their row limits come from Core defaults or .config/retention.yaml (hostEvents, slotEvents, memoryProfiles and runs). Run starci slot prune for counts, then starci slot prune --execute to apply the limits and trim history. Persistent SQLite triggers enforce them on each insert across CLI versions. Events expire in insertion order. Replacing a memory profile refreshes its position and keeps its complete sample window. Active reservations, project identities, handoffs and notifications are outside this policy. SQLite reuses freed pages without an exclusive rebuild.
 
 ### Heavy-command governor
 

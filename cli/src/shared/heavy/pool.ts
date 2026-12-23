@@ -147,6 +147,9 @@ export const ramLimitOf = (rules: Pick<HeavyRules, "ramLimitMb">, readings: Pick
 /** The whole pool, RAM and page file. */
 export const poolCapMb = (rules: HeavyRules, readings: Readings): number => ramLimitOf(rules, readings) + pageLimitOf(rules, readings)
 
+/** The whole pool of `machine` now. */
+export const poolCapOf = (rules: HeavyRules, machine: Machine): number => poolCapMb(rules, readingsOf(machine))
+
 /** What the running commands hold: their MiB, the part of it beyond free RAM, and what of it was admitted too recently to show in the readings. */
 export interface Used {
     readonly used: number
@@ -398,6 +401,9 @@ export const release = (id: string): void => {
 export const recordChild = (id: string, pid: number): void => {
     withPool((db) => db.prepare("UPDATE heavy_slots SET child_pid = ?, child_start = ? WHERE id = ?").run(pid, now(), id))
 }
+
+/** Whether the row is still there: `killHeavySlot` takes it from under the command it kills. */
+export const holds = (id: string): boolean => withPool((db) => db.prepare("SELECT 1 FROM heavy_slots WHERE id = ?").get(id) !== undefined)
 
 /** What a running row holds now. */
 export const bookedOf = (id: string): { readonly weight: number; readonly pageMb: number } =>

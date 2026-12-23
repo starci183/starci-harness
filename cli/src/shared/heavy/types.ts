@@ -9,6 +9,13 @@ import type { DatabaseSync } from "node:sqlite"
 export const RUN_KINDS = ["tsc", "eslint", "test", "build", "appBuild", "install", "uat"] as const
 export type Kind = (typeof RUN_KINDS)[number]
 
+/** What a coordinator is: a verb that runs other work and has a row of its own, so that the `parent_id` of its children points at a real one. */
+export const COORDINATOR_KINDS = ["gate", "land", "batch", "check", "task"] as const
+export type CoordinatorKind = (typeof COORDINATOR_KINDS)[number]
+
+/** How a run takes its memory: `real` books its figure, `smoke` measures a command nothing has measured, `coordinator` calls other runs. */
+export type RunMode = "real" | "smoke" | "coordinator"
+
 /** The kinds a smoke may be: never an app's build, an install or a container, whose stop part way leaves work behind it. */
 export const SMOKE_KINDS = ["tsc", "eslint", "test", "build"] as const satisfies readonly Kind[]
 
@@ -30,7 +37,7 @@ export interface RunRequest {
     /** Run without a shell; `npm`, `npx` and `node` go through this Node's own. */
     readonly argv: readonly string[]
     readonly lane?: string | undefined
-    /** The run that started this one; default: the run this process runs under (RUN_ID_ENV). */
+    /** The run that started this one; default: the run this process runs under (the ids `STARCI_HEAVY_PARENTS` carries). */
     readonly parentId?: string | undefined
     /** The run this one repeats: a retry is a new row, never a changed one. */
     readonly retryOf?: string | undefined
@@ -70,6 +77,11 @@ export interface RunRequest {
     readonly onSpawn?: ((pid: number) => void) | undefined
 }
 
+/** What the ledger keeps of a request: a command's, or a coordinator's, which has no argv. */
+export interface RunOpening extends Pick<RunRequest, "label" | "cwd" | "lane" | "parentId" | "retryOf" | "smokeOnly"> {
+    readonly kind: Kind | CoordinatorKind
+}
+
 /** What a run was given at its admission. */
 export interface RunStart {
     readonly startedAt: string
@@ -79,6 +91,9 @@ export interface RunStart {
 
 /** The `reason` of a run its deadline ended. */
 export const TIMED_OUT = "timeout"
+
+/** The `reason` of a smoke stopped at `smoke.maxSeconds`. */
+export const SMOKE_LIMIT = "smoke limit"
 
 /** What a run came to. */
 export interface RunResult {
@@ -92,7 +107,7 @@ export interface RunResult {
     readonly stderr: string
     /** The peak of its process tree (a container's own peak for `uat`), in MiB; null when it was not measured. */
     readonly peakMb: number | null
-    /** Why it did not pass, in one clause: TIMED_OUT, `smoke limit`, the exit code. */
+    /** Why it did not pass, in one clause: TIMED_OUT, SMOKE_LIMIT, the exit code. */
     readonly reason?: string | undefined
     readonly queuedAt: string
     /** Null when it never started. */
@@ -111,7 +126,7 @@ export interface Figure {
     readonly source: FigureSource
 }
 
-/** The process of a run, as proof of who holds its row: a pid means nothing without its start and the boot it belongs to. */
+/** A process, as proof that it still runs or is gone: a pid means nothing without its start and the boot it belongs to. */
 export interface RunProcess {
     readonly pid: number
     readonly startedAt: string
@@ -128,13 +143,13 @@ export interface RunEnd {
 
 /** The table `runs` (ledger.ts). */
 export interface Ledger {
-    /** Writes the row `queued`, before any process exists, and returns its id. */
-    readonly open: (request: RunRequest, figure: Figure) => string
-    /** queued > running; false when the row is not queued. */
-    readonly start: (id: string, process: RunProcess) => boolean
+    /** Writes the row `queued`, held by this process, before any child exists, and returns its id. A coordinator that books nothing passes no figure. */
+    readonly open: (request: RunOpening, figure: Figure | null, mode: RunMode) => string
+    /** queued > running, with the child just spawned (a coordinator has none), and the mode the pool admitted it in when that is not the one it was opened with; false when the row is not queued. */
+    readonly start: (id: string, child?: RunProcess, mode?: RunMode) => boolean
     /** running (or queued, for a run refused in the queue) > a final state, once; the peak and `figure` land in the same transaction. */
     readonly finish: (id: string, end: RunEnd, figure?: (db: DatabaseSync) => void) => boolean
-    /** Marks `lost` every unfinished row whose holder is proven gone; returns how many. */
+    /** Marks `lost` every unfinished row whose holder, and child when it has one, are proven gone; returns how many. */
     readonly sweep: () => number
 }
 
@@ -143,4 +158,6 @@ export interface RunLog {
     readonly path: string
     readonly event: (level: "info" | "warn" | "error", message: string, fields?: Readonly<Record<string, unknown>>) => void
     readonly output: (chunk: Buffer, stream: "stdout" | "stderr") => void
+    /** Call once the child ended: writes the output still held back (an unfinished line, the end of a log past its size limit). An event may follow it. */
+    readonly close: () => void
 }
