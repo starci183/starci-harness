@@ -22,7 +22,7 @@ const host = doorOn(steadyMachine())
 const door = (request: RunRequest): Promise<RunResult> => runOn(host, request)
 
 /** `starci npm exec -- node <script>` as an orchestrator calls it. */
-const exec = async (script: string, step: StepFacts, flags: { readonly smoke?: boolean; readonly timeout?: string } = {}): Promise<VerbResult<CommandOutcome>> => {
+const called = async (script: string, step: StepFacts, flags: { readonly smoke?: boolean; readonly timeout?: string } = {}): Promise<VerbResult<CommandOutcome>> => {
     const file = join(app, "job.cjs")
     writeFileSync(file, script)
     const context: VerbContext = { cwd: app, tree: "none", treeRoot: undefined, verbs: [], json: true, progress: () => undefined, call: () => () => Promise.reject(new Error("no step here")), step }
@@ -31,7 +31,7 @@ const exec = async (script: string, step: StepFacts, flags: { readonly smoke?: b
 }
 
 void test("a step's kind and env reach the child, and the verb says which run it was", async () => {
-    const done = await exec("console.log(process.env.JOB)", { kind: "tsc", env: { JOB: "from the step" }, restartable: false })
+    const done = await called("console.log(process.env.JOB)", { kind: "tsc", env: { JOB: "from the step" }, restartable: false })
     assert.equal(done.data.stdout, "from the step")
     assert.equal(done.data.kind, "tsc")
     assert.equal(done.exitCode, 0)
@@ -40,19 +40,19 @@ void test("a step's kind and env reach the child, and the verb says which run it
 })
 
 void test("a step's deadline and output limit reach the child; the command's own --timeout comes first", async () => {
-    const late = await exec("setTimeout(() => {}, 60000)", { kind: "tsc", timeoutMs: 1000, restartable: false })
+    const late = await called("setTimeout(() => {}, 60000)", { kind: "tsc", timeoutMs: 1000, restartable: false })
     assert.deepEqual([late.run?.state, late.run?.reason], ["stopped", "timeout"])
     assert.notEqual(late.exitCode, 0)
-    const typed = await exec("setTimeout(() => {}, 60000)", { kind: "tsc", timeoutMs: 600_000, restartable: false }, { timeout: "1" })
+    const typed = await called("setTimeout(() => {}, 60000)", { kind: "tsc", timeoutMs: 600_000, restartable: false }, { timeout: "1" })
     assert.deepEqual([typed.run?.state, typed.run?.reason], ["stopped", "timeout"])
-    const loud = await exec("console.log('x'.repeat(5000))", { kind: "tsc", maxOutputBytes: 1000, restartable: false })
+    const loud = await called("console.log('x'.repeat(5000))", { kind: "tsc", maxOutputBytes: 1000, restartable: false })
     assert.deepEqual([loud.run?.state, loud.run?.reason], ["failed", "output over 1000 bytes"])
 })
 
 void test("the name, cache mode, workers and whole environment a step gives reach the run, and its times come back", async () => {
     const facts: StepFacts & Pick<RunRequest, "label" | "cacheMode" | "workers" | "baseEnv"> = { kind: "test", restartable: false, label: "check tests", cacheMode: "no-cache", workers: 1, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ONLY: "this" } }
     process.env.STARCI_STEP_SPEC = "of the caller"
-    const done = await exec("console.log(process.env.ONLY, process.env.STARCI_STEP_SPEC)", facts)
+    const done = await called("console.log(process.env.ONLY, process.env.STARCI_STEP_SPEC)", facts)
     delete process.env.STARCI_STEP_SPEC
     assert.equal(done.data.stdout, "this undefined")
     assert.equal(done.data.command, "check tests")
@@ -61,7 +61,7 @@ void test("the name, cache mode, workers and whole environment a step gives reac
 })
 
 void test("a run that was only measured comes back as measured, never as passed or failed", async () => {
-    const measured = await exec("process.exit(0)", { kind: "tsc" }, { smoke: true })
+    const measured = await called("process.exit(0)", { kind: "tsc" }, { smoke: true })
     assert.equal(measured.run?.state, "measured")
     assert.notEqual(measured.exitCode, 0)
 })

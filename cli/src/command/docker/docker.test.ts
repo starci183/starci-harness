@@ -7,7 +7,7 @@ import type { RunOptions } from "../../shared/exec.js"
 import { TIMED_OUT } from "../../shared/heavy/index.js"
 import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
 import { handedOn } from "../../shared/outcome.js"
-import { dockerBuild, dockerDown, dockerUp } from "./docker.js"
+import { dockerBuild, dockerDown, dockerUp, outsidePool } from "./docker.js"
 import type { DockerPorts } from "./docker.js"
 import { usageMb } from "./peak.js"
 import { dockerArgv, readWords } from "./words.js"
@@ -163,6 +163,11 @@ void test("the facts of a step reach the docker client, in the pool and out of i
     })
     assert.deepEqual(given, [{ env: { TAG: "7" }, captureBytes: 1000, timeoutMs: 5000 }])
     assert.deepEqual([ended.state, ended.exitCode, ended.reason], ["stopped", null, TIMED_OUT])
+})
+
+void test("the client outside the pool takes a read or a down and nothing that starts work", () => {
+    for (const args of [["stats", "--no-stream"], ["compose", "--file=up", "ps", "--all"], ["compose", "config"], ["compose", "--project-name=x", "down"]]) assert.equal(outsidePool(args), args)
+    for (const args of [["build", "."], ["compose", "up"], ["compose", "--file=ps", "up"], ["compose", "run", "ps"], ["compose"], ["run", "x"], []]) assert.throws(() => outsidePool(args), refusal("DOCKER_OUTSIDE_POOL"), args.join(" "))
 })
 
 void test("docker's memory text is read in MiB", () => {

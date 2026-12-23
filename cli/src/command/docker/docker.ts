@@ -1,3 +1,4 @@
+import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { TIMED_OUT, run } from "../../shared/heavy/index.js"
@@ -17,7 +18,17 @@ export interface DockerPorts {
     readonly pace?: Pace | undefined
 }
 
-export const dockerPorts: DockerPorts = { run, client: (args, cwd, options) => captureTool(dockerBin(), args, cwd, options) }
+/** What may run outside the pool: a read, and the `down` that gives memory back. A project's options are all of the form `--name=value`, so the first other word is the command. */
+const OUTSIDE = new Set(["config", "ps", "down"])
+
+/** The args of a client call, unless they start work that belongs in the pool (`up`, `build`, `run`). */
+export const outsidePool = (args: readonly string[]): readonly string[] => {
+    const [first, ...rest] = args
+    if (first === "stats" || (first === "compose" && OUTSIDE.has(rest.find((word) => !word.startsWith("--")) ?? ""))) return args
+    throw new Refusal("DOCKER_OUTSIDE_POOL", `docker ${args.join(" ")} starts work outside the machine's memory pool`)
+}
+
+export const dockerPorts: DockerPorts = { run, client: (args, cwd, options) => captureTool(dockerBin(), outsidePool(args), cwd, options) }
 
 /** Who asks and how the output is handed on. */
 export interface DockerCall extends HandedOn {

@@ -5,15 +5,25 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { TestContext } from "node:test"
-import { captureCommand } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
-import { RUN_KINDS } from "../../shared/heavy/index.js"
+import { RUN_KINDS, runOn } from "../../shared/heavy/index.js"
 import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
+import { doorOn, ownStore, steadyMachine } from "../../shared/heavy/virtual-host-fixture.js"
 import { timeoutMsOf } from "../../shared/outcome.js"
 import { resolveKind, scriptKind, toolKind } from "./kind.js"
 import { npmExec } from "./exec.js"
 import { execRequest, scriptRequest } from "./request.js"
 import { npmRun } from "./run.js"
+
+const store = ownStore("starci-npm-door-")
+test.after(store.remove)
+
+/** The real door, on a store and a host of the spec's own, that keeps what it was asked. */
+const door = (): { readonly asked: RunRequest[]; readonly run: (request: RunRequest) => Promise<RunResult> } => {
+    const asked: RunRequest[] = []
+    const host = doorOn(steadyMachine())
+    return { asked, run: (request) => { asked.push(request); return runOn(host, request) } }
+}
 
 const refusal = (code: string) => (error: unknown): boolean => error instanceof Refusal && error.code === code
 
@@ -95,26 +105,12 @@ void test("an argument reaches the program through the real npm as it was given,
     writeFileSync(join(bin, "show.cmd"), "@ECHO off\r\nnode \"%~dp0\\..\\..\\show.cjs\" %*\r\n")
     const args = ["a b", "& echo pwned", "%PATH%", "$(echo pwned)", "`echo pwned`", "say \"hi\"", "it's", "a|b", "<in >out", "", "*", "--", "--prefix", "--version"]
     for (const asked of [scriptRequest({ cwd: root }, "test", args), execRequest({ cwd: root, kind: "test" }, ["show", ...args])]) {
-        const ran = await captureCommand(asked.argv, root)
+        const ran = await door().run(asked)
         assert.equal(ran.exitCode, 0, ran.stderr)
         assert.deepEqual(JSON.parse(ran.stdout.split("\n").at(-1) ?? ""), args, asked.label)
     }
     assert.throws(() => scriptRequest({ cwd: root }, "test", ["a\nb"]), refusal("NPM_ARGUMENT_NEWLINE"))
 })
-
-/** A door that starts the argv for real, outside the pool, and keeps what it was asked. */
-const door = (): { readonly asked: RunRequest[]; readonly run: (request: RunRequest) => Promise<RunResult> } => {
-    const asked: RunRequest[] = []
-    return {
-        asked,
-        run: async (request) => {
-            asked.push(request)
-            const ran = await captureCommand(request.argv, request.cwd, request.env === undefined ? {} : { env: request.env })
-            const at = "2026-12-24T00:00:00.000Z"
-            return { id: "r1", state: ran.exitCode === 0 ? "passed" : "failed", exitCode: ran.exitCode, stdout: ran.stdout, stderr: ran.stderr, peakMb: 5, queuedAt: at, startedAt: at, endedAt: at }
-        },
-    }
-}
 
 void test("npmExec runs node <file> on this Node with no npx between, with the caller's own bounds, and returns the output without printing it", async (t) => {
     const root = app(t, {})
@@ -130,7 +126,7 @@ void test("npmExec runs node <file> on this Node with no npx between, with the c
     told.mock.restore()
     assert.equal(shown.includes("job-says-note"), false, "the caller alone decides what is shown")
     assert.deepEqual(JSON.parse(result.stdout), [process.execPath, "7", "line\nbreak"])
-    assert.equal(result.stderr, "job-says-note")
+    assert.equal(result.stderr.trimEnd(), "job-says-note")
     assert.equal(result.exitCode, 3)
     assert.equal(result.kind, "eslint")
     assert.equal(result.label, "npm exec node job.cjs")
