@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { parse } from "yaml"
+import { z } from "zod"
 import { withHeavySlot } from "../resources/heavy.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
@@ -22,9 +24,9 @@ import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
  * that needs one of them (`release affected`, CI's plan), the CLI when it is affected, the cheap checks a publish
  * needs (built declarations name `.js` only; a package's bundled copies match the build they copy, `bundles:check`), and each of those packages'
  * own `npm test`: the same packages and the same command as CI's `package (...)` jobs on the push to dev, so a package spec the lane breaks is red
- * here, before the landing, and never first in dev's CI. The CLI's own suite, lint and the light gates are not run at this level. The FULL level runs
- * once at the train's dev -> main merge, before npm: every package and the CLI, with their lint and their tests, and CI's light gates (anatomy,
- * loosening, secrets, shape, pins, heavy sites, anchors, search index).
+ * here, before the landing, and never first in dev's CI. CI's light gates (anatomy, loosening, secrets, shape, pins, publish shape, heavy sites, anchors,
+ * search index) run first, once the tree's CLI is built, and a red one stops the FAST gate there. The CLI's own suite and lint are not run at this level.
+ * The FULL level runs once at the train's dev -> main merge, before npm: every package and the CLI, with their lint and their tests, then CI's light gates.
  */
 export type HarnessLevel = "dev" | "full"
 
@@ -44,19 +46,25 @@ export interface GateFinding {
     readonly message: string
 }
 
-/** The light gates of ci.yml's `gates` job, each a verb of the tree's own built CLI. */
-export const CI_LIGHT_GATES: readonly (readonly string[])[] = [
-    ["contexts", "anatomy"],
-    ["check", "loosening"],
-    ["check", "secrets", "--all"],
-    ["check", "shape"],
-    ["check", "pins"],
-    ["check", "publish-shape"],
-    ["check", "esm-dist"],
-    ["check", "heavy-sites"],
-    ["contexts", "anchor"],
-    ["contexts", "search"],
-]
+/** A light gate: the arguments of a verb of the tree's own built CLI. */
+export type LightGate = readonly string[]
+
+/** The workflow whose `gates` job is the one list of light gates: CI runs it on dev, and both levels of this gate read it. */
+const CI_WORKFLOW = ".github/workflows/ci.yml"
+
+const gatesJobSchema = z.looseObject({
+    jobs: z.looseObject({ gates: z.looseObject({ strategy: z.looseObject({ matrix: z.looseObject({ include: z.array(z.looseObject({ run: z.string().trim().min(1) })).min(1) }) }) }) }),
+})
+
+/** The light gates CI runs, read from the `gates` job of ci.yml's text in its order; HARNESS_GATE_CI_LIST when it holds none, never an empty list that would pass. Pure. */
+export const ciLightGates = (workflow: string): LightGate[] => {
+    const parsed = gatesJobSchema.safeParse(parse(workflow))
+    if (!parsed.success) throw new Refusal("HARNESS_GATE_CI_LIST", `${CI_WORKFLOW} has no jobs.gates.strategy.matrix.include with a run each, the list of the light gates: ${parsed.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join("; ")}`)
+    return parsed.data.jobs.gates.strategy.matrix.include.map((gate) => gate.run.split(/\s+/u))
+}
+
+/** The gate CI's list does not hold, run at the full level only: it loads every back-end package from its built dist, so it needs all of them built. */
+export const ESM_DIST: LightGate = ["check", "esm-dist"]
 
 const CLI_DIR = "cli"
 
@@ -65,13 +73,15 @@ const CLI_DIR = "cli"
  * typecheck and publish checks (its built declarations when it builds, its `bundles:check` when it has one), then, at full only, its lint, and at
  * both levels its `npm test` when it declares one (CI's `package (...)` job of the same plan runs exactly that);
  * the CLI is installed, built and typechecked when the plan names it (linted and tested at full only).
- * The full level then runs CI's light gates with the tree's built CLI. `scriptsOf` reads a folder's npm scripts: a step whose
+ * CI's light gates (`light`) run with the tree's built CLI: at dev first of all, the CLI built for them whatever the lane changed; at full last, with
+ * `check esm-dist`. `scriptsOf` reads a folder's npm scripts: a step whose
  * script a folder lacks is left out. Pure.
  */
 export const harnessGateSteps = (
     plan: Pick<Affected, "packages" | "harness">,
     level: HarnessLevel,
     scriptsOf: (dir: string) => Readonly<Record<string, string>>,
+    light: readonly LightGate[],
 ): GateStep[] => {
     const steps: GateStep[] = []
     const prepared = new Set<string>()
@@ -92,6 +102,13 @@ export const harnessGateSteps = (
         if (level === "full" && scripts.lint !== undefined && !inTest("lint")) steps.push({ dir, kind: "lint" })
         if (tested) steps.push({ dir, kind: "test" })
     }
+    const check = (args: LightGate): void => {
+        steps.push({ dir: ".", kind: "check", args })
+    }
+    if (level === "dev" && light.length > 0) {
+        prepare(CLI_DIR)
+        light.forEach(check)
+    }
     for (const pkg of plan.packages) {
         for (const dir of pkg.build) prepare(dir)
         own(pkg.dir)
@@ -101,7 +118,7 @@ export const harnessGateSteps = (
         prepare(CLI_DIR)
         own(CLI_DIR)
     }
-    if (level === "full") for (const args of CI_LIGHT_GATES) steps.push({ dir: ".", kind: "check", args })
+    if (level === "full") [...light, ESM_DIST].forEach(check)
     return steps
 }
 
@@ -267,15 +284,17 @@ export const neededFolders = (steps: readonly GateStep[], reused: readonly boole
 
 /**
  * Runs the steps in order. A red install or build of a folder skips every later step in that folder and in each package whose build order needs it,
- * since they would only repeat its failure; every other step still runs, so one gate names every red folder at once. `reusable` says which steps a
+ * since they would only repeat its failure; every other step still runs, so one gate names every red folder at once. At dev a red light gate skips every
+ * step after the light gates: the landing is refused already, and it is refused in seconds. `reusable` says which steps a
  * green record of the harness check cache already proves for the tree (check-cache.ts): those report `reused` and run nothing, and the installs and
  * builds no running step needs are skipped with them (`neededFolders`).
  */
-export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false): Promise<HarnessGate> => {
-    const steps = harnessGateSteps(plan, level, scriptsOf)
+export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false): Promise<HarnessGate> => {
+    const steps = harnessGateSteps(plan, level, scriptsOf, light)
     const reused = steps.map((step) => isCachedKind(step.kind) && reusable(step))
     const needed = neededFolders(steps, reused, plan)
     const broken = new Set<string>()
+    let refusedEarly = false
     const needs = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
     const outcomes: (GateStep & { ok: StepOutcome })[] = []
     const failures: (GateFinding | undefined)[] = []
@@ -297,7 +316,7 @@ export const runHarnessGate = async (root: string, plan: Affected, level: Harnes
                 outcomes[index] = { ...step, ok: "reused" }
                 return
             }
-            const blocked = broken.has(step.dir) || (needs.get(step.dir) ?? []).some((dir) => dir !== step.dir && broken.has(dir)) || (step.kind === "check" && broken.has(CLI_DIR))
+            const blocked = (refusedEarly && step.kind !== "check") || broken.has(step.dir) || (needs.get(step.dir) ?? []).some((dir) => dir !== step.dir && broken.has(dir)) || (step.kind === "check" && broken.has(CLI_DIR))
             if (blocked) {
                 outcomes[index] = { ...step, ok: "skipped" }
                 return
@@ -308,6 +327,7 @@ export const runHarnessGate = async (root: string, plan: Affected, level: Harnes
             }
             await execute(index, step)
             if (outcomes[index]?.ok === false && (step.kind === "install" || step.kind === "build")) broken.add(step.dir)
+            if (level === "dev" && step.kind === "check" && outcomes[index]?.ok === false) refusedEarly = true
         })
     } finally {
         await Promise.allSettled(pending)
@@ -413,8 +433,9 @@ export const checkVerb = defineVerb({
         const plan = await affectedBy(root, base ?? "", undefined)
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
+        const light = ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8"))
         const cache = await openGateCache(root, plan, level, flags.fresh, plan.head)
-        const gate = await runHarnessGate(root, plan, level, scriptsOf, runStep, context.progress, cache.reusable)
+        const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable)
         const written = await cache.record(gate)
         const findings = [...gate.findings, ...cache.forged, ...written.contradicted]
         const verdict = findings.length === 0 ? "green" : "red"
@@ -426,7 +447,8 @@ export const checkVerb = defineVerb({
         const lines = [
             ...gate.summary,
             `cache: ${cache.line}; ${String(reusedCount)} step(s) reused, ${String(written.files.length)} record file(s) written`,
-            `${level} gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build`,
+            `${level} gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build or light gate`,
+            ...(level === "dev" ? [`light gates: ${String(light.length)}, the list of ${CI_WORKFLOW}; ${ESM_DIST.join(" ")} NOT run (it needs every back-end package built, and CI does not run it on dev): the full level runs it`] : []),
             ...findings.flatMap((finding) => findingLines(finding)),
             ...notices.map((notice) => `notice ${notice}`),
         ]

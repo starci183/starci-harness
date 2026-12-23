@@ -3,6 +3,8 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { applyRoles, applySetting, loadHostRoles, machineServices } from "../services/host-roles.js"
 import type { HostRoles } from "../services/host-roles.js"
+import { BACKUP_SERVICE } from "../services/backup-pull.js"
+import { backupSummary } from "../host/backup.js"
 import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../services/machines.js"
 import type { Machine, MachinesRead } from "../services/machines.js"
 import { inventoryDir, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
@@ -33,6 +35,8 @@ export type MachineView = Readonly<{
     settings: Machine["settings"]
     adopted: Machine["adopted"]
     sealedFile: string | null
+    /** Per app the date of its last good copy, on this host while it holds the role backup; null elsewhere. */
+    backups: readonly string[] | null
 }>
 
 /** The view of one machine of settings.yaml. */
@@ -50,6 +54,7 @@ export const machineView = (catalog: HostRoles, name: string, machine: Machine):
     settings: machine.settings,
     adopted: machine.adopted,
     sealedFile: machine.server === undefined && name !== LOCAL ? machineSealedFile(name) : null,
+    backups: name === LOCAL && machineServices(catalog, machine).includes(BACKUP_SERVICE) ? backupSummary({ catalog, machine }).lines : null,
 })
 
 const viewLines = (view: MachineView): string[] => {
@@ -61,6 +66,7 @@ const viewLines = (view: MachineView): string[] => {
         `  roles ${view.roles.join(", ")}${toggles.length === 0 ? "" : ` (${toggles.join(", ")})`}`,
         `  services ${view.services.join(", ") || "none"}`,
         ...Object.entries(view.settings).map(([id, values]) => `  settings ${id}: ${Object.entries(values).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(",") : String(value)}`).join(" ")}`),
+        ...(view.backups ?? []).map((line) => `  backup ${line}`),
         ...(adopted.length === 0 ? [] : [`  adopted ${adopted.join(", ")}`]),
     ]
 }
@@ -130,7 +136,7 @@ const NAME_FLAG = { kind: "string", summary: "the machine's name in settings.yam
 /** `starci vps show <name>`: one machine of settings.yaml with the services its roles turn on; reads only the file. */
 export const vpsShowVerb = defineVerb({
     path: ["vps", "show"],
-    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
+    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/vps-show",
@@ -163,7 +169,7 @@ export const vpsRemoveVerb = defineVerb({
 /** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of settings.yaml. */
 export const vpsSetVerb = defineVerb({
     path: ["vps", "set"],
-    summary: "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+    summary: "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev, backup), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-set",
@@ -188,7 +194,10 @@ export const vpsSetVerb = defineVerb({
         const machine: Machine = { ...current, ...loginOf(flags), roles: [...choice.roles], services: { ...choice.services }, settings }
         putMachine(read, flags.name, machine)
         const view = machineView(catalog, flags.name, machine)
-        return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view)].join("\n") })
+        // The job of the database copies follows the role at the next `host up`, which this verb never runs.
+        const had = flags.name === LOCAL && machineServices(catalog, current).includes(BACKUP_SERVICE)
+        const next = had && view.backups === null ? ["  next: starci host up --host local --execute removes the copy job; the copies stay"] : !had && view.backups !== null ? ["  next: starci host backup login --app <name> --execute, then starci host up --host local --execute installs the copy job"] : []
+        return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view), ...next].join("\n") })
     },
 })
 

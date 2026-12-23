@@ -6,7 +6,7 @@ import type { ObservedDaemon } from "../probe.js"
 import { observedRoutes, servedTarget } from "../edge.js"
 import { unchanged } from "../model.js"
 import type { AddonProvider, ApplyStep, PlatformProvider, ProviderContext } from "../model.js"
-import { mebibytes, registryAccounts } from "../schema.js"
+import { backupReader, backupRobot, mebibytes, registryAccounts } from "../schema.js"
 import type { Addon, DockerPlatform, Limits } from "../schema.js"
 
 /**
@@ -177,15 +177,36 @@ export const zotConfig = (addon: Addon): string => {
     const [pusher, ...pullers] = addon.accounts ?? []
     const everywhere = [...(pusher === undefined ? [] : [{ users: [pusher], actions: ["read", "create", "update", "delete"] }]), ...(pullers.length === 0 ? [] : [{ users: pullers, actions: ["read"] }])]
     const namespaced = Object.fromEntries((addon.namespaces ?? []).map((ns) => [`${ns}/**`, { policies: [...everywhere, { users: [`${ns}-push`], actions: ["read", "create", "update", "delete"] }, { users: [`${ns}-pull`], actions: ["read"] }], defaultPolicy: [] }]))
+    // zot judges a repository by its longest matching pattern, so the namespace's own push and pull robots hold no grant on its backups.
+    const backups = Object.fromEntries(
+        (addon.backups ?? []).map((backup) => [
+            `${backup.namespace}/${backup.repository}`,
+            { policies: [...(pusher === undefined ? [] : [{ users: [pusher], actions: ["read", "create", "update", "delete"] }]), { users: [backupRobot(backup.namespace)], actions: ["read", "create"] }, { users: [backupReader(backup.namespace)], actions: ["read"] }], defaultPolicy: [] },
+        ]),
+    )
+    // Retention names the backup repositories only: a repository no policy names keeps every tag.
+    const retention =
+        addon.backups === undefined
+            ? {}
+            : {
+                  retention: {
+                      policies: addon.backups.map((backup) => ({
+                          repositories: [`${backup.namespace}/${backup.repository}`],
+                          deleteReferrers: true,
+                          deleteUntagged: true,
+                          keepTags: [{ patterns: [".*"], pushedWithin: `${String(backup.keepDays * 24)}h`, mostRecentlyPushedCount: backup.keepLast }],
+                      })),
+                  },
+              }
     return `${JSON.stringify(
         {
             distSpecVersion: "1.1.1",
-            storage: { rootDirectory: "/var/lib/registry", gc: true, dedupe: true },
+            storage: { rootDirectory: "/var/lib/registry", gc: true, dedupe: true, ...retention },
             http: {
                 address: "0.0.0.0",
                 port: "5000",
                 auth: { htpasswd: { path: "/run/secrets/htpasswd" } },
-                accessControl: { repositories: { ...namespaced, "**": { policies: everywhere, defaultPolicy: [] } } },
+                accessControl: { repositories: { ...backups, ...namespaced, "**": { policies: everywhere, defaultPolicy: [] } } },
             },
             log: { level: "info" },
         },
@@ -361,10 +382,12 @@ const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
         `install -d -m 0755 ${q(addon.data ?? "")}`,
         `install -d -m 0700 ${q(accounts)}`,
         "umask 077",
+        // An account already in htpasswd whose password is held elsewhere (a sealed member) has no file here, and none is made up for it.
         // A password is made here, on the host, once; it is never printed, never in an argv, and stays in a root-only file the owner reads.
-        ...registryAccounts(addon).map((account) => `[ -s ${q(`${accounts}/${account}`)} ] || openssl rand -base64 33 | tr -d '\\n/+=' > ${q(`${accounts}/${account}`)}`),
+        ...registryAccounts(addon).map((account) => `[ -s ${q(`${accounts}/${account}`)} ] || grep -q ${q(`^${account}:`)} ${q(`${accounts}/htpasswd`)} 2>/dev/null || openssl rand -base64 33 | tr -d '\\n/+=' > ${q(`${accounts}/${account}`)}`),
         `: > ${q(`${accounts}/htpasswd.new`)}`,
-        ...registryAccounts(addon).map((account) => `docker run --rm -i --network none --entrypoint htpasswd ${q(context.images.htpasswd)} -niB ${q(account)} < ${q(`${accounts}/${account}`)} >> ${q(`${accounts}/htpasswd.new`)}`),
+        // An account the registry already knows keeps its line: hashing its file again could change a password in use.
+        ...registryAccounts(addon).map((account) => `grep -m1 ${q(`^${account}:`)} ${q(`${accounts}/htpasswd`)} >> ${q(`${accounts}/htpasswd.new`)} 2>/dev/null || docker run --rm -i --network none --entrypoint htpasswd ${q(context.images.htpasswd)} -niB ${q(account)} < ${q(`${accounts}/${account}`)} >> ${q(`${accounts}/htpasswd.new`)}`),
         `mv ${q(`${accounts}/htpasswd.new`)} ${q(`${accounts}/htpasswd`)}`,
         `name=${q(`${addon.name}_htpasswd_`)}$(cut -d: -f1 ${q(`${accounts}/htpasswd`)} | sha256sum | cut -c1-12)`,
         // The secret is named by the accounts it holds: the same accounts keep the secret already made (bcrypt salts differ per run).
@@ -388,6 +411,10 @@ const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
     ]
 }
 
+/** What the plan says of each namespace's backups. */
+const backupLines = (addon: Addon): string[] =>
+    (addon.backups ?? []).map((backup) => `backups ${backup.namespace}/${backup.repository}: robot ${backupRobot(backup.namespace)} reads and creates, ${backupReader(backup.namespace)} only reads, kept ${String(backup.keepDays)} days and never fewer than the ${String(backup.keepLast)} newest`)
+
 export const registryAddon: AddonProvider = {
     kind: "registry",
     plan: (addon, context) => {
@@ -398,7 +425,7 @@ export const registryAddon: AddonProvider = {
         if (service !== undefined) {
             const render = service.labels["starci.host-config.render"]
             if (render === stack.render && service.running >= 1) return unchanged(subject, `stack ${addon.name} at render ${render}, ${String(service.running)}/${String(service.desired)}`)
-            return { subject, action: "update", detail: [render === stack.render ? `${service.name} is ${String(service.running)}/${String(service.desired)}` : `render ${render ?? "(none)"} -> ${stack.render}`], steps: registrySteps(addon, context) }
+            return { subject, action: "update", detail: [render === stack.render ? `${service.name} is ${String(service.running)}/${String(service.desired)}` : `render ${render ?? "(none)"} -> ${stack.render}`, ...backupLines(addon)], steps: registrySteps(addon, context) }
         }
         // Where its domains are served today tells a move from a new registry.
         const seen = context.config.edge === undefined ? undefined : observedRoutes(context.observed.services, context.config.edge.stack)
@@ -409,6 +436,7 @@ export const registryAddon: AddonProvider = {
         ]
         if (elsewhere.length > 0) detail.push("after apply: re-push the images to the new registry (the old one is left running, undeclared, until retired by hand)")
         if (addon.namespaces !== undefined) detail.push(`namespaces ${addon.namespaces.map((ns) => `${ns}/**`).join(", ")}: robots <app>-push and <app>-pull each, made on the host`)
+        detail.push(...backupLines(addon))
         for (const alias of addon.aliases ?? []) detail.push(`alias ${alias.domain}${alias.deprecated ? " (deprecated: kept until its users move to the addon's own domain, then removed)" : ""}`)
         return { subject, action: elsewhere.length > 0 ? "move" : "create", memoryMib: mebibytes(addon.limits?.memory ?? "2g"), detail, steps: registrySteps(addon, context) }
     },
