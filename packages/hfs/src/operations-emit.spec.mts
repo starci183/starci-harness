@@ -30,6 +30,23 @@ function query<Input extends z.ZodType, Output extends z.ZodType, const Refusal 
 function defineOperations<Table>(table: Table): Table { throw new Error('table must not execute during emit') }
 `;
 
+const OPTIONS: ts.CompilerOptions = { strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10 };
+/**
+ * One parse of the TypeScript lib and the zod declarations for every fixture. A program per test parsed them again each time and the file needed over
+ * 384 MB of heap: on a short machine its process died, and the run named the file with no test.
+ */
+const sharedLibHost: ts.CompilerHost = (() => {
+  const host = ts.createCompilerHost(OPTIONS);
+  const parse = host.getSourceFile.bind(host);
+  const parsed = new Map<string, ts.SourceFile | undefined>();
+  return { ...host, getSourceFile: (name, options, onError, fresh) => {
+    const real = fs.existsSync(name) ? fs.realpathSync(name) : name;
+    if (!real.endsWith('.d.ts') && !/\.d\.[cm]ts$/.test(real)) return parse(name, options, onError, fresh);
+    if (!parsed.has(name)) parsed.set(name, parse(name, options, onError, fresh));
+    return parsed.get(name);
+  } };
+})();
+
 function fixture(t: TestContext, { schemas = SCHEMAS, entries = `'plans.read@1': query({ input: InputSchema, output: OutputSchema, refusal: ['DENIED'] })` }: { schemas?: string; entries?: string } = {}) {
   const root = mkdtemp(t, 'hfs-operation-schemas-');
   const write = (relative: string, text: string) => {
@@ -50,7 +67,7 @@ function fixture(t: TestContext, { schemas = SCHEMAS, entries = `'plans.read@1':
   return {
     root, file, write, table,
     read(): ReadResult {
-      const program = ts.createProgram({ rootNames: [file], options: { strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10 } });
+      const program = ts.createProgram({ rootNames: [file], options: OPTIONS, host: sharedLibHost });
       // reason: the fixture entry file is always in the program, so readOperations never answers null here.
       return readOperations({ ts, program, file, repoRoot: root }) as unknown as ReadResult;
     },
