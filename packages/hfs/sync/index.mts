@@ -774,8 +774,21 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     ...stackWorkflowVariables(stack, app.project, deployableApps(app, source, stack), String(NODE_MAJOR)),
     // The managed sign-in doors of a rest back end carry their OpenAPI shape (R396); a graphql back end renders them as before.
     ...restDoorVariables(app.sides.be.apps),
-    identityConnection: app.databases?.some(db => db.name === 'identity') ? 'identity' : 'core',
-    identityEntityManagerToken: app.databases?.some(db => db.name === 'identity') ? 'IDENTITY_ENTITY_MANAGER' : 'CORE_ENTITY_MANAGER',
+    ...identityVariables(app),
+  };
+}
+
+/**
+ * Where the managed sign-in keeps its tables: the declared database `identity`, else `core`. The entities state the schema that database declares in
+ * hfs.json (BE-PERSISTENCE-27), so an app whose identity service has its own schema reads its own tables; a declaration without databases is one on `public`.
+ */
+function identityVariables(app: ResolvedApp): { identityConnection: string; identityEntityManagerToken: string; identitySchema: string } {
+  const declared = (name: string) => app.databases?.find(database => database.name === name);
+  const own = declared('identity');
+  return {
+    identityConnection: own ? 'identity' : 'core',
+    identityEntityManagerToken: own ? 'IDENTITY_ENTITY_MANAGER' : 'CORE_ENTITY_MANAGER',
+    identitySchema: (own ?? declared('core'))?.schema ?? 'public',
   };
 }
 

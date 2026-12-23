@@ -1,8 +1,8 @@
 // Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
 import { Column, Entity, PrimaryColumn } from "typeorm"
 
-@Entity({ schema: "public", name: "identity_refresh_tokens" })
-/** One refresh token of a device session, mapped from public.identity_refresh_tokens; only its digest is stored, and a spent token is kept for replay detection. */
+@Entity({ schema: "{{identitySchema}}", name: "identity_refresh_tokens" })
+/** One refresh token of a device session, mapped from {{identitySchema}}.identity_refresh_tokens; only its digest is stored, and a spent token is kept for replay detection. */
 export class IdentityRefreshTokenEntity {
     /** The row id. */
     @PrimaryColumn({ name: "id", type: "uuid" })

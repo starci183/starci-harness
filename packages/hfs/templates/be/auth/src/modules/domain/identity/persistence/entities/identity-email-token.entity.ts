@@ -1,8 +1,8 @@
 // Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
 import { Column, Entity, PrimaryColumn } from "typeorm"
 
-@Entity({ schema: "public", name: "identity_email_tokens" })
-/** One single-use link token that confirms a mailbox or resets a password, mapped from public.identity_email_tokens; only its digest is kept. */
+@Entity({ schema: "{{identitySchema}}", name: "identity_email_tokens" })
+/** One single-use link token that confirms a mailbox or resets a password, mapped from {{identitySchema}}.identity_email_tokens; only its digest is kept. */
 export class IdentityEmailTokenEntity {
     /** The token row id. */
     @PrimaryColumn({ name: "id", type: "uuid" })
