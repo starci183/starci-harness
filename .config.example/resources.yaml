@@ -1,9 +1,0 @@
-memoryLimitMb: 81920
-pageFraction: 0.25
-ramReserveMb: 16384
-pageBudgetMb: 16384
-commitFloorMb: 8192
-commitRampSeconds: 60
-sampleIntervalMs: 250
-diskFloorMb: 15360
-diskWarnMb: 51200

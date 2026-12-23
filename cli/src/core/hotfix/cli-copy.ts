@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readlinkSync, renameSync, rmdirSync, symlinkSync
 import { join, resolve } from "node:path"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
@@ -88,7 +88,7 @@ export interface CliCopyPorts {
 
 export const realCliCopyPorts: CliCopyPorts = {
     git: (cwd, args) => (args[0] === "worktree" ? worktreeGit(cwd, args.slice(1)) : captureTool("git", [...args], cwd)),
-    npm: (args, cwd, label, kind) => withHeavySlot(kind, label, cwd, {}, (held) => captureNpm(args, cwd, held.options)),
+    npm: async (args, cwd, label, kind) => asToolRun(await runHeavy({ kind, label, cwd, argv: ["npm", ...args] })),
     built: (copy) => existsSync(join(copy, "cli", "dist", "main.js")),
     exists: existsSync,
     repoint,

@@ -37,12 +37,14 @@ export interface RunRequest {
     /** Run without a shell; `npm`, `npx` and `node` go through this Node's own. */
     readonly argv: readonly string[]
     readonly lane?: string | undefined
-    /** The run that started this one; default: the run this process runs under (RUN_ID_ENV). */
+    /** The run that started this one; default: the run this process runs under (the ids `STARCI_HEAVY_PARENTS` carries). */
     readonly parentId?: string | undefined
     /** The run this one repeats: a retry is a new row, never a changed one. */
     readonly retryOf?: string | undefined
     /** Measure and stop there (`--smoke`): the run ends `measured`, never `passed`. */
     readonly smokeOnly?: boolean | undefined
+    /** Its rank among the waiting runs of the same root run, higher first; it never counts against another root's. */
+    readonly priority?: number | undefined
     /** The deadline, counted from the start of the child and never from the queue. */
     readonly timeoutMs?: number | undefined
     /** Added to the child's environment. */
@@ -73,6 +75,8 @@ export interface RunRequest {
     readonly restartable?: boolean | undefined
     /** It serves until it is stopped: once up it books what it takes. */
     readonly server?: boolean | undefined
+    /** Its output may carry values of secrets no redactor knows by their shape: none of it goes to the log of the run. */
+    readonly privateOutput?: boolean | undefined
     /** Told the child's pid once it started. */
     readonly onSpawn?: ((pid: number) => void) | undefined
 }
@@ -92,6 +96,9 @@ export interface RunStart {
 /** The `reason` of a run its deadline ended. */
 export const TIMED_OUT = "timeout"
 
+/** The `reason` of a smoke stopped at `smoke.maxSeconds`. */
+export const SMOKE_LIMIT = "smoke limit"
+
 /** What a run came to. */
 export interface RunResult {
     /** The id of its row; of the last one when a smoke was stopped and the command ran again for real. */
@@ -104,7 +111,7 @@ export interface RunResult {
     readonly stderr: string
     /** The peak of its process tree (a container's own peak for `uat`), in MiB; null when it was not measured. */
     readonly peakMb: number | null
-    /** Why it did not pass, in one clause: TIMED_OUT, `smoke limit`, the exit code. */
+    /** Why it did not pass, in one clause: TIMED_OUT, SMOKE_LIMIT, the exit code. */
     readonly reason?: string | undefined
     readonly queuedAt: string
     /** Null when it never started. */
@@ -142,8 +149,8 @@ export interface RunEnd {
 export interface Ledger {
     /** Writes the row `queued`, held by this process, before any child exists, and returns its id. A coordinator that books nothing passes no figure. */
     readonly open: (request: RunOpening, figure: Figure | null, mode: RunMode) => string
-    /** queued > running, with the child just spawned (a coordinator has none); false when the row is not queued. */
-    readonly start: (id: string, child?: RunProcess) => boolean
+    /** queued > running, with the child just spawned (a coordinator has none), and the mode the pool admitted it in when that is not the one it was opened with; false when the row is not queued. */
+    readonly start: (id: string, child?: RunProcess, mode?: RunMode) => boolean
     /** running (or queued, for a run refused in the queue) > a final state, once; the peak and `figure` land in the same transaction. */
     readonly finish: (id: string, end: RunEnd, figure?: (db: DatabaseSync) => void) => boolean
     /** Marks `lost` every unfinished row whose holder, and child when it has one, are proven gone; returns how many. */

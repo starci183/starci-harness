@@ -2,7 +2,7 @@ import { chmodSync, cpSync, existsSync, readFileSync, readdirSync, statSync } fr
 import { isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm, captureTool } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { captureGit, mainCheckout, repositoryRoot } from "../../shared/git.js"
 
 /**
@@ -104,7 +104,7 @@ export const materialiseHooks = async (root: string, worktree: string): Promise<
     const folder = join(worktree, hooks)
     const hooksPathSet = async (): Promise<boolean> => (await declaredHooksPath(worktree)) !== undefined
     if ((!existsSync(folder) || !(await hooksPathSet())) && declaresHusky(worktree)) await installHuskyFromMain(root, worktree)
-    if (!existsSync(folder) && declaresPrepare(worktree)) await withHeavySlot("build", "npm run prepare", worktree, { timeoutMs: 120_000 }, (held) => captureNpm(["run", "--silent", "prepare"], worktree, held.options)).catch(() => undefined)
+    if (!existsSync(folder) && declaresPrepare(worktree)) await runHeavy({ kind: "build", label: "npm run prepare", cwd: worktree, argv: ["npm", "run", "--silent", "prepare"], timeoutMs: 120_000, restartable: false }).catch(() => undefined)
     if (!existsSync(folder)) {
         const source = join(await mainCheckout(root), hooks)
         if (existsSync(source)) cpSync(source, folder, { recursive: true, dereference: true })

@@ -52,7 +52,7 @@ drops the other columns before it answers: a page that receives them and hides t
 
 ## Is a running row true
 
-The CLI marks lost rows when it next runs something, so between two commands a row can say `queued` or `running` after its processes died. A reader on
+The CLI marks lost rows once per process, beside the first heavy command it runs, so between two commands a row can say `queued` or `running` after its processes died. A reader on
 the same host decides for itself, with the CLI's own rule (`provenGone`), and never by age:
 
 1. A process is gone when its pid is not alive.
@@ -78,7 +78,7 @@ Open the file read-only (`PRAGMA query_only = ON`), read in one short transactio
 has opened yet has no table `runs`. Strings are in single quotes.
 
 ```sql
--- running now, and waiting in order
+-- running now, and waiting in the order they asked (the pool serves them in its own: cli/README.md "Heavy-command governor")
 SELECT id, project, kind, label, mode, reserved_mb, pid, pid_start, boot, child_pid, child_start, started_at FROM runs WHERE state = 'running' ORDER BY started_at;
 SELECT id, project, kind, label, reserved_mb, pid, pid_start, boot, queued_at FROM runs WHERE state = 'queued' ORDER BY rowid;
 

@@ -185,13 +185,13 @@ export const ledgerOn = (host: LedgerHost): Ledger => {
             })
             return id
         },
-        start: (id, child) =>
+        start: (id, child, mode) =>
             host.transact(
                 (db) =>
                     Number(
                         db
-                            .prepare("UPDATE runs SET state = 'running', started_at = ?, child_pid = ?, child_start = ? WHERE id = ? AND state = 'queued'")
-                            .run(isoOf(Date.now()), child?.pid ?? null, child?.startedAt ?? null, id).changes,
+                            .prepare("UPDATE runs SET state = 'running', started_at = ?, child_pid = ?, child_start = ?, mode = COALESCE(?, mode) WHERE id = ? AND state = 'queued'")
+                            .run(isoOf(Date.now()), child?.pid ?? null, child?.startedAt ?? null, mode ?? null, id).changes,
                     ) === 1,
             ),
         finish: (id, end, figure) => {

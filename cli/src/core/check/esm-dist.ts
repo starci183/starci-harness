@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { captureTool } from "../../shared/exec.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
@@ -109,7 +109,7 @@ for (const project of config.projects) {
 }
 module.exports = config
 `)
-        const run = await withHeavySlot("test", `esm-dist: ${manifest.name} through jest`, be, {}, (held) => captureTool(process.execPath, [join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")], be, held.options))
+        const run = asToolRun(await runHeavy({ kind: "test", label: `esm-dist: ${manifest.name} through jest`, cwd: be, argv: [process.execPath, join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")] }))
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
     } finally {
         rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })

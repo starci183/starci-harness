@@ -1,7 +1,13 @@
 import { listProcesses } from "../../shared/process-table.js"
 import { join } from "node:path"
-import { gb, headOf, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules } from "../resources/heavy.js"
-import type { HeavyKind, HeavyRules, HeavySlot, HostLoad } from "../resources/heavy.js"
+import { memorySamples } from "../../shared/heavy/figure.js"
+import { gb, heavyFloors, heavyRules } from "../../shared/heavy/host.js"
+import { headOf, heavySlots, hostLoad } from "../../shared/heavy/pool.js"
+import type { HeavySlot, HostLoad } from "../../shared/heavy/pool.js"
+import { plannedMb } from "../../shared/heavy/rules.js"
+import type { HeavyRules } from "../../shared/heavy/rules.js"
+import { RUN_KINDS } from "../../shared/heavy/types.js"
+import type { Kind } from "../../shared/heavy/types.js"
 import { memoryHolders } from "../services/host-holders.js"
 import type { Holders } from "../services/host-holders.js"
 import { openExistingLedger, stateBase } from "../../shared/state/ledger.js"
@@ -26,13 +32,13 @@ interface LoadData {
     readonly load: HostLoad
     /** Total host capacity in MiB. */
     readonly capacityMb: number
-    /** Default MiB each kind holds on this host (`heavyWeight`), lightest first. */
-    readonly weights: readonly { readonly kind: HeavyKind; readonly weight: number }[]
+    /** What a command nothing measured is planned at, by kind, lightest first. */
+    readonly weights: readonly { readonly kind: Kind; readonly weight: number }[]
     readonly running: readonly LoadRow[]
     readonly queue: readonly LoadRow[]
     /** Who holds the memory: the top processes by working set, managed (the harness's) or not, command lines clipped and redacted. */
     readonly holders: Holders
-    /** On Windows, the CPU Defender's real-time scan burns and, past heavy.scannerCpuPercent, the owner's exclusion command. */
+    /** On Windows, the CPU Defender's real-time scan burns and, past scannerCpuPercent of .config/heavy.yaml, the owner's exclusion command. */
     readonly scanner: Scanner | null
     /** The harness worktrees left held after their reap (core/worktree/worktree-busy.ts), each with who holds it and when gc retries. */
     readonly heldWorktrees: readonly HeldWorktree[]
@@ -65,7 +71,7 @@ const heldWorktrees = (): HeldWorktree[] =>
 
 /**
  * Windows Defender's real-time scan as `host load` reads it: the CPU its engine (MsMpEng) burns, in percent of one core (300 is
- * three cores), and, past heavy.scannerCpuPercent, the exact command the owner runs to exclude the harness's state and every
+ * three cores), and, past scannerCpuPercent of .config/heavy.yaml, the exact command the owner runs to exclude the harness's state and every
  * registered repository. The harness never runs it: security settings are the owner's.
  */
 interface Scanner {
@@ -106,7 +112,7 @@ const waited = (seconds: number): string => {
 }
 
 /** Why the head of the queue still waits: what admission says of it, or that nothing holds it. */
-export const headTurn = (load: Pick<HostLoad, "pressure" | "reason">): string => (load.pressure ? load.reason : "admitted at its next poll")
+export const headTurn = (load: Pick<HostLoad, "admits" | "reason">): string => (!load.admits ? load.reason : "admitted at its next poll")
 
 /** The line that names a server under a slot nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
 export const idleServer = (row: Pick<HeavySlot, "workedAt" | "label" | "pid" | "weight" | "cwd">, idleMinutes: number | undefined, nowMs: number): string | undefined => {
@@ -128,14 +134,13 @@ export const hostLoadVerb = defineVerb({
     schema: "starci/host-load",
     flags: {},
     run: async () => {
-        const rules = loadHeavyRules()
+        const rules = heavyRules()
         const load = hostLoad(rules)
         const slots = heavySlots(rules)
         const listed = await listProcesses()
         const holders = await memoryHolders(slots, 12, listed)
         const nowMs = Date.now()
         const head = headOf(slots)
-        const order = (row: LoadRow): number => (row.parentId === null ? 1 : 0)
         const rows = slots.map((slot): LoadRow => {
             const queued = slot.state === "waiting"
             // `load` is judged for the head with the memory that is free now; the caps and floors alone do not say whether it starts.
@@ -144,16 +149,16 @@ export const hostLoadVerb = defineVerb({
                 ...slot,
                 rssMb: slot.childPid === null || typeof listed === "string" ? null : (treeSample(slot.childPid, listed)?.mb ?? null),
                 waitedSeconds: queued ? Math.max(0, Math.round((nowMs - Date.parse(slot.at)) / 1000)) : null,
-                why: queued ? (heldWhy(rules, load.used, heavyFloors(rules, slot.cwd), slot.weight, slot.label) ?? turn) : null,
+                why: queued ? (slot === head ? turn : [...heavyFloors(rules, slot.cwd), turn].join("; ")) : null,
             }
         })
         const scanner = await scannerLoad(rules)
         const held = heldWorktrees()
-        const weights = kindWeights(rules, undefined, process.cwd())
-        const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting").toSorted((left, right) => order(left) - order(right)), holders, scanner, heldWorktrees: held }
+        const weights = RUN_KINDS.map((kind) => ({ kind, weight: plannedMb(rules, kind) })).toSorted((left, right) => left.weight - right.weight)
+        const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
-        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
-        const idleTable = data.running.flatMap((row) => idleServer(row, rules.coordinator?.server?.idleMinutes, nowMs) ?? [])
+        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.smoke ? `${row.kind} smoke` : row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
+        const idleTable = data.running.flatMap((row) => idleServer(row, rules.server.idleMinutes, nowMs) ?? [])
         const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
         const groupsSuffix = holders.unmanagedGroups === "" ? "" : ` (${holders.unmanagedGroups})`
         const holderLines =
@@ -164,18 +169,18 @@ export const hostLoadVerb = defineVerb({
                   ]
                 : [`who holds memory: unknown, the process table could not be read (${holders.unreadable})`]
         const message = [
-            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; free RAM ${String(load.freeMb)} MB`,
+            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; ${String(load.cores.used)} of ${String(load.cores.cap)} cores booked; free RAM ${String(load.freeMb)} MB`,
             `default MiB for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")}`,
             ...runningTable,
             ...idleTable,
             ...queueTable,
-            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement ?? "-", row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
             ...heldTable,
             ...holderLines,
             ...(scanner?.ownerCommand == null
                 ? []
                 : [
-                      `Windows Defender real-time scanning (${scanner.process}) burns ${String(scanner.cpuPercent)}% CPU (of one core; heavy.scannerCpuPercent ${String(rules.scannerCpuPercent)}). Security settings are the owner's, so starci never changes them; the owner may exclude the harness state and the repositories, in an elevated PowerShell:`,
+                      `Windows Defender real-time scanning (${scanner.process}) burns ${String(scanner.cpuPercent)}% CPU (of one core; scannerCpuPercent ${String(rules.scannerCpuPercent)}). Security settings are the owner's, so starci never changes them; the owner may exclude the harness state and the repositories, in an elevated PowerShell:`,
                       `  ${scanner.ownerCommand}`,
                   ]),
         ]

@@ -2,7 +2,7 @@ import { captureNpm, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit, mainCheckout, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, writeStatus } from "../landing/lane-state.js"
 import { MIGRATIONS_FOLDER, appCli, lockScope } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
@@ -79,7 +79,7 @@ export const APP_RECHECK_ARGS: readonly string[] = ["app", "check", "--gate", "t
 export const realRecheck = async (root: string, profile: LandProfileName, lane: string, base: string): Promise<string | undefined> => {
     if (profile === "harness") {
         await assertLaneVersions({ root, profile, onto: base })
-        const run = await withHeavySlot("tsc", `lane gate --land ${lane}: cli typecheck`, root, {}, (held) => captureNpm(["run", "typecheck", "--prefix", "cli"], root, held.options))
+        const run = asToolRun(await runHeavy({ kind: "tsc", label: `lane gate --land ${lane}: cli typecheck`, cwd: root, argv: ["npm", "run", "typecheck", "--prefix", "cli"] }))
         return run.exitCode === 0 ? undefined : `npm run typecheck (cli) exited ${String(run.exitCode)}: ${tail(run)}`
     }
     const run = await captureTool(process.execPath, [appCli(root), ...APP_RECHECK_ARGS], root)

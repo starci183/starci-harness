@@ -1,6 +1,6 @@
-import { treeSample } from "../../shared/peak-rss.js"
-import { listProcesses } from "../../shared/process-table.js"
-import type { HostProcess } from "../../shared/process-table.js"
+import { treeSample } from "../peak-rss.js"
+import { listProcesses } from "../process-table.js"
+import type { HostProcess } from "../process-table.js"
 
 /**
  * The booking of a server that runs under a heavy slot (`slot run shoot -- npx next dev`): a server does not end, so the estimate it was admitted with
@@ -8,7 +8,7 @@ import type { HostProcess } from "../../shared/process-table.js"
  * again: less when it is idle, more when it grows. The same reading says when it last did any work, so `host load` can name a server nobody uses.
  */
 
-/** How a server is followed (.config/formula/tasks.yaml `server`). */
+/** How a server is followed (`server` of .config/heavy.yaml). */
 export interface ServerRules {
     /** How long after its start a server counts as up; until then it keeps its estimate. */
     readonly upSeconds: number

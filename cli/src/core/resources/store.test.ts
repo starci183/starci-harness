@@ -8,11 +8,11 @@ import { corePath, inTransaction, openCore } from "../../shared/state/ledger.js"
 import { trimHistory } from "../../shared/state/history.js"
 import { candidateConfig } from "../config/runtime-config.js"
 import { retentionLimits } from "./retention.js"
+import { withSlotStore } from "./slot-store.js"
 import { ledgerOn } from "../../shared/heavy/ledger.js"
+import { heavySlots } from "../../shared/heavy/pool.js"
+import { bootMs, selfStartMs } from "../../shared/process-start.js"
 import { withCore } from "../../shared/state/store.js"
-import { selfStartMs, withSlotStore } from "./slot-store.js"
-import { bootMs } from "./slots.js"
-import { heavySlots, loadHeavyRules } from "./heavy.js"
 
 void test("registry, lane reservations and heavy accounting share one core database", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "core-store-"))
@@ -26,7 +26,7 @@ void test("registry, lane reservations and heavy accounting share one core datab
     withSlotStore((db) => {
         db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES ('2026', 'probe', 'slot', '{}')").run()
     })
-    assert.deepEqual(heavySlots(loadHeavyRules()), [])
+    assert.deepEqual(heavySlots(), [])
     const db = openCore()
     try {
         assert.equal(db.prepare("SELECT subject FROM host_events WHERE kind = 'probe'").get()?.subject, "slot")

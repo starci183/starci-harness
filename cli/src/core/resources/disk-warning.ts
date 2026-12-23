@@ -1,6 +1,5 @@
-import { currentHeavyRules, loadHeavyRules } from "./heavy.js"
-import type { HeavyRules } from "./heavy.js"
-import { freeDiskMb } from "./host-floors.js"
+import { freeDiskMb, gb, heavyRules } from "../../shared/heavy/host.js"
+import type { HeavyRules } from "../../shared/heavy/rules.js"
 import { readHostSettings } from "../config/host-settings.js"
 import type { HostSettings } from "../config/host-settings.js"
 import { laneTrees, liveContext, liveReasons } from "../dependencies/install-janitor.js"
@@ -12,12 +11,9 @@ import type { SlotRules } from "./slots.js"
 /**
  * The early disk warning of `lane gate` (contexts/authority/lanes.md "Slots"): the heavy-command governor refuses to start anything under the host's disk floor
  * (`host.diskFloorMb`, 15 GB), and by then every gate on the host stalls and somebody has to find what to delete. So a gate prints a warning while the drive
- * still has room, under `host.diskWarnMb` of settings.yaml (else `heavy.diskWarnMb` of .config/liveness.yaml, 50 GB; never under the floor), and lists the landed
+ * still has room, under `host.diskWarnMb` of settings.yaml (else `diskWarnMb` of .config/heavy.yaml, 50 GB; never under the floor), and lists the landed
  * lanes whose worktrees can be removed. It only lists: nothing is deleted here, `starci lane remove <worktree> --execute` is the owner's or the lane's call.
  */
-
-/** The free space under which the warning shows when neither settings.yaml nor .config/liveness.yaml says: 50 GB. */
-export const DEFAULT_DISK_WARN_MB = 51_200
 
 /** How many removable worktrees one warning names before it counts the rest. */
 const LISTED = 20
@@ -36,15 +32,13 @@ export interface DiskWarningDeps {
 
 const realDeps: DiskWarningDeps = {
     freeMb: freeDiskMb,
-    heavy: () => currentHeavyRules(loadHeavyRules(), () => loadHeavyRules()),
+    heavy: heavyRules,
     settings: () => readHostSettings(),
     trees: laneTrees,
     landed: (dir) => readStatuses(dir).map((status) => ({ lane: status.lane, laneSha: status.laneSha })),
     live: liveContext,
     rules: () => loadSlotRules(),
 }
-
-const gb = (mb: number): string => `${(mb / 1024).toFixed(1).replace(/\.0$/, "")} GB`
 
 /**
  * The warning's lines for the lanes folder `dir`, empty when the drive has room (or cannot be read): the free space against the threshold and the floor, then
@@ -58,10 +52,10 @@ export const diskWarningLines = async (dir: string, except: string, deps: DiskWa
         const heavy = deps.heavy()
         const settings = deps.settings()
         const floorMb = settings.diskFloorMb ?? heavy.diskFloorMb
-        const configured = settings.diskWarnMb ?? heavy.diskWarnMb ?? DEFAULT_DISK_WARN_MB
+        const configured = settings.diskWarnMb ?? heavy.diskWarnMb
         const warnMb = Math.max(configured, floorMb)
         if (freeMb >= warnMb) return []
-        const where = settings.diskWarnMb === undefined ? "diskWarnMb of .config/resources.yaml" : "host.diskWarnMb"
+        const where = settings.diskWarnMb === undefined ? "diskWarnMb of .config/heavy.yaml" : "host.diskWarnMb"
         const lines = [`WARNING: ${gb(freeMb)} free on the drive of ${dir}, under the early warning of ${gb(warnMb)} (${where}); under ${gb(floorMb)} nothing heavy starts and every gate waits.`]
         const landed = new Map(deps.landed(dir).map((status) => [status.lane, status.laneSha]))
         const trees = deps.trees(dir).filter((tree) => tree.lane !== except && landed.has(tree.lane))

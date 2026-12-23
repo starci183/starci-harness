@@ -4,81 +4,50 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
 import { candidateConfig } from "../config/runtime-config.js"
-import { readHeavyRules, heapFor, hfsLimitsEnv, loadHeavyRules, testRunEnv, testRunSizing, testWorkerArgs, testWorkerCap, type Held, type HeavyRules } from "./heavy.js"
+import { readHeavyRules } from "./heavy-config.js"
+import { testRunEnv } from "../../shared/heavy/child.js"
+import { heavyDefaults, parseHeavyRules, testRunSizing } from "../../shared/heavy/rules.js"
+import type { HeavyRules } from "../../shared/heavy/rules.js"
 import { formatPlan, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory, type Scope } from "./memory-plan.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const rules: HeavyRules = { ...loadHeavyRules(opsDir), testWorkers: "50%" }
+const rules: HeavyRules = parseHeavyRules(heavyDefaults)
 
 const REFERENCE: Scope = { coverageMb: 494, recordMb: 520, largestMb: 31 }
 
-/** The value, asserted present. */
-const must = <T>(value: T | null | undefined): T => {
-    assert.ok(value !== null && value !== undefined)
-    return value
-}
-
 void test("the plan holds the check's own heap from the cache records, and the lint chunk", () => {
-    const plan = must(planMemory(REFERENCE, rules))
+    const plan = planMemory(REFERENCE, rules)
     assert.equal(plan.parentMb, 3072, "1024 + 3 x 520 MB of records, streamed, rounded up")
     assert.equal(plan.lintChunk, 600)
     assert.equal(plan.lintReferenceHeapMb, 8192)
     assert.equal(plan.lintSourceKiBPerFile, 8)
-    assert.equal(must(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules)).parentMb, 2048, "the floor")
-    assert.equal(must(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules)).parentMb, 16384, "the ceiling")
-    assert.equal(planMemory(REFERENCE, { ...rules, plan: undefined }), null, "an ops file without a plan block plans nothing")
+    assert.equal(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules).parentMb, 2048, "the floor")
+    assert.equal(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules).parentMb, 16384, "the ceiling")
 })
 
 void test("indexed source raises the check heap even when the cache is cold", () => {
     const scope = { coverageMb: 0, recordMb: 28.5, largestMb: 7.7, source: { files: 14_037, bytes: 45_339_347 } }
-    const defaults = { ...rules, plan: { ...must(rules.plan), parent: { ...must(rules.plan).parent, minMb: 2048 } } }
-    const plan = must(planMemory(scope, defaults))
+    const defaults = { ...rules, plan: { ...rules.plan, parent: { ...rules.plan.parent, minMb: 2048 } } }
+    const plan = planMemory(scope, defaults)
     assert.equal(plan.parentMb, 8192)
     assert.equal(needsReexec(plan, {}, 4288), true)
     assert.equal(needsReexec(plan, {}, 8390), false)
-    assert.equal(must(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults)).parentMb, 2048)
-    assert.equal(must(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults)).parentMb, 16384)
+    assert.equal(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults).parentMb, 2048)
+    assert.equal(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults).parentMb, 16384)
 })
 
 void test("private lint overrides retain the other built-in fields and reject a zero byte budget", () => {
     const configured = (sourceKiBPerFile: number): HeavyRules => candidateConfig.run({
-        name: "formula/heavy.yaml",
+        name: "heavy.yaml",
         data: { plan: { lintChunk: { referenceHeapMb: 4096, sourceKiBPerFile } } },
     }, readHeavyRules)
-    const custom = must(planMemory(REFERENCE, configured(12)))
+    const custom = planMemory(REFERENCE, configured(12))
     assert.equal(custom.lintChunk, 600)
     assert.equal(custom.lintReferenceHeapMb, 4096)
     assert.equal(custom.lintSourceKiBPerFile, 12)
     assert.throws(() => configured(0), /sourceKiBPerFile/u)
-})
-
-void test("a test run takes min(testWorkers of the cores, its caller's cap) workers, at least one, one core left to the parent", () => {
-    assert.equal(testRunSizing(rules, 12).workers, testWorkerCap(rules, 12))
-    assert.equal(testRunSizing(rules, 28).workers, 14, "half the cores")
-    assert.equal(testRunSizing(rules, 2).workers, 1, "one core stays free for the parent")
-    assert.equal(testRunSizing(rules, 12, 1).workers, 1, "a caller that names a cap (the jest discovery) keeps it")
-    const sizing = testRunSizing(rules, 28)
-    assert.equal(sizing.holdMb, sizing.parentMb + sizing.workers * sizing.workerMb)
-    assert.equal(hfsLimitsEnv(rules).STARCI_TSC_HEAP_MB, String(rules.caps.tsc.capMb), "the tsc heap cap reaches the app check, which sizes its tsc programs by it")
-    assert.equal(heapFor(rules, "tsc"), rules.caps.tsc.capMb, "a tool runs under its cap")
-    assert.equal(heapFor(rules, "eslint"), rules.caps.eslint.capMb)
-})
-
-void test("the worker args carry the worker count and the idle memory limit, and the environment the heap caps", () => {
-    const sizing = testRunSizing(rules, 28)
-    const held: Held = { options: {}, rules, test: sizing }
-    assert.deepEqual(testWorkerArgs(["node", "jest", "--coverage"], held), ["node", "jest", "--coverage", `--maxWorkers=${String(sizing.workers)}`, `--workerIdleMemoryLimit=${String(rules.testRun.workerMb)}MB`])
-    assert.deepEqual(testWorkerArgs(["node", "jest.js"], held), ["node", "jest.js", `--maxWorkers=${String(sizing.workers)}`, `--workerIdleMemoryLimit=${String(rules.testRun.workerMb)}MB`])
-    assert.deepEqual(testWorkerArgs(["jest", "--maxWorkers=2", "--workerIdleMemoryLimit=1GB"], held), ["jest", "--maxWorkers=2", "--workerIdleMemoryLimit=1GB"], "an argv that sets them keeps them")
-    assert.deepEqual(testWorkerArgs(["vitest", "run"], held), ["vitest", "run", `--maxWorkers=${String(sizing.workers)}`], "vitest takes the count only")
-    assert.deepEqual(testWorkerArgs(["tsc"], held), ["tsc"])
-    const env = testRunEnv(sizing, "--max-old-space-size=2048 --enable-source-maps", "C:/tmp/starci-jest-worker-heap-1.cjs")
-    assert.equal(env.NODE_OPTIONS, `--enable-source-maps --max-old-space-size=${String(rules.testRun.parentMb)} --require=C:/tmp/starci-jest-worker-heap-1.cjs`, "the parent's heap is its cap")
-    assert.equal(env.STARCI_WORKER_HEAP_MB, String(rules.testRun.workerMb), "the workers' heap cap")
 })
 
 void test("the preload gives each forked worker the worker heap in place of the parent's", (t) => {
@@ -99,7 +68,7 @@ void test("the preload gives each forked worker the worker heap in place of the 
 })
 
 void test("the check re-executes itself only when node's heap is under the plan, and never twice", () => {
-    const plan = must(planMemory(REFERENCE, rules))
+    const plan = planMemory(REFERENCE, rules)
     assert.equal(needsReexec(plan, {}, 4144), false, "4 GB holds the streamed parent of 3 GB")
     assert.equal(needsReexec({ ...plan, parentMb: 5632 }, {}, 4144), true)
     const replacement = { [MEMORY_REEXEC_ENV]: String(process.ppid) }
@@ -110,7 +79,7 @@ void test("the check re-executes itself only when node's heap is under the plan,
 })
 
 void test("--explain prints the test run's sizing", () => {
-    const lines = formatPlan(must(planMemory(REFERENCE, rules)), rules, 28)
+    const lines = formatPlan(planMemory(REFERENCE, rules), rules, 28)
     assert.ok(lines.some((line) => line.includes("a test run: parent") && line.includes("14 workers at 1536 MB")), lines.join("\n"))
 })
 
