@@ -350,12 +350,12 @@ slots:
     holds: the one CLI package (starci-harness), how it is built and linted
     rule: the CLI is one package, cli/; CONTRIB-11
   - id: cli.entry
-    path: "cli/src/{main.ts,registry.ts,command-line.ts,call.ts,call.test.ts}"
+    path: "cli/src/{main.ts,registry.ts}"
     presence: required
     requires:
       - cli/src/main.ts
       - cli/src/registry.ts
-    holds: the entry point, the registry (the only place verb types are erased), the reader of a command line, and the caller an orchestrator runs its steps through
+    holds: the entry point and the registry, the only place verb types are erased
     rule: CONTRIB-12
   - id: cli.verbs
     path:

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { callerOf, ownsCwd, profileOf } from "./call.js"
-import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./command-line.js"
-import type { CommandLine } from "./command-line.js"
+import { callerOf, ownsCwd, profileOf } from "./shared/orchestrate/call.js"
+import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./shared/command-line.js"
+import type { CommandLine } from "./shared/command-line.js"
 import { coordinate } from "./shared/heavy/index.js"
 import { syncBudgets } from "./shared/heavy/figure.js"
 import { heavyRules } from "./shared/heavy/host.js"

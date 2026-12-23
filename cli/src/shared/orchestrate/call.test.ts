@@ -1,20 +1,19 @@
 // The caller of the registry: a step is the command line a person would type, refused before it runs when it is none, and its answer goes back unprinted.
 import assert from "node:assert/strict"
 import { mkdirSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 import test from "node:test"
 import { callerOf } from "./call.js"
-import { readCommandLine } from "./command-line.js"
-import { ALL_VERBS } from "./registry.js"
-import { Refusal } from "./shared/errors.js"
-import { runOn } from "./shared/heavy/index.js"
-import type { RunRequest, RunResult } from "./shared/heavy/index.js"
-import { doorOn, ownStore, steadyMachine } from "./shared/heavy/virtual-host-fixture.js"
-import { STEP_FACTS, orchestrate } from "./shared/orchestrate/index.js"
-import type { CommandStep, StepFacts } from "./shared/orchestrate/index.js"
-import { withCore } from "./shared/state/store.js"
-import { WRITERS } from "./shared/verb.js"
-import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "./shared/verb.js"
+import { readCommandLine } from "../command-line.js"
+import { Refusal } from "../errors.js"
+import { runOn } from "../heavy/index.js"
+import type { RunRequest, RunResult } from "../heavy/index.js"
+import { doorOn, ownStore, steadyMachine } from "../heavy/virtual-host-fixture.js"
+import { STEP_FACTS, orchestrate } from "./index.js"
+import type { CommandStep, StepFacts } from "./index.js"
+import { withCore } from "../state/store.js"
+import { WRITERS } from "../verb.js"
+import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "../verb.js"
 
 const store = ownStore("starci-call-")
 test.after(store.remove)
@@ -142,9 +141,10 @@ void test("a step whose verb has a row of its own when typed has it here too, un
     assert.deepEqual(rows.map((row) => [row.label, row.mode, row.state, row.parent_id]), [["spec outer", "coordinator", "passed", null], ["deps write", "coordinator", "passed", outer?.id], ["check one", "coordinator", "passed", outer?.id]])
 })
 
-void test("the real registry reads a step in little time", () => {
+void test("a registry of hundreds of commands reads a step in little time", () => {
+    const many = Array.from({ length: 300 }, (_, at) => verb([`group-${String(at % 20)}`, `verb-${String(at)}`], { flags: { file: { kind: "string", positional: true, summary: "" }, deep: { kind: "boolean", summary: "" } } }))
     const from = performance.now()
-    const { verb: read, options } = readCommandLine(["check", "secrets", "--cwd", resolve(other)], ALL_VERBS)
-    assert.deepEqual([read.path, options.cwd], [["check", "secrets"], other])
+    const { verb: read, options } = readCommandLine(["group-19", "verb-299", "--cwd", other], many)
+    assert.deepEqual([read.path, options.cwd], [["group-19", "verb-299"], other])
     assert.ok(performance.now() - from < 500)
 })
