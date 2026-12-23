@@ -2,3 +2,5 @@
 hostEvents: 50000
 slotEvents: 10000
 memoryProfiles: 10000
+# Finished runs. A CLI older than the runs table refuses this key in .config/retention.yaml: set it once no such copy is left.
+runs: 10000

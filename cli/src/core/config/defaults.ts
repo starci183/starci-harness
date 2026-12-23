@@ -3,7 +3,8 @@ export const resourceDefaults = {
     "retention.yaml": {
         "hostEvents": 50000,
         "slotEvents": 10000,
-        "memoryProfiles": 10000
+        "memoryProfiles": 10000,
+        "runs": 10000
     },
     "resources.yaml": {
         "memoryLimitMb": 81920,
