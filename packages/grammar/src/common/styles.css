@@ -5951,6 +5951,9 @@
      * round clip, member box sizing and danger outline rather than AvatarGroup reaching into it.
      */
     .starci-core-avatar[data-grammar-in-avatar-group="grid"] {
+        /* The letters are measured on the member's own circle, never on the group's size: at the group's they cover the plate and read as loose letters. */
+        --_avatar-letters-size: calc(var(--_cluster-member) * 0.45);
+        --_avatar-mark-size: calc(var(--_cluster-member) * var(--grammar-avatar-mark-ratio));
         position: absolute;
         box-sizing: border-box;
         inline-size: var(--_cluster-member) !important;

@@ -81,7 +81,8 @@ export interface Slot {
 export interface TierDef {
   mayImport: string[];
   mayImportKinds?: Record<string, { from: string[]; to: string[] }>;
-  mayImportSlots?: Record<string, { from: string[] }>;
+  /** By target tier: the only places that may import it (`from`) and the only places of it that may be imported (`to`), each a slot id or `<slot id>#<role>`. */
+  mayImportSlots?: Record<string, { from?: string[]; to?: string[] }>;
   acyclic?: boolean;
   lowerLayerOnly?: boolean;
 }
@@ -552,9 +553,14 @@ const kindPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair)
 export const namedMapValid = (map: Parsed, valid: Parsed) => isPlainObject(map) && Object.keys(map).length > 0
   && Object.entries(map).every(([name, entry]) => NAME.test(name) && valid(entry));
 const kindRestrictionValid = (kinds: Parsed) => namedMapValid(kinds, kindPairValid);
-const slotIdsValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length
-  && list.every((id: Parsed) => SLOT_ID.test(id) || RUNTIME_SLOT_ID.test(id));
-const slotRestrictionPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).join() === 'from' && slotIdsValid(pair.from);
+/** A place of `mayImportSlots`: a slot id, alone or with one role of that slot (`fe.hooks#server`). */
+const slotPlaceValid = (place: Parsed) => {
+  const [id = '', role, ...rest] = String(place).split('#');
+  return rest.length === 0 && (SLOT_ID.test(id) || RUNTIME_SLOT_ID.test(id)) && (role === undefined || NAME.test(role));
+};
+const slotPlacesValid = (list: Parsed) => strList(list) && list.length > 0 && new Set(list).size === list.length && list.every(slotPlaceValid);
+const slotRestrictionPairValid = (pair: Parsed) => isPlainObject(pair) && Object.keys(pair).length > 0
+  && Object.entries(pair).every(([side, places]) => ['from', 'to'].includes(side) && slotPlacesValid(places));
 const slotRestrictionValid = (slots: Parsed) => namedMapValid(slots, slotRestrictionPairValid);
 
 function tierDefinitionProblems(profile: string, tier: string, def: Parsed): string[] {
@@ -562,7 +568,7 @@ function tierDefinitionProblems(profile: string, tier: string, def: Parsed): str
   const at = `tiers.${profile}.${tier}`;
   if (!isPlainObject(def) || !Array.isArray(def.mayImport) || !def.mayImport.every((t: Parsed) => NAME.test(String(t)))) bad.push(`${at}.mayImport must be a list of tier names`);
   if (def?.mayImportKinds !== undefined && !kindRestrictionValid(def.mayImportKinds)) bad.push(`${at}.mayImportKinds must map tier names to {from, to} non-empty lists of unique folder kinds`);
-  if (def?.mayImportSlots !== undefined && !slotRestrictionValid(def.mayImportSlots)) bad.push(`${at}.mayImportSlots must map tier names to {from} non-empty lists of unique slot ids`);
+  if (def?.mayImportSlots !== undefined && !slotRestrictionValid(def.mayImportSlots)) bad.push(`${at}.mayImportSlots must map tier names to {from, to} non-empty lists of unique slot ids, each alone or as <slot id>#<role>`);
   for (const key of Object.keys(def ?? {})) if (!['mayImport', 'mayImportKinds', 'mayImportSlots', 'acyclic', 'lowerLayerOnly'].includes(key)) bad.push(`${at}.${key} is not a tier field`);
   return bad;
 }
@@ -585,11 +591,15 @@ function tierFolderKindProblems(manifest: SlotManifest, profile: string, tier: s
 
 function tierSlotRestrictionProblems(manifest: SlotManifest, profile: string, tier: string, def: TierDef): string[] {
   const bad = [];
-  const known = new Set(manifest.slots.filter(slot => slot.profiles.includes(profile) && slot.tier === tier).map(slot => slot.id));
+  const placesOf = (owner: string) => new Set(manifest.slots.filter(slot => slot.profiles.includes(profile) && slot.tier === owner)
+    .flatMap(slot => [slot.id, ...Object.keys(slot.roles ?? {}).map(role => `${slot.id}#${role}`)]));
   for (const [target, restriction] of Object.entries(def.mayImportSlots ?? {})) {
     const at = `tiers.${profile}.${tier}.mayImportSlots.${target}`;
     if (!def.mayImport.includes(target)) bad.push(`${at} restricts a tier that mayImport does not allow`);
-    for (const id of restriction.from) if (!known.has(id)) bad.push(`${at}.from names ${id}, which is not a slot of the ${profile} ${tier} tier`);
+    for (const [side, owner] of [['from', tier], ['to', target]] as const) {
+      const known = placesOf(owner);
+      for (const id of restriction[side] ?? []) if (!known.has(id)) bad.push(`${at}.${side} names ${id}, which is not a slot of the ${profile} ${owner} tier`);
+    }
   }
   return bad;
 }
