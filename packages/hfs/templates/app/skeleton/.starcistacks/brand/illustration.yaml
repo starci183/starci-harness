@@ -7,6 +7,7 @@ basePrompt:
   colour: "off-white and light grey; TODO(brand) (the brand colour in words and as #RRGGBB) is the one accent, on one thing"
   light: soft daylight from the upper left, a pale shadow under the subject and nowhere else
   shape: simple rounded shapes, one clear silhouette that still reads at 120 px; people are flat figures with plain, faceless heads
+  margin: 10               # percent of the shorter side kept empty on each side; `starci brand draw` measures it in the picture, no prompt says it
   # texture: paper grain, print dots, brush marks; leave it out when there is none
   # characters:            # only when the product has its own; each is drawn only when a shot's subject names it
   #   <name>: what it looks like, mark by mark, and what it is like

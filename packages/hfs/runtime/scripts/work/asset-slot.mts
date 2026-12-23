@@ -145,7 +145,7 @@ function workRootAbove(file: string): string | null {
   let dir = path.dirname(path.resolve(file));
   for (let i = 0; i < 12; i++) {
     if (path.basename(dir) === WORK_DIR_NAME) return dir;
-    if (isDir(path.join(dir, WORK_DIR_NAME)) && isFile(path.join(dir, WORK_DIR_NAME, 'brand', 'index.yaml'))) return path.join(dir, WORK_DIR_NAME);
+    if (isDir(path.join(dir, WORK_DIR_NAME, 'brand'))) return path.join(dir, WORK_DIR_NAME);
     const up = path.dirname(dir);
     if (up === dir) break;
     dir = up;

@@ -168,7 +168,14 @@ draw it again and no two look alike. A product feature that makes pictures for i
 4. **Draw again** when one fails: change the shot or the brand, never only the luck. `--redraw` replaces a draft.
 5. **A person approves**: they write their name in `approvedBy`. An approved picture is never drawn over. A new one takes a new key (`place.key: illustrations/not-found-v2`, PROJECT-STATICS-1), and the person sees both before the old one goes.
 
-Codex gives a large PNG. Commit a `.webp` of the same name in its place, no wider than twice the largest of its `sizes`; the prompt file stays.
+**The margin is measured, not asked for.** A model told to leave 10 % leaves 0 to 3 %. So `margin: 10` on a base (percent of the shorter side, on each side) is not in the prompt: after the drawing the
+command measures the picture. A subject too close to an edge is made to fit and set in the middle, on the picture's own ground; one that has its margin stays where Codex drew it, so an empty side kept for words
+survives. A scene that fills its frame has no plain ground to take a margin from: the command says so and leaves it, and its shot says `margin: 0`.
+
+**Two files.** The `.webp` is no wider than twice the largest of the shot's `sizes` and under 2 MiB: commit it with its prompt file. The large PNG beside it is for your eyes; it is not committed. Both steps use the
+app's own `sharp`; an app without it is told so before anything is drawn.
+
+**A colour stands in quotes.** In YAML ` #` starts a comment, so `colour: cream #FFF6E9, ink` reads as `cream`. The command refuses such a sheet; write `colour: "cream #FFF6E9, ink"`.
 
 **Worked example.** An app whose characters are a fox and a bear needs its 404 page.
 

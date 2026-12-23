@@ -124,7 +124,7 @@ test(`a repository that is not an app root has no finding, and a file other than
 });
 
 test('parseBasePrompt: the version is a positive integer and the text is not empty', () => {
-  assert.deepEqual(parseBasePrompt('basePrompt:\n  version: 3\n  text: hello\n'), { base: { version: 3, text: 'hello', plain: true, references: [], negative: [] }, problem: null });
+  assert.deepEqual(parseBasePrompt('basePrompt:\n  version: 3\n  text: hello\n'), { base: { version: 3, text: 'hello', plain: true, references: [], negative: [], margin: null }, problem: null });
   assert.match(parseBasePrompt('basePrompt: 1\n').problem ?? '', /no `basePrompt` object/u);
   assert.match(parseBasePrompt('basePrompt:\n  text: hello\n').problem ?? '', /not a positive integer/u);
 });

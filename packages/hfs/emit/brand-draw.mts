@@ -9,6 +9,7 @@ import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { lostColours, promptOf, readShot, unreadOfBase, type BrandBase, type Shot } from '../runtime/scripts/hfs/brand-prompt.mjs';
 import { BRAND_DIR, BRAND_ILLUSTRATION_FILE, BRAND_MEDIA_FILE, DEFAULT_BASE, parseBasePrompt, parseMediaBases, PROMPT_SUFFIX, STATICS_DIR } from '../runtime/scripts/hfs/rules/brand.mjs';
 import { STATICS_MEDIA, STATICS_WARN_BYTES } from '../runtime/scripts/hfs/rules/statics-shape.mjs';
+import { sharpOf, webpUnder, withMargin, type Frame } from './picture-frame.mjs';
 import { CodexRefusal, drawPicture, type CodexHost } from './codex.mjs';
 
 export const USAGE = 'usage: starci brand draw <shot> [--execute] [--redraw] [--json]';
@@ -20,7 +21,7 @@ interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: st
 type Fields = Record<string, unknown>;
 
 /** What the sheets say about one picture, before anything is drawn. */
-interface Plan { shot: Shot; base: BrandBase; prompt: string; ratio: string | null; key: string; references: { file: string; sha256: string; bytes: Buffer }[]; checklist: string[] }
+interface Plan { shot: Shot; base: BrandBase; prompt: string; ratio: string | null; key: string; margin: number | null; references: { file: string; sha256: string; bytes: Buffer }[]; checklist: string[] }
 
 /** A sheet that cannot be drawn from, in words for its author. */
 class SheetRefusal extends Error {}
@@ -62,7 +63,7 @@ function planOf(cwd: string, name: string): Plan {
     try { bytes = fs.readFileSync(path.join(cwd, ...BRAND_DIR.split('/'), ...reference.file.split('/'))); } catch { throw new SheetRefusal(`the base \`${shot.base}\` refers to ${BRAND_DIR}/${reference.file}, which is not there`); }
     return { file: reference.file, sha256: createHash('sha256').update(bytes).digest('hex'), bytes };
   });
-  return { shot, base, prompt: promptOf(base, shot, ratio), ratio: shot.ratio ?? ratio, key: shot.key ?? `illustrations/${name}`, references, checklist: [...base.negative, ...shot.negative] };
+  return { shot, base, prompt: promptOf(base, shot, ratio), ratio: shot.ratio ?? ratio, key: shot.key ?? `illustrations/${name}`, margin: shot.margin ?? base.margin, references, checklist: [...base.negative, ...shot.negative] };
 }
 
 /** The files that already stand at a key: a picture of any kind and its prompt file. */
@@ -83,6 +84,11 @@ function assertFree(cwd: string, { key }: Plan, redraw: boolean): string[] {
   return pictures;
 }
 
+/** What happened to the margin, in words for the person who looks at the picture. */
+const MARGIN_SAID: Readonly<Record<Exclude<Frame['kept'], null>, string>> = {
+  'wide-enough': 'was there already', 'no-plain-ground': 'was NOT set: the corners differ, so the picture has no plain ground to take it from; draw again, or give this shot `margin: 0`', empty: 'was NOT set: the picture is one flat colour',
+};
+
 /** The prompt file of a drawn picture (PROJECT-BRAND-2). */
 function record(name: string, { shot, base, prompt, ratio, references }: Plan): string {
   return stringifyYaml({
@@ -99,7 +105,7 @@ async function draw(argv: readonly string[], { cwd, stdout, stderr }: Io, host: 
   if (strange !== undefined || names.length !== 1 || name === undefined || !SHOT_NAME.test(name)) { stderr(`starci brand: ${strange === undefined ? 'name one shot, the file name in .starcistacks/brand/shots/ without .yaml' : `unknown flag ${strange}`}; ${USAGE}\n`); return 2; }
   const [execute, redraw, json] = FLAGS.map((flag) => argv.includes(flag));
   const plan = planOf(cwd, name);
-  const { shot, base, prompt, key, references, checklist } = plan;
+  const { shot, base, prompt, key, margin, references, checklist } = plan;
   const said = { shot: name, base: { name: shot.base, version: base.version }, prompt, references: references.map(({ file, sha256 }) => ({ file, sha256 })), checklist };
   if (!execute) {
     if (json) stdout(`${JSON.stringify({ executed: false, ...said, key })}\n`);
@@ -109,20 +115,29 @@ async function draw(argv: readonly string[], { cwd, stdout, stderr }: Io, host: 
   }
   if (prompt.includes('TODO(')) throw new SheetRefusal('the prompt still holds a TODO( of the starter: write the brand first, or the model draws the placeholder');
   const replaced = assertFree(cwd, plan, redraw === true);
+  const sharp = sharpOf(cwd);
+  if (sharp === null) throw new SheetRefusal('the app installs no `sharp`, which sets the margin and writes the .webp: npm install --save-dev sharp in its root folder, then draw');
   stderr(`starci brand: Codex draws ${name}; this takes a minute or more\n`);
   const picture = await drawPicture(prompt, references.map(({ file, bytes }) => ({ bytes, extension: path.extname(file) })), host);
-  const image = `${STATICS_DIR}/${key}.${picture.extension}`;
+  const framed = margin === null || margin === 0 ? null : await withMargin(sharp, picture.bytes, picture.extension, margin);
+  const bytes = framed?.bytes ?? picture.bytes;
+  const small = await webpUnder(sharp, bytes, shot.width === null ? null : shot.width * 2, STATICS_WARN_BYTES);
+  const image = `${STATICS_DIR}/${key}.webp`;
+  const original = picture.extension === 'webp' ? null : `${STATICS_DIR}/${key}.${picture.extension}`;
   const target = path.join(cwd, ...image.split('/'));
   fs.mkdirSync(path.dirname(target), { recursive: true });
   for (const old of replaced) fs.rmSync(old);
-  fs.writeFileSync(target, picture.bytes);
+  fs.writeFileSync(target, small);
+  if (original !== null) fs.writeFileSync(path.join(cwd, ...original.split('/')), bytes);
   fs.writeFileSync(path.join(cwd, STATICS_DIR, ...`${key}${PROMPT_SUFFIX}`.split('/')), record(name, plan));
-  if (json) stdout(`${JSON.stringify({ executed: true, ...said, image, promptFile: `${STATICS_DIR}/${key}${PROMPT_SUFFIX}` })}\n`);
+  if (json) stdout(`${JSON.stringify({ executed: true, ...said, image, original, margin: framed === null ? null : { percent: margin, ...framed.frame }, promptFile: `${STATICS_DIR}/${key}${PROMPT_SUFFIX}` })}\n`);
   else {
-    stdout(`${image}\n`);
+    stdout(`${image}\n${original === null ? '' : `${original}\n`}`);
     if (checklist.length > 0) stdout(`Open it and look for each of these; Codex has no field that forbids them:\n${checklist.map((item) => `  [ ] ${item}`).join('\n')}\n`);
   }
-  if (picture.bytes.length > STATICS_WARN_BYTES) stderr(`starci brand: ${image} is over 2 MiB: commit a smaller .webp of the same name beside the prompt file, not this file\n`);
+  if (framed !== null) stderr(`starci brand: the margin of ${String(margin)} % ${framed.frame.kept === null ? 'was set: the subject stood closer to an edge, so it was made to fit and moved to the middle' : MARGIN_SAID[framed.frame.kept]}\n`);
+  if (original !== null) stderr(`starci brand: commit the .webp and its prompt file; ${original} is the large original, for your eyes\n`);
+  if (small.length > STATICS_WARN_BYTES) stderr(`starci brand: ${image} is still over 2 MiB: give the shot its \`place.sizes\`\n`);
   stderr('starci brand: a draft until a person writes their name in approvedBy\n');
   return 0;
 }

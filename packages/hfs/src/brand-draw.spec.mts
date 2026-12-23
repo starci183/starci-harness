@@ -8,7 +8,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { brandMain } from '../emit/brand-draw.mjs';
+import { frameOf, webpUnder } from '../emit/picture-frame.mjs';
 import { codexCommand } from '../emit/codex.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { lostColours, readShot } from '../runtime/scripts/hfs/brand-prompt.mjs';
@@ -47,7 +49,11 @@ POSE:
 LIGHT OF THIS PICTURE: a lamp
 NEVER DRAW IN THIS PICTURE: a clock
 RATIO: 1:1`;
-const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('drawn')]);
+const RED = { r: 200, g: 20, b: 20, alpha: 1 };
+/** A 200 by 200 picture on `ground` with one red box. */
+const pictureOf = (box: { left: number; top: number; width: number; height: number }, ground = { r: 0, g: 0, b: 0, alpha: 0 }): Promise<Buffer> =>
+  sharp({ create: { width: 200, height: 200, channels: 4, background: ground } }).composite([{ input: { create: { width: box.width, height: box.height, channels: 4, background: RED } }, left: box.left, top: box.top }]).png().toBuffer();
+const PNG = await pictureOf({ left: 50, top: 60, width: 100, height: 80 });
 const KEY = 'statics/illustrations/study/fox-asleep';
 
 function folder(t: TestContext, files: Record<string, string | Buffer> = {}): string {
@@ -108,7 +114,7 @@ test('--execute hands Codex the prompt and the references, and writes the pictur
   const { host, seen } = codex(t);
   const { code, out } = await draw(root, ['fox', '--execute'], host);
   assert.equal(code, 0);
-  assert.match(out, new RegExp(`^${KEY}\\.png\n[^]*\\[ \\] text\n  \\[ \\] logo\n  \\[ \\] a clock\n$`, 'u'));
+  assert.match(out, new RegExp(`^${KEY}\\.webp\n${KEY}\\.png\n[^]*\\[ \\] text\n  \\[ \\] logo\n  \\[ \\] a clock\n$`, 'u'));
   assert.deepEqual(fs.readFileSync(path.join(root, `${KEY}.png`)), PNG);
   const given = seen();
   assert.deepEqual(given.args.filter((_arg, at) => given.args[at - 1] !== '-i'), ['exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'model_reasoning_effort=low', '-i', '-i', '-']);
@@ -137,7 +143,7 @@ test('an approved or unrecorded picture is never drawn over; a draft is, with --
   const root = app(t, { [`${KEY}.webp`]: 'old', [`${KEY}.prompt.yaml`]: record('null') });
   assert.equal((await draw(root, ['fox', '--execute'], host)).code, 1);
   assert.equal((await draw(root, ['fox', '--execute', '--redraw'], host)).code, 0);
-  assert.deepEqual(fs.readdirSync(path.dirname(path.join(root, KEY))).sort(), ['fox-asleep.png', 'fox-asleep.prompt.yaml']);
+  assert.deepEqual(fs.readdirSync(path.dirname(path.join(root, KEY))).sort(), ['fox-asleep.png', 'fox-asleep.prompt.yaml', 'fox-asleep.webp']);
 });
 
 test('no Codex, no picture, a red exit or an endless run: exit 1 in plain words, and nothing is written', async (t) => {
@@ -175,6 +181,58 @@ test('a sheet that would lose something on the way is refused before anything is
   }
   assert.equal((await draw(app(t), ['fox', '--force'], host)).code, 2);
   assert.equal((await draw(app(t), ['../illustration'], host)).code, 2);
+});
+
+/** The empty pixels on each side of a picture's subject. */
+async function gaps(file: string): Promise<{ left: number; top: number; right: number; bottom: number; width: number; height: number }> {
+  const bytes = fs.readFileSync(file); // by its bytes: given a path, sharp keeps the file open on Windows
+  const { width = 0, height = 0 } = await sharp(bytes).metadata();
+  const { info } = await sharp(bytes).trim().toBuffer({ resolveWithObject: true });
+  const [left, top] = [-(info.trimOffsetLeft ?? 0), -(info.trimOffsetTop ?? 0)];
+  return { left, top, right: width - left - info.width, bottom: height - top - info.height, width, height };
+}
+
+test('the margin of the brand is measured in the picture: a subject at the edge is set again, one with room stays byte for byte, and no prompt says it', async (t) => {
+  const brand = { '.starcistacks/brand/illustration.yaml': BRAND.replace('  version: 3\n', '  version: 3\n  margin: 10\n') };
+  const at = async (picture: Buffer, files: Record<string, string> = {}): Promise<{ root: string; err: string }> => {
+    const root = app(t, { ...brand, ...files });
+    const { host, seen } = codex(t, DRAWS.replace(PNG.toString('hex'), picture.toString('hex')));
+    const { code, err } = await draw(root, ['fox', '--execute'], host);
+    assert.equal(code, 0, err);
+    assert.ok(!seen().input.toLowerCase().includes('margin'));
+    return { root, err };
+  };
+  for (const ground of [{ r: 0, g: 0, b: 0, alpha: 0 }, { r: 250, g: 248, b: 240, alpha: 1 }]) {
+    const { root, err } = await at(await pictureOf({ left: 2, top: 0, width: 190, height: 120 }, ground));
+    const found = await gaps(path.join(root, `${KEY}.png`));
+    assert.deepEqual([found.width, found.height], [200, 200]);
+    for (const side of [found.left, found.top, found.right, found.bottom]) assert.ok(side >= 19, JSON.stringify(found));
+    assert.ok(Math.abs(found.left - found.right) <= 2 && Math.abs(found.top - found.bottom) <= 2, JSON.stringify(found));
+    assert.match(err, /margin of 10 % was set/u);
+  }
+  const roomy = await pictureOf({ left: 20, top: 100, width: 60, height: 60 });
+  assert.deepEqual(fs.readFileSync(path.join((await at(roomy)).root, `${KEY}.png`)), roomy, 'an empty side kept for words survives');
+  const scene = await sharp({ create: { width: 200, height: 200, channels: 3, background: RED } }).composite([{ input: { create: { width: 100, height: 200, channels: 3, background: { r: 0, g: 0, b: 200 } } }, left: 0, top: 0 }]).png().toBuffer();
+  const full = await at(scene);
+  assert.deepEqual(fs.readFileSync(path.join(full.root, `${KEY}.png`)), scene);
+  assert.match(full.err, /was NOT set/u);
+  const edge = await pictureOf({ left: 0, top: 0, width: 199, height: 40 }, { r: 250, g: 248, b: 240, alpha: 1 });
+  assert.deepEqual(fs.readFileSync(path.join((await at(edge, { '.starcistacks/brand/shots/fox.yaml': `${SHOT}margin: 0\n` })).root, `${KEY}.png`)), edge, 'a shot gives up the margin of its brand');
+});
+
+test('the .webp is at most twice the largest size it is shown at, never enlarged, and goes down in quality to stay under the limit', async (t) => {
+  const root = app(t, { '.starcistacks/brand/shots/fox.yaml': 'subject: x\nplace: { key: illustrations/study/fox-asleep, sizes: { "1440": 40, "390": 30 } }\n' });
+  assert.equal((await draw(root, ['fox', '--execute'], codex(t).host)).code, 0);
+  assert.equal((await sharp(fs.readFileSync(path.join(root, `${KEY}.webp`))).metadata()).width, 80);
+  const noise = await sharp(Buffer.from(Array.from({ length: 200 * 200 * 3 }, (_, at) => (at * 7919) % 251)), { raw: { width: 200, height: 200, channels: 3 } }).png().toBuffer();
+  const [best, least] = [await webpUnder(sharp, noise, 4000, Infinity), await webpUnder(sharp, noise, null, 1)];
+  assert.equal((await sharp(best).metadata()).width, 200);
+  assert.ok(least.length < best.length);
+});
+
+test('frameOf: a flat picture has no subject, and a margin is a number from 0 to 40', () => {
+  assert.deepEqual(frameOf({ data: new Uint8Array(4 * 4 * 3).fill(9), width: 4, height: 4, channels: 3 }, 10), { kept: 'empty' });
+  for (const margin of ['10%', -1, 41]) assert.match(readShot({ subject: 'x', margin }).problem ?? '', /`margin`/u);
 });
 
 test('readShot: a field nobody draws from, a key out of statics/ and a ratio read as a time are refused', () => {
