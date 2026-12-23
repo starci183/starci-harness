@@ -722,8 +722,8 @@
     }
 
     .starci-core-page-header-eyebrow-dot {
-        inline-size: var(--starci-core-status-dot-size);
-        block-size: var(--starci-core-status-dot-size);
+        inline-size: var(--_status-dot-size);
+        block-size: var(--_status-dot-size);
         flex: none;
     }
 
@@ -1864,6 +1864,11 @@
     [data-edge-tone="info"] { --_row-edge-color: var(--info); }
     [data-edge-tone="warning"] { --_row-edge-color: var(--warning); }
     [data-edge-tone="danger"] { --_row-edge-color: var(--danger); }
+    .starci-core-static-row[data-verdict="success"]:not([data-edge-tone]) { --_row-edge-color: var(--success); }
+    .starci-core-static-row[data-verdict="danger"]:not([data-edge-tone]) { --_row-edge-color: var(--danger); }
+
+    /* In a flush list the edge stands where the words begin, so what leads the row keeps the list's inline gap from it. */
+    .starci-core-list-row[data-edge-tone] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy:first-child) { margin-inline-start: var(--_row-fill-reach); }
 
     /* The note of a card is a small muted line under the card, the full width of the card. */
     /* @grammar-owner: SurfaceCard */
@@ -5903,8 +5908,8 @@
     .starci-core-avatar[data-grammar-in-avatar-group="grid"] {
         position: absolute;
         box-sizing: border-box;
-        inline-size: var(--starci-cluster-member) !important;
-        block-size: var(--starci-cluster-member) !important;
+        inline-size: var(--_cluster-member) !important;
+        block-size: var(--_cluster-member) !important;
         min-inline-size: 0;
         min-block-size: 0;
         aspect-ratio: 1 / 1;
@@ -5914,8 +5919,8 @@
     .starci-core-avatar[data-grammar-in-avatar-group="grid"][data-grammar-cluster-slot="whole"] {
         inline-size: 100% !important;
         block-size: 100% !important;
-        --starci-avatar-letters-size: calc(var(--starci-cluster-size) * var(--grammar-avatar-initials-ratio));
-        --starci-avatar-mark-size: calc(var(--starci-cluster-size) * var(--grammar-avatar-mark-ratio));
+        --_avatar-letters-size: calc(var(--_cluster-size) * var(--grammar-avatar-initials-ratio));
+        --_avatar-mark-size: calc(var(--_cluster-size) * var(--grammar-avatar-mark-ratio));
     }
 
     .starci-core-avatar[data-grammar-in-avatar-group="grid"][data-grammar-avatar-tone="danger"] {
@@ -6730,7 +6735,11 @@
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inverse pair (accent-foreground ground, accent ink). */
 
-    /* Straddling a border or wire (EdgeSlotContext, A14-02): Badge owns its opaque surface mask and 1px hairline border. */
+    /* Straddling a border or wire (EdgeSlotContext, A14-02): Badge owns its opaque surface mask and 1px hairline border, and is the 20 the layout counts (`STEP_PILL`). */
+    [data-component="Badge"][data-grammar-on-edge="true"] {
+        box-sizing: border-box;
+        block-size: 1.25rem;
+    }
 
     .starci-core-badge-muted {
         display: inline-flex;
@@ -8267,7 +8276,8 @@
     .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]){
         --_row-fill: var(--surface-secondary);
 
-        box-shadow: calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
+        /* The row's edge tone is part of the same shadow, or the hover would wipe it. */
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color, transparent), calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
     }
 
     .starci-core-list-row[data-grammar-current="true"]:not([data-grammar-diff], [data-grammar-board-card]){
@@ -9782,8 +9792,13 @@
         line-height: var(--grammar-leading-tight) !important;
     }
 
+    /* A loading heading is its skeleton bar: the words only measure it. */
+    .grammar-common-root [data-component="Heading"][data-scale][data-loading="true"][aria-hidden="true"]{
+        color: transparent !important;
+    }
+
     /* On a callout or brand band (`BandInkScope`), a heading takes the band's own ink. */
-    .grammar-common-root [data-component="Heading"][data-grammar-on-band]{
+    .grammar-common-root [data-component="Heading"][data-grammar-on-band]:not([data-loading="true"]){
         color: inherit !important;
     }
     /* @grammar-owner: Text */
@@ -10204,7 +10219,7 @@
 
     .starci-core-badge-count[data-grammar-count-host="avatar-overflow"]{
         border-radius: inherit !important;
-        font-size: var(--starci-avatar-letters-size) !important;
+        font-size: var(--_avatar-letters-size) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     /* @grammar-owner: Text */
