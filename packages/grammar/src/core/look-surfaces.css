@@ -108,6 +108,8 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) { padding-inline: var(--grammar-inset-card) !important; }
     /* Inside an accordion body the list has no surface of its own: its rows start and end with the body's words, only the dividers between them. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table-list-row { padding-inline: 0 !important; }
+    /* An open table row's detail is the table's own ground: every list in it stands on one edge, the detail's. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-detail .starci-core-list-row.starci-core-static-row { padding-inline: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table[data-grammar-table-list="true"] { padding: 0 !important; border-radius: 0 !important; background-color: transparent !important; overflow: visible !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table[data-grammar-table-sticky="true"] .table__column { background-color: var(--surface-secondary) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row) .table__cell:not(.starci-core-data-table-group-cell) { background-color: var(--surface) !important; }
