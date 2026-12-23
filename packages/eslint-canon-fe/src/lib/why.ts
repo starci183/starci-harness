@@ -189,6 +189,11 @@ export const why = {
     en: "The text `\"<text>\"` in `<file>:<line>` does not go through `t()`.",
     fix: "Move the sentence into `modules/i18n/messages/<locale>.json` and read it with `t(\"key\")`; no exceptions.",
   },
+  "next-font-owner": {
+    code: "FE_FONT_LOAD",
+    en: "`<file>` imports `next/font` outside the app's one brand font module.",
+    fix: "Load the face in `modules/brand/font.ts` alone and let `<body>` carry its class; everything else inherits it.",
+  },
   "no-raw-brand-value": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "`<file>` uses a raw colour/length value (`<what>`). Colour and spacing come only from grammar tokens; brand colour lives only in `brand.css`.",

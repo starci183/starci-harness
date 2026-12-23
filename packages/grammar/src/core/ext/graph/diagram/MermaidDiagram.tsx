@@ -201,10 +201,7 @@ const hasBrief = (node: DiagramNode): boolean => node.kind !== undefined || node
 type Drawn =
     | { readonly kind: "graph"; readonly graph: DiagramGraph; readonly layout: FlowLayout; readonly sizes: readonly SizedNode[]; readonly entry?: Box; readonly width: number; readonly height: number; readonly merged?: ReadonlySet<string> }
     | { readonly kind: "sequence"; readonly model: SequenceModel; readonly layout: SequenceLayout; readonly width: number; readonly height: number }
-    | { readonly kind: "other"; readonly type: string; readonly svg: string; readonly width: number; readonly height: number; readonly isRead?: boolean }
-
-/** Mermaid's names of the diagrams made of tables of words (entities, classes): a phone opens them at the readable zoom and pans. */
-const TABLE_KINDS: ReadonlySet<string> = new Set(["er", "erDiagram", "class", "classDiagram"])
+    | { readonly kind: "other"; readonly type: string; readonly svg: string; readonly width: number; readonly height: number }
 
 type Drawing = { readonly status: "loading" } | { readonly status: "ready"; readonly drawn: Drawn } | { readonly status: "error"; readonly message: string }
 
@@ -1034,7 +1031,7 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
     const placed = svgNode(svg)
     if (placed === null) throw new Error("not an svg")
     const type = "type" in parsed ? parsed.type : "diagram"
-    return { kind: "other", type, svg, width: placed.width, height: placed.height, isRead: TABLE_KINDS.has(type) }
+    return { kind: "other", type, svg, width: placed.width, height: placed.height }
 }
 
 /**

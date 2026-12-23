@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { HomeGlyph, noop, placeholderImage } from './fixtures.js';
 
@@ -42,6 +43,29 @@ export const AlarmCard: Story = {
       </G.Stack>
     </div>
   ),
+};
+
+/** In a page the glow fades out inside the gutter: the body's clip stands at the gutter's outer edge, never beside the card. */
+export const AlarmCardInPage: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <G.Page header={{ breadcrumbs: 'root', title: 'Credit và gói' }}>
+      <G.SurfaceCard label="Dung lượng" tone="danger" actions={<G.Button variant="primary">Nâng cấp gói</G.Button>}>
+        <G.Text>Đã đầy. Tải tệp và thêm tài liệu đang bị chặn.</G.Text>
+      </G.SurfaceCard>
+    </G.Page>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = canvasElement.querySelector('.starci-core-page-body');
+    if (body === null) throw new Error('no page body');
+    const card = canvasElement.querySelector('[data-grammar-tone-edge="danger"]');
+    const page = canvasElement.querySelector('.starci-core-page');
+    if (card === null || page === null) throw new Error('no alarm card in a page');
+    const reach = Number.parseFloat(/[\d.]+px/.exec(getComputedStyle(body).getPropertyValue('overflow-clip-margin'))?.[0] ?? '0');
+    const inset = Number.parseFloat(getComputedStyle(page).getPropertyValue('--grammar-page-inset')) * 16;
+    await expect(reach).toBe(inset);
+    await expect(getComputedStyle(body).overflowY).toBe('visible');
+  },
 };
 
 export const HighlightedCardWarning: Story = {

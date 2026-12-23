@@ -18,6 +18,10 @@
      * colour of the offset, which an app may set and which falls back to `--foreground`.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] {
+        /* What is not run yet, a drawn node and the line to the next step keep the family's ink outline. */
+        --_quiet-mark: var(--border);
+        /* The info hue is a pale fill here: drawn as a line it takes ink until it is seen. */
+        --_info-mark: color-mix(in oklab, var(--info) 35%, var(--foreground));
         --offset-pop-outline-width: 2px;
         --offset-pop-shadow-x: 0.25rem;
         --offset-pop-shadow-y: 0.5rem;
@@ -207,8 +211,8 @@
         text-wrap: balance !important;
     }
 
-    /* A muted line on a callout or brand band takes the band's ink (Common's band rule), so the family's muted colour stands only off the band. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]:not([data-grammar-on-band]){
+    /* A muted line on a callout or brand band, or in the reader's own bubble, takes that ground's ink (Common's rules), so the family's muted colour stands only off them. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]:not([data-grammar-on-band], [data-grammar-on-accent], [data-loading="true"]){
         color: var(--muted) !important;
     }
 
@@ -317,7 +321,10 @@
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]:not([data-grammar-board-card]){
+    /* A diff row keeps its tone's ground, it is what the row says. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]:not([data-grammar-board-card], [data-grammar-diff]){
+        --_row-fill: transparent !important;
+
         background: transparent !important;
     }
 

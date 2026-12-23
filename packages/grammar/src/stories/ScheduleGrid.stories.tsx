@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect } from "storybook/test"
 import * as G from "../common/index.js"
 import { Matrix, State, noop } from "./fixtures.js"
 
@@ -22,6 +23,7 @@ const rows: ReadonlyArray<G.ScheduleRow> = [
 const items: ReadonlyArray<G.ScheduleItem> = [
     { id: "1", row: "09", column: "mon", title: "Chị Mỹ", meta: "Gội dưỡng sinh — Lan", tone: "accent", onPress: noop },
     { id: "2", row: "09", column: "wed", title: "Anh Phong", meta: "Trị liệu vai gáy — Hùng", tone: "success", onPress: noop },
+    { id: "5", row: "14", column: "wed", title: "Chị Hà", meta: "Đã thanh toán", tone: "accent", onPress: noop },
     { id: "3", row: "11", column: "tue", title: "Chị Vy", meta: "Chăm sóc da — Phòng 2", tone: "warning", onPress: noop },
     { id: "4", row: "14", column: "thu", title: "Đoàn khách 6 người", meta: "Phòng VIP — Chờ xác nhận", tone: "danger", onPress: noop },
 ]
@@ -36,6 +38,12 @@ const failure: G.ErrorData = {
 
 /** Ready week schedule with current-day highlight and semantic entry tones. */
 export const Default: Story = {
+    play: async ({ canvasElement }) => {
+        // today's column is filled softly: every block in it keeps an edge
+        const blocks = canvasElement.querySelectorAll('.starci-core-schedule-cell[data-grammar-current="true"] .starci-core-schedule-item')
+        await expect(blocks.length).toBeGreaterThan(1)
+        for (const block of blocks) await expect(getComputedStyle(block).boxShadow).toContain("inset")
+    },
     render: () => (
         <Matrix>
             <State label="Ready" direction="column">

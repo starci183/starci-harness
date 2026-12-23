@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, ChartGlyph, GroupGlyph, HomeGlyph, SettingsGlyph, UserGlyph } from './fixtures.js';
 
 /**
  * THE "MORE" ITEM OF A SIDEBAR (0.64.49). A few main destinations stay in the rail; the rest stand behind one item after a separator. The item
- * carries the SUM of the counts inside it; while the current page is one of them, the item is current and its label is that page's name. Pressing it
+ * carries the SUM of the counts inside it; while the current page is one of them, the item is current, its label is that page's name and its count is that
+ * page's own (none when it has none), so the name and the count never speak of two things. Pressing it
  * opens a menu of the destinations in their groups, every row on the nav item box, each keeping its own count.
  */
 const meta: Meta = { title: 'Navigation/Sidebar more (0.64.49)', parameters: { layout: 'padded' } };
@@ -33,11 +35,14 @@ const MORE: G.SidebarMore = {
   ],
 };
 
-const SidebarPreview = ({ isCollapsed, start }: { readonly isCollapsed: boolean; readonly start: string }) => {
+/** Two of the destinations behind "More" count something: 2 leads and 3 connections. */
+const MORE_TWO: G.SidebarMore = { ...MORE, groups: MORE.groups.map((group) => ({ ...group, items: group.items.map((item) => (item.id === 'leads' ? { ...item, badge: 2 } : item)) })) };
+
+const SidebarPreview = ({ isCollapsed, start, more = MORE }: { readonly isCollapsed: boolean; readonly start: string; readonly more?: G.SidebarMore }) => {
   const [selected, setSelected] = useState(start);
   return (
     <div style={{ width: isCollapsed ? undefined : '16rem', height: '30rem', display: 'flex' }}>
-      <G.Sidebar label="Workspace" groups={MAIN} more={MORE} selectedKey={selected} isCollapsed={isCollapsed} onAction={setSelected} />
+      <G.Sidebar label="Workspace" groups={MAIN} more={more} selectedKey={selected} isCollapsed={isCollapsed} onAction={setSelected} />
     </div>
   );
 };
@@ -45,8 +50,22 @@ const SidebarPreview = ({ isCollapsed, start }: { readonly isCollapsed: boolean;
 /** Expanded on a main page: "More" with the sum of the counts inside (3). */
 export const Expanded: Story = { render: () => <SidebarPreview isCollapsed={false} start="overview" /> };
 
-/** The current page is inside the menu: the item is current and reads "Data". */
-export const CurrentInside: Story = { render: () => <SidebarPreview isCollapsed={false} start="data" /> };
+const moreOf = (root: HTMLElement) => {
+  const trigger = root.querySelector('[data-grammar-sidebar-more-trigger="true"]');
+  return { name: trigger?.getAttribute('aria-label'), count: trigger?.querySelector('[data-grammar-sidebar-badge="true"]')?.textContent };
+};
+
+/** The current page is inside the menu and has no count: the item reads "Data" alone, not the 3 of another page. */
+export const CurrentInside: Story = {
+  render: () => <SidebarPreview isCollapsed={false} start="data" />,
+  play: async ({ canvasElement }) => { await expect(moreOf(canvasElement)).toEqual({ name: 'Data', count: undefined }); },
+};
+
+/** The current page is inside the menu and has a count of its own: the item reads "Leads" with its own 2, in its own tone, not the 5 of all. */
+export const CurrentInsideWithCount: Story = {
+  render: () => <SidebarPreview isCollapsed={false} start="leads" more={MORE_TWO} />,
+  play: async ({ canvasElement }) => { await expect(moreOf(canvasElement)).toEqual({ name: 'Leads, 2', count: '2' }); },
+};
 
 /** The icon rail: the glyph with the sum as its count. */
 export const IconRail: Story = { render: () => <SidebarPreview isCollapsed start="overview" /> };

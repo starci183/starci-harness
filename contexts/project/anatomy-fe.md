@@ -108,7 +108,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
         - `{blocks,frames,composites,branches,leaves}/<name>/` — **fe.components** optional · [fe/boundaries](../code/fe/boundaries.md), [fe/folder](../code/fe/folder.md), [fe/function](../code/fe/function.md), [fe/ui](../code/fe/ui.md) · R92, R58, R62, R55
         - `providers/<name>/` — **fe.components.providers** optional · [fe/data](../code/fe/data.md), [fe/form](../code/fe/form.md), [fe/realtime](../code/fe/realtime.md) · R55
       - `hooks/`
-        - `<domain>/` — **fe.hooks** optional · [fe/boundaries](../code/fe/boundaries.md), [fe/folder](../code/fe/folder.md) · R56, R50
+        - `<domain>/` — **fe.hooks** optional · [fe/boundaries](../code/fe/boundaries.md), [fe/data](../code/fe/data.md), [fe/folder](../code/fe/folder.md) · R56, R50
         - `swr/` — **fe.hooks.swr** optional · [fe/data](../code/fe/data.md), [fe/realtime](../code/fe/realtime.md) · R56, R50
         - `rhf/` — **fe.hooks.rhf** optional · [fe/form](../code/fe/form.md) · R56
         - `zustand/<store>/` — **fe.hooks.zustand** optional · [fe/data](../code/fe/data.md) · R56

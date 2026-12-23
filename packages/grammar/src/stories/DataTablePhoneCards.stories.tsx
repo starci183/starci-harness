@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
+import { BellGlyph } from './fixtures.js';
 
 /**
  * DataTable phone cards (`phone="cards"`), wrapping prose columns (`isMultiline`), and sideways-scroll hint (`scrollHint`).
@@ -107,6 +109,37 @@ export const WideMultilineTable: Story = {
       />
     </div>
   ),
+};
+
+type HostRow = G.DataTableRow & { readonly customer: string; readonly domain: string; readonly last: string };
+const HOST_COLUMNS: ReadonlyArray<G.DataTableColumn<HostRow>> = [
+  { id: 'customer', label: 'Khách', isRowHeader: true },
+  { id: 'domain', label: 'Tên miền' },
+  { id: 'last', label: 'Lần cuối' },
+];
+const HOST_ROWS: ReadonlyArray<HostRow> = [{ id: 'spa', customer: 'Spa Hoa Mộc', domain: 'nivo.hoamoc.vn', last: '12:24 20/12/26' }];
+
+/** The phone list of rows led by a tile: every column name starts on the words' edge, and beside a value of two lines it stands on the first. */
+export const PhoneListLedByTile: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: '23rem' }}>
+      <G.DataTable label="Triển khai" columns={HOST_COLUMNS} rows={HOST_ROWS} emptyContent="Chưa có." renderCell={(row, id) => {
+        if (id === 'customer') return <G.Cluster gap="inline" align="center" wrap={false}><G.IconTile source={BellGlyph} tone="neutral" /><G.Stack gap="identity"><G.Text isStrong>{row.customer}</G.Text><G.Text tone="muted">VPS chính</G.Text></G.Stack></G.Cluster>;
+        if (id === 'last') return <G.Stack gap="identity"><G.Text>{row.last}</G.Text><G.Text tone="muted">License báo về 1 ngày trước</G.Text></G.Stack>;
+        return <G.Text>{row.domain}</G.Text>;
+      }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const words = canvasElement.querySelector('.starci-core-data-table-list-row .starci-core-cluster > .starci-core-stack')?.getBoundingClientRect();
+    const labels = [...canvasElement.querySelectorAll('.starci-core-data-table-list-label')].map((label) => label.getBoundingClientRect());
+    const value = canvasElement.querySelector('.starci-core-data-table-list-content > .starci-core-stack')?.firstElementChild?.getBoundingClientRect();
+    const last = labels.at(-1);
+    if (words === undefined || value === undefined || last === undefined) throw new Error('the phone list is not drawn');
+    for (const label of labels) await expect(Math.abs(label.left - words.left)).toBeLessThanOrEqual(1);
+    await expect(last.top).toBeGreaterThanOrEqual(value.top - 1);
+    await expect(last.bottom).toBeLessThanOrEqual(value.bottom + 1);
+  },
 };
 
 export const PhoneCardsNarrowContainer: Story = {

@@ -407,8 +407,8 @@
     }
 
     /*
-     * A first-run notice with steps (0.46.2): two to five numbered steps under the copy, read from the start edge (the stack is centred, the list is not), each a 40px status tile
-     * (0.55.0, the status-mark rule: the check when done, the accent number on the first open step, the dashed circle after it) and its words. The first open step carries the one action under its words.
+     * A first-run notice with steps (0.46.2): two to five numbered steps under the copy, read from the start edge (the stack is centred, the list is not), each a 20px status tile
+     * on the first line of the step's title (the status-mark rule: the check when done, the accent number on the first open step, the dashed circle after it) and its words. The first open step carries the one action under its words.
      */
     .starci-core-notice-steps {
         display: flex;
@@ -426,6 +426,7 @@
         min-width: 0;
         align-items: flex-start;
         gap: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-inline-gap);
     }
 
     .starci-core-notice-step > .starci-core-accordion-step { flex: none; }
@@ -436,7 +437,6 @@
         flex: 1 1 auto;
         flex-direction: column;
         gap: var(--grammar-identity-gap);
-        padding-block-start: var(--grammar-inline-gap);
     }
 
     .starci-core-notice-step-action {

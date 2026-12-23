@@ -21,6 +21,8 @@ const CORNER = 12
 const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 16 } as const
 /** The room when something of the map would stand under the 40px zoom controls at the bottom left: theirs is added at the left. */
 const CONTROLS_INSETS = { ...OPEN_INSETS, left: 72 } as const
+/** The least zoom a desktop opens at: the map's smallest words (the caption role, 12px) are drawn at their own size, so a map that does not fit is panned, never shrunk. */
+const LEAST_OPEN = 1
 /** On a phone the controls stand along the top, so the room is above the map. */
 const PHONE_OPEN_INSETS = { top: PHONE_CONTROLS_ROOM, right: 16, bottom: 16, left: 16 } as const
 
@@ -217,8 +219,8 @@ const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined
 }
 
 /**
- * The view of the map and its zoom controls. A screen opens fitted (`openView`): the whole map, centred, at 100% or less (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
- * the person drags it and pinches to zoom. The fit button fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
+ * The view of the map and its zoom controls. A screen opens at 100% (`LEAST_OPEN`): the whole map, centred, when it fits, else from its start, past the zoom controls, or on the focus (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
+ * the person drags it and pinches to zoom. The fit button shows the whole map, however small: it fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
  * the left, or above on a phone, a few passes at most since the zoom changes with each).
  */
 const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Rect; readonly focus: ViewRect | undefined; readonly shapes: readonly Rect[]; readonly token: string; readonly words: ReturnType<typeof zoomWords> }): ReactElement => {
@@ -252,13 +254,13 @@ const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Re
     useEffect(() => {
         const { frame } = parts()
         if (frame === undefined) return
-        // Fitted on every screen, centred (`openView`): the whole map, or on a phone the whole width of its one column, read from the top.
+        // Never under the readable size (`openView`): the whole map centred when it fits, else read from its start; on a phone the width of its one column, from the top.
         if (isPhoneScreen()) {
             void flow.setViewport(openView(frame, bounds, focus, PHONE_OPEN_INSETS, { least: PHONE_LEAST_OPEN, widthOnly: true }))
             return
         }
-        const even = openView(frame, bounds, focus, OPEN_INSETS)
-        void flow.setViewport(meetsControls(even) ? openView(frame, bounds, focus, CONTROLS_INSETS) : even)
+        const even = openView(frame, bounds, focus, OPEN_INSETS, { least: LEAST_OPEN })
+        void flow.setViewport(meetsControls(even) ? openView(frame, bounds, focus, CONTROLS_INSETS, { least: LEAST_OPEN }) : even)
         // The view is set when a layout lands (its token changes), never while the person pans.
     }, [token])
     // The shared zoom (Grammar's 40px IconButtons); its fit is the ERD's own, clear of the buttons.

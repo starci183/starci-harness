@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 
 const meta: Meta = { title: 'Catalog/Accordion', parameters: { layout: 'padded' } };
@@ -28,6 +29,26 @@ const Scene = () => (
     ]}
   />
 );
+
+/** The steps of one run: on a phone each step's state line is under its name, the short one too. */
+export const StepSummaries: Story = {
+  render: () => (
+    <G.Accordion label="Các bước" items={[
+      { id: 'a', title: 'Nhận yêu cầu báo giá', summary: 'Xong · Hệ thống · 08:00 22/12', leading: { state: 'done', position: 1 }, content: <G.Text>Đầu vào</G.Text> },
+      { id: 'b', title: 'Gửi báo giá', summary: 'Dừng', leading: { state: 'problem', position: 2 }, content: <G.Text>Đầu vào</G.Text> },
+    ]} />
+  ),
+  play: async ({ canvasElement }) => {
+    const isPhone = window.matchMedia('(max-width: 30rem)').matches;
+    for (const head of canvasElement.querySelectorAll('[data-grammar-accordion-trigger]')) {
+      const title = head.querySelector('.starci-core-generic-accordion-title')?.getBoundingClientRect();
+      const summary = head.querySelector('.starci-core-generic-accordion-summary')?.getBoundingClientRect();
+      if (title === undefined || summary === undefined) throw new Error('a step without its state line');
+      if (isPhone) await expect(summary.top).toBeGreaterThanOrEqual(title.bottom - 1);
+      else await expect(summary.top).toBeLessThan(title.bottom);
+    }
+  },
+};
 
 export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <Scene /> };
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <Scene /> };

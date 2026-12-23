@@ -16,6 +16,7 @@
  *   hooks/reuseables/use<X>.ts        generic reusable hooks (fe.hooks.reuseables)
  *   hooks/<domain>/use<Name>.ts       one hook per file (fe.hooks)
  *   hooks/<domain>/<domain>.shared.ts one file for the domain's non-hook helpers (key builders...)
+ *   hooks/<domain>/<name>.server.ts   one guest read for the document head and the preview image of a page; R285 judges what it holds
  *
  * A call to the back end is never a hook's own code: it is an operation of `modules/api`, which an SWR hook wraps. The two
  * `.tsx` files a family names (`SwrSideEffects.tsx`, `SocketIoSideEffects.tsx`, role `effects`) are the components a provider
@@ -35,6 +36,7 @@ import { hfsOf } from "./lib/hfs.ts"
 import { walk } from "./lib/ast.ts"
 import { functionOf, isFn, unwrap, variableOf, type Variable } from "./lib/bindings.ts"
 import { baseName, classOf, fileOf, inSlot } from "./lib/scope.ts"
+import { isServerReaderPath } from "./lib/server-reader.ts"
 
 /** Names that mark a hook. */
 const isHookName = (name: string): boolean => /^use[A-Z0-9]/.test(name)
@@ -197,6 +199,7 @@ interface HookFile {
   readonly directlyInHooks: boolean
   readonly hookFile: boolean
   readonly sharedFile: boolean
+  readonly serverReader?: boolean
   readonly family: string | null | undefined
   readonly allows: string
   readonly subscriptions?: boolean
@@ -224,20 +227,21 @@ const hookFileOf = (context: AnyContext): HookFile | null => {
   const entryFile = directlyInDomain && found.role === "entry"
   const sharedFile = directlyInDomain && found.role === "shared"
   const hookFile = isHookFileName(name)
-  return { stray: !hookFile && !sharedFile && !entryFile, directlyInHooks, hookFile, sharedFile, family: null, allows: "" }
+  const serverReader = isServerReaderPath(hfs, file)
+  return { stray: !hookFile && !sharedFile && !entryFile && !serverReader, directlyInHooks, hookFile, sharedFile, serverReader, family: null, allows: "" }
 }
 
 /** `hooks/` holds React hooks, each under the name its family or domain gives it, and one shared helper file per domain. */
 export const hooksFolderHoldsHooksOnly = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`hooks/` holds `use*.ts` hooks under the names their family slot gives (`hooks/swr`, `hooks/rhf`, `hooks/zustand`, `hooks/socketio`, `hooks/effects`, `hooks/reuseables`) and, per domain, one `<domain>.shared.ts`; nothing else." },
+    docs: { description: "`hooks/` holds `use*.ts` hooks under the names their family slot gives (`hooks/swr`, `hooks/rhf`, `hooks/zustand`, `hooks/socketio`, `hooks/effects`, `hooks/reuseables`) and, per domain, one `<domain>.shared.ts` and the server readers `<name>.server.ts`; nothing else." },
     schema: [],
     messages: {
       domain:
         "A file directly in `hooks/`. Hooks live in a family folder (`hooks/swr/`, `hooks/rhf/`, `hooks/zustand/<store>/`, `hooks/socketio/`, `hooks/effects/`, `hooks/reuseables/`) or in `hooks/<domain>/use<Name>.ts`; the folder is what keeps a hook findable and a shared helper next to the hooks that use it.",
       notHook:
-        "`{{name}}` is in `hooks/` but is not a React hook. Hooks are `use<Name>.ts`; the domain's non-hook helpers go in `<domain>.shared.ts`; a call to the back end is an operation of `modules/api`, wrapped by an SWR hook in `hooks/swr/`.",
+        "`{{name}}` is in `hooks/` but is not a React hook. Hooks are `use<Name>.ts`; the domain's non-hook helpers go in `<domain>.shared.ts`; a guest read for a page's head or preview image goes in `<name>.server.ts`; a call to the back end is an operation of `modules/api`, wrapped by an SWR hook in `hooks/swr/`.",
       family:
         "`{{name}}` is not a file `{{family}}` names. This family holds `{{allows}}`: an SWR hook is `use{Query,Mutate}<X>Swr.ts` (GraphQL) or `use{Get,Post,Put,Patch,Delete}<X>Swr.ts` (REST) in its `api/<protocol>/<queries|mutations>/` folder, a form is `use<X>Form.ts`. A name outside the list is a hook nobody finds by its family, or code that is not a hook.",
       subscription:
@@ -271,6 +275,8 @@ export const hooksFolderHoldsHooksOnly = defineRule({
         else context.report({ node: program, messageId: "notHook", data: { name } })
       },
       ImportDeclaration(node) {
+        // A server reader starts with the marker (R285 asks for it); the request-scoped APIs stay refused in it as everywhere in `hooks/`.
+        if (judged.serverReader && node.source.value === "server-only") return
         if (SERVER_ONLY.has(String(node.source.value))) {
           context.report({ node, messageId: "server", data: { source: node.source.value } })
         }

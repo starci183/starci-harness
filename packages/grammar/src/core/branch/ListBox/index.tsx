@@ -169,6 +169,7 @@ export const ListBox = ({
             data-grammar-list-item="true"
             data-grammar-list-size={item.size ?? size}
             data-grammar-list-emphasis={item.emphasis}
+            {...(selectionMode === "none" || selectionIndicator === "none" ? {} : { "data-grammar-list-ticked": "true" })}
             {...(inPalette ? { "data-grammar-in-palette": "true" } : {})}
             textValue={item.label}
             {...(item.href === undefined || selectionMode !== "none" ? {} : { href: item.href, "data-grammar-list-link": "true" })}

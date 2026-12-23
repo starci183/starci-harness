@@ -540,7 +540,7 @@ only the ones someone doubts.
 
 1. **Eight principles.**
    - **The builder never reviews.** A separate agent does, given the brief and nothing of the builder's account.
-   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size.
+   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size. Judge dark pictures too: words 4.5:1, marks and edges 3:1.
    - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
      action declared and lost, a picture of another shape than its name.
    - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks nothing is an opinion
@@ -562,7 +562,7 @@ only the ones someone doubts.
    | 1 | What did the reader come here to do? | one sentence; none means the page is wrong at its root | CONTENT-1 |
    | 2 | Half close your eyes: what is seen first? | the answer to 1, and the only loud thing; one filled button | [composition](../ui/composition.md) Hierarchy, Action |
    | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
-   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
+   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object: every pressable list on the page in one surface, nothing only read in a box; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
    | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
    | 6 | Has each chip, colour and motion a reason? | a chip says how far the work is, one on a row; a kind, a level, a word as normal or one the filter says already is no chip; a status hue reports a state, never a category; one moving card a page | `chip.choose.repeat`, ACCENT-5, ACCENT-6 |
    | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |

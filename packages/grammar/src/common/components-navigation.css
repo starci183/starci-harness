@@ -586,9 +586,11 @@
         /*
          * An icon command draws no ground here, so two of them in a row stand box against box and the workspace name keeps the room: the second takes the step
          * back. What draws its own shape (a text button, a filled icon button, a switch, an avatar) keeps the step on both sides.
+         * The hidden anchor a menu, a popover or a palette leaves after its trigger is no neighbour.
          */
         .starci-core-top-bar-actions .starci-core-cluster { gap: var(--grammar-inline-gap) !important; }
-        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) {
+        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)),
+        :is(.starci-core-top-bar-actions, .starci-core-top-bar-actions .starci-core-cluster) > :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) + [data-grammar-overlay-anchor] + :is(.starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"], .starci-core-top-bar-custom, :has(> .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:only-child)) {
             margin-inline-start: calc(-1 * var(--grammar-inline-gap));
         }
     }
@@ -1417,6 +1419,9 @@
         padding: var(--grammar-inset);
     }
 
+    /* The empty slot is the region: what stands in it takes its whole width, so a plain line starts at the first column's edge and a notice with a mark keeps its middle. */
+    .starci-core-data-table-placeholder[data-grammar-table-empty="true"] > * { flex: 1 1 auto; }
+
     .starci-core-data-table-cell-content {
         box-sizing: border-box;
     }
@@ -1610,6 +1615,10 @@
         padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
     }
 
+    :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster[data-grammar-gap="inline"] > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
+        padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+    }
+
     /* A value of the phone list and the column name before it: muted name, the value in the ink of the row. */
     .starci-core-data-table-list-value {
         display: inline-flex;
@@ -1620,6 +1629,9 @@
     }
 
     .starci-core-data-table-list-content { display: contents; }
+
+    /* A value of several lines: its column name stands on the first of them, never between two. */
+    .starci-core-data-table-list-value:has(> .starci-core-data-table-list-content > .starci-core-stack) { align-items: baseline; }
 
     /*
      * A column whose name is hidden (a row's menu or command) says no name here either: it stands at the end of the title's line, in the list and on a card. The title
@@ -1774,6 +1786,8 @@
      * PHONE CARDS (`phone="cards"`). Under 768px (or inside a narrow container) each row becomes a card:
      * the row-header column as its title, and every remaining column stacked below with its column label.
      */
+    /* A card's box is its edge, so the bleed of bare rows does not push it past the content edge. */
+    .starci-core-data-table:has(> .starci-core-data-table-cards) { --_table-bleed: 0rem; }
     .starci-core-data-table-cards {
         display: flex;
         flex-direction: column;
@@ -2456,6 +2470,11 @@
     .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { max-inline-size: calc(100% - var(--spacing) * 14); }
     .starci-core-generic-accordion-summary { flex: 0 1 auto; }
 
+    /* The steps of one list read one way on a phone: what a step says of itself is always the line under its name, however short. */
+    @media (max-width: 30rem) {
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { flex-basis: 100%; }
+    }
+
     .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator {
         position: absolute;
         inset-block: 0;
@@ -2612,11 +2631,12 @@
     /*
      * THE STEP PROGRESS (0.64.64, owner 2026-12-10, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
      * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
-     * the success tone under a done step, the separator under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
+     * the success tone under a done step, a quiet grey seen at 3:1 under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
      * reaches past the list.
      */
     .starci-core-timeline {
         --_timeline-tile: var(--grammar-tile-item-size);
+        --_timeline-dot: 0.375rem;
         display: flex;
         min-width: 0;
         max-width: 100%;
@@ -2666,6 +2686,9 @@
 
     .starci-core-timeline-item[data-grammar-attention="true"] {
         --_timeline-attention-tone: var(--warning);
+        /* It waits for the reader: its dot is as large as the running one and wears the row's tone, inked until it is seen on the row's own ground. */
+        --_timeline-mark: color-mix(in oklab, var(--_timeline-attention-tone) 70%, var(--foreground));
+        --_timeline-dot: 0.5rem;
         margin-inline: -0.5rem;
         margin-block-end: var(--grammar-inline-gap);
         padding: 0.5rem;
@@ -2677,7 +2700,7 @@
 
     .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before {
         top: calc(0.5rem + var(--_timeline-tile) + var(--grammar-identity-gap));
-        bottom: calc(var(--grammar-identity-gap) - 0.5rem - var(--grammar-inline-gap));
+        bottom: calc(var(--grammar-identity-gap) - var(--grammar-inline-gap));
         inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
     }
 
@@ -3240,6 +3263,8 @@
         text-align: start !important;
         white-space: nowrap !important;
     }
+    /* The totals row takes no press, which the vendor draws as disabled: half faded, with the rows under it reading through. Its own fade is set to none. */
+    .starci-core-data-table-totals-row { --disabled-opacity: 1; }
     .starci-core-data-table .table__row.starci-core-data-table-totals-row .table__cell {
         border-block-start: 1px solid var(--border) !important;
         border-block-end: 0 !important;
@@ -3444,7 +3469,7 @@
         background: var(--surface) !important;
     }
     .starci-core-data-table-card[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color) !important;
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
     }
     .starci-core-data-table-card[data-ground-tone] {
         background: var(--starci-core-row-ground) !important;
@@ -3732,7 +3757,7 @@
     }
     .starci-core-timeline-item:not(:last-child)::before {
         border-radius: var(--grammar-radius-pill) !important;
-        background: var(--separator) !important;
+        background: var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
     }
     .starci-core-timeline-item[data-grammar-mark-state="done"]:not(:last-child)::before { background: var(--success) !important;
     }
@@ -3753,7 +3778,7 @@
         font-weight: var(--grammar-type-label-item-weight) !important;
         line-height: var(--grammar-type-label-item-line) !important;
     }
-    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]):not([data-grammar-timeline-plain="true"]) .starci-core-timeline-title {
+    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]):not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) .starci-core-timeline-title {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-regular) !important;
     }

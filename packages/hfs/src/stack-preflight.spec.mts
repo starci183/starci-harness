@@ -251,12 +251,12 @@ const STACK = (environments: unknown[]): DeclaredStack => ({ images: [{ service:
 
 test('ci.yml preflights every k3s unit a release deploys before its images, and the verdict judges the preflight', () => {
   const manual = stackWorkflowVariables(STACK([environment('prod/control', { auto: false, actors: ['starci183'] })]), 'app');
-  assert.match(manual.ciPreflightJobs ?? '', /preflight-prod-control:\n {4}needs: plan\n {4}if: \$\{\{ needs\.plan\.outputs\.release == 'true' \}\}/);
+  assert.match(manual.ciPreflightJobs ?? '', /preflight-prod-control:\n {4}needs: plan\n {4}if: \$\{\{ needs\.plan\.outputs\.release == 'true' && !contains\(needs\.plan\.outputs\.cutover, '"prod\/control":'\) \}\}/);
   assert.match(manual.ciPreflightJobs ?? '', /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n {4}secrets: inherit\n {4}with:\n {6}environment: prod\n {6}stack: control\n {6}operation: preflight/);
   assert.equal(manual.ciImagesNeeds, '[plan, preflight-prod-control]');
   assert.match(manual.ciImagesIf ?? '', /!cancelled\(\) && needs\.plan\.result == 'success' && needs\.plan\.outputs\.images == 'true' && \(needs\.preflight-prod-control\.result == 'success' \|\| needs\.preflight-prod-control\.result == 'skipped'\)/);
   assert.equal(manual.verdictPreflightNeed, ', preflight-prod-control');
-  assert.match(manual.verdictPreflightCheck ?? '', /if \[\[ "\$RELEASE" == true \]\]; then expect "\$job" success; else expect "\$job" idle; fi/);
+  assert.match(manual.verdictPreflightCheck ?? '', /for unit in prod\/control; do if \[\[ "\$RELEASE" == true \]\] && ! waits "\$unit"; then expect "preflight-\$\{unit\/\\\/\/-\}" success; else expect .* idle; fi; done/);
   assert.doesNotMatch(manual.ciDeployJobs ?? '', /deploy-prod-control/, 'a manual unit is still deployed only by hand');
   assert.match(manual.k3sDispatchGuard ?? '', /on_tag=" preflight "\n[\s\S]*"\$EVENT" == push && "\$on_tag" == \*" \$OPERATION "\*/, 'the guard admits the preflight of a tag its actor pushed');
   assert.doesNotMatch(manual.k3sDispatchGuard ?? '', /on_tag=" preflight deploy "/, 'and no deploy of it without deploy.auto');

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import type { ReactElement, ReactNode } from "react"
 import { SiteShell } from "@/components/frames/SiteShell"
+import { brandFontClass } from "@/modules/brand"
 import { siteUrl } from "@/modules/config"
 import { APP_ROUTES } from "@/modules/routes"
 
@@ -21,7 +22,7 @@ export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> =>
     const t = await getTranslations("app.shell")
     return (
         <html lang={props.locale}>
-            <body>
+            <body className={brandFontClass}>
                 <SiteShell brand={t("brand")} homeHref={APP_ROUTES.home}>
                     {props.content}
                 </SiteShell>

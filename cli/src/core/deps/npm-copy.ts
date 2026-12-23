@@ -10,6 +10,19 @@ export interface NpmCopy {
     readonly source: string | undefined
     /** The content digest it carries (pack-stamped.ts CONTENT_FIELD); undefined for a copy published before packages carried one. */
     readonly content?: string | undefined
+    /** Who holds this copy, when it is not npm: the lane gate judges a lane against the version the land branch holds, too (core/lane/version-gate.ts). */
+    readonly holder?: string
+}
+
+/**
+ * Resolves when the public registry answers now, else DEPS_REGISTRY_UNREACHABLE within seconds. `npm view` cannot say so: after a minute of retries it answers
+ * from npm's local cache, which may be older than the last publication.
+ */
+export const assertRegistryAnswers = async (cwd: string): Promise<void> => {
+    const run = await captureNpm(["ping", "--fetch-retries=1", "--fetch-retry-mintimeout=1000", ...NPMJS_FLAGS], cwd)
+    if (run.exitCode === 0) return
+    const why = run.stderr.split("\n").find((line) => /failed, reason|E[A-Z]{4,}/u.test(line)) ?? run.stderr.trim().split("\n")[0] ?? ""
+    throw new Refusal("DEPS_REGISTRY_UNREACHABLE", `npm ping failed: ${why.trim()}`)
 }
 
 const copySchema = z.union([z.string(), z.looseObject({ "dist.integrity": z.string().optional(), [SOURCE_FIELD]: z.string().optional(), [CONTENT_FIELD]: z.string().optional() })])

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
-import { Matrix, State, noop } from "./fixtures.js"
+import { Matrix, State, contrast, noop } from "./fixtures.js"
 
 const meta: Meta = { title: "Grammar/HostContexts" }
 export default meta
@@ -72,6 +72,12 @@ export const InlineStatusInBadge: Story = {
     play: async ({ canvasElement }) => {
         const stamped = canvasElement.querySelectorAll<HTMLElement>('[data-component="InlineStatus"][data-grammar-in-chip="badge"]')
         if (stamped.length !== 3) throw new Error(`Expected 3 InlineStatus in Badge with data-grammar-in-chip="badge", got ${String(stamped.length)}`)
+        for (const status of stamped) {
+            const badge = status.closest('[data-component="Badge"]')
+            if (badge === null) throw new Error("No badge round the status")
+            const reads = contrast(getComputedStyle(status).color, getComputedStyle(badge).backgroundColor)
+            if (reads < 4.5) throw new Error(`"${status.textContent}" reads at ${reads.toFixed(2)}:1 on its badge`)
+        }
     },
 }
 

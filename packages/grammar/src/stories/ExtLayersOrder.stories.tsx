@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { FlowGraph, type FlowNode, type FlowStatusLabels, type GraphEdge } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
@@ -10,7 +10,7 @@ import '../core/ext/graph/styles.css';
  * - The single `@layer` order statement in `common/styles.css` (mirrored in `core/theme.css` and `offset-pop/theme.css`)
  *   places `starci-ai-chat`, `starci-markdown`, and `starci-grammar-ext` before the family layers
  *   `starci-grammar-core` and `starci-grammar-offset-pop`, so family rules always beat extension rules regardless of specificity.
- * - `[data-tile-tone]` in `core/ext/graph/styles.css` is scoped under `.starci-graph` so it never leaks to non-graph elements.
+ * - The tone variables of `core/ext/graph/styles.css` are scoped to the graph's own classes, so they never leak to non-graph elements.
  */
 const meta: Meta = {
   title: 'Graph/Extension layers order',
@@ -71,7 +71,7 @@ const LAYER_ORDER_PROBE_CSS = `
 }
 `;
 
-/** Family-layer rules beat `starci-grammar-ext`, `starci-ai-chat`, and `starci-markdown` even at lower specificity, and `[data-tile-tone]` stays scoped to `.starci-graph`. */
+/** Family-layer rules beat `starci-grammar-ext`, `starci-ai-chat`, and `starci-markdown` even at lower specificity, and the graph's tone variables stay inside `.starci-graph`. */
 export const FamilyBeatsExtensionLayer: Story = {
   render: () => (
     <G.Stack gap="section">
@@ -110,12 +110,16 @@ export const FamilyBeatsExtensionLayer: Story = {
       expect(style.getPropertyValue('--ext-layer-winner').trim()).toBe('family');
       expect(style.getPropertyValue('--chat-layer-winner').trim()).toBe('family');
       expect(style.getPropertyValue('--md-layer-winner').trim()).toBe('family');
-      expect(style.getPropertyValue('--starci-graph-tile-soft').trim()).toBe('');
+      expect(style.getPropertyValue('--_graph-tone').trim()).toBe('');
     }
-    const graphTile = canvasElement.querySelector('.starci-graph [data-tile-tone]');
-    expect(graphTile).not.toBeNull();
-    if (graphTile !== null) {
-      expect(getComputedStyle(graphTile).getPropertyValue('--starci-graph-tile-soft').trim()).not.toBe('');
-    }
+    // The nodes come once the graph is laid out.
+    const graphNode = await waitFor(() => {
+      const found = canvasElement.querySelector('.starci-graph .starci-graph-node');
+      if (found === null) throw new Error('The graph has not drawn');
+      return found;
+    });
+    expect(getComputedStyle(graphNode).getPropertyValue('--_graph-tone').trim()).not.toBe('');
+    // A tile's tone is the IconTile's own (A14-01): the graph stamps none.
+    expect(canvasElement.querySelectorAll('.starci-graph [data-tile-tone]').length).toBe(0);
   },
 };

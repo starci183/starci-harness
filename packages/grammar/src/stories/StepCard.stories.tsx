@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState, type ReactNode } from 'react';
+import { expect } from 'storybook/test';
 import {
   FlowGraph,
   LAYERED_STEP_SPACING,
@@ -392,6 +393,15 @@ const RAW_LINKS: readonly (LinkEnds & { readonly tone: StepCardRowTone })[] = [
  */
 /** Look at: the triggers pill on the bottom border. Without `onTriggersPress` it renders a core `Badge` inside `EdgeSlotContext` (read-only); with `onTriggersPress` it renders a pressable button that opens the triggers drawer. */
 export const TriggersPill: Story = {
+  play: async ({ canvasElement }) => {
+    const pill = canvasElement.querySelector('button.starci-step-triggers');
+    const words = pill?.querySelector('.starci-step-triggers-words');
+    if (pill == null || words == null) throw new Error('no pressable triggers pill');
+    // the words' line fits inside the pill's border, at the caption size
+    await expect(getComputedStyle(words).fontSize).toBe('12px');
+    await expect(Number.parseFloat(getComputedStyle(words).lineHeight)).toBeLessThanOrEqual(pill.clientHeight);
+    await expect(words.getBoundingClientRect().bottom).toBeLessThanOrEqual(pill.getBoundingClientRect().bottom);
+  },
   render: () => {
     const [opened, setOpened] = useState(0);
     const triggerLabel = (count: number) => `${String(count)} trigger`;

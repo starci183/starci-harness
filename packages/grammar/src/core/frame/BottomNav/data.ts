@@ -4,6 +4,8 @@ import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 
 /** At most this many places stand in the bar, the "more" place included (a thumb reaches five). */
 export const BOTTOM_NAV_MAX_PLACES = 5
+/** At least this many, the "more" place included: two places are the page's tabs, not a bar. */
+export const BOTTOM_NAV_MIN_PLACES = 3
 
 export type BottomNavItem = {
     readonly id: string
