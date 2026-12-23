@@ -17,7 +17,7 @@ const GITHUB = `ghp_${"a1B2".repeat(10)}`
 const JWT = ["eyJhbGciOiJIUzI1", "eyJzdWIiOiIxMjM0", "c2lnbmF0dXJlLXZhbHVl"].join(".")
 const VALUE = "Zk4mQ9tY7wLp2x"
 const KEY_BODY = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC"
-const PEM = [`-----BEGIN ${"PRIVATE"} KEY-----`, KEY_BODY, KEY_BODY, `-----END ${"PRIVATE"} KEY-----`].join("\n")
+const PEM = [["-----BEGIN PRIVATE", "KEY-----"].join(" "), KEY_BODY, KEY_BODY, ["-----END PRIVATE", "KEY-----"].join(" ")].join("\n")
 
 const folder = (t: TestContext): string => {
     const dir = mkdtempSync(join(tmpdir(), "starci-run-log-"))
@@ -134,10 +134,10 @@ void test("messages and fields are redacted, a field also by its name", (t) => {
     const dir = folder(t)
     const { stream, text } = screen(false)
     const log = runLogOn({ runtimeDir: dir, silent: false, console: stream }, ID, "build")
-    log.event("info", `uses ${GITHUB}\nand \u001B[2Jgoes on`, { api_token: VALUE, pid: 7, url: GITHUB, held: ["a"] })
+    log.event("info", `uses ${GITHUB}\nand \u001B[2Jgoes on`, { api_token: VALUE, pid: 7, url: GITHUB, held: ["a"], none: undefined })
     const [line] = linesOf(log.path)
     assert.equal(line?.message, "uses [redacted:github-token] and goes on")
-    assert.deepEqual(line?.fields, { api_token: "[redacted]", pid: 7, url: "[redacted:github-token]", held: "[\"a\"]" })
+    assert.deepEqual(line.fields, { api_token: "[redacted]", pid: 7, url: "[redacted:github-token]", held: "[\"a\"]", none: "undefined" })
     assert.ok(!text().includes(GITHUB) && !text().includes("\u001B"))
     assert.equal(cleanText(PEM, 100), "[redacted:private-key-block]")
 })
