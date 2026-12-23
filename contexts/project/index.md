@@ -157,7 +157,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: The laws · Something looks wrong: fix it at its root · The question to ask first · Field, context or component · One job · Naming · Which tier · Props · Composition · Where it goes · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Proof by reading · Review of a Grammar change
 - [grammars/core/README.md](../grammars/core/README.md) · 7 KB — `core` is the product and workspace grammar and looks exactly like HeroUI: a soft neutral ground, white raised surfaces, one accent.
   - sections: Material and why · How core fills the contract · Departures · Lint
-- [grammars/core/layout.md](../grammars/core/layout.md) · 12 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
+- [grammars/core/layout.md](../grammars/core/layout.md) · 13 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: How a place is drawn · Ground, width, density · The pages · The frame · Overview · List · Detail · Inbox · Settings · Something broken · Form · Sign in · Choose a plan and pay · Lesson · Landing page · Empty · Loading · Not read
 - [grammars/core/look.md](../grammars/core/look.md) · 21 KB — What each kind of thing looks like in `core`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion · For the auditor
@@ -192,6 +192,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [grammars/offset-pop/pick/choose/select.role.yaml](../grammars/offset-pop/pick/choose/select.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/choose/text-field.date.yaml](../grammars/offset-pop/pick/choose/text-field.date.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/go/command-palette.search.yaml](../grammars/offset-pop/pick/go/command-palette.search.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/go/tabs.role.yaml](../grammars/offset-pop/pick/go/tabs.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/go/wizard.role.yaml](../grammars/offset-pop/pick/go/wizard.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/scan/card.role.yaml](../grammars/offset-pop/pick/scan/card.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/state/journey.role.yaml](../grammars/offset-pop/pick/state/journey.role.yaml) · 1 KB — data
@@ -227,8 +228,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
-- [hfs/harness.yaml](../hfs/harness.yaml) · 22 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
-  - ids: cache.check, charts.chart, charts.config, charts.readme, cli.core-fixtures, cli.entry, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output, never.cli-js and 44 more
+- [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
+  - ids: cache.check, charts.chart, charts.config, charts.readme, cli.core-fixtures, cli.entry, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, contexts.model-page-pictures, evals.sets, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how and 46 more
 - [hfs/rules.yaml](../hfs/rules.yaml) · 206 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 312 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 111 KB — The HFS slot manifest: what may exist in an app repository and where.
@@ -326,7 +327,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters.
   - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · PlacedGraph · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 28 KB — Contract: Avatar and IconTile.
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 29 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · A product's logo (owner 2026-12-23) · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -334,7 +335,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
 - [ui/components/lesson.md](../ui/components/lesson.md) · 7 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 31 KB — Contract: List and Table.
+- [ui/components/list-table.md](../ui/components/list-table.md) · 32 KB — Contract: List and Table.
   - sections: Job · Choose · Table · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents that hold directives, highlighted passages, Shiki colours or figures drawn ahead.
   - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core

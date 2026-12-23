@@ -11,16 +11,16 @@ rows:
     see: menu.choose.placement
     story: overlays--dropdown-menu
   - row: view
-    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format), remembered or not
+    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format)
     use: Tabs
-    how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo` below"
+    how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo`"
     not: { Select: "the other views are hidden, so nobody knows they exist", RadioGroup: "it sets a value, the reader expects nothing to move" }
     see: tabs.choose.role
     story: navigation-data-tabs-fill-a-phone--equal-tabs
   - row: switch
     when: one setting that stands alone, is on or off, and takes effect when pressed
     use: Switch
-    how: "the `control` of a settings row, `kind=\"compact\"`. Where words, an hour or a number are changed with it, on and off is `agree` below, in their editor, under one save"
+    how: "the `control` of a settings row, `kind=\"compact\"`. Where words, an hour or a number are changed with it, on and off is `agree`, in their editor, under one save"
     not: { Checkbox: "it waits for the form to be sent", RadioGroup: "on and off are one setting, not two options" }
     story: controls-switch-row--compact-settings-rows
     check: "type: `description` is required beside a visible label"

@@ -11,7 +11,7 @@ Read it whole, then open the choices your parts need: an id, its question, then 
 - color-swatch.choose.role: What does the colour mean? ColorPicker, Badge, ColorSwatch
 - entry-frame.choose.role: What holds the form? SchemaForm, EntryFrame, WorkspaceShell, Form
 - schema-form.choose.surface: Which component draws a structured result, or what an agent knows? SchemaForm, ConflictCard, Section
-- select.choose.role: How does the reader pick one or several known values? SearchField, PickRow, DropdownMenu, Tabs, Switch, Checkbox, RadioGroup, CheckboxGroup, ListBox
+- select.choose.role: How does the reader pick one or several known values? RadioGroup, SearchField, PickRow, DropdownMenu, Tabs, Switch, Checkbox, CheckboxGroup, ListBox
 - text-field.choose.date: How does the reader give a date or a time? PickRow, TimeField, DateRangePicker, Calendar, DateField, DatePicker
 - text-field.choose.role: Which field takes a value the reader types, or gives away one the product holds? CopyField, SearchField, OtpInput, NumberField, Input, Textarea
 - upload.choose.role: How does the reader hand over a file? FileButton, FileDropzone, Dropzone
