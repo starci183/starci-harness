@@ -361,12 +361,13 @@ slots:
     rule: CONTRIB-12
   - id: cli.verbs
     path:
+      - "cli/src/command/<group>/*.ts"
       - "cli/src/core/*.ts"
       - "cli/src/core/<group>/*.ts"
       - "cli/src/core/infra/monitor-bot/*.ts"
       - "cli/src/core/host-config/providers/*.ts"
     presence: required
-    holds: each verb as one defineVerb file at core/<group>/<verb>.ts (core/<verb>.ts for a group of one), beside its group's helpers
+    holds: each verb as one defineVerb file at command/<group>/<verb>.ts (npm, docker) or core/<group>/<verb>.ts (core/<verb>.ts for a group of one), beside its group's helpers
     rule: CONTRIB-12 one verb, one file
   - id: cli.verb-data
     path: "cli/src/core/<group>/*.json"

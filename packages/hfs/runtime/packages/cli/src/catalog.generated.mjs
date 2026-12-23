@@ -424,7 +424,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh (--full no longer means fresh), then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps check (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release cut, release push and app release; --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/project/lint.md PROJECT-LINT-4): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh (--full no longer means fresh), then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release cut, release push and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/project/lint.md PROJECT-LINT-4): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -677,7 +677,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "sync": {
-          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; a check kept outside ext/checks/ is named with the ext/manifest.json checks declaration to add, never moved",
+          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; suggest the ext/rules/project/ path and manifest entry for a loose check without moving it",
           "flags": [],
           "positional": [
             {
@@ -788,6 +788,46 @@ export const CATALOG = {
         },
         "status": {
           "summary": "list the gallery screens whose UI audit is pending, open, stale or past its round 4, with the count of audited and not yet audited screens (--json for machines); evidence for the builder, never a gate",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "shape": {
+      "verbs": {
+        "review": {
+          "summary": "prepare the next review round of a block, page, layout or overlay (PROJECT-GALLERY-12): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "status": {
+          "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "migrate": {
+          "summary": "rewrite the gallery screens (gallery/pages, gallery/screens) and the schema 1 records of gallery/shapes as schema 2 shape.yaml records with their samples in gallery/data; prints what it would do, the screens no record is seen on (kept in place) and what is left to settle by hand; --execute writes",
           "flags": [],
           "positional": [
             {
@@ -973,6 +1013,18 @@ export const CATALOG = {
           ],
           "positional": [],
           "json": "flag"
+        },
+        "contract": {
+          "summary": "typecheck tests and run the contract Jest project on request, including configured provider sandboxes, without the world result cache",
+          "flags": [
+            {
+              "name": "spec",
+              "type": "list",
+              "summary": "select a contract spec by a literal path or a part of it (repeatable)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
         }
       }
     },
@@ -1123,7 +1175,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1254,7 +1306,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1287,7 +1339,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             }
           ],
           "positional": [
@@ -1353,6 +1405,34 @@ export const CATALOG = {
               "name": "ids",
               "required": false,
               "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "backup": {
+          "summary": "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `host up --host local --execute`",
+          "flags": [
+            {
+              "name": "app",
+              "type": "string",
+              "summary": "one app of the setting backup.pull.from (default every one)"
+            },
+            {
+              "name": "due",
+              "type": "boolean",
+              "summary": "with run: only an app with no good copy since Sunday (what the job runs every hour)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "with run or login: do it (default: a dry run)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "action",
+              "required": false,
+              "variadic": false
             }
           ],
           "json": "flag"
@@ -1423,7 +1503,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "add": {
-          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
           "flags": [
             {
               "name": "host",
@@ -1521,7 +1601,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "show": {
-          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
+          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
           "flags": [],
           "positional": [
             {
@@ -1533,7 +1613,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "set": {
-          "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+          "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev, backup), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
           "flags": [
             {
               "name": "roles",
@@ -2202,7 +2282,7 @@ export const CATALOG = {
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: liveness, resources, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: liveness, resources, retention, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
             }
           ],
           "positional": [],
@@ -2318,7 +2398,7 @@ export const CATALOG = {
         }
       }
     },
-    "deps": {
+    "npm": {
       "verbs": {
         "install-local": {
           "summary": "install the version the local registry's last publish-local gave each named @starci package into the app like npm and record the pins they replace (dry until --execute); --restore puts the npm pins back and reinstalls from npmjs before a commit",
@@ -2326,12 +2406,12 @@ export const CATALOG = {
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "change the pins and install (default: print the plan only)"
+              "summary": "apply a local install (without --execute a local install only prints the plan)"
             },
             {
               "name": "restore",
               "type": "boolean",
-              "summary": "put the recorded npm pins back and install them from npmjs, dropping every lock entry resolved on this machine"
+              "summary": "immediately restore the recorded npm pins and reinstall from npmjs, even without --execute, dropping local registry entries"
             }
           ],
           "positional": [
@@ -2344,7 +2424,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "publish-local": {
-          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci deps install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
           "flags": [
             {
               "name": "execute",
@@ -2387,21 +2467,158 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
-        "check": {
-          "summary": "refuse a push whose committed @starci pins npm cannot install (DEPS_PIN_UNPUBLISHED), a lockfile that names the local registry (DEPS_LOCAL_REGISTRY_COMMITTED) or a lockfile whose harness package integrity is not the one npm serves for that version (DEPS_LOCK_INTEGRITY)",
+        "ci": {
+          "summary": "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; waits for an npm slot",
           "flags": [
             {
-              "name": "sha",
+              "name": "timeout",
               "type": "string",
-              "summary": "judge the package.json files committed at this commit (default HEAD)"
-            },
-            {
-              "name": "push-refs",
-              "type": "string",
-              "summary": "the pre-push hook's stdin (one `<local ref> <sha> <remote ref> <sha>` line per ref): a push whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, accepts local-registry pins; without it every local pin is refused"
+              "summary": "seconds from its start before npm is stopped"
             }
           ],
           "positional": [],
+          "json": "flag"
+        },
+        "install": {
+          "summary": "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); waits for an npm slot",
+          "flags": [
+            {
+              "name": "dev",
+              "type": "boolean",
+              "summary": "add them to devDependencies"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before the install is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "packages",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "run": {
+          "summary": "run one script of the package under the machine's memory pool; its output and exit code are the script's own",
+          "flags": [
+            {
+              "name": "kind",
+              "type": "string",
+              "summary": "what the command is, when it does not say so itself: tsc, eslint, test, build, appBuild, install or uat"
+            },
+            {
+              "name": "smoke",
+              "type": "boolean",
+              "summary": "only measure its memory: it is stopped at the smoke limit, exits 4 and is never a pass (tsc, eslint, test and build only)"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "script",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "exec": {
+          "summary": "run one program of node_modules/.bin, or node <file>, under the machine's memory pool, never fetching it; its output and exit code are the program's own",
+          "flags": [
+            {
+              "name": "kind",
+              "type": "string",
+              "summary": "what the command is, when it does not say so itself: tsc, eslint, test, build, appBuild, install or uat"
+            },
+            {
+              "name": "smoke",
+              "type": "boolean",
+              "summary": "only measure its memory: it is stopped at the smoke limit, exits 4 and is never a pass (tsc, eslint, test and build only)"
+            },
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "command",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "docker": {
+      "verbs": {
+        "build": {
+          "summary": "build one image from a Dockerfile under the machine's memory pool; it never publishes the image",
+          "flags": [
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "args",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "up": {
+          "summary": "start the services of a compose file, always detached, under the machine's memory pool; it never renews a volume",
+          "flags": [
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "down": {
+          "summary": "stop and remove the containers and networks of a compose file; volumes and images stay, and any spelling that deletes them is refused",
+          "flags": [
+            {
+              "name": "timeout",
+              "type": "string",
+              "summary": "seconds from its start before it is stopped"
+            }
+          ],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
           "json": "flag"
         }
       }
@@ -2491,6 +2708,18 @@ export const CATALOG = {
               "variadic": false
             }
           ],
+          "json": "flag"
+        },
+        "hooks": {
+          "summary": "write the generated hooks folder (core.hooksPath, husky's .husky/_) this worktree lacks, so git runs the repository's hooks here again; run it right after git worktree add; refused WORKTREE_HOOKS_MISSING when it cannot be written",
+          "flags": [
+            {
+              "name": "cwd",
+              "type": "string",
+              "summary": "a folder of the worktree (default: the current directory)"
+            }
+          ],
+          "positional": [],
           "json": "flag"
         },
         "into": {
@@ -2803,7 +3032,7 @@ export const CATALOG = {
     "hotfix": {
       "verbs": {
         "land": {
-          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most ops/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs deps publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most ops/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
           "flags": [
             {
               "name": "message",
@@ -2973,6 +3202,18 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+        "prune": {
+          "summary": "preview core.sqlite history limits or apply them and remove only excess events and memory profiles",
+          "flags": [
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "apply limits from .config/retention.yaml and prune oldest history"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
         "kill": {
           "summary": "the last resort on a slot: kill the process tree of the one process it maps to (a lane slot: its holder; heavy <id>: the heavy command, else its holder) and free the slot, logged in slot_events with what was killed; refuses a free slot, a pid now running another program (SLOT_KILL_REUSED) or a holder whose start cannot be matched (SLOT_KILL_UNPROVEN); a holder already gone is only reclaimed; dry until --execute",
           "flags": [
@@ -3002,7 +3243,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "run": {
-          "summary": "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
+          "summary": "run one command while holding a machine-wide slot of a kind (a dev stack under stack, a full gate or push under gate; npm's slots are taken by starci npm alone): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
           "flags": [
             {
               "name": "lane",

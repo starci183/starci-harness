@@ -3538,7 +3538,7 @@ HFS_CANON_PIN_DRIFT:
     - "Phiên bản viết dạng khoảng (^, ~) thay vì phiên bản chính xác"
     - "Một workspace giữ phiên bản cũ của cùng phụ thuộc"
     - "Một gói @starci khai báo dạng file: hoặc khoảng phiên bản thay vì phiên bản chính xác trên registry"
-    - "Một bản dựng của registry cục bộ (đúng phiên bản đã commit của gói) cài bằng `starci deps install-local`, lockfile ghi `resolved` về máy này: chỉ `--env prod` chặn, `--env local` chỉ liệt kê"
+    - "Một bản dựng của registry cục bộ (đúng phiên bản đã commit của gói) cài bằng `starci npm install-local`, lockfile ghi `resolved` về máy này: chỉ `--env prod` chặn, `--env local` chỉ liệt kê"
   nextStep_vi: "Đặt phụ thuộc về đúng phiên bản chính xác ghi trong knowledge/hfs/canon-pins.yaml rồi cài lại từ npm registry. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
   localOnly: true
@@ -3950,8 +3950,8 @@ HFS_CHECK_CACHE_UNPORTABLE:
   title_vi: "Máy này không ghi được cache kiểm tra mà CI tin được"
   meaning_vi: "Fingerprint của lần chạy không di động: một gói `@starci/*` hoặc CLI được link hay chép từ thư mục cục bộ (không có integrity ghi lại), nên cache không được ghi và lần push không mang bản ghi ấm."
   causes_vi:
-    - "Đang dùng một gói harness cài từ registry cục bộ (`starci deps install-local`) mà bản dựng chưa mang `starciSource` (dấu nguồn), hoặc một bản link của gói"
-  nextStep_vi: "Chạy `starci deps install-local --restore`, rồi `starci app check --env prod`, commit `.starcistacks/cache/` và push."
+    - "Đang dùng một gói harness cài từ registry cục bộ (`starci npm install-local`) mà bản dựng chưa mang `starciSource` (dấu nguồn), hoặc một bản link của gói"
+  nextStep_vi: "Chạy `starci npm install-local --restore`, rồi `starci app check --env prod`, commit `.starcistacks/cache/` và push."
   kind: check-finding
   localOnly: true
 

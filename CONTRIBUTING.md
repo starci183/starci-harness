@@ -219,8 +219,8 @@ block the next push.
 
 ### CONTRIB-20 Publishing is CI's
 
-An unreleased harness package change is usable the moment it is coded through the local registry (`starci deps publish-local`,
-then `starci deps install-local` in the app; [contexts/authority/packages.md](contexts/authority/packages.md)); reaching npm is a
+An unreleased harness package change is usable the moment it is coded through the local registry (`starci npm publish-local`,
+then `starci npm install-local` in the app; [contexts/authority/packages.md](contexts/authority/packages.md)); reaching npm is a
 separate step CI takes alone, and so is reaching main: no human step stands between a green dev and npm
 ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-3 item 4). CI is three workflows. [.github/workflows/promote.yml](.github/workflows/promote.yml)
 starts when a `ci` run of a push to dev succeeds and runs the train, `starci release promote --execute`: the release check of dev's tip, its release record, and
@@ -257,7 +257,7 @@ lint `eslint-grammar-common` (`eslint-grammar-core` and `eslint-grammar-offset-p
 patch, in that commit: the range stays same-minor and is never widened, since a canon reads the hfs runtime it was tested against.
 A canon or Grammar release cut on an older hfs minor while a newer one is open serves that older line only, and the newer line
 takes its own cut. `packages/hfs/src/canon-pins.spec.mts` holds each canon's peer admitting the hfs folder's version, and
-`deps publish-local` holds the same line on the local registry ([contexts/authority/packages.md](contexts/authority/packages.md) "The local registry"). A change to a package therefore raises the version in its `package.json` and sets its CHANGELOG
+`starci npm publish-local` holds the same line on the local registry ([contexts/authority/packages.md](contexts/authority/packages.md) "The local registry"). A change to a package therefore raises the version in its `package.json` and sets its CHANGELOG
 (the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary in the commit that makes it; a package and the sibling version it requires
 move in one commit. The CLI is the one exception, held for the second phase: `cli/package-lock.json` installs its
 siblings from npm, so its commit requires each at a version npm serves, and it requires every `@starci` package

@@ -74,7 +74,7 @@ and a package whose version is already on npm with other content (`starciContent
 is `unchanged` (finding `RELEASE_UNCHANGED_UNDER_NEW_VERSION`): it does not publish, the bump was unnecessary. A copy on npm without `starciContent` (published
 before it existed) is still judged by its recorded commit, with `--base <commit>` (CI passes its plan's base). `--execute` publishes a dependency before its dependent.
 npm is published once per release train, for prod only; lanes and app dev run on the local registry and never wait for it
-(`deps publish-local`, contexts/project/cicd.md "Dev and prod"). npm is public and permanent: CI publishes the versions a green push raised, with no one's OK; a `--execute` from a
+(`starci npm publish-local`, contexts/project/cicd.md "Dev and prod"). npm is public and permanent: CI publishes the versions a green push raised, with no one's OK; a `--execute` from a
 workstation (the fallback when CI cannot) shows the plan and gets the owner's OK for exactly those packages and versions every time,
 then publishes. It publishes from a clean commit on the remote main and reads each version back; `PUBLISH_NOT_CONFIRMED`
 means the registry does not show it yet.

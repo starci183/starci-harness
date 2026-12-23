@@ -24,8 +24,8 @@ checkout and no lock: prod work never moves the dev checkout, and a dev batch ne
 | | dev | prod |
 |---|---|---|
 | source | each lane lands itself: `lane gate --push --land` -> `dev` ([branches.md](branches.md) PROJECT-BRANCH-2) | one fixed release sha on `main` |
-| harness packages | local first: every harness change goes to the local registry at once (`starci deps publish-local --execute` in the harness); the app adopts it on dev at once (`deps install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (the train CI runs after a green dev: promote.yml, then CI publish); the cut pins npm versions ONCE: `deps install-local --restore`, then each local pin bumped to its npm version |
-| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (`deps check` accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
+| harness packages | local first: every harness change goes to the local registry at once (`starci npm publish-local --execute` in the harness); the app adopts it on dev at once (`starci npm install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (the train CI runs after a green dev: promote.yml, then CI publish); the cut pins npm versions ONCE: `starci npm install-local --restore`, then each local pin bumped to its npm version |
+| local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (the deps gate accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
 | checks | the lane's own fast gate, and a fast re-check (codegen, typecheck) when dev moved before it landed | the full checks, docker images built, `app check --env prod`, staging, the tag, CI (below) |
 | runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev/<stack>`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | `staging/<stack>`, then `prod/<stack>` (Docker Swarm or k3s, "Promotion" below) |
 | moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci release cut --from <sha> --execute`, then the tag's CI and deploy |
@@ -35,7 +35,7 @@ to `origin/dev` and its running dev stack onto that code:
 
 1. It refuses a tracked change that is not a local overlay's (`DEV_SYNC_DIRTY`) and a checkout that is not on `dev` (`DEV_SYNC_NOT_DEV`);
    a checkout holding commits `origin/dev` lacks is `DEV_SYNC_DIVERGED`. Work reaches dev through a lane, never through this checkout.
-2. A recorded overlay (`deps install-local`) is put back to the committed pins first, so the overlay never survives a sync
+2. A recorded overlay (`starci npm install-local`) is put back to the committed pins first, so the overlay never survives a sync
    that does not name it again; then the checkout fast-forwards to `origin/dev` and `npm ci` runs (skipped when the lockfile did
    not change and no overlay was dropped). A sync that names exactly the overlay already installed (each package at the same
    version), whose commits move no pinned manifest and no lockfile and which no failed swap marked, keeps it: nothing is restored, installed,
@@ -44,7 +44,7 @@ to `origin/dev` and its running dev stack onto that code:
    **The pins always match the install.** The manifests and lockfiles in the checkout name exactly what its `node_modules` holds, with the overlay
    or without it: a swapped install brings its own (below), and an install that fails before the new `node_modules` is in place keeps the
    previous commit with the previous overlay's manifests, lockfiles and record.
-3. Each `--local <pkg>` is installed from the local registry through the `deps install-local` machinery.
+3. Each `--local <pkg>` is installed from the local registry through the `starci npm install-local` machinery.
    **Build first.** When the sync installs, the new tree is installed and built before anything stops (`core/dev/stage.ts`): a staging
    worktree of the checkout's repository at the new commit, `<parent>/.<checkout>.starci-next`, gets the `npm ci`, the `--local` packages and the
    app's `codegen` and `build:modules`, each under the heavy governor, while the running api and web keep serving the old tree. A failure there is
@@ -180,7 +180,7 @@ plain `starci dev sync` alike, until the setting is emptied, so dev runs the new
 `deps.devAllowsLocalRegistry` keeps its committed pins on npm (its push gate refuses `DEPS_LOCAL_REGISTRY_COMMITTED`); with it, `dev` and lane
 branches carry the local pins too. `--local` on the verb overrides it for one sync.
 
-A harness landing that changed a published package runs `starci deps publish-dev --execute` in the lane's worktree (the changed packages and every
+A harness landing that changed a published package runs `starci npm publish-dev --execute` in the lane's worktree (the changed packages and every
 package that pins one of them, as `X.Y.Z-dev.N`, their publish copies pinning each other exactly), sets `local` to exactly those versions and marks
 every app checkout of `devSync.repos` for its sync ([branches.md](branches.md) PROJECT-BRANCH-3).
 
@@ -206,7 +206,7 @@ devSync:
 ```
 
 The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI older than the verb (an app's pinned `starci-harness`, an older
-`_cli-<sha>` build) still reads the file; an older CLI that rewrites the file (`deps publish-dev` setting `local`) drops the key, which then reads as off.
+`_cli-<sha>` build) still reads the file; an older CLI that rewrites the file (`starci npm publish-dev` setting `local`) drops the key, which then reads as off.
 
 1. **Collect.** The repository's worktrees in the lanes folder (not a `_` folder) whose branch origin holds at HEAD (`lane gate --push` pushes it only
    after a green gate), with no uncommitted tracked change and not landed yet; `--lanes` narrows them; at most `maxLanes`. With `--ungated` origin
@@ -728,7 +728,7 @@ which one a push gets.
 | Level | Runs on | Gates | Skips |
 |---|---|---|---|
 | staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards | everything that reads more than one file |
-| dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps check (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
+| dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps gate (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
 | full | a push of `main` or a `v*` tag, any other branch, `release cut`, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
 
 The fast level prints one line first naming what it skips and that those gates run at the main cut. One pass per push: a green

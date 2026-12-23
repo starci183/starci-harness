@@ -23,12 +23,12 @@ registry on 127.0.0.1:4873, installed like npm. There is no other way: nothing i
 `node_modules`, so every checkout, verify and walk runs the package its lockfile names. The registry is the service
 `local-registry` of the host stack `starci` ([ops/host.yaml](../../ops/host.yaml); compose file and config in [ops/host/stack/](../../ops/host/stack/),
 storage in the named volume `starci-local-registry-storage`, which outlives the container): `starci host up local-registry` starts it alone, `starci host up --stack starci` with the rest of the stack, `starci host status`
-reports it, `starci host down local-registry` stops it, and `deps publish-local --execute` runs that same `host up` when it does
+reports it, `starci host down local-registry` stops it, and `starci npm publish-local --execute` runs that same `host up` when it does
 not answer. A registry that answers is left as it is ([cli/README.md](../../cli/README.md) "A local registry").
 
 The flow, in order:
 
-1. In the package edit's worktree, `starci deps publish-local --execute --cwd <worktree>` builds the packages the branch changed
+1. In the package edit's worktree, `starci npm publish-local --execute --cwd <worktree>` builds the packages the branch changed
    (or the ones `--package` names) and publishes each under the version committed in git (`1.2.3` stays `1.2.3`), so the pins, the
    peer ranges (a canon's `~6.2.0` of `@starci/hfs`) and the check-cache keys are the ones npm's build has. Two contents never share a
    version: a version npm does not serve is published, one npm serves is published only when npm's copy carries the same `starciSource`
@@ -40,7 +40,7 @@ The flow, in order:
    an app on that version would fail `npm ci` with ERESOLVE. A published range that excludes the newest release the registry lists
    of the package it peers (a Grammar patch cut on an older hfs minor) is warned `PUBLISH_LOCAL_PEER_LINE`. Every hfs minor cuts
    both canons and the Grammar family with it ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20).
-2. In the app, `starci deps install-local <package>... --execute` installs the version each named package was last published under, like npm:
+2. In the app, `starci npm install-local <package>... --execute` installs the version each named package was last published under, like npm:
    every requirement of it in the app's manifests is raised to that version (an `overrides` entry for a package only another
    package requires, hfs through `starci-harness`; the CLI is named `starci-harness`), the package's lock entries are dropped so npm
    resolves them again, and the command names the registry for `@starci` (and for `starci-harness`, the one unscoped package, an explicit
@@ -52,9 +52,9 @@ The flow, in order:
    ([check-cache.md](../project/check-cache.md) "The operating procedure"). The pre-push hook, CI and the release check (`app check --release`) run `--env prod`,
    which blocks on them.
 4. Before a commit to main or a prod cut (on `dev` and lane branches of an app declaring `deps.devAllowsLocalRegistry`, the local pins are
-   committed as they are: local first, a lane never waits for npm), `starci deps install-local --restore` puts the recorded npm pins back, drops every lock entry resolved on this
+   committed as they are: local first, a lane never waits for npm), `starci npm install-local --restore` puts the recorded npm pins back, drops every lock entry resolved on this
    machine and reinstalls from npmjs with the registry named on the command, so the lockfile's `resolved` and `integrity` are npm's (a
-   version the local build shared included). GitHub CI cannot reach 127.0.0.1 and installs npm's tarballs, so `starci deps check` refuses a
+   version the local build shared included). GitHub CI cannot reach 127.0.0.1 and installs npm's tarballs, so the push gate (`starci app check --push-refs`) refuses a
    lockfile or `.npmrc` that names the registry (`DEPS_LOCAL_REGISTRY_COMMITTED`), a lockfile that holds a `@starci` package or
    `starci-harness` at a version npm serves with another integrity (`DEPS_LOCK_INTEGRITY`), and a pin only the registry holds
    (`DEPS_PIN_UNPUBLISHED`). A pin on a workspace package of the app's own repository (a member of the root `workspaces` globs, named by its
@@ -63,11 +63,11 @@ The flow, in order:
    pin on a member at another version, a lock that installs the name from a registry, and a name that is no member and not on npm stay refused.
    **Dev-only local pins**: an app that
    declares `"deps": { "devAllowsLocalRegistry": true }` in its committed `hfs.json` may commit exact local-registry pins and their lockfile
-   entries to `dev` and to lane branches (which land on dev). On such a push, `starci deps check --push-refs "<the pre-push hook's stdin>"`
+   entries to `dev` and to lane branches (which land on dev). On such a push, `starci app check --push-refs "<the pre-push hook's stdin>"`
    accepts `DEPS_PIN_UNPUBLISHED` for an exact version the local registry (127.0.0.1:4873) serves, `DEPS_LOCAL_REGISTRY_COMMITTED` for
    references to that registry only, and `DEPS_LOCK_INTEGRITY`, and prints one `dev-local:` note naming them. A push with any other ref
    (main, a release branch, a tag), `release push`, `release cut`, `app release` and a prod deploy pass no dev target and keep refusing:
-   a prod cut holds npm versions, so `deps install-local --restore` still comes before the release. No environment variable widens it.
+   a prod cut holds npm versions, so `starci npm install-local --restore` still comes before the release. No environment variable widens it.
 5. CI publishes to npm once per release train, for prod only ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20); it never gates the
    app's verification nor a lane. At the prod cut the app pins npm versions ONCE: each local pin is bumped to the version npm serves.
 
@@ -77,11 +77,11 @@ It is no publication: nothing in the registry reaches npm.
 
 An app puts its own workspace packages on the same registry (the nivoos SDK, CLI and provider templates of a business repository, [project/business-repo.md](../project/business-repo.md)). It declares them in `hfs.json`, as
 package folders relative to the app root: `"publishes": ["packages/nivoos-sdk", "packages/nivoos-cli", "packages/provider-templates"]` (validated by `@starci/hfs runtime/scripts/hfs/declaration-shape.mts`).
-`starci deps publish-local --execute` in that app publishes exactly those packages, under the rules above: the committed version, the `starciSource` digest, `PUBLISH_LOCAL_VERSION_TAKEN` when npm
+`starci npm publish-local --execute` in that app publishes exactly those packages, under the rules above: the committed version, the `starciSource` digest, `PUBLISH_LOCAL_VERSION_TAKEN` when npm
 serves the version with other content, and the registry brought up by the same `host up local-registry`. Each is built in its dependency order (`npm run build` in its folder, after the app's one `npm ci` at its root,
 `PUBLISH_LOCAL_NOT_INSTALLED` otherwise). `--package <folder|name>` narrows the run to declared packages; a package the app has but does not declare is refused `PUBLISH_LOCAL_UNDECLARED` by name, a declared folder that
 is no package or is private `PUBLISH_LOCAL_DECLARATION_BAD`, and a repository that is neither the harness nor declares `publishes` `PUBLISH_LOCAL_NOT_HARNESS` (the message names the key). Their names are `@starci/*`, so a consumer
-repository installs them as it installs a harness package: `starci deps install-local nivoos-sdk --execute` (and `--restore` before a commit). Each carries its source digest, so the consumer's check cache stays portable
+repository installs them as it installs a harness package: `starci npm install-local nivoos-sdk --execute` (and `--restore` before a commit). Each carries its source digest, so the consumer's check cache stays portable
 (`localReasonOf` of `@starci/hfs cache/fingerprint.mts`: a package with a source digest that is not linked is portable). Publishing to npm stays `release publish` on remote main (`PUBLISH_NOT_ON_REMOTE_MAIN`); this is the local registry only.
 
 ## Grammar edits are content only

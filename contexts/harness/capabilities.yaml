@@ -31,7 +31,7 @@ capabilities:
     summary: npm publish of a packed tarball to the local registry, read back before it counts
     scope: [cli/src]
     marks: ['"--tag", LOCAL_TAG']
-    owners: [cli/src/core/deps/publish-local.ts]
+    owners: [cli/src/command/npm/publish-local.ts]
   - id: check-cache-folder
     summary: the path of an app's committed check cache
     scope: [cli/src]
@@ -41,7 +41,7 @@ capabilities:
     summary: a clean install of a checkout's dependencies
     scope: [cli/src]
     marks: ['\["ci", ']
-    owners: [cli/src/core/dependencies/install-cache.ts, cli/src/core/dependencies/install-guard.ts, cli/src/core/deps/packages.ts]
+    owners: [cli/src/command/npm/ci.ts, cli/src/core/dependencies/install-cache.ts, cli/src/core/dependencies/install-guard.ts, cli/src/core/deps/packages.ts]
     known:
       cli/src/core/landing/lane-install.ts: the lane gate installs with its own npm ci after a shared-install miss; call install-cache.ts cachedInstall
       cli/src/core/hotfix/cli-copy.ts: installs and builds the CLI copy itself; call cachedInstall and packages.ts buildPackage
@@ -54,7 +54,7 @@ capabilities:
   - id: app-lint
     summary: linting an app, which only its own `starci app check` (the lint family) does
     scope: [packages/hfs/templates, packages/hfs/sync, packages/hfs/stack, packages/hfs/release]
-    marks: ['npx (?:--no-install )?eslint\b']
+    marks: ['(?:npx (?:--no-install )?|npm exec -- )eslint\b']
     owners: []
     known:
       packages/hfs/templates/app/hooks/husky/pre-commit: lints the staged files with raw eslint per side; run app check --staged --gate lint once it lints a file list
