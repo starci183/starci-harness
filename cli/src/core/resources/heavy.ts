@@ -315,11 +315,20 @@ const slotOf = (rules: HeavyRules, row: Record<string, unknown>): HeavySlot => (
 const rowWeight = (rules: HeavyRules, row: { readonly kind?: unknown; readonly weight?: unknown; readonly page_mb?: unknown }): number =>
     row.page_mb === null && row.weight !== null ? rules.memoryLimitMb : typeof row.weight === "number" || typeof row.weight === "bigint" ? Number(row.weight) : heavyWeight(rules, String(row.kind))
 
+/**
+ * The page bookings that count: those of the commands that work. A row that waits for a heavy command it started takes no more than it has, and that is in the
+ * free RAM and commit readings already; its booking is a second charge for it, and the bookings of many waiting checks held the head of the queue for good.
+ */
+const bookedPageMb = (db: DatabaseSync, rows: readonly Record<string, unknown>[]): number => {
+    const waitedFor = new Set<unknown>(db.prepare("SELECT parent_id FROM heavy_slots WHERE parent_id IS NOT NULL").all().map((row) => row.parent_id))
+    return rows.filter((row) => !waitedFor.has(row.id)).reduce((sum, row) => sum + Number(row.page_mb), 0)
+}
+
 /** The running commands (live rows) but the `except` ones (the caller's ancestors, which wait on it): how many, and the MiB they hold. */
 const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> = new Set()): { readonly running: number; readonly used: number; readonly page: number; readonly recent: number } => {
     const rows = db.prepare("SELECT id, kind, weight, page_mb, at FROM heavy_slots WHERE state = 'running'").all().filter((row) => !except.has(String(row.id)))
     const recent = recentMb(rules, rows)
-    return { page: rows.reduce((sum, row) => sum + Number(row.page_mb), 0), recent, running: rows.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) }
+    return { page: bookedPageMb(db, rows), recent, running: rows.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) }
 }
 
 /**
@@ -401,11 +410,7 @@ const tryAcquire = (
         const used = running.reduce((sum, row) => sum + rowWeight(rules, row), 0)
         // The commit floor: the planned memory of the commands admitted in the last commitRampSeconds is not in the reading yet, so it is taken off.
         const recent = recentMb(rules, running)
-        // Every running row waits for a heavy command it started, so nothing that runs will give memory back. What those rows really take is in the free RAM and
-        // commit read here already; their page bookings are a second charge for it, and would hold the head of the queue for good.
-        const parentsOf = new Set(db.prepare("SELECT parent_id FROM heavy_slots WHERE state = 'waiting' AND parent_id IS NOT NULL").all().map((row) => row.parent_id))
-        const stalled = parentsOf.size > 0 && own.every((row) => parentsOf.has(row.id) || own.some((child) => child.parent_id === row.id))
-        const page = stalled ? 0 : own.reduce((sum, row) => sum + Number(row.page_mb), 0)
+        const page = bookedPageMb(db, own)
         const budget = memoryBudget(rules, freeMb, commitMb, used, page, recent, totalMb, pageMb)
         const commit = commitFloorHeld(commitMb, rules.commitFloorMb ?? COMMIT_FLOOR_MB, weight, recent)
         const ancestors = running.filter((row) => parents.has(String(row.id)))
@@ -757,6 +762,11 @@ const requestCost = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: num
 const requestMb = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: number, workers?: number): number =>
     requestCost(rules, kind, cwd, cores, workers).mb
 
+/** The name `heavy.tools` knows a command by: its program, or `docker-compose-up`, whose work runs in the daemon and not in the client's own tree. */
+export const programOf = (argv: readonly string[]): string | undefined =>
+    argv[0] !== undefined && basename(argv[0]).replace(/\.exe$/iu, "") === "docker" && argv[1] === "compose" && argv.includes("up") ? COMPOSE_UP : argv[0]
+const COMPOSE_UP = "docker-compose-up"
+
 /** The cost with the weight of the program itself (`heavy.tools`), when it is one no heap cap of a kind describes. */
 const withToolWeight = <C extends { readonly mb: number }>(rules: HeavyRules, program: string | undefined, cost: C): C => {
     const mb = program === undefined ? undefined : rules.tools?.[basename(program).replace(/\.exe$/iu, "")]
@@ -801,7 +811,8 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const pool = kind === "test" ? testRunSizing(rules, availableParallelism(), workers).workers : undefined
     const cacheMode = options.cacheMode ?? "no-cache"
     const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool, cacheMode, coordinator ? undefined : plan?.cold)
-    const estimate = profile?.estimateMb ?? mb
+    // What the client of a daemon takes says nothing of the images the daemon builds, so a measurement never lowers the declared weight.
+    const estimate = Math.max(profile?.estimateMb ?? mb, options.program === COMPOSE_UP ? mb : 0)
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
             const sizing = testRunSizing(rules, availableParallelism(), workers)

@@ -3,6 +3,7 @@ import { basename, isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, samePath } from "../../shared/git.js"
 import { releaseRemoveLock, takeRemoveLock } from "./remove-lock.js"
+import { missedTurn, worktreeGit } from "./worktree-turn.js"
 
 /**
  * Safe worktree removal (`starci lane remove`, contexts/authority/README.md "Worktrees"). Git, robocopy and `rmdir /S` follow the
@@ -201,7 +202,8 @@ export const removeWorktree = async (plan: RemovePlan, lane: string, say: (line:
         const unlinked = unlinkLinks(links)
         const remaining = findLinks(plan.worktree)
         if (remaining.length > 0) throw new Refusal("WORKTREE_LINK_REMAINS", `a link remains in ${plan.worktree} after unlinking: ${remaining.map((link) => link.path).join(", ")}; nothing was removed`)
-        const removal = await captureGit(["worktree", "remove", "--force", plan.worktree], plan.main)
+        const removal = await worktreeGit(plan.main, ["remove", "--force", plan.worktree])
+        if (missedTurn(removal)) throw new Refusal("WORKTREE_REMOVE_BUSY", `${removal.stderr.trim()}; the worktree is still there, its links are unlinked`)
         if (removal.exitCode !== 0) {
             if (!existsSync(plan.worktree)) throw new Refusal("WORKTREE_REMOVE_FAILED", `git worktree remove failed: ${removal.stderr.trim()}`)
             say(`git worktree remove did not finish (${removal.stderr.trim()}); deleting what is left without following a link`)
@@ -209,7 +211,7 @@ export const removeWorktree = async (plan: RemovePlan, lane: string, say: (line:
         const left = existsSync(plan.worktree) ? findLinks(plan.worktree) : []
         if (left.length > 0) throw new Refusal("WORKTREE_LINK_REMAINS", `a link appeared in ${plan.worktree}: ${left.map((link) => link.path).join(", ")}; nothing more was deleted`)
         const leftover = existsSync(plan.worktree) ? deleteTree(plan.worktree) : 0
-        await captureGit(["worktree", "prune"], plan.main)
+        await worktreeGit(plan.main, ["prune"])
         const branchKept = plan.branch === undefined || (await captureGit(["show-ref", "--verify", "--quiet", `refs/heads/${plan.branch}`], plan.main)).exitCode === 0
         return { plan, unlinked, leftover, branchKept, lock: lock.file }
     } finally {

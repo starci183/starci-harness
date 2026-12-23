@@ -7,6 +7,7 @@ import { defineVerb } from "../../shared/verb.js"
 import { requireCiGreen } from "../check/ci.js"
 import { judgePush } from "../deps/push-gate.js"
 import { choosePackage } from "./package-choice.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 interface CutData {
     readonly package: string
@@ -48,13 +49,13 @@ export const inReleaseWorktree = async <T>(root: string, commit: string, cut: (t
     const parent = mkdtempSync(join(tmpdir(), "starci-release-"))
     const tree = join(parent, "tree")
     try {
-        const added = await captureGit(["worktree", "add", "--detach", "--quiet", tree, commit], root)
+        const added = await worktreeGit(root, ["add", "--detach", "--quiet", tree, commit])
         if (added.exitCode !== 0) throw new Refusal("CUT_WORKTREE", `git worktree add ${tree} ${commit.slice(0, 9)}: ${added.stderr.trim()}`)
         return await cut(tree)
     } finally {
-        await captureGit(["worktree", "remove", "--force", tree], root)
+        await worktreeGit(root, ["remove", "--force", tree])
         rmSync(parent, { recursive: true, force: true })
-        await captureGit(["worktree", "prune"], root)
+        await worktreeGit(root, ["prune"])
     }
 }
 

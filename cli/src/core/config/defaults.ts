@@ -148,7 +148,8 @@ export const resourceDefaults = {
             "helm": 256,
             "terraform": 1024,
             "kubeconform": 512,
-            "shellcheck": 512
+            "shellcheck": 512,
+            "docker-compose-up": 4096
         },
         "plan": {
             "parent": {

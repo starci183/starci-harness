@@ -3,6 +3,7 @@ import { join, resolve } from "node:path"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { withHeavySlot } from "../resources/heavy.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * The after-push step of a HARNESS hotfix (contexts/authority/lanes.md "Hotfix"): nothing of the harness is a dev server, so what the machine runs is a built copy of
@@ -86,7 +87,7 @@ export interface CliCopyPorts {
 }
 
 export const realCliCopyPorts: CliCopyPorts = {
-    git: (cwd, args) => captureTool("git", [...args], cwd),
+    git: (cwd, args) => (args[0] === "worktree" ? worktreeGit(cwd, args.slice(1)) : captureTool("git", [...args], cwd)),
     npm: (args, cwd, label, kind) => withHeavySlot(kind, label, cwd, {}, (held) => captureNpm(args, cwd, held.options)),
     built: (copy) => existsSync(join(copy, "cli", "dist", "main.js")),
     exists: existsSync,

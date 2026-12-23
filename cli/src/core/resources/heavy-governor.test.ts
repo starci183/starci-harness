@@ -11,7 +11,7 @@ import { parseDocument } from "yaml"
 import { coldEstimate, demandFor, familyOf, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, programOf, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
 import { corePath } from "../state/ledger.js"
@@ -609,6 +609,79 @@ void test("the page bookings of parents that only wait do not hold the commands 
     await withCoordinator("gate", "C", state, () => run(wide, "uat", "C", order), wide)
     assert.equal(order.at(-1), "C")
     assert.equal(heavySlots().length, 0)
+})
+
+void test("the bookings of parents that wait do not hold the head while another command runs", async () => {
+    // The compose case: no free RAM beyond the reserve, so the page allowance is all there is, and the bookings of waiting checks were what the head lacked,
+    // although something else ran. Freeing RAM below the reserve changed nothing.
+    const order: string[] = []
+    const holder = gate()
+    const on: Governed = { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 30 } } }
+    await stderrOf(async () => {
+        // The worker fits in no more than its own booking; it stays up for the whole test.
+        const worker = withCoordinator("task", "worker", state, () => holder.wait, on)
+        await pause(150)
+        const parents = ["A", "B"].map((name) => withCoordinator("gate", name, state, () => run(on, "install", name, order), on))
+        await Promise.race([Promise.all(parents), pause(5000)])
+        try {
+            assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["A", "B"])
+        } finally {
+            holder.open()
+            await Promise.all([worker, ...parents])
+        }
+    })
+})
+
+void test("a 12288 MiB head enters a 16384 MiB page budget while 13 waiting slot runs, two waiting checks and a working push hold their bookings", async () => {
+    // The host of 2026-12-23: no free RAM beyond the reserve, a page budget of 16384 MiB, and bookings of 4219 MiB, so 12165 MiB was left for a head that needs 12288.
+    const on: Governed = { ...paged, totalMb: 64 * GB, pageFileMb: 64 * GB, commitMb: () => 64 * GB, rules: { ...paged.rules, pageBudgetMb: 16 * GB, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 60 } } }
+    const booked = (mb: number): Governed => ({ ...on, rules: { ...on.rules, coordinator: { ...must(on.rules.coordinator), baseMb: { ...must(on.rules.coordinator).baseMb, task: mb } } } })
+    const order: string[] = []
+    const [push, together] = [gate(), gate()]
+    let up = 0
+    let booking = 0
+    const family = (name: string, mb: number): Promise<void> => withCoordinator("task", name, state, async () => {
+        if (++up === 15) {
+            booking = heavySlots().reduce((sum, slot) => sum + slot.weight, 0)
+            together.open()
+        }
+        await together.wait
+        // Every one of them waits for a command of its own; the first to ask is the head.
+        await run(on, "appBuild", name, order)
+    }, booked(mb))
+    await stderrOf(async () => {
+        const pushing = withCoordinator("task", "app push", state, () => push.wait, booked(149))
+        await pause(150)
+        const slotRuns = Array.from({ length: 13 }, (_, index) => family(`slot run ${String(index + 1)}`, 150))
+        const families = [family("app check 1", 1341), family("app check 2", 779), ...slotRuns]
+        const finished = Promise.all(families)
+        try {
+            await Promise.race([finished, pause(20_000)])
+            assert.equal(booking, 4219, "the bookings of the parents and the push")
+            assert.equal(order.length, 15, `every head entered, one after the other: ${order.join(", ")}`)
+        } finally {
+            push.open()
+            await Promise.all([pushing, finished])
+        }
+    })
+})
+
+void test("a compose up is weighed by its declared weight, and its light client never lowers it", async () => {
+    const seen: number[] = []
+    const root = mkdtempSync(join(state, "compose-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const on: Governed = { ...host, rules: { ...host.rules, tools: { ...host.rules.tools, "docker-compose-up": 4096 } } }
+    for (let index = 0; index < 2; index += 1) {
+        await governed(on, "appBuild", "demo compose up", root, { program: programOf(["docker", "compose", "-p", "demo", "up", "-d", "--build"]) }, () => {
+            seen.push(...heavySlots().map((slot) => slot.weight))
+            return Promise.resolve({ exitCode: 0 })
+        })
+        const demand = must(demandFor(root, "appBuild", "demo compose up", 4096))
+        withCore((db) => recordDemand(db, demand, { peakMb: 60, success: true, oom: false, heapMb: 4096 }, 1.2, 5))
+    }
+    assert.deepEqual(seen, [4096, 4096])
+    assert.equal(programOf(["docker", "build", "."]), "docker")
+    assert.equal(programOf(["terraform", "fmt"]), "terraform")
 })
 
 void test("page bookings count again as soon as something runs that will release memory", async () => {

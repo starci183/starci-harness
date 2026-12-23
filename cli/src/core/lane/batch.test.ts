@@ -226,6 +226,45 @@ void test("a red batch of five lanes that halves twice removes each sub-batch wo
     assert.equal(gitIn(main, "worktree", "list").includes("_batch-1"), false)
 })
 
+void test("a batch adds and removes its worktrees one at a time: git fails on a worktree another git is still adding", async (t) => {
+    const { main, dir, start, ordered, land } = await readyLanes(t, {
+        a: { "a.txt": "a\n" },
+        b: { "b.txt": "b\n" },
+        c: { "bad.txt": "this lane fails its gate in any batch\n" },
+        d: { "d.txt": "d\n" },
+    }, ["a", "b", "c", "d"])
+    let running = 0
+    let most = 0
+    const events: string[] = []
+    const alone = async <T>(event: string, work: () => Promise<T>): Promise<T> => {
+        running += 1
+        most = Math.max(most, running)
+        events.push(event)
+        try {
+            // Long enough for the other half to ask for its worktree meanwhile.
+            await new Promise((resolve) => setTimeout(resolve, 50))
+            return await work()
+        } finally {
+            running -= 1
+        }
+    }
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: badFileGate([]),
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+        worktrees: {
+            add: (branch) => alone(`add ${branch}`, () => addBatchWorktree(main, dir, branch, start)),
+            remove: (worktree) => alone("remove", async () => {
+                const run = await captureTool("git", ["worktree", "remove", "--force", worktree], main)
+                return { removed: run.exitCode === 0, detail: run.stderr }
+            }),
+        },
+    })
+    assert.ok(events.includes("add batch-1-1") && events.includes("add batch-1-2"), "the red batch was halved")
+    assert.equal(most, 1, `never two at once:\n${events.join("\n")}`)
+    assert.deepEqual(data.lanes.filter((lane) => lane.outcome === "red").map((lane) => lane.lane), ["c"])
+})
+
 /** Commits `files` on dev in the main checkout, pushes them, and fetches, as another landing does while a batch gates: origin/dev moves under it. */
 const moveDev = (main: string, files: Record<string, string>, message: string): string => {
     commit(main, files, message)

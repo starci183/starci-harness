@@ -13,7 +13,7 @@
 # operation deploy    runs the preflight first, then ships the chart and the environment's value files to the server and runs helm upgrade --install --atomic with image.tag = the
 #                     release tag (the chart's own pre-upgrade hooks, its migrations, run inside it; a failed hook or a workload that never gets ready
 #                     rolls the upgrade back by --atomic), then the release and every workload must be ready and every deploy.verify.http journey
-#                     green; a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
+#                     green (the seeds of the unit are applied after the upgrade, before those checks); a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
 # operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
 # operation rotate-login  makes a new password for the database login "role" ON THE SERVER, sets it with ALTER ROLE and writes it into the keys "keys" of the
 #                     Secret "secret" of the namespace, then restarts the workloads that read that Secret (contexts/project/edition.md "Deploy targets").
@@ -34,6 +34,7 @@
 # environment declaring approval reviewers) approve the run before any step, and it holds:
 #   secrets SOPS_AGE_KEY (a key the unit's members are sealed to): it opens the member vps-ci under .starcistacks/<env>/<stack>/secrets, the CI
 #           transport (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, optional VPS_PORT)
+#   secret SEED_STANDARD_TOKEN (optional, repository scope): read access to the repository of a private pinned seed standard, used on the runner only
 # Nothing else passes through CI: the cluster pulls the images with its own pull Secret, and the app's Secrets live on the cluster, made by the owner.
 # Inputs reach scripts only through env. The log of a public repository is public: no step prints a host or a path.
 name: deploy k3s
@@ -261,7 +262,18 @@ jobs:
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack deploy --env "$STACK_UNIT" --tag "$GITHUB_REF_NAME" --rollback-on-fail --execute
+          # A read-only token for the private repository of a pinned seed standard: the seed step reads it on this runner and streams it to the
+          # server, which never holds it. Optional: an app that loads no private standard has none.
+          SEED_STANDARD_TOKEN: ${{ secrets.SEED_STANDARD_TOKEN }}
+        run: |
+          # The seed reader runs git with every GIT_* variable removed (pinRunner), so the token reaches git through the
+          # runner's global config, never the environment; the trap takes it out again when this step ends.
+          if [[ -n "${SEED_STANDARD_TOKEN:-}" ]]; then
+            seed_rewrite="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
+            trap 'git config --global --unset-all "$seed_rewrite"' EXIT
+            git config --global "$seed_rewrite" "https://github.com/"
+          fi
+          npx --no-install starci app stack deploy --env "$STACK_UNIT" --tag "$GITHUB_REF_NAME" --rollback-on-fail --execute
       - name: disconnect from the k3s server
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data

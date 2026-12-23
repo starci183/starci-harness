@@ -2,7 +2,7 @@ import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
 import { basename, dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
-import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../resources/heavy.js"
+import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, programOf, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../resources/heavy.js"
 import { type Scope, appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
 import { captureCommand } from "../../shared/exec.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
@@ -184,7 +184,7 @@ export const sizedTestArgv = (argv: readonly string[], held: Held): readonly str
  */
 export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0] & { readonly onAdmit?: ((admitted: { readonly heapMb?: number | undefined }) => void) | undefined }) => {
     let peakMb: number | undefined
-    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { ...(request.argv[0] === undefined ? {} : { program: request.argv[0] }), baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
+    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { program: programOf(request.argv), baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
         request.onAdmit?.({ heapMb: held.heapMb })
         const run = withOomNote(await capture(request.kind === "test" ? sizedTestArgv(request.argv, held) : request.argv, request.cwd, held.options), held)
         return {

@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.77 - 2026-12-23
+
+- Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.
+- New refusals: `STACK_K3S_SEED_UNDECLARED` (preflight and deploy: a k3s environment loads a pinned standard and declares no `deploy.k3s.seed`), `STACK_K3S_SEED_POD`, and `STACK_SEED_NOT_APPLIED` (the import answered, and reading the stores back does not find the standard: no receipt is written).
+- The managed `k3s-deploy.yml` hands the optional `SEED_STANDARD_TOKEN` to the deploy step, on the runner only: run `npx starci app sync --execute`.
+
 ## 6.18.76 - 2026-12-23
 
 - Fixed: `DB_FUNCTION_MISSING` (R332) accepts a called function an active migration creates in any schema, such as a capability's own `core_jobs`, not only in a schema `hfs.json` declares.
