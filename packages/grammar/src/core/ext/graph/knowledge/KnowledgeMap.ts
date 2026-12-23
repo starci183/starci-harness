@@ -9,12 +9,13 @@ import { useLayoutDirection } from "../shared/phone.js"
 import { arrowPath } from "../shared/StepEdge.js"
 import { openView as openAt } from "../shared/view.js"
 import { ZoomButtons } from "../shared/zoom.js"
+import { GROUP_TONES, groupToneAt, type GroupTone } from "../../../groupTones.js"
 import type { GraphTone } from "../types.js"
 import { headKey, isPlaced, layoutKnowledge, layoutPlaced, lineHeads, linePairs, MAP_PADDING, type KnowledgeLayout } from "./layout.js"
 import type { KnowledgeCluster, KnowledgeItem, KnowledgeMapProps, KnowledgeState } from "./types.js"
 
-/** The tones the clusters take in turn when the app names none. */
-export const CLUSTER_TONES: readonly GraphTone[] = ["accent", "info", "success", "warning", "danger"]
+/** The tones the clusters take in turn when the app names none: the group tones, never a state's. A cluster past them is muted. */
+export const CLUSTER_TONES: readonly GroupTone[] = GROUP_TONES
 
 /** The core mark state of an item's state (the core's status map draws its glyph) and its tone: ready done, pending running (the info soft tone, owner 2026-11-30), stale not run, error error. */
 export const STATE_GLYPH: Readonly<Record<KnowledgeState, { readonly state: MarkState; readonly tone: GraphTone }>> = {
@@ -139,7 +140,7 @@ const clusterView = (layout: KnowledgeLayout, size: Size, clusterId: string, ite
     return { k, x: size.width / 2 - (box.l + width / 2) * k, y: size.height / 2 - (box.t + height / 2) * k }
 }
 
-const toneOf = (clusters: readonly KnowledgeCluster[]): Map<string, GraphTone> => new Map(clusters.map((cluster, index) => [cluster.id, cluster.tone ?? CLUSTER_TONES[index % CLUSTER_TONES.length] ?? "accent"] as const))
+const toneOf = (clusters: readonly KnowledgeCluster[]): Map<string, GraphTone | GroupTone> => new Map(clusters.map((cluster, index) => [cluster.id, cluster.tone ?? groupToneAt(index)] as const))
 
 interface Words {
     readonly kindLabels: KnowledgeMapProps["kindLabels"]
@@ -226,7 +227,7 @@ interface Gesture {
 
 interface MapProps extends KnowledgeMapProps {
     readonly layout: KnowledgeLayout
-    readonly tones: ReadonlyMap<string, GraphTone>
+    readonly tones: ReadonlyMap<string, GraphTone | GroupTone>
     /** A phone screen: the canvas takes the height the whole map needs, where its host lets the panel grow (no fixed height round it). */
     readonly phone: boolean
 }

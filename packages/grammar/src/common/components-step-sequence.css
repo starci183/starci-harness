@@ -164,6 +164,16 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
     }
+    /* Numbered steps down the page are only read, so they stand on the ground (LAYOUT-8) with a hairline between them; a lit step keeps its box. */
+    .starci-core-step-sequence[data-grammar-step-relation="ordered"][data-grammar-orientation="vertical"] .starci-core-step-sequence-item:not([data-grammar-step-focal], [data-grammar-step-current]) {
+        padding: var(--grammar-row-gap) 0 !important;
+        border-width: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+    .starci-core-step-sequence[data-grammar-step-relation="ordered"][data-grammar-orientation="vertical"] .starci-core-step-sequence-item:not([data-grammar-step-focal], [data-grammar-step-current]) + .starci-core-step-sequence-item:not([data-grammar-step-focal], [data-grammar-step-current]) {
+        border-block-start: 1px solid var(--separator) !important;
+    }
     .starci-core-step-sequence-item:is([data-grammar-step-focal="true"], [data-grammar-step-current="true"]) {
         border-color: var(--accent) !important;
     }

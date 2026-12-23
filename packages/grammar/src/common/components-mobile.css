@@ -126,16 +126,17 @@
     /*
      * FULL-WIDTH MAIN ACTIONS ON A PHONE. Under 30rem the actions of an empty or first-run state stack, the main one first, each across the
      * notice's width: a thumb target, never a short pill floating in the middle. A page's hero takes `Button width="fill-narrow"` for the same.
+     * The plain line (`mark="none"`) is a line in a list, not a state that fills a page: its action keeps its own width after the words.
      */
     @media (max-width: 30rem) {
-        .starci-core-notice-actions {
+        .starci-core-notice-actions:not([data-grammar-empty-mark="none"] > *) {
             flex-direction: column;
             align-items: stretch;
             inline-size: 100%;
         }
 
-        .starci-core-notice-actions > [data-component="Button"],
-        .starci-core-notice-actions > * > [data-component="Button"] {
+        .starci-core-notice-actions:not([data-grammar-empty-mark="none"] > *) > [data-component="Button"],
+        .starci-core-notice-actions:not([data-grammar-empty-mark="none"] > *) > * > [data-component="Button"] {
             inline-size: 100%;
         }
     }

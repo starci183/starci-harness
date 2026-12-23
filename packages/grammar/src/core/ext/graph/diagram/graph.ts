@@ -230,6 +230,9 @@ const BACK_CLEAR = 8
 
 const meets = (a: Rect, b: Rect): boolean => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b
 
+/** A box with that much room round it. */
+const grown = (rect: Rect, by: number): Rect => ({ l: rect.l - by, t: rect.t - by, r: rect.r + by, b: rect.b + by })
+
 /** Whether an orthogonal run passes through a box. */
 const runMeets = (a: Pt, b: Pt, rect: Rect): boolean => meets({ l: Math.min(a[0], b[0]), t: Math.min(a[1], b[1]), r: Math.max(a[0], b[0]), b: Math.max(a[1], b[1]) }, rect)
 
@@ -449,7 +452,7 @@ const WORDS_CLEAR = 4
  * Words that touch a node, sit on another edge's line or lie on other words slide along their own edge to the nearest place clear of all three; where
  * their edge has no such place they stay. The routes and the nodes are not moved.
  */
-const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => { l: number; t: number; r: number; b: number }): void => {
+const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => { l: number; t: number; r: number; b: number }, hung: ReadonlyMap<string, number>): void => {
     type Area = { l: number; t: number; r: number; b: number }
     const meets = (a: Area, b: Area): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
     const nodes = graph.nodes.filter((node) => node.shape !== "container").map((node) => rectOf(node.id))
@@ -467,8 +470,8 @@ const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: 
         const edge = graph.edges.find((each) => each.id === id)
         for (const [other, theirs] of Object.entries(routes)) {
             if (other === id) continue
-            // A second call between the same two nodes runs on this edge's own line: only its words are in the way.
-            const isTwin = graph.edges.some((each) => each.id === other && each.source === edge?.source && each.target === edge.target)
+            // A second call with no line beside this edge's shares it: only its words are in the way.
+            const isTwin = !hung.has(id) && graph.edges.some((each) => each.id === other && each.source === edge?.source && each.target === edge.target)
             const line = isTwin ? [] : lineOf(other, theirs)
             line.slice(1).forEach(([x, y], index) => {
                 const [px, py] = line[index] ?? [x, y]
@@ -485,10 +488,12 @@ const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: 
         own.slice(1).forEach(([x, y], index) => {
             const [px, py] = own[index] ?? [x, y]
             const length = Math.hypot(x - px, y - py)
+            // Words that hang from their line keep their side of it along the flow.
+            const off = Math.abs(graph.direction === "TB" ? x - px : y - py) < 0.5 ? (hung.get(id) ?? 0) : 0
             for (let at = 0; at <= length; at += WORDS_CLEAR) {
                 const share = length === 0 ? 0 : at / length
-                const left = Math.round(px + (x - px) * share - label.width / 2)
-                const top = Math.round(py + (y - py) * share - label.height / 2)
+                const left = Math.round(px + (x - px) * share - label.width / 2 + (graph.direction === "TB" ? off : 0))
+                const top = Math.round(py + (y - py) * share - label.height / 2 + (graph.direction === "TB" ? 0 : off))
                 const far = Math.hypot(left - label.x, top - label.y)
                 if ((best === undefined || far < best.far) && free(left, top)) best = { x: left, y: top, far }
             }
@@ -497,25 +502,121 @@ const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: 
     }
 }
 
+/** The least a line runs square out of a node, or into it, before (after) its first bend. */
+const TWIN_STUB = 12
+
+/** How far a pill that hangs from its line reaches past it: the line stands inside the pill, and the next line END_SPREAD away stays clear of it. */
+const PILL_HOLD = 8
+
+/** The orthogonal route beside `points`: every run moved to its own left by `beside` (a run along the flow) or `apart` (a run across it), a negative one to its right. */
+const parallelTo = (points: readonly Pt[], down: boolean, beside: number, apart: number): Pt[] | undefined => {
+    const runs = points.slice(1).map((point, index) => {
+        const from = points[index] ?? point
+        const [dx, dy] = [Math.sign(point[0] - from[0]), Math.sign(point[1] - from[1])]
+        const by = (dy !== 0) === down ? beside : apart
+        return { square: (dx === 0) !== (dy === 0), x: dy * by, y: -dx * by }
+    })
+    if (runs.some((run) => !run.square)) return undefined
+    const moved = points.map((point, index): Pt => {
+        const [before, after] = [runs[index - 1], runs[index]]
+        return [point[0] + ((before?.x ?? 0) || (after?.x ?? 0)), point[1] + ((before?.y ?? 0) || (after?.y ?? 0))]
+    })
+    // Every run keeps its direction, and the first and the last leave room for the bend and the arrowhead.
+    const holds = moved.slice(1).every((point, index) => {
+        const [from, a, b] = [moved[index] ?? point, points[index] ?? point, points[index + 1] ?? point]
+        const length = (point[0] - from[0]) * Math.sign(b[0] - a[0]) + (point[1] - from[1]) * Math.sign(b[1] - a[1])
+        return length >= (index === 0 || index === moved.length - 2 ? TWIN_STUB : 1)
+    })
+    return holds ? moved : undefined
+}
+
+type Words = NonNullable<Route["label"]>
+
 /**
- * The layout routes one edge per pair of nodes, so a second call from one node to another has no route: its words would stand wherever the canvas's
- * own line has its middle, over the first call's. It gets that line here (out along the flow, across half way, into the target) with its words on it.
+ * The layout routes one edge per pair of nodes, so a second call from one node to another has no route. It runs beside the first one, which the layout
+ * already took round the nodes between: far enough for each call's words to stand on its own line, else END_SPREAD apart, each call's words hung from their
+ * line to the side away from the other, so no pill covers both. Of the places that meet no node and no other end it takes the one that meets the fewest
+ * lines and words. Only where neither side has room does it take a line of its own (out along the flow, across half way, in). Returns how far the words of
+ * each such pair stand off their own line, across the flow.
  */
-const routeTwins = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => { l: number; t: number; r: number; b: number }, measure: Measure): void => {
+const routeTwins = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => Rect, measure: Measure): ReadonlyMap<string, number> => {
+    const hung = new Map<string, number>()
+    const down = graph.direction === "TB"
+    const axis = down ? 0 : 1
+    const flow = down ? 1 : 0
+    const leaves = graph.nodes.filter((node) => node.shape !== "container")
+    const areaOf = (words: Words): Rect => ({ l: words.x, t: words.y, r: words.x + words.width, b: words.y + words.height })
+    const runsOf = (points: readonly Pt[]): Rect[] => points.slice(1).map((point, index) => {
+        const from = points[index] ?? point
+        return { l: Math.min(from[0], point[0]) - 1, t: Math.min(from[1], point[1]) - 1, r: Math.max(from[0], point[0]) + 1, b: Math.max(from[1], point[1]) + 1 }
+    })
+    /** The words on the middle of a route's longest run along the flow, `off` its line. */
+    const wordsOn = (points: readonly Pt[], box: { readonly width: number; readonly height: number }, off: number): Words => {
+        const start = points[0] ?? [0, 0]
+        let [a, b]: readonly [Pt, Pt] = [start, start]
+        points.slice(1).forEach((point, index) => {
+            const from = points[index] ?? point
+            if (Math.abs(point[flow] - from[flow]) > Math.abs(b[flow] - a[flow])) [a, b] = [from, point]
+        })
+        const [x, y] = [(a[0] + b[0]) / 2 + (down ? off : 0), (a[1] + b[1]) / 2 + (down ? 0 : off)]
+        return { x: Math.round(x - box.width / 2), y: Math.round(y - box.height / 2), width: box.width, height: box.height }
+    }
     for (const edge of graph.edges) {
         if (routes[edge.id] !== undefined || edge.label === undefined || edge.label === "" || edge.back === true || edge.source === edge.target) continue
-        if (!graph.edges.some((other) => other.id !== edge.id && other.source === edge.source && other.target === edge.target && routes[other.id] !== undefined)) continue
+        const first = graph.edges.find((other) => other.id !== edge.id && other.source === edge.source && other.target === edge.target && routes[other.id] !== undefined)
+        const beside = first === undefined ? undefined : routes[first.id]
+        if (first === undefined || beside === undefined) continue
         const s = rectOf(edge.source)
         const t = rectOf(edge.target)
-        const down = graph.direction === "TB"
+        const box = measure(edge.label)
+        const own = beside.label
+        const inside = (at: number, rect: Rect): boolean => at >= (down ? rect.l : rect.t) + 8 && at <= (down ? rect.r : rect.b) - 8
+        /** Whether another line leaves or enters the node within END_SPREAD of that end. */
+        const crowded = (node: string, at: Pt): boolean => graph.edges.some((other) => {
+            const points = routes[other.id]?.points ?? []
+            const ends = [...(other.source === node ? points.slice(0, 1) : []), ...(other.target === node ? points.slice(-1) : [])]
+            return ends.some((end) => Math.abs(end[0] - at[0]) + Math.abs(end[1] - at[1]) < END_SPREAD)
+        })
+        const sizeOf = (words: { readonly width: number; readonly height: number }): number => (down ? words.width : words.height)
+        const others = Object.entries(routes).filter(([id]) => id !== first.id).map(([, route]) => route)
+        const wide = Math.ceil(down ? Math.max(box.width, own?.width ?? 0) / 2 : Math.max(box.height, own?.height ?? 0)) + WORDS_CLEAR
+        let best: { readonly points: readonly Pt[]; readonly label: Words; readonly off: number; readonly own: Words | undefined; readonly ownOff: number; readonly met: number } | undefined
+        for (const by of [wide, -wide, END_SPREAD, -END_SPREAD]) {
+            const points = parallelTo(beside.points, down, by, Math.sign(by) * END_SPREAD)
+            const [start, end] = [points?.[0], points?.[points.length - 1]]
+            if (points === undefined || start === undefined || end === undefined) continue
+            if (!inside(start[axis], s) || !inside(end[axis], t) || crowded(edge.source, start) || crowded(edge.target, end)) continue
+            const runs = runsOf(points)
+            if (leaves.some((node) => node.id !== edge.source && node.id !== edge.target && runs.some((run) => meets(run, grown(rectOf(node.id), WORDS_CLEAR))))) continue
+            // Which side of the first line the second one stands on, across the flow.
+            const side = Math.sign(start[axis] - (beside.points[0]?.[axis] ?? 0)) || 1
+            const isClose = Math.abs(by) < wide
+            const off = isClose ? side * (sizeOf(box) / 2 - PILL_HOLD) : 0
+            const ownOff = isClose && own !== undefined ? -side * (sizeOf(own) / 2 - PILL_HOLD) : 0
+            const label = wordsOn(points, box, off)
+            const ownWords = isClose && own !== undefined ? wordsOn(beside.points, own, ownOff) : own
+            const words = [label, ...(ownWords === undefined ? [] : [ownWords])].map(areaOf)
+            const met = others.reduce((count, route) => {
+                const theirs = runsOf(route.points)
+                const lines = theirs.filter((run) => runs.some((each) => meets(each, run)) || words.some((each) => meets(each, run))).length
+                return count + lines + (route.label !== undefined && runs.some((run) => meets(run, areaOf(route.label as Words))) ? 1 : 0)
+            }, 0)
+            if (best === undefined || met < best.met) best = { points, label, off, own: ownWords, ownOff, met }
+        }
+        if (best !== undefined) {
+            routes[edge.id] = { points: best.points, label: best.label }
+            routes[first.id] = { ...beside, ...(best.own === undefined ? {} : { label: best.own }) }
+            hung.set(edge.id, best.off).set(first.id, best.ownOff)
+            continue
+        }
         const from: Pt = down ? [Math.round((s.l + s.r) / 2), s.b] : [s.r, Math.round((s.t + s.b) / 2)]
         const to: Pt = down ? [Math.round((t.l + t.r) / 2), t.t] : [t.l, Math.round((t.t + t.b) / 2)]
         const mid = Math.round(down ? (from[1] + to[1]) / 2 : (from[0] + to[0]) / 2)
         const points: Pt[] = down ? [from, [from[0], mid], [to[0], mid], to] : [from, [mid, from[1]], [mid, to[1]], to]
-        const box = measure(edge.label)
         const centre: Pt = down ? [(from[0] + to[0]) / 2, mid] : [mid, (from[1] + to[1]) / 2]
         routes[edge.id] = { points, label: { x: Math.round(centre[0] - box.width / 2), y: Math.round(centre[1] - box.height / 2), width: box.width, height: box.height } }
     }
+    return hung
 }
 
 /** Lays a flowchart or a state diagram out with the graph ext's ELK layout, in the graph's direction. */
@@ -723,8 +824,8 @@ export const layoutDiagram = async (graph: DiagramGraph, textWidth: TextWidth, m
     }
 
     separateEnds(graph, routes, rectOf)
-    routeTwins(graph, routes, rectOf, measure)
-    clearWords(graph, routes, rectOf)
+    const hung = routeTwins(graph, routes, rectOf, measure)
+    clearWords(graph, routes, rectOf, hung)
 
     const layout: FlowLayout = { ...laid, positions, boxes, routes }
     const placed = sizes.map((size) => {

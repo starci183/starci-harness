@@ -540,7 +540,7 @@ only the ones someone doubts.
 
 1. **Eight principles.**
    - **The builder never reviews.** A separate agent does, given the brief and nothing of the builder's account.
-   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size.
+   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size. Judge dark pictures too: words 4.5:1, marks and edges 3:1.
    - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
      action declared and lost, a picture of another shape than its name.
    - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks nothing is an opinion

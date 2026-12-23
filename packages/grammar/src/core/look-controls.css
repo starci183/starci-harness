@@ -73,6 +73,15 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-surface-actions:has(.starci-core-button ~ .starci-core-cluster > .starci-core-button ~ .starci-core-button, .starci-core-button ~ .starci-core-button ~ .starci-core-button) .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) { padding-inline: var(--grammar-row-gap) !important; }
     }
 
+    /* A table's empty slot is inset as its cells are, so a plain line stands under the first column's words. */
+    /* @grammar-owner: Section */
+    /* A list in a dialog or a drawer has a card row's room above and below, so its words and commands stay off the hairlines. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-dialog, .starci-core-drawer) .starci-core-section-list > .starci-core-list-row:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block: var(--grammar-row-gap) !important; }
+
+    /* @grammar-owner: DataTable */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-placeholder[data-grammar-table-empty="true"] { padding-inline: var(--grammar-inset-card) !important; }
+
+    /* @grammar-owner: Button */
     /* HeroUI's glyph is 20 under its `sm` breakpoint and 16 from it. */
     @media (max-width: 40rem) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-button .starci-core-icon {

@@ -18,7 +18,7 @@ The palette is HeroUI's, as tokens in `src/core/theme.css`; an app may replace i
 | `Inset`, `Quote` | the soft secondary fill, item corner; white inside a card message | `--surface-secondary` |
 | `Section` `callout`, `brand` | the ink band, the accent band | `--foreground`, `--accent` |
 | `PinnedActionBar` | the ground it stands on under its hairline, never a white patch on the grey page | `--background` |
-| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. A pane declared `content="cards"` stays on the ground | `--surface` |
+| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. Beside another pane its content takes the container inset on both sides. A pane declared `content="cards"` stays on the ground | `--surface` |
 | `ResizableSplitPane` primary region, `VaultFrame` editor column | as the main pane | `--surface` |
 
 The Grammar paints all of these. A white box painted by hand is not known as a surface, so a field in it stays white on white.
@@ -73,7 +73,7 @@ Choice: [button](../../ui/components/button.md#variants).
 | --- | --- | --- |
 | `primary` | the accent fill, white words | `--accent`, `--accent-foreground` |
 | `border` | a quiet grey fill, no edge; darker on hover and press | `--default`, `--default-hover` |
-| `danger` | the danger fill | `--danger` |
+| `danger` | the danger fill; under the pointer it and the accent fill step away from their words, never toward them | `--danger`, `--danger-hover`, `--accent-hover` |
 | `border` on a grey ground (a soft message, a card in a surface, an `Inset`) | white, so it keeps its shape | `--surface` |
 | `border` `IconButton` | the same grey circle; white when it floats, clear in a bar | `--default` |
 | disabled | its variant's own paint, dimmed | `--disabled-opacity` |
@@ -150,7 +150,7 @@ Choice: [list-table](../../ui/components/list-table.md#choose); bare or in a sur
 | --- | --- | --- |
 | a list in a surface (`Section kind="list"`, `ListBox`; a `FileTree` without lines) | where LAYOUT-8 gives it one | one white raised surface, 8 round its rows, hairlines (n-1) inset to the words; a filled row's corner follows the surface's |
 | `ListBox` groups | in a surface | the heading on the ground at the surface's edge, 8 over it; 24 between groups |
-| a bare list | everywhere else | hairlines only, a `ListBox` none |
+| a bare list | everywhere else | hairlines only, a `ListBox` none; in a dialog or a drawer its rows keep a card row's 12 above and below |
 | row under the pointer, current row | any list | a fill with the item corner; the hairlines that touch it go |
 | `ListBox` option, chosen | any | the `--default` fill with the page's ink |
 | `Accordion` | on the page | one white raised surface; a list or a table in an open row is flat |
@@ -248,7 +248,9 @@ Choice: [ACCENT-4](../../ui/composition.md#accent-4-an-accent-fill-states-a-real
 The line between two steps is a hairline: solid after a finished step, dashed after the others. In `kind="bar"` the current segment is ink, a failed one danger, a paused one warning.
 
 **`Timeline`** marks are 20 wide: done a check on the success soft plate, error an x on the danger soft plate, running an info dot in a turning info arc, waiting, skipped and not run a small
-grey dot with no plate. The 2px connector is success under a done entry, `--separator` under any other.
+grey dot with no plate. The 2px connector is success under a done entry, the quiet grey under any other. The quiet grey (the dots, the connector, the ring of a 20px step not run yet, the edge of a drawn
+diagram node) is `--muted` with a little `--border`, 3:1 on a card in light and in dark; `--border` alone is a separator, never a mark. An entry that waits for the reader (`isAttention`) is not quiet: ink
+title at medium, a larger dot in the row's tone.
 
 ## Marks and media
 

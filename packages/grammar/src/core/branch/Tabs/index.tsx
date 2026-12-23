@@ -4,7 +4,7 @@ import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { Badge } from "../../leaf/Badge/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Tabs as HeroTabs } from "@heroui/react"
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
@@ -18,6 +18,7 @@ import {
 import type { NoChildren } from "../../tier.js"
 import { useRefuseInCardActions, useTabsLineDefault } from "../../zoneContext.js"
 import { usePaneHost } from "../../paneContext.js"
+import { BoardStageNameContext } from "../../boardStageNameContext.js"
 
 /** One stable peer destination rendered by the Core tab object. */
 export type TabItem = {
@@ -326,6 +327,17 @@ const TabsInner = (props: TabsProps) => {
         : props.selectedKey ?? (isLinkTabs && locationPath !== undefined ? tabKeyFromPath(items, locationPath, window.location.href) ?? items[0]?.id : isUncontrolledAdvance ? validUncontrolledKey : undefined)
     // The tab the page is on: nothing when no tab is selected.
     const currentKey = none ? undefined : selectedKey
+    // In a Board's filter row the strip says which tab it has chosen, so a lone column that tab already names draws no head of its own.
+    const sayStage = useContext(BoardStageNameContext)
+    const stripId = useId()
+    const saidItem = props.appearance !== "primary" && props.kind === "filter" ? items.find((item) => item.id === currentKey) : undefined
+    const saidLabel = saidItem?.label
+    const saidCount = saidItem?.count
+    useLayoutEffect(() => {
+        if (sayStage === null || saidLabel === undefined) return
+        sayStage(stripId, { label: saidLabel, count: saidCount })
+        return () => sayStage(stripId, null)
+    }, [sayStage, stripId, saidLabel, saidCount])
     const [isHovered, setIsHovered] = useState(false)
     const [isFocused, setIsFocused] = useState(false)
     const prefersReducedMotion = usePrefersReducedMotion(hasAdvance)

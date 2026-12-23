@@ -206,6 +206,11 @@
             border-radius: var(--grammar-radius-surface) !important;
             box-shadow: var(--surface-shadow) !important;
         }
+
+        /* A raised pane beside another is a card with two like sides: its content stands the container inset from both, never the page inset on the side at the page's edge. A lone pane keeps the page's edges. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:has(> .starci-core-pane ~ .starci-core-pane) > .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
+            --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline) !important;
+        }
     }
 
     /*

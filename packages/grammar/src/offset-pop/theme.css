@@ -33,6 +33,9 @@
         --warning-foreground: #1c1524;
         --danger: #e84a5f;
         --danger-foreground: #1c1524;
+        /* The fill under the pointer steps away from its words, so they never lose contrast (HeroUI mixes toward them). */
+        --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(from var(--accent-foreground) calc(1 - l) 0 0));
+        --danger-hover: color-mix(in oklab, var(--danger) 90%, oklch(from var(--danger-foreground) calc(1 - l) 0 0));
         --info: #f8d8e6;
         --info-foreground: #1c1524;
         --default: var(--surface-secondary);
@@ -62,6 +65,8 @@
         --surface: #251d2c;
         --surface-secondary: #3b2936;
         --muted: #c8bdca;
+        --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(from var(--accent-foreground) calc(1 - l) 0 0));
+        --danger-hover: color-mix(in oklab, var(--danger) 90%, oklch(from var(--danger-foreground) calc(1 - l) 0 0));
         --border: #fff8ef;
         --separator: #fff8ef;
         --segment: color-mix(in oklab, var(--surface) 76%, var(--foreground));

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
@@ -25,6 +26,32 @@ export const PlainLineNoMatch: Story = {
       />
     </div>
   ),
+};
+
+/** A table a filter left with nothing: the line and its action start at the first column's edge, not in a block centred under the heads. */
+export const PlainLineInATable: Story = {
+  render: () => (
+    <G.DataTable
+      label="Tệp"
+      columns={[{ id: 'name', label: 'Tệp' }, { id: 'size', label: 'Dung lượng', align: 'end' }]}
+      rows={[] as ReadonlyArray<{ readonly id: string }>}
+      renderCell={() => null}
+      emptyContent={<G.EmptyNotice mark="none" message="Không có tệp nào khớp bộ lọc." actionLabel="Xoá bộ lọc" onAction={noop} actionVariant="border" />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const slot = canvasElement.querySelector<HTMLElement>('[data-grammar-table-empty="true"]');
+    const words = slot?.querySelector('.starci-core-notice-copy');
+    if (slot == null || words == null) throw new Error('no empty slot');
+    const head = document.createRange();
+    head.selectNodeContents(canvasElement.querySelector('[role="columnheader"]') ?? slot);
+    const start = head.getBoundingClientRect().left;
+    await expect(Math.abs(words.getBoundingClientRect().left - start)).toBeLessThanOrEqual(1);
+    for (const action of slot.querySelectorAll('button')) {
+      await expect(Math.abs(action.getBoundingClientRect().left - start)).toBeLessThanOrEqual(1);
+      await expect(action.getBoundingClientRect().width).toBeLessThan(slot.getBoundingClientRect().width / 2);
+    }
+  },
 };
 
 /** A page-level state (a first visit): the title is 18 / 26 / 500, one step above a region's 16. */
