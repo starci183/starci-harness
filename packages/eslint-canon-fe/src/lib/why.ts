@@ -41,8 +41,8 @@ export const why = {
   },
   "no-heading-above-card": {
     code: "FE_HEADING_ABOVE_CARD",
-    en: "`<file>` wraps a single SurfaceCard in a Section, or gives the card an ariaLabel that repeats the Section's title.",
-    fix: "A card has a label by design: move the title to the card's label, the count to fact, the action to labelEnd; a note is the card's note.",
+    en: "`<file>` wraps a single SurfaceCard in a Section, gives the card an ariaLabel that repeats the Section's title, or opens a labelled card with a second title.",
+    fix: "A card has a label by design: move the title to the card's label, the count to fact, the action to labelEnd; a note is the card's note. Inside a labelled card drop the heading that opens it.",
   },
   "no-table-in-card": {
     code: "FE_TABLE_IN_CARD",

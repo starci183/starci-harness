@@ -238,8 +238,9 @@ test(`a command in a page or card header hugs its label`, () => {
 })
 
 test(`a card has its own label, a Section around a single card is refused`, () => {
-  const head = 'import { Section, SurfaceCard, Text } from "@starci/grammar/core"; '
+  const head = 'import { Heading, Section, Stack, SurfaceCard, Text } from "@starci/grammar/core"; '
   const header = { messageId: "header" }
+  const second = { messageId: "second" }
   const name = { messageId: "name" }
   assert.doesNotThrow(() => tester().run("no-heading-above-card", noHeadingAboveCard, {
     valid: [
@@ -253,6 +254,12 @@ test(`a card has its own label, a Section around a single card is refused`, () =
       head + 'const A = () => <Section title="Team"><SurfaceCard ariaLabel="Members">x</SurfaceCard><SurfaceCard ariaLabel="Roles">y</SurfaceCard></Section>',
       // a Section with other content beside its card
       head + 'const A = () => <Section title="Team"><Text>note</Text><SurfaceCard label="a">x</SurfaceCard></Section>',
+      // a group heading over tiles that each name themselves
+      head + 'const A = () => <Section title="Plans"><SurfaceCard kind="tile" name="Starter" /><SurfaceCard kind="tile" name="Growth" /></Section>',
+      // a card with no label may open with the one title it has (a sign-in panel)
+      head + 'const A = () => <SurfaceCard ariaLabel="Sign in"><Heading level={1}>Sign in</Heading></SurfaceCard>',
+      // a heading further down names a part of the card, not the card
+      head + 'const A = () => <SurfaceCard label="Receipt"><Text>Paid</Text><Section title="Lines">x</Section></SurfaceCard>',
       // a list Section holds rows, not cards
       head + 'const A = () => <Section kind="list" title="Team" items={items} empty={null} />',
       'import { Section } from "other-kit"; import { SurfaceCard } from "@starci/grammar/core"; const A = () => <Section title="a"><SurfaceCard label="a">x</SurfaceCard></Section>',
@@ -261,6 +268,10 @@ test(`a card has its own label, a Section around a single card is refused`, () =
       { code: head + 'const A = () => <Section title="Rules"><SurfaceCard label="Rules">x</SurfaceCard></Section>', errors: [header] },
       { code: head + 'const A = () => <Section title={t("rules")} action={<b />}><SurfaceCard ariaLabel={t("rules")}>x</SurfaceCard></Section>', errors: [header, name] },
       { code: head + 'const A = () => <Section title="Rules"><SurfaceCard ariaLabel="Other">x</SurfaceCard></Section>', errors: [header] },
+      // a labelled card that opens with a second title, also through plain layout
+      { code: head + 'const A = () => <SurfaceCard label="To approve"><Heading level={3}>Waiting</Heading>x</SurfaceCard>', errors: [second] },
+      { code: head + 'const A = () => <SurfaceCard label="To approve"><Section title="Waiting">x</Section></SurfaceCard>', errors: [second] },
+      { code: head + 'const A = () => <SurfaceCard label="To approve"><Stack><div><Section title={t("waiting")}>x</Section></div></Stack></SurfaceCard>', errors: [second] },
       // a repeated name is refused even under several cards
       { code: head + 'const A = () => <Section title="Rules"><SurfaceCard ariaLabel="Rules">x</SurfaceCard><SurfaceCard label="b">y</SurfaceCard></Section>', errors: [name] },
     ],

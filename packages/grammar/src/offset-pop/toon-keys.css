@@ -229,6 +229,18 @@
         min-block-size: var(--offset-pop-touch) !important;
         block-size: var(--offset-pop-touch) !important;
     }
+    /* a code slot is typed into and a pressable field stands for one: both take the ink line, or they vanish on a white card */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="OtpInput"] .input-otp__slot,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pressable-field {
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="OtpInput"]:has([data-input-otp="true"]:disabled) .input-otp__slot,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pressable-field:is(:disabled, [data-disabled="true"]) {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        box-shadow: none !important;
+    }
     /* wrong: a torn bottom edge, an icon and the sentence that fixes it */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group),
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-grammar-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group) {

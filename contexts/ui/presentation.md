@@ -426,8 +426,10 @@ and its drop target (`DNA-CORE-BOARD-COLUMN-GROUND`). No app paints it.
 
 **The layer chain** holds on every screen: page ground, then an owning surface, then its nested controls.
 Grouped content stands in a surface; only page-level marks (a brand lockup, the page heading) sit on the
-background. A form is one unit: its fields and its actions stand in the same surface. A field has one look in a surface and on
-the background alike; the app never passes a field variant (the prop types have none).
+background. A form is one unit: its fields and its actions stand in the same surface. A field takes its look from its host:
+in Core it is white with a soft shadow on the gray background, and the gray `--fill` with no shadow in a white surface (a card, a dialog, a drawer,
+a popover, a list card or a table), so it always parts from what it stands on. The app never passes a field variant (the prop types have none)
+and never paints a white box by hand: Grammar does not know such a box is a surface, and its field stays white on white.
 
 ### Boundary
 `separator` draws a line **between** things; `border` outlines **one** thing.

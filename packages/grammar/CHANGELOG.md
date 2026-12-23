@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.123 - 2026-12-23
+
+- A notice alone in a big pane stands in its middle by itself, on a wide screen and on a phone: a growing or scrolling `PaneSection`, or a pane's only band. An app passes no `align` or `scope` for it.
+- A failed read straight in a growing band of a pane is the centred notice, as the empty one is; the soft band stays for a failure among other content.
+- Offset Pop: the code slots of `OtpInput` and `PressableField` take the ink line of the other fields; they were white on white.
+- The `Forms/Surface defaults` stories measure that every field parts from the ground it stands on.
+
 ## 0.64.122 - 2026-12-23
 
 - Core: the lists inside an open table row's detail stand on the detail's own edge.

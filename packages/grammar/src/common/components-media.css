@@ -389,6 +389,15 @@
         min-block-size: 0;
     }
 
+    /* The same floor for a notice alone in a growing band of a stacked grid (0.64.123): the pane has no middle of its own there, so the page body's is used. */
+    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) {
+        --starci-core-fill-top: 12rem;
+        --starci-core-fill-bottom: 0px;
+        --starci-core-fill-after: 0px;
+        min-block-size: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom) - var(--starci-core-fill-after) - var(--grammar-region-gap));
+    }
+
     .starci-core-notice-actions {
         display: flex;
         flex-wrap: wrap;

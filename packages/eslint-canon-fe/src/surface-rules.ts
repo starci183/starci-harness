@@ -441,23 +441,41 @@ const propText = (context: AnyContext, opening: TSESTree.JSXOpeningElement, name
 const meaningfulChildren = (parent: TSESTree.JSXElement | TSESTree.JSXFragment): TSESTree.JSXChild[] =>
   parent.children.filter((child) => !(child.type === "JSXText" && child.value.trim() === "") && !(child.type === "JSXExpressionContainer" && child.expression.type === "JSXEmptyExpression"))
 
-/** A card has a label by design: a Section holding one card is a hand heading over that card. */
+/** The first thing a surface draws: plain layout around it is looked through. */
+const firstDrawn = (parent: TSESTree.JSXElement | TSESTree.JSXFragment): TSESTree.JSXChild | undefined => {
+  const first = meaningfulChildren(parent)[0]
+  if (first?.type === "JSXFragment") return firstDrawn(first)
+  if (first?.type !== "JSXElement") return first
+  const name = first.openingElement.name
+  return name.type === "JSXIdentifier" && PLAIN_LAYOUT.has(name.name) ? firstDrawn(first) : first
+}
+const PLAIN_LAYOUT: ReadonlySet<string> = new Set(["div", "Stack", "Cluster"])
+
+/** A card has a label by design: a Section holding one card is a hand heading over that card, and a heading that opens a labelled card is its second title. */
 export const noHeadingAboveCard = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "A Section that holds a single card is a hand heading: the card has a label." },
+    docs: { description: "One card has one title: its label. No Section heads a single card, and no heading opens a labelled one." },
     schema: [],
     messages: {
       header:
         "FE_HEADING_ABOVE_CARD: this Section holds a single card, and a card has a label by design. Drop the Section: move its title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`. Several cards under one Section stay legal.",
       name:
         "FE_HEADING_ABOVE_CARD: this card's `ariaLabel` repeats the title of the Section around it. Give the card that title as its `label` (count in `fact`, action in `labelEnd`, note in `note`) and drop the Section.",
+      second:
+        "FE_HEADING_ABOVE_CARD: this card has a `label` and opens with a second title. One thing is named once: drop the inner heading, or, when the card holds several things, make each its own card or row with its own name.",
     },
   },
   create(context) {
     return {
       JSXElement(element) {
         const section = grammarName(context, element.openingElement.name)
+        if (section?.length === 1 && section[0] === "SurfaceCard" && propText(context, element.openingElement, "label") !== null) {
+          const first = firstDrawn(element)
+          const inner = first?.type === "JSXElement" ? grammarName(context, first.openingElement.name) : null
+          if (first?.type === "JSXElement" && inner?.length === 1 && (inner[0] === "Heading" || (inner[0] === "Section" && propText(context, first.openingElement, "title") !== null))) context.report({ node: first.openingElement, messageId: "second" })
+          return
+        }
         if (section?.length !== 1 || section[0] !== "Section") return
         if (propText(context, element.openingElement, "kind") === "list") return
         const children = meaningfulChildren(element)

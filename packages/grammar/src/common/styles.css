@@ -4186,6 +4186,21 @@
         flex: 1 1 0%;
     }
 
+    /*
+     * A notice alone in a big pane stands in its middle (0.64.123, owner 2026-12-23): a growing band, scrolling or not, and a band that is the pane's only one. It fills
+     * the band, so its own stack is what is centred, and no app asks for it. `safe` keeps the first line in reach when the notice is taller than the pane.
+     */
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
+
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:only-child:not([data-grammar-pane-section-grow="true"]):has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-stack > .starci-core-pane-section:only-child:not([data-grammar-pane-section-grow="true"]) > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
+
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
+
     .starci-core-pane[data-grammar-pane-footer="true"] > .starci-core-pane-scroll {
         min-height: 0;
         flex: 1 1 0%;

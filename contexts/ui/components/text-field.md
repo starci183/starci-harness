@@ -32,8 +32,10 @@ Choice `text-field.choose.columns`: how the fields of one form are laid out. The
 | pairs | short fields that read as pairs (name and plan, retries and URL) in a wide owner | `Grid kind="form"` (two columns once its own container is 31rem wide, one column below); its rows align on the control line | DNA-COMMON-FIELD-ROW-CONTROL-LINE |
 
 ## Variants
-None: a field has one look on the canvas and inside a surface alike (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no
-`variant`). The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`)
+None to pass (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no `variant`): the host decides. In Core a field is white with a soft shadow on
+the gray ground, and the gray `--fill` without a shadow in a white surface (`packages/grammar/src/core/look-fields.css`, HeroUI's secondary field);
+in Offset Pop every field keeps its ink line on any ground. Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
+card, a dialog, a drawer and a popover, parts from its ground by fill or by line. The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`)
 and the field ring hooks (owner: @starci/grammar `src/common/theme-hooks.json`).
 
 ## Size
