@@ -18,6 +18,10 @@
      * colour of the offset, which an app may set and which falls back to `--foreground`.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] {
+        /* What is not run yet, a drawn node and the line to the next step keep the family's ink outline. */
+        --_quiet-mark: var(--border);
+        /* The info hue is a pale fill here: drawn as a line it takes ink until it is seen. */
+        --_info-mark: color-mix(in oklab, var(--info) 35%, var(--foreground));
         --offset-pop-outline-width: 2px;
         --offset-pop-shadow-x: 0.25rem;
         --offset-pop-shadow-y: 0.5rem;

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 import { MermaidDiagram } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
@@ -615,6 +616,36 @@ export const LoadingAndError: Story = {
   ),
 };
 
+/** No line of a drawing runs through a node, no words cover another call's line, and a phone opens it with words large enough to read. */
+const linesClearOfNodes = async ({ canvasElement }: { readonly canvasElement: HTMLElement }) => {
+  await waitFor(() => expect(canvasElement.querySelectorAll('.react-flow__edge-path').length).toBeGreaterThan(0));
+  await new Promise((resolve) => { setTimeout(resolve, 300); });
+  const canvas = canvasElement.querySelector('.react-flow');
+  if (canvas === null) throw new Error('no canvas');
+  const boxes = [...canvas.querySelectorAll('.react-flow__node')].map((node) => ({ words: node.textContent, box: node.getBoundingClientRect() })).filter((node) => !node.words.startsWith('Docker'));
+  // no line runs through a node: every point of every line is outside every box, or on the edge it ends at
+  const through = [...canvas.querySelectorAll<SVGPathElement>('.react-flow__edge-path')].flatMap((path) => {
+    const matrix = path.getScreenCTM();
+    if (matrix === null) return [];
+    const length = path.getTotalLength();
+    return Array.from({ length: Math.ceil(length / 2) }, (_, step) => path.getPointAtLength(step * 2).matrixTransform(matrix)).flatMap((at) =>
+      boxes.filter(({ box }) => at.x > box.left + 3 && at.x < box.right - 3 && at.y > box.top + 3 && at.y < box.bottom - 3).map((node) => node.words));
+  });
+  await expect([...new Set(through)].join(', ')).toBe('');
+  // a call's words stand on their own line only
+  const lines = [...canvas.querySelectorAll<SVGPathElement>('.react-flow__edge-path')];
+  for (const pill of canvas.querySelectorAll('.starci-graph-edge-pill')) {
+    const box = pill.getBoundingClientRect();
+    const under = lines.filter((path) => {
+      const matrix = path.getScreenCTM();
+      return matrix !== null && Array.from({ length: Math.ceil(path.getTotalLength() / 2) }, (_, step) => path.getPointAtLength(step * 2).matrixTransform(matrix)).some((at) => at.x > box.left + 1 && at.x < box.right - 1 && at.y > box.top + 1 && at.y < box.bottom - 1);
+    });
+    await expect(`${pill.textContent}: ${under.length}`).toBe(`${pill.textContent}: 1`);
+  }
+  // the first view is readable: the words are never drawn under 0.85 of their size
+  if (window.innerWidth < 480) await expect(new DOMMatrix(getComputedStyle(canvas.querySelector('.react-flow__viewport') ?? canvas).transform).a).toBeGreaterThanOrEqual(0.85);
+};
+
 /** Two calls between the same two services, a queue beside their line: each call's words stand on the line, clear of the queue and of the other's words. */
 export const TwinCallsBesideANode: Story = {
   render: () => (
@@ -645,4 +676,48 @@ export const TwinCallsBesideANode: Story = {
       />
     </Both>
   ),
+  play: linesClearOfNodes,
+};
+
+/** A lab's architecture as an app writes it: the hub names its files, holds a queue and calls payment twice. */
+export const LabArchitecture: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: 636 }}>
+      <MermaidDiagram
+        label="The lab's architecture"
+        height="lg"
+        source={`flowchart TB
+  F(["Frontend"])
+  subgraph D["Docker on your machine"]
+    O["Order Service<br>:3001 · checkout.ts · payment.ts · stock.ts"]
+    OD[("PostgreSQL<br>orders: orders")]
+    O -.- OD
+    O -.-> Q
+    P["Payment Service<br>:3002"]
+    PD[("PostgreSQL<br>payments: payments")]
+    P -.- PD
+    P -.-> R
+    S["Stock Service<br>:3003"]
+    SD[("PostgreSQL<br>stock: reservations")]
+    S -.- SD
+    Q(["RabbitMQ"])
+    R(["Redis"])
+    O -->|"1 POST /charge"| P
+    O -->|"2 POST /reserve"| S
+    O -->|"3 POST /refund"| P
+  end
+  F --> O
+  O@{ icon: "nodejs" }
+  P@{ icon: "nodejs" }
+  S@{ icon: "nodejs" }
+  OD@{ icon: "postgresql" }
+  PD@{ icon: "postgresql" }
+  SD@{ icon: "postgresql" }
+  Q@{ icon: "rabbitmq" }
+  R@{ icon: "redis" }
+  class O edit`}
+      />
+    </div>
+  ),
+  play: linesClearOfNodes,
 };

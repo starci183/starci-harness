@@ -213,6 +213,7 @@ ships its own loading and error views. Lint: `starci-fe/no-resting-twin-componen
 
 Loading geometry:
 - **Loading is a plain conditional, `isLoading ? <Skeleton/> : <Real/>`, with HeroUI's Skeleton as shipped.** A loading form control draws Skeleton shapes in its field anatomy: a line for its label and description, and its control box at its own size (a 40px field, a Switch track at its kind's size, a check box, pills, marks). It never draws its real control painted over.
+- **Nothing moves when the data arrives.** A row's `control` and a page header's command load in the slot, and at the size, they have once loaded: Grammar lays the given control out unseen and draws the shimmer over its box, so an app passes the same control while loading.
 - **No fake text and no real label.** No "xxxx" in a loading view; a label, description, section title, count or value is a skeleton line.
 - **No tone, no border.** A loading card, region, alert or button keeps only the plain neutral surface and border, and a skeleton has no border or ring.
 - **The content zone.** `Page isContentLoading` makes everything below the page header skeleton edge to edge, section headings included; the shell, the breadcrumbs and the header's static parts stay real. A data-driven header part (a record's name) may be a placeholder.

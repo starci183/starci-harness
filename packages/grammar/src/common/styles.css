@@ -687,11 +687,13 @@
         .starci-core-page-header-actions:has(.starci-core-icon-button) { flex: none; }
 
         /* A lone command beside a bare heading: it shares the title's line whenever both fit, and the description and the facts take the whole width under them. */
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) { row-gap: var(--grammar-inline-gap); }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead,
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy { display: contents; }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > .starci-core-page-header-title-line { flex: 1 1 auto; }
-        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta) { order: 1; flex: 1 0 100%; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) { row-gap: var(--grammar-inline-gap); }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead,
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy { display: contents; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > .starci-core-page-header-title-line { flex: 1 1 auto; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions :is(.starci-core-page-header-actions > .starci-core-button, .starci-core-page-header-actions > .starci-core-skeleton-placeholder > .starci-core-button):not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta) { order: 1; flex: 1 0 100%; }
+        /* The two do not fit on one line: the command stands after the facts, never between the title and them. */
+        .starci-core-page-header-row[data-grammar-page-header-command="under"] > .starci-core-page-header-actions { order: 2; }
     }
 
     .starci-core-page-header-mark {
@@ -2382,6 +2384,7 @@
         align-items: flex-start;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-row-gap) 0 !important;
+        text-align: start;
     }
 
     .starci-core-empty-notice[data-grammar-empty-mark="none"] > .starci-core-notice-actions { justify-content: flex-start; }
@@ -2484,6 +2487,8 @@
         justify-content: center;
         inline-size: var(--grammar-tile-row-size);
     }
+    /* Its number names the title, so over a description it stands on the title's line, never between the two lines. */
+    .starci-core-list-row:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading:is(:has(> .starci-core-icon-tile[data-grammar-step][data-size="item"]), [data-grammar-leading-step="true"]) { align-self: start; }
 
     /* The label over the value: the caption role, in the pair's ink; never struck through. */
     .starci-core-list-row-diff-label {
@@ -2659,7 +2664,7 @@
     .starci-core-list-row-skeleton-tile > .starci-core-skeleton { inline-size: 100%; block-size: 100%; aspect-ratio: auto; }
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
     /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
-    .starci-core-list-row-control > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
+    :is(.starci-core-list-row-control, .starci-core-list-row-control > .starci-core-skeleton-placeholder) > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
     /* The box and the corner of the 40 button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-more] { inline-size: var(--starci-core-control-min-size); }
@@ -2732,9 +2737,10 @@
 
     /* A state beside a value or two commands would leave the copy a few words a line in a reading column: the state stands under the copy, the commands keep their one line. */
     @container starci-core-surface (min-width: 30.001rem) and (max-width: 40rem) {
-        :not([data-grammar-list-trail="aligned"]) > .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"]) { --_row-track-trail: ; }
-        :not([data-grammar-list-trail="aligned"]) > .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"]) > .starci-core-list-row-trail { grid-column: var(--_row-copy-line) / -1; grid-row: 2; justify-content: flex-start; }
-        :not([data-grammar-list-trail="aligned"]) > .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"]) > .starci-core-list-row-actions { grid-column: -2 / -1; grid-row: 1; flex-wrap: nowrap; }
+        /* One list, one place: when one row's state stands under its words, every row's does. */
+        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) { --_row-track-trail: ; }
+        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-trail { grid-column: var(--_row-copy-line) / -1; grid-row: 2; justify-content: flex-start; }
+        :not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"])) > .starci-core-list-row[data-grammar-trail="true"]:not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-row-pressable="true"]) > .starci-core-list-row-actions { grid-column: -2 / -1; grid-row: 1; flex-wrap: nowrap; }
     }
 
     /*
@@ -2805,6 +2811,7 @@
         /* A control that is wide by nature takes the copy's whole width. */
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) { justify-self: stretch; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > .starci-core-skeleton-placeholder > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
     }
 
     /*
@@ -5122,7 +5129,8 @@
     .starci-core-board-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
     @media (max-width: 47.999rem) {
-        .starci-core-board-columns { grid-auto-columns: 85%; }
+        /* The next stage's edge shows; a lone column has no next one and fills the width. */
+        .starci-core-board-columns:not([data-grammar-board-lone]) { grid-auto-columns: 85%; }
     }
 
     /* --- ScheduleGrid: entries placed by row and column; a table wide, an agenda below 48rem of its own width --- */
@@ -5453,6 +5461,10 @@
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-gap="inline"] { --_grid-gap: var(--grammar-inline-gap); }
     /* 0.47.1: `size="tile"` lowers the track floor to 9rem, so two small cards stand side by side at 390 (the 16rem floor of a card holds one). */
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"] { --_grid-min: 9rem; }
+    /* The 9rem is for words. Bare pictures have none: in a host too narrow for three such tracks they take a third of it each, never under 5rem. */
+    .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"]:has(> .starci-core-image):not(:has(> :not(.starci-core-image))) {
+        --_grid-min: clamp(5rem, (100% - 2 * var(--_grid-gap)) / 3, 9rem);
+    }
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-align="start"] { align-items: start; }
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-align="start"] > .starci-core-surface-card { block-size: auto; }
 
@@ -6069,8 +6081,8 @@
      */
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot {
         display: block;
-        inline-size: 0.375rem;
-        block-size: 0.375rem;
+        inline-size: var(--_timeline-dot);
+        block-size: var(--_timeline-dot);
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] {
@@ -6364,6 +6376,8 @@
     /* The mark stands on the middle of the first line; the words wrap beside it (a hanging indent). */
     .starci-core-text-start { display: inline-flex; flex: none; align-items: center; min-block-size: 1lh; }
     .starci-core-text-body { min-inline-size: 0; }
+    /* A key is taller than the line it leads and holds a letter: the words stand on its baseline, so on its middle, and wrap beside it from there. */
+    .starci-core-text[data-start-content="true"]:has(> .starci-core-text-start > kbd) { align-items: baseline; }
 
     /* Authored overflow behaviour: wrap is the resting answer, the other two are opted into. */
     /* An explicit wrap wraps even where its host keeps one line (a DataTable cell is nowrap): white-space returns to normal (0.64.11). */
@@ -9475,14 +9489,19 @@
     .starci-core-icon-tile[data-size="item"] .starci-core-icon-tile-step{ font-size: var(--grammar-type-caption-size) !important; line-height: var(--grammar-tile-item-size) !important;
     }
 
-    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"]:is([data-grammar-mark-state="notRun"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="waiting"]){
+    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"]:is([data-grammar-mark-state="notRun"], [data-grammar-mark-state="skipped"]){
         background: transparent !important;
-        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border) !important;
+        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
+    }
+
+    /* Waiting is a person's turn, not a step nobody reached: the ring wears the warning tone on its soft plate, inked until it is seen. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="waiting"]{
+        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) color-mix(in oklab, var(--warning) 60%, var(--foreground)) !important;
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-step-progress="todo"][data-artwork="false"][data-loading="false"]{
         background: transparent !important;
-        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border) !important;
+        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important;
         color: var(--muted) !important;
     }
 
@@ -9502,7 +9521,7 @@
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot{
         border-radius: var(--grammar-radius-round) !important;
-        background: var(--border) !important;
+        background: var(--_timeline-mark, var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border)))) !important;
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-subject="false"][data-artwork="false"]:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]){

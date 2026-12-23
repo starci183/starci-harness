@@ -586,7 +586,7 @@ Owner decisions (rules 1 to 6), for every graph of the ext (`FlowGraph`, `Schema
    A lesson `MermaidDiagram` gives every `{…}` decision with two or more edges out these vertex ports (`decisionBranches` in `diagram/graph.ts`), in the order the
    source writes its edges, and enters it by its entry vertex.
 4. **Fitted, nothing clipped.** The first view is the whole graph, centred, with padding (`openView`), except an `ErdMap` larger than its frame, which opens on its start at 100% ([ErdMap](#erdmap)); under 480px a directional graph is laid out top-down. A lesson
-   `MermaidDiagram` opens whole, contain-fitted and clear of its controls row, its canvas grown first (on a phone fitted to the width); under zoom 0.85 the reader zooms in (`diagram/open.ts`, [diagram](diagram.md) "Variants").
+   `MermaidDiagram` opens whole, contain-fitted and clear of its controls row, its canvas grown first ; on a phone it opens at 0.85 or more and is panned, in a wide frame under 0.85 the reader zooms in (`diagram/open.ts`, [diagram](diagram.md) "Variants").
 5. **Dashed means something; one arrowhead.** A dashed line is a reply, an untaken or fallback branch, a back edge or an author's dotted link, never decoration. Every
    edge ends in one open arrowhead (10 by 10) at its target, nowhere else. An untaken branch is dotted in the muted tone, never faded out of sight. In a lesson
    `MermaidDiagram` flowchart the dash says what an edge carries: a call is solid in the accent, data (`-.->`) dashed in the muted neutral, with a legend chip in the

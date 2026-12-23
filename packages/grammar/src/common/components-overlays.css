@@ -1291,8 +1291,9 @@
     [data-grammar-menu-item] .starci-core-icon {
         color: var(--muted) !important;
     }
-    [data-grammar-menu-item][data-grammar-tone="danger"] .starci-core-icon {
-        color: var(--danger) !important;
+    [data-grammar-menu-item][data-grammar-tone="danger"] :is(.starci-core-icon, [data-slot="label"]) {
+        /* Words, so the ink of the danger pair: the fill itself is under 4.5:1 on a menu. */
+        color: var(--danger-soft-foreground) !important;
     }
     .starci-core-toaster-more {
         border: 1px solid var(--border) !important;

@@ -71,9 +71,8 @@ width by the layout (a flowchart or state diagram is top-down under 480px, and e
 opens it larger). A drawing that still opens under the **readable zoom**, `READABLE_ZOOM` 0.85 (caption-role words of 13px at 11px or more), opens whole
 and small: the reader zooms in by pinch, double tap, the buttons or + and -, pans by touch, drag or the arrow keys; fit (the button) and reset (0)
 return to the whole drawing. A first view that hides a part the reader cannot know is there is the worse failure; a small one only asks for a zoom. **A phone
-(under 480px) fits the WIDTH**: no side is cut, and a drawing taller than the canvas opens at its top and is panned down. Two drawings open at 0.85 on
-their first node and are panned both ways instead: one made of tables or classes, which is there to be read, and one whose width fit would be under 0.4;
-fit still shows the whole drawing. The
+(under 480px) never opens a drawing under 0.85**, as every other map of the graph ext: one that fits the width at that size is whole, a larger one opens on its
+first node and is panned both ways; fit still shows the whole drawing. Two calls between the same two nodes run side by side, clear of every node, each with its own words on its own line. The
 canvas's least zoom is 0.2, or the first view's own zoom when a very large drawing needs less. There is no list fallback on a phone: the same canvas,
 the controls row kept, the text version visually hidden for assistive
 technology. The drawing follows the graph ext's routing law ([graph](graph.md) "The routing law": no handle dots, straight or one bend, a decision's main branch straight on with every branch

@@ -149,7 +149,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
 - [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
-- [grammars/contract.md](../grammars/contract.md) · 82 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammars/contract.md](../grammars/contract.md) · 83 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
 - [grammars/contract.yaml](../grammars/contract.yaml) · 147 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 155 more
@@ -276,7 +276,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/command-palette.md](../ui/components/command-palette.md) · 5 KB — Contract: dialog.
   - sections: Job · Choose · Variants · Keyboard · Size · States · Owner split · Rules
 - [ui/components/data-views.md](../ui/components/data-views.md) · 13 KB — Contract: data-views.
-  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · Choose
+  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · A board of one column · Choose
 - [ui/components/diagram.md](../ui/components/diagram.md) · 17 KB — Contract: Diagram.
   - sections: Job · Choose · The canvas · Variants · Size · States · Accessibility · Owner split · Rules
 - [ui/components/dialog-drawer.md](../ui/components/dialog-drawer.md) · 6 KB — Contract: Dialog and Drawer.
@@ -291,10 +291,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · The rhythm · Variants · Size · States · Owner split · Rules · A labelled Switch needs its description (SWITCH-LABEL-DESCRIPTION) · A Switch has two kinds (SWITCH-KIND)
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
-- [ui/components/graph.md](../ui/components/graph.md) · 87 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
+- [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 26 KB — Contract: Avatar and IconTile.
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -302,7 +302,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
 - [ui/components/lesson.md](../ui/components/lesson.md) · 9 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 32 KB — Contract: List and Table.
+- [ui/components/list-table.md](../ui/components/list-table.md) · 33 KB — Contract: List and Table.
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
   - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core
@@ -325,12 +325,12 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/select.md](../ui/components/select.md) · 5 KB — Contract: Select.
   - sections: Job · Choose · Variants · Size · States · Owner split · Leading icon · Compact · Rules
 - [ui/components/sidebar.md](../ui/components/sidebar.md) · 6 KB — Contract: shell.
-  - sections: Job · Choose · The tone of a count · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
+  - sections: Job · Choose · The tone of a count · The count of the "more" item · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
 - [ui/components/tabs.md](../ui/components/tabs.md) · 15 KB — Contract: Tabs.
   - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
-- [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
+- [ui/components/text.md](../ui/components/text.md) · 11 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Headings inside a document (ARTICLE-HEADINGS) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 9 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
@@ -342,7 +342,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/wizard.md](../ui/components/wizard.md) · 2 KB — Contract: Wizard.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/composition.md](../ui/composition.md) · 47 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
+- [ui/composition.md](../ui/composition.md) · 48 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
   - sections: 1. Hierarchy · 2. Action and CTA · 3. Accent · 4. State and feedback · 5. Collection · 6. Layout · 7. Responsive · 8. Taste · 9. Coverage
   - ids: ACCENT-2, ACCENT-3, ACCENT-4, ACCENT-5, ACCENT-6, ACTION-1, COLLECTION-1, COLLECTION-2, COLLECTION-3, COLLECTION-4, COLLECTION-5, COVERAGE-1, CTA-1, CTA-2, CTA-3, CTA-4, CTA-5, CTA-6, DISCIPLINE-1, DISCIPLINE-2, DISCIPLINE-3, DISCIPLINE-4, FE-APP-SHELL-1..6, FEEDBACK-1 and 28 more
 - [ui/content.md](../ui/content.md) · 5 KB — What a screen SAYS, before how it looks.

@@ -9,6 +9,7 @@ import { PageToolbar, toolbarOfRow, type PageToolbarProps, type TabRows } from "
 import { TabsLineHost } from "../../zoneContext.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { useCommandUnderFacts } from "./useCommandUnderFacts.js"
 
 /** The trail above the page heading: the `Breadcrumbs` the header draws in its first row. */
 export type PageHeaderBreadcrumbs = {
@@ -144,6 +145,7 @@ export const PageHeader = ({
     if (rows.filter !== undefined && toolbar !== undefined && process.env.NODE_ENV !== "production") throw new Error("PAGE_HEADER_TOOLBAR_BESIDE_ROW_2: `toolbar` is the tier for filters that are not tabs; with a row 2, its `end` holds them.")
     const hasTier = filterRow !== undefined || toolbar !== undefined
     const pageChrome = usePageChrome()
+    const rowRef = useCommandUnderFacts(actions !== undefined)
     const isDocumentPlain = pageChrome === "document" && views === undefined && !hasTier
     const pageTabs = views === undefined ? null : <div className="starci-core-page-header-tabs"><TabsLineHost><Tabs {...views} inset="none" /></TabsLineHost></div>
     return (
@@ -167,7 +169,7 @@ export const PageHeader = ({
                         {...(breadcrumbs.onAction === undefined ? {} : { onAction: breadcrumbs.onAction })}
                     />
                 )}
-                <div className="starci-core-page-header-row" data-contract="GAP-5">
+                <div ref={rowRef} className="starci-core-page-header-row" data-contract="GAP-5">
                     <div className="starci-core-page-header-lead" data-contract="GAP-3">
                         {mark === undefined ? null : <div className="starci-core-page-header-mark" aria-hidden={isLoading || undefined}>{slot(mark, isLoading, "block")}</div>}
                         <div className="starci-core-page-header-copy" data-contract="GAP-1">

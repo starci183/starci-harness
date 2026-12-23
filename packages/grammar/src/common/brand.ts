@@ -178,7 +178,7 @@ export type BrandModeTokens = {
     readonly accent: string
     /** The text and glyphs on the fill (`--accent-foreground`). */
     readonly accentForeground: string
-    /** The fill under the pointer (`--accent-hover`, HeroUI's 90/10 mix with the foreground). */
+    /** The fill under the pointer (`--accent-hover`, a 90/10 mix away from the words on it, so they never lose contrast). */
     readonly accentHover: string
     /** A line in the accent at 3:1 on the ground: the focus ring and the current tab's underline. */
     readonly line: string
@@ -212,7 +212,7 @@ const lightTokens = (hex: string): BrandModeTokens => {
     return {
         accent: hex,
         accentForeground,
-        accentHover: mixOklab(hex, 0.9, accentForeground),
+        accentHover: mixOklab(hex, 0.9, accentForeground === LIGHT_GROUND ? LIGHT_INK : LIGHT_GROUND),
         line,
         soft,
         softHover: isPale ? mixOklab(hex, LIGHT_PALE.hover, LIGHT_GROUND) : mixOklab(line, LIGHT_SOFT.hover, LIGHT_GROUND),
@@ -229,7 +229,7 @@ const darkTokens = (hex: string): BrandModeTokens => {
     return {
         accent,
         accentForeground,
-        accentHover: mixOklab(accent, 0.9, accentForeground),
+        accentHover: mixOklab(accent, 0.9, accentForeground === LIGHT_GROUND ? LIGHT_INK : LIGHT_GROUND),
         line: accent,
         soft,
         softHover: mixOklab(accent, DARK_SOFT.hover, DARK_PAPER),

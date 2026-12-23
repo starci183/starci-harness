@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope, noop } from './fixtures.js';
 
@@ -251,6 +251,64 @@ export const LoneNoticeCentredInScrollBand: Story = loneStory('Lone notice centr
 
 /** A failed read that takes the whole pane stands where the empty one does. */
 export const LoneFailureCentredInPane: Story = loneStory('Lone failure centred in a pane', false, <G.EmptyNotice isError message="The note did not load" actionLabel="Try again" onAction={noop} />);
+
+/** A tall head (a description, two commands, tabs) over panes that swap on a phone: the notice still stands in the middle of the space left, above the bottom navigation. */
+export const LoneNoticeUnderATallHead: Story = {
+  name: 'Lone notice under a tall head',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page
+          chrome="panes"
+          header={{
+            breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'home', label: 'Studio', href: '#home' }, { id: 'notes', label: 'Knowledge' }] },
+            title: 'Knowledge',
+            description: '0 notes, nothing to approve',
+            actions: <><G.Button variant="border" onPress={noop}>Try a question</G.Button><G.Button variant="primary" onPress={noop}>New note</G.Button></>,
+            tabs: { label: 'Views', items: [{ id: 'notes', label: 'Notes' }, { id: 'graph', label: 'Graph' }, { id: 'facts', label: 'Facts' }], selectedKey: 'notes', onSelect: noop },
+          }}
+        >
+          {lonePane('Note', false, <G.EmptyNotice message="No notes yet" description="Add a price list, a policy or a help page so the agent answers right." media={{ icon: BookGlyph }} actionVariant="border" actionLabel="Add a source" onAction={noop} />)}
+        </G.Page>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(offMiddle(canvasElement)).toBeLessThanOrEqual(24));
+  },
+};
+
+const SwappedPanes = ({ globals }: { readonly globals: Readonly<Record<string, unknown>> }) => {
+  const [isReading, setReading] = useState(false);
+  return (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page chrome="panes" header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'notes', label: 'Notes' }] }, title: 'Notes', actions: <G.Button variant="border" onPress={() => { setReading(true); }}>Read</G.Button> }}>
+          <G.PaneGrid label="Notes" areas={{ base: [isReading ? 'read' : 'list'], medium: ['list read'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+            <G.Pane area="list" content="full" label="List"><G.PaneSection><G.EmptyNotice mark="none" message="No note matches" /></G.PaneSection></G.Pane>
+            <G.Pane area="read" content="full" label="Note"><G.PaneSection grow><G.EmptyNotice message="No notes yet" description="Add a price list." media={{ icon: BookGlyph }} /></G.PaneSection></G.Pane>
+          </G.PaneGrid>
+        </G.Page>
+      )}
+    />
+  );
+};
+
+/** A pane that a phone shows only later: the notice in it is measured when it appears, not while it had no box, so it stands in the middle and not a head lower. */
+export const LoneNoticeShownLater: Story = {
+  name: 'Lone notice in a pane shown later',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => <SwappedPanes globals={globals} />,
+  play: async ({ canvasElement }) => {
+    const read = [...canvasElement.querySelectorAll('button')].find((button) => button.textContent === 'Read');
+    read?.click();
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await waitFor(() => expect(offMiddle(canvasElement)).toBeLessThanOrEqual(24));
+  },
+};
 
 /** Why there is nothing to show: one mark per reason, chosen by Grammar (`ErrorReason`). While the browser is offline, `failed` draws the offline mark. */
 export const ReadFailedByReason: Story = {

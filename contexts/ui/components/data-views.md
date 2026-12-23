@@ -25,6 +25,12 @@ A product demo, a reel or a test that must find a Board card or draw one again n
 (from the row data) or `boardCardGhostHtml(card)` (markup of the card node, drawn inside its own card list): the card face, a soft lifted shadow, `aria-hidden`, `inert`, and its commands drawn as a picture
 ([list-table](list-table.md) "Inert actions"). The app places, scales and moves the box around it; the ghost takes the width of that box.
 
+## A board of one column
+
+An app that shows one stage at a time on a phone puts the stage strip (`Tabs kind="filter"`) in the Board's own `filter`. The lone column fills the width. While the strip's
+selected tab already says the column's title, and its count when it has one, the column draws no head and its title is its accessible name; a lone column nothing
+above names keeps its head. No prop asks for it: a strip outside `filter`, or a tab with other words, leaves the head standing (story `surfaces-board-of-one-column--named-by-the-filter`).
+
 ## Choose
 
 Choice `data-views.choose.view`: which view a set of items takes. The first row that applies wins.

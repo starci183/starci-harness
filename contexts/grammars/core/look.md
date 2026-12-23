@@ -72,7 +72,7 @@ Choice: [button](../../ui/components/button.md#variants).
 | --- | --- | --- |
 | `primary` | the accent fill, white words | `--accent`, `--accent-foreground` |
 | `border` | a quiet grey fill, no edge; darker on hover and press | `--default`, `--default-hover` |
-| `danger` | the danger fill | `--danger` |
+| `danger` | the danger fill; under the pointer it and the accent fill step away from their words, never toward them | `--danger`, `--danger-hover`, `--accent-hover` |
 | `border` on a grey ground (a soft message, a card in a surface, an `Inset`) | white, so it keeps its shape | `--surface` |
 | `border` `IconButton` | the same grey circle; white when it floats, clear in a bar | `--default` |
 | disabled | its variant's own paint, dimmed | `--disabled-opacity` |
@@ -148,7 +148,7 @@ Choice: [list-table](../../ui/components/list-table.md#choose), [COLLECTION-4](.
 | --- | --- | --- |
 | `Section kind="list"` | on the page, when a row holds something to press or change | one white raised surface, as tall as its rows, hairlines inset to the words |
 | the same list, only read | on the page | flat on the ground |
-| any list | in a card, pane, rail, overlay or open accordion row | flat, hairlines only |
+| any list | in a card, pane, rail, overlay or open accordion row | flat, hairlines only; in a dialog or a drawer its rows keep a card row's 12 above and below |
 | row under the pointer, current row | any list | a fill with the item corner; the hairlines that touch it go |
 | `ListBox` option, chosen | any | the `--default` fill with the page's ink |
 | `Accordion` | on the page | one white raised surface; a list or a table in an open row is flat |
@@ -246,7 +246,9 @@ Choice: [ACCENT-4](../../ui/composition.md#accent-4-an-accent-fill-states-a-real
 The line between two steps is a hairline: solid after a finished step, dashed after the others. In `kind="bar"` the current segment is ink, a failed one danger, a paused one warning.
 
 **`Timeline`** marks are 20 wide: done a check on the success soft plate, error an x on the danger soft plate, running a warning dot in a turning warning arc, waiting, skipped and not run a small
-grey dot with no plate. The 2px connector is success under a done entry, `--separator` under any other.
+grey dot with no plate. The 2px connector is success under a done entry, the quiet grey under any other. The quiet grey (the dots, the connector, the ring of a 20px step not run yet, the edge of a drawn
+diagram node) is `--muted` with a little `--border`, 3:1 on a card in light and in dark; `--border` alone is a separator, never a mark. An entry that waits for the reader (`isAttention`) is not quiet: ink
+title at medium, a larger dot in the row's tone.
 
 ## Marks and media
 

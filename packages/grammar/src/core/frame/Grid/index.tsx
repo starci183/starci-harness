@@ -26,7 +26,8 @@ type GridCardsProps = {
     /**
      * The track floor (0.47.1). `card` (default): 16rem, so a phone holds one card per row. `tile`: 9rem, for small peers (a product, a table, a
      * provider) that stand two to a row on a 390 phone and as many as the width holds on a wide page; `columns` still caps the row. A card in a
-     * `tile` grid keeps its own touch targets: the floor narrows the track, never the control.
+     * `tile` grid keeps its own touch targets: the floor narrows the track, never the control. Cells that are all bare `Image`s hold no words, so in a
+     * host too narrow for three tracks of 9rem they stand three to a row (never under 5rem each).
      */
     readonly size?: "card" | "tile"
 }

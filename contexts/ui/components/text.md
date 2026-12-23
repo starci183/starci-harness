@@ -23,6 +23,8 @@ Choice `text.choose.role`: what a run of words is. The first row that applies wi
 Choice `text.choose.content`: what may stand inside a `Text`. Words, `Badge`, `Icon`, a link or a strong span. A block (a `Stack`,
 a card, a table, a list row, a plain `div` or `ul`) is a layout, and a layout is closed before the next one opens (R357).
 
+A mark that leads a line (`startContent`) stands on the middle of its first line and the words wrap beside it; a `Kbd`, taller than the line, keeps the same middle: the words come to the key (story `Catalog/Kbd` `HintOnTheMiddle`).
+
 ## Size
 One role, one size ([../presentation.md](../presentation.md#type) FONT-7): `md` 14 for all UI text (body, table cells, buttons, links, inputs, captions, hints), `sm` is
 kept as a name and equals `md` (there is no 13), `xs` 12 muted only for small names (meta, badges, counts, timestamps), and

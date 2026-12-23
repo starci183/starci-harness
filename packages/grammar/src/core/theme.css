@@ -6,7 +6,7 @@
  * `@starci/grammar/core/theme.css`, with `.dark` on `html` for the dark mode.
  *
  * RAISED SURFACES (owner 2026-12-22, the HeroUI look): the page ground is a soft neutral and every card, field and panel is a white surface on it that
- * stands off by `--surface-shadow`, with no edge. The neutrals, the status hues, the shadows and the font are HeroUI 3.2.9's own values: a surface's
+ * stands off by `--surface-shadow`, with no edge. The neutrals, the status hues, the shadows and the font are HeroUI 3.2.9's own values, but for two set darker so words read at 4.5:1 (the light `--muted` on a grey ground, white on the dark `--danger`): a surface's
  * edge is a hairline ring inside `--surface-shadow`, light in dark mode, and `--fill` is the translucent ground of a tab track and of a field in a surface. Offset Pop keeps its one white ground.
  */
 @layer starci-grammar-theme, starci-grammar-common, starci-ai-chat, starci-markdown, starci-grammar-ext, starci-grammar-core, starci-grammar-offset-pop;
@@ -21,7 +21,7 @@
         --surface-secondary: oklch(95.24% 0.0013 286.37);
         --surface-tertiary: oklch(93.73% 0.0013 286.37);
         --overlay: var(--surface);
-        --muted: oklch(54.5% 0.0138 285.94);
+        --muted: oklch(52% 0.0138 285.94);
         --border: oklch(90% 0.004 286.32);
         --separator: oklch(92% 0.004 286.32);
         --accent: #7547ff;
@@ -35,6 +35,9 @@
         --warning-foreground: oklch(21.03% 0.0059 285.89);
         --danger: oklch(65.32% 0.2328 25.74);
         --danger-foreground: oklch(99.11% 0 0);
+        /* The fill under the pointer steps away from its words, so they never lose contrast (HeroUI mixes toward them). */
+        --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(from var(--accent-foreground) calc(1 - l) 0 0));
+        --danger-hover: color-mix(in oklab, var(--danger) 90%, oklch(from var(--danger-foreground) calc(1 - l) 0 0));
         --default: oklch(94% 0.001 286.375);
         --default-foreground: var(--foreground);
         --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
@@ -71,8 +74,11 @@
         --success: oklch(73.29% 0.1935 150.81);
         --warning: oklch(82.03% 0.1388 76.34);
         --warning-foreground: oklch(21.03% 0.0059 285.89);
-        --danger: oklch(59.4% 0.1967 24.63);
+        --danger: oklch(57% 0.1967 24.63);
         --danger-foreground: oklch(99.11% 0 0);
+        /* The fill under the pointer steps away from its words, so they never lose contrast (HeroUI mixes toward them). */
+        --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(from var(--accent-foreground) calc(1 - l) 0 0));
+        --danger-hover: color-mix(in oklab, var(--danger) 90%, oklch(from var(--danger-foreground) calc(1 - l) 0 0));
         --segment: oklch(39.64% 0.01 285.93);
         --surface-shadow: 0 0 0 1px oklch(100% 0 0 / 0.14), 0 1px 2px 0 oklch(0% 0 0 / 0.4);
         --overlay-shadow: inset 0 0 1px 0 oklch(100% 0 0 / 0.3);

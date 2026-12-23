@@ -532,7 +532,7 @@
         color: var(--accent-soft-foreground) !important;
     }
     .starci-core-ribbon-button[data-tone="danger"] {
-        color: var(--danger) !important;
+        color: var(--danger-soft-foreground) !important;
     }
     .starci-core-ribbon-button[data-focus-visible] {
         outline: 2px solid var(--focus) !important;

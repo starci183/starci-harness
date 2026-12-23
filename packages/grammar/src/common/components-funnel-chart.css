@@ -113,7 +113,7 @@
         color: var(--muted) !important;
         font-variant-numeric: tabular-nums !important;
     }
-    .starci-core-funnel-step[data-grammar-drop="largest"] { color: var(--danger) !important; font-weight: var(--grammar-weight-medium) !important;
+    .starci-core-funnel-step[data-grammar-drop="largest"] { color: var(--danger-soft-foreground) !important; font-weight: var(--grammar-weight-medium) !important;
     }
     .starci-core-funnel-bar {
         border-radius: var(--grammar-bar-radius-md) !important;
