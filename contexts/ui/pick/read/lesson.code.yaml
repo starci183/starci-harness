@@ -1,43 +1,30 @@
 id: lesson.choose.code
 ask: How does code stand on the page?
+vi: "đoạn code có số dòng, tô sáng dòng code, thu gọn đoạn code tham khảo, dữ liệu vào và kết quả mong đợi, code trong bài markdown"
 look: [inside a markdown text or alone, a file or a program's words, must read or may skip]
 rows:
   - row: article
     when: a fence inside a markdown text
     use: Markdown
     how: it draws its own `CodeBlock`
-    not: { CodeBlock: "cutting the text by hand to place it" }
-    say: ["code trong bài markdown", "code fence in the article"]
-    check: judgement
+    not: { CodeBlock: "the text must be cut by hand to place it, and cut again at every edit" }
+    story: surfaces--markdown-article
     see: markdown.choose.renderer
   - row: titled
     when: input, expected output or what a program printed, named by the app's words, not a file
     use: CodeBlock
     how: "`title` and `lineNumbers={false}`; `path` is only ever a file's name"
-    not: { Terminal: "for the lines of a command run" }
-    say: ["dữ liệu vào và kết quả mong đợi", "đầu ra của chương trình", "expected output", "example input"]
-    check: judgement
+    not: { Terminal: "right for the lines of a command that ran" }
+    story: surfaces--code-block-frame
   - row: folded
-    when: an excerpt of a file the reader may skip, because the text already said what it shows
+    when: an excerpt the reader may skip, because the text already said what it shows
     use: CodeBlock
     how: "`defaultCollapsed`: one row with the file and its lines"
-    not: { Accordion: "the block has its own fold" }
-    say: ["thu gọn đoạn code tham khảo", "code gập lại được", "collapsed code excerpt"]
+    not: { Accordion: "a fold round a block that folds by itself: two presses" }
     story: content-lesson-page-parts-0-55-1--code-folded
-    check: judgement
   - row: excerpt
     when: any other code standing on its own, such as lines of a file the lesson points at
     use: CodeBlock
     how: "`path`, `start` (the file's own first line), `highlightLines` by those numbers, a `note` saying what to notice"
-    not: { "pre or code": "no copy, no palette, no scroll" }
-    say: ["hiện đoạn code có số dòng", "tô sáng dòng 64 đến 71", "show a code snippet", "highlight these lines"]
+    not: { Text: "`mono` has no copy, no colours and no line to point at" }
     story: content-lesson-page-parts-0-55-1--code-excerpt
-    check: judgement
-    code: |
-      <CodeBlock language="ts" path="src/orders.ts" start={64} highlightLines={[[66, 68]]} note="Khoá được giữ tới khi ghi xong."
-          code={excerpt} />
-cases:
-  - { say: "đoạn code nằm trong bài markdown", is: article }
-  - { say: "dữ liệu vào và kết quả mong đợi của bài tập", is: titled }
-  - { say: "thu gọn đoạn code tham khảo", is: folded }
-  - { say: "hiện đoạn code có số dòng", is: excerpt }

@@ -6,6 +6,9 @@ cannot say: the contract every grammar implements, why each grammar looks the wa
 with it. Two apps built from the same package and the same knowledge must come out the same in structure, and paint is each app's own; a structural choice they could make differently is a gap until an API, a lint rule or
 one rule here removes it.
 
+**Asked for a screen:** [ui/think.md](../ui/think.md), then the app's own grammar: the top of its layout page and the one model page nearest the job
+([core](core/layout.md), [offset-pop](offset-pop/layout.md)), then its choices ([core](core/pick.md), [offset-pop](offset-pop/pick.md)), read whole, and one choice file per part. **Asked to judge one:** [ui/audit.md](../ui/audit.md).
+
 Read by: an agent drawing or implementing UI, a grammar author, an auditor judging a render. Gates read
 [contract.yaml](contract.yaml), [vendor](../vendor/README.md) data and the code, never the prose.
 
@@ -18,8 +21,8 @@ what a gate measures.
 | Layer | Who decides | What it decides | Owner | Proof |
 |---|---|---|---|---|
 | 1. Grammar and gates | the package, its types and lint, and the DNA gate | constraints: what holds on every render of the grammar, whatever was chosen | `@starci/grammar` code; the laws and their measures in [contract.yaml](contract.yaml) `mustKeep` | the compiler and lint refuse a wrong tree; `starci dna check` measures the rendered stories; render baselines detect change; pass or fail, no judgement ([who holds each proof](../ui/proof.md#who-holds-each-proof)) |
-| 2. The choice | the LLM drawing or implementing the screen | which component, which Button look (primary, border or danger), which spacing step | the Choose sections of [ui/components](../ui/components/README.md), [ui/scale](../ui/scale.md) and [ui/presentation](../ui/presentation.md) | the record cites the choice anchor and the row it took |
-| 3. Taste | a reviewer of a different model than the author | whether the whole reads well: hierarchy, balance, density, voice | [ui/proof](../ui/proof.md) scored lenses | the review verdict; a rejection names the rule that was missing |
+| 2. The choice | the LLM drawing or implementing the screen | which component, which Button look (primary, border, danger or link), which spacing step | the choices of the grammar (its `pick.md`), the Choose sections of [ui/components](../ui/components/README.md), [ui/scale](../ui/scale.md) and [ui/presentation](../ui/presentation.md) | the record names the row it took, or why it did otherwise |
+| 3. Taste | a reviewer of a different model than the author | whether the whole reads well: hierarchy, balance, density, voice | [ui/proof](../ui/proof.md) scored lenses, asked by [ui/audit](../ui/audit.md) | the review verdict |
 
 **Layer 1 is constraints, never judgement.** A DNA entry is one sentence of law plus one measurement on the DOM
 (a selector, a metric, an expected value). Examples: an `md` control is 40px tall
@@ -28,17 +31,16 @@ same size; no surface sits inside a surface
 (`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`); a card's label row sits above its content frame; in `offset-pop` pink is never a text colour
 (`DNA-OFFSET-POP-PINK-NEVER-TEXT`). A law nobody can measure is not layer 1: it is a choice rule or taste.
 
-**Layer 2 is a choice, read from a table and cited.** The LLM reads the Choose table that owns the decision,
-takes the row whose condition the spec's facts meet, and cites it as `<anchor>:<row>`. Examples: page tabs or
-region tabs (`tabs.choose.level`); which look a command has, primary, border or
-danger (`button.choose.variant`); a decision with its way out or peer commands
+**Layer 2 is a choice, helped by a table.** The LLM reads the choice file or Choose table that owns the decision,
+takes the row whose condition the facts meet, and names it as `<anchor>:<row>`. Examples: page tabs or
+region tabs (`tabs.choose.level`); which look a command has, primary, border,
+danger or link (`button.choose.variant`); a decision with its way out or peer commands
 (`action-group.choose.kind`); which gap a relation takes (`space.choose.gap`); which step a control takes
-(`scale.choose.step`). The grammar then renders the look the choice implies; the app never passes it. A choice
-the tables do not settle is a gap the owner closes with a rule, never an improvisation.
+(`scale.choose.step`). The grammar then renders the look the choice implies; the app never passes it. The rows
+suggest: where none fits, or the reader needs another promise, choose that and write why.
 
 **Layer 3 is taste.** Whether a correct, cited page is also good is the reviewer's verdict on the render
-([ui/proof](../ui/proof.md)). A rejection is evidence that a rule is missing: the
-reviewer names the choice row or the law it would add.
+([ui/audit](../ui/audit.md)). What is ugly is a finding even where no rule names it.
 
 **A rule moves down when it becomes measurable.** A choice rule whose outcome can be read off the DOM becomes a
 DNA entry and its Choose row cites the id: "one primary per view" is a choice when the LLM assigns looks, and a
@@ -52,7 +54,7 @@ measured (a DNA id), measurable (a candidate) or a judgement.
 HeroUI (anatomy, behaviour, a11y, default paint)                     ../vendor/
    │ wrapped once
    ▼
-Common   renderers, anatomy, spacing, size ladder, the three Button looks, root and portal mechanics; no colour
+Common   renderers, anatomy, spacing, size ladder, the four Button looks, root and portal mechanics; no colour
    │ every grammar implements contract.yaml over Common
    ├── core        strict HeroUI parity: a default palette (theme.css), a few scoped rules
    └── offset-pop  custom parity: a default palette (theme.css) plus its own component sheets
@@ -76,13 +78,14 @@ frame takes `children` (`tiers.grammar` of [hfs/slots.yaml](../hfs/slots.yaml), 
 
 | File | Holds | Read when |
 |---|---|---|
-| [contract.md](contract.md), [contract.yaml](contract.yaml) | What every grammar provides, per role: slots, variants, sizes, states, what a grammar may change; `mustKeep`, the DNA laws with their measurements, per scope (`common`, `core`, `offset-pop`) | always, before the grammar file |
+| [core/pick.md](core/pick.md), [offset-pop/pick.md](offset-pop/pick.md) | Generated: every choice this grammar answers, one line each, with its components; each opens one file | the app's grammar only, after [ui/think](../ui/think.md) |
+| [contract.md](contract.md), [contract.yaml](contract.yaml) | What every grammar provides, per role: slots, variants, sizes, states, what a grammar may change; `mustKeep`, the DNA laws with their measurements, per scope (`common`, `core`, `offset-pop`) | a role is unclear, or a grammar is written |
 | [contributing.md](contributing.md) | How a component or prop enters the grammar: the question to ask, tier, naming, props budget, composition, a11y, skeleton parity, proof and review | before adding to the package |
 | [common.md](common.md) | The shared layer's reasoning: context over props, spacing, one root, idioms, playbook shapes | composing any screen |
 | [theme-contract.md](theme-contract.md) | The closed public theme token contract (`GRAMMAR_THEME_CONTRACT`) and the two-place override rule (`theme.css` at build time, `<BrandTheme accent>` at runtime) | theming an app or tenant brand |
 | [core/look.md](core/look.md), [offset-pop/look.md](offset-pop/look.md) | What each kind of thing looks like there: ground, field, button, card, notice and the rest, under the same headings in both | the app's grammar only, with the `ui` page of the thing |
 | [core](core/README.md), [offset-pop](offset-pop/README.md) | How each grammar fills the contract and why: material, departures, lint | the app's grammar only |
-| [core/layout.md](core/layout.md), [offset-pop/layout.md](offset-pop/layout.md) | How each grammar lays a page out: what a place of LAYOUT-7 looks like there, its ground, width and density, and whole pages to copy, printed from the package's `src/stories/pages/<id>` | the app's grammar only, before any page |
+| [core/layout.md](core/layout.md), [offset-pop/layout.md](offset-pop/layout.md) | How each grammar lays a page out: what a place of LAYOUT-7 looks like there, its ground, width and density, and whole pages: each with its picture, a table of its regions and a link to the file to copy, in the package's `src/stories/pages/<id>` | the app's grammar only, before any page |
 
 Terms: **DNA** is a grammar's material as code (`src/<id>/dna.ts` plus its sheet) and the laws it keeps, each a
 `mustKeep` entry with its measurement; knowledge explains the values and never copies one. An **idiom** is a composition chosen at least twice; a **playbook shape** is the
@@ -103,10 +106,10 @@ decides product facts and layout. A row whose last column is not "nothing" is a 
 | Spacing scale and rhythm | `src/common/spacing.ts`; the defaults of every composition hold the proximity law (children closer than the container's siblings) | which relationship a gap expresses ([ui/presentation](../ui/presentation.md) G6), under lint `gap-proximity` |
 | Field rhythm (label 8, help 4, field to field 24) | the form CSS of Common, `Form`, `Grid kind="form"`, `Fieldset` | nothing: the `label` prop, never a hand-made label (lint `field-label`) |
 | A list of rows, inside a surface or on the canvas | `Section kind="list"` draws the flat rows (BOUNDARY-7) | `Section kind="list"`, never a card (lint `card-is-object`) and never blocks divided by `Divider` (lint `surface-in-surface`) |
-| Control heights | Common tokens `--grammar-control-height-*`, contract `sizes` | `sm` or `lg` by [ui/scale](../ui/scale.md) (gap G-6); `control` never |
-| Hit area and target floor | Common tokens `--grammar-target-*`, contract `sizes.target` | nothing |
+| Control heights | Common tokens `--grammar-control-height-*`, contract `sizes` | nothing; `lg` only for the call to action of a landing hero ([ui/scale](../ui/scale.md)) |
+| Hit area | the drawn control; a part drawn smaller gets its room from Common ([contract](contract.md#the-shared-scale)) | nothing |
 | Corners | contract `tokens.corner` roles, values from the grammar's base radius | the corner role of an app-owned box ([ui/presentation](../ui/presentation.md)) |
-| Button variant | contract `buttonVariant`; `BUTTON_VENDOR_VARIANT` in `src/core/leaf/Button/index.tsx` | `variant`: primary, border (default) or danger |
+| Button variant | contract `buttonVariant`; `BUTTON_VENDOR_VARIANT` in `src/core/leaf/Button/index.tsx` | `variant`: primary, border (default), danger or link |
 | Placement, bar control size | the composing Grammar component | nothing |
 | Field, Tabs and Select look | the surface they stand on, read from context | nothing |
 | Surface nesting | none: a surface never stands inside another, refused by the types, lint and a development throw | nothing |
@@ -137,9 +140,9 @@ No gate judges an app's colours; a family's defaults are drawn by the package's 
 ## Reading order for an author
 
 1. Resolve the grammar from the app; verify the installed `@starci/grammar` version and exports.
-2. [ui](../ui/README.md) for the job's meaning: hierarchy, which role, state.
-3. [contract](contract.md) for what the role is; [common](common.md) for root mechanics, idioms and shapes.
-4. The grammar file; open `dna.ts` only when a value is the question (brand, contrast).
+2. [ui/think](../ui/think.md), the top of the grammar's `layout.md` and one model page, its `pick.md`, then one choice file per part.
+3. [contract](contract.md) when a role is unclear; [common](common.md) for root mechanics, idioms and shapes.
+4. The grammar's `look.md`; open `dna.ts` only when a value is the question (brand, contrast).
 5. [vendor/heroui](../vendor/heroui.md) only when writing a Grammar wrapper or when a vendor variant's meaning
    is the question.
 6. Compose; lint with the canon and the grammar lint. Never re-derive what lint enforces.

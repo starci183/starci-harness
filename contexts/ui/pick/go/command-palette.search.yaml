@@ -1,33 +1,21 @@
 id: command-palette.choose.search
 ask: What does the reader's search reach?
+vi: "tìm kiếm toàn ứng dụng, bảng lệnh Ctrl K, tìm trong danh sách của trang, gõ để tìm một giá trị trong form"
 look: [one list, one field, or the whole app]
 rows:
   - row: global
-    when: one search, open from any page, reaches several kinds of things (work, people, documents) or runs commands
+    when: one search, open from any page, reaches several kinds of things or runs commands
     use: CommandPalette
-    how: opened by the bar's search control and `useCommandPaletteShortcut`; the app searches and passes the `groups`
-    not: { Dialog: "a hand-built one has no arrow keys, groups or shortcut" }
-    say: ["tìm kiếm toàn app", "ô tìm chung bấm Ctrl K", "global search", "command palette"]
+    how: "opened by the bar's search control and `useCommandPaletteShortcut`; the app searches and passes `groups`"
+    not: { Dialog: "built by hand it has no arrow keys, groups or shortcut" }
     story: overlays-command-palette-0-46-0--results
-    check: judgement
-    code: |
-      useCommandPaletteShortcut(() => setOpen(true))
-      <CommandPalette label="Tìm kiếm" closeLabel="Đóng" isOpen={isOpen} onOpenChange={setOpen} query={query} onQueryChange={setQuery}
-          groups={[{ id: "people", label: "Khách hàng", items: [{ id: "c1", label: "Thu Trang", href: "/customers/c1" }] }]}
-          onAction={open} empty={<EmptyNotice message="Không tìm thấy kết quả nào." />} />
   - row: page
-    when: the search narrows the one list on this page
+    when: the search narrows a list on this page
     use: SearchField
-    how: in the list's `Section filter` row, or in the page's toolbar when it narrows the whole page
-    not: { CommandPalette: "it leaves the list and covers it" }
-    say: ["ô tìm trong danh sách", "tìm đơn hàng theo tên", "search within this list"]
-    check: judgement
+    how: "in the `filter` row of the list's `Section`, or in a `PageToolbar` when it narrows the whole page"
+    not: { CommandPalette: "it covers the very list being narrowed" }
+    story: page-examples-core--list
   - row: field
     when: the search finds the one value of a form field
     use: by-grammar
-    say: ["gõ để tìm rồi chọn khách hàng", "ô chọn có tìm kiếm", "searchable select", "autocomplete field"]
     see: select.choose.role:combo
-cases:
-  - { say: "tìm kiếm toàn app, ra cả việc, người và tài liệu", is: global }
-  - { say: "ô tìm trong danh sách của trang này", is: page }
-  - { say: "gõ để tìm rồi chọn một khách cho ô này", is: field }

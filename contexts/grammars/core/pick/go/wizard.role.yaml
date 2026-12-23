@@ -2,6 +2,6 @@ answers: wizard.choose.role
 rows:
   - row: progress
     use: Stepper
-    how: "`steps` with their state and `currentStepId`; nothing to fill in"
+    how: "`steps` with their `state` and `currentStepId`; nothing to fill in"
     not: { Wizard: "it waits for answers that nobody gives here" }
-    check: judgement
+    story: navigation-data--stepper

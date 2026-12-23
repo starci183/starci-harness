@@ -7,8 +7,9 @@ The answer of a phone screen, under the thumb: choose one value (`PickRow`), put
 
 ## Choose
 
-Which component: [pick/choose/offset-pop-keys.role](../pick/choose/offset-pop-keys.role.yaml) `offset-pop-keys.choose.role`. Two or three short names are keys laid out by a
-`RadioGroup`; from four on the choices open from a `PickRow` (owner 2026-12-23).
+Which component: [pick/choose/offset-pop-keys.role](../pick/choose/offset-pop-keys.role.yaml) `offset-pop-keys.choose.role` for blocks and
+verdicts, [pick/choose/select.role](../pick/choose/select.role.yaml) `select.choose.role` for `PickRow`. Two or three short names are keys laid out by a
+`RadioGroup`; from about four on the choices open from a `PickRow` (owner 2026-12-23).
 
 ## Space
 `PickRow`: the row is a block of 8, its sheet's keys stand 12 apart. `TokenBank`: blocks stand 12 by 8. `CheckBar`: the bar's inset is 12, the verdict stands 8 over the button.

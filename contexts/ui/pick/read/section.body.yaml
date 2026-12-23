@@ -1,50 +1,33 @@
 id: section.choose.body
 ask: The part only informs. What holds its content?
+vi: "hiện thông tin đơn hàng, ngày tạo người tạo trạng thái, ẩn bớt chi tiết kỹ thuật, bấm để xem thêm lịch sử, câu hỏi thường gặp, một đoạn mô tả"
 look: [label and value or prose, about the page or about one object, needed on most visits or rarely]
 rows:
   - row: support
-    when: "about the same thing but not needed on most visits: history, source, configuration, technical detail"
+    when: "about the same thing but rarely needed: history, source, configuration, technical detail; or questions and answers"
     use: Accordion
-    how: "below the task, closed, in a `Section`; each item's `summary` is its answer (\"5 mốc, mới nhất 10:12\"). Never an error, a cost or what waits (LAYOUT-7)"
-    not: { Tabs: "hides the answer and takes the page's level", Dialog: "a layer for reading a few lines" }
-    say: ["ẩn bớt phần chi tiết kỹ thuật", "bấm để xem thêm lịch sử", "collapsible details", "FAQ mở ra từng câu"]
-    story: navigation-data--disclosure
+    how: "last, closed, in a `Section`; each `summary` is the answer (\"5 mốc, mới nhất 10:12\"), `kind=\"faq\"` needs none. Never an error, a cost or what waits (LAYOUT-7)"
+    not: { Tabs: "they give support the rank of the task", Dialog: "it stops the reader to show a few lines" }
+    story: surfaces--section-accordion
     check: lint fold-shape, rows-in-card
-    code: |
-      <Section title="Thông tin thêm">
-          <Accordion label="Thông tin thêm" items={[
-              { id: "history", title: "Lịch sử", summary: "5 mốc, mới nhất 10:12", content: history }]} />
-      </Section>
   - row: object
     when: label and value facts of one object that has its own card
     use: DescriptionList
     how: in the body of that object's `SurfaceCard`
-    not: { Section: "a section inside a card is a second frame" }
-    say: ["thông tin khách hàng trong thẻ", "chi tiết của một gói trong card", "facts inside the customer card"]
-    story: navigation-data--description-list
+    not: { Section: "a second frame and title inside the card" }
+    story: surfaces--needs-approval
     check: lint rows-in-card, card-is-object
   - row: facts
     when: label and value facts of a page or a part of it, only read
     use: DescriptionList
-    how: "`isDivided` in a `Section`, flat on the ground"
-    not: { SurfaceCard: "facts of a page are no object", DataTable: "one record has nothing to compare" }
-    say: ["hiện thông tin đơn hàng", "ngày tạo, người tạo, trạng thái", "label and value list", "show the details of a record"]
+    how: "in a `Section`, flat on the ground"
+    not: { SurfaceCard: "it promises something to act on", DataTable: "one record has nothing to compare" }
     story: navigation-data--description-list
     check: lint rows-in-card, card-is-object
-    code: |
-      <Section title="Thông tin đơn">
-          <DescriptionList isDivided items={[{ id: "owner", term: "Người phụ trách", description: "Lan" }]} />
-      </Section>
   - row: prose
     when: sentences or paragraphs
     use: Text
     how: in the `Section`, on the ground
-    not: { SurfaceCard: "a card round a paragraph says it can be acted on" }
-    say: ["một đoạn mô tả", "viết vài câu giải thích", "a short paragraph"]
-    check: judgement
+    not: { SurfaceCard: "a paragraph in a box looks like something to press" }
+    story: surfaces--section
     see: text.choose.role
-cases:
-  - { say: "ẩn bớt chi tiết kỹ thuật, bấm mới mở", is: support }
-  - { say: "thông tin khách hàng trong thẻ của họ", is: object }
-  - { say: "hiện thông tin đơn hàng: ngày, giá, người nhận", is: facts }
-  - { say: "một đoạn mô tả bằng chữ", is: prose }

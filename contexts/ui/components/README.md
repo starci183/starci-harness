@@ -1,7 +1,7 @@
 # Components
 
 One page per component role: **when and how** to use it. What the role *is* in every grammar (anatomy,
-variants, the three Button looks, the size set, states, what a grammar keeps or may change) is the grammar
+variants, the four Button looks, the size set, states, what a grammar keeps or may change) is the grammar
 contract's entry for that role ([../../grammars/contract.md](../../grammars/contract.md)); what HeroUI ships
 underneath is [../../vendor/heroui.md](../../vendor/heroui.md). These pages link both and restate neither.
 
@@ -36,7 +36,7 @@ Choice `<role>.choose.<decision>`: <the question the table answers>
 Rules of the format:
 
 - **Exactly one row applies.** The rows of one table exclude each other; when two could apply, the earlier row
-  wins and the table says so. A condition no row covers is a gap the owner closes with a row, not improvised.
+  wins and the table says so. Where no row fits, choose by what the reader needs, say why in the record, and propose the row.
 - **Cite the row.** A spec, a draw record or a code review names each choice it made as `<anchor>:<row>`, for
   example `tabs.choose.level:region` or `button.choose.variant:border`. The anchor is stable: a renamed decision
   keeps its anchor, a removed one is never reused.
@@ -52,8 +52,8 @@ folder because they are not about one role: `scale.choose.step` ([../scale.md](.
 
 ## Choosing a role
 
-Which component answers a situation is decided in [pick](../pick/index.yaml) (`starci contexts pick "<the request>"`); a situation that one grammar alone has stands in that
-grammar's own pick folder ([offset-pop](../../grammars/offset-pop/README.md#situations-only-here)).
+Not here: a screen starts at [think.md](../think.md), which leads to the choices of the app's grammar ([core](../../grammars/core/pick.md), [offset-pop](../../grammars/offset-pop/pick.md)). A page of this
+folder says how to use a component once it is chosen; its props are read in its types.
 
 This table only finds the page of a component by its need; it decides nothing and is not cited.
 

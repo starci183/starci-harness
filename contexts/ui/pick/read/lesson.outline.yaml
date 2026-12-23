@@ -1,26 +1,17 @@
 id: lesson.choose.outline
 ask: Does a long text carry an outline?
-look: [how many titled parts, whether it is taller than the screen]
+vi: "mục lục bài viết dài, danh sách các phần bên cạnh bài, nhảy tới từng mục, bài ngắn có cần mục lục không"
+look: [whether a reader loses their place, how much is in view at once]
 rows:
   - row: long
-    when: four titled parts or more, and taller than the screen (an article, a legal text, a lesson part)
-    if: { parts: [4, null], tall: true }
+    when: several titled parts run past the screen, and a reader comes back to one of them (an article, a legal text, a lesson part)
     use: TableOfContents
-    how: "in the `rail` of `Grid kind=\"main-rail\"`; on a phone it turns itself into a sticky bar, never a second outline"
-    not: { Tabs: "swaps the parts instead of moving through them", Sidebar: "goes between pages" }
-    say: ["mục lục bài viết", "danh sách phần bên cạnh bài", "table of contents", "on this page"]
+    how: "in the `rail` of `Grid kind=\"main-rail\"`; there it turns itself into a sticky bar on a phone, so never add a second one"
+    not: { Tabs: "they swap the parts, and the text can no longer be read or searched through" }
     story: catalog-tableofcontents--responsive-in-main-rail
-    check: "DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL"
-    code: |
-      <Grid kind="main-rail" primary={article} rail={<TableOfContents title="Trong bài" items={parts} offset={64} />} />
+    check: "DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL (on stories only)"
   - row: short
-    when: fewer parts, or all of it fits one screen
-    if: [{ parts: [0, 3] }, { parts: [4, null], tall: false }]
+    when: the parts are few, or one look takes them in
     use: none
     how: the headings are enough
-    not: { TableOfContents: "a list of what is already in view" }
-    say: ["bài ngắn có cần mục lục không", "short article outline"]
-    check: judgement
-cases:
-  - { say: "mục lục cho bài viết dài", facts: { parts: 6, tall: true }, is: long }
-  - { say: "bài ngắn có cần mục lục không", facts: { parts: 2, tall: false }, is: short }
+    not: { TableOfContents: "a list of what is already in view takes the room of the text" }

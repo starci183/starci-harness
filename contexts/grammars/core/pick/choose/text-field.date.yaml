@@ -5,4 +5,3 @@ rows:
     how: a taken time stays in the list, disabled
     not: { TimeField: "it lets the reader type a time nobody offers" }
     story: forms-booking-date-and-time--booking-date-and-time
-    check: judgement

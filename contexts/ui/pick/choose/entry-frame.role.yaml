@@ -1,45 +1,31 @@
 id: entry-frame.choose.role
 ask: What holds the form?
-look: [before or after sign-in, artwork beside it, who knows its fields]
+vi: "biểu mẫu đặt ở đâu: trang đăng nhập, đăng ký, form nhập thông tin vài ô, biểu mẫu theo schema, trang sau đăng nhập"
+look: [before or after sign-in, is there a page already, who knows the fields]
 rows:
   - row: schema
-    when: the form's fields come from a schema, or a person and an agent fill it together
+    when: the fields come from a schema, or a person and an agent fill them together
     use: SchemaForm
+    not: { Form: "fields drawn by hand drift from the schema" }
     see: schema-form.choose.surface
-    say: ["biểu mẫu theo schema", "a schema form"]
-    check: judgement
+    story: forms-schema-form-and-agent-surfaces--filled
   - row: entry
-    when: one form or outcome opens access to an app (sign-in, enrolment), with artwork beside it on a desktop
+    when: the whole page is the way into an app (sign-in, sign-up, enrolment)
     use: EntryFrame
-    how: "named slots; `label` names the page's main landmark; the same form with no artwork is `card.choose.role:sign-in`"
-    not: { WorkspaceShell: "nobody is signed in yet", Dialog: "it is the page, not a layer" }
-    say: ["trang đăng nhập", "màn hình đăng ký", "sign-in page with artwork", "enrolment screen"]
-    story: frames-entryframe--ready
-    check: "type: named content slots, `label` required"
+    how: "`split` with `artwork` and `intro`; without art `layout=\"centred\"`, the form in a card: `card.choose.role:sign-in`"
+    not: { WorkspaceShell: "it shows places nobody can open yet", Dialog: "there is no page behind it to come back to" }
+    story: frames-entryframe--centred
+    check: "type: `split` needs `artwork` and `intro`, `centred` refuses them"
   - row: app
-    when: a signed-in task that has no page yet and needs one under the app's own navigation
+    when: a task of a signed-in reader that has no page yet
     use: WorkspaceShell
-    how: "holds a `Page`; the form itself is then the row `ordinary`, inside the `Page`"
-    not: { EntryFrame: "it hides the app's navigation" }
-    say: ["trang trong ứng dụng", "màn hình sau đăng nhập", "a signed-in page"]
-    check: FE-APP-SHELL-1..6
+    how: "it holds a `Page`, the page holds the `Form` (row `ordinary`)"
+    not: { EntryFrame: "it hides the app's navigation, so the reader cannot leave" }
+    story: page-examples-core--form-to-fill
   - row: ordinary
-    when: the app writes the fields itself, in a page, a drawer or a dialog that is already there
+    when: the app writes the fields itself, on a page, in a drawer or in a dialog
     use: Form
-    how: "`Grid kind=\"form\"` of fields and one commit; the grammar spaces them (FIELD-1..4)"
-    not: { Stack: "the distances are the field rule's, not the author's", SurfaceCard: "a form is not an object" }
-    say: ["biểu mẫu", "form nhập thông tin", "a form with a few fields", "an edit form"]
-    story: forms--field-rhythm
-    check: R319
-    code: |
-      <Form label="Khách hàng" onSubmit={save}>
-          <Grid kind="form">
-              <Input id="name" name="name" label="Tên" isRequired />
-          </Grid>
-          <Button type="submit" variant="primary">Lưu</Button>
-      </Form>
-cases:
-  - { say: "biểu mẫu sinh ra theo schema", is: schema }
-  - { say: "trang đăng nhập có hình bên cạnh", is: entry }
-  - { say: "màn hình trong ứng dụng sau đăng nhập", is: app }
-  - { say: "form nhập thông tin vài ô", is: ordinary }
+    how: "the fields and one submit; `Grid kind=\"form\"` puts short fields side by side"
+    not: { SurfaceCard: "a form is no object; a frame round it only narrows the fields" }
+    story: page-examples-core--form-to-fill
+    check: lint `starci-fe/single-commit-per-render`

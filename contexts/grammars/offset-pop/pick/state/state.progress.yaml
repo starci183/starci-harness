@@ -2,6 +2,7 @@ answers: state.choose.progress
 rows:
   - row: process
     use: Journey
-    how: "`kind=\"road\"` where the flow is what the screen is about, `kind=\"strip\"` in a card or above a form (`journey.choose.role`)"
+    how: "`kind=\"road\"` where the flow is what the screen is about, `kind=\"strip\"` in a card or above a form (journey.choose.role)"
+    not: { StepSequence: "nobody stands anywhere in it, so \"what now?\" stays open" }
     story: offset-pop-journey--road
     check: "type: `Stepper` is `NotInOffsetPop`"

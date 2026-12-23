@@ -273,3 +273,16 @@ Choice: [motion](../../ui/components/motion.md#choose).
 - One short duration with a decelerating curve for a change of state ([dna.ts](../../../packages/grammar/src/core/dna.ts) `motion`). No meaning rides on motion.
 - Two things move in Core for attention: the alarm and the highlight ([Card](#card)). Reduced motion stops both.
 - **Skeleton:** each component's own shape in Core's corners: a field bone the field corner, a `Button` bone the pill, a choice bone the box or the pill, a text bone a small corner.
+
+## For the auditor
+
+Opened at question 7 of [the audit](../../ui/audit.md#2-be-fair-with-the-record-open), never before the pictures.
+
+**Meant here, and no finding:** white surfaces on a grey ground; a list that is only read with no surface, and rows that are pressed sharing one; links in ink; a step bar in ink and grey; a white bottom bar
+flush with the phone's edge; the halo that stays round a danger card; tabs that scroll, or fold into a menu, when they do not fit.
+
+**Ask here:**
+
+- Is a field white on white, or grey on grey? It is white on the ground and grey on a surface.
+- Is every control 40 high, and does one filled button lead the view?
+- Cover the words. When only white boxes of one weight are left, nothing leads.

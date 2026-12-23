@@ -6,11 +6,14 @@ like**; the app author decides only what the product supplies (facts, copy, rout
 
 Any change a user can see goes board first (the canvas in an app without a board), then code, then the gallery shot from the code, then one review of the whole gallery: [PROJECT-GALLERY-7](../project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns the order.
 
-## Which component: pick first
+## Start here
 
-Before any code of a screen, run `starci contexts pick "<the request>"`, or open [pick/](pick/index.yaml): nine folders by what the reader does there, one file per choice between
-components. Take each part of the screen in turn. A family that answers a row another way says so in its own `contexts/grammars/<family>/pick/`, and the verb answers for the app's
-family. A pick is a suggestion: another component is right when the part's `why` says so.
+- **Asked for a screen:** [think.md](think.md), then the top of the grammar's layout page and the one model page nearest the job ([core](../grammars/core/layout.md),
+  [offset-pop](../grammars/offset-pop/layout.md)), then its choices, read whole ([core](../grammars/core/pick.md), [offset-pop](../grammars/offset-pop/pick.md)), and one choice file per part.
+  Your answers go into the page's `shape.yaml` before any code.
+- **Asked to judge one:** [audit.md](audit.md), and the picture before any rule.
+
+A row suggests: another component is right when the part's `why` says so. Everything below is opened when a row or a question names it.
 
 ## The system in one page
 
@@ -25,9 +28,11 @@ product spec (.starciwork)
 | File | Holds | Read it when |
 | --- | --- | --- |
 | [content.md](content.md) | business first: the app's `audience`, business concepts never system internals, wrong versus right for each situation, "Chi tiết kỹ thuật" | writing any copy, a summary, or an error a reader sees |
-| [pick/](pick/index.yaml) | every choice between components: the situation, the component, what is wrongly taken in its place, its code, story and check | starting any screen: say what the reader does, then follow the row |
+| [think.md](think.md) | how a request becomes parts, and a part a component | first, for any screen |
+| [audit.md](audit.md) | how a picture is judged by someone who did not build it | first, for any audit |
+| [pick/](pick/index.yaml) | one file per choice between components: the situation, the component, what is wrongly taken in its place | the index of your grammar (`pick.md`) names the file |
 | [composition.md](composition.md) | hierarchy, action and CTA, accent, state and feedback, collection, layout, responsive, taste, coverage | writing a spec or a direction, choosing what goes on a page |
-| [the layout page](../grammars/core/layout.md) | one page per grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): how each place is drawn there and its whole pages (list, detail, settings, something broken, form, empty) | starting any page: copy the one with the same job, from the app's own grammar |
+| [the layout page](../grammars/core/layout.md) | one page per grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): how each place is drawn there, and its whole pages by the reader's job: a picture, a table of regions and places, a link to the page's file | starting any page: open the file of the one with the same job, from the app's own grammar |
 | [the look page](../grammars/core/look.md) | one page per grammar ([core](../grammars/core/look.md), [offset-pop](../grammars/offset-pop/look.md)), the same headings in both: how a field, a button, a card, a notice and the rest are drawn there | drawing or judging anything these pages describe in neutral words, from the app's own grammar |
 | [loading.md](loading.md) | what drives a loading flag, who draws the skeleton, the laws of a loading state (R367) | drawing a region that waits for reads |
 | [scale.md](scale.md) | the one size ramp, the touch floor, density, how every control aligns | choosing a size, or building a grammar component |
@@ -66,25 +71,24 @@ depends on it links there. A component that one grammar lacks keeps its page her
 
 | Reader | Order |
 | --- | --- |
-| spec or direction writer | this file, composition.md LAYOUT-7 and LAYOUT-8 (place every region, then its ground), the layout page of the app's grammar, then the [pick](pick/index.yaml) of each placed region and its component page |
-| implementer | the placed regions of the screen's `screen.yaml`, the layout and look pages of the app's grammar, composition.md (action, state), the [pick](pick/index.yaml) of each part, the components used, scale.md, presentation.md |
+| spec or direction writer | think.md, the layout page of the app's grammar (its top, one model page), its `pick.md`, one choice file per part, then composition.md LAYOUT-7 and LAYOUT-8 (each region's place, then its ground) |
+| implementer | the page's `shape.yaml` (written with think.md if it is missing), the layout and look pages of the app's grammar, the pages of the components used, then scale.md and presentation.md for the layout it writes itself |
 | grammar author | scale.md, components/*, presentation.md, ../vendor/heroui.md, ../grammars/ |
-| auditor, UAT | proof.md, proof/thresholds.yaml, then the composition rule being tested |
+| auditor, UAT | audit.md, then proof.md and proof/thresholds.yaml for what is measured |
 
 ## How the rules work
 
 - **Ids are addresses.** `CTA-6`, `GAP-2`, `TASTE-5` are stable ordinal addresses, not severities or scale
   positions. A spec's acceptance assertions cite them; grammar `data-contract` stamps cite them. A closed id is
   never reused.
-- **No two readings.** If an author could still decide two ways under these rules, that is a defect in the
-  knowledge: write the rule that removes the choice, or a grammar API change
-  that removes it.
+- **Rules bind what is certain.** One rule never reads two ways. What only an eye can settle stays a question of
+  think.md and audit.md, with its reason and examples, and never becomes a fixed answer.
 - **Feedback is fixed at its root, never piles up.** An owner correction becomes a stricter general rule in the rule it
   corrects or a grammar API that removes the choice ([contexts/README.md](../README.md#feedback-is-fixed-at-its-root)).
   It is never a case note beside the rule. Each rule has one place for that correction to land: its own table or its threshold key.
 - **Present tense.** A decision is stated as the rule itself, as the tree is; its history lives in git.
-- **Necessary, not sufficient.** Passing every rule does not ship a page; the owner's review still decides. A
-  rejected render means a rule is missing or wrong: fix the surface, then fix the rule.
+- **Necessary, not sufficient.** Passing every rule does not ship a page; the owner's review still decides. After a
+  rejected render, fix the surface, then the rule, choice or question that let it through.
 - **Names are the contract's.** Component, prop, token and role names are the grammar contract's
   ([../grammars/contract.md](../grammars/contract.md)); ui/ never writes a value or one family's look.
   Verify against the installed package; a missing capability is a gap to record, never an API to invent.

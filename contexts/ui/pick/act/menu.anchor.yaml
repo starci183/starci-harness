@@ -1,36 +1,24 @@
 id: menu.choose.anchor
-ask: A small menu or bar floats over the page - what does it hang on?
+ask: A small menu or bar floats over the page. What does it hang on?
+vi: "menu nổi hiện ở đâu: gõ dấu gạch chéo chèn khối, gõ @ nhắc tên, thanh định dạng khi bôi đen chữ, menu mở từ nút"
 look: [a pressed button, the text caret, a text selection]
 rows:
   - row: caret
-    when: it follows the text caret in a rich editor while the reader types ("/" commands, "@" mentions)
+    when: it follows the caret in a rich editor while the reader types ("/" commands, "@" mentions)
     use: CaretMenu
-    how: "`label`, `items`, `isOpen`, `anchor` (the caret's rect), `onSelect`, `onDismiss`"
-    not: { DropdownMenu: "it needs a button to hang on", ComboBox: "it is a field, not a place in the text" }
-    say: ["gõ / ra menu lệnh", "gõ @ để nhắc tên", "slash command menu", "mention picker"]
+    how: "`items`, `isOpen`, `anchor` (the caret's rect), `onSelect`, `onDismiss`; in a plain `Textarea`, its own `mentions`"
+    not: { DropdownMenu: "it takes the focus, so the typing stops" }
     story: overlays-editormenus--caret-menu-states
-    check: DNA-COMMON-OVERLAY-IN-ROOT
   - row: selection
     when: it stands over the text the reader has just selected in a rich editor
     use: SelectionToolbar
-    how: "`label`, `actions` (icon controls), `isOpen`, `anchor` (the selection's rect), `onDismiss`"
-    not: { Popover: "a bar of format commands is a toolbar", CaretMenu: "it is a list, not a row of marks" }
-    say: ["bôi đen chữ ra thanh định dạng", "thanh in đậm in nghiêng nổi", "floating format toolbar"]
+    how: "`actions`, `isOpen`, `anchor` (the selection's rect), `onDismiss`; `inlinePrompt` asks for a link's address"
+    not: { CaretMenu: "it is a list of words, not a row of marks" }
     story: overlays-editormenus--selection-toolbar-states
-    check: DNA-COMMON-OVERLAY-IN-ROOT
   - row: trigger
     when: it opens by pressing a button and lists commands
     use: DropdownMenu
-    how: "`trigger` a Button or IconButton, `entries`; content that is not commands is `dialog-drawer.choose.role:inform`"
-    not: { Select: "a menu runs commands, a Select keeps a value", Popover: "it has no menu keys" }
-    see: [menu.choose.placement]
-    say: ["bấm nút sổ ra menu", "nút xuất file có nhiều lựa chọn", "dropdown menu button"]
+    how: "`trigger` a Button or IconButton, `entries` as data; content that is only read is `dialog-drawer.choose.role:inform`"
+    not: { Select: "it keeps a value, it runs nothing", Popover: "it has no arrow keys" }
+    see: menu.choose.placement
     story: overlays--dropdown-menu
-    check: DNA-COMMON-OVERLAY-IN-ROOT
-    code: |
-      <DropdownMenu trigger={<Button>Xuất tệp</Button>} entries={[
-          { id: "pdf", label: "PDF", onAction: exportPdf }, { id: "xlsx", label: "Excel", onAction: exportExcel }]} />
-cases:
-  - { say: "gõ / trong trình soạn thảo ra menu lệnh", is: caret }
-  - { say: "bôi đen chữ hiện thanh định dạng", is: selection }
-  - { say: "bấm nút sổ ra danh sách lệnh", is: trigger }

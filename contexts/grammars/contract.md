@@ -50,18 +50,15 @@ WHEN to use it; a grammar file ([core](core/README.md), [offset-pop](offset-pop/
 
 ## The shared scale
 
-A row of controls reads as one object, so its controls share one height. The ramp has the vendor's names and
-three steps in equal increments (reference 32, 40, 48 px), held at every breakpoint;
-`control` is not a fourth height but the `md` height held for bar controls, set by the bar composition and never
-by an app. HeroUI steps controls down on desktop and draws fields one step shorter than buttons;
-the contract removes both, because mixed rows are exactly where they disagreed
-([vendor/heroui](../vendor/heroui.md#how-sizes-align)). Fields have one step, `md`. Badges and glyphs keep their
-own smaller scales: they label, they are not pressed. Which step a control takes is the choice
-`scale.choose.step` in [ui/scale](../ui/scale.md); The
-heights are Common tokens (`--grammar-control-height-*`).
+A row of controls reads as one object, so every control has one height, `md` (40), at every breakpoint and wherever it stands. `lg` (48) is for the
+call to action of a landing hero alone; `sm` is deprecated and draws as `md`. HeroUI steps controls down on desktop and draws fields one step shorter
+than buttons; the contract removes both, because mixed rows are exactly where they disagreed ([vendor/heroui](../vendor/heroui.md#how-sizes-align)).
+Badges and glyphs keep their own smaller scales: they label, they are not pressed. The choice is `scale.choose.step` in [ui/scale](../ui/scale.md);
+the heights are Common tokens (`--grammar-control-height-*`).
 
-**Drawn height and target are two facts** ([ui/scale](../ui/scale.md#drawn-height-and-target-size-are-two-facts)):
-the box is the ramp, and a control is pressed where it is drawn: no invisible hit area extends it on a coarse pointer (Button md 40, sm 32). On a fine pointer the hit area meets its floor. The floors are Common tokens (`--grammar-target-*`).
+**Drawn height and target are two facts** ([ui/scale](../ui/scale.md#drawn-height-and-target-size-are-two-facts)): a control is pressed where it is
+drawn, and nothing widens it. Only a part drawn smaller than a finger gets more room, by a minimum size or an invisible area, never by a taller look:
+40 (`--starci-core-control-min-size`) for such parts as a slider's thumb and a field's clear mark, 44 (`--grammar-touch-size`) for such as a text link and a quiet disclosure.
 
 **Corners are roles.** Every corner is one of six roles of Common (`round`, `pill`, `surface`, `item`, `overlay`, `chip`,
 contract `tokens.corner`, `--grammar-radius-*`), derived from the one knob `radius`; HeroUI's `field-radius` is the surface role, set by
@@ -87,7 +84,7 @@ delete, disconnect, stop for good, at its entry and at its confirm) or `link` (p
 button in a tight spot, ui/composition.md CTA-6; 0.64.51, the vendor `ghost` repainted). There is no intent, step, placement, tertiary, secondary, flat, solid-ink or
 soft-danger look, and the look never depends on where the Button sits. Common maps the looks onto the vendor: primary is HeroUI `primary`,
 border is `outline`, danger is `danger`, link is `ghost` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
-`docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a fourth look: a toned
+`docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a look of its own: a toned
 notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same four looks. When a `Button` or `IconButton`
 sits inside a host surface (`Toast`, `Alert`, `CardKeyboard`, or a header bar — `TopBar`, `EntryFrame`, `SiteHeader`), the parent provides
 `GroundContext`; the button reads it, stamps its own `data-grammar-host-ground` / `data-grammar-in-key` attribute, and switches its look in its
@@ -95,7 +92,7 @@ own CSS section with no look prop and no parent stylesheet reaching in (Law 7).
 
 The view keeps one primary (lint `single-commit-per-render`, `DNA-COMMON-ONE-ACCENT-FILL`) and a collection item none (lint
 `no-commit-in-collection-item`), except the one lead item a set of peers recommends, whose guard picks one item (its `key` or index equal to a
-value chosen outside the items; CTA-6b in `packages/eslint-canon-fe/docs/button-intent.md`); only the primary carries a leading icon (the types); a retry is `border` (`RETRY_VARIANT`).
+value chosen outside the items; CTA-6b in `packages/eslint-canon-fe/docs/button-intent.md`); only the primary carries a leading icon (the types; a sign-in provider's logo, `startBrand`, is no icon); a retry is `border` (`RETRY_VARIANT`).
 
 ## Roles
 
@@ -144,8 +141,8 @@ flush to it, with the outline's weight drawn under it).
 ### Button
 
 Button is a command (`onPress`) or a destination (`href`) drawn as a button; the kind decides semantics, the shape
-only paints. Its look is its `variant` (primary, border or danger), its size from the ramp: `sm`, `md`, `lg`, and `control`
-in a bar. `pending` means this control accepted work: label and box unchanged, a second press refused.
+only paints. Its look is its `variant` (primary, border, danger or link), its size `md`, or `lg` in a landing
+hero. `pending` means this control accepted work: label and box unchanged, a second press refused.
 `disabled` means the work cannot start, and its `disabledReason` says why in a tooltip on hover and keyboard focus
 that is also the button's accessible description, since a disabled control is otherwise mute; where no pointer can hover, the
 same description stands as a helper line under the button, since a tooltip cannot be reached there; `skeleton` means the
@@ -156,7 +153,8 @@ motion; it keeps the variant names, so the emphasis ladder means the same in eve
 refusing duplicate activation. `isLoading` remains unresolved content, not an action's progress.
 
 A button's glyph says one thing. Only the primary button (`variant="primary"`, the CTA) carries a leading icon:
-`border` and `danger` buttons, suggestion pills and row actions are text only, which the types enforce; `IconButton` is unaffected. `endArrow` (any look) marks a button that leads somewhere (a page, a tab, a next step): the grammar's
+every other look, suggestion pills and row actions are text only, which the types enforce; `IconButton` is unaffected. A sign-in provider's logo
+(`startBrand`, drawn by `SocialSignIn`) is a mark, not an icon, and may lead a `border` button. `endArrow` (any look) marks a button that leads somewhere (a page, a tab, a next step): the grammar's
 `arrow-end` glyph ends the label, slides one step toward the reading end on hover and focus (still under reduced motion) and
 mirrors right to left. `startGlyph` (a named glyph, among them `plus` and `upload`), on the primary only, marks one that does something. A button
 never takes both, which the types refuse, and a typed arrow in the label or an arrow passed through `endContent` is refused
@@ -167,7 +165,8 @@ row or tile's action.
 
 Tabs switch whole panels; each tab owns its panel. HeroUI's `primary` is a segmented pill on a soft track and its
 `secondary` is an underline bar; the contract keeps those names one to one. Page tabs, region tabs inside a surface and
-filter tabs over a collection (`kind="filter"`) take the underline, with the first label on the content edge; `primary` is
+filter tabs over a collection (`kind="filter"`) take the underline (Common's drawing; a family may draw a track:
+[core](core/look.md#tabs-and-navigation), [offset-pop](offset-pop/look.md#tabs-and-navigation)), with the first label on the content edge; `primary` is
 only the switch of a mode or period of the same data, two to four options, as the `action` of the `Section` that holds that data or a row's `control`. Every label is
 one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two tab rows, written as one tuple
 `Page header.tabs: [views] | [views, filter]` (owner 2026-12-02): row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
@@ -200,7 +199,7 @@ tinted text, never as a filled button-like shape; its `muted` tone drops the fil
 `StatusDot` is a status drawn as a dot alone, static or `echo`, named by its `aria-label`; the dot is a solid disc in its tone (never a ring), 6px, and it and its size token are shared with `Badge isDot`, the status with its words, whose `isLive` makes it the state of a live feed. A dot is the live state of a system process (an agent, a connection, a run, a sync, presence): a record's business status or result is a `Badge tone` without a dot, and one entity carries at most one dotted `Badge`.
 
 A `TagGroup` holds values the user entered, to remove, reorder, or append to (`onAdd` with `addLabel` draws the dashed 40px trailing add control at the group's end), and has no selection: its tag is interactive and
-keyboard reachable on the ramp at `sm` (the default: tag rows are dense) or `md` when its row holds `md` controls, and a
+keyboard reachable, `md` by default, and a
 reorderable group moves tags by drag and by Alt+arrow keys and announces each move. Peer values that filter a collection
 are `Tabs kind="filter"`.
 
@@ -272,7 +271,7 @@ selection mark sits on, the leading glyph size) is the grammar's to declare.
 A list is rows of peers: a `ListBox` when picking is the task, `Section kind="list"` wherever the rows report (an existing
 surface or the page canvas, bounded or searched, filtered or paged), a data table when columns matter. A list is never a card. The chosen owner carries one heading and accessible name.
 n rows have n-1 seams, separators are full bleed, and rows and captions share
-one content edge. A static row's description is one line, because the row is scanned; an option's description in
+one content edge. A static row's description takes two lines (three on a phone) before it is cut, because the row is scanned; a `settings` row's is never cut; an option's description in
 a `ListBox` wraps, because it is read before picking, and a list clamps it only by `descriptionLines`. A table row
 with `href` is one link to its record; a column with `editor` hosts its field in the cell; `isMultiline` marks a column whose cells hold wrapping prose sentences (cells wrap naturally and align to the top instead of truncating on one line); `low`-priority columns
 fold into the first column as stacked secondary text on a narrow table. Below 768 px (or inside a narrow container when `phone="cards"`), `DataTable` answers narrow widths through `phone`: `list` draws compact rows where each value but the row's title and its status says its column name before it, `cards` draws each row as a card with its row-header column as the title and every remaining column stacked below with its column label (`<dl>`), and `table` keeps horizontal scroll with an optional `scrollHint` shown while the scroll region overflows. The leading slot follows the ramp, so a
@@ -440,9 +439,9 @@ it differs from the unresolved-content `isLoading` geometry.
 
 ### Alert
 
-An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact and
-is drawn as its soft pair: the row is the tone's soft tint at full strength and the glyph, title and description its soft foreground,
-with no shadow and no border; the families draw no tint ([core](core/look.md#notice), [offset-pop](offset-pop/look.md#notice)). A negative tone is announced assertively, everything else politely. A toast with an action, or a
+An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact.
+Common draws it as its soft pair, the tint under the glyph, title and description in its foreground, with no shadow and no border; a family may keep
+the tone for the glyph alone ([core](core/look.md#notice), [offset-pop](offset-pop/look.md#notice)). A negative tone is announced assertively, everything else politely. A toast with an action, or a
 negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
 announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
 `--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.
@@ -480,7 +479,8 @@ props. Its `kind="receipt"` has `sent`, `delivered` and `seen` facts, with typed
 marks; readers retain accessible names and localized overflow copy. Its announcement is polite and atomic.
 
 A message bubble is one message of a conversation; every conversation is `MessageBubble`s in a thread the app keeps, and no screen draws its own
-bubble. Every chat draws the same three faces (verified on its own stories): the thread stands on the one white ground (`--background`, which is `--surface`),
+bubble. Common draws three faces, and a family may draw them its own way ([core](core/look.md#conversation), [offset-pop](offset-pop/look.md#conversation)):
+the thread stands on the one white ground (`--background`, which is `--surface`),
 the reader's own message (`side="outgoing"`) is the brand fill (`--accent`) with its foreground (`--accent-foreground`), and the
 other party's (incoming, text or `content="card"`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow.
 A chat is one `ChatFrame` on any host: the header, the thread and the footer
@@ -513,7 +513,7 @@ figure, and `zoom` opens it in a lightbox on the Grammar's overlay mechanics. Th
 framed-ground host (media `Link` via `FramedGroundContext`), `Image` stamps `data-grammar-in-framed-ground` and owns its plate-less
 look in its own CSS section rather than being restyled by the parent. The file is a `src`
 or a `staticsKey` resolved by the nearest `StaticsProvider` (an app's statics, addressed by key, never by host); a raw `img` is refused
-(R442). `Image` frames pictures directly at `measure="full"` (default), `"compact"` or `"reading"` (replacing `MediaFrame`, which is removed per Law 1).
+(R442). `Image` frames pictures directly at `measure="full"` (default), `"compact"` or `"reading"`.
 
 ### Video
 
@@ -548,8 +548,8 @@ reaches the page through `Illustration` or `Image` (R338), carrying `AssetSlotPr
 
 ### Avatar
 
-An avatar is an identity mark on the ramp (`sm`, `md`, `lg`, and `control` in a bar), so it matches the controls
-beside it. Without an image it draws generated initials coloured by a stable seed, or, as a MARK, an icon on a round brand-colour plate (a
+An avatar is an identity mark at `md` (40, the height of the controls beside it), `sm` (24, an icon's size) or `lg` (56, the one identity being edited; a
+family may set its own `lg`). Without an image it draws generated initials coloured by a stable seed, or, as a MARK, an icon on a round brand-colour plate (a
 provider or a channel); an agent's avatar is initials only with an accessible name that says so, and its "AI" is the neutral Chip that
 follows the NAME (`AgentName`, `isAgent` on the name slots); avatars in a row or from a list are one `AvatarGroup` of people and marks
 at one size, with `max - 1` items then a "+N" tile (lint `avatar-row-uses-group`). The provider connections something uses are an `AvatarGroup` of `kind: "logo"` items (a
@@ -568,7 +568,7 @@ remain separate; the leaf selects nothing and adds no scheduler behavior.
 A pane grid divides a bounded height into named areas (`["a b c", "d d d"]`): A, B and C side by side with D below. Panes
 sit flush with no gap and one divider between neighbours (vertical between columns, horizontal between rows, n-1 lines,
 none on an outer edge), all in the same border colour and weight as every other divider. Columns and rows are track roles (`auto`,
-`fill`, `fill-2`, `fill-3`, `compact`, `standard`, `wide`), and `areas`, `columns` and `rows` may be given per breakpoint
+`fill`, `fill-2`, `fill-3`, `compact`, `standard`, `wide`, `list`), and `areas`, `columns` and `rows` may be given per breakpoint
 (`base`, `medium` from 48rem, `wide` from 70rem), chosen by container query on the grid's own width. Each `Pane` is a
 borderless surface (`surface`) or a plain div, may be its own scroll owner, and may collapse into a drawer where its
 area is not arranged. A pane owns its content inset (`inset`: `content`, the default, or `flush` for a nested grid or
@@ -595,7 +595,7 @@ notice. An empty region reads the same way, its message as the title and its des
 ### Data views
 
 Three data views answer situations no other component does, each in the four states of a region. A `Board` is peer
-columns of rows (stages; each column carries `data-grammar-board-column` with its id and each card `data-grammar-row-id` with its row id, the documented handle `boardCardOf(root, id)` selects by; `carriedId` marks the carried source card with `data-grammar-board-carried` and hides it in place while preserving layout space, and `BoardCardGhost` or `boardCardGhostHtml` draw a card again, lifted, outside any column; `Board` and `BoardCardGhost` provide `BoardCardContext` so `ListRow` stamps `data-grammar-board-card="card" | "ghost"` on itself and is the single owner of the board card face in both Common and Offset Pop with zero look props) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
+columns of rows (stages; each column carries `data-grammar-board-column` with its id and each card `data-grammar-row-id` with its row id, the documented handle `boardCardOf(root, id)` selects by; `carriedId` marks the carried source card with `data-grammar-board-carried` and hides it in place while preserving layout space, and `BoardCardGhost` or `boardCardGhostHtml` draw a card again, lifted, outside any column; `Board` and `BoardCardGhost` provide `BoardCardContext` so `ListRow` stamps `data-grammar-board-card="card" | "ghost"` on itself and is the single owner of the board card face in both Common and Offset Pop with zero look props) that scroll as one row and snap, one stage at a time on a phone; each column is one recessed lane, a section step from the next, and its items are object cards, 8 apart, with
 its title and count, answers for its own empty state, and a loading board keeps its titles and draws its rows as geometry. A
 `ScheduleGrid` places entries by row and column (a week by hour, people by day, a month by week) in a real table with a
 caption, column headings and a heading per row; below 48rem of its own width it reads as an agenda in which each entry names
@@ -640,7 +640,7 @@ tuple of one or two tab rows (`subTabs` its deprecated row 2), see Tabs.
 ### Section
 
 A titled section is a named region whose title is its heading and its landmark name; no free heading exists. `kind="list"` holds rows of typed items (`ListRow`), with a `filter` slot for
-`Tabs kind="filter"` and a `layout` (`rows`, `keyValue`, `suggestions`); it is the one list owner, within a surface and on the
+`Tabs kind="filter"` and a `layout` (`rows`, `keyValue`, `suggestions`, `settings`; `trail="aligned"` stands the ends of `rows` in columns); it is the one list owner, within a surface and on the
 canvas. Its head, filter and content stand one row step (12) apart, because the page body stands its sections a region step apart and
 a container's children stand closer than its siblings, and its page command hugs its label at the end of the head row, its
 text at `md`. The head carries `title`, `count` (marked `isAttention` when the number is work waiting for the reader), `fact`,

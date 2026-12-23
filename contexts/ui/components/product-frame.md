@@ -30,4 +30,4 @@ Ready (scaled live subtree), inert when non-interactive, loading skeleton holdin
 - **App author decides:** authored `width`, `height`, title, and the Grammar screen composed inside.
 
 ## Rules
-Lint: `starci-grammar/no-component-reach`, `starci-grammar/fragment-reason-form`, `starci-grammar/ext-boundary`; no `style` or `transform: scale()` by hand. DNA `DNA-COMMON-PRODUCT-FRAME-CLIP`, `DNA-COMMON-PRODUCT-FRAME-RADIUS`, `DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE`, `DNA-COMMON-DEMO-STAGE-TILES-PICTURE`, `DNA-COMMON-DEMO-STAGE-TILE-SURFACE`, `DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE`.
+Lint: `starci-grammar/no-component-reach`, `starci-grammar/fragment-reason-form`; no `style` or `transform: scale()` by hand. DNA `DNA-COMMON-PRODUCT-FRAME-CLIP`, `DNA-COMMON-PRODUCT-FRAME-RADIUS`, `DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE`, `DNA-COMMON-DEMO-STAGE-TILES-PICTURE`, `DNA-COMMON-DEMO-STAGE-TILE-SURFACE`, `DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE`.

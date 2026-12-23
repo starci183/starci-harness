@@ -112,8 +112,8 @@ Who takes it, first claim wins: the way out of what is broken (the filled `actio
 Equal-consequence peers get no commit at all: no paint breaks a tie. A landing may repeat its one conversion
 command once, never in the same viewport (`budgets.commitPerView`).
 Peer choices are not buttons and there is one component for each meaning: `Tabs` switches a view or filters a list that stays in place
-(`kind="filter"`) and `Tabs appearance="primary"` switches a mode or period, a `Select` chooses a value of a form or a toolbar, a `Calendar` with a `Select` of its free times picks a date and a time,
-and separate `Button`s or a `DropdownMenu` carry actions. The Grammar draws no group of attached buttons; the choice is made by [components/tabs.md](components/tabs.md) and [components/select.md](components/select.md), and no commit
+(`kind="filter"`) and `Tabs appearance="primary"` switches a mode or period, a `RadioGroup` keeps one of a few short names, a picker that opens (a `Select`, or the family's own) one of many, a `Calendar` with the free times beside it picks a date and a time,
+and separate `Button`s or a `DropdownMenu` carry actions. The Grammar draws no group of attached buttons; the choice is made by [tabs.choose.role](pick/go/tabs.role.yaml) and [select.choose.role](pick/choose/select.role.yaml), and no commit
 sits among them.
 Lint: `starci-fe/single-commit-per-render`, `starci-fe/no-commit-in-collection-item`.
 
@@ -157,7 +157,7 @@ takes `tone="foreground"` on `Meter` or `Progress`: the fill is the text colour 
 Success, warning and danger appear only where authority reports that state, never as a category, a peer marker
 or decoration. A figure that reports a state keeps the default tone with a toned `Badge` beside it. Status is
 never a text colour choice. A notice is the grammar `Alert`, never a hand-built row and never an `IconTile` posing
-as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammars/core/look.md#notice), [offset-pop](../grammars/offset-pop/look.md#notice)). An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
+as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammars/core/look.md#notice), [offset-pop](../grammars/offset-pop/look.md#notice)). An informative notice is neutral, with no tinted ground, and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
 tone is contract data. See [components/toast-alert.md](components/toast-alert.md).
 
 ### ACCENT-6 Budget and the one strong mass
@@ -193,7 +193,7 @@ A static surface carries no handler and no hover that implies interaction.
 
 ### STATE-6 Persistent peer choice
 One controlled value drives a peer choice, with no local copy; each tab owns its panel; no node outside the
-published owner carries tab semantics. Which owner holds the choice is [components/tabs.md](components/tabs.md).
+published owner carries tab semantics. Which owner holds the choice: [tabs.choose.role](pick/go/tabs.role.yaml).
 
 ### STATE-7 Controlled disclosure
 A disclosure changes only through its controlled value from one trigger, never on hover; a closed body has nothing
@@ -220,13 +220,13 @@ Loading geometry:
 - **The flag is gated.** It comes from `@starci/next-data`'s `useSkeletonGate` / `skeletonGate` (shown only past 250ms, then held at least 500ms); Grammar has no timer.
 
 ### FEEDBACK-1 Correct at the nearest owner
-A field failure lives on that field (`errorMessage` plus `isError` on the same fact), exactly once; standing
+A field failure lives on that field (`isInvalid` with its `errorMessage`), exactly once; standing
 guidance is the field's `description`, which does not come and go with validation; the entry survives revalidation.
 
 ### FEEDBACK-2 Recover at the smallest owner
 A failed or empty region recovers through its own `EmptyNotice` action, scoped to the failed operation; an unsafe
-repeat (a purchase) becomes a distinct safe operation; work outside the region survives. An empty drawing (map,
-chart, graph) still renders what is known, with the notice under it in its region.
+repeat (a purchase) becomes a distinct safe operation; work outside the region survives. An empty chart or
+map shows its empty words in place of the drawing; only `ScheduleGrid` keeps its grid, with the notice under it.
 
 ### FEEDBACK-3 Claim only after settlement
 Pending clears on a real settlement; the result names the outcome that arrived; one `live="polite"` owner
@@ -269,7 +269,7 @@ A collection is never in a card: it stands in a `Section` (whether on a surface:
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
 | key figures | `Section kind="figures"`, the flat figures ([../grammars/contract.md](../grammars/contract.md#section)) |
 | disclosures | `Section` + `Accordion` |
-| a choice of one or several options | `RadioGroup` or `CheckboxGroup` (options with a `description`) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
+| a choice of one or several options | `RadioGroup` or `CheckboxGroup` (a `description` only where an option needs a sentence) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
 
 A standalone chart is the surface the same way: its title a `Section title` above it and one `Section caption` below. Measure:
 lint `card-is-object` (COLLECTION-2); lint `rows-in-card` refuses a `DescriptionList` or `Accordion` that stands neither in
@@ -278,17 +278,18 @@ a `Section` nor in the body of an object card.
 ### COLLECTION-3 A group identity shows its members
 A group or conversation identity is one composite of its members' identities, distinguishable from one person's,
 with a count when members overflow; the composite carries the group meaning, so no group glyph sits beside the
-name. Each identity is an uploaded image or the grammar's generated initials. An agent identity adds the grammar's
-bot badge. The family owns renderers, cells and sizes.
+name. Each identity is an uploaded image or the grammar's generated initials. An agent's "AI" follows its name
+(`isAgent`), never on the avatar. The family owns renderers, cells and sizes.
 
 ### COLLECTION-5 One toolbar per collection
 A collection has exactly one toolbar, in the `Section` that owns it, and it carries the whole way the reader narrows and acts on that
-collection, in this order: the view picker, the count, a compact search, the filter and the create action. A view picker (all, a
-status, a saved view) is a `Select`, never a second tab strip under the page's tabs; `Tabs` stay for panels (the page's own
-destinations), not for views of one collection. On desktop the toolbar is one row; on 390 it is two lines (the picker with the
-count above, search, filter and the create action below), never a third strip, and the create action keeps its place. A second
-toolbar, a search that stands apart from the filter, or a view strip repeated under the tabs is one fact on two carriers.
-Two navigation strips and a search row before the first record break LAYOUT-6. See [components/list-table.md](components/list-table.md).
+collection, in this order: the views, the count, a compact search, the filter and the create action. A few views or states (all, in
+progress, done) are `Tabs kind="filter"`, all in sight; under page tabs they are the quieter row 2 of `Page header.tabs`
+([pick/go/tabs.role](pick/go/tabs.role.yaml) `tabs.choose.role:filter`). A picker that opens (`select.choose.role`: a `Select`, or the family's own) stands only where the
+values cannot all be seen: many of them, or no room beside other filters. On desktop the toolbar is one row; on 390 it is two lines (the views with the count
+above, search, filter and the create action below), never a third strip, and the create action keeps its place. A second
+toolbar, or a search that stands apart from the filter, is one fact on two carriers. Two strips of the same weight above one another are a fault of thinking:
+the reader cannot tell which one holds the other (LAYOUT-6). See [components/list-table.md](components/list-table.md).
 
 ## 6. Layout
 
@@ -341,8 +342,8 @@ Everything else is one press away, behind a trigger that already says its answer
 **The procedure, before any code.** A page is placed first and written second.
 
 1. **List.** Write down every region and every action the page has today, or will have; a page being redrawn starts from its old screen, not from memory.
-2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the screen's `screen.yaml`
-   (`sections[].place`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
+2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the page's `shape.yaml`
+   (`place` and `why` of each part; a gallery that still has screens: `sections[].place` of `screen.yaml`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
 3. **Account.** Every old region and action has a new home, or a reason to be gone. An action that loses its region moves to another; it never vanishes.
 4. **Draw.** Open the layout page of the app's grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): it says how each place looks there and holds a whole
    page with the same job to start from. The place is the same question in every grammar; how many places a screen holds and what they look like is the family's.
@@ -382,7 +383,7 @@ Polaris), a focus view only for a longer task (Stripe), disclosure in moderation
 
 ### LAYOUT-8 Words stand on the ground, a surface has a reason
 The page ground is where reading happens. A surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
-This table alone says when a list is bare and when it stands in a surface; every other page points here, and each family says only how the surface is drawn
+This table is the principle; for a list, [list-table.choose.surface](pick/scan/list-table.surface.yaml) gives the same answers with the component of each, and each family says only how the surface is drawn
 ([core](../grammars/core/look.md#list-and-table), [offset-pop](../grammars/offset-pop/look.md#list-and-table)). Ask in order; the first yes decides.
 
 | Ask | Then | Owner |
@@ -428,9 +429,9 @@ width. Order differences across widths are composition only; DOM, reading, focus
 
 ### LAYOUT-6 No two stacked navigation strips of the same level
 Navigation of one level appears once: the page tabs, a view strip, a breadcrumb trail and a step list each stand alone in their band.
-Two strips of the same level stacked under one another (page tabs over view tabs, two tab rows, a pill bar under tabs) are one
-fact on two carriers, and the lower one becomes a `Select` in the collection's toolbar (COLLECTION-5) or a panel inside the tab. The
-shop-table case is the reason: a view strip drawn under the page tabs.
+Two strips of the same level and weight stacked under one another (two tab rows drawn alike, a pill bar under tabs) are one
+fact on two carriers. A filter under page tabs is another level and looks it: the compact row 2 of `Page header.tabs` (COLLECTION-5). A lower strip that
+opens other views becomes a panel inside the tab.
 
 ### FE-APP-SHELL-1..6 App chrome
 | Id | Rule |
@@ -463,8 +464,8 @@ Exactly one form of a composition exists at a time; the other leaves no layout o
 
 ### RESPONSIVE-5 The page tiers
 Grammar owns every breakpoint of a page, through `Page layout` and `PaneGrid`; an app writes no media query. Desktop is from 1280, tablet 768
-to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles of [presentation](presentation.md)): no size changes with the width. Page inset 32 / 24 / 16; the gap between a report page's cards 24, 16 on a phone
-(`--grammar-card-gap`; both are 12 on a phone until the spacing scale 0 4 8 12 24 32 gains a 16 step); content at most 1280 wide (`--grammar-content-max`).
+to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles of [presentation](presentation.md)): no size changes with the width. Page inset 32 / 24 / 16; the gap between a report page's cards 24, 12 on a phone
+(`--grammar-card-gap`); content at most 1280 wide (`--grammar-content-max`).
 
 | Piece | Desktop | Tablet | Phone |
 | --- | --- | --- | --- |

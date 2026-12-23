@@ -4,4 +4,4 @@ rows:
     use: ComboBox
     how: the reader types to narrow the options, then picks one
     not: { SearchField: "it keeps words, not a chosen value" }
-    check: judgement
+    story: forms-combobox--states

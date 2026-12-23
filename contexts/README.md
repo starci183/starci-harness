@@ -21,6 +21,8 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | task | read |
 |---|---|
 | operate the harness, check a change or land a lane | [StarCi](../skills/starci/SKILL.md), then `starci explain <group>` for the verbs you call |
+| draw, build or change a screen (its first request) | [ui/think.md](ui/think.md) first, then the row "FE screen on a grammar" of "Reading order by task" |
+| audit a screen somebody else built | [ui/audit.md](ui/audit.md), before any rule |
 | edit the harness itself (`cli/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
 | draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | `skills/claude-design/SKILL.md` (`/claude-design`), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI reading order of `skills/starci/references/ui-on-grammar.md` |
@@ -103,7 +105,7 @@ is `policy/`, not this tree.
 
 ```
 grammar package     a package that implements the grammar contract (grammars/contract.*): components, props,
-  (code)            anatomy, variants, sizes, tokens and their values, the three Button looks, root and overlay
+  (code)            anatomy, variants, sizes, tokens and their values, the four Button looks, root and overlay
                     mechanics. Grammars: `core` and `offset-pop`; an app picks one in hfs.json (sides.fe.grammar).
 contexts            decision rules: WHEN and WHY. ui/ decides which component, rank, step, state; code/ decides
   (this tree)       where code lives and how it is shaped; hfs/ and stack/ are the shape and library data.
@@ -112,7 +114,7 @@ lint and gates      enforcement: the canon lint (universal), the grammar lint (t
 the app             product facts, data, copy keys, routes, and layout CSS on the boundaries it owns. Nothing else.
 ```
 
-Every app is built from the grammar package plus this tree and must come out the same. A visual or structural choice
+Every app is built from the grammar package plus this tree and must come out the same in structure. A structural choice
 an app could make two ways is a gap: it is closed by a grammar API, a ui rule or a lint rule, never left to the app.
 Adding a grammar means implementing the contract; nothing in `code/` or `ui/` changes.
 
@@ -124,25 +126,22 @@ Every interface decision belongs to exactly one of three layers, and no layer do
    is (a label outside its card, a full-bleed divider, no surface inside a surface, the control height, chip padding
    equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement; which constraints
    a grammar holds and which gate enforces each is owned by [grammars/README.md](grammars/README.md).
-2. **Choice, by the authoring model.** Which component, variant and spacing step goes where is chosen by reading the
-   pick files ([ui/pick](ui/pick/index.yaml)), the "Choose" sections of [ui/components](ui/components/README.md) and the rules of [ui/](ui/README.md), and every
-   choice cites the section it followed, so a choice with no citation is a defect, not a preference.
-3. **Taste, by a different reviewer.** Have a model other than the author's judge the whole screen and return findings to the author. All required gates still run.
+2. **Choice, by the authoring model.** Which component, variant and spacing step goes where follows from the reader's question ([ui/think.md](ui/think.md)) and the
+   grammar's choices. The rows suggest: a choice names the row it took, or the fact that made it do otherwise.
+3. **Taste, by a different reviewer.** Someone who did not build the screen judges its picture by [ui/audit.md](ui/audit.md) and returns findings. All required gates still run.
 
 A choice that the machine could decide moves down to layer 1 as a gate ([project/lint.md](project/lint.md)
 PROJECT-LINT-1); a choice only taste can settle stays out of layer 2 rules.
 
-**Generation path for a screen:** read order below → the grammar's API for each role (contract, then the grammar
-file) → the rules that choose (ui composition, components, scale; `code/fe` for the code) → write → lint and gates
-prove it. An agent never re-derives what lint enforces and never invents an API the grammar lacks.
+An agent never re-derives what lint enforces and never invents an API the grammar lacks.
 
 ## Map
 
 | Folder / file | Holds | Read by |
 |---|---|---|
 | [project/](project/README.md) | the map of one StarCi project: app root and sides, Work life cycle, [anatomy](project/anatomy.md) generated from slots, where lint applies, `.starcistacks`, what the one app edition runs | authors using [project/index.md](project/index.md); `starci contexts anatomy` (its dry run, exit 1 on drift) keeps the anatomy in step |
-| [ui/](ui/README.md) | universal interface decisions: [pick/](ui/pick/index.yaml), from what a reader does to the component that answers it, composition, presentation, the size scale, one page per component role, proof | authoring agent (spec, draw, implement), auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
-| [grammars/](grammars/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
+| [ui/](ui/README.md) | universal interface decisions: [think.md](ui/think.md), the way in; [audit.md](ui/audit.md), how a picture is judged; [pick/](ui/pick/index.yaml), one file per choice between components; composition, presentation, the size scale, one page per component role, proof | authoring agent (spec, draw, implement), auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
+| [grammars/](grammars/README.md) | the grammar contract; per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
 | [vendor/](vendor/README.md) | what HeroUI ships and what a grammar must keep; [parity.yaml](vendor/parity.yaml), [wrappers.yaml](vendor/wrappers.yaml) | grammar author; the parity gate reads both |
 | [code/](code/README.md) | code patterns per side: [fe](code/fe/README.md), [be](code/be/README.md) | authoring agent before coding a slot; a generator reads the front matter (`slots`, `files`) |
 | [hfs/](hfs/README.md) | the app shape: [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
@@ -156,12 +155,9 @@ reasoning for an agent.
 
 ## Reading order by task
 
-Asked for a screen, start with its components: `starci contexts pick "<the request, in the words it was asked in>"` answers in Vietnamese or English with the component
-of your app's Grammar, how to use it, what is wrongly taken in its place and where to read on. It suggests; the choice stays yours, with its reason.
-
 | Task | Order |
 |---|---|
-| FE screen on a grammar | `starci contexts pick "<the request>"` ([ui/pick](ui/pick/index.yaml)) → [ui/README](ui/README.md) → [ui/composition](ui/composition.md) and the [components](ui/components/README.md) it uses → [ui/scale](ui/scale.md) → [grammars/contract](grammars/contract.md) and the app's grammar file → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint |
+| FE screen on a grammar | [ui/think](ui/think.md), its answers written in the page's `shape.yaml` → the top of the grammar's layout page ([core](grammars/core/layout.md), [offset-pop](grammars/offset-pop/layout.md)), then only the one model page nearest the job → the choices of that grammar, read whole ([core](grammars/core/pick.md), [offset-pop](grammars/offset-pop/pick.md)), then one choice file per part → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint. A long page ([composition](ui/composition.md), a [component](ui/components/README.md), the [contract](grammars/contract.md)) is opened at the section a row names |
 | Code, back end or front end | [code/README "Read for a coding task"](code/README.md#read-for-a-coding-task); a screen reads the row above first |
 | New dependency | [stack/fe.yaml](stack/fe.yaml) (or the be topic that owns the concern) → [stack/pins.yaml](stack/pins.yaml) |
 | New pattern or rule | this file's house rules → the topic that owns the concept (extend it, never add a sibling) → [hfs/rules.yaml](hfs/rules.yaml) only for a broad recurring class a machine can decide (CONTRIB-10) |

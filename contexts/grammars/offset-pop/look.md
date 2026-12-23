@@ -156,3 +156,15 @@ Choice: [motion](../../ui/components/motion.md#choose). The laws are [TOON-3 to 
 - An answer to a press takes 140 ms, one beat 320 ms, a whole act 620 ms; a thing goes past its mark and settles.
 - On a public page a section rises 2rem in 480 ms with a small overshoot, 60 ms between neighbours.
 - Reduced motion sets the three durations to 0.
+
+## For the auditor
+Opened at question 7 of [the audit](../../ui/audit.md#2-be-fair-with-the-record-open), never before the pictures.
+
+**Meant here, and no finding:** one ground with no raised pane; thick ink lines and hard shadows; dashes for what is not here yet, locked or off; objects that tilt while the words stand straight; one thing on a
+screen and much empty room; no table, no closed picker and no fold ([layout](layout.md#how-each-place-is-drawn)).
+
+**Ask here:**
+- Which key does the thumb press first? It is the only pink one and as wide as the column; in a job it stands at the bottom.
+- Cover the words. What is pressed stands on a wall, what is typed into is carved, what is read is flat. Has every field its ink line all round, and does a word that is pressed look like one?
+- Is something of the subject to be seen: a ticket, a path, a word in a bubble? White boxes with words in them are Core with outlines.
+- Is the desk a phone blown up? It shows the same single column, with room at its sides.

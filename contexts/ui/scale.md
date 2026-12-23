@@ -101,7 +101,7 @@ calendar days and the stepper and clear glyphs of fields. Proof: A11Y-4, TASTE-1
 | Tabs | none: the bar is `md` | `md` | a tab bar aligns with the controls beside it; region tabs' pill track and page tabs' bar both land on `md`; every label is one size, 14, in every layer |
 | Switch, Checkbox, Radio | the row (label included) is the target | `md` row | the glyph is small, the labelled row is what is pressed |
 | ListBox and Menu rows | `sm`, `md`, `lg` leading slot | `md` | the step sizes the row's leading identity (glyph, avatar); the row height is that slot plus the vendor row inset, so the leading mark and the row stay aligned |
-| Avatar, AvatarGroup | `sm` 24, `md` 40 | `md` | two round-mark sizes, no 32: `md` 40 is the common size and the bar's control height, so an avatar in a bar matches the controls beside it; `sm` 24 is the icon size, inline beside text, in a cell or a chip |
+| Avatar, AvatarGroup | `sm` 24, `md` 40; `lg` 56 (Avatar only) | `md` | two common round-mark sizes, no 32: `md` 40 is the common size and the bar's control height, so an avatar in a bar matches the controls beside it; `sm` 24 is the icon size, inline beside text, in a cell or a chip; `lg` 56 stands alone, the picture beside a "name and picture" setting or the avatar that floats over a page, never in a list, a group or a head |
 | IconTile | `row` 40, `head` 48 | `row` | the row tile (40, round, glyph 20) leads a list row; the head tile (48, round, glyph 24) stands beside a page title or in an empty state; a status mark is the round 40 |
 | Badge, display Chip, StatusDot | below the ramp; a Badge takes the Chip's `sm`, a StatusDot's hit area follows `sm`, `md`, `lg` | StatusDot `md` | labels, not targets: sized to the text line they annotate, never pressed |
 | Spinner, glyphs | the glyph scale | by host | a glyph follows its host control's step |
@@ -145,7 +145,7 @@ Three icon sizes, 16, 20 and 24, each drawn at its native size (no scaling, no o
 - **Never filled**, not for a current, selected or active state: the state is shown by colour and background.
 - **One set: Tabler outline.** Grammar draws its own glyphs from it (`src/core/leaf/Icon/tabler.tsx`); an app takes the rest from
   `@tabler/icons-react`.
-- **Logos and people are Avatars**, sized by `size` only (`sm` 24, `md` 40): a row of channel logos is an `AvatarGroup` of `kind: "logo"`
+- **Logos and people are Avatars**, sized by `size` only (`sm` 24, `md` 40, `lg` 56 alone): a row of channel logos is an `AvatarGroup` of `kind: "logo"`
   items, a lone logo an `Avatar kind="logo"` of the same `size` (the full image fitted in its box, no plate and no edge: [identity-mark](components/identity-mark.md)).
 - **Manual composition is allowed**: `<Text><Icon usage="control" source={…} /> 16 hours ago</Text>` in a 14px role is laid out as the pair
   (a flex row, centred, gap 8, the glyph 16, the text regular); no other role styles a leading icon.

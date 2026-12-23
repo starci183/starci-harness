@@ -1,68 +1,48 @@
+# Motion is spent where it explains something. A page where everything arrives says nothing with it.
 id: motion.choose.piece
 ask: What moves on a public marketing page?
+vi: "số chạy tăng dần, dải logo chạy ngang, hiện dần khi cuộn tới, cuộn chữ hình đổi theo, cảnh ghim khi cuộn, các tầng hệ thống tách ra"
 look: [what sets it off, does a picture stay pinned, does each step own its picture]
 rows:
   - row: none
     when: "a press, a change of state, or a layer that opens: nothing was scrolled to and no figure arrives"
     use: none
-    how: "no piece: the Grammar's own transitions already run (`--starci-core-motion-duration`)"
-    say: ["hiệu ứng khi bấm nút", "animation khi mở popup", "hover animation"]
-    check: judgement
+    how: "no piece: the Grammar's own transitions already run"
   - row: count
-    when: one figure to watch arrive, such as a total, a percentage or a rating
+    when: one figure worth watching arrive (a total, a percentage, a rating)
     use: CountUp
     how: "with the app's `locale`; the final value is the text from the first byte"
-    say: ["số chạy tăng dần", "hiệu ứng đếm số", "animated counter"]
+    not: { Text: "right for every other figure: five that run together are none" }
     story: marketing-motion--count-up-figures
-    check: judgement
   - row: loop
     when: a strip of logos or names with no start and no end
     use: Marquee
     how: "with a `label` and enough items to fill its width once"
     not: { Reveal: "it arrives once, it does not loop" }
-    say: ["dải logo khách hàng chạy ngang", "logo chạy liên tục", "logo ticker", "scrolling logo strip"]
     story: marketing-motion--marquee-logos
-    check: judgement
   - row: layer-stack
-    when: the picture that changes on scroll is one system drawn as 2 or more stacked layers
+    when: the picture that changes on scroll is one system drawn as stacked layers
     use: LayerStack
     how: "as the child of a `ScrollStage`, whose step the app maps to `spread` and `activeId`; `layers` top first"
-    not: { Diagram: "it draws how parts connect and does not move" }
-    say: ["các tầng hệ thống tách ra khi cuộn", "lớp kiến trúc xếp chồng", "stacked layers that open on scroll"]
+    not: { StickyStory: "a new picture per step: the reader no longer sees one system open" }
     story: marketing-layerstack--in-scroll-stage
-    check: DNA-COMMON-LAYER-STACK-OTHERS-FADED
+    check: "type: two layers or more; DNA-COMMON-LAYER-STACK-OTHERS-FADED (on stories only)"
   - row: follow
-    when: 2 or more steps of text scroll past, and each step has its own picture
+    when: steps of text scroll past, and each step has its own picture
     use: StickyStory
     how: "`steps` of `content` and `panel`; a phone and reduced motion show each panel under its step"
-    not: { ScrollStage: "its text does not scroll past, the whole stage is pinned" }
-    say: ["cuộn chữ, hình đổi theo", "hình đứng yên khi cuộn", "sticky image beside scrolling text"]
+    not: { ScrollStage: "it pins the words too, so they cannot be read at one's own pace" }
     story: marketing-motion--sticky-story-steps
-    check: judgement
-    code: |
-      <StickyStory label="Một đơn hàng đi như thế nào" steps={[
-          { id: "ask", content: askText, panel: askPicture },
-          { id: "pay", content: payText, panel: payPicture } ]} />
+    check: "type: two steps or more"
   - row: scroll-stage
-    when: one full-height scene, words included, stays pinned and changes over 2 or more scroll steps
+    when: one full-height scene, words included, stays pinned and changes step by step as the reader scrolls
     use: ScrollStage
-    how: "`steps` is a number, the scene is `children`; the app draws the scene from `onStepChange`, all of it under reduced motion"
-    not: { Fragment: "a hand-built scroll pin", StickyStory: "it needs a text and a picture per step" }
-    say: ["cảnh ghim giữa màn hình khi cuộn", "kể chuyện theo cuộn trang", "scroll-driven scene", "pinned scroll story"]
+    how: "`steps` is a number, the scene is `children`; the app draws it from `onStepChange`, all of it at once under reduced motion"
+    not: { Fragment: "a hand-built pin forgets reduced motion and the site header" }
     story: marketing-scrollstage--interactive-runway
-    check: DNA-COMMON-SCROLL-STAGE-PINS
+    check: DNA-COMMON-SCROLL-STAGE-PINS (on stories only)
   - row: enter
     when: a section or a set of peers below the first screen fades up once as the reader scrolls to it
     use: Reveal
-    how: "`kind=\"rise\"` for one region, `\"stagger\"` for a set of peers; nothing on the first screen is wrapped"
-    say: ["hiện dần khi cuộn tới", "fade in khi scroll", "sections appear on scroll"]
+    how: "`kind=\"rise\"` for one region, `\"stagger\"` for a set of peers; never on the first screen, which must be there at once"
     story: marketing-motion--reveal-rise
-    check: judgement
-cases:
-  - { say: "hiệu ứng khi bấm nút", is: none }
-  - { say: "con số chạy tăng dần", is: count }
-  - { say: "dải logo chạy ngang mãi", is: loop }
-  - { say: "các tầng hệ thống tách ra khi cuộn", is: layer-stack }
-  - { say: "cuộn chữ thì hình đổi theo", is: follow }
-  - { say: "cảnh ghim giữa màn hình trong khi cuộn", is: scroll-stage }
-  - { say: "phần nội dung hiện dần khi cuộn tới", is: enter }

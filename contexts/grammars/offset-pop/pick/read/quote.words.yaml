@@ -1,7 +1,0 @@
-answers: quote.choose.words
-rows:
-  - row: message
-    use: SpeechBubble
-    how: "a `SpeakerTag` under each run; over 160 characters or a block goes on as `Narration` (`speech.choose.form`)"
-    story: offset-pop-replytray--chat
-    check: "type: `MessageBubble` is `NotInOffsetPop`"

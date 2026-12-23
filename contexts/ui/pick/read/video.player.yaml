@@ -1,41 +1,26 @@
 id: video.choose.player
 ask: What plays the moving picture?
+vi: "chèn một video, video hướng dẫn chia chương, tốc độ phát, phát livestream, video nền chạy lặp, phim giới thiệu dựng bằng Remotion"
 look: [a file or drawn by code, whether it has named chapters]
 rows:
   - row: composition
     when: it is a Remotion composition drawn by code, not a file
     use: CompositionPlayer
     how: "from `@starci/grammar/core/ext/remotion`; it draws no controls, the app's own drive its `ref`"
-    not: { Video: "needs a file", "Player of @remotion/player": "does not fill the width at the ratio" }
-    say: ["phim giới thiệu dựng bằng Remotion", "phát composition Remotion", "Remotion player in the page", "product reel drawn by code"]
+    not: { Video: "it needs a file, made again at every change of the words" }
     story: media-compositionplayer--full-width
-    check: "DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO"
-    code: |
-      <CompositionPlayer label="Một đơn hàng đi qua hệ thống" component={Reel} inputProps={{ locale }} ref={player}
-          durationInFrames={450} fps={30} compositionWidth={1920} compositionHeight={1080} loop />
+    check: "DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO (on stories only)"
   - row: chapters
-    when: a recording with two or more named parts to jump to, or a choice of speed
-    if: { parts: [2, null] }
+    when: a recording with named parts to jump to, or one long enough to want another speed
     use: Video
     how: "`chapters`, `rates`, `caption`"
-    not: { Tabs: "one file per chapter" }
-    say: ["video hướng dẫn chia chương", "tua tới từng phần", "video with chapters", "playback speed"]
+    not: { Tabs: "a file per chapter: it stops at the end of each" }
     story: media-video--chapters-and-speed
     check: "type: `title` required; lint no-raw-media"
-    code: |
-      <Video title="Hướng dẫn nối Zalo" sources={[{ src: clip, type: "video/mp4" }]} poster={{ src: still }}
-          chapters={[{ id: "connect", label: "Kết nối", startSeconds: 0 }, { id: "test", label: "Gửi thử", startSeconds: 42 }]}
-          rates={[1, 1.5, 2]} />
   - row: native
     when: any other recording or stream, or a silent loop
-    if: { parts: [0, 1] }
     use: Video
     how: "`sources` in order of preference, a `poster`, `tracks` for speech; a loop takes `autoPlay loop controls={false}`"
-    not: { "video tag": "no lazy load, no HLS, no error state" }
-    say: ["chèn một video", "phát livestream", "video nền chạy lặp", "play an mp4"]
+    not: { Image: "a GIF cannot be paused and is a far bigger file" }
     story: media-image-video-and-illustration--video-native
     check: lint no-raw-media
-cases:
-  - { say: "phim giới thiệu dựng bằng Remotion", is: composition }
-  - { say: "video hướng dẫn chia chương để tua", facts: { parts: 5 }, is: chapters }
-  - { say: "chèn một video bình thường", facts: { parts: 0 }, is: native }

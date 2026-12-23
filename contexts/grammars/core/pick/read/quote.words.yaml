@@ -1,6 +1,0 @@
-answers: quote.choose.words
-rows:
-  - row: message
-    use: MessageBubble
-    not: { Quote: "a thread has sides and senders" }
-    check: judgement

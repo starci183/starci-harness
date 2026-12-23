@@ -1,79 +1,44 @@
 id: action-group.choose.kind
-ask: Several actions stand together - how are they grouped?
-look: [one decision or equal commands, does it wait on a yes, must it stay in reach while the page scrolls]
-see: [menu.choose.placement, button.choose.role]
+ask: Several actions stand together. How are they grouped?
+vi: "nhóm các nút hành động: duyệt hay từ chối yêu cầu, danh sách chờ duyệt, nút lưu và huỷ, thanh lưu thay đổi ghim dưới, phóng to thu nhỏ"
+look: [one decision or equal commands, does it wait for a yes, must it stay in reach while the page scrolls]
 rows:
-  - row: approval-list
-    when: two requests or more wait for a yes
-    if: { waiting: [2, null] }
-    use: Section
-    how: "`kind=\"list\"`, a row each, its own `border` action named for the act; what needs its facts opens as one request"
-    not: { SurfaceCard: "a stack of cards pushes the later requests out of sight" }
-    say: ["danh sách việc chờ duyệt", "nhiều yêu cầu cần duyệt", "pending approvals list"]
-    check: lint starci-fe/no-commit-in-collection-item
-    code: |
-      <Section kind="list" title="Chờ bạn duyệt" empty={<EmptyNotice message="Không có gì chờ duyệt" />} items={waiting.map((w) => ({
-          id: w.id, title: w.what, description: w.whoAndWhy, action: { label: "Duyệt báo giá", press: () => approve(w) } }))} />
   - row: approval-schema
     when: one request waits for a yes and its facts are the fields of a schema (what an agent filled in)
-    if: { waiting: 1, schema: true }
     use: ApprovalCard
     how: "`schema`, `value`, `approve`; `editable` fields are fixed in place; declining goes in `menu`"
-    not: { SurfaceCard: "hand-drawn facts lose the quick edit and the agent's marks", SchemaForm: "a form asks to be filled, this asks for a yes" }
-    see: [schema-form.choose.surface]
-    say: ["duyệt bài agent soạn", "thẻ duyệt kết quả của agent", "approve what the agent wrote"]
+    not: { SurfaceCard: "facts drawn by hand lose the quick edit and the agent's marks", SchemaForm: "it asks to be filled, this asks for a yes" }
     story: catalog-approvalcard--core-light
     check: "type: `approve` is required"
   - row: approval
-    when: one other request waits for a yes; what, who and why are the app's own facts
-    if: { waiting: 1, schema: false }
+    when: one request waits for a yes, and its facts (who, why, how much) must be weighed first
     use: SurfaceCard
-    how: "`label` says what, a `DescriptionList` who and why, `actions`: way out, alternative, `primary` named for the act (\"Duyệt và gửi\", never \"OK\")"
-    not: { AlertDialog: "nothing interrupts; the request waits on the page", Alert: "it is a decision, not a notice" }
-    say: ["thẻ chờ duyệt", "duyệt hoặc từ chối báo giá", "needs approval card", "approve or decline"]
+    how: "`label` says what, a `DescriptionList` who and why, `actions` the way out and a `primary` named for the act (\"Duyệt và gửi\", never \"OK\")"
+    not: { AlertDialog: "it interrupts; this can wait on the page", Alert: "it reports trouble, and nothing is wrong" }
     story: surfaces--needs-approval
-    check: DNA-COMMON-ONE-PRIMARY-PER-REGION
-    code: |
-      <SurfaceCard label="Gửi báo giá cho khách" actions={<>
-          <Button onPress={later}>Để sau</Button>
-          <Button variant="primary" onPress={send}>Duyệt và gửi</Button></>}>
-          <DescriptionList items={[{ id: "who", term: "Người gửi", description: "Linh" }]} />
-      </SurfaceCard>
+  - row: approval-list
+    when: requests wait for a yes and one line each is enough to judge them, or to open the one that needs more
+    use: Section
+    how: "`kind=\"list\"`, a row each with its own `action` named for the act; a lone urgent one may be the page's `primary`"
+    not: { SurfaceCard: "a stack of cards pushes the later requests out of sight" }
+    story: page-examples-core--detail
+    check: lint `starci-fe/no-commit-in-collection-item`
   - row: pinned
-    when: the page's one decision must stay in reach while it scrolls - a phone's main action, chosen rows, unsaved changes
+    when: the page's one decision must stay in reach while it scrolls (a phone's main action, chosen rows, unsaved changes)
     use: PinnedActionBar
-    how: "one `primary` with `width=\"fill\"`, or a `summary` with `dismiss` and `commit`; `visibility=\"always\"` also on a wide screen"
-    not: { Alert: "unsaved changes are a state of this decision, not a notice", BottomNav: "it holds places, never a command" }
-    say: ["thanh lưu dính đáy", "đã chọn 3 dòng thì hiện thanh thao tác", "sticky save bar", "bulk action bar"]
+    how: "one `primary` with `width=\"fill\"`, or `summary` with `dismiss` and `commit`; `visibility=\"always\"` also on a wide screen"
+    not: { Alert: "unsaved changes are part of this decision, not news", BottomNav: "it holds places, never a command" }
     story: compositions-renderers--pinned-action-bar-summary
-    check: judgement
-    code: |
-      <PinnedActionBar label="Thay đổi chưa lưu" visibility="always" summary="Đã sửa 3 tài liệu"
-          dismiss={<Button onPress={discard}>Bỏ</Button>}
-          commit={<Button variant="primary" onPress={save}>Lưu thay đổi</Button>} />
   - row: decision
-    when: the actions end one task and differ in rank - a form, a dialog, a wizard's foot, a page head
+    when: the actions end one task and differ in rank (a form, a dialog, a page head)
     use: Button
-    how: "separate Buttons 8 apart at the trailing edge: way out, alternative, `primary` last (CTA-5), same order at every width"
+    how: "separate buttons: way out, alternative, `primary` last (CTA-5), in the same order at every width"
     not: { DropdownMenu: "a way out must be seen" }
-    say: ["nút hủy và lưu cuối form", "hai nút cuối hộp thoại", "cancel and save buttons", "form footer buttons"]
-    check: lint starci-fe/single-commit-per-render
-    code: |
-      <Cluster gap="inline" justify="end">
-          <Button onPress={cancel}>Hủy</Button>
-          <Button variant="primary" onPress={save}>Lưu</Button>
-      </Cluster>
+    story: page-examples-core--settings
+    check: lint `starci-fe/single-commit-per-render`
   - row: peers
-    when: 2 to 5 commands of equal rank act on one object (zoom in, out, fit) and none destroys anything
+    when: a group of buttons of equal rank acts on one object, as in a toolbar (zoom in, out, fit), and none destroys anything
     use: Cluster
-    how: "`label` names the group; all `border` Buttons, or all IconButtons; from the sixth on, `menu.choose.placement:overflow`"
-    not: { Tabs: "they run commands, none stays selected" }
-    say: ["nhóm nút phóng to thu nhỏ", "thanh công cụ vài nút", "zoom buttons", "toolbar button group"]
-    check: judgement
-cases:
-  - { say: "danh sách nhiều việc đang chờ duyệt", facts: { waiting: 4 }, is: approval-list }
-  - { say: "duyệt một bài do agent soạn", facts: { waiting: 1, schema: true }, is: approval-schema }
-  - { say: "thẻ một yêu cầu chờ duyệt", facts: { waiting: 1, schema: false }, is: approval }
-  - { say: "thanh lưu dính đáy khi cuộn", is: pinned }
-  - { say: "nút hủy và nút lưu ở cuối form", is: decision }
-  - { say: "nhóm nút phóng to, thu nhỏ, vừa khung", is: peers }
+    how: "`label` names the group; all `border` Buttons or all IconButtons; the seldom used go to `menu.choose.placement:overflow`"
+    not: { Tabs: "they run and are over; none stays selected" }
+    see: menu.choose.placement:overflow

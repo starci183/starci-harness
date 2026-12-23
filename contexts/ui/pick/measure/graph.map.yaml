@@ -1,66 +1,42 @@
+# All of them come from `@starci/grammar/core/ext/graph`.
 id: graph.choose.map
 ask: Which graph draws this data?
-look: [what a node is, whether the links are an order of learning, how many items]
+vi: "sơ đồ lượt chạy có rẽ nhánh, sơ đồ dữ liệu ERD, bảng nào nối bảng nào, đồ thị ghi chú, lộ trình học, bản đồ kiến thức theo chủ đề"
+look: [what a node is, whether the links are an order of learning, whether crossing lines would hide it]
 rows:
   - row: run
     when: a node is a step of a workflow or a run, with branches or loops
     use: FlowGraph
-    how: "each node has one of six states, whose words are the app's `statusLabels`; the parent has a height"
+    how: "a `status` on each node, their words in `statusLabels`; give the parent a height"
     not: { Timeline: "it cannot show a branch" }
-    say: ["sơ đồ một lượt chạy", "workflow rẽ nhánh đang chạy tới đâu", "workflow run graph", "approval flow"]
     story: graph-flow-spine-layout-0-64-0--if-yes-no
-    check: judgement
-    code: |
-      <FlowGraph label="Duyệt đơn" nodes={nodes} edges={edges} statusLabels={statusLabels} />
   - row: records
     when: a node is a kind of record, and a relation starts at a field or says one or many
     use: ErdMap
     how: "`field`, `from` and `to` on the relation; `onOpen` opens the records"
-    not: { SchemaMap: "it draws box to box, with no field and no one or many" }
-    say: ["sơ đồ dữ liệu ERD", "bảng nào nối với bảng nào", "ERD", "database tables and relations"]
+    not: { SchemaMap: "it draws box to box: which field, and how many, is lost" }
     story: graph-erdmap-open--large-and-small
-    check: judgement
-    code: |
-      <ErdMap label="Dữ liệu" onOpen={openType}
-          entities={[{ id: "book", label: "Sách", fields: [{ id: "author", label: "Tác giả" }] }, { id: "author", label: "Tác giả" }]}
-          relations={[{ source: "book", field: "author", target: "author" }]} />
   - row: schema
     when: a node is a kind of object, and a relation only says that two of them are linked
     use: SchemaMap
-    how: "an arrow per relation; more than six fields fold under `moreLabel`"
-    not: { ErdMap: "it wants the field each relation starts at" }
-    say: ["các loại đối tượng và quan hệ", "object types of the app", "schema overview"]
-    check: judgement
+    how: "an arrow per relation; it draws the first few fields and folds the rest under `moreLabel`"
+    not: { ErdMap: "its one-or-many marks claim what the data does not say" }
+    story: contracts-graph-no-classname-a03-02--proof
   - row: notes
     when: a node is a note of a vault, placed and sized by the server
     use: KnowledgeGraph
-    how: "`compact` in a side panel; `GraphView` is the older view it replaces"
-    not: { GraphView: "replaced in 0.64.46, kept for apps that still draw it" }
-    say: ["đồ thị ghi chú", "các ghi chú liên kết với nhau", "graph of notes", "graph view like Obsidian"]
+    how: "`compact` in a side panel"
+    not: { GraphView: "the older view, kept only for apps that still draw it" }
     story: vault-knowledge-graph-0-64-46--full
-    check: judgement
   - row: lanes
-    when: a node is something to learn, links say what comes first, 24 items or more
-    if: { learning: true, items: [24, null] }
+    when: a node is something to learn, links say what comes first, and there are so many that lines between them would tangle
     use: KnowledgeLanes
-    how: "one row per cluster, one column per learning step"
-    not: { KnowledgeMap: "dozens of links cross and the order is lost" }
-    say: ["lộ trình học nhiều bài", "học cái gì trước cái gì sau", "learning roadmap", "prerequisites of a big course"]
+    how: "one row per cluster, one column per learning step; a press shows what to learn first"
+    not: { KnowledgeMap: "dozens of lines cross and the order is lost" }
     story: navigation-data-knowledge-lanes-0-64-14--roadmap
-    check: judgement
   - row: clusters
-    when: a node is a topic, a document or a fact in a cluster; as a learning order, under 24 items
-    if: { learning: true, items: [1, 23] }
+    when: a node is a topic, a document or a fact in a cluster; or a small learning order
     use: KnowledgeMap
     how: '`weight` sizes a bubble; a small roadmap takes `directed` links, `showNames` and `linesOn="focus"`'
-    not: { GeoMap: "that is a map of real places" }
-    say: ["bản đồ kiến thức", "bot biết những chủ đề gì", "knowledge map", "topic clusters"]
+    not: { KnowledgeLanes: "columns of steps for things that have no order" }
     story: navigation-data-knowledge-map-by-place-0-64-41--by-place
-    check: judgement
-cases:
-  - { say: "sơ đồ một lượt chạy có rẽ nhánh", is: run }
-  - { say: "sơ đồ dữ liệu ERD", is: records }
-  - { say: "các loại đối tượng và quan hệ giữa chúng", is: schema }
-  - { say: "đồ thị ghi chú trong kho", is: notes }
-  - { say: "lộ trình học rất nhiều bài", facts: { learning: true, items: 60 }, is: lanes }
-  - { say: "bản đồ kiến thức theo chủ đề", facts: { learning: true, items: 12 }, is: clusters }

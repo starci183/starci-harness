@@ -1,39 +1,32 @@
 id: schema-form.choose.surface
 ask: Which component draws a structured result, or what an agent knows?
-look: [fields to write, sentences to read, two that disagree]
-see: action-group.choose.kind
+vi: "trợ lý điền biểu mẫu cùng tôi, form sinh từ schema, hai ghi nhớ mâu thuẫn, danh sách trợ lý nhớ những gì, bàn làm việc của trợ lý"
+look: [fields to write, a request to approve, sentences to read, two that disagree]
 rows:
   - row: fill
     when: a person or an agent writes the fields of a result (a script, a brief, a quote)
     use: SchemaForm
-    how: "one control per field, chosen by the schema; `meters` reads a limit against an array's items"
-    not: { Form: "drawn by hand it drifts from the schema" }
-    say: ["form trợ lý điền cùng", "biểu mẫu sinh từ schema", "a form from a JSON schema", "agent fills the form"]
+    how: "the schema picks each control; `marks` and `proposals` show what the agent wrote; `meters` reads a limit over an array"
+    not: { Form: "drawn by hand it drifts from the schema and loses the agent's marks" }
     story: forms-schema-form-and-agent-surfaces--filled
-    check: judgement
+  - row: approve
+    when: the fields are written and wait for a yes
+    see: action-group.choose.kind:approval-schema
   - row: clash
     when: a new note disagrees with a remembered one
     use: ConflictCard
-    how: the two sides as named groups, the ways to settle at the foot, none of them solid
-    not: { ApprovalCard: "there are two sides, not one request" }
-    say: ["hai ghi nhớ mâu thuẫn", "two notes that disagree", "resolve a memory conflict"]
+    how: "`current`, `proposed` and the `choices`; none is solid, because none is right by default"
+    not: { ApprovalCard: "it asks for one yes, so the other side is never weighed" }
     story: forms-schema-form-and-agent-surfaces--agent-surfaces
-    check: judgement
   - row: memory
-    when: the sentences an agent remembers, each with its kind, source, scope and use
+    when: the sentences an agent remembers, each with its kind, source and scope
     use: Section
-    how: "`kind=\"list\"` of `ListRow`: title, description, meta, an optional action and the overflow menu"
-    not: { SurfaceCard: "peers are rows, not cards" }
-    say: ["trợ lý nhớ những gì", "danh sách ghi nhớ", "what the agent remembers", "agent memory"]
-    check: judgement
+    how: "`kind=\"list\"`: the sentence is the row's `title`, its source and scope the `description`, the rest in `menu`"
+    not: { SurfaceCard: "a card each makes a page of boxes out of sentences to skim" }
+    story: surfaces--section-list
   - row: workbench
-    when: the first tab of an agent whose pack draws nothing for it yet
+    when: the first tab of an agent that has nothing of its own to show yet
     use: Section
-    how: "holds an `EmptyNotice`, over a fallback `Section kind=\"list\"` of recent runs"
-    say: ["tab đầu của trợ lý", "bàn làm việc của trợ lý", "an agent's first tab", "agent workbench"]
-    check: judgement
-cases:
-  - { say: "trợ lý điền biểu mẫu cùng tôi theo schema", is: fill }
-  - { say: "hai ghi nhớ mâu thuẫn nhau, chọn cái đúng", is: clash }
-  - { say: "danh sách những gì trợ lý nhớ", is: memory }
-  - { say: "tab đầu của trợ lý chưa có gì riêng", is: workbench }
+    how: "an `EmptyNotice` that says how to begin; recent runs, if any, as a `Section kind=\"list\"` under it"
+    not: { Page: "it is one tab's content, the page and its head are already there" }
+    story: media-empty-state--first-run-steps

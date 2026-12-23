@@ -1,68 +1,51 @@
+# The first row that is true wins. The reasons are LAYOUT-8 of contexts/ui/composition.md.
 id: list-table.choose.surface
 ask: Does a list stand bare, in one white surface, in a card each, or as a table?
-look: [whether a row is pressed or changed, whether the list is already inside a surface, whether its content is open beside it]
-see: [list-table.choose.role]
+vi: "danh sách để trần hay đặt trong khung trắng, mỗi mục một thẻ, danh sách trong ngăn kéo, cột danh sách cạnh nội dung, danh sách chỉ đọc"
+look: [is a row pressed or only read, is the list already inside a surface, is its content open beside it]
 rows:
   - row: compare
     when: the same facts are compared across the things
     use: DataTable
-    how: "what the table draws, nothing round it, on the page or in a pane"
-    not: { SurfaceCard: "a table is never in a card" }
-    say: ["bảng có cần nền trắng không", "so sánh số liệu giữa các dòng", "does a table need a card around it"]
+    how: it draws its own ground; nothing round it
+    not: { SurfaceCard: "a second frame, and less width for the columns" }
     story: surfaces-table-flat-and-section-head--table-looks-flat
-    check: R351; lint card-is-object
+    check: R351; lint `starci-grammar/card-is-object`
   - row: face
     when: each thing has a face of its own (a logo, a picture, a figure) to recognise and pick
     use: SurfaceCard
-    how: "one card each, in `Grid kind=\"cards\"`"
-    not: { Section: "one surface round them hides that each is a thing" }
-    say: ["mỗi món một thẻ riêng", "từng sản phẩm một ô trắng", "one card per item"]
+    how: "`kind=\"tile\"`, one each, in `Grid kind=\"cards\"`"
+    not: { Section: "one surface round them all hides that each is a thing" }
     story: surfaces--surface-card-tile
-    check: "type: a tile has no `label`; R366"
   - row: column
-    when: a list column with the content it opens in view beside it, also when both stand inside a surface
+    when: a list column with the content it opens in view beside it
     use: Pane
-    how: "bare, a side `Pane` in `PaneGrid`: the surface belongs to the content"
-    not: { SurfaceCard: "a second surface beside the content competes with it" }
-    say: ["cột danh sách bên trái có nền không", "danh sách cạnh nội dung đang mở", "list column next to the open item"]
+    how: "bare, a side `Pane` of `PaneGrid`: the surface belongs to the content"
+    not: { SurfaceCard: "a second surface competes with the content for the eye" }
     story: surfaces-pane-grid-stacked--list-column
-    check: judgement
   - row: stacked
     when: that same column alone in view on a phone, so that it is the page
     use: Pane
-    how: "one surface round the rows, inside the page's gutters; title, filters and tabs above it on the ground; `PaneGrid` does it by itself"
-    not: { SurfaceCard: "never a card per row on a phone" }
-    say: ["trên điện thoại cột danh sách thành cả trang", "danh sách trên mobile có nền trắng không", "list pane stacked on mobile"]
+    how: "one surface round the rows, title and filters above it on the ground; `PaneGrid` does it by itself"
+    not: { SurfaceCard: "a card per row leaves two or three rows on a phone's screen" }
     story: surfaces-pane-grid-stacked--list-column-rows
-    check: judgement
   - row: inside
     when: any other list already inside a surface (a card, a drawer, a dialog, an open fold, the content pane)
     use: Section
     how: "bare, hairlines only; `kind=\"list\"` knows its host"
-    not: { SurfaceCard: "a surface never stands in a surface" }
-    say: ["danh sách trong ngăn kéo", "danh sách nằm trong thẻ", "list inside a drawer", "list inside a card"]
+    not: { SurfaceCard: "a box in a box; the outer one stops meaning anything" }
     story: surfaces-pane-grid-stacked--list-on-page-and-in-card
-    check: lint surface-in-surface; DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
+    check: lint `starci-grammar/surface-in-surface`
   - row: read
     when: on the page, rows that are only read, none pressed or changed
     use: Section
-    how: "bare on the ground, told apart by space and at most a hairline; `kind=\"list\"` with rows that have no action"
-    not: { SurfaceCard: "a surface says it can be acted on" }
-    say: ["danh sách chỉ để đọc", "mấy dòng thông tin không bấm được", "read-only list", "rows with no action"]
-    check: judgement
+    how: "`kind=\"list\"` with rows that have no action: bare on the ground, told apart by space"
+    not: { SurfaceCard: "a surface says it can be acted on, and the reader presses in vain" }
+    story: surfaces-pane-grid-stacked--list-on-page-and-in-card
   - row: act
     when: on the page, rows the reader presses or changes
     use: Section
-    how: "one white surface round the group, as tall as its rows, never one per row; the title stays on the ground; an empty or failed list has none"
-    not: { SurfaceCard: "never wrap the list, nor each row, in a card" }
-    say: ["danh sách bấm được đặt trên nền nào", "các dòng cài đặt bật tắt trong một khung trắng", "one surface around clickable rows"]
-    story: surfaces-pane-grid-stacked--list-on-page-and-in-card
-    check: lint card-is-object, surface-in-surface
-cases:
-  - { say: "bảng dữ liệu có cần nền trắng không", is: compare }
-  - { say: "mỗi món đặt trong một thẻ riêng", is: face }
-  - { say: "cột danh sách bên trái có nền hay không", is: column }
-  - { say: "trên điện thoại cột danh sách thành cả trang", is: stacked }
-  - { say: "danh sách nằm trong ngăn kéo", is: inside }
-  - { say: "danh sách chỉ đọc trên trang, không bấm", is: read }
-  - { say: "danh sách bấm được đặt trên nền nào", is: act }
+    how: "`kind=\"list\"` draws one white surface round the group; the title stays on the ground; an empty or failed list has none"
+    not: { SurfaceCard: "a card per row breaks one list into many things" }
+    story: page-examples-core--settings
+    check: lint `starci-grammar/card-is-object`, `starci-grammar/surface-in-surface`

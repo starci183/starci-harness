@@ -2,11 +2,7 @@ answers: message-bubble.choose.thread
 rows:
   - row: assistant
     use: AiChatThread
-    how: "from `@starci/grammar/core/ext/chat`; the app keeps `messages` and `isRunning`, passes every word in `labels`"
-    not: { ChatFrame: "a hand-built thread and composer for an assistant", MessageBubble: "an assistant's answer is plain markdown, no bubble" }
+    how: "from `@starci/grammar/core/ext/chat`; the app keeps `messages` and `isRunning`, and passes every word in `labels`"
+    not: { ChatFrame: "streaming, stop, retry and tool calls must all be built by hand" }
     story: navigation-data-ai-chat--conversation
-    check: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
-    code: |
-      <AiChatThread messages={messages} isRunning={isRunning} onSend={send} onStop={stop} labels={{
-          placeholder: "Hỏi trợ lý", send: "Gửi", stop: "Dừng", retry: "Thử lại", copy: "Chép", thinking: "Đang nghĩ",
-          toolRunning: "Đang chạy", toolDone: "Xong", toolError: "Lỗi" }} />
+    check: "type: `onSend` and `labels` required"

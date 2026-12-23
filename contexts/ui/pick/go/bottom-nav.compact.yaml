@@ -1,41 +1,25 @@
 id: bottom-nav.choose.compact
 ask: How does the reader reach the app's places on a phone?
-look: [how many places a person opens every day, how many places there are]
+vi: "thanh điều hướng dưới cùng trên điện thoại, menu dưới có nút Thêm, menu ngăn kéo mở từ cạnh, app nhiều mục"
+look: [which places a person opens every day, do they all fit under the thumb]
 rows:
   - row: few
-    when: 3 to 5 places in all, opened every day
-    if: { daily: true, places: [3, 5] }
+    when: every place is opened daily and all fit side by side under the thumb
     use: BottomNav
-    how: the `compactNavigation` of `WorkspaceShell`, nowhere else; it draws below 48rem only
-    not: { Tabs: "a tab row at the foot is refused; the bar is the shell's" }
-    say: ["thanh menu dưới trên điện thoại", "thanh điều hướng dưới cùng", "bottom tab bar on mobile"]
+    how: "the `compactNavigation` of `WorkspaceShell`; it takes 3 to 5 places and shows on a phone only"
+    not: { Tabs: "a tab bar switches the views of one page, not the places of an app" }
     story: compositions-bottom-nav-0-46-0--phone
-    check: DNA-COMMON-NO-BOTTOM-TABS
-    code: |
-      <WorkspaceShell primaryLabel="Nội dung" primary={children} compactNavigationLabel="Điều hướng"
-          compactNavigation={<BottomNav selectedKey="home" items={[
-              { id: "home", label: "Tổng quan", source: HomeGlyph, href: "/home" },
-              { id: "work", label: "Việc", source: BellGlyph, href: "/work", badge: 3, badgeLabel: "3 việc chờ bạn", badgeTone: "danger" },
-              { id: "me", label: "Tôi", source: UserGlyph, href: "/me" }]} />} />
+    check: a development error outside 3 to 5 places
   - row: more
-    when: more than 5 places, and some of them are opened every day
-    if: { daily: true, places: [6, null] }
+    when: some places are opened daily, and there are more than the bar can hold
     use: BottomNav
-    how: "`items` holds 2 to 4 daily places, `more` the rest: its place opens a bottom `Drawer` that lists them"
-    not: { Menu: "a popover at the foot of a phone covers what it lists" }
-    say: ["menu dưới có nút Thêm", "app nhiều mục quá thanh dưới không đủ chỗ", "bottom bar with a More button"]
+    how: "the daily ones in `items`, the rest in `more`, which opens a sheet; the \"more\" place counts as one of the 5"
+    not: { DropdownMenu: "a popover at the foot of a phone covers what it lists" }
     story: compositions-bottom-nav-0-46-0--more-sheet
-    check: DNA-COMMON-NO-BOTTOM-TABS
+    check: a development error outside 3 to 5 places
   - row: drawer
     when: no place is opened every day, whatever their number
-    if: { daily: false }
     use: WorkspaceShell
-    how: "`navigationDrawer` holding `Sidebar presentation=\"drawer\"`: it opens from the leading edge; no bar at the foot"
-    not: { BottomNav: "a bar for places nobody opens daily takes the thumb's room" }
-    say: ["nút ba gạch mở menu trên điện thoại", "menu trượt từ bên trái", "hamburger menu on mobile"]
+    how: "`navigationDrawer` holding `Sidebar presentation=\"drawer\"`; no bar at the foot"
+    not: { BottomNav: "places nobody opens daily take the thumb's room on every page" }
     story: compositions-app-shell--mobile-drawer
-    check: judgement
-cases:
-  - { say: "thanh menu dưới trên điện thoại, bốn mục", facts: { daily: true, places: 4 }, is: few }
-  - { say: "menu dưới trên điện thoại, nhiều mục quá phải có nút Thêm", facts: { daily: true, places: 8 }, is: more }
-  - { say: "trên điện thoại bấm nút ba gạch mới mở menu", facts: { daily: false }, is: drawer }

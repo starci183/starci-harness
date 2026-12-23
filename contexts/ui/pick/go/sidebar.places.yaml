@@ -1,47 +1,30 @@
 id: sidebar.choose.places
 ask: What carries the places of a whole app or site, on a wide screen?
-look: [is the reader signed in, how many places, do the places stand in groups]
+vi: "menu chính của ứng dụng: thanh bên trái, thanh trên cùng, đầu trang web giới thiệu, menu xổ nhiều liên kết, các mục theo nhóm"
+look: [is the reader signed in, does one line hold every place, do the places fall into groups]
+see: bottom-nav.choose.compact
 rows:
   - row: site
-    when: a public site with no account; a link in its bar opens a panel of more links
+    when: a public site; an entry of its bar opens a panel of more links
     use: SiteHeader
     how: "`entries` as data (a link, or a `menu`), one `primary` action; it draws its own sheet on a phone"
     not: { Sidebar: "a visitor has no workspace to move around in" }
-    say: ["thanh menu trang chủ có menu xổ xuống", "header website giới thiệu", "website header with a mega menu"]
     story: compositions-site-header-0-64-65--wide-menu-open-1280
-    check: judgement
   - row: site-links
-    when: a public site with no account; every entry of its bar is one plain link
+    when: a public site; every entry of its bar is one plain link
     use: TopBar
-    how: "`fit` with `navigationItems`, `actionItems`, `overflowLabel`: what does not fit the row moves into its menu"
+    how: "`fit` with `navigationItems`, `actionItems`, `overflowLabel`: what does not fit moves into its menu"
     not: { Cluster: "a hand-built row of links wraps or is cut on a phone" }
-    say: ["header có vài link và nút đăng nhập", "thanh trên cùng của landing page", "simple site header with links"]
     story: surfaces-top-bar-fit--top-bar-fit-few-actions
-    check: judgement
   - row: sidebar
-    when: a signed-in app whose places stand in named groups, or are more than 5
-    if: { signedIn: true, places: [6, null] }
+    when: a signed-in app whose places fall into groups, or are too many for one line
     use: Sidebar
-    how: the `navigation` of `WorkspaceShell`; `groups` as data, settings last; collapsed it is an icon rail
-    not: { Tabs: "a tab bar holds the views of one subject, not every place of an app", Menu: "a menu hides the places behind a press" }
-    say: ["menu bên trái của app", "thanh điều hướng bên trái", "app sidebar navigation", "left nav for the dashboard"]
+    how: "the `navigation` of `WorkspaceShell`; `groups` as data, settings last; collapsed it is an icon rail"
+    not: { TopBar: "places that do not fit the line are hidden, and groups cannot be told apart" }
     story: compositions-app-shell--expanded
-    check: judgement
-    code: |
-      <WorkspaceShell viewport="fixed" primaryLabel="Nội dung" primary={children} navigationLabel="Điều hướng"
-          navigation={<Sidebar label="Điều hướng" selectedKey="home" groups={[
-              { id: "main", label: "Chính", items: [{ id: "home", label: "Tổng quan", source: HomeGlyph, href: "/home" }] },
-          ]} />} />
   - row: bar
-    when: a signed-in app of 2 to 5 places in one flat list, with no sidebar
-    if: { signedIn: true, places: [2, 5] }
+    when: a signed-in app of a few places in one flat list
     use: TopBar
-    how: "`subnavigation` holding link `Tabs`; `measure=\"page\"` so the mark, the tabs and the page title start on one edge"
-    not: { Sidebar: "a column for four links takes the width the page needs" }
-    say: ["menu nằm ngang trên đầu app", "app không có sidebar", "top navigation between app pages"]
-    check: judgement
-cases:
-  - { say: "thanh menu trang chủ, mở ra bảng nhiều link", is: site }
-  - { say: "header trang giới thiệu chỉ có vài link", is: site-links }
-  - { say: "menu bên trái của app có nhiều nhóm mục", facts: { signedIn: true, places: 9 }, is: sidebar }
-  - { say: "menu ngang trên đầu app, bốn mục", facts: { signedIn: true, places: 4 }, is: bar }
+    how: "`subnavigation` holding link `Tabs`; `measure=\"page\"` puts the mark, the tabs and the page title on one edge"
+    not: { Sidebar: "a whole column for a few links takes the width the page needs" }
+    story: compositions-renderers--top-bar-subnavigation

@@ -13,7 +13,7 @@ Which component: [pick/go/tabs.role](../pick/go/tabs.role.yaml) `tabs.choose.rol
 
 **The switch** (`tabs.choose.role:switch`, "7 days / 30 days", "Day / Week / Month") is HeroUI's primary variant. It is the `action` of the `Section` that holds the data it switches, at the end of its head row, or, for the mode of one row ("Auto | Ask" on an ability row), that row's `control`; never loose in a page body, a pane or a drawer, never joined buttons. `starci-grammar/tabs-switch-zone` refuses it elsewhere; `starci-fe/no-primary-tabs-misuse` (R380) refuses items beyond two to four, a `count`, an `href` or `isAttention`: the type refuses `href` too, and a development throw catches what the type cannot see.
 
-**The filter strip** (`tabs.choose.role:filter`) is drawn as the page tabs, except in the toolbar tier (`tabs.choose.placement:toolbar`), where level 2 is compact: 32 high, 8 between labels, no line of its own (owner 2026-12-02).
+**The filter strip** (`tabs.choose.role:filter`) is drawn as the page tabs, except in the toolbar tier (`tabs.choose.placement:toolbar`), where level 2 is compact: 8 between labels, no line of its own, its target 40 like every control (owner 2026-12-02).
 - Its `count` is a 12px chip in the tab's `count` slot, never written into the label as "· N". It is neutral, selected or not; the accent soft pair is ONLY for a tab marked `isAttention`, work waiting for the owner (to handle, to approve, an error).
 - A filter tab keeps a neutral 0; a page tab at layers 1 and 2 hides the chip at 0.
 - A strip wider than its row scrolls sideways inside its own scroller with fading edges, every tab kept, the selected one scrolled into view; one tab is always selected. It never folds into a "+n" menu, which hides groups at 390.
@@ -66,8 +66,8 @@ On a wide screen it hugs its labels. The app passes nothing for either. The stri
 
 ## Size
 No size prop: the bar lands on `md` ([../scale.md](../scale.md)). Every tab is 14 with a 40 high target (the control step) and one
-selected weight, 500, plus the underline, whatever the layer: page tabs, region tabs, filter tabs and the pill alike; the one smaller step is level 2 in the
-toolbar tier (32 high, the same text), told by its position under the level-1 line (FONT-7 in
+selected weight, 500, plus the underline, whatever the layer: page tabs, region tabs, filter tabs, the pill and level 2 in the
+toolbar tier alike (FONT-7 in
 [../presentation.md](../presentation.md#type); measure `check:type`, `packages/grammar/scripts/check-type-roles.mts`). A set is never drawn one size smaller than the set above it; the layer is
 told by position and by the separator, not by type size, so a second row never reads as a footnote of the first. The pane line rule: region tabs inside a pane (a `Tabs` strip that ends a `PaneSection`) sit on ONE full-width separator, the
 band's bottom edge through the pane inset; the strip draws no short line of its own, no padding stands under it, and the
@@ -102,7 +102,7 @@ Spacing under a tab line (`--grammar-tab-line-gap`, 16): under a `Page` header t
 border (the line the page tabs stand on), not a region step. Owner: `packages/grammar/src/common/styles.css` (the page body rule beside `--grammar-tab-line-gap`).
 
 The second layer is row 2 of the tuple, drawn on the toolbar tier (owner 2026-12-02): inside the sticky band, 8 under row 1's line, its compact filter
-tabs (32 high, no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
+tabs (no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
 above the band's closing hairline; the list follows 8 below that line. `header.subTabs` is a deprecated alias of `tabs[1]`. A level-2 strip never stands loose in the
 page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a
 `Page`, `Pane` or `PaneSection` outside a header row of its own or, `kind="filter"`, a `Section`'s `filter` row ([list-table.md](list-table.md) "Filter row").

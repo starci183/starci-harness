@@ -1,49 +1,39 @@
+# The shape says the job before a word is read (TOON-2).
 id: offset-pop-objects.choose.shape
 ask: What is this thing on the screen, by its shape?
-look: [entered, earned or only read, has a lesson just ended, how many steps]
+vi: "vé vào bài học hôm nay, màn hình chúc mừng học xong, nhãn dán đã được trong chương, huy hiệu, tiến độ cả khoá học, thẻ chỉ để đọc"
+look: [entered, earned or only read, has a lesson just ended]
 rows:
   - row: enter
-    when: the reader goes into it (the current lesson, a round, a booking)
+    when: the reader goes into it (a lesson, a round, a booking), and no road on the screen leads there
     use: Ticket
-    how: at most one unused on a screen; it fills the column's width
-    not: { SurfaceCard: "flat, for an object only read" }
-    say: ["vé vào bài học hôm nay", "bấm vào để bắt đầu bài", "enter the current lesson"]
+    how: "at most one unused on a screen; it fills the column's width. On a `Journey` the current stop is the way in, its `action` the button"
+    not: { SurfaceCard: "flat: it does not ask to be pressed" }
     story: offset-pop-ticket--ready
     check: "type: `action` required"
   - row: finish
     when: a lesson has just ended
     use: FinishScreen
     how: a job screen with no navigation, its buttons at the bottom
-    not: { Dialog: "it is the screen, not a layer" }
-    say: ["màn hình hoàn thành bài học", "chúc mừng học xong", "lesson finished screen"]
-    story: offset-pop-finishscreen--with-sticker
+    not: { Dialog: "the best moment of the lesson, over a dimmed question" }
+    story: page-examples-offset-pop--lesson-finished
     check: "type: `ticket` and `primaryAction` required"
   - row: earned
     when: the progress of one chapter of at most six steps
-    if: { steps: [1, 6] }
     use: StickerAlbum
-    how: six places share the width, a dashed hole where one is missing
-    not: { Badge: "a tag states, it is not earned" }
-    say: ["huy hiệu đã được trong chương", "bộ nhãn dán sưu tập", "stickers earned in a chapter"]
+    how: a dashed hole stands where one is missing
+    not: { Badge: "it states; nothing in it was earned" }
     story: offset-pop-stickeralbum--some
-    check: development error above six
+    check: "it throws above six `items`"
   - row: long
-    when: the progress of more than six steps
-    if: { steps: [7, null] }
+    when: the progress of a longer chapter or a whole course
     use: Progress
     not: { StickerAlbum: "it has six places" }
-    say: ["tiến độ cả khoá học", "đã học bao nhiêu phần khoá", "progress of a whole course"]
-    check: development error above six
+    story: offset-pop-journey--progress-bars
+    see: state.choose.progress:share
   - row: read
     when: an object that is only read
     use: SurfaceCard
-    how: flat; or words on the ground
-    not: { Ticket: "a wall says press me" }
-    say: ["thẻ chỉ để đọc", "thông tin không bấm được", "a card only read"]
-    check: judgement
-cases:
-  - { say: "vé vào bài học hôm nay", is: enter }
-  - { say: "màn hình chúc mừng học xong bài", is: finish }
-  - { say: "nhãn dán đã được trong chương này", facts: { steps: 6 }, is: earned }
-  - { say: "tiến độ của cả khoá học", facts: { steps: 20 }, is: long }
-  - { say: "thẻ chỉ để đọc, không bấm được", is: read }
+    how: flat; often plain words on the ground are enough
+    not: { Ticket: "its wall says press me, and nothing happens" }
+    story: page-examples-offset-pop--detail

@@ -1,66 +1,41 @@
 id: message-bubble.choose.part
 ask: What is this piece of a chat between people?
+vi: "bong bóng chat, đang soạn tin, trả lời tin nhắn cũ, đã gửi đã xem, thả tim ghim thu hồi tin nhắn, thẻ đặt lịch trong chat, ngày giữa các tin nhắn, chưa có tin nhắn"
 look: [is it a message or something about one, words or facts, sent or still being written]
 rows:
   - row: empty
     when: the thread has been read and holds no message
     use: EmptyNotice
-    how: "in `ChatFrame empty`, centred in the message area; a first read is `isLoading`, never `empty`"
-    say: ["chưa có tin nhắn nào", "đoạn chat trống", "no messages yet"]
+    how: "in `ChatFrame empty`; a first read is `isLoading`, never `empty`"
     story: navigation-data-chat-parts--empty-notice-in-thread
-    check: judgement
+    see: empty-state.choose.cause
   - row: day
     when: the next message was sent on another day than the one above it
     use: Divider
     how: "with the day as its `label`, between the two messages"
-    say: ["ngày giữa các tin nhắn", "vạch chia ngày trong chat", "day divider in the chat"]
-    check: judgement
+    not: { Badge: "a floating pill reads as a state of the message beside it" }
+    story: leaves--divider
   - row: writing
     when: someone is writing right now and has sent nothing yet
     use: TypingDots
-    how: "as the `body` of the writer's own bubble, with avatar and name; the answer replaces it in place"
+    how: "as the body of the writer's own bubble, with avatar and name; the answer replaces it in place"
     not: { Spinner: "it says loading, not that a person is writing" }
-    say: ["đang soạn tin", "ba chấm đang gõ", "typing indicator"]
     story: chat-typingdots--states
-    check: judgement
   - row: reply
     when: a message answers an earlier one and other messages stand between the two
     use: ReplyStrip
-    how: "first line of the answer's `body`; `onPress` scrolls to the original; no strip when the original is right above"
-    not: { Quote: "a box in the bubble; the strip is one line" }
-    say: ["trả lời tin nhắn cũ", "trích tin nhắn đang trả lời", "reply to a message"]
+    how: "first line of the answer's `body`; `onPress` scrolls to the original; none when the original is right above"
+    not: { Quote: "a box in the bubble, heavier than the answer" }
     story: navigation-data-chat-parts--reply-strips
-    check: judgement
   - row: delivery
     when: "a fact about sending one message: queued, sent, failed, delivered, seen by"
-    use: MessageStatus
-    how: "in the bubble's `footer`; `kind=\"receipt\"` or `\"transport\"`: `message-status.choose.fact` on the page"
-    not: { Text: "a muted line that only imitates it", Chip: "delivery is not the message's state of work" }
-    say: ["đã gửi, đã xem", "tin nhắn gửi lỗi", "seen by", "delivery status"]
-    story: compositions-message-delivery--native-states
-    check: type
+    use: by-grammar
   - row: commands
     when: "things done TO one message: react, reply, copy, pin, recall"
-    use: MessageActions
-    how: "through `MessageBubble messageActions`, never placed by hand; chosen emoji go in `reactions`"
-    not: { Button: "a row of buttons under every message" }
-    say: ["thả tim tin nhắn", "ghim hoặc thu hồi tin nhắn", "react to a message", "message hover menu"]
-    story: navigation-data-chat-parts--reactions
-    check: judgement
+    use: by-grammar
   - row: card
     when: "a message with a title and facts or actions: a new lead, a booking, a job cancelled, a system notice"
     use: by-grammar
-    say: ["thẻ thông tin khách trong chat", "thông báo trong chat làm thành card", "booking card in the chat", "rich message"]
   - row: words
     when: a message that is words, a link, a mention or a short list
     use: by-grammar
-    say: ["bong bóng chat", "tin nhắn của tôi bên phải", "chat bubble"]
-cases:
-  - { say: "cuộc trò chuyện chưa có tin nhắn nào", is: empty }
-  - { say: "ngày nằm giữa các tin nhắn", is: day }
-  - { say: "bên kia đang soạn tin", is: writing }
-  - { say: "trả lời một tin nhắn cũ", is: reply }
-  - { say: "tin đã gửi hay đã xem", is: delivery }
-  - { say: "thả tim một tin nhắn", is: commands }
-  - { say: "thẻ thông tin khách mới trong chat", is: card }
-  - { say: "bong bóng chat có chữ", is: words }

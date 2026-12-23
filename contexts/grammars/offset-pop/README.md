@@ -6,6 +6,9 @@ hard edge under them), one pink for the decision, and motion that answers the fi
 and moves its own way inside its scope, it has components Core does not have, and it does not have some of Core's. What it never changes is the
 vendor's behaviour underneath: role, keyboard, focus order and names (`parity: custom`).
 
+**Way in.** A screen: [think](../../ui/think.md), then the top of [layout.md](layout.md) and its one page nearest the job, then [pick.md](pick.md) (every choice, one line each, its own answers included) and one choice file per part.
+An audit: [audit](../../ui/audit.md). The rest of this file is for whoever asks why.
+
 Owners: values `@starci/grammar src/offset-pop/dna.ts` (`OFFSET_POP_DNA`: the contract shape plus the `offset`
 group), the default palette as HeroUI tokens `src/offset-pop/theme.css` (optional), bindings `src/offset-pop/styles.css`, component paint `src/offset-pop/components-{forms,overlays,navigation,content}.css` and, over them, the `toon-*.css` sheets,
 root `OffsetPopGrammarRoot`. The laws `offset-pop` keeps beyond the common
@@ -39,7 +42,7 @@ The owner approved these on 2026-12-22. Each can be checked on the picture or in
 | Core has | Offset Pop has instead | Why |
 | --- | --- | --- |
 | `Stepper` | `Journey` (`kind="road"` or `"strip"`) | on a phone the reader asks where I am and what I do now, not for a row of circles |
-| `Select`, `ComboBox` | `RadioGroup` for 2 or 3 short names, `PickRow` for 4 to 8, a `SearchField` over a list on its own screen beyond | a small popover hides the choices; keys as wide as the column show them |
+| `Select`, `ComboBox` | `RadioGroup` for 2 or 3 short names, `PickRow` from about four on, a `SearchField` over a list on its own screen when one sheet cannot show them all | a small popover hides the choices; keys as wide as the column show them |
 | `Slider` | `NumberField`, or keys with ready levels | the thumb covers the handle |
 | `MessageBubble` | `SpeechBubble`, `SpeakerTag`, `Narration` | the tail and the shape say who speaks and how; long words leave the bubble |
 | `AiChatThread`, `CardKeyboard` | `SpeechBubble` and `ReplyTray`, steps as a `Journey` | the answers stand under the thumb |
@@ -50,11 +53,11 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 ## Situations only here
 
 The situations only this family has, each with its component, stand in [pick/](pick/) beside the answers this family gives itself to a row of [ui/pick](../../ui/pick/index.yaml);
-`starci contexts pick "<the request>" --grammar offset-pop` reads both.
+[pick.md](pick.md) lists both.
 
 | Choice | Answers with | Page |
 | --- | --- | --- |
-| [offset-pop-keys.choose.role](pick/choose/offset-pop-keys.role.yaml) | `TokenBank`, `CheckBar`, `PickRow` | [keys](components/keys.md) |
+| [offset-pop-keys.choose.role](pick/choose/offset-pop-keys.role.yaml) | `TokenBank`, `CheckBar`, `GradedChoice` | [keys](components/keys.md) |
 | [offset-pop-objects.choose.shape](pick/state/offset-pop-objects.shape.yaml) | `Ticket`, `StickerAlbum`, `FinishScreen` | [objects](components/objects.md) |
 | [journey.choose.role](pick/state/journey.role.yaml) | `Journey` | [journey](components/journey.md) |
 | [speech.choose.form](pick/talk/speech.form.yaml), [speech.choose.tray](pick/talk/speech.tray.yaml) | `SpeechBubble`, `Narration`, `ReplyTray` | [speech](components/speech.md) |

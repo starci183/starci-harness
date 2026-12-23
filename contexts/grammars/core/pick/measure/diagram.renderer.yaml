@@ -1,7 +1,0 @@
-answers: diagram.choose.renderer
-rows:
-  - row: list
-    use: Stepper
-    how: "not a diagram"
-    not: { FlowGraph: "a canvas to pan for what a list says" }
-    check: judgement

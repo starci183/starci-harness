@@ -1,19 +1,24 @@
 answers: message-bubble.choose.part
 rows:
+  - row: delivery
+    use: MessageStatus
+    how: "in the bubble's `footer`; `kind=\"receipt\"` or `\"transport\"`: message-status.choose.fact"
+    not: { Text: "a muted line looks the same for sent and for failed" }
+    story: compositions-message-delivery--native-states
+    check: "type: each `kind` takes its own states"
+  - row: commands
+    use: MessageActions
+    how: "through `MessageBubble messageActions`, never placed by hand; chosen emoji go in `reactions`"
+    not: { Button: "a row of buttons under every message drowns the talk" }
+    story: navigation-data-chat-parts--reactions
   - row: card
     use: MessageBubble
-    how: "`content=\"card\"`: `Text`, `Badge`, `DescriptionList` in `body`, actions in `keyboard`, never `Button`s; no known payload, then `format=\"markdown\"`"
-    not: { SurfaceCard: "a card inside a bubble doubles the edges", Alert: "a notice in the thread is a message" }
+    how: "`content=\"card\"`: `Text`, `Badge`, `DescriptionList` in `body`, actions in `keyboard`, never `Button`s; an unknown payload is `format=\"markdown\"`"
+    not: { SurfaceCard: "a card inside a bubble doubles the edges", Alert: "a banner has no sender and no place in the thread" }
     story: navigation-data-chat-parts--message-cards
-    check: type
-    code: |
-      <MessageBubble content="card" author="Sales" isAgent avatar={avatar}
-          body={<Stack gap="inline"><Text role="label.item">Đặt bàn số 4</Text>
-              <DescriptionList items={[{ id: "time", term: "Giờ", description: "19:30" }]} /></Stack>}
-          keyboard={{ kind: "rows", label: "Duyệt đặt bàn", rows: [[{ id: "ok", label: "Duyệt", kind: "primary", onPress: approve }]] }} />
+    check: "type: `keyboard` only with `content=\"card\"`"
   - row: words
     use: MessageBubble
     how: "`side=\"outgoing\"` for the reader's own or their draft, `\"incoming\"` for anyone else; an attachment goes in `footer`"
-    not: { SurfaceCard: "no screen draws its own bubble" }
+    not: { SurfaceCard: "a box has no side: who spoke must be read" }
     story: compositions-renderers--message-bubble
-    check: judgement

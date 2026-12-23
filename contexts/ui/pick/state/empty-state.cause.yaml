@@ -1,105 +1,80 @@
+# One reason is said once on a page, and one state has one look there: a failed read, an empty one and one not set up never take three shapes.
 id: empty-state.choose.cause
-ask: A page, a region or a value has nothing to show. What stands there?
-look: [how much is missing, why it is missing, whether several parts share the reason]
+ask: A page, a region or a value has nothing to show. What stands there, once for each reason?
+vi: "danh sách chưa có gì, trang trống lần đầu vào, không tải được dữ liệu, lọc không ra kết quả, chưa kết nối, đã xử lý hết việc, trang 404, nhiều ô cùng trống"
+look: [why it is missing, whether several parts share that reason, how much is missing]
 rows:
   - row: system-page
     when: the address does not exist (404) or the server broke the whole page (500)
     use: EmptyNotice
-    how: "`scope=\"page\"` with `systemPage` and its `illustration`, the only two pages with art; the app's shared NotFoundNotice and ErrorNotice draw it"
-    not: { Alert: "there is no page left for it to speak about" }
-    say: ["trang 404", "trang báo lỗi máy chủ", "not found page", "500 error page"]
+    how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art; the app's shared NotFoundNotice and ErrorNotice draw it"
     story: media-empty-state--not-found-page
     check: "type: an `illustration` only with `systemPage`"
   - row: several
-    when: two or more regions of one page are empty, not ready or not read for ONE reason
+    when: parts of one page are empty, not ready or not read for ONE reason
     use: EmptyNotice
-    how: one notice in the place of them all, saying the reason once with its one action; `scope="page"` when nothing else is left on the page
-    not: { Alert: "a banner over empty regions says the reason once more, not once" }
-    say: ["trang có ba ô trống cùng lúc", "chưa kết nối nên mục nào cũng trống", "every section is empty", "whole dashboard has no data"]
-    check: judgement
+    how: "one notice in the place of them all, its reason and its action once, chosen by the rows below; `scope=\"page\"` when nothing else is left"
+    not: { Section: "a notice in each: the reader reads one reason three times and looks for three repairs" }
+    story: media-empty-state--page-state
   - row: failed-value
     when: one value in a row of settings or facts could not be read, the rest of the list could
     use: Section
-    how: "its list row stays: \"Chưa tải được\" as its value, \"Thử lại\" as its button; two failed values are two such rows, never a banner"
-    not: { Alert: "nothing was read, so it has no bad news to tell" }
-    say: ["một dòng cài đặt không tải được", "một giá trị bị lỗi", "one value failed to load"]
-    check: judgement
-    code: |
-      { id: "owner", title: "Người phụ trách", value: "Chưa tải được", action: { label: "Thử lại", press: retry } }
+    how: "its row stays: \"Chưa tải được\" where the value stands, \"Thử lại\" as its button; two failed values are two such rows"
+    not: { Alert: "a banner far from the row, over a list that works" }
+    story: page-examples-core--part-not-read
   - row: failed
-    when: a page or a region could not be read, for any reason (network, server, no right, deleted), and no older data is on screen
+    when: a page or a region could not be read (network, server, no right, deleted), and no older data is on screen
     use: EmptyNotice
-    how: "`isError` and its `reason`, drawn like an empty one, in the middle when alone in a page, pane or drawer; the title stays. \"Thử lại\" only for `failed`, `offline`"
-    not: { Alert: "it speaks about content that was read", Toast: "it goes away and the hole stays" }
-    say: ["tải dữ liệu bị lỗi", "không tải được danh sách", "failed to load", "không có quyền xem trang này"]
+    how: "`isError` and `reason`, or the `error` of the part that holds it: drawn like an empty one, the title stays. \"Thử lại\" only for `failed` and `offline`"
+    not: { Alert: "it speaks about content that was read; here the hole stays below it", Toast: "it goes away, the hole stays" }
     story: media-empty-state--read-failed-by-reason
-    check: no-swr-default-array
-    code: |
-      <EmptyNotice isError reason={reason} message="Chưa tải được luồng việc"
-          description="Kiểm tra mạng rồi thử lại." actionLabel="Thử lại" onAction={retry} />
+    check: lint no-swr-default-array
   - row: filtered
-    when: a filter or a search is on and matches nothing; or a small panel, a palette or a sub-section has nothing
+    when: a filter or a search is on and matches nothing
     use: EmptyNotice
-    how: "`mark=\"none\"`: one muted line at the start of the list, no icon, no card; its action clears the filter"
-    not: { Illustration: "nothing is missing, the filter hides it; no icon either" }
-    say: ["lọc không ra kết quả", "tìm không thấy gì", "no search results", "no matches for this filter"]
+    how: "`mark=\"none\"`: one muted line where the list starts; its action clears the filter"
+    not: { Illustration: "nothing is missing, the filter hides it" }
     story: media-empty-notice-line-page-title-and-the-retry-0-48-0--plain-line-no-match
     check: "type: `media` is refused with `mark=\"none\"`"
-    code: |
-      <EmptyNotice mark="none" message="Không có đơn nào khớp" actionLabel="Bỏ lọc" onAction={clear} />
   - row: all-clear
     when: it is empty because nothing waits on the reader, and that is good news
     use: EmptyNotice
     how: "`isAllClear`: the check, the words, no action"
-    not: { Toast: "the state lasts as long as the list is empty" }
-    say: ["đã xử lý hết việc", "không còn gì chờ duyệt", "all caught up", "inbox zero"]
+    not: { Toast: "the news lasts as long as the list is empty" }
     story: media-empty-state--all-clear
     check: "type: every action, `steps` and `media` are refused with `isAllClear`"
   - row: drawing
-    when: a chart, a map or a graph has no data
+    when: a chart, a map or a schedule has no data
     use: EmptyNotice
-    how: the drawing still renders what is known; the notice stands under it in its region
-    say: ["biểu đồ chưa có dữ liệu", "bản đồ trống", "chart with no data"]
-    check: judgement
+    how: "in the view's own `empty` (a chart of `core/ext/recharts` takes words in `emptyLabel`); the view decides whether its frame stays"
+    not: { SurfaceCard: "a second box round a view that already answers for its empty state" }
+    story: navigation-data-schedulegrid--empty-and-error
+    check: "type: `empty` or `emptyLabel` is required on charts, maps and schedules"
   - row: not-ready
     when: nothing can come until something is set up or paid for (a connection, a key, a plan)
     use: EmptyNotice
-    how: "the state in plain words and the one next step as its action; 2 to 5 steps go in `steps`. For one item of a list: chip.choose.repeat `exception`"
-    not: { Alert: "nothing broke, it is not set up yet" }
-    say: ["chưa kết nối Zalo", "cần cài đặt trước khi dùng", "connect an account first", "paywall"]
+    how: "the state in plain words, the one next step as its action; `steps` (two to five) for a short setup. One item of a list: chip.choose.repeat `exception`"
+    not: { Alert: "nothing broke, and red makes a newcomer think it did" }
     story: media-empty-state--first-run-steps
-    check: DNA-COMMON-EMPTY-ACTIONS
     see: chip.choose.repeat:exception
-    code: |
-      <EmptyNotice message="Chưa kết nối Zalo" description="Kết nối xong, tin nhắn của khách sẽ hiện ở đây."
-          actionLabel="Kết nối Zalo" actionHref="/settings/channels" actionEndArrow />
+    check: "a development error outside two to five `steps`; DNA-COMMON-EMPTY-ACTIONS (on stories only)"
   - row: first-run
     when: the whole page has never held anything, and the reader can make the first one now
     use: EmptyNotice
-    how: "`scope=\"page\"`: the subject's own icon, one sentence, one way to start, in the middle of the page"
-    not: { Illustration: "art stands on the 404 and the 500 only", SurfaceCard: "a box round nothing is the loudest thing on the page" }
-    say: ["lần đầu vào chưa có gì", "trang trống", "empty page for a new user", "first visit"]
+    how: "`scope=\"page\"`: the subject's own icon in `media`, one sentence, one way to start"
+    not: { SurfaceCard: "a box round nothing is the loudest thing on the page" }
     story: media-empty-state--page-state
     check: "type: an `illustration` only with `systemPage`"
-    code: |
-      <EmptyNotice scope="page" media={{ icon: IconUser }} message="Chưa có lead nào"
-          actionLabel="Thêm lead" onAction={add} />
+  - row: not-mine
+    when: the whole page has never held anything, and what fills it comes from someone else or with time (an accountant's invoices)
+    use: EmptyNotice
+    how: "`scope=\"page\"`: the subject's own icon in `media`, what will stand here and what brings it; no action"
+    not: { Button: "it would offer the reader an act that is not theirs" }
+    story: media-empty-state--page-state
   - row: empty
     when: one list, table or section of a page has no items yet, the rest of the page has content
     use: EmptyNotice
-    how: "in the collection's `empty` slot: an icon, one line, the action that adds the first; no card, at most one `secondary`"
-    not: { Illustration: "refused on a region", SurfaceCard: "nothing there means nothing drawn round it" }
-    say: ["danh sách chưa có gì", "bảng chưa có dữ liệu", "empty list", "no items yet"]
+    how: "in the collection's `empty`: an icon, one line, the action that adds the first; no card round it. In a palette or a small panel, `mark=\"none\"`"
+    not: { Illustration: "art in every region, met again on every new page" }
     story: surfaces--empty-notice
-    check: "type: `empty` is required on a list"
-cases:
-  - { say: "trang 404 không tìm thấy", is: system-page }
-  - { say: "trang có ba ô đều trống cùng một lý do", is: several }
-  - { say: "một dòng cài đặt không tải được, các dòng khác vẫn có", is: failed-value }
-  - { say: "tải dữ liệu bị lỗi, cả vùng không có gì", is: failed }
-  - { say: "lọc không ra kết quả nào", is: filtered }
-  - { say: "đã xử lý hết việc, không còn gì chờ", is: all-clear }
-  - { say: "biểu đồ chưa có dữ liệu", is: drawing }
-  - { say: "chưa kết nối Zalo nên chưa có gì", is: not-ready }
-  - { say: "lần đầu vào, chưa tạo gì cả", is: first-run }
-  - { say: "danh sách chưa có gì", is: empty }
+    check: "type: `empty` is required on a list; no `illustration` on a region"

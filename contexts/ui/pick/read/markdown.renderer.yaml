@@ -1,5 +1,7 @@
+# Two components are called Markdown: the core one, and the one of `@starci/grammar/core/ext/markdown/react`.
 id: markdown.choose.renderer
 ask: The words arrive as markdown. Which renderer draws them?
+vi: "hiển thị bài viết markdown, trang blog, bài học có callout và tab, tô sáng đoạn trong báo cáo, soạn ghi chú có định dạng"
 look: [edited or read, directives or highlights in it, published article or short note]
 rows:
   - row: editing
@@ -7,40 +9,22 @@ rows:
     use: RichNoteSurface
     how: "from `@starci/grammar/core/ext/markdown/react`; `children` is the editor's content host"
     not: { Markdown: "it only draws, nothing can be typed" }
-    say: ["soạn ghi chú có định dạng", "trình viết ghi chú", "rich text note editor"]
     story: surfaces-richnotesurface--parts
-    check: judgement
   - row: ext
     when: "a long document with `:::` directives, passages to highlight, Shiki colours or mermaid drawn ahead on the server"
     use: Markdown
-    how: "the ext one, from `@starci/grammar/core/ext/markdown/react`: takes a `tree` made by `parse` or `prepare`; import its `markdown.css` once"
-    not: { "Markdown (core)": "draws `:::` as plain text", "react-markdown": "a second renderer with its own look" }
-    say: ["bài học markdown có callout, tab, so sánh", "tô sáng đoạn trong bài báo cáo", "markdown with directives", "highlight passages in a report"]
-    check: judgement
-    code: |
-      import { parse } from "@starci/grammar/core/ext/markdown"
-      import { Markdown } from "@starci/grammar/core/ext/markdown/react"
-      <Markdown tree={parse(text)} profile="report" labels={{ copy: t("copy"), copied: t("copied") }} />
+    how: "the ext one: `tree` from `parse` or `prepare` of `core/ext/markdown`; import its `markdown.css` once"
+    not: { "Markdown (core)": "the reader sees `:::` as plain text" }
+    story: surfaces-markdown-convergence--ext-uses-core-code-block
   - row: article
     when: a published article, legal text or lesson body in plain markdown, with none of those
     use: Markdown
     how: "the core one, `kind=\"article\"`; `renderCode` colours fences, `renderDiagram` draws mermaid"
-    not: { "Markdown (ext)": "installs parsers and Shiki the text does not need" }
-    say: ["hiển thị bài viết markdown", "trang blog", "render an article", "nội dung bài học dạng markdown"]
+    not: { "Markdown (ext)": "the page waits for parsers the text does not need" }
     story: surfaces--markdown-article
-    check: judgement
-    code: |
-      <Markdown source={post.body} kind="article" />
   - row: note
     when: a short markdown string inside a console page, a card or a drawer
     use: Markdown
-    how: "the core one, `source` alone; its headings stay at 14"
-    not: { Text: "shows the marks of the markdown" }
-    say: ["ghi chú có in đậm và danh sách", "hiện mô tả markdown", "render a short markdown note"]
+    how: "the core one, `source` alone"
+    not: { Text: "it shows the stars and dashes of the markdown" }
     story: surfaces-markdown--every-node
-    check: judgement
-cases:
-  - { say: "soạn ghi chú có định dạng", is: editing }
-  - { say: "bài học markdown có callout và tab", is: ext }
-  - { say: "hiển thị bài viết markdown đã đăng", is: article }
-  - { say: "ghi chú ngắn có in đậm và danh sách", is: note }

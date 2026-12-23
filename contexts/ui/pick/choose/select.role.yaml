@@ -1,143 +1,88 @@
+# From "what is it for" to "what do the options look like": the first row that is true wins.
 id: select.choose.role
 ask: How does the reader pick one or several known values?
-look: [how many values, how many options, what tells the options apart, form or toolbar]
+vi: "chọn một hay nhiều giá trị có sẵn: một trong hai công cụ, khung giờ, kích cỡ, tỉnh thành, mức nạp tiền, màu nhãn, bật tắt, ô tích, bộ lọc nhiều nhãn"
+look: [does a press act or keep a value, one or several, can all options be seen at once, what tells them apart]
 rows:
   - row: action
     when: pressing an entry does something at once (rename, export, delete) and leaves no value behind
     use: DropdownMenu
+    not: { Select: "it would go on showing the last command as if it were a setting" }
     see: menu.choose.placement
-    not: { Select: "it keeps a value, it runs nothing" }
-    say: ["menu ba chấm", "danh sách thao tác", "a menu of actions", "more actions"]
-    check: judgement
+    story: overlays--dropdown-menu
   - row: view
-    when: the choice swaps the view, filters a list that stays in place, or switches the period or mode of the same data
+    when: the choice opens another view, narrows a list by a few states, or switches the period of the same data
     use: Tabs
+    how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo` below"
+    not: { Select: "the other views are hidden, so nobody knows they exist", RadioGroup: "it sets a value, the reader expects nothing to move" }
     see: tabs.choose.role
-    not: { Select: "hides the other views", RadioGroup: "it sets a value, it swaps nothing", TagGroup: "chips select nothing" }
-    say: ["chuyển giữa các chế độ xem", "lọc theo trạng thái", "switch between views", "filter by status"]
-    check: judgement
+    story: navigation-data-tabs-fill-a-phone--equal-tabs
   - row: switch
-    when: one setting that is on or off, and takes effect when pressed
+    when: one setting that is on or off and takes effect when pressed
     use: Switch
-    how: "`description` is required beside a visible label; `kind=\"compact\"` in a row, a list or a table; in a settings list it is the row's `control` in `Section kind=\"list\"`"
+    how: "in a settings list, the row's `control` with `kind=\"compact\"`"
     not: { Checkbox: "it waits for the form to be sent", RadioGroup: "on and off are one setting, not two options" }
-    say: ["bật tắt thông báo", "công tắc bật chế độ tối", "turn a setting on or off", "a toggle"]
-    story: forms--switch
-    check: "type: `SwitchDescription`"
-    code: |
-      <Switch kind="compact" label="Thông báo" description="Gửi email khi có đơn mới"
-          isSelected={isOn} onSelectedChange={setIsOn} />
+    story: controls-switch-row--compact-settings-rows
+    check: "type: `description` is required beside a visible label"
   - row: agree
     when: one yes or no that counts only when the form is sent (agree to the terms, remember me)
     use: Checkbox
     not: { Switch: "it says the change has already happened" }
-    say: ["ô tích đồng ý điều khoản", "ghi nhớ đăng nhập", "agree to the terms", "a single checkbox"]
     story: forms-checkbox--states
-    check: judgement
   - row: colour
-    when: one value, and the options are a few given colours, with or without one of the reader's own
+    when: one value, and the options are a few given colours
     use: RadioGroup
-    how: "`color` on each option draws swatches; `ownColor={{ label }}` adds the reader's own"
-    not: { ColorPicker: "for any colour at all: `color-swatch.choose.role:pick`", Select: "a colour is seen, not read" }
-    say: ["chọn màu nhãn", "chọn một trong mấy màu có sẵn", "pick a label colour", "colour swatches to choose from"]
+    how: "`color` on each option draws swatches; `ownColor={{ label }}` adds one of the reader's own"
+    not: { ColorPicker: "it offers every colour where only a few are meant", Select: "a colour's name is read, the colour is not seen" }
     story: forms-radiogroup-shapes--seen
-    check: "type: `RadioOption.color`"
   - row: seen
-    when: one value in a form, the options can be drawn (a theme, a layout, a template) and all fit on one screen
+    when: one value, and each option can be drawn (a theme, a layout, a template)
     use: RadioGroup
     how: "`preview` on each option draws picture tiles with the name under them"
-    not: { Select: "hides what the eye would choose by", SurfaceCard: "a card is an object to open, not an option" }
-    say: ["chọn giao diện sáng tối", "chọn mẫu bố cục", "pick a theme", "choose a template by its picture"]
+    not: { Select: "it hides the picture the eye would choose by", SurfaceCard: "a card opens something, it does not choose it" }
     story: forms-radiogroup-shapes--seen
-    check: "type: `RadioOption.preview`"
-    code: |
-      <RadioGroup label="Bố cục" value={layout} onValueChange={setLayout}
-          options={[{ value: "grid", label: "Lưới", preview: <GridPicture /> }, { value: "list", label: "Danh sách", preview: <ListPicture /> }]} />
   - row: amount
-    when: one value in a form, each option is two short figures (credit and price) and all fit on one screen
+    when: one value, and each option is two short figures (credit and its price), all in view together
     use: RadioGroup
     how: "`label` is the first figure, `detail` the second: a grid of tiles"
-    not: { Select: "two figures are compared side by side", SurfaceCard: "a card is an object to open, not an option" }
-    say: ["chọn mức nạp tiền", "chọn gói credit", "pick a top-up amount", "choose a credit pack"]
+    not: { Select: "amounts are weighed side by side, not one at a time" }
     story: forms-radiogroup-shapes--amounts
-    check: "type: `RadioOption.detail`"
-    code: |
-      <RadioGroup label="Mức nạp" value={amount} onValueChange={setAmount}
-          options={[{ value: "100", label: "100 credit", detail: "100.000đ" }, { value: "500", label: "500 credit", detail: "400.000đ" }]} />
   - row: radio
-    when: one value in a form or a section, each option needs a sentence and all fit on one screen
+    when: one value, and each option needs a sentence before anybody can choose
     use: RadioGroup
-    how: "`description` on each option; `disabledReason` where one cannot be chosen; `reveal` for a field that belongs to one option"
-    not: { SurfaceCard: "options are not objects", Select: "the sentences are read before choosing" }
-    say: ["chọn ai được xem, có giải thích", "mỗi lựa chọn có mô tả", "options with a description each", "who can access this"]
+    how: "`description` on each; `disabledReason` where one is closed; `reveal` for a field one option brings; a product's `logo`"
+    not: { Select: "the sentences are hidden until after the press", SurfaceCard: "options in boxes of their own no longer read as one question" }
     story: forms-radiogroup-shapes--sentences
     check: lint `starci-grammar/card-is-object`
-    code: |
-      <RadioGroup label="Ai được dùng" value={who} onValueChange={setWho} options={[
-          { value: "all", label: "Mọi người", description: "Cả nhóm đều mở được" },
-          { value: "some", label: "Người được chọn", description: "Chỉ những người bạn thêm", reveal: <PeopleField /> }]} />
   - row: words
-    when: one value in a form, 2 or 3 options, each only a name of at most 16 characters
-    if: { values: 1, options: [2, 3], label: [0, 16] }
+    when: "one value, a few short names, all seen at once (two tools, three sizes)"
     use: RadioGroup
-    how: labels only, drawn as a segmented control; each option carries its `logo` when they are products or services
-    not: { Select: "hides two answers behind a press", Tabs: "a tab swaps a view, it sets no value" }
-    say: ["chọn Claude Code hay Codex", "chọn một trong hai công cụ", "pick one of two tools", "two or three short options"]
-    story: forms--radio-group
-    check: judgement
-    code: |
-      <RadioGroup label="Công cụ bạn dùng" value={tool} onValueChange={setTool}
-          options={[{ value: "claude", label: "Claude Code" }, { value: "codex", label: "Codex" }]} />
+    how: "labels only; products and services also carry their `logo` and become tiles (`identity-mark.choose.logo:option`)"
+    not: { Select: "it hides half the answer behind a press", Tabs: "a tab opens a view, this keeps a value" }
+    see: identity-mark.choose.logo:option
+    story: forms-option-logos--radio-tiles
   - row: combo
-    when: one value, and the open list would scroll, or the reader may type a value that is not in it
+    when: one value, and the reader knows its name and would rather type than scroll (a province, a time zone)
     use: by-grammar
-    say: ["chọn tỉnh thành", "chọn múi giờ", "pick a time zone", "searchable dropdown"]
   - row: select
-    when: "one value, the open list does not scroll, and: 4 options or more, or a name over 16 characters, or it stands in a toolbar"
-    if: [{ values: 1, options: [4, null] }, { values: 1, options: [2, 3], label: [17, null] }]
+    when: one value, more names than the eye takes in at once, or no room to lay them out (a toolbar with other filters)
     use: by-grammar
-    say: ["chọn khung giờ", "chọn kích cỡ", "pick a size", "a dropdown in the toolbar"]
   - row: multi-visible
-    when: several values in a form or a section, and every option fits on one screen
+    when: several values, and every option can stand in view
     use: CheckboxGroup
-    how: "`description` on each option when it needs a sentence"
+    how: "`description` on an option that needs a sentence"
     not: { TagGroup: "chips select nothing", RadioGroup: "it holds one value" }
-    say: ["chọn nhiều mục", "tích các kênh nhận thông báo", "choose any of these", "a list of checkboxes"]
     story: forms-checkbox-group--states
     check: lint `starci-grammar/card-is-object`
-    code: |
-      <CheckboxGroup label="Nhận thông báo qua" value={channels} onValueChange={setChannels}
-          options={[{ value: "email", label: "Email" }, { value: "zalo", label: "Zalo" }, { value: "sms", label: "SMS" }]} />
   - row: multi
-    when: several values in a form, from more options than fit on one screen
+    when: several values from a list too long to lay out in the form
     use: ListBox
     how: "`selectionMode=\"multiple\"`; a `SearchField` over it when the reader looks for a name"
-    not: { TagGroup: "chips select nothing", Select: "it holds one value" }
-    say: ["chọn nhiều thành viên", "chọn nhiều từ danh sách dài", "pick several people from a long list"]
+    not: { CheckboxGroup: "the rest of the form is pushed out of sight" }
     story: navigation-data--list-box
-    check: judgement
   - row: multi-toolbar
-    when: several values in a toolbar (the values of a filter)
+    when: several values of one filter, in a toolbar
     use: DropdownMenu
-    how: "one section with `selection={{ mode: \"multiple\", selectedIds, onChange }}` behind a compact trigger"
-    not: { Select: "it holds one value", TagGroup: "chips select nothing; they show what is active, with a remove" }
-    say: ["lọc theo nhiều nhãn", "bộ lọc chọn nhiều", "filter by several tags", "multi-select filter"]
-    story: overlays--dropdown-menu
-    check: judgement
-cases:
-  - { say: "menu các thao tác: đổi tên, xuất, xoá", is: action }
-  - { say: "lọc danh sách đơn theo trạng thái đang xem", is: view }
-  - { say: "công tắc bật tắt gửi thông báo", is: switch }
-  - { say: "ô tích ghi nhớ đăng nhập trên form", is: agree }
-  - { say: "pick one colour for this label from a few", is: colour }
-  - { say: "chọn mẫu bố cục bằng hình của nó", is: seen }
-  - { say: "chọn mức nạp: số credit và giá tiền", is: amount }
-  - { say: "mỗi lựa chọn có một câu mô tả, chọn một", is: radio }
-  - { say: "chọn một trong hai ngôn ngữ, Tiếng Việt hay English", facts: { values: 1, options: 2, label: 10 }, is: words }
-  - { say: "chọn một trong ba mức: thấp, vừa, cao", facts: { values: 1, options: 3, label: 4 }, is: words }
-  - { say: "gõ để tìm tỉnh thành trong danh sách rất dài", is: combo }
-  - { say: "dropdown chọn một trong tám khung giờ", facts: { values: 1, options: 8, label: 11 }, is: select }
-  - { say: "chọn một trong hai khung giờ có tên dài", facts: { values: 1, options: 2, label: 34 }, is: select }
-  - { say: "tích các kênh muốn nhận thông báo", is: multi-visible }
-  - { say: "chọn nhiều thành viên từ danh sách dài", is: multi }
-  - { say: "bộ lọc trên thanh công cụ chọn nhiều nhãn cùng lúc", is: multi-toolbar }
+    how: "one section with `selection={{ mode: \"multiple\", selectedIds, onChange }}` behind a button that names the filter"
+    not: { TagGroup: "chips show what is active and remove it, they do not choose" }
+    story: overlays-dropdownmenu--sections-switches-and-danger

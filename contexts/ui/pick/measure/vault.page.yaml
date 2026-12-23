@@ -1,31 +1,17 @@
 id: vault.choose.page
 ask: Which page holds these linked notes?
+vi: "trang ghi chú kiểu Obsidian, kho kiến thức có cây thư mục và tab, đọc một tài liệu dài, danh sách ghi chú để lọc"
 look: [written here or only read, moved between all day or opened once]
 rows:
   - row: vault
     when: the reader writes and links many notes and moves between them on one page
     use: VaultFrame
     how: "`Ribbon`, `FileTree`, `NoteTabs`, the app's own editor in `center`, `SidePanel`, `StatusBar`, `CommandPalette` with `items`"
-    not: { WorkspaceShell: "it has no panes for a tree, open notes and links" }
-    say: ["trang ghi chú kiểu Obsidian", "kho kiến thức có cây thư mục và tab", "notes app", "team wiki with linked notes"]
+    not: { WorkspaceShell: "it has no place for a tree, open notes and links" }
     story: vault-vault-0-64-43--vault
-    check: judgement
   - row: document
     when: one long document is read, not written here
-    use: Markdown
-    how: '`kind="article"`'
-    not: { VaultFrame: "panes and tabs for one text" }
-    say: ["đọc một bài viết dài", "trang tài liệu", "read one long document"]
-    check: judgement
+    see: markdown.choose.renderer:article
   - row: list
     when: the notes are rows to filter, and each opens on another page
-    use: Section
-    how: '`kind="list"`'
-    not: { VaultFrame: "nothing is written or linked here" }
-    say: ["danh sách ghi chú", "lọc ghi chú rồi mở", "list of notes"]
     see: list-table.choose.role:list
-    check: judgement
-cases:
-  - { say: "trang ghi chú kiểu Obsidian", is: vault }
-  - { say: "đọc một bài viết dài", is: document }
-  - { say: "danh sách ghi chú để lọc", is: list }

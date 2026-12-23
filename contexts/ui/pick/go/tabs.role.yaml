@@ -1,70 +1,42 @@
+# Width is not the app's to set: inside a page, a tab track fills a phone in equal shares, scrolls when the words do not fit, and hugs its labels on a wide screen.
 id: tabs.choose.role
 ask: The reader picks one among peers on a page. What does the pick change?
+vi: "tab chuyển giữa các phần của trang, lọc danh sách theo trạng thái, đổi 7 ngày hay 30 ngày, chuyển chế độ xem, mục lục nhảy tới phần dưới"
 look: [is a view swapped, a list narrowed, the same data redrawn, or a value kept]
 rows:
   - row: panels
-    when: the pick swaps one view for another (overview, orders, settings; board, calendar, list), with or without its own address
+    when: the pick swaps one view for another (overview, orders, settings), with or without its own address
     use: Tabs
-    how: "`kind=\"views\"` (the default); the whole page: `Page header.tabs`; one part: in that part (`tabs.choose.placement`)"
-    not: { Select: "hides the other views", RadioGroup: "it sets a value, it opens no view", Badge: "a row of chips is never a tab bar" }
-    say: ["chia trang thành các tab", "chuyển giữa Bảng, Lịch và Danh sách", "tabs to switch views", "page tabs"]
-    story: compositions-page-sub-tabs--one-row
-    check: starci-grammar/page-tabs-in-header
-    code: |
-      <Page header={{ title: "Cửa hàng", breadcrumbs, tabs: [{ label: "Các phần của cửa hàng", items: [
-          { id: "overview", label: "Tổng quan", href: "/shop" },
-          { id: "orders", label: "Đơn hàng", href: "/shop/orders", count: 12 }] }] }}>{children}</Page>
+    how: "the whole page: `Page header.tabs`; one part: in that part. Nothing to pass for a phone; `overflowLabel` folds many views into a menu"
+    not: { Select: "it hides the other views", RadioGroup: "it sets a value, it opens no view" }
+    see: tabs.choose.placement
+    story: navigation-data-tabs-fill-a-phone--equal-tabs
+    check: lint `starci-grammar/page-tabs-in-header`
   - row: filter
-    when: the pick narrows a list that stays in place (all, in progress, done); each option may carry a count
+    when: the pick narrows a list that stays in place, by a few states (all, in progress, done)
     use: Tabs
-    how: "`kind=\"filter\"` in the list's `Section filter`, or under a pane's search field; below page tabs it is row 2 of `header.tabs`"
-    not: { TagGroup: "chips are never a filter strip", CheckboxGroup: "one status at a time needs no boxes" }
-    say: ["lọc danh sách theo trạng thái", "tab lọc có số đếm", "filter a list by status", "lọc trong một tab"]
+    how: "`kind=\"filter\"` in the list's `Section filter`; under page tabs it is row 2 of `header.tabs`. It earns its place when the list is long"
+    not: { TagGroup: "chips select nothing", CheckboxGroup: "one state at a time needs no boxes" }
+    see: tabs.choose.placement
     story: navigation-data-phone-fixes-0-48-0--filter-tabs-scroll
-    check: R353
-    code: |
-      <Section kind="list" title="Đơn hàng" items={rows} empty={empty}
-          filter={<Tabs kind="filter" label="Lọc đơn hàng" selectedKey={status} onSelect={setStatus}
-              items={[{ id: "all", label: "Tất cả", count: 40 }, { id: "todo", label: "Cần xử lý", count: 3, isAttention: true }]} />} />
+    check: R353 (no selection on `TagGroup`)
   - row: switch
-    when: "2 to 4 short fixed options, no count, no address: the period or mode of the same data (7 or 30 days), or the mode of one row"
+    when: the same data is redrawn for another period or mode (7 or 30 days), or one row changes its mode
     use: Tabs
-    how: "`appearance=\"primary\"`, only as the `action` of the `Section` it redraws, or as the `control` of one list row"
-    not: { ActionGroup: "joined buttons are commands, not a state" }
-    say: ["nút chuyển 7 ngày / 30 ngày", "xem theo ngày, tuần, tháng", "toggle between day and week", "segmented control"]
+    how: "`appearance=\"primary\"`, 2 to 4 short options, no count, no address; the `action` of the `Section` it redraws, or a row's `control`"
+    not: { Button: "joined buttons are commands; none says which one is on" }
     story: surfaces-tab-lines-and-layout-measures--tabs-appearances-1920
-    check: starci-grammar/tabs-switch-zone
-    code: |
-      <Section title="Doanh thu" action={<Tabs appearance="primary" label="Khoảng thời gian" selectedKey={period} onSelect={setPeriod}
-          items={[{ id: "7d", label: "7 ngày" }, { id: "30d", label: "30 ngày" }]} />}>{chart}</Section>
+    check: "type: 2 to 4 items; lint `starci-grammar/tabs-switch-zone`"
   - row: value
-    when: the pick is a value of a form or a toolbar (an audience, an environment, a tool); no view opens
-    use: none
-    how: "not tabs: `select.choose.role` says whether the options are laid out (`RadioGroup`) or opened (`Select`)"
-    not: { Tabs: "a tab bar is not a form field" }
-    say: ["chọn một giá trị trong form", "chọn môi trường chạy", "pick an environment in a form"]
+    when: the pick is a value that is kept (an audience, an environment, the tool one uses); no view opens
     see: select.choose.role
-    check: judgement
   - row: nav-item
     when: the pick is one item of a vertical list, and the item opens beside that list
-    use: ListBox
-    how: it selects by fill, with no check mark
-    not: { Tabs: "a tab strip runs across and holds a few views, not a list of things" }
-    say: ["danh sách bên trái, bấm vào hiện chi tiết bên phải", "chọn một mục trong danh sách dọc", "pick an item and show its detail beside it"]
     see: list-table.choose.role:pick
-    check: judgement
   - row: section
-    when: nothing is swapped; the pick jumps to another section further down the same long page
+    when: nothing is swapped; the pick jumps further down the same long page
     use: TableOfContents
-    how: a rail beside the text on a wide screen, a sticky bar on a phone, from one component
+    how: "in the rail of a `Grid kind=\"main-rail\"` it turns into a bar on a phone by itself; alone on a phone, `kind=\"bar\"`"
     not: { Tabs: "a tab hides the other parts of a text that is read through" }
-    say: ["mục lục bên cạnh bài viết", "bấm mục lục nhảy tới phần đó", "table of contents for a long article"]
     see: lesson.choose.outline
-    check: DNA-COMMON-TOC-COLLAPSED-BAR
-cases:
-  - { say: "chia trang chi tiết thành các tab", is: panels }
-  - { say: "lọc danh sách theo trạng thái, có số đếm", is: filter }
-  - { say: "nút chuyển giữa 7 ngày và 30 ngày", is: switch }
-  - { say: "chọn một giá trị cho form, không đổi trang", is: value }
-  - { say: "danh sách bên trái, bấm vào mục nào hiện mục đó bên phải", is: nav-item }
-  - { say: "mục lục bên cạnh, bấm thì nhảy tới phần dưới của bài", is: section }
+    story: content-lesson-page-parts-0-55-1--outline

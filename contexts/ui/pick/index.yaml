@@ -1,6 +1,6 @@
-# The first page an agent opens when it is asked for a screen: say what the reader does there, then open that folder of contexts/ui/pick: one file per choice, <thing>.<what>.yaml for the id <thing>.choose.<what>.
-# A screen has several of these: take each part of it in turn, or ask in the words of the request: `starci contexts pick "<request>"`.
-# A file owns the choice between components; a component's page owns how to use it. The list of files is the folder, never written here.
+# The choices between components, one file each. An agent comes here from contexts/ui/think.md through its family's index, contexts/grammars/<family>/pick.md.
+# The folder is what the reader does there; `<thing>.<what>.yaml` holds the choice `<thing>.choose.<what>`. The first row whose `when` is true answers it; a row with only `see` is answered there.
+# A file owns the choice between components; the component's types and its page own how to use it. The list of files is the folder, never written here.
 version: 1
 jobs:
   - { job: choose, reader: "picks a value or gives one: an option, a switch, words, a date, a file" }
