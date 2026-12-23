@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
@@ -10,6 +13,25 @@ export interface NpmCopy {
     readonly source: string | undefined
     /** The content digest it carries (pack-stamped.ts CONTENT_FIELD); undefined for a copy published before packages carried one. */
     readonly content?: string | undefined
+    /** Who holds this copy, when it is not npm: the lane gate judges a lane against the version the land branch holds, too (core/lane/version-gate.ts). */
+    readonly holder?: string
+}
+
+/** The package the reachability question reads: a published one with a small record. */
+const PROBE = "@starci/tsconfig"
+
+/**
+ * Resolves when the public registry answers now, else DEPS_REGISTRY_UNREACHABLE within seconds. It asks with an empty npm cache of its own: with the shared one,
+ * `npm view` answers from the cache after a minute of retries, and that copy may be older than the last publication.
+ */
+export const assertRegistryAnswers = async (cwd: string): Promise<void> => {
+    const cache = mkdtempSync(join(tmpdir(), "starci-npm-probe-"))
+    const run = await captureNpm(["view", PROBE, "version", `--cache=${cache}`, "--fetch-retries=1", "--fetch-retry-mintimeout=1000", ...NPMJS_FLAGS], cwd).finally(() => {
+        rmSync(cache, { recursive: true, force: true })
+    })
+    if (run.exitCode === 0) return
+    const why = run.stderr.split("\n").find((line) => /failed, reason|E[A-Z]{4,}/u.test(line)) ?? run.stderr.trim().split("\n")[0] ?? ""
+    throw new Refusal("DEPS_REGISTRY_UNREACHABLE", `npm view ${PROBE} with an empty cache failed: ${why.trim()}`)
 }
 
 const copySchema = z.union([z.string(), z.looseObject({ "dist.integrity": z.string().optional(), [SOURCE_FIELD]: z.string().optional(), [CONTENT_FIELD]: z.string().optional() })])

@@ -1,7 +1,9 @@
 import { isRecord } from "@starci/common"
+import type { ErrorParams } from "@starci/common"
 import { AckPolicy, StorageType, StringCodec, connect as natsConnect } from "nats"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
 import { assertValidTopic } from "../events.ts"
+import { natsDurableName } from "./nats-durable-name.ts"
 import type { DomainEventEnvelope, MessageDelivery, MessageSubscription, MessageTransportAdapter } from "../types.ts"
 
 /** Minimal JetStream message contract consumed by `NatsJetStreamTransportAdapter`. */
@@ -34,6 +36,8 @@ export interface NatsJetStreamLike {
 export interface NatsConnectionLike {
     jetstream(): NatsJetStreamLike
     close(): Promise<void>
+    /** Settles when the connection is closed for good, with the reason when it was not asked for. */
+    closed?(): Promise<unknown>
 }
 
 /** Injectable connector function used by `NatsJetStreamTransportAdapter` (defaults to `nats.connect`). */
@@ -45,13 +49,19 @@ export interface NatsJetStreamAdapterOptions {
     readonly stream?: string | undefined
     readonly connectFn?: NatsConnectFn | undefined
     readonly onError?: ((error: unknown) => void) | undefined
+    /**
+     * Called once when the transport can deliver nothing more in this process: the connection closed for good, or a consumer ended, without `close()` or
+     * `unsubscribe()`. The app ends the process or stops being ready; `BusModule` ends the process by default.
+     */
+    readonly onClosed?: ((error: BusError) => void) | undefined
 }
 
 const DEFAULT_STREAM = "STARCI_BUS"
 const codec = StringCodec()
 
 const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionLike> => {
-    const nc = await natsConnect({ servers: options.servers })
+    // An outage has no known length: the client reconnects until it succeeds, and the consumers go on where they stood.
+    const nc = await natsConnect({ servers: options.servers, maxReconnectAttempts: -1 })
     return {
         jetstream: (): NatsJetStreamLike => {
             const js = nc.jetstream()
@@ -88,12 +98,14 @@ const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionL
                 getConsumer: async (stream, consumerName): Promise<NatsConsumerLike> => {
                     const consumer = await js.consumers.get(stream, consumerName)
                     return {
-                        consume: () => consumer.consume(),
+                        // A stream or consumer that is gone ends the iterator instead of being asked for without end.
+                        consume: () => consumer.consume({ abort_on_missing_resource: true }),
                     }
                 },
             }
         },
         close: () => nc.close(),
+        closed: () => nc.closed(),
     }
 }
 
@@ -120,6 +132,8 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     readonly #stream: string
     readonly #connectFn: NatsConnectFn
     readonly #onError: ((error: unknown) => void) | undefined
+    readonly #onClosed: ((error: BusError) => void) | undefined
+    #lost = false
     #connection: NatsConnectionLike | null = null
     #jetstream: NatsJetStreamLike | null = null
     readonly #subscriptions = new Set<NatsSubscriptionLike>()
@@ -135,6 +149,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         this.#stream = options.stream ?? DEFAULT_STREAM
         this.#connectFn = options.connectFn ?? defaultConnectFn
         this.#onError = options.onError
+        this.#onClosed = options.onClosed
     }
 
     /** Configured NATS JetStream stream name. */
@@ -147,6 +162,10 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         const connection = await this.#connectFn({ servers: [...this.#servers] })
         this.#connection = connection
         this.#jetstream = connection.jetstream()
+        this.#lost = false
+        void connection.closed?.().then((cause) => {
+            if (this.#connection === connection) this.#reportLost({}, cause)
+        })
     }
 
     async close(): Promise<void> {
@@ -196,12 +215,13 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
             throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "consumerName" } })
         }
         const js = this.#requireJetStream()
+        const durableName = natsDurableName(consumerName)
 
         let sub: NatsSubscriptionLike
         try {
             await js.ensureStream?.(this.#stream, validTopic)
-            await js.ensureConsumer?.(this.#stream, consumerName, validTopic)
-            const consumer = await js.getConsumer(this.#stream, consumerName)
+            await js.ensureConsumer?.(this.#stream, durableName, validTopic)
+            const consumer = await js.getConsumer(this.#stream, durableName)
             sub = await consumer.consume()
         } catch (cause) {
             if (cause instanceof BusError) throw cause
@@ -209,7 +229,10 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         }
 
         this.#subscriptions.add(sub)
-        void this.#pump(sub, validTopic, handler)
+        void this.#pump(sub, validTopic, handler).then((cause) => {
+            // `close()` and `unsubscribe()` take the subscription out before they stop it: one that ends while it is still held ended by itself.
+            if (this.#subscriptions.delete(sub)) this.#reportLost({ topic: validTopic, consumer: consumerName }, cause)
+        })
 
         return {
             unsubscribe: (): Promise<void> => {
@@ -218,6 +241,12 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
                 return Promise.resolve()
             },
         }
+    }
+
+    #reportLost(params: ErrorParams, cause: unknown): void {
+        if (this.#lost) return
+        this.#lost = true
+        this.#onClosed?.(new BusError(BUS_ERROR_CODES.TransportClosed, { params, cause }))
     }
 
     #requireJetStream(): NatsJetStreamLike {
@@ -231,7 +260,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         sub: NatsSubscriptionLike,
         topic: string,
         handler: (delivery: MessageDelivery) => Promise<void>,
-    ): Promise<void> {
+    ): Promise<unknown> {
         try {
             for await (const msg of sub) {
                 let envelope: DomainEventEnvelope<Record<string, unknown>>
@@ -276,6 +305,8 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
             }
         } catch (error) {
             this.#onError?.(error)
+            return error
         }
+        return undefined
     }
 }

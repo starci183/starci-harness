@@ -1539,11 +1539,13 @@ rules:
     covers: repo/hfs-docker-stages
   - id: R189
     code: HFS_DOCKER_ENTRY
-    law: The runtime stage starts the app's built entry in exec form with the port, exposure and HEALTHCHECK its app kind requires.
+    law: The runtime stage starts the app's built entry in exec form with the port, exposure and HEALTHCHECK its app kind requires; a worker's `main.ts` calls `process.exit(1)` when its start fails.
     failureCodes:
       - HFS_DOCKER_ENTRY
+      - BE_WORKER_START_EXIT
     enforcers:
       - {kind: hfs, id: docker}
+      - {kind: hfs, id: worker-start}
     covers: repo/hfs-docker-entry
   - id: R190
     code: HFS_DOCKER_BASE_PIN
@@ -2392,11 +2394,13 @@ rules:
     covers: code/be-storage-owner
   - id: R332
     code: DB_MIGRATION_PATH
-    law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`, the grants files `db/grants/<name>.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
+    law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`, the grants files `db/grants/<name>.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375). A listed database function the back end calls by name is created by an active migration.
     failureCodes:
       - DB_MIGRATION_PATH
+      - DB_FUNCTION_MISSING
     enforcers:
       - {kind: hfs, id: db-path}
+      - {kind: hfs, id: db-function-created}
     covers: repo/db-migration-path
   - id: R333
     code: BE_ENTITY_SCHEMA_DRIFT

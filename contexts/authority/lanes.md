@@ -171,6 +171,20 @@ generated contexts files (`contexts/project/index.md`, anatomy.md's block and sl
 what the train's full gate compares) and commits those that changed with the lane (cli/src/core/landing/lane-generated.ts), so a lane that edits a page never lands a
 stale size line. `contexts anatomy --execute` writes into the harness of `--cwd` (else of the working folder), never into the checkout the CLI was built in.
 
+**A harness lane that changes a published package raises its version, and `lane gate` checks it first.** Right after the merge, before any slot, the gate runs
+the release train's own comparison with npm (`judgeVersions`, the version step of `judgePlan`, through `cli/src/core/lane/version-gate.ts`), so the slip is refused
+in seconds in the lane that makes it and not at the train, where it blocks every release:
+
+- **Refused, `RELEASE_VERSION_NOT_BUMPED`:** a public package whose content the lane changed while its number is taken, because npm serves it with other content or
+  the land branch already holds it (another lane landed with the same number first). The message names the package, its number, the number to raise to and the
+  files. Content is what the publish judgement digests: a README counts, specs, test folders and the changelog do not.
+- **Passes:** a raised number that neither npm nor the land branch holds.
+- **A `REMINDER` line, never a block:** a package the land branch already held unraised and the lane did not change. It still blocks the next release, so raise it in a lane.
+- **npm unreachable:** the gate says the comparison did not run. It refuses `DEPS_REGISTRY_UNREACHABLE` when the lane changed a public package (like the gate's
+  fetch: an unknown is never a yes) and only reminds otherwise.
+
+The landing's re-check repeats it for the lane's own packages when the branch moved since the gate. An app's `lane gate` never runs it, and neither does a hotfix.
+
 **The install of a fresh lane is shared.** When the lane's lockfiles and manifests equal those of a reference install, its `node_modules` is made
 by hard links from the repository's install cache (`<lanes>/_install-cache/<repo>/<key>`, keyed by the bytes of every lockfile, manifest and
 `.npmrc` and by the Node and npm versions) instead of `npm ci`: the entry is filled once per key by COPYING the app's dev checkout's install when that

@@ -73,5 +73,5 @@ export const judgeContent = (facts: ContentFacts): Verdict => {
     if (served.content === content) return { action: "published", reason: "on npm, same content" }
     const next = nextVersion(version)
     const follow = dependents.length === 0 ? "no package requires it" : `${dependents.join(", ")} require${dependents.length === 1 ? "s" : ""} it and move to ${next} too, so each needs a bump`
-    return { action: "refused", reason: `content differs from the ${version} on npm (${short(served.content)} against ${short(content)}); raise ${name} to ${next}; ${follow}` }
+    return { action: "refused", reason: `content differs from the ${version} on ${served.holder ?? "npm"} (${short(served.content)} against ${short(content)}); raise ${name} to ${next}; ${follow}` }
 }

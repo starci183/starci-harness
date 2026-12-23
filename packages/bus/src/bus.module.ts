@@ -3,6 +3,7 @@ import type { DynamicModule, Provider } from "@nestjs/common"
 import { EventEmitterTransportAdapter } from "./adapters/event-emitter.adapter.ts"
 import { NatsJetStreamTransportAdapter } from "./adapters/nats-jetstream.adapter.ts"
 import { BusConsumerRegistry } from "./consumer-registry.ts"
+import { endProcess } from "./end-process.ts"
 import { InboxDeduplicator } from "./inbox-deduplicator.ts"
 import { OutboxMessageBus } from "./outbox-bus.ts"
 import { OutboxRelayService } from "./outbox-relay.service.ts"
@@ -18,6 +19,7 @@ const resolveTransportAdapter = (config: BusAdapterConfig | undefined): MessageT
             return new NatsJetStreamTransportAdapter({
                 servers: selected.servers,
                 stream: selected.stream,
+                onClosed: selected.onClosed ?? endProcess,
             })
         case "custom":
             return selected.transport

@@ -71,7 +71,13 @@ export interface BusStorePort {
 /** Configuration for the transport adapter used when `outboxOnly` is false. */
 export type BusAdapterConfig =
     | { readonly kind: "event-emitter" }
-    | { readonly kind: "nats"; readonly servers: readonly string[]; readonly stream?: string }
+    | {
+        readonly kind: "nats"
+        readonly servers: readonly string[]
+        readonly stream?: string
+        /** Replaces the default for a transport lost for good, which logs the reason and ends the process; the app must then stop reporting itself ready. */
+        readonly onClosed?: (error: Error) => void
+    }
     | { readonly kind: "custom"; readonly transport: MessageTransportAdapter }
 
 /** Options accepted by `BusModule.register`. */

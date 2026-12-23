@@ -13,7 +13,8 @@ interface BeAppEntry {
   readonly kind: string;
 }
 
-const workerMain = (): string => `import "reflect-metadata"
+/** The entry `starci app add worker` writes. */
+export const workerMain = (): string => `import "reflect-metadata"
 import { NestFactory } from "@nestjs/core"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"

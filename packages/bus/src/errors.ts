@@ -21,6 +21,8 @@ export const BUS_ERROR_CODES = {
     TransportPublishFailed: "BUS_TRANSPORT_PUBLISH_FAILED",
     /** Transport failed to subscribe a consumer. */
     TransportSubscribeFailed: "BUS_TRANSPORT_SUBSCRIBE_FAILED",
+    /** Transport lost its connection or a consumer for good; nothing more is delivered in this process. */
+    TransportClosed: "BUS_TRANSPORT_CLOSED",
     /** Store operation failed. */
     StoreFailed: "BUS_STORE_FAILED",
     /** Operation requires an active database transaction. */
@@ -44,6 +46,7 @@ export const BUS_ERROR_KINDS: Readonly<Record<BusErrorCode, BusErrorKind>> = {
     BUS_TRANSPORT_NOT_CONNECTED: "unavailable",
     BUS_TRANSPORT_PUBLISH_FAILED: "unavailable",
     BUS_TRANSPORT_SUBSCRIBE_FAILED: "unavailable",
+    BUS_TRANSPORT_CLOSED: "unavailable",
     BUS_STORE_FAILED: "unavailable",
     BUS_TRANSACTION_REQUIRED: "invalid",
 }
