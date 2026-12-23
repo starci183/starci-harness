@@ -80,3 +80,14 @@ export const ShapesInForceLayout: Story = {
     </Frame>
   ),
 };
+
+/**
+ * Short cluster names are never cut. On a phone the panel grows (its host gives no fixed height) until the whole map stands in the canvas at a readable zoom.
+ */
+export const ShortNamesAndPhone: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', minBlockSize: '24rem' }}>
+      <KnowledgeMap label="Bản đồ kiến thức, tên ngắn" clusters={CLUSTERS.map((cluster, index) => ({ ...cluster, name: ['Giá', 'Giờ', 'Cọc', 'Đổi'][index] ?? cluster.name }))} items={ITEMS.map(({ place: _place, ...item }) => item)} legend={LEGEND} {...WORDS} />
+    </div>
+  ),
+};

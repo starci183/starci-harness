@@ -206,3 +206,20 @@ export const ControlsOnlyWhenTabsOverflow: Story = {
     await settled();
   },
 };
+
+const chapters: ReadonlyArray<G.TabItem> = [
+  { id: 'tools', label: 'Too many tools' },
+  { id: 'story', label: 'The story of one business' },
+  { id: 'card', label: 'One approval card' },
+  { id: 'cost', label: 'Cost' },
+];
+
+/** Look at, at 390px and in RTL: no word lies under a page control; a tab the control would cut is hidden whole, and the selected tab stands clear of it. */
+export const PageControlsCoverNothing: Story = {
+  render: () => (
+    <div style={{ width: '20rem' }}>
+      <G.Tabs label="Chapters" labelVisibility="always" scrollPreviousLabel="Scroll tabs left" scrollNextLabel="Scroll tabs right" selectedKey="story" onSelect={() => undefined} panelId="chapters-panel" items={chapters} />
+      <div role="tabpanel" id="chapters-panel" aria-label="Chapters"><G.Text>Chapter</G.Text></div>
+    </div>
+  ),
+};

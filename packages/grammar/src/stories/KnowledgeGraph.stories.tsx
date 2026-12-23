@@ -8,7 +8,7 @@ import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL
 /**
  * KNOWLEDGE GRAPH (0.64.46), the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
  * rule (`KNOWLEDGE_GRAPH_BOX`: note card 32 tall, chips 28); the canvas draws each node exactly at its box: a note a card (round 20 file IconTile,
- * the title cut with an ellipsis, whole in a tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring,
+ * the title on one line or two, cut past that, whole in a tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring,
  * a failed note the danger pair. Links are floating lines ending on the borders. Hover dims all but the neighbours; nodes never drag. The
  * settings open in a popover from the top end button; `compact` is the side panel's local graph.
  */
@@ -66,6 +66,25 @@ export const Phone: Story = {
   render: () => (
     <div style={{ height: '28rem' }}>
       <KnowledgeGraph nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} />
+    </div>
+  ),
+};
+
+/** Boxes too narrow for their titles: each title takes two lines, its box grows with it and no two boxes meet. Look at it on a phone and wide. */
+export const LongTitles: Story = {
+  render: () => (
+    <div style={{ height: '32rem' }}>
+      <KnowledgeGraph
+        labels={GRAPH_LABELS}
+        bounds={{ left: 0, top: 0, width: 420, height: 160 }}
+        nodes={[
+          { id: 'price', kind: 'note', label: 'Bảng giá dịch vụ chăm sóc da 2026', x: 210, y: 80, width: 128, height: 32, isCurrent: true },
+          { id: 'policy', kind: 'note', label: 'Chính sách đổi lịch và hoàn cọc', x: 70, y: 24, width: 128, height: 32 },
+          { id: 'faq', kind: 'record', label: 'Hỏi đáp sau liệu trình', x: 350, y: 24, width: 112, height: 28 },
+          { id: 'hours', kind: 'file', label: 'Lịch làm việc tháng 12.xlsx', x: 210, y: 122, width: 112, height: 28 },
+        ]}
+        edges={[{ source: 'price', target: 'policy' }, { source: 'price', target: 'faq' }, { source: 'price', target: 'hours' }]}
+      />
     </div>
   ),
 };

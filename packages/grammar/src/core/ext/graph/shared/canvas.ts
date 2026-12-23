@@ -1,7 +1,8 @@
 "use client"
 
 import { Background, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, useStoreApi, type Edge, type EdgeTypes, type Node, type NodeChange, type NodeTypes } from "@xyflow/react"
-import { createElement as h, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { createElement as h, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode } from "react"
+import { roomInPort } from "../../../scrollPort.js"
 import { structureKey } from "../build.js"
 import { ISLANDS_WIDTH, estimateLabel, layoutFlow, type Bar, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import { GraphSkeleton } from "./skeleton.js"
@@ -78,6 +79,8 @@ export interface CanvasInput extends GraphCanvasProps {
      */
     readonly leastZoom?: number
     readonly fitWidth?: boolean
+    /** The least zoom the FIRST view goes down to (the fit button still shows the whole graph): a larger graph opens at it, on its focus or its start. */
+    readonly openLeast?: number
     /**
      * Measure, don't guess: once the cards are drawn, where each handle really stands (xyflow's handle bounds) is read back, and when a port the layout was
      * given stands more than a pixel off it, the graph is laid out once more with the measured ports, so every edge leaves exactly from its row's dot.
@@ -206,7 +209,8 @@ const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit:
         if (!ready || !measured || opened.current) return
         const { width, height } = store.getState()
         const nodes = flow.getNodes()
-        const node = (id === undefined ? undefined : flow.getNode(id)) ?? nodes[0]
+        // The focus, else the start: the highest step, then the first from the left.
+        const node = (id === undefined ? undefined : flow.getNode(id)) ?? [...nodes].sort((a, b) => a.position.y - b.position.y || a.position.x - b.position.x)[0]
         const internal = node === undefined ? undefined : flow.getInternalNode(node.id)
         if (internal === undefined) return
         opened.current = true
@@ -283,12 +287,52 @@ const StillFloor = ({ id, floor }: { readonly id: string | undefined; readonly f
     return null
 }
 
+/** The least height (20rem) a `pane` graph is cut down to, and the most of its hosts' own foot kept under it. */
+const ROOM_MIN_PX = 320
+const ROOM_FOOT_MAX_PX = 48
+
+/**
+ * A `pane` graph a person works in takes the height its pane has left: from its own top (the pane unscrolled) to the foot of the scroll port, less the foot
+ * its hosts keep under it. Written as `--starci-graph-room`; a graph that starts below the first screen, and a phone, keep the stylesheet's own height.
+ */
+const usePaneRoom = (ref: { readonly current: HTMLDivElement | null }, enabled: boolean): void => {
+    useLayoutEffect(() => {
+        const frame = ref.current
+        if (frame === null) return undefined
+        const measure = (): void => {
+            const { height, offset } = enabled && !isPhoneScreen() ? roomInPort(frame) : { height: 0, offset: 0 }
+            if (offset >= height) {
+                frame.style.removeProperty("--starci-graph-room")
+                delete frame.dataset.room
+                return
+            }
+            let foot = 0
+            for (let at = frame.parentElement; at !== null && foot < ROOM_FOOT_MAX_PX && !/auto|scroll/.test(getComputedStyle(at).overflowY); at = at.parentElement) {
+                const style = getComputedStyle(at)
+                foot += (Number.parseFloat(style.paddingBottom) || 0) + (Number.parseFloat(style.borderBottomWidth) || 0)
+            }
+            const room = `${String(Math.floor(Math.max(ROOM_MIN_PX, height - offset - Math.min(ROOM_FOOT_MAX_PX, foot))))}px`
+            if (frame.style.getPropertyValue("--starci-graph-room") !== room) frame.style.setProperty("--starci-graph-room", room)
+            frame.dataset.room = "true"
+        }
+        measure()
+        window.addEventListener("resize", measure)
+        const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure)
+        resizes?.observe(frame.closest(".starci-core-page") ?? frame.parentElement ?? frame)
+        return () => {
+            resizes?.disconnect()
+            window.removeEventListener("resize", measure)
+        }
+    })
+}
+
 const Canvas = (props: CanvasInput): ReactElement => {
     const anchor = useRef<HTMLDivElement | null>(null)
     const scheme = useGraphScheme(anchor)
     const { links, rfEdges, makeNodes, nodeTypes, edgeTypes, label, direction = "LR", islands = "wrap", islandsWidth = ISLANDS_WIDTH, isLoading = false, emptyLabel, selectedId, onSelect, onNodePress } = props
     const editable = props.editable === true
     const interactive = props.interactive !== false
+    usePaneRoom(anchor, interactive && props.height === "pane")
     // The ports measured on the drawn cards, for the structure they were measured on (a new structure starts from the model's own ports again).
     const base = `${structureKey(props.sizes, links, direction, islands, islandsWidth)}${props.routed === true ? ":routed" : ""}`
     const [measuredPorts, setMeasuredPorts] = useState<{ readonly base: string; readonly ports: MeasuredPorts } | undefined>(undefined)
@@ -359,7 +403,8 @@ const Canvas = (props: CanvasInput): ReactElement => {
     if (ready === undefined) return h("div", { ...frame, "aria-busy": true }, h(GraphSkeleton))
 
     const merged = { ...ready.positions, ...known(moved, sizes), ...live }
-    const openFit: OpenFit = { ...(props.leastZoom === undefined ? {} : { least: props.leastZoom }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
+    const openLeast = props.openLeast ?? props.leastZoom
+    const openFit: OpenFit = { ...(openLeast === undefined ? {} : { least: openLeast }), ...(props.fitWidth === true ? { widthOnly: true } : {}) }
     // While every node stands where ELK put it the edges run on the routes ELK gave them; once a person moves one, they are drawn between the handles.
     const arranged = Object.keys(known(moved, sizes)).length === 0 && Object.keys(live).length === 0
     const nodes = makeNodes({ positions: merged, boxes: ready.boxes, ports: ready.ports, ...(arranged && ready.bars !== undefined ? { bars: ready.bars } : {}) }, selected).map((node) => ({ ...node, draggable: editable }))
@@ -428,11 +473,12 @@ const Canvas = (props: CanvasInput): ReactElement => {
     )
 }
 
-/** The narrowest canvas (screen px) that carries the overview map: under it (a drawer, a side pane) the map would stand on the steps. */
+/** The narrowest and the lowest canvas (screen px) that carry the overview map: under them (a drawer, a side pane, a short pane) the map would stand on the steps. */
 const MINIMAP_LEAST_WIDTH = 640
+const MINIMAP_LEAST_HEIGHT = 400
 
 const OverviewMap = ({ label }: { readonly label: string | undefined }): ReactElement | null => {
-    const wide = useStore((state) => state.width >= MINIMAP_LEAST_WIDTH)
+    const wide = useStore((state) => state.width >= MINIMAP_LEAST_WIDTH && state.height >= MINIMAP_LEAST_HEIGHT)
     return wide ? h(MiniMap, { pannable: true, zoomable: true, className: "starci-graph-minimap", ...(label === undefined ? {} : { ariaLabel: label }) }) : null
 }
 

@@ -93,6 +93,14 @@
         overflow: hidden;
     }
 
+    /* A title one line does not hold takes two (boxes.ts `fitTitles` gives its box the height), cut with an ellipsis past that. */
+    .starci-knowledge-graph-node[data-lines="2"] .starci-knowledge-graph-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow-wrap: anywhere;
+    }
+
     /* Labels off (the settings, or below the label zoom): the icon alone, centred in its box. */
     .starci-knowledge-graph[data-labels="hidden"] .starci-knowledge-graph-title {
         display: none;
@@ -158,9 +166,12 @@
     .starci-knowledge-graph-node[data-dim="true"] {
         opacity: var(--grammar-opacity-dimmed) !important;
     }
-    .starci-knowledge-graph-title {
+    .starci-knowledge-graph-node[data-lines="1"] .starci-knowledge-graph-title {
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
+    }
+    .starci-knowledge-graph-node:is([data-kind="record"], [data-kind="file"])[data-lines="2"] {
+        border-radius: var(--grammar-radius-surface) !important;
     }
     .starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
         stroke: var(--_knowledge-graph-line) !important;

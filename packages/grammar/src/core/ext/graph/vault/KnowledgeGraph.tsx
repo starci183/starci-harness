@@ -9,7 +9,7 @@ import { useGraphScheme } from "../shared/scheme.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
-import { knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, type KnowledgeGraphNode } from "./boxes.js"
+import { fitTitles, knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, type KnowledgeGraphNode } from "./boxes.js"
 import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
 
 /** Every word of the knowledge graph: GraphView's words, the same keys (the canvas name, the zoom and fit buttons, the settings). */
@@ -39,6 +39,8 @@ type NodeData = {
     readonly node: KnowledgeGraphNode
     readonly colour?: GraphViewColour
     readonly dim: boolean
+    /** 2: the title is drawn on two lines. */
+    readonly lines: 1 | 2
 }
 type KnowledgeRfNode = Node<NodeData, "knowledge">
 
@@ -64,10 +66,10 @@ const ARROW_GAP = 2
 
 const KIND_ICON = { note: TablerFileText, record: TablerDatabase, file: TablerFile } as const
 
-/** A node: a note card (IconTile 20 + title) or a record/file chip (glyph 16 + name), exactly the box the server gave, the title cut inside. */
+/** A node: a note card (IconTile 20 + title) or a record/file chip (glyph 16 + name), in its box, the title on one line or two. */
 const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
     const open = useContext(OpenContext)
-    const { node, colour, dim } = data
+    const { node, colour, dim, lines } = data
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
         if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
@@ -90,6 +92,7 @@ const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
                             data-kind={node.kind}
                             data-current={node.isCurrent === true ? "true" : "false"}
                             data-dim={dim ? "true" : "false"}
+                            data-lines={lines}
                             {...(tone === undefined ? {} : { "data-tone": tone })}
                             onKeyDown={onKeyDown}
                         >
@@ -121,6 +124,24 @@ const FloatingEdge = ({ id, data, markerEnd, style }: EdgeProps<KnowledgeRfEdge>
 
 const NODE_TYPES = { knowledge: KnowledgeNode }
 const EDGE_TYPES = { floating: FloatingEdge }
+
+/** The width of a title's words in the node's type (`font`: the theme's text-sm size in the canvas's family); without a 2D canvas, an estimate by its length. */
+const titleMeasure = (font: string): ((words: string) => number) => {
+    const context = font === "" || typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d")
+    if (context === null) return (words) => words.length * 7
+    context.font = font
+    return (words) => context.measureText(words).width
+}
+
+/** The box round the server's bounds and every node's own box. */
+const boundsWith = (bounds: GraphViewBounds, nodes: readonly KnowledgeGraphNode[]): GraphViewBounds => {
+    const boxes = nodes.map((node) => ({ node, ...knowledgeNodeSize(node) }))
+    const left = Math.min(bounds.left, ...boxes.map((box) => box.node.x - box.width / 2))
+    const top = Math.min(bounds.top, ...boxes.map((box) => box.node.y - box.height / 2))
+    const right = Math.max(bounds.left + bounds.width, ...boxes.map((box) => box.node.x + box.width / 2))
+    const bottom = Math.max(bounds.top + bounds.height, ...boxes.map((box) => box.node.y + box.height / 2))
+    return { left, top, width: right - left, height: bottom - top }
+}
 
 /**
  * The view that puts `bounds` in the middle of the pane above `foot` and under `head` (the room the zoom buttons keep: at the bottom of a compact canvas, at the top on a phone), as large as fits and never
@@ -254,9 +275,29 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
     const fitRef = useRef<() => void>(() => undefined)
     const [pane, setPane] = useState({ width: 0, height: 0 })
     const onSize = useCallback((width: number, height: number) => setPane((now) => (now.width === width && now.height === height ? now : { width, height })), [])
-    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(served, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, served, pane])
-    const nodes = arranged?.nodes ?? served
-    const bounds = arranged?.bounds ?? servedBounds
+    // The type a title is drawn in, read once the web font is in: titles are measured in it.
+    const [font, setFont] = useState("")
+    useEffect(() => {
+        let live = true
+        const read = (): void => {
+            if (!live || anchor.current === null) return
+            const style = getComputedStyle(anchor.current)
+            const size = style.getPropertyValue("--grammar-text-sm").trim()
+            // A rem size is turned into the canvas's pixels by the root's.
+            const pixels = size.endsWith("rem") ? Number.parseFloat(size) * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : Number.parseFloat(size)
+            if (pixels > 0) setFont([String(pixels), "px ", style.fontFamily].join(""))
+        }
+        const fonts = (document as Partial<Pick<Document, "fonts">>).fonts
+        if (fonts === undefined) read()
+        else void fonts.ready.then(read)
+        return () => {
+            live = false
+        }
+    }, [])
+    const titled = useMemo(() => fitTitles(served, titleMeasure(font)), [served, font])
+    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(titled.nodes, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, titled, pane])
+    const nodes = arranged?.nodes ?? titled.nodes
+    const bounds = useMemo(() => arranged?.bounds ?? (titled.wrapped.size === 0 ? servedBounds : boundsWith(servedBounds, titled.nodes)), [arranged, titled, servedBounds])
 
     const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
     const byId = useMemo(() => new Map(shown.nodes.map((node) => [node.id, node] as const)), [shown.nodes])
@@ -279,15 +320,17 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                     position: { x: node.x - width / 2, y: node.y - height / 2 },
                     width,
                     height,
+                    // Told to xyflow so a rebuilt node keeps its handles' places: without it, nodes rebuilt at the same size (the font arriving) lose every line.
+                    measured: { width, height },
                     style: { width, height },
                     draggable: false,
                     selectable: false,
                     connectable: false,
                     focusable: false,
-                    data: { node, ...(colour === undefined ? {} : { colour }), dim: lit !== null && !lit.has(node.id) },
+                    data: { node, ...(colour === undefined ? {} : { colour }), dim: lit !== null && !lit.has(node.id), lines: titled.wrapped.has(node.id) ? 2 : 1 },
                 }
             }),
-        [shown.nodes, settings.groups, lit],
+        [shown.nodes, settings.groups, lit, titled],
     )
     const rfEdges = useMemo(
         (): KnowledgeRfEdge[] =>

@@ -19,6 +19,7 @@ import {
     type ReactElement,
     type ReactNode,
 } from "react"
+import { roomInPort } from "../../scrollPort.js"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
 import { PageToolbar, toolbarOfRow, type TabRows } from "../PageToolbar/index.js"
@@ -501,6 +502,38 @@ const useStackedMode = () => {
     return ref
 }
 
+/** The least height a chat grid is given in a scrolling page: a head, a few lines of thread and a composer (24rem). */
+const CHAT_MIN_PX = 384
+
+/**
+ * A chat in a scrolling page (DNA-COMMON-CHAT-FRAME-SCROLL). A `report` page gives no height, so a grid holding a chat grew with the thread and the composer
+ * went below the screen. The outermost such grid is bounded to the room between its own top (the page unscrolled) and the foot of the scroll port, never under
+ * `CHAT_MIN_PX` nor over the port: the thread then scrolls and the head and composer stay whole. A workspace page already gives a height and is left alone.
+ */
+const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
+    useLayoutEffect(() => {
+        const grid = ref.current
+        const page = grid?.closest(".starci-core-page[data-grammar-page-layout='report']")
+        if (grid === null || grid === undefined || page === null || page === undefined || grid.parentElement?.closest(".starci-core-pane-grid") != null) return undefined
+        const bound = () => {
+            if (grid.querySelector(".starci-core-chat-frame") === null) {
+                grid.style.removeProperty("max-block-size")
+                return
+            }
+            const { height, offset } = roomInPort(grid)
+            const next = `${String(Math.round(Math.min(height, Math.max(CHAT_MIN_PX, height - offset))))}px`
+            if (height > 0 && grid.style.maxBlockSize !== next) grid.style.maxBlockSize = next
+        }
+        bound()
+        const mutations = new MutationObserver(bound)
+        mutations.observe(grid, { childList: true, subtree: true })
+        window.addEventListener("resize", bound)
+        const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(bound)
+        resizes?.observe(page)
+        return () => { resizes?.disconnect(); mutations.disconnect(); window.removeEventListener("resize", bound) }
+    }, [ref])
+}
+
 /**
  * Generic bounded pane grid: named areas laid out flush on the one white ground, a divider between adjacent panes, each
  * pane optionally its own scroll owner.
@@ -525,6 +558,7 @@ export const PaneGrid = (props: PaneGridProps) => {
     const inheritedHeadRow = usePaneHeadRow()
     const headRowMode = parent === undefined ? ownHeadRowMode : inheritedHeadRow ?? ownHeadRowMode
     const gridRef = useStackedMode()
+    useChatRoom(gridRef)
     const drawers = panes.filter((pane) => pane.props.collapse === "drawer")
     const hasBar = (pane: ReactElement<PaneProps>) => pane.props.trigger === undefined || pane.props.trigger === "bar"
     const [openHeads, setOpenHeads] = useState<ReadonlySet<string>>(() => new Set())

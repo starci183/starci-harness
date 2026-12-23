@@ -55,6 +55,11 @@
         touch-action: none;
     }
 
+    /* A phone's canvas is as tall as its whole map: while the first view stands, a vertical swipe on it scrolls the page. */
+    .starci-knowledge-canvas[data-page-scroll="true"] {
+        touch-action: pan-y;
+    }
+
     .starci-knowledge-canvas:active {
         cursor: grabbing;
     }

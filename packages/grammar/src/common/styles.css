@@ -1454,15 +1454,15 @@
 
     /*
      * A tab strip reserves the width of each page control it shows (Next v0.0.10 audit, 390px: the next control covered the edge tab's label,
-     * "Patter", "Challeng"). The control (a 2rem IconButton standing 0.25rem past the frame's edge) gets a 2rem gutter on its side (the 32 step),
+     * "Patter", "Challeng"). The control (an IconButton at the frame's edge, the one control size) gets a gutter as wide as itself on its side,
      * so the scroller, its fade and the selected tab's reveal end before the control begins and no label lies under it. Tabs that fit the room without
      * a gutter (`data-scroll-fits`, HorizontalScrollFrame) draw no control and reserve none: a gutter must never make the overflow that keeps it.
      */
     .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:not([data-scroll-fits="true"]):has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"])) {
-        padding-inline-start: 2rem;
+        padding-inline-start: var(--starci-core-control-min-size);
     }
     .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:not([data-scroll-fits="true"]):has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"])) {
-        padding-inline-end: 2rem;
+        padding-inline-end: var(--starci-core-control-min-size);
     }
 
     /* Preserve the Tabs glyph's vendor size and center, with a small IconButton hit target. */
@@ -6408,6 +6408,8 @@
         flex: none;
         align-items: center;
         gap: 0.5rem;
+        /* Words that take several lines start at the start edge: a button's own centring is never kept (a long row title read as two centred lines). */
+        text-align: start;
     }
 
     /*

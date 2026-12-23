@@ -38,3 +38,12 @@ export const Loading: Story = {
     </Matrix>
   ),
 };
+
+/** Words that take several lines start at the start edge, never centred, with the arrow kept beside them. */
+export const SeveralLines: Story = {
+  render: () => (
+    <div style={{ width: '14rem' }}>
+      <G.TextAction onPress={noop} endContent={<span aria-hidden="true">→</span>}>A short video about the December offer for returning guests</G.TextAction>
+    </div>
+  ),
+};
