@@ -46,7 +46,7 @@ export { BentoGrid, BentoCell, BentoContext, type BentoGridProps, type BentoCell
 export { TierScale, type TierScaleItem, type TierScaleItemState, type TierScaleKind, type TierScaleProps } from "../core/composite/TierScale/index.js"
 export { MediaGrid, type FileKind, type MediaGridLayout, type MediaGridProps, type MediaItem, type MediaItemSource } from "../core/composite/MediaGrid/index.js"
 export { FILE_GLYPHS } from "../core/fileGlyph.js"
-export { PinnedActionBar, type PinnedActionBarProps, type PinnedActionBarVisibility } from "../core/frame/PinnedActionBar/index.js"
+export { PinnedActionBar, type PinnedActionBarProps, type PinnedActionBarTotal, type PinnedActionBarVisibility } from "../core/frame/PinnedActionBar/index.js"
 export { Page, type PageBleedProps, type PageChrome, type PageDocumentProps, type PagePanesProps, type PageHeaderContent, type PageProps, type PageStandardProps, type PageTrailContent } from "../core/frame/Page/index.js"
 export type { PageHeaderBreadcrumbs, PageHeaderTabs } from "../core/frame/PageHeader/index.js"
 export { PageToolbar, type PageToolbarChips, type PageToolbarClear, type PageToolbarCollapse, type PageToolbarProps, type PageToolbarTabs, type FilterTabsRow, type TabRows, type ViewTabsRow } from "../core/frame/PageToolbar/index.js"

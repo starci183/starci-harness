@@ -3960,6 +3960,9 @@
         justify-content: flex-start;
     }
 
+    /* The vendor button pulls its glyphs 2px outward: here the glyph and the name stand in the columns of the items above. */
+    .starci-core-sidebar-more .starci-core-sidebar-item .starci-core-icon { margin-inline: 0 !important; }
+
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-more .starci-core-sidebar-item {
         width: var(--starci-core-control-min-size) !important;
         justify-content: center;
@@ -5785,6 +5788,16 @@
         min-width: 0;
         flex: 1 1 12rem;
     }
+
+    /* A total: its word over the amount, the amount the larger of the two. */
+    .starci-core-pinned-action-bar-total {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        margin: 0;
+    }
+
+    .starci-core-pinned-action-bar-total > dd { margin: 0; }
 
     .starci-core-pinned-action-bar-actions {
         display: flex;
@@ -8411,6 +8424,15 @@
         --_row-fill: var(--starci-core-sidebar-selected, var(--default));
     }
 
+    /* An unavailable command fades, the reason it is unavailable does not: its description stays the muted ink at full strength. */
+    [data-grammar-menu-item][data-disabled="true"]:has([data-grammar-item-description]){
+        opacity: 1 !important;
+    }
+
+    [data-grammar-menu-item][data-disabled="true"]:has([data-grammar-item-description]):not([data-grammar-menu-static="true"]) :is([data-slot="label"], .starci-core-icon, [data-slot="submenu-indicator"]){
+        opacity: var(--disabled-opacity) !important;
+    }
+
     /* A line a menu only says (who is signed in): it is no unavailable command, so its words keep their ink. */
     [data-grammar-menu-item][data-grammar-menu-static="true"]{
         opacity: 1 !important;
@@ -9461,6 +9483,21 @@
         color: var(--surface-foreground) !important;
     }
 
+    .starci-core-pinned-action-bar-total > dt{
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+
+    .starci-core-pinned-action-bar-total > dd{
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-title-card-size) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: var(--grammar-type-title-card-line) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+
     .starci-core-pinned-action-bar-summary{
         overflow-wrap: anywhere !important;
     }
@@ -9926,6 +9963,13 @@
         font-weight: var(--grammar-weight-semibold) !important;
         letter-spacing: var(--grammar-tracking-tight) !important;
         line-height: var(--grammar-leading-tight) !important;
+    }
+
+    /* No word stands alone on a heading's last line (TASTE-6): a heading that wraps shares its words between its lines. */
+    .grammar-common-root [data-component="Heading"][data-scale],
+    .starci-core-page-header-title,
+    :is(.starci-type-display-hero, .starci-type-display-section){
+        text-wrap: balance !important;
     }
 
     /* A loading heading is its skeleton bar: the words only measure it. */

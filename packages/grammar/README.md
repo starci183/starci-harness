@@ -613,6 +613,14 @@ The package requires Node 22 or newer.
   overflowLabel={count => `${count} more members`} />
 ```
 
+A bottom bar that ends in a payment takes the amount as data: `PinnedActionBar total={{ label, amount }}` (instead of `summary`) draws the word small
+and the amount large in full ink, so an app never picks a type for it. A `RadioGroup` tile with a price (`detail`) draws its `description` under
+the price. Stories: `Catalog/Picture audit repairs`.
+
+```tsx
+<PinnedActionBar label="Place the order" total={{ label: "Total", amount: "15.833.232 ₫" }} commit={<Button variant="primary">Place order</Button>} />
+```
+
 **Surfaces (12).** EmptyNotice, HorizontalScrollRegion, Markdown, MarkdownArticle,
 MarkdownTableFrame, MediaFrame, Section, StaticStateRow, SurfaceAccordionCard,
 SurfaceCard, VerticalScrollRegion.

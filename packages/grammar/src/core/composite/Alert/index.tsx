@@ -13,6 +13,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerAlertCircle, TablerAlertTriangle, TablerChevronRight, TablerCircleCheck, TablerInfoCircle } from "../../leaf/Icon/tabler.js"
+import { keepUnit } from "../../textMeasure.js"
 
 export type AlertUrgency = "polite" | "assertive"
 
@@ -213,7 +214,7 @@ const AlertInner = (props: AlertProps) => {
             <HeroAlert.Content className="starci-core-alert-content">
                 <HeroAlert.Title className="starci-core-alert-title">{unseen(title)}</HeroAlert.Title>
                 {description === undefined ? null : (
-                    <HeroAlert.Description className="starci-core-alert-description">{unseen(description)}</HeroAlert.Description>
+                    <HeroAlert.Description className="starci-core-alert-description">{unseen(keepUnit(description))}</HeroAlert.Description>
                 )}
                 {form === undefined ? null : <div className="starci-core-alert-form" data-grammar-alert-form-slot="true">{unseen(form)}</div>}
             </HeroAlert.Content>

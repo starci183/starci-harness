@@ -53,6 +53,8 @@
 
     .starci-core-specimen-card-stage {
         display: flex;
+        /* Cards of one row stretch to the tallest: the artwork stays in the middle of the room it gets. */
+        flex: 1 1 auto;
         min-block-size: var(--grammar-tile-head-size);
         align-items: center;
         justify-content: center;

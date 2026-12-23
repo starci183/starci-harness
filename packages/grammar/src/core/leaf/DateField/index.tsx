@@ -3,6 +3,7 @@
 import { FieldSkeletonScope } from "../Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { DateField as HeroDateField, type DateValue } from "@heroui/react"
+import { useLocale } from "react-aria-components"
 import type { ReactNode } from "react"
 import {
     FieldDescription,
@@ -34,12 +35,22 @@ const DATE_GROUP_CLASS = "date-input-group date-input-group--primary date-input-
 const DATE_INPUT_CLASS = "date-input-group__input starci-core-date-input"
 const DATE_SEGMENT_CLASS = "date-input-group__segment starci-core-date-segment"
 
+/** What an empty segment says in a language the vendor has no words for (it falls back to the English "dd / mm / yyyy"). */
+const SEGMENT_WORDS: Readonly<Record<string, Readonly<Partial<Record<string, string>>>>> = { vi: { day: "ngày", month: "tháng", year: "năm" } }
+
 /** The segmented date input (each part a spinbutton) shared by DateField, TimeField and the pickers. */
-export const DateSegments = ({ slot }: { readonly slot?: "start" | "end" }) => (
-    <HeroDateField.Input className={DATE_INPUT_CLASS} {...(slot === undefined ? {} : { slot })}>
-        {(segment) => <HeroDateField.Segment segment={segment} className={DATE_SEGMENT_CLASS} />}
-    </HeroDateField.Input>
-)
+export const DateSegments = ({ slot }: { readonly slot?: "start" | "end" }) => {
+    const { locale } = useLocale()
+    const words = SEGMENT_WORDS[locale.split("-")[0] ?? ""]
+    return (
+        <HeroDateField.Input className={DATE_INPUT_CLASS} {...(slot === undefined ? {} : { slot })}>
+            {(segment) => {
+                const word = segment.isPlaceholder ? words?.[segment.type] : undefined
+                return <HeroDateField.Segment segment={word === undefined ? segment : { ...segment, text: word, placeholder: word }} className={DATE_SEGMENT_CLASS} />
+            }}
+        </HeroDateField.Input>
+    )
+}
 
 /**
  * The field box around a standalone date or time input. A plain element with the vendor's group

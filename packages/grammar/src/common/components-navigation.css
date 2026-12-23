@@ -794,6 +794,12 @@
         list-style: none;
     }
 
+    /* A finger needs the whole target (A11Y-4): on a phone each link is a touch-high line across its column, with no gap between two of them. */
+    @media (max-width: 40rem) {
+        .starci-core-footer-links { gap: 0; }
+        .starci-core-footer-links > li > .starci-core-link { min-block-size: var(--grammar-touch-size); inline-size: 100%; }
+    }
+
     /*
      * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
@@ -1989,6 +1995,16 @@
     .starci-core-description-lead > .starci-core-icon {
         display: block;
     }
+
+    /* A term with a mark is one cell: the mark and its word, so the value keeps its own column beside them. */
+    .starci-core-description-term[data-grammar-description-led="true"] {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair:has(> [data-grammar-description-led="true"]) { align-items: center; }
 
     /* Header meta strip (HeaderMetaContext from PageHeader/PaneHeader): one wrapping line of inline facts, each with an optional 16 glyph or 24 avatar lead, muted term with " ·", and foreground value at the host meta line's size. */
     .starci-core-description-list[data-grammar-in-header-meta="true"] {
@@ -3647,6 +3663,12 @@
         background: var(--accent-soft) !important;
         color: var(--accent-soft-foreground) !important;
     }
+    /* A locked choice fades, its reason does not; a choice that is locked ON is the value in force, so its words keep their ink and only its tick fades. */
+    .starci-core-list-box-item[data-disabled="true"]:is([data-selected="true"], :has([data-grammar-item-description])),
+    .starci-core-list-box-item[data-disabled="true"] [data-grammar-item-description],
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] [data-grammar-item-label] { opacity: 1 !important; }
+    .starci-core-list-box-item[data-disabled="true"]:not([data-selected="true"]):has([data-grammar-item-description]) :is([data-grammar-item-label], [data-grammar-list-leading], [data-grammar-list-meta], [data-grammar-list-trailing]),
+    .starci-core-list-box-item[data-disabled="true"][data-selected="true"] > [data-slot="list-box-item-indicator"] { opacity: var(--disabled-opacity) !important; }
     .starci-core-list-box-item:not(:focus-visible):not([data-focus-visible="true"]) {
         outline: none !important;
         box-shadow: none !important;
