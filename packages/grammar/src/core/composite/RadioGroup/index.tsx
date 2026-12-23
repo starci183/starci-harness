@@ -3,6 +3,7 @@
 import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
 import {
@@ -29,6 +30,11 @@ export type RadioOption = ChoiceOption & {
      * Decorative and never interactive: the `label` alone names the option.
      */
     readonly preview?: ReactNode
+    /**
+     * The logo of what the option names (a tool, a provider, a channel), by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark beside the `label`. Decorative:
+     * the label says the name. Options with a logo and no sentence stand as equal tiles side by side.
+     */
+    readonly logo?: LogoSource
     /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
     readonly color?: string
     /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */
@@ -98,7 +104,7 @@ export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appe
     appearance ?? (options.some((option) => option.description != null || option.reveal != null || option.disabledReason != null) ? "rows" : "plain")
 
 /** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
-export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "segments"
+export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "logos" | "segments"
 
 /** The characters a detail holds on the one line of a narrow amount tile; a longer one takes the wider tile. */
 const AMOUNT_TILE_LINE = 12
@@ -108,8 +114,8 @@ export const RADIO_GROUP_SEGMENT_MAX = 16
 
 /**
  * The shape of a group, one rule: a `color` makes swatches, a `preview` picture tiles, a `detail` amount tiles; else `appearance`
- * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, two or three short words the
- * segmented control, anything else bare radios.
+ * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, a `logo` the logo tiles, two or
+ * three short words the segmented control, anything else bare radios.
  */
 export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupShape => {
     if (options.some((option) => option.color !== undefined)) return "swatches"
@@ -117,6 +123,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
     if (options.some((option) => option.detail !== undefined)) return "amounts"
     const text = radioGroupAppearanceOf(options, appearance)
     if (appearance !== undefined || text === "rows") return text
+    if (options.some((option) => option.logo !== undefined)) return "logos"
     const isShort = options.length >= 2 && options.length <= 3 && options.every((option) => typeof option.label === "string" && option.label.length <= RADIO_GROUP_SEGMENT_MAX)
     return isShort ? "segments" : "plain"
 }
@@ -149,7 +156,7 @@ const keepRevealKeys = (event: KeyboardEvent<HTMLElement>) => {
 /**
  * Exactly one of a few visible choices (`role="radiogroup"`). Arrow keys move and select within the
  * group, Tab leaves it - roving focus is the vendor's. In the grouped card a press anywhere on a row
- * (its description included, its reveal excluded) selects it. Tiles, swatches, amounts, cards and segments are the same radio
+ * (its description included, its reveal excluded) selects it. Tiles, swatches, amounts, logos, cards and segments are the same radio
  * group: only their drawing differs, and a chosen one is marked by a shape (edge, check, raised pill), never by colour alone.
  */
 const RadioGroupControl = ({
@@ -234,6 +241,7 @@ const RadioGroupControl = ({
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
+                                    {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}

@@ -188,6 +188,8 @@
         --grammar-brand-google-green: #34a853;
         --grammar-brand-google-yellow: #fbbc05;
         --grammar-brand-google-red: #ea4335;
+        /* Claude's own colour (a `logo` named "claude"), the same in light and dark. */
+        --grammar-brand-claude: #d97757;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
         /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them (0.64.55). */

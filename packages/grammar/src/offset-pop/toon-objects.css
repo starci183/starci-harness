@@ -696,8 +696,8 @@
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
     /* @grammar-owner: Tabs */
-    /* A pill strip marks its choice by the pill on the track, never by a shadow. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tabs-frame[data-grammar-tabs-shape="pill"] .tabs__indicator {
+    /* A strip marks its choice by the pill on the track or by the one pink line, never by a shadow: under a folding strip the vendor's shadow drew a second, dark line. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tabs-frame:is([data-grammar-tabs-shape="pill"], [data-grammar-tabs-variant="secondary"]) .tabs__indicator {
         box-shadow: none !important;
     }
     /* @grammar-owner: EmptyNotice */

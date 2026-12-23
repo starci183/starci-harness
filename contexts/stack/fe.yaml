@@ -130,7 +130,7 @@ concerns:
     home: [fe.components]
     pattern: FE-UI-1
     forbids: ['@dicebear/*', boring-avatars, 'react-nice-avatar', multiavatar]
-    why: the grammar owns avatar generation; its DiceBear packages are its own dependencies.
+    why: the grammar owns avatar generation; it writes DiceBear's Initials drawing itself and ships no DiceBear package.
   - id: theme
     tier: core
     packages: [next-themes]

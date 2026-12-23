@@ -182,9 +182,9 @@ roles:
     ui: ui/components/select.md
     renderers: [RadioGroup]
     vendorParity: [radio-group]
-    slots: ["options: value, label, description, detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
+    slots: ["options: value, label, description, logo (a core logo by name, any other of the registry by its constant, decorative beside the label), detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
     variants:
-      shape: { values: [plain, rows, segments, tiles, swatches, amounts], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, two or three short labels); appearance plain or rows may force a text shape" }
+      shape: { values: [plain, rows, segments, tiles, swatches, amounts, logos], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, a logo, two or three short labels); appearance plain or rows may force a text shape" }
     sizes: none
     states: [rest, chosen, focus-visible, disabled, locked with reason, invalid, isLoading]
     grammarMayChange: [card, tile, swatch and segment paint]
@@ -257,6 +257,7 @@ roles:
     variants:
       kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
+      width: { values: [content, fill], chosenBy: "Grammar: a tab track fills its row under 48rem, its tabs in equal shares never narrower than their words; it hugs its labels on a wide screen, beside an `end`, and in the TopBar subnavigation" }
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
     grammarMayChange: [track, indicator and label paint; current label reads accent text]
@@ -345,7 +346,7 @@ roles:
     ui: ui/components/select.md
     renderers: [Select, ComboBox, DatePicker, DateRangePicker]
     vendorParity: [select, combo-box, list-box, date-picker, date-range-picker]
-    slots: [label, description, errorMessage, "options: label, description, leading", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
+    slots: [label, description, errorMessage, "options: label, description, leading", "Select options: logo (a core logo by name, any other of the registry by its constant, decorative, drawn before the label in the list and in the trigger)", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
     variants:
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }

@@ -574,8 +574,8 @@ switcher trigger). Both work as the `trigger` of `DropdownMenu` and `Popover`. `
 corner) and `Avatar` takes `shape="square" | "rounded"`.
 
 Personal avatars are circles. `Avatar` and each `AvatarGroup` member draw two
-initials whenever `src` is absent, drawn by DiceBear's Initials style (the potted-plant Sprouts style is gone), generated locally by `@dicebear/core` with the
-pinned `@dicebear/styles` Initials style (CC0): nothing is fetched and no name leaves the page; the SVG carries no dicebear.com URL. THE INITIALS
+initials whenever `src` is absent, in DiceBear's Initials drawing (CC0; the potted-plant Sprouts style is gone), which Grammar writes itself as one plate and one text, with no
+DiceBear package shipped: nothing is fetched and no name leaves the page; the SVG carries no dicebear.com URL. THE INITIALS
 RULE: the first letter of the first word plus the first letter of the last word, uppercased with
 its diacritic kept. A Vietnamese name is written family name first and given name last, so `Nguyễn
 Văn An` is `NA`, `Đỗ Thị Hoa` is `ĐH` and `Lê Quang Đạt` is `LĐ`; the middle words never count. One

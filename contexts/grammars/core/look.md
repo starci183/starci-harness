@@ -104,10 +104,13 @@ Choice: [select](../../ui/components/select.md#choose), [upload](../../ui/compon
 | `rows` (a sentence each) | separate white boxes, a hairline `--border`, item corner | a 2px ink edge and an ink check at the top end corner |
 | `tiles` (a picture each) | the same box, the picture at the field corner | the same edge and check |
 | `amounts` | the same box, centred, the amount at the `lg` step | the same edge, no check |
+| `logos` (a logo beside a name) | the same box, 48 high, the logo at 20; two or three are equal columns side by side, and three on a phone put the name under the logo | the same edge, no check |
 | `swatches` | the colour with a hairline on it; the reader's own colour is a dashed ring until chosen | an ink ring round a gap |
 | `segments` (two or three short words) | muted words on a `--fill` pill track; full width on a phone | a raised white pill, `--segment` |
 
-A locked box is a greyer surface with muted words at full opacity, so its reason stays readable.
+A locked box is a greyer surface with muted words at full opacity, so its reason stays readable; its logo is faded.
+
+A card (`rows`) and a `Select` option with a `logo` draw it at 20 before the name; a black mark takes the ink.
 
 `GradedChoice`: a wrong answer is the danger soft plate with a danger edge, its key and verdict in the danger ink; the right one is the success soft plate with a success edge and its key filled; spent answers have muted words.
 
@@ -134,7 +137,7 @@ Choice: [tabs](../../ui/components/tabs.md#choose), [LAYOUT-6](../../ui/composit
 
 | Thing | Where | How it looks |
 | --- | --- | --- |
-| `Tabs`, every kind and both appearances | inside a page: `Page header.tabs`, a region, a filter | a segmented track: a `--fill` pill as wide as its tabs, the current one a raised `--segment` pill, no line under it. Tabs that do not fit fold into a small track of their own |
+| `Tabs`, every kind and both appearances | inside a page: `Page header.tabs`, a region, a filter | a segmented track: a `--fill` pill as wide as its tabs, the current one a raised `--segment` pill, no line under it. Under 48rem the track fills its row and the tabs share it equally, 12 at each side of the words. Tabs that do not fit scroll, or fold into a small track of their own when the app names that menu. Beside an `end` the track hugs its tabs |
 | `Tabs` in `TopBar` `subnavigation` | page to page | plain words, the current one in ink over an ink bar; the bar ends in one hairline from edge to edge |
 | `Tabs` with progress | either | the pill stays, the line runs inside it |
 | `BottomNav` | a phone's foot | a full-width `--surface` band flush with the screen's edge, 64 plus the safe area (`--grammar-bottom-bar-size`): a 22 glyph over a 12 medium muted name. The current place: a grey `--default` pill behind the glyph alone, a heavier glyph, a true semibold (600) name, the one weight over 500 in a console, both in ink |

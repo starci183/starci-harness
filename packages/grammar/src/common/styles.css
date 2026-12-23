@@ -762,8 +762,8 @@
     }
 
     /*
-     * A provider's logo (`BrandMark`, 0.64.29): the control icon size (16), a block so no text baseline moves it, never shrunk by the button's flex row. Google's
-     * four paths take their brand tokens; GitHub's mark paints `currentColor`.
+     * A logo (`BrandMark`, 0.64.29): the control icon size (16), a block so no text baseline moves it, never shrunk by the button's flex row. Each path carries its
+     * own brand colour; a black mark paints `currentColor`.
      */
     .starci-core-brand-mark {
         display: block;
@@ -2236,6 +2236,19 @@
         scrollbar-width: none;
         overscroll-behavior-inline: contain;
     }
+    /*
+     * On a phone a pill strip fills its row and its tabs share the track equally (HeroUI's own full-width list). A tab is never narrower than its words, so a
+     * strip with no room for them scrolls as before. A strip with an `end` command keeps hugging its tabs, and so does one beside other controls: its host's box is the row.
+     */
+    @media (max-width: 47.999rem) {
+        .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"]:not([data-grammar-tabs-has-end="true"]) {
+            display: flex;
+            width: 100%;
+        }
+        .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"]:not([data-grammar-tabs-has-end="true"]) :is(.starci-core-tabs, .starci-core-tabs-pill-scroller) { flex: 1 1 auto; width: 100%; }
+        .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"]:not([data-grammar-tabs-has-end="true"]) :is([data-grammar-tabs-track], .tabs__list) { width: max-content; min-width: 100%; }
+        .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"]:not([data-grammar-tabs-has-end="true"]) .starci-core-tabs .tabs__tab { flex: 1 1 0 !important; min-width: max-content; }
+    }
     /* @grammar-owner: Tabs */
 
     .starci-core-tabs-more { display: inline-flex; flex: none; align-items: stretch; min-height: var(--starci-core-control-min-size); padding-inline: var(--grammar-inline-gap); }
@@ -2257,8 +2270,8 @@
      * spans the full column under it. The frame becomes a flex row (tabs grow, the end hugs), the end stretches to the strip's height and
      * centres its command there, like a tab: a command at the sm control height stands on the line with no padding below it.
      */
-    .starci-core-tabs-frame[data-grammar-tabs-has-control="true"] { display: flex; align-items: flex-end; }
-    .starci-core-tabs-frame[data-grammar-tabs-has-control="true"] .starci-core-tabs { flex: 1 1 auto; width: auto; }
+    .starci-core-tabs-frame[data-grammar-tabs-has-end="true"] { display: flex; align-items: flex-end; }
+    .starci-core-tabs-frame[data-grammar-tabs-has-end="true"] .starci-core-tabs { flex: 1 1 auto; width: auto; }
     .starci-core-tabs-end {
         display: flex;
         flex: none;
@@ -5322,6 +5335,12 @@
     /* @grammar-owner: Select */
     .starci-core-select-icon { display: inline-flex; flex: none; align-items: center; margin-inline-end: var(--grammar-identity-gap); }
     .starci-core-select-prefix { flex: none; margin-inline-end: var(--grammar-identity-gap); }
+    /* An option's logo (0.64.126): the plain mark at 20 before the name, in the list and, for the chosen one, in the trigger. */
+    .starci-core-option-logo { display: inline-flex; flex: none; margin-inline-end: var(--grammar-inline-gap); vertical-align: middle; }
+    .starci-core-list-option > .starci-core-option-logo { margin-inline-end: 0; }
+    .starci-core-select .select__value:has(> .starci-core-option-logo) { display: flex; align-items: center; }
+    .starci-core-select .select__value > .starci-core-option-logo ~ * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .starci-core-option-logo > .starci-core-brand-mark { inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
 
     /* Avatar tone="accent": the initials as text on the accent soft pair, sized by the avatar step. */
     .starci-core-avatar[data-grammar-avatar-tone="accent"] [data-grammar-avatar-fallback="true"] {
@@ -7941,17 +7960,6 @@
         overflow-wrap: anywhere !important;
     }
 
-    .starci-core-brand-google-blue{ fill: var(--grammar-brand-google-blue) !important;
-    }
-
-    .starci-core-brand-google-green{ fill: var(--grammar-brand-google-green) !important;
-    }
-
-    .starci-core-brand-google-yellow{ fill: var(--grammar-brand-google-yellow) !important;
-    }
-
-    .starci-core-brand-google-red{ fill: var(--grammar-brand-google-red) !important;
-    }
     /* @grammar-owner: PageHeader */
 
     .starci-core-page-header-description{

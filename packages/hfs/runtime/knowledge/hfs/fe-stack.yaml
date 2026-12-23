@@ -135,8 +135,8 @@ concerns:
       Grammar owns avatars: pass the uploaded avatar as src and the user or identity id as seed on Avatar, AvatarButton
       or AvatarGroup members. Without src, Grammar renders bundled DiceBear initials using the first and last words of
       name, with colour seeded by seed when present and by name otherwise. kind="agent" only names the avatar for assistive technology; the "AI" Chip follows the name (isAgent on ListRow, the card head,
-      MessageBubble and the members list), and avatars in a row are one AvatarGroup (items: a person or a provider mark, max). @dicebear/core and @dicebear/styles are Grammar runtime dependencies pinned in
-      canon-pins.yaml. Apps declare and import @starci/grammar, never @dicebear/*, and draw no avatar visuals.
+      MessageBubble and the members list), and avatars in a row are one AvatarGroup (items: a person or a provider mark, max). Grammar writes the initials
+      image itself and ships no @dicebear package. Apps declare and import @starci/grammar, never @dicebear/*, and draw no avatar visuals.
   - id: theme
     tier: core
     packages: [next-themes]
