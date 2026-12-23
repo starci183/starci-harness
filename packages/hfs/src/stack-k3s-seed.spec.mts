@@ -160,7 +160,7 @@ function fakeCluster(): Cluster {
 async function world(t: TestContext, seed = SEED) {
   const repo = mkdtemp(t, 'hfs-k3s-seed-repo-');
   git(repo, 'init', '-q', '-b', 'main');
-  await renderStandard({ format: 'shop-seed-standard', project: 'shop', entries: [['01', TITLE], ['02', 'Basics']].map(([key, title]) => ({ store: 'database', entry: recordEntry('lessons', String(key), { title }) })) }, repo);
+  await renderStandard({ format: 'shop-seed-standard', project: 'shop', entries: [['01', TITLE], ['02', 'Basics']].map(([key, title]) => ({ store: 'database', entry: recordEntry('lessons', String(key), { title: String(title) }) })) }, repo);
   git(repo, 'add', '-A');
   git(repo, 'commit', '-q', '-m', 'standard');
   const commit = git(repo, 'rev-parse', 'HEAD');
