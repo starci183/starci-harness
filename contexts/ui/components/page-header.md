@@ -38,7 +38,7 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 | status | an outcome authority settled about the subject (connected, test mode) | `status`: `Badge` or `StatusDot` chips beside the heading (`chip.choose.role`) | `DNA-COMMON-BADGE-BELOW-RAMP` |
 | summary | short neutral facts that identify the subject (provider, account, count) | `meta`, one line; labelled facts are `DescriptionList items` (placed in `PageHeader` or `PaneHeader`'s `meta` slot, where `HeaderMetaContext` lays them out inline as `lead · term · description`), and a fact that names a person or an agent (the agent, who answers for it) leads with their `avatar` (24), never a generic glyph | judgement |
 | explanation | a sentence saying what the page is for | `description`, one line | judgement |
-| command | a command on the whole page | `actions`: `Button`s by look (`button.choose.variant`): ONE `primary` (the red CTA) and every other command `border` (its 1px edge on the white surface ground, never a grey fill: Grammar paints the `border` look's ground `--surface`); the overflow is a `border` `IconButton` menu | candidate: at most one primary (CTA-1) |
+| command | a command on the whole page | `actions`: `Button`s by look (`button.choose.variant`): ONE `primary` (the main CTA) and every other command `border` (as [core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button) draw it); the overflow is a `border` `IconButton` menu | candidate: at most one primary (CTA-1) |
 | views | the page's main area switches between views | row 1 of `header.tabs`, the tuple `[views]` (`tabs.choose.level:page`; the one-row object `tabs: { label, items, ... }` is the same row), never a `Tabs` first in the body | lint `starci-grammar/page-tabs-in-header`; `DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR` |
 | sub-views | a filter inside the view row 1 shows (level 2) | row 2 of the tuple, `header.tabs: [views, { kind: "filter", label, items, selectedKey, onSelect, lead?, end?, chips?, clear?, collapse? }]`: compact filter tabs on the band's toolbar tier, no line of their own, `end` (dropdowns, a search) pushed to the row's end, the active filters as `chips` with `clear` ("Xoá lọc"), and on a phone `collapse` ("Lọc" with its count, a bottom sheet). The active view only supplies row 2's data; the header draws both rows. `header.subTabs` is a deprecated alias of `tabs[1]` | type: a tuple of at most two rows; lint `starci-grammar/tabs-depth` |
 | filters | filters that are not tabs (a period, an owner, a search), with or without row 1, and no row 2 | `header.toolbar` (a `ReactNode`, typically a `PageToolbar` with `lead` (a label or the open folder's breadcrumb), `search` (grows into the room left), `filters`, `actions` (the view's border commands, last on the row), `chips`, `clear`, `collapse`; ONE row, never a search, a toggle and the commands on rows of their own): the same toolbar tier and hairline. With no row 1 at all a filter strip is `toolbar: <PageToolbar tabs={...} />` | type: `toolbar` never beside a row 2 |
@@ -46,7 +46,7 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 
 ## The sticky header and its tiers
 Owner 2026-12-02. The band is **fixed, the body scrolls**: the trail, the title, the description, the actions, both tab rows and the toolbar stay
-sticky under the app bar on the solid surface while only the body scrolls under them.
+sticky under the app bar on an opaque ground while only the body scrolls under them.
 
 - **Row 1 (`tabs[0]`, what switches the whole page).** The tabs stand flush on ONE line, edge to edge of the region: alone, it is the band's
   bottom border; with a toolbar tier under it, it is the tab row's own full-width edge. The tab text keeps the content edge; nothing stands between
@@ -106,8 +106,8 @@ and the tab labels stay real (STATE-8); the body's blocks own their own loading.
   the slot arrangement and wrapping, tabs on the separator; through `Page`, the body's measure and gutter, the region
   step between the band and the body and between its sections, and the clip that keeps the body inside the gutter.
   Layout frames (`WorkspaceShell`, `Grid`, `PaneGrid`) place regions only and never inset a page.
-  A full-bleed multi-pane frame (named areas side by side and stacked, flush, with dividers, all on the one white
-  ground, a rail pane becoming a drawer when narrow) is a `PaneGrid`, never a `SurfaceCard` wrapped around the
+  A full-bleed multi-pane frame (named areas side by side and stacked, flush, told apart as the family
+  does ([core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)), a rail pane becoming a drawer when narrow) is a `PaneGrid`, never a `SurfaceCard` wrapped around the
   panes; with `chrome="panes"` the page measures the grid's fill box itself, attaches the grid under the band's
   separator and leaves no gap, block padding or radius between the tab line and the grid.
 - **Knowledge decides:** page header vs section; which slot carries a fact; one commit.

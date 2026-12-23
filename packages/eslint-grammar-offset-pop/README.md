@@ -2,7 +2,7 @@
 
 Offset Pop composes the Common renderers and types. This package extends the Common lint (`@starci/eslint-grammar-common`), which holds every rule, and selects the `offset-pop` family over it, so it inherits their checks from the exact matching `@starci/eslint-grammar-common` release; the rule implementations and shared infrastructure have one owner. Offset Pop has no additional component API rules yet. Its visual choices belong to its DNA and packaged stylesheet.
 
-Rule ownership follows `FE-RULE-OWNERSHIP` in `contexts/code/fe/README.md` of the StarCi harness. The family's inheritance is declared in `contexts/grammars/offset-pop.md`; the app-shell law is `contexts/ui/composition.md`.
+Rule ownership follows `FE-RULE-OWNERSHIP` in `contexts/code/fe/README.md` of the StarCi harness. The family's inheritance is declared in `contexts/grammars/offset-pop/README.md`; the app-shell law is `contexts/ui/composition.md`.
 
 The managed `fe/eslint.config.mjs` consumes the universal canon and the selected family:
 

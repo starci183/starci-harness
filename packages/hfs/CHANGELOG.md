@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.70 - 2026-12-23
+
+- The shape review asks the shared questions in neutral words, then the questions of the app's own Grammar, read from its `hfs.json`.
+- Pins Grammar 0.64.124.
+
 ## 6.18.69 - 2026-12-23
 
 - The shape review asks whether an empty or failed notice alone in a big pane stands in its middle.

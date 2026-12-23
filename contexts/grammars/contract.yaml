@@ -124,7 +124,7 @@ roles:
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
   - id: ticket
-    ui: ui/components/offset-pop-objects.md
+    ui: grammars/offset-pop/components/objects.md
     renderers: [Ticket, FinishScreen]
     vendorParity: [button]
     slots: [title, meta, number, kicker, "action: label with onAction or href", "FinishScreen: title, ticket, album, earnedId, note, primaryAction, secondaryAction", "labels.used"]
@@ -136,7 +136,7 @@ roles:
     dna: []
 
   - id: sticker-album
-    ui: ui/components/offset-pop-objects.md
+    ui: grammars/offset-pop/components/objects.md
     renderers: [StickerAlbum]
     vendorParity: []
     slots: ["items: id, label, glyph, shape, tone (at most six)", earned, label, "labels: earned, missing"]
@@ -263,7 +263,7 @@ roles:
     dna: []
 
   - id: pick-row
-    ui: ui/components/offset-pop-keys.md
+    ui: grammars/offset-pop/components/keys.md
     renderers: [PickRow]
     vendorParity: [button, drawer, radio-group]
     slots: [label, "value (the chosen option's label)", "options: id, label, description, isDisabled, reason", "labels: question, empty, done, close"]
@@ -274,7 +274,7 @@ roles:
     dna: []
 
   - id: token-bank
-    ui: ui/components/offset-pop-keys.md
+    ui: grammars/offset-pop/components/keys.md
     renderers: [TokenBank]
     vendorParity: []
     slots: [label, "tokens: id, label", "value: ids in order", result, labels]
@@ -286,7 +286,7 @@ roles:
     dna: []
 
   - id: check-bar
-    ui: ui/components/offset-pop-keys.md
+    ui: grammars/offset-pop/components/keys.md
     renderers: [CheckBar]
     vendorParity: [button]
     slots: [actionLabel, title, message]
@@ -796,7 +796,7 @@ roles:
     dna: [DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT]
 
   - id: journey
-    ui: ui/components/journey.md
+    ui: grammars/offset-pop/components/journey.md
     renderers: [Journey]                          # offset-pop only; Core's Stepper holds the job there
     vendorParity: []                              # no HeroUI part: Offset Pop's own composite
     slots: ["label: required landmark name", "steps: StepperStep items (id, label, description, state, mark, meta, action, isDisabled)", "currentStepId", "onStepSelect: a finished stop becomes a button", "labels: app-owned state words, locked and position copy"]
@@ -1057,7 +1057,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: speech
-    ui: ui/components/speech.md
+    ui: grammars/offset-pop/components/speech.md
     renderers: [SpeechBubble, SpeakerTag, Narration, ReplyTray]
     vendorParity: [radio-group, skeleton]
     slots: ["SpeechBubble (offset-pop only): text or body, or typingLabel for think; reactions, onReact, status (MessageStatus props), labels", "SpeakerTag: name, src, time, isAgent, agentLabel", "Narration: children (Markdown, CodeBlock, a list)", "ReplyTray: replies, choices (with isWrong), placeholder, onSend, onStop, labels"]
@@ -1777,10 +1777,10 @@ mustKeep:
   core:
     - id: DNA-CORE-ACCENT-TEXT
       role: root
-      law: "Where the accent is text other than a link (the current tab label, the section eyebrow, the soft accent pairing) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
+      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
       measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
-      owner: grammars/core.md; owner overrule of P2 (links)
-      followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links is stale (the current tab is the foreground)"
+      owner: grammars/core/README.md; owner overrule of P2 (links)
+      followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"
     - id: DNA-CORE-PARITY-STRICT
       role: root
       law: core changes HeroUI through tokens only; every other deviation is a declared override in vendor/wrappers.yaml.
@@ -1792,7 +1792,7 @@ mustKeep:
       role: root
       law: No shadow inside the grammar is blurred.
       measure: { kind: count, select: '*', where: { metric: shadow-blur, op: ">", value: 0px }, op: "=", value: 0 }
-      owner: grammars/offset-pop.md (What an app must not add)
+      owner: grammars/offset-pop/README.md (What an app must not add)
       followUp: "a root of the pane-inset, copy-field and floating icon-button stories carries a blurred shadow"
     - id: DNA-OFFSET-POP-PINK-NEVER-TEXT
       role: root
@@ -1802,9 +1802,9 @@ mustKeep:
       followUp: "calendar date states and the run flow draw pink as text"
     - id: DNA-OFFSET-POP-INK-ON-PINK
       role: button
-      law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does too, so the ink does not flip with the theme (grammars/offset-pop.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no text on the pink and is not measured."
+      law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does too, so the ink does not flip with the theme (grammars/offset-pop/README.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no text on the pink and is not measured."
       measure: { kind: style, select: '*:not(:empty, [data-slot="switch-control"])', where: { metric: background-color, op: "=", value: { token: --accent } }, metric: color, op: "=", value: { token: --accent-foreground } }
-      owner: O-2; grammars/offset-pop.md
+      owner: O-2; grammars/offset-pop/README.md
     - id: DNA-OFFSET-POP-PARITY-CUSTOM
       role: root
       law: offset-pop re-skins paint and arrangement only inside its scope; anatomy, roles and behaviour stay HeroUI's.

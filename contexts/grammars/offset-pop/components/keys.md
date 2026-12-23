@@ -1,6 +1,6 @@
 # PickRow, TokenBank and CheckBar (Offset Pop)
 
-Only in `@starci/grammar/offset-pop`. Laws: [offset-pop](../../grammars/offset-pop.md) TOON-1 to TOON-9. Vendor: [Button](../../vendor/heroui.md#button), Drawer, RadioGroup.
+Only in `@starci/grammar/offset-pop`. Laws: [offset-pop](../README.md) TOON-1 to TOON-9. Vendor: [Button](../../../vendor/heroui.md#button), Drawer, RadioGroup.
 
 ## Job
 The answer of a phone screen, under the thumb: choose one value (`PickRow`), put blocks in order (`TokenBank`), and check and hear the verdict (`CheckBar`).
@@ -35,7 +35,8 @@ Choice `offset-pop-keys.choose.role`: how a reader gives an answer on an Offset 
 | CheckBar idle | a dashed button whose words say what is missing |
 | CheckBar checking | the key held half way, three squares |
 | CheckBar right, wrong | a wavy top edge, or a torn one, with the title |
-| graded choice | a star stamp with a tick; a torn, struck key with a cross; the answer dashed |
+
+How a graded choice reads is in [look.md](../look.md#choice).
 
 ## Keyboard
 Every key is a real button. `PickRow`: Enter or Space opens the sheet, arrows move and choose, Escape closes and returns focus to the row. `TokenBank`: Tab walks the blocks, Enter or Space

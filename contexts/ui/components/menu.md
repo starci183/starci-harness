@@ -31,7 +31,7 @@ Entries are grouped in sections with separators between sections; a destructive 
 and still goes through its confirm (CTA-4). The indicator side is the contract's arrangement.
 A setting that is on or off and takes effect at once ("Show the assistant" in the account menu) is a `{ kind: "switch", id, label, description?, isSelected, onChange }` entry: a `menuitemcheckbox` row with a Switch at its end; the whole row toggles it (press, Enter, Space) and the menu stays open. It is never a one-item multiple-selection section with a check, and never a `Switch` placed inside an item.
 
-A line the menu only says (who is signed in) is an item with `description`, `isDisabled: true` and no icon, action, link or submenu: its label and line keep their ink, not the unavailable look.
+A line the menu only says (who is signed in) is an item with `description`, `isDisabled: true` and no icon, action, link or submenu: its label and line keep their colour, not the unavailable look.
 
 ## Size
 Entries are list rows on the ramp; the trigger is an icon button at its row's step ([../scale.md](../scale.md)).

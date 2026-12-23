@@ -39,7 +39,7 @@ a file named `<kebab-name>.fragment.css` inside an app's or package's `src/` tre
   or `.site-hero_...`; every `@keyframes`, `@property` and custom property it defines starts with `site-hero`. In `site.fragment.css` that is `site`
   (`.site-float`, `@keyframes site-float`, `--site-glow`). An `@layer` wrapper is allowed; its rules carry the prefix too.
 - **Refused:** `:root`, `html`, `body`, a bare element or an id first, any Grammar stamp (`[data-grammar-*]`, `[data-starci-*]`, `[data-slot]`) and any Grammar-owned class
-  (`.starci-*`, `.grammar-*`, `.offset-pop-*`) anywhere in a selector, descendants included (`.site-demo .starci-core-page-fill` is refused: region CSS never restyles a
+  (`.starci-*`, `.grammar-*`, a family's own prefix) anywhere in a selector, descendants included (`.site-demo .starci-core-page-fill` is refused: region CSS never restyles a
   Grammar component), and any unprefixed name. There is no allowlist.
 - **Look rules off** (`token-only`, `raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale`, `no-apply-raw`): raw `px`, hex
   and arbitrary values are the app's. **Integrity rules stay on** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`,

@@ -84,7 +84,7 @@ marked in each block. `note` is drawn as a caption line under the block where th
 - Fences: ```` ```ts file= highlight= start= ````, ```` ```diff title= lang= ````, ```` ```terminal ````, ```` ```mermaid caption= ```` (caption required).
 - `:::compare` with two fences flagged `expected` and `received`.
 - Callouts `:::muted|info|warn|danger|tip` with `[title]` or `{title}`.
-- In core `Markdown`, a quote that opens with `[!warning] Title` is the static callout (`Alert kind="callout"`) in the kind's tone (tip, hint, success green; warning, caution, question amber; danger, error red; quote, example neutral; any other a note), with the kind as its title when none is written; the raw marker is never shown to a reader. A note being edited shows the marker only while it holds the focus.
+- In core `Markdown`, a quote that opens with `[!warning] Title` is the static callout (`Alert kind="callout"`) in the kind's tone (tip, hint, success the success tone; warning, caution, question the warning tone; danger, error the danger tone; quote, example neutral; any other a note), with the kind as its title when none is written; the raw marker is never shown to a reader. A note being edited shows the marker only while it holds the focus.
 - A table fills its frame and its columns share the width by their content; it scrolls inside the frame when it cannot, and stacks its rows under 40rem.
 - Legacy containers: `::::::accordion` of `:::::panel{title}`, and `::::tab` of `:::code` / `:::preview`.
 

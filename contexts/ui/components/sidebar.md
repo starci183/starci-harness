@@ -15,15 +15,15 @@ Choice `sidebar.choose.count-tone`: what a count on an item says. The first row 
 | news | the count is an outcome or new material that is good news or just new (a finished report, new input) | `badgeTone: "success"` or `"accent"` | `DNA-COMMON-NAV-BADGE-TONE` |
 | info | the count is only to know (updates, total items) | nothing: `neutral` is the default | `DNA-COMMON-NAV-BADGE-TONE` |
 
-One tone means one rule of the app: the same fact takes the same tone on every item and in every bar. A page does not paint counts red for emphasis; a red count is work for the person (ACCENT-5, HIERARCHY-6).
+One tone means one rule of the app: the same fact takes the same tone on every item and in every bar. A page does not paint counts in the danger tone for emphasis; a danger count is work for the person (ACCENT-5, HIERARCHY-6).
 
 ## The tone of a count
-`SidebarItem.badgeTone` (`neutral` default, `accent`, `success`, `warning`, `danger`) paints the count on its tint: `x-soft` ground with `x-soft-foreground` ink, neutral is `default` with `default-foreground`, the pairs a `Badge` of the same tone and a `Tabs` count use.
+`SidebarItem.badgeTone` (`neutral` default, `accent`, `success`, `warning`, `danger`) paints the count on its tint: `x-soft` ground with `x-soft-foreground` words, neutral is `default` with `default-foreground`, the pairs a `Badge` of the same tone and a `Tabs` count use.
 The count is always printed and `badgeLabel` carries its words ("4 waiting for you"), so the tone is never the only signal. In the icon rail (`isCollapsed`) the count overlaps its glyph and keeps its tone over the surface; the capped count (`badgeMax`) shows "9+".
 The default is the neutral tint, so a count that is work for the person sets its tone.
 
-Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`: `GRAMMAR-GAPS.md:10` (G2: red when the count is work waiting for the person, grey when it is information; ask `isAttention` or `badgeTone`);
-`pages/01-shell-app.html:236-238` (the drawn rail: Office 4 and Duties 3 in red, the rest grey chips; "như `isAttention` của `Tabs`"); `pages/01-shell-app.html:248-251` (the same counts on the bottom bar).
+Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`: `GRAMMAR-GAPS.md:10` (G2: red when the count is work waiting for the person, neutral when it is information; ask `isAttention` or `badgeTone`);
+`pages/01-shell-app.html:236-238` (the drawn rail: Office 4 and Duties 3 in red, the rest neutral chips; "như `isAttention` của `Tabs`"); `pages/01-shell-app.html:248-251` (the same counts on the bottom bar).
 
 ## Destination
 `SidebarItem.href` makes an item a real anchor through the app root's router (a new tab on a modifier press, copy link); `onAction(id)` runs alongside. Without `href` the item is a command and `onAction` is its only effect.
@@ -32,7 +32,7 @@ Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c
 The collapse control is Grammar's icon button at the top of the rail, in both states (`collapseLabel`, `expandLabel`, `toggleSource`, `onCollapsedChange`); an app never draws its own collapse row. Grammar alone decides where it stands, so every app's rail looks the same; persist the state in the app.
 
 ## Selected and hover
-The current item is the accent soft pair (`--accent-soft` fill, `--accent-soft-foreground` words and glyph, the label at medium weight), rounded like every item, with NO bar on its start edge or any other. Hover is the neutral `--default` fill, the words unchanged; the current item under the pointer keeps its accent soft fill; focus keeps its ring. Hooks: `--starci-core-sidebar-selected`, `--starci-core-sidebar-selected-foreground`, `--starci-core-sidebar-selected-weight`. A selectable `ListBox` row and a selected table row follow the same rule ([grammars/contract.md](../../grammars/contract.md#list)).
+The current item is one soft fill with the label at medium weight ([core](../../grammars/core/look.md#tabs-and-navigation), [offset-pop](../../grammars/offset-pop/look.md#tabs-and-navigation)), rounded like every item, with NO bar on its start edge or any other. Hover is a neutral fill, the words unchanged; the current item under the pointer keeps its own fill; focus keeps its ring. Hooks: `--starci-core-sidebar-selected`, `--starci-core-sidebar-selected-foreground`, `--starci-core-sidebar-selected-weight`. A selectable `ListBox` row and a selected table row follow the same rule ([grammars/contract.md](../../grammars/contract.md#list)).
 
 ## Size
 An item is 40 high with a leading 20 glyph; the count is a pill of the badge step (12 text). The rail is 3.5rem wide, a drawer is the sheet's width.

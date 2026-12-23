@@ -121,7 +121,7 @@ Lint: `starci-fe/single-commit-per-render`, `starci-fe/no-commit-in-collection-i
 Destructive is `variant="danger"`, at the entry and at the confirm, which stands inside an `AlertDialog` that holds no
 primary and puts initial focus on its `border` cancel. Stored data needs that confirm; an unsubmitted row (a pasted link, a
 queued file) is removed at once by a `danger` icon button named for screen readers ("Remove link 2"). The
-grammar's danger treatment is the only red on a destructive control; a destructive verb on a `border` look is a defect.
+grammar's danger treatment is the only danger mark on a destructive control; a destructive verb on a `border` look is a defect.
 Lint: `starci-grammar/destructive-menu-entry-needs-danger-tone`.
 
 ### CTA-5 Group order
@@ -157,17 +157,17 @@ takes `tone="foreground"` on `Meter` or `Progress`: the fill is the text colour 
 Success, warning and danger appear only where authority reports that state, never as a category, a peer marker
 or decoration. A figure that reports a state keeps the default tone with a toned `Badge` beside it. Status is
 never a text colour choice. A notice is the grammar `Alert`, never a hand-built row and never an `IconTile` posing
-as its indicator: it has one look, its tone's soft pair. An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
+as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammars/core/look.md#notice), [offset-pop](../grammars/offset-pop/look.md#notice)). An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
 tone is contract data. See [components/toast-alert.md](components/toast-alert.md).
 
 ### ACCENT-6 Budget and the one strong mass
 About nine tenths of the painted content area is neutral (canvas, surfaces, foreground, muted, separators);
 accent fills, soft grounds and accent text together stay under `budgets.accentArea`. The count of strongest
 treatments is the same in every state and at every width. The commit is the one accent mass the eye finds first:
-no second full-strength painted slab (accent, or an inverted ink band) shares a working page's first screen with
+no second full-strength painted slab (accent, or an inverted band) shares a working page's first screen with
 it, and figures, headers and summaries stay on neutral surfaces. A full-strength slab carries no copy and no
 control (SURFACE-6), so it is never a KPI band; it is used only as the page's signature moment (DISCIPLINE-3), on
-an overview or an entry page. Red budget: the primary red is the one main CTA of a view plus links inside sentences. A standalone secondary or navigation link (back, cancel, legal footer) is `Link variant="plain"` (foreground); an informative `Alert` is neutral. Proof: TASTE-5.
+an overview or an entry page. Accent budget: the primary accent is the one main CTA of a view; a link inside a sentence is the foreground, underlined, and spends none of it. A standalone secondary or navigation link (back, cancel, legal footer) is `Link variant="plain"` (foreground); an informative `Alert` is neutral. Proof: TASTE-5.
 
 ## 4. State and feedback
 
@@ -326,7 +326,7 @@ full-height chat or editor? Then B, else A.
   Side by side only for sibling cards of the same role and height (figure cells, short equal cards). A card beside a column of
   other cards is two axes and is refused, and so are cards of different kinds in one row. Lint `starci-grammar/layout-two-axis`.
 - **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes. Side
-  panes run at full height on the page ground, never cards; the family tells them apart (Offset Pop by dividers, Core by raising the main pane). The main pane may hold cards that follow A inside it.
+  panes run at full height on the page ground, never cards; the family tells them apart ([core](../grammars/core/look.md#ground-and-surfaces), [offset-pop](../grammars/offset-pop/look.md#ground-and-surfaces)). The main pane may hold cards that follow A inside it.
 
 Examples. Report: Tổng quan, Bàn làm việc, Kết nối, Tri thức, the runs list. Workspace: /chat, Đầu vào, Lượt chạy with the
 workflows rail, the run detail, the settings page with a chat, the graph editor.
@@ -341,7 +341,7 @@ Everything else is one press away, behind a trigger that already says its answer
 2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the screen's `screen.yaml`
    (`sections[].place`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
 3. **Account.** Every old region and action has a new home, or a reason to be gone. An action that loses its region moves to another; it never vanishes.
-4. **Draw.** Open the layout page of the app's grammar ([core](../grammars/layout/core.md), [offset-pop](../grammars/layout/offset-pop.md)): it says how each place looks there and holds a whole
+4. **Draw.** Open the layout page of the app's grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): it says how each place looks there and holds a whole
    page with the same job to start from. The place is the same question in every grammar; how many places a screen holds and what they look like is the family's.
 5. **Look.** Shoot 1440 and 390, read the first view against the three questions, and go back to step 2 for what does not fit.
 
@@ -378,7 +378,7 @@ levels at most (Nielsen Norman Group), the likeliest controls visible and the ad
 Polaris), a focus view only for a longer task (Stripe), disclosure in moderation (GitHub Primer). The budgets and the field limits are this harness's own.
 
 ### LAYOUT-8 Words stand on the ground, a surface has a reason
-The page ground is where reading happens. A white surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
+The page ground is where reading happens. A surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
 Ask in order; the first yes decides.
 
 | Ask | Then | Owner |
@@ -386,18 +386,18 @@ Ask in order; the first yes decides.
 | Is it only read: a title, a paragraph, facts, a rule, a note? | on the ground, no surface, told apart by space and at most a hairline | `Text`, `DescriptionList`, a `Section` whose rows have no action |
 | Is it a group of rows the reader presses or changes? | one surface round the group, as tall as its rows | `Section kind="list"`, `Accordion` |
 | Is it an object with its own life, or one of several peers to pick? | one card each | `SurfaceCard`, `Grid kind="cards"` |
-| Is it a table, or key figures? | the one surface its component draws | `DataTable`, `Section kind="figures"` |
+| Is it a table, or key figures? | what its component draws, nothing round it (figures stand flat) | `DataTable`, `Section kind="figures"` |
 | Is it a place to work in: a canvas, a thread, an editor, a list beside its detail? | a pane that fills the height | `Pane` in `PaneGrid` |
 
 - **Split a mixed group.** What is only read goes above, on the ground; what can be changed goes below, in one surface. Rows with no button between rows with one are the sign.
 - **One region is no pane grid.** A page or a tab of one column is a `Page` with its content on the ground. In a tabbed page only the tab that is a working area takes `chrome="panes"`.
 - **The page is as wide as its job.** A page of rows, facts, prose or fields (a setting, a detail, a form, something broken) takes `Page measure="reading"`: the name and its button stay in
   one glance. A table, a board, key figures or a grid of cards takes the default measure. A tabbed page keeps one measure across its tabs, a working-area tab apart.
-- **A surface never outgrows its content.** Nothing white ends in empty height; the room under the last row is the ground.
+- **A surface never outgrows its content.** No surface ends in empty height; the room under the last row is the ground.
 - **An open fold is its surface.** An `Accordion` is the one surface round its rows: a list or a table in an open row is flat, its rows on the body's words, never a card in the card.
 - **Try without it first.** If the page still reads with the surface taken away, the surface goes.
 
-What refuses it: Core paints the frame of a list only when a row in it can be pressed (`look-surfaces.css`); the gallery shooter names a surface that runs more than 240 px past
+What refuses it: the family decides when a list has a frame ([core](../grammars/core/look.md#list-and-table), [offset-pop](../grammars/offset-pop/look.md#list-and-table)); the gallery shooter names a surface that runs more than 240 px past
 its content at 1440 by 900 (`judgeFirstView`), a `workspace: <reason>` lifts it; lint `starci-grammar/card-is-object` and `surface-in-surface` hold the rest. Whether a group reads better
 without its surface is judgement.
 
@@ -487,7 +487,7 @@ Each lead figure is the largest text in its cell, at the leading-value rank in t
 smaller and muted; its unit is lighter than the value (a figure cell's `unit`, or `Text role="figure" unit="/tháng"` for a
 figure standing alone, such as a plan's price); figures compared across cells or updated in place use
 tabular numerals (`Text tabular`). A figure never takes a status colour. A row of key figures is a `Section
-kind="figures"`, the flat figures (no tile, no ground, no line, whitespace between), at most `budgets.ribbonCells` cells, never a bordered card.
+kind="figures"`, the flat figures (no tile, no ground, no outer border, thin hairlines between them), at most `budgets.ribbonCells` cells, never a bordered card.
 Type counts: `type.region`, `type.view`. Proof: TASTE-6.
 
 ### DISCIPLINE-3 One signature moment per page

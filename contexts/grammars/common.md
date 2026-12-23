@@ -3,8 +3,9 @@
 Common is the layer every grammar is drawn over. It owns every renderer, prop and anatomy, the spacing rhythm,
 the size ladder, the presentation states, the three Button looks and the root mechanics, and it owns no colour: the paint is the HeroUI
 tokens an app sets, or a family's optional `theme.css`.
-A grammar changes paint inside its scope and nothing else ([contract](contract.md)), so everything in this
-file holds in every grammar.
+What a grammar never changes is behaviour: role, keyboard, focus order and names ([contract](contract.md)). It paints inside its scope, and one with
+custom parity also arranges, sizes and moves its own way, adds components of its own and leaves some of Common's out; its README lists both
+([offset-pop](offset-pop/README.md#only-here-and-not-here)). For every component a grammar has, this file holds.
 
 Owner of the code: `@starci/grammar src/common/**` (registry, spacing, state, the Common sheets) and the
 renderers it re-exports from `src/core/<tier>`, whose folder is the tier (leaf, branch, composite, frame).
@@ -21,8 +22,8 @@ to the caller:
 
 - **Context instead of props.** A painted surface (`SurfaceCard`, `Sidebar`, `Dialog`, `AlertDialog`, `Drawer`,
   `Popover`) opens a surface context; `SidePanel` provides `SidePanelContext` so `ListRow` owns its side-panel item radius. Fields, choice controls and `Tabs` read it to pick their look, the way HeroUI's
-  own `secondary` field exists for a field inside a surface: on the canvas a field is a filled box, inside a surface it
-  would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
+  own `secondary` field exists for a field inside a surface: a field parts from the ground it stands on
+  ([core](core/look.md#field), [offset-pop](offset-pop/look.md#field)). The same context refuses a card inside a card: it
   throws in development (`owner: src/core/surfaceContext.tsx`). Likewise, `Board` and `BoardCardGhost` provide
   `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
   and owns the board card face in its own CSS section (Common and Offset Pop) with no look props, and `Stepper`, `Timeline`, and `StateMark` provide
@@ -277,6 +278,6 @@ A grammar file lists only the shapes it composes differently.
 Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them; only the 16 hooks published in `src/common/theme-hooks.json` are optional app theme hooks (`npm run check:hooks`).
 
 `@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
-grammar boundaries. They judge what Common owns, so they hold in every grammar and no grammar can turn one off or weaken it: a grammar changes paint inside its scope and nothing else.
+grammar boundaries. They judge what Common owns, so they hold in every grammar and no grammar can turn one off or weaken it.
 `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend it by selecting their family, and add a rule only for a decision that is that grammar's own paint
-(none does today: [core](core.md#lint), [offset-pop](offset-pop.md#lint)).
+(none does today: [core](core/README.md#lint), [offset-pop](offset-pop/README.md#lint)).

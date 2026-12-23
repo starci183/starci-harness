@@ -36,12 +36,12 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   the field keeps the name, Escape cancels: `onRenameCancel`). Expanded folders controlled (`expandedIds`) or kept (`defaultExpandedIds`).
   A failed node (`tone: "danger"`) names itself in the danger tone. `isLoading` draws skeleton rows; `empty` stands in for no node.
 - **`NoteTabs`** (composite): the open notes over the editor, 44 tall (`--grammar-vault-tab-row`), no ground of their own, the row ending in a
-  hairline; the current tab in the foreground ink with the accent line under it; a
+  hairline; the current tab in the foreground with the accent line under it; a
   middle click or Delete closes, a dirty tab shows a dot until pointed at, a pinned tab shows a pin and does not close on a middle click;
   too many tabs scroll sideways, `trailing` stays after them.
 - **`SidePanel`** (composite): an underline tab strip, never a block: no ground, no frame, as tall as the NoteTabs row (44) and ending on the
   same hairline; the tabs share its width evenly, each its glyph with the count right beside it at the caption size (never a superscript
-  badge), named in a tooltip; the current one in the accent ink on the accent underline. Under the strip the open view's name and count,
+  badge), named in a tooltip; the current one in the accent on the accent underline. Under the strip the open view's name and count,
   then the view, scrolling; a `Section kind="list"` in it is a column of nav items. The app picks glyphs that say the view (links in an
   arrow back, links out an arrow forward, a local graph a node-link mark, an outline a list, tags a hash).
 - **`StatusBar`** (composite): plain muted caption-sized words on the surface it stands on (no ground of its own; its host draws the
