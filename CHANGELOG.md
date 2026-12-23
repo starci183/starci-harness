@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.22 - 2026-12-23
 
+- Changed: the CLI requires @starci/hfs@6.18.73, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added: the knowledge gate judges the Grammar pages: a page of contexts/ui names no Grammar family outside a link to its pages, no raw colour word and no family sheet, and the families' look pages answer the same headings.
 
 ## 1.0.21 - 2026-12-23
