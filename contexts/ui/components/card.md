@@ -117,7 +117,8 @@ A row title names the thing (Telegram, Đơn DH-1001, Chế độ trả lời), 
 
 ### A row carries one control at its end (CHOICE-ROW-CONTROL)
 A value of two to four short names inside a settings row may stand as a pill (`Tabs`) at the row's end; anywhere else it is a `RadioGroup`, and `Tabs` only
-change what is shown.
+change what is shown. The room left in the row places the pill, on any screen: at the end while the words keep 10rem beside it, else under them, its names
+sharing the row's width. Never fold it, shorten a name or set a width for it.
 
 A list row's `control` takes Grammar content: a primary `Tabs` pill ("Tự động | Hỏi", 2 to 4 options, the mode of a write
 capability; lint `tabs-switch-zone`, [tabs](tabs.md) `tabs.choose.role:switch`), a `Switch`, a `Badge`, a `Checkbox`. Grammar
