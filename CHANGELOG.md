@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.24 - 2026-12-23
+
+- Fixed: the version comparison of `starci lane gate` asks whether npm answers with `npm view` and an empty cache, a light command under `starci check heavy-sites`, instead of `npm ping`, which that gate refuses.
+
 ## 1.0.23 - 2026-12-23
 
 - Added: `starci lane gate` of a harness lane compares the published packages the lane changed with npm right after its merge, by the release train's own judgement, and refuses `RELEASE_VERSION_NOT_BUMPED` with the package, its number, the number to raise to and the files; a number the land branch already holds counts as taken. A package dev already held unraised is a reminder. npm unreachable refuses only a lane that changed a published package. The landing's re-check repeats it when dev moved.
