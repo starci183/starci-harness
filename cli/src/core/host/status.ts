@@ -3,6 +3,8 @@ import { UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { HOST_FILE_FLAGS, hostFileStatus, isHostFile } from "./config.js"
+import { loadHostRoles } from "../services/host-roles.js"
+import { scheduleNames } from "../services/host-schedule.js"
 import { machineStatus } from "./machine.js"
 import type { MachineStatus } from "./machine.js"
 
@@ -18,6 +20,7 @@ export const describeMachine = (status: MachineStatus): string => {
         ...lines,
         status.gaps.length === 0 ? "  no gap" : `  gaps: ${status.gaps.join(", ")} (starci host up --host ${status.machine} --execute brings up what is missing)`,
         ...(status.findings.length === 0 ? [] : [`  findings: ${status.findings.join("; ")} (starci host up --host ${status.machine} --execute updates an owned service; an adopted one is reported only)`]),
+        ...(status.leftovers.length === 0 ? [] : [`  leftovers: ${status.leftovers.join(", ")}: no role turns it on, its job is still registered (starci host up --host ${status.machine} --execute removes it)`]),
         ...endpoints,
     ].join("\n")
 }
@@ -45,7 +48,7 @@ export const hostStatusVerb = defineVerb({
             return { data: status, message: describeMachine(status), ...(status.gaps.length > 0 || !status.reached ? { exitCode: 1 } : {}) }
         }
         const config = loadHost()
-        const data = await hostStatus(config, selectServices(config, flags.ids, flags.stack), context.cwd)
+        const data = await hostStatus(config, selectServices(config, flags.ids, flags.stack), context.cwd, scheduleNames(loadHostRoles()))
         const width = Math.max(...data.services.map((service) => service.id.length))
         const lines = data.services.map((service) => {
             // A service judged by its schedule alone already carries the schedule's evidence as its own.

@@ -185,10 +185,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
 - [harness/host-config.md](../harness/host-config.md) · 17 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
-- [harness/host.md](../harness/host.md) · 31 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
+- [harness/host.md](../harness/host.md) · 32 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
-- [harness/managed-vps.md](../harness/managed-vps.md) · 41 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
-  - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Remote BuildKit · Doors under the owner's domain · Who may run what
+- [harness/managed-vps.md](../harness/managed-vps.md) · 45 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
+  - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Backup copies · Remote BuildKit · Doors under the owner's domain · Who may run what
 - [harness/presence-audit.md](../harness/presence-audit.md) · 12 KB — A law that says an app must contain something, or a round must produce something, is enforced only when a check refuses its absence as well as a wrong one.
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 7 KB

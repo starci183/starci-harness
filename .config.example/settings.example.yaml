@@ -13,6 +13,11 @@ host:
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
 # `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of ops/host-roles.yaml `roles`.
+# `starci vps set local --roles ... --setting ...` writes an entry `local` for this host itself, once its roles or settings differ from the default:
+#   local:
+#     roles: [starci, dev, backup]
+#     settings:
+#       backup.pull: {from: [example-app], to: D:/starci-backups, keep: 8}
 machines:
   box-1:
     host: 203.0.113.10
