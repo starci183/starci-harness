@@ -9,6 +9,7 @@ import { appCli, lockScope, profileNameFor } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
 import { landedLanesOf, landPaths, lanesDir, releaseLockFile, takeDevLock } from "../landing/lane-state.js"
 import type { LandedLane } from "../landing/lane-state.js"
+import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { installWorktree } from "../landing/lane-install.js"
 import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../services/machines.js"
 import { prepareTree } from "../dependencies/prepare-tree.js"
@@ -124,6 +125,13 @@ const standing = async (repo: string, from: string): Promise<Omit<Promotion, "re
     return { dev, tip, kind, lanes, ahead, behind }
 }
 
+/** The commit of `tree` whose parents are dev and the integration tip; no checkout moves. */
+const mergeCommit = async (repo: string, tree: string, { dev, tip }: { readonly dev: string; readonly tip: string }, message: string): Promise<string> => {
+    const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", dev, "-p", tip, "-m", message], repo)
+    if (committed.exitCode !== 0) throw new Refusal("DEV_PROMOTE_MERGE", `git commit-tree: ${committed.stderr.trim()}`)
+    return committed.stdout.trim()
+}
+
 /**
  * Promotes origin/<from> into dev for the repository at `root`. Dry unless `execute`. Executed, it holds the dev lock, reads the branches again, and pushes
  * the integration tip (a fast-forward) or one merge commit made by `git merge-tree` (no checkout moves; a conflict refuses DEV_PROMOTE_CONFLICT with its files
@@ -145,15 +153,16 @@ export const promote = async (given: { readonly root: string; readonly from: str
     try {
         now = await standing(repo, from)
         if (now.kind === "in-sync") return { repo, from, ...now, syncs: [], dryRun: false }
-        if (now.kind === "fast-forward") pushed = now.tip
+        // A tip GitHub would start a run for, though its lockfile installs from this machine, is taken in by a commit that says so.
+        const tipSkip = now.kind === "fast-forward" && !(await skipsCi(repo, now.tip)) ? await skipCiOf(repo, now.tip, say) : undefined
+        if (now.kind === "fast-forward" && tipSkip === undefined) pushed = now.tip
+        else if (now.kind === "fast-forward") pushed = await mergeCommit(repo, `${now.tip}^{tree}`, now, withSkipCi(promoteMessage(from, now.tip, now.lanes), tipSkip))
         else {
             const merged = await captureGit(["merge-tree", "--write-tree", "--name-only", "--no-messages", now.dev, now.tip], repo)
             const [tree = "", ...files] = merged.stdout.trim().split(/\r?\n/).filter((line) => line !== "")
             if (merged.exitCode === 1) throw new Refusal("DEV_PROMOTE_CONFLICT", `merging origin/${from} ${now.tip.slice(0, 10)} into dev ${now.dev.slice(0, 10)} conflicts in ${files.join(", ")}: merge origin/dev into ${from} in a lane (lane gate --push --land --into ${from}), then promote again`)
             if (merged.exitCode !== 0 || !/^[0-9a-f]{40}$/u.test(tree)) throw new Refusal("DEV_PROMOTE_MERGE", `git merge-tree exited ${String(merged.exitCode)}: ${merged.stderr.trim()}`)
-            const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", now.dev, "-p", now.tip, "-m", promoteMessage(from, now.tip, now.lanes)], repo)
-            if (committed.exitCode !== 0) throw new Refusal("DEV_PROMOTE_MERGE", `git commit-tree: ${committed.stderr.trim()}`)
-            pushed = committed.stdout.trim()
+            pushed = await mergeCommit(repo, tree, now, withSkipCi(promoteMessage(from, now.tip, now.lanes), await skipCiOf(repo, tree, say)))
             say(`dev holds ${String(now.behind)} commit(s) ${from} lacks: one merge commit ${pushed.slice(0, 10)} of dev ${now.dev.slice(0, 10)} and ${from} ${now.tip.slice(0, 10)}`)
         }
         say(`pushing dev ${now.dev.slice(0, 10)} -> ${pushed.slice(0, 10)} (${now.kind}, ${String(now.lanes.length)} lane(s) from ${from})`)

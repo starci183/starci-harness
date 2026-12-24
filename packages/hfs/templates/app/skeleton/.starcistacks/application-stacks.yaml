@@ -277,7 +277,7 @@ environments:
     deploy:
       stack: {{project}}-prod-app
       # The image registry. The canon scaffold writes `public` (the owner's default: images cost nothing there); the value belongs to the app from now on
-      # and `starci app sync` never rewrites it. While it is public, `starci app stack build --push` scans every image for secret material first.
+      # and no command rewrites it. While it is public, `starci app stack build --push` scans every image for secret material first.
       registry:
         host: ghcr.io
         visibility: {{registryVisibility}}

@@ -43,7 +43,7 @@ only the namespace changes from `starci-fe/` to `starci-grammar/`: `navbar-contr
 2. Install the family package (`@starci/eslint-grammar-core`, which brings this one as a peer, pinned beside it) at its canon-pins version beside `@starci/eslint-canon-fe` 9 in the app
    root `devDependencies`; without it the Grammar component rules do not run.
 3. Compose the universal factory first and this one second, with the same HFS view (the block
-   above). `starci app sync` renders that managed `fe/eslint.config.mjs`.
+   above). The managed templates render that managed `fe/eslint.config.mjs`.
 4. Rename references to the moved rules from `starci-fe/` to `starci-grammar/`.
 
 Consuming apps migrate in their own release.

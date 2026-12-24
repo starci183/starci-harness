@@ -34,7 +34,7 @@ const PINS = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '..', '
 const FE_STACK = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'runtime', 'knowledge', 'hfs', 'fe-stack.yaml'), 'utf8'));
 const FE_CORE_DEPENDENCIES = Object.fromEntries((FE_STACK.concerns as FeConcern[]).filter((concern) => concern.tier === 'core')
   .flatMap((concern) => concern.packages).map((name): [string, string] => [name, PINS[name].version]));
-/** What `starci app sync` would load from the jest preset an app installs for its be side: the Sonar exclusions and the coverage sources. */
+/** What the render would load from the jest preset an app installs for its be side: the Sonar exclusions and the coverage sources. */
 export const PRESETS = { sonarExclusions: jestPreset.sonarExclusions() };
 
 /** An app declaration: the be side of `be` and the fe side of `fe` (hfs.json sides.<side>). */
@@ -217,7 +217,7 @@ export function writeCleanRepo(declaration: AppDeclaration = APP, { declare = tr
   write('README.md', readmeOf(path.basename(dir)));
   if (declare) write('hfs.json', `${JSON.stringify(declaration, null, 2)}\n`);
   else fs.rmSync(path.join(dir, 'hfs.json'), { force: true });
-  // The Codecov components read the source the app now has: render the managed files once more over it, as `starci app sync` does after a capability is added.
+  // The Codecov components read the source the app now has: render the managed files once more over it, as an agent does by hand after a capability is added.
   writeTargets(dir, renderTargets(declaration, PRESETS, { source: appSource(dir) }));
   return dir;
 }
@@ -245,7 +245,7 @@ export function cleanup(dirs: Iterable<string>): void {
   for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-/** Installs the coverage preset `starci app sync` and `starci app check` load from a checked app (a fresh process has no injected presets), without tracking it. */
+/** Installs the coverage preset `starci app check` loads from a checked app (a fresh process has no injected presets), without tracking it. */
 export function installPresets(dir: string): string {
   fs.cpSync(path.resolve(import.meta.dirname, '..', '..', 'runtime', 'packages', 'jest-preset'), path.join(dir, 'node_modules', '@starci', 'jest-preset'), { recursive: true });
   return dir;

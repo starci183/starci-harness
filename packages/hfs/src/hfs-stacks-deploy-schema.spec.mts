@@ -37,7 +37,7 @@ test('the deploy config reads one sealed member as the member of all three SSH r
   const one = read('vps');
   assert.deepEqual(one.problems ?? [], []);
   assert.deepEqual(one.config?.remote.sealed, { ops: 'vps', sshKey: 'vps', knownHosts: 'vps' });
-  assert.ok(read({ ops: 'vps', sshKey: 'vps', knownHosts: 'vps' }).problems.some((problem) => /secret migrate/.test(problem.message ?? problem)), 'the three-role object is refused, pointing to the fold');
+  assert.ok(read({ ops: 'vps', sshKey: 'vps', knownHosts: 'vps' }).problems.some((problem) => /secret split/.test(problem.message ?? problem)), 'the three-role object is refused, pointing to the fold');
   assert.ok(read('Not A Name').problems.some((problem) => /deploy\.remote\.sealed/.test(problem.at ?? problem)));
 });
 

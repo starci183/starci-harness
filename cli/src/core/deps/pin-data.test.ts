@@ -1,4 +1,4 @@
-// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what `app sync` renders into an app's package.json files: gallery/package.json's
+// The pin data hfs ships (runtime/knowledge/hfs/canon-pins.yaml) is what the managed templates render into an app's package.json files: gallery/package.json's
 // @starci/gallery, the Grammar, the canons. A publish copy of hfs carries the batch's versions in it by the rule of its manifest pins, so hfs
 // 6.17.9-dev.1 renders the gallery 0.1.21-dev.1 published beside it instead of the committed 0.1.20. The committed file is never written.
 import assert from "node:assert/strict"

@@ -1,6 +1,6 @@
 // gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/project/gallery.md PROJECT-GALLERY-1, PROJECT-GALLERY-2). The files are managed
-// (`starci app sync` renders them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
-//   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app sync --execute`;
+// (the managed templates render them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
+//   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app check` and apply what it shows;
 // and the explanation every page carries (`<pages>/<area>/<screen>/explain.md`, read from the work tree because the shots are never tracked):
 //   HFS_APP_GALLERY_EXPLAIN_MISSING    a page folder has shots and no explain.md;
 //   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
@@ -210,7 +210,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const findings = [];
   const missing = GALLERY_FILES.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
-    const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app sync --execute`' : `run \`starci app sync --execute\` (it renders the gallery on port ${port})`;
+    const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
     findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, PROJECT-GALLERY-1, PROJECT-GALLERY-2); ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));

@@ -7,7 +7,8 @@ What an author runs in an app, what the app's CI runs after the push, and who co
 
 The root `package.json` scripts, the CI workflow, the git hooks, the tool configs and the editor files are managed
 files: the app CLI
-the app pins (`starci-harness`, `starci app sync`) renders them and an author never edits them. An author calls a script by its
+the app pins (`starci-harness`) holds their template, and an author changes them only to what
+`starci app check` shows. An author calls a script by its
 name instead of re-deriving the tool command: `typecheck`, `lint`, `format`, `format:check`, `test`,
 `typecheck:tests`, `test:integration`, `build:be`, `build:fe`, `codegen` and the `db:*` scripts. A command
 the app lacks is reported, never added by hand.

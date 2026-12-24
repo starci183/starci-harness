@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 const BEFORE = new Date("2026-02-03T04:00:00.000Z")
 
 /** The kinds of account the sign-in reads by address. */

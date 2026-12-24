@@ -5,6 +5,7 @@ import { parse, parseDocument, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../../shared/state/ledger.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
@@ -182,10 +183,10 @@ export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
     return join(mainCheckoutOf(found), ".runtime")
 }
 
-/** The checkout this CLI is built in (cli/ and ops/checks.yaml side by side), or undefined for a published copy. */
+/** The checkout this CLI is built in, or undefined for a published copy. */
 const builtCheckout = (): string | undefined => {
     const root = runtimeRoot()
-    return existsSync(join(root, "cli", "package.json")) && existsSync(join(root, "ops", "checks.yaml")) ? root : undefined
+    return isHarnessCheckout(root) ? root : undefined
 }
 
 /** The machine state base for this process, including its sealed files. */

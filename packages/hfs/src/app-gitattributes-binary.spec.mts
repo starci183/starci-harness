@@ -1,4 +1,4 @@
-// The managed .gitattributes `app sync` renders (templates/app/skeleton/.gitattributes): `.starcistacks/** text eol=lf` keeps the
+// The managed .gitattributes the app template (templates/app/skeleton/.gitattributes): `.starcistacks/** text eol=lf` keeps the
 // deploy data LF, and a binary file there (a brand reference image, a font) stays binary, so git never rewrites its bytes.
 import test from 'node:test';
 import assert from 'node:assert/strict';

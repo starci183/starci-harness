@@ -1657,7 +1657,7 @@ CI_STANDARD:
   causes_vi:
     - "Vi phạm R301: job shape, lịch sử đầy đủ và STARCI_BASE_REF, heap cho bước nặng, lint Sonar theo từng phía, probe nhà cung cấp tùy chọn, timeout hoặc ghim action theo sha."
     - "Mục [no-world-layers]: một bước run của workflow chạy kiểm thử integration, e2e hoặc contract (jest --selectProjects e2e, test:e2e, test:integration, tệp *.e2e-spec, script npm tên e2e). Các lớp này chỉ chạy khi có người yêu cầu, trên máy cục bộ, không bao giờ nằm trong CI."
-  nextStep_vi: "App: chạy starci app sync --execute để render lại CI chuẩn (không sửa tay); runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
+  nextStep_vi: "App: chạy `starci app check` và sửa tay theo nội dung nó in ra cho tới khi CI đúng chuẩn; runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
   kind: check-finding
 
 CI_UPLOAD_NOT_SILENT:
@@ -1667,7 +1667,7 @@ CI_UPLOAD_NOT_SILENT:
   causes_vi:
     - "Dùng token trong repository secret và đặt điều kiện if theo secret đó"
     - "Để continue-on-error hoặc quên fail_ci_if_error cho bước tải"
-  nextStep_vi: "Đặt use_oidc: true và fail_ci_if_error: true cho bước, cấp permissions id-token: write cho job, bỏ continue-on-error và điều kiện theo secret, rồi render lại workflow bằng starci app sync --execute."
+  nextStep_vi: "Đặt use_oidc: true và fail_ci_if_error: true cho bước, cấp permissions id-token: write cho job, bỏ continue-on-error và điều kiện theo secret, theo nội dung `starci app check` in ra."
   kind: check-finding
 
 CLI_ONLY_ENTRY:
@@ -1725,7 +1725,7 @@ DB_APP_ROLE:
     - "Vi phạm R255: app role vượt qua RLS hoặc được cấp quyền rộng hơn công việc của back end."
     - "Role không khai báo rõ noinherit và nobypassrls, hoặc nhận grant all trên schema hay bảng."
     - "Role nhận grant trên schema auth: tài khoản chỉ được truy cập qua các hàm SECURITY DEFINER be_auth_* (account doors) của baseline."
-  nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door do `starci app sync --execute` sinh ra, không cấp grant trên schema auth."
+  nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door theo template, không cấp grant trên schema auth."
   kind: check-finding
 
 DB_ARCHIVE_MUTATED:
@@ -1916,6 +1916,17 @@ ENV_EXAMPLE_DRIFT:
     - "Vi phạm luật R248: file example là hợp đồng tài liệu của môi trường; khoá trong đó phải là khoá code đọc."
     - "Đổi tên hoặc xoá reader mà quên cập nhật file example (D2-23 `QUEUE_RELAY_*`)."
   nextStep_vi: "Sửa file example cho khớp các khoá `<app>.env.ts`/`*.config.ts` đọc, hoặc thêm reader nếu khoá thật sự cần."
+  kind: check-finding
+
+ENV_PLAIN_UNREAD:
+  title: "A plain key of a chart is read by nobody"
+  title_vi: "Khoá env thường trong chart không ai đọc"
+  meaning_vi: "Chart hoặc file values của một môi trường truyền cho container của app một khoá mà mã nguồn của chính app đó không nhắc tới: khoá trông như đã cấu hình nhưng không có tác dụng gì."
+  causes_vi:
+    - "Vi phạm luật R248: khoá truyền vào và khoá code đọc phải cùng tên. Ví dụ chart đặt `MESSAGE_NATS_URL` trong khi code đọc `NATS_URL`."
+    - "Code đổi tên hoặc bỏ khoá mà chart và values vẫn giữ tên cũ, hoặc khoá được đặt nhầm cho một service khác."
+    - "Một dòng trong `KEYS.md` chỉ là tài liệu, không phải nơi đọc khoá."
+  nextStep_vi: "Đổi tên khoá trong chart/values thành tên code đọc, hoặc xoá khoá (và dòng tương ứng trong `KEYS.md`)."
   kind: check-finding
 
 ENV_PUBLIC_SEALED:
@@ -3046,8 +3057,8 @@ HFS_APP_GALLERY_MISSING:
   meaning_vi: "Kho ứng dụng không có thư mục gallery/ (hoặc thiếu một tệp được sync quản lý của nó): ứng dụng Vite nhỏ hiển thị gallery/pages/<khu>/<màn hình>/ (ảnh và explain.md của từng màn hình)."
   causes_vi:
     - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery để lưu ảnh trước và sau mỗi vòng sửa giao diện (PROJECT-GALLERY-1)."
-    - "Ứng dụng có trước quy tắc này và chưa chạy starci app sync, hoặc chưa khai báo local.basePort nên sync không biết cổng của gallery."
-  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy starci app sync --execute để tạo gallery/ và commit nó."
+    - "Ứng dụng có trước quy tắc này và chưa chạy `starci app check` và sửa tay theo nội dung nó in ra, hoặc chưa khai báo local.basePort nên chưa biết cổng của gallery."
+  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy `starci app check` và sửa tay theo nội dung nó in ra để tạo gallery/ và commit nó."
   kind: check-finding
 
 HFS_APP_GALLERY_EXPLAIN_MISSING:
@@ -3369,7 +3380,7 @@ HFS_APP_WORKFLOW_TRIGGER:
   meaning_vi: "Workflow ứng dụng khai báo trigger ngoài R251; ci.yml được chạy trên main, nhánh release candidate và pull_request tới main (quyền chỉ đọc, không gắn environment), images.yml và stack-deploy.yml là workflow dùng lại (workflow_call), các workflow khác giữ phạm vi trigger của R251."
   causes_vi:
     - "Khai báo trigger không thuộc R251"
-  nextStep_vi: "Sửa trigger theo R251 và chạy starci app sync --execute."
+  nextStep_vi: "Sửa trigger theo R251 và chạy `starci app check` và sửa tay theo nội dung nó in ra."
   kind: check-finding
 
 HFS_ARCH_CONFIG_UNREAD:
@@ -3583,12 +3594,12 @@ HFS_COVERAGE_BELOW:
 HFS_COVERAGE_SCOPE_DRIFT:
   title: "A file states a coverage scope the slot manifest does not derive"
   title_vi: "Tệp nêu phạm vi độ phủ khác với phạm vi suy ra từ slot manifest"
-  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong knowledge/hfs/slots.yaml cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều do starci app sync sinh: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
+  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong knowledge/hfs/slots.yaml cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
   causes_vi:
     - "Sửa tay be/jest.config.js, codecov.yml hoặc dòng sonar.coverage.exclusions để đo ít tệp hơn hoặc thêm ngoại lệ"
-    - "Đổi trường coverage của slot hoặc ruleParams.be.logicRoles nhưng chưa chạy lại starci app sync"
+    - "Đổi trường coverage của slot hoặc ruleParams.be.logicRoles nhưng chưa sửa các tệp theo `starci app check`"
     - "Thêm service app hoặc capability mới nên các component của codecov.yml đã cũ"
-  nextStep_vi: "Chạy `npx starci app sync --execute` để sinh lại ba tệp từ slot manifest; muốn đổi phạm vi thì đổi trường `coverage` của slot (và ruleParams.be.logicRoles) trong .claude runtime, không sửa tệp sinh. Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
+  nextStep_vi: "Chạy `starci app check` và sửa tay theo nội dung nó in ra để ba tệp khớp lại từ slot manifest; muốn đổi phạm vi thì đổi trường `coverage` của slot (và ruleParams.be.logicRoles) trong .claude runtime, không sửa tệp sinh. Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
 
 HFS_DB_DEPLOY_UNGUARDED:
@@ -4015,7 +4026,7 @@ HFS_GHOST_TREE:
 HFS_GITIGNORE_BLOCK_DRIFT:
   title: "The managed `.gitignore` block equals its render"
   title_vi: "Khối .gitignore lệch bản render"
-  meaning_vi: "Khối .gitignore chuẩn đã bị sửa tay hoặc thiếu dòng `<rule>`. Chạy `starci app sync --execute`."
+  meaning_vi: "Khối .gitignore chuẩn đã bị sửa tay hoặc thiếu dòng `<rule>`. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R04: Khối `.gitignore` do `.claude` quản lý phải trùng bản render (never-tracked list, deny `.env*`, cache)."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
@@ -4100,7 +4111,7 @@ HFS_SECRET_CUSTODY:
 HFS_MANAGED_FILE_DRIFT:
   title: "A managed file equals its template render"
   title_vi: "Tệp do .claude quản lý bị lệch"
-  meaning_vi: "`<file>` do `.claude` quản lý nhưng nội dung lệch bản render từ template. Chạy `starci app sync --execute`, không sửa tay."
+  meaning_vi: "`<file>` do `.claude` quản lý nhưng nội dung lệch bản render từ template. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R05: Tệp trong slot có `managedBy` của slots.yaml (tsconfig, jest.config.js, .prettierrc, .prettierignore, husky, workflows, sonar, khối `scripts` của package.json) phải bằng bản render từ template; danh sách tệp nằm trong slots.yaml, không nằm trong mã."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
@@ -4190,10 +4201,10 @@ HFS_MONO_NEST_PROJECTS:
 HFS_MONO_WORKSPACES:
   title: "The app root is not the monorepo root"
   title_vi: "Gốc app không phải gốc monorepo"
-  meaning_vi: "`package.json` ở gốc app phải khai báo `workspaces` đúng `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` là `npm@<phiên bản cụ thể>` và `turbo` trong devDependencies; gốc app giữ `turbo.json` do starci app sync sinh ra."
+  meaning_vi: "`package.json` ở gốc app phải khai báo `workspaces` đúng `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` là `npm@<phiên bản cụ thể>` và `turbo` trong devDependencies; gốc app giữ `turbo.json` theo template."
   causes_vi:
     - "Vi phạm luật R143: mọi sản phẩm luôn là monorepo, kể cả khi chỉ có một service, nên hình dạng hfs đồng nhất; thiếu workspaces hoặc turbo thì các app fe không được build qua turbo."
-  nextStep_vi: "Đặt `workspaces`, `packageManager` và devDependency `turbo` (đúng bản ghim) trong `package.json` ở gốc, rồi chạy `npx starci app sync --execute` để sinh `turbo.json`."
+  nextStep_vi: "Đặt `workspaces`, `packageManager` và devDependency `turbo` (đúng bản ghim) trong `package.json` ở gốc, rồi chạy `starci app check` và sửa tay theo nội dung nó in ra để có `turbo.json`."
   kind: check-finding
 
 HFS_MONO_WORKSPACE_DEP:
@@ -4228,7 +4239,7 @@ HFS_PLAINTEXT_SECRET:
 HFS_README_INVALID:
   title: "README breaks its standard shape"
   title_vi: "README không đúng khuôn chuẩn"
-  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do starci app sync quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starciwork của backend, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
+  meaning_vi: "README.md của kho không đúng khuôn chuẩn. Thông báo của lỗi nêu đúng điểm sai: tiêu đề khác tên kho, thiếu dòng mô tả ngắn, thiếu hoặc sai thứ tự một mục chuẩn (Overview, Stack, Repository layout, Development, Work), mục Development chưa nêu đủ lệnh npm (các script do template quản lý; test chạy bằng npm test), mục Work chưa trỏ tới cây .starciwork của backend, có địa chỉ cục bộ hoặc mạng riêng, hoặc có huy hiệu không phải dịch vụ ngoài HTTPS đang chạy."
   causes_vi:
     - "Tiêu đề, dòng mô tả hoặc thứ tự mục lệch khuôn"
     - "Thiếu lệnh hoặc chỉ dẫn trong Development và Work"
@@ -4328,7 +4339,7 @@ HFS_ROOT_SRC_FORBIDDEN_FE:
 HFS_RULE_OFF_WITHOUT_REPLACEMENT:
   title: "The ESLint configuration (and a front end's stylelint configuration) is the rendered one-liner, so no rule is off, warned or redefined in a repository"
   title_vi: "Cấu hình ESLint hoặc stylelint lệch bản render"
-  meaning_vi: "`eslint.config.mjs` (hoặc `stylelint.config.mjs` của front end) khác bản render (một dòng gọi `starciBeConfig`, `starciFeConfig` hoặc `starciStylelintConfig`). Factory không nhận tham số ghi đè, nên một luật chỉ có thể bị tắt, hạ mức hoặc định nghĩa lại trong repo khi tệp này khác bản render. Chạy `starci app sync --execute`, không sửa tay."
+  meaning_vi: "`eslint.config.mjs` (hoặc `stylelint.config.mjs` của front end) khác bản render (một dòng gọi `starciBeConfig`, `starciFeConfig` hoặc `starciStylelintConfig`). Factory không nhận tham số ghi đè, nên một luật chỉ có thể bị tắt, hạ mức hoặc định nghĩa lại trong repo khi tệp này khác bản render. Chạy `starci app check` và sửa tay theo nội dung nó in ra."
   causes_vi:
     - "Vi phạm luật R17: `eslint.config.mjs` phải đúng bằng bản render; luật thay thế nằm trong plugin của `.claude`, không bao giờ tắt trong repo."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra."
@@ -4500,8 +4511,8 @@ HFS_SONAR_CONFIG:
   title_vi: "Cấu hình Sonar lệch"
   meaning_vi: "Cấu hình Sonar lệch: `<detail>`. Sonar phải đọc đúng cấu hình sinh ra và nhập báo cáo độ phủ lcov của be, chỉ tính phần logic của be/src/modules (phạm vi suy ra từ slot manifest)."
   causes_vi:
-    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không phải service (SonarQube không có coverage inclusions; starci app sync sinh phần bù từ COVERAGE_SOURCES và bộ hậu tố của slot manifest, gồm cả fe/**) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
-    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không bị đo (SonarQube không có coverage inclusions; starci app sync sinh phần bù từ trường coverage của slot và ruleParams.be.logicRoles qua scripts/hfs/coverage-scope.mjs, gồm cả fe/**; lệch dòng này là HFS_COVERAGE_SCOPE_DRIFT) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
+    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không phải service (SonarQube không có coverage inclusions; template sinh phần bù từ COVERAGE_SOURCES và bộ hậu tố của slot manifest, gồm cả fe/**) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
+    - "Vi phạm luật R11: `sonar-project.properties` do template sinh: không `sonar.host.url`, `sources`/`tests` không chồng, `sonar.exclusions` = đúng danh sách loại trừ của jest, nhập lcov của be (`sonar.javascript.lcov.reportPaths=be/coverage/lcov.info`) với `sonar.coverage.exclusions` loại mọi tệp không bị đo (SonarQube không có coverage inclusions; template sinh phần bù từ trường coverage của slot và ruleParams.be.logicRoles qua scripts/hfs/coverage-scope.mjs, gồm cả fe/**; lệch dòng này là HFS_COVERAGE_SCOPE_DRIFT) và không khóa độ phủ nào khác, không nhắc kiểu spec đã bỏ, và nhận báo cáo ESLint cùng tệp nhập lỗi HFS (`sonar.eslint.reportPaths`, `sonar.externalIssuesReportPaths`) để mọi lỗi canon hiện trong Sonar."
     - "Khối `services.sonar.qualityGate` của khai báo stack phải gọi đúng cổng chất lượng duy nhất của `knowledge/sonar-gate.yaml`; repo không tự ghi ngưỡng."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra (nợ hàng loạt có codemod của HFS)."
   kind: check-finding
@@ -4662,7 +4673,7 @@ HFS_SOPS_MEMBER_RECIPIENTS:
   causes_vi:
     - "Member được seal trước khi rule đổi, hoặc bằng một identity riêng của app."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Dev: `starci app secret migrate --env dev <member> --execute` với một identity mở được member. Staging/production: reseal trên server bằng khóa server (sops updatekeys); nếu giá trị đã từng được seal cho một khóa phía dev thì xoay vòng giá trị, không chỉ reseal."
+  nextStep_vi: "Dev: `starci app secret split --env dev <member> --group <KEY>=<member> ... --execute` (audit in sẵn lệnh đầy đủ) với một identity mở được member. Staging/production: reseal trên server bằng khóa server (sops updatekeys); nếu giá trị đã từng được seal cho một khóa phía dev thì xoay vòng giá trị, không chỉ reseal."
   kind: check-finding
   localOnly: true
 
@@ -4978,7 +4989,7 @@ STACKS_LOCAL_CONFIG_INVALID:
   causes_vi:
     - "Vi phạm R372: khối local được kiểm bằng đúng normalizeLocal mà các động từ starci app stack up, down, doctor dùng; môi trường dev vẫn là Swarm hoặc chưa được khai báo."
     - "Vi phạm R389: cổng được đặt tay hoặc viết thẳng vào tệp compose thay vì suy ra từ cổng gốc, nên hai ứng dụng trên một máy có thể trùng cổng; ứng dụng được tạo trước khi bảng vai trò có phần compose; tên tiến trình không thuộc đúng vai trò nên bị xếp vào nhóm còn lại."
-  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>/<stack>.local, khai báo environments.dev/<stack> với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>/<stack>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy starci app sync --execute để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
+  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>/<stack>.local, khai báo environments.dev/<stack> với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>/<stack>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
   kind: check-finding
 
 HFS_SCAFFOLD_BASE_PORT_TAKEN:
@@ -4996,7 +5007,7 @@ STACK_LOCAL_BASE_PORT_TAKEN:
   meaning_vi: "starci app stack up --env <env> (chạy thử lẫn --execute) không khởi động gì khi dải local.basePort..basePort+99 trùng dải trăm cổng (hoặc các cổng đã khai báo) của một dự án đã đăng ký trên máy: hai stack sẽ giành cùng cổng, lần up thứ hai hỏng giữa chừng hoặc probe trả lời bằng tiến trình của dự án kia. Thông báo nêu dự án trùng, mọi dự án đã so sánh và cổng gốc trống kế tiếp."
   causes_vi:
     - "Vi phạm R389: hai dự án trên cùng máy khai cùng một trăm cổng."
-  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó, starci app sync --execute dời cổng compose), rồi chạy lại stack up."
+  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó), rồi chạy lại stack up."
   kind: verb-refusal
 
 STACK_BASE_PORT_OVERLAP:
@@ -5032,7 +5043,7 @@ STACKS_IMAGE_JOB_INVALID:
   title_vi: "Danh sách images.jobs trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.jobs (image chỉ chạy như job, ví dụ Job của Helm chart) không phải danh sách tên, có tên sai mẫu hoặc trùng, trùng db hoặc storage, trùng tên một app của side đã khai báo, hoặc thiếu .starcistacks/images/<tên>/Dockerfile."
   causes_vi:
-    - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà starci app sync dùng để dựng images.yml."
+    - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà template dùng để dựng images.yml."
     - "Tên job không có thư mục image tương ứng nên images.yml không có Dockerfile để dựng."
   nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
 
@@ -5041,7 +5052,7 @@ STACKS_IMAGE_CHART_INVALID:
   title_vi: "Danh sách images.charts trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.charts (các Helm chart mà lần chạy của tag phát hành đóng gói và đẩy lên registry) không phải danh sách {path, repository}, có trường lạ, trùng path, path không có Chart.yaml, hoặc repository không phải oci:// trên đúng host và namespace của images.registry."
   causes_vi:
-    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà starci app sync dùng để dựng job chart trong images.yml."
+    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà template dùng để dựng job chart trong images.yml."
     - "Repository trỏ sang registry khác: images.yml chỉ đăng nhập registry của images.registry nên helm push sẽ bị từ chối."
   nextStep_vi: "Sửa mục thành {path: charts/<tên>, repository: oci://<host>/<namespace>/<đường dẫn>} với charts/<tên>/Chart.yaml có thật, hoặc bỏ mục khỏi images.charts."
 
@@ -5050,7 +5061,7 @@ STACKS_IMAGES_REGISTRY_INVALID:
   title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"
   meaning_vi: "images.registry (registry chứa image của ứng dụng) có trường lạ, host hoặc namespace sai mẫu, thiếu namespace khi host không phải ghcr.io, có namespace với ghcr.io, hoặc pushSecret, pullSecret nêu tên sai mẫu."
   causes_vi:
-    - "Vi phạm R294: images.registry được kiểm bằng đúng normalizeImagesRegistry mà các động từ starci app stack và starci app sync dùng."
+    - "Vi phạm R294: images.registry được kiểm bằng đúng normalizeImagesRegistry mà các động từ starci app stack và các template dùng."
     - "Registry khác ghcr.io được khai báo mà chưa nêu namespace nên không dựng được tên image <host>/<namespace>/<app>."
   nextStep_vi: "Sửa trường nêu trong thông báo (images.registry.<trường>); ghcr.io không cần namespace, registry khác bắt buộc có; chỉ ghi tên secret, không ghi giá trị."
   kind: check-finding
@@ -5807,7 +5818,7 @@ HFS_DOCS_SITE_FORBIDDEN:
   causes_vi:
     - "Vi phạm R452: trang tài liệu không mang ngữ cảnh agent riêng và không theo dõi kết quả build (PROJECT-DOCS-6)."
     - "Công cụ khởi tạo trang tạo sẵn tệp agent, hoặc thư mục build lỡ bị commit."
-  nextStep_vi: "Xoá tệp ngữ cảnh; với kết quả build, chạy git rm -r --cached rồi để dòng .gitignore do starci app sync quản lý bỏ qua nó."
+  nextStep_vi: "Xoá tệp ngữ cảnh; với kết quả build, chạy git rm -r --cached rồi để dòng .gitignore do template quản lý bỏ qua nó."
   kind: check-finding
 HFS_NIVOOS_PACKAGE_CHECK:
   title: "The nivoos package check failed"
@@ -6032,7 +6043,7 @@ STACK_LOCAL_TUNNEL_GALLERY:
   meaning_vi: "local.tunnel.routes có route tên gallery nhưng app không phục vụ gallery (không có gallery/package.json ở gốc app, hoặc tên cổng gallery đã bị chiếm), nên không có cổng loopback để rule ingress trỏ tới."
   causes_vi:
     - "Môi trường khai báo local.tunnel với route gallery (PROJECT-GALLERY-1 mục 4)."
-  nextStep_vi: "Chạy starci app sync --execute để render gallery (cần local.basePort), hoặc bỏ route gallery khỏi khai báo, rồi chạy lại."
+  nextStep_vi: "Chạy `starci app check` và sửa tay theo nội dung nó in ra để có gallery (cần local.basePort), hoặc bỏ route gallery khỏi khai báo, rồi chạy lại."
   kind: verb-refusal
 HFS_SECRET_TARGET_MISSING:
   title: "A secret target lacks a file of its checkout"
@@ -6120,7 +6131,7 @@ STACK_STORAGE_MISSING:
   meaning_vi: "Dự án có statics/ (ngoài .gitkeep) hoặc back end dùng storage thì phải chạy dịch vụ MinIO riêng dùng image StarCi MinIO ghim digest."
   causes_vi:
     - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Thêm service storage vào compose (hoặc chạy starci app sync --execute ở dev)."
+  nextStep_vi: "Thêm service storage vào compose (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra ở dev)."
   kind: check-finding
   cutoverTolerant: true
 STACK_STORAGE_IMAGE_SHAPE:
@@ -6129,7 +6140,7 @@ STACK_STORAGE_IMAGE_SHAPE:
   meaning_vi: "Service storage phải chạy trực tiếp image StarCi MinIO ghim digest, không có khối build; khi statics/ có media, dev compose phải có thêm storage-init chạy một lần bằng image StarCi mc ghim digest sau khi storage healthy, gắn statics/ chỉ đọc tại /statics và khai báo STATICS_BUCKET, STATICS_PREFIX, STATICS_PUBLIC hợp lệ."
   causes_vi:
     - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Dùng trực tiếp image StarCi MinIO và mc ghim digest cùng cấu hình storage-init chuẩn (hoặc chạy starci app sync --execute)."
+  nextStep_vi: "Dùng trực tiếp image StarCi MinIO và mc ghim digest cùng cấu hình storage-init chuẩn (hoặc chạy `starci app check` và sửa tay theo nội dung nó in ra)."
   kind: check-finding
 
 STACK_DB_UPGRADE_UNDECLARED:

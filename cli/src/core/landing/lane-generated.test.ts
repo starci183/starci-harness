@@ -18,7 +18,9 @@ const git = (root: string, ...args: string[]): string => execFileSync("git", ["-
 /** A harness worktree with a stale generated block, committed. */
 const lane = (): string => {
     const root = mkdtempSync(join(tmpdir(), "lane-generated-"))
-    put(root, "ops/checks.yaml", "checks: []\n")
+    put(root, "cli/package.json", "{}")
+    put(root, "contexts/README.md", "# Contexts\n")
+    put(root, "packages/.gitkeep", "")
     put(root, "contexts/hfs/slots.yaml", "slots: []\n")
     put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")
     mkdirSync(join(root, "contexts/code/be"), { recursive: true })

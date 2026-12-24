@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.feature.auth); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.feature.auth): starci app check compares this file with its template.
 import { IsOptional, IsString, MaxLength } from "class-validator"
 
 /** The query that starts a sign-in with a provider other than Google (GitHub). */

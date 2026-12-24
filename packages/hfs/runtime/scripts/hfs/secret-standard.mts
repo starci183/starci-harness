@@ -1,7 +1,6 @@
 // secret-standard.mts - the app secrets standard (contexts/project/stacks.md
-// PROJECT-STACKS-5) judged and repaired: `audit` names every deviation, `migrate` moves a member to `<member>.enc.yaml` sealed
-// to its environment's recipients (or merges it into an existing member), `split` divides a member into one member per provider
-// or per the owner's --group. A member every key of which the stack declares in it is a deliberate group, not a mix. The dry run
+// PROJECT-STACKS-5) judged and repaired: `audit` names every deviation, `split` divides a member into one member per provider or per the
+// owner's --group, each sealed to its environment's recipients (or merged into an existing member); one target for every key moves the whole member. A member every key of which the stack declares in it is a deliberate group, not a mix. The dry run
 // reads only envelope key names and recipients; an executed move decrypts in memory through the sops seam and seals again,
 // never writing plaintext to disk or printing a value.
 import fs from "node:fs";
@@ -59,12 +58,11 @@ interface Block {
   to: number;
 }
 
-/** The ways a move (migrate, split) is asked for. */
+/** The ways a split is asked for. */
 export interface MoveOptions {
   directory: string;
   environment: string;
   member: string;
-  to?: string | undefined;
   intoExisting?: boolean | undefined;
   execute?: boolean | undefined;
   sops: () => SecretSops;
@@ -153,6 +151,9 @@ const recipientsFor = (repoRoot: string, file: string): string[] => {
   try { return configuredRecipients(repoRoot, file); } catch { return []; }
 };
 
+/** The split that moves every key of a member to `target`, as the audit prints it. */
+const regroup = (env: string, member: string, keys: readonly string[], target: string): string => `starci app secret split --env ${env} ${member} ${keys.map((key) => `--group ${key}=${target}`).join(" ")} --execute`;
+
 /**
  * Every deviation of the app at `repoRoot` (one environment, else each with a secrets folder): LEGACY_MEMBER, MIXED_PROVIDERS,
  * RECIPIENT_DRIFT, UNDECLARED_KEY (only where application-stacks.yaml declares the environment), UNTRACKED. Names only.
@@ -180,13 +181,13 @@ export function auditSecrets(repoRoot: string, environment: string | null = null
       const envelope = envelopeOf(fs.readFileSync(file, "utf8"));
       const add = (code: string, detail: string): number => findings.push({ code, env, member: name, detail });
       const providers = [...new Set(envelope.keys.map(providerOf))];
-      if (isLegacyName(name)) add("LEGACY_MEMBER", `is a dotenv .enc member; move it: starci app secret migrate --env ${env} ${member} [--to <provider>] --execute`);
+      if (isLegacyName(name)) add("LEGACY_MEMBER", `is a dotenv .enc member; ${regroup(env, member, envelope.keys, '<provider>')}`);
       const serviceKeys = declaredServiceKeys(stacks, repository, env, member);
       if (providers.length > 1 && !declaredGroup(spec, member, envelope.keys) && !envelope.keys.every((key) => serviceKeys.includes(key)))
         add("MIXED_PROVIDERS", `holds keys of ${providers.length} providers by their first word (${providers.join(", ")}) that the stack does not group in it; split it (starci app secret split --env ${env} ${member} [--group KEY=member] --execute) or declare its keys in environments.${env}.secrets (an entry naming ${member} with keys: [...])`);
       const wanted = recipientsFor(repoRoot, path.join(directory, `${member}${MEMBER_SUFFIX}`));
       if (!isLegacyName(name) && wanted.length && !sameSet(wanted, envelope.recipients))
-        add("RECIPIENT_DRIFT", `is sealed to ${keyList(envelope.recipients)}, its environment's rule names ${keyList(wanted)}; seal it again: starci app secret migrate --env ${env} ${member} --execute`);
+        add("RECIPIENT_DRIFT", `is sealed to ${keyList(envelope.recipients)}, its environment's rule names ${keyList(wanted)}; seal it again: ${regroup(env, member, envelope.keys, member)}`);
       if (spec) {
         const declared = [...declaredKeys(spec, member, envelope.keys), ...serviceKeys];
         const missing = envelope.keys.filter((key) => !declared.includes(key));
@@ -487,7 +488,7 @@ function plannedTargets({
     const own = resolved === file && !isLegacyName(path.basename(file));
     const existing = resolved !== file && fs.existsSync(resolved);
     const label = `${environment}/${path.basename(resolved)}`;
-    if (existing && isLegacyName(path.basename(resolved))) throw new SecretError(`${label} is a legacy member; migrate it first, then merge into it`);
+    if (existing && isLegacyName(path.basename(resolved))) throw new SecretError(`${label} is a dotenv .enc member; split it into its .enc.yaml first, then merge into it`);
     if (existing && !intoExisting) throw new SecretError(`${label} already exists; ${verb} merges into it only with --into-existing`);
     const held = existing ? envelopeOf(fs.readFileSync(resolved, "utf8")).keys : [];
     const overlap = keys.filter((key) => held.includes(key));
@@ -575,30 +576,13 @@ export function groupMap(entries: string[] = [], groupFile: string | null = null
 }
 
 /**
- * `migrate --env <env> <member> [--to <slug>] [--into-existing] [--execute]`: moves a member (a legacy dotenv `.enc`, one sealed to
- * other recipients than its rule, or one whose keys belong to another member) to `<slug>.enc.yaml` sealed to the environment's
- * recipients, merging into an existing `<slug>` only with --into-existing, then removes the old file. A dry run until --execute.
- */
-export function migrateMember({ directory, environment, member, to, intoExisting, execute, sops, stdout }: MoveOptions): number {
-  const { file, envelope } = plannedMember(directory, member);
-  const targets = plannedTargets({ directory, environment, file, groups: new Map([[to ?? member, envelope.keys]]), intoExisting, verb: "migrate" });
-  const plan = `${environment}/${path.basename(file)} to ${planText(environment, targets)}`;
-  if (!execute) {
-    stdout(`dry run: would move ${plan}; add --execute\n`);
-    return 0;
-  }
-  moveKeys({ directory, environment, file, envelope, targets, member, sops });
-  stdout(`moved ${plan}\n`);
-  return 0;
-}
-
-/**
  * `split --env <env> <member> [--group KEY=member ...] [--group-file <yaml>] [--into-existing] [--execute]`: divides a member into one
  * `<member>.enc.yaml` per group, each sealed to the environment's recipients, then removes the old file. A key's group is its
- * --group member, else its provider (providerOf); an existing member is merged into only with --into-existing. A dry run until
+ * --group member, else its provider (providerOf): naming one member for every key renames or merges the whole member, and naming its own seals it
+ * again to its rule; an existing member is merged into only with --into-existing. A dry run until
  * --execute.
  */
-export function splitMember({ directory, environment, member, groups: chosen = new Map<string, string>(), intoExisting, execute, sops, stdout }: MoveOptions & { groups?: Map<string, string> | undefined }): number {
+export function splitMember({ repoRoot, directory, environment, member, groups: chosen = new Map<string, string>(), intoExisting, execute, sops, stdout }: MoveOptions & { repoRoot: string; groups?: Map<string, string> | undefined }): number {
   const { file, envelope } = plannedMember(directory, member);
   const stray = [...chosen.keys()].filter((key) => !envelope.keys.includes(key));
   if (stray.length) throw new SecretError(`--group names ${keyList(stray)}, which ${environment}/${member} does not hold`);
@@ -607,8 +591,11 @@ export function splitMember({ directory, environment, member, groups: chosen = n
     const group = chosen.get(key) ?? providerOf(key);
     groups.set(group, [...(groups.get(group) ?? []), key]);
   }
-  if (groups.size < 2 && groups.has(member))
-    throw new SecretError(`${environment}/${member} holds one group's keys; nothing to split (migrate renames a member)`);
+  const own = `${member}${MEMBER_SUFFIX}`;
+  const wanted = recipientsFor(repoRoot, path.join(directory, own));
+  // One group under the member's own name moves nothing; it is a seal again when the envelope is dotenv or sealed to others than its rule.
+  if (groups.size < 2 && groups.has(member) && path.basename(file) === own && (wanted.length === 0 || sameSet(wanted, envelope.recipients)))
+    throw new SecretError(`${environment}/${member} holds one group's keys, sealed to its rule; nothing to split (--group KEY=<member> for each key moves them to another member)`);
   const targets = plannedTargets({ directory, environment, file, groups, intoExisting, verb: "split" });
   const plan = planText(environment, targets);
   if (!execute) {

@@ -69,6 +69,6 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const envDir = path.join(repoRoot, STACKS_DIR, env);
   const composeFiles = ((environment.composeFiles as string[] | undefined) ?? []).map((file) => path.join(envDir, file));
   const served = withGallery(config, repoRoot);
-  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no gallery/package.json at the app root, or a taken ${GALLERY_ROUTE} port name): run \`starci app sync --execute\` to render it, or drop the route`);
+  if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no gallery/package.json at the app root, or a taken ${GALLERY_ROUTE} port name): write the gallery files \`starci app check\` shows, or drop the route`);
   return { ...served, env, appProject, repoRoot, envDir, composeFiles, secretsDir: path.join(envDir, 'secrets') };
 }

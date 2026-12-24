@@ -3,10 +3,11 @@ import { toolCacheDir } from "@starci/hfs/tool-cache"
 import { dirname, join, posix } from "node:path"
 import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { repositoryRoot } from "../../shared/git.js"
+import { gitOutcome, repositoryRoot } from "../../shared/git.js"
+import { inOrder } from "../../shared/sequential.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { integrityMismatches } from "../../core/deps/lock-integrity.js"
-import { localReferences, NPMJS_FLAGS } from "../../core/deps/local-refs.js"
+import { localReferences, NPMJS_FLAGS, NPMJS_REGISTRY } from "../../shared/local-refs.js"
 import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
 import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
 import { npmCopy } from "../../core/deps/npm-copy.js"
@@ -308,6 +309,27 @@ export const applyRestore = async (root: string, record: InstallRecord, npm: Uni
     return { units, skipped: reverted.skipped }
 }
 
+/**
+ * What to do by hand where no record tells which pins an install changed: it stays in the cache of the checkout that installed, so another worktree has none. Pins that
+ * were never committed go back with git; committed ones are what git would give back, so the pins themselves are edited.
+ */
+const withoutRecord = async (root: string, folders: readonly string[], stale: readonly string[]): Promise<string> => {
+    const head = `no install-local record here (it stays in the checkout that installed), but ${stale.slice(0, 3).join(", ")} names a registry on this machine`
+    const committed = (await inOrder(folders, async (folder) => {
+        const shown = await gitOutcome(root, ["show", `HEAD:${lockPath(folder)}`])
+        return shown.ok ? localReferences(lockPath(folder), shown.out) : []
+    })).flat()
+    if (committed.length === 0) return `${head}, and HEAD does not: put the package.json and package-lock.json files back with git checkout -- <file>, then starci npm ci`
+    const local = (await workingPins(root)).filter((pin) => committed.some((one) => one.url.includes(`/${pin.name}/-/`)))
+    const pins = local.map((pin) => `${pin.file} ${pin.field} ${pin.name} ${pin.spec}`)
+    return [
+        `${head}, and so does HEAD: git checkout gives the same lines back. By hand:`,
+        `1. set each pin to a version npm serves (npm view <name> versions --registry=${NPMJS_REGISTRY})${pins.length === 0 ? "" : `: ${pins.join("; ")}`}`,
+        `2. delete from the lockfile every "node_modules/..." entry whose "resolved" names this machine: ${stale.join(", ")}`,
+        "3. run starci npm install <name>@<that version> for one of them in the lockfile's folder: npm resolves the entries that are gone; then commit the package.json and lockfile together",
+    ].join("\n")
+}
+
 /** Puts the app back on npm-served versions: the recorded pins, then npm's own install of them in every unit they belong to. */
 export const restoreLocal = async (root: string, npm: UnitNpm = appNpm): Promise<{ readonly data: InstallLocalData; readonly message: string }> => {
     const record = readInstallRecord(root)
@@ -316,7 +338,7 @@ export const restoreLocal = async (root: string, npm: UnitNpm = appNpm): Promise
     if (record === undefined) {
         const folders = [...new Set([LOCKFILE_NAME, ...(await manifestFiles(root))].map((file) => installUnitOf(root, file)))]
         const stale = lockfileReferences(root, folders)
-        if (stale.length > 0) throw new Refusal("INSTALL_LOCAL_NO_RECORD", `no install-local record here, but ${stale.slice(0, 3).join(", ")} names a registry on this machine; restore the files with git checkout -- package.json package-lock.json (each workspace package.json, and each subfolder package's package.json and package-lock.json), then npm ci`)
+        if (stale.length > 0) throw new Refusal("INSTALL_LOCAL_NO_RECORD", await withoutRecord(root, folders, stale))
         lines.push("nothing to restore: no package is installed from the local registry")
         return { data: { mode: "restore", registry: "", installed: [], restored, record: undefined }, message: lines.join("\n") }
     }

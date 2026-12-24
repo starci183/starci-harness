@@ -24,15 +24,3 @@ export const shapeStatusVerb = defineVerb({
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "shape", ["status", ...flags.args], true),
 })
-
-/** `starci shape migrate`: the screens and the older records of a gallery as schema 2 records. */
-export const shapeMigrateVerb = defineVerb({
-    path: ["shape", "migrate"],
-    summary: "rewrite the gallery screens (gallery/pages, gallery/screens) and the schema 1 records of gallery/shapes as schema 2 shape.yaml records with their samples in gallery/data; prints what it would do, the screens no record is seen on (kept in place) and what is left to settle by hand; --execute writes",
-    effect: "local-write",
-    roles: WRITERS,
-    schema: "starci/shape-migrate",
-    forward: true,
-    flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "shape", ["migrate", ...flags.args], false),
-})

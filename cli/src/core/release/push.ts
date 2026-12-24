@@ -7,7 +7,8 @@ import { captureGit, currentBranch, git, nulPaths, isAncestor, refExists, reposi
 import { isSealedPath, scanDiff } from "../../shared/secrets.js"
 import type { SecretFinding } from "../../shared/secrets.js"
 import { defineVerb } from "../../shared/verb.js"
-import { isHarnessCheckout, judgeHarnessPush } from "./push-gate.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { judgeHarnessPush } from "./push-gate.js"
 import { BACK_MERGE_STEP } from "./back-merge-step.js"
 
 interface PushData {

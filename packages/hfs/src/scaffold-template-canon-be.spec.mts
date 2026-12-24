@@ -48,7 +48,7 @@ const TYPE_GRAPH_RULES = new Set(['@typescript-eslint/no-unsafe-assignment', '@t
 /**
  * The canon's flat config as the rendered be/eslint.config.mjs builds it: the starci-be laws, the borrowed typescript-eslint rules
  * (array-type, consistent-type-assertions, ...), the stylistic and Sonar way blocks, all of it but TYPE_GRAPH_RULES. A managed file
- * `app sync` requires byte for byte and the canon it ships with therefore never contradict each other.
+ * `app check` requires byte for byte and the canon it ships with therefore never contradict each other.
  */
 const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((block) => (block.rules === undefined ? block : {
   ...block, rules: Object.fromEntries(Object.entries(block.rules).filter(([id]) => !TYPE_GRAPH_RULES.has(id))),

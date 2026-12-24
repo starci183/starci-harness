@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { isHarnessCheckout } from "../release/harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 
 /**
  * What `lane gate` runs depends on the repository it lands on. An app (the default) is judged with its own pinned CLI (`app check --env prod --level dev`,

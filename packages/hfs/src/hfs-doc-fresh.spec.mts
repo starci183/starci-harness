@@ -135,7 +135,7 @@ test(`HFS_DOC_COMMAND_UNKNOWN@nearest scripts, cd, npm prefix and catalog app ve
 });
 
 test(`HFS_DOC_COMMAND_UNKNOWN@the app verbs are the live CLI registry's (gen-catalog.mjs), not a retired runtime's`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Run `starci app sync --execute`.\n```sh\nstarci app missing-verb\n```' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Run `starci app check --staged`.\n```sh\nstarci app missing-verb\n```' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_COMMAND_UNKNOWN');
   assert.deepEqual(hits.map((finding) => finding.message.replace(/^.*: unknown verb /, '').replace(/;.*$/, '')), ['"app missing-verb"']);
   for (const retired of ['git', 'worker', 'gate', 'runtime', 'machine', 'work']) assert.equal(CATALOG.groups[retired], undefined, `starci ${retired} is no verb group of the CLI`);

@@ -12,10 +12,12 @@ const put = (root: string, path: string, content: string): void => {
     writeFileSync(join(root, path), content)
 }
 
-/** A minimal harness checkout: the slot catalog, the rule catalog, the ops marker and an anatomy.md holding a stale generated block. */
+/** A minimal harness checkout: the slot catalog, the rule catalog, the checkout markers and an anatomy.md holding a stale generated block. */
 const harness = (): string => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-cwd-"))
-    put(root, "ops/checks.yaml", "checks: []\n")
+    put(root, "cli/package.json", "{}")
+    put(root, "contexts/README.md", "# Contexts\n")
+    put(root, "packages/.gitkeep", "")
     put(root, "contexts/hfs/slots.yaml", "slots: []\n")
     put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")
     mkdirSync(join(root, "contexts/code/be"), { recursive: true })

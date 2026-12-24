@@ -49,7 +49,7 @@ this repository, the harness commit and the `images.yml` run instead. `contexts/
    `RELEASE.<date>-starci.<n>`): `gh workflow run images.yml --ref <branch> -f image=<name> -f tag=<tag>`. The run prints
    `published ghcr.io/starci183/<name>:<tag>@sha256:...`.
 3. In a harness lane: record the run and the digest in `sources.json` (`published`), raise the pin in `contexts/stack/pins.yaml` and the hfs
-   constant that renders it, and bump the hfs version with an app follow-up line; `starci app sync --execute` then re-renders each app.
+   constant that renders it, and bump the hfs version with an app follow-up line; `starci app check` then shows each app the lines to change.
 
 A tag is never reused: a new recipe or upstream gets a new `-starci.<n>`. `latest` is a moving alias and never the stored reference.
 A new image is a folder here, an option of the workflow's `image` input and an entry of `sources.json`.

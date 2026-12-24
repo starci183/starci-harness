@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
-import { NPMJS_FLAGS } from "./local-refs.js"
+import { NPMJS_FLAGS } from "../../shared/local-refs.js"
 import { CONTENT_FIELD, SOURCE_FIELD } from "./pack-stamped.js"
 
 /** What npm serves of one version: the integrity of its tarball and, when it was packed by this harness, the source digest its manifest carries. */

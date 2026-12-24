@@ -1,8 +1,8 @@
 // proves: HFS_PROJECT_CHECK_FAILED
 // proves: HFS_PROJECT_CHECK_FAILED
-// R402 and PROJECT-LINT-3 (cache/project-checks.mts, scripts/lib/project-ext.mts, sync/harness-checks.mts): the project checks the project's
+// R402 and PROJECT-LINT-3 (cache/project-checks.mts, scripts/lib/project-ext.mts): the project checks the project's
 // ext/manifest.json `checks` declares run as the `checks` step of `starci app check`, green on exit 0 and HFS_PROJECT_CHECK_FAILED with the exit and
-// the output otherwise; the declaration's shape; and `starci app sync` naming a loose check with the declaration to add, never moving it.
+// the output otherwise; the declaration's shape.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,6 @@ import type { CommandRun } from '../cache/steps.mjs';
 import { CHECK_GRAPH } from '../cache/schedule.mjs';
 import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-shape.mjs';
 import { PROJECT_EXT_INVALID, loadProjectExt } from '../runtime/scripts/lib/project-ext.mjs';
-import { looseCheckNotices } from '../sync/harness-checks.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 const DECLARATION = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } };
@@ -157,26 +156,4 @@ test('R402 keys reuse on the program, tracked inputs and blocking package covera
   assert.equal((await attempt({ ...files, [moved]: 'original', 'ext/manifest.json': manifestOf([{ ...check, run: moved }]) }, first.records)).calls, 1);
   assert.deepEqual(await attempt({ 'ext/manifest.json': files['ext/manifest.json'], [program]: 'original' }, first.records), { calls: 1, records: [] });
   assert.deepEqual(await attempt({}, first.records), { calls: 0, records: [] });
-});
-
-test('sync names a check kept outside the project program folder with the declaration to add and the scripts to repoint, and moves nothing', (t) => {
-  const root = appWith(t, {
-    'hfs.json': JSON.stringify(DECLARATION),
-    'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node scripts/tool-names-check.mts', build: 'tsc' } }),
-    'scripts/tool-names-check.mts': 'export {};\n',
-    'scripts/rotate-logs.mts': 'export {};\n',
-    'scripts/checkout.mts': 'export {};\n',
-    'tools/flow_check.cjs': 'module.exports = {};\n',
-  });
-  const notices = looseCheckNotices(root);
-  assert.equal(notices.length, 2, notices.join('\n'));
-  assert.equal(notices[0], 'notice: scripts/tool-names-check.mts is a project check outside its home (R103, PROJECT-LINT-3); sync does not move it, since a check may resolve paths from its own folder and its why is the project\'s: move it to ext/rules/project/tool-names.mts (an .mts file), fix the paths it resolves from its folder, add {"id": "tool-names", "run": "ext/rules/project/tool-names.mts", "why": "<what it guards>"} to ext/manifest.json checks, and point the package.json script(s) tool-names:check at ext/rules/project/tool-names.mts; starci app check then runs it as its own checks step (R402)');
-  assert.match(notices[1] ?? '', /^notice: tools\/flow_check\.cjs is a project check outside its home .* add \{"id": "flow", "run": "ext\/rules\/project\/flow\.mts"/u);
-  assert.ok(fs.existsSync(path.join(root, 'scripts', 'tool-names-check.mts')), 'nothing moved');
-  const declared = appWith(t, {
-    'hfs.json': JSON.stringify(DECLARATION),
-    'ext/manifest.json': manifestOf([{ id: 'tool-names', run: 'ext/checks/tool-names.mts', why: 'no retired tool id' }]),
-    'ext/checks/tool-names.mts': 'export {};\n',
-  });
-  assert.deepEqual(looseCheckNotices(declared), [], 'a declared check in its folder is at home');
 });

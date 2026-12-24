@@ -64,8 +64,6 @@ void test("this build knows the hfs it requires and the hfs it loads", () => {
 })
 
 void test("only the writes into an app are refused under a skew", () => {
-    assert.equal(writes("sync", ["--execute"]), true)
-    assert.equal(writes("sync", []), false)
     assert.equal(writes("check", ["--fix"]), true)
     assert.equal(writes("check", ["--env", "prod"]), false)
     assert.equal(writes("audit", ["--execute"]), false)

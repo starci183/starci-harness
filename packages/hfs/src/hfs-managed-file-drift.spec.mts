@@ -35,7 +35,8 @@ test(`an edited managed hook fails and restoring its render passes`, async conte
   assert.deepEqual(found.map(finding => [finding.code, finding.path, finding.level]), [
     ['HFS_MANAGED_FILE_DRIFT', '.husky/pre-push', 'error'],
   ]);
-  assert.match(found[0]!.message, /not its render/);
+  assert.equal(found[0]!.message, '.husky/pre-push differs from its template; apply the diff');
+  assert.match(found[0]!['difference'] as string, /^--- a\/\.husky\/pre-push\n[\s\S]*\n-echo additional-step$/);
   fs.writeFileSync(file, rendered);
   assert.deepEqual(await findings(), []);
 });
@@ -51,4 +52,26 @@ test(`an edited managed formatter ignore file is invalid and restoring its rende
   assert.deepEqual((await managedFindings(input)).map(finding => finding.code), ['HFS_MANAGED_FILE_DRIFT']);
   fs.writeFileSync(file, rendered);
   assert.deepEqual((await managedFindings(input)).map(finding => finding.code), []);
+});
+
+test('a missing managed file shows its whole expected text, and writing that text settles it', async context => {
+  const { root, findings } = await synced(context);
+  const file = path.join(root, '.husky/pre-push');
+  const rendered = fs.readFileSync(file, 'utf8');
+  fs.rmSync(file);
+  const [missing, ...rest] = await findings();
+  assert.deepEqual(rest, []);
+  assert.equal(missing!.message, '.husky/pre-push is missing; create it with the text below');
+  assert.equal(missing!['difference'], rendered);
+  fs.writeFileSync(file, missing!['difference'] as string);
+  assert.deepEqual(await findings(), []);
+});
+
+test('a managed file whose condition no longer holds is named with its reason, to be deleted', async context => {
+  const { root, findings } = await synced(context);
+  const file = path.join(root, '.github/workflows/k3s-deploy.yml');
+  fs.writeFileSync(file, 'name: k3s-deploy\n');
+  const found = await findings();
+  assert.deepEqual(found.map(finding => [finding.code, finding.path]), [['HFS_MANAGED_FILE_DRIFT', '.github/workflows/k3s-deploy.yml']]);
+  assert.match(found[0]!.message, /is no longer used: .*; delete it$/);
 });

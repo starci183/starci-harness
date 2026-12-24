@@ -31,7 +31,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
 
 **Enforced by** (R388):
 
-- the managed `.husky/pre-push` hook (`packages/hfs/templates/app/hooks/husky/pre-push`, rendered by `app sync`) through the bundled
+- the managed `.husky/pre-push` hook (`packages/hfs/templates/app/hooks/husky/pre-push`, a managed template) through the bundled
   push gate (`scripts/guards/release-push-gate.mts`): a push of `main` is refused unless the pushed commit is reachable from `dev`,
   the local one and the remote-tracking one (or the dev pushed with it): `BRANCH_MAIN_NOT_ON_DEV`; unless it is the checked-out
   `HEAD`, the tree the hook's check judges: `BRANCH_MAIN_NOT_CHECKED_OUT`; and a push of `dev` is refused when it deletes `dev` or when

@@ -51,7 +51,7 @@ const callsOf = (fn: unknown): unknown[][] => {
 
 // The config is read from a repository root (jest runs there): the default one below has a test world, so all four
 // projects exist; `withoutWorld` is a repository whose world is not written yet.
-// The coverage scope the managed jest.config.js passes (starci app sync renders it from the slot manifest): roots, the logic roles measured in them, the none directories inside a root.
+// The coverage scope the managed jest.config.js passes (the managed templates render it from the slot manifest): roots, the logic roles measured in them, the none directories inside a root.
 /** The per-file floor a render passes (the canon's number, knowledge/sonar-gate.yaml of @starci/hfs): the preset holds whatever it is given. */
 const FLOOR = { lines: 50, branches: 50, functions: 50, statements: 50 };
 const SCOPE = { roots: ['src/modules/domain/*/', 'src/modules/platform/*/'], roles: ['service', 'guard'], excludes: ['src/modules/domain/*/persistence/**'], perFile: FLOOR };
@@ -236,9 +236,9 @@ test('starciJestConfig is unit + integration + e2e + contract, ts-jest, diagnost
   assert.equal(new RegExp(String.raw`^.+\.ts$`).test('a.tsx'), false);
 });
 
-test('starciJestConfig takes ONE option, the coverage scope starci app sync renders: it refuses to run without it, and any other option changes nothing', () => {
+test('starciJestConfig takes ONE option, the coverage scope the managed templates render: it refuses to run without it, and any other option changes nothing', () => {
   assert.equal(preset.starciJestConfig.length, 1);
-  assert.throws(() => Reflect.apply(preset.starciJestConfig, undefined, []), /needs the coverage scope starci app sync renders/);
+  assert.throws(() => Reflect.apply(preset.starciJestConfig, undefined, []), /needs the coverage scope the managed templates render/);
   assert.throws(() => preset.starciJestConfig({ coverage: { roots: ['src/'], roles: [], excludes: [], perFile: FLOOR } }), /needs the coverage scope/, 'a scope that measures no role is refused');
   assert.throws(() => configOf({ coverage: { roots: 'src/', roles: ['service'], excludes: [] } }), /needs the coverage scope/);
   const tuned = configOf({ coverage: SCOPE, moduleNameMapper: { '^@x/(.*)$': '<rootDir>/x/$1' }, e2e: { globalSetup: 'x' }, unit: { setupFiles: ['x'] } });
@@ -386,7 +386,7 @@ test('the unit run writes the lcov Sonar imports, keeps the text summary, and re
   assert.ok(config.coverageReporters.some((reporter) => Array.isArray(reporter) && reporter[0] === distPath('lcov.js')), 'lcov is the report Sonar imports (sonar.javascript.lcov.reportPaths)');
   assert.ok(config.coverageReporters.includes('text-summary'));
   assert.equal(config.coverageDirectory, 'coverage');
-  // The scope is NOT a constant of the preset: starci app sync derives it from the slot manifest (scripts/hfs/coverage-scope.mjs) into the repository's jest.config.js.
+  // The scope is NOT a constant of the preset: the managed template derives it from the slot manifest (scripts/hfs/coverage-scope.mjs) into the repository's jest.config.js.
   assert.equal(Reflect.get(preset, 'COVERAGE_SOURCES'), undefined);
 });
 

@@ -124,10 +124,9 @@ test('the pre-commit hook ends on every failing step: the stylelint step cannot 
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
   const commands = hook.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
   const pipelines = commands.join('\n').split(/\n(?=\S)/);
-  assert.ok(pipelines.length >= 6, 'hygiene, sync check, eslint per side, stylelint, prettier');
+  assert.ok(pipelines.length >= 6, 'the staged guard, eslint per side, stylelint, prettier');
   for (const pipeline of pipelines) assert.match(pipeline, /\|\| exit \$\?\s*$/, `${pipeline.split('\n')[0]} ends the hook when it fails`);
   assert.match(hook, /starci app check --staged \|\| exit/);
-  assert.match(hook, /starci app sync \|\| exit/);
   assert.match(hook, /starci npm exec -- stylelint "\$@"/);
   assert.doesNotMatch(hook, /if \[ -n "\$styles" \]/);
   assert.deepEqual(bypassesIn('.husky/pre-commit', hook), [], 'the hook the canon renders holds no bypass of its own');

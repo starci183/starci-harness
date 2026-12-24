@@ -6,8 +6,8 @@
 // declared Next app but the marketing landing, which calls no back end: the shared app core, modules/api, auth,
 // toast, redux, the providers and the hooks); an fe `apps/<name>/` folder is the skeleton of the declared fe app <name> alone
 // (landing and app differ); `__project__` in a path is the project name (packages/__project__-ui is packages/<name>-ui). The workspace manifests and every tsconfig.json are written from code, never kept as template files (a
-// tsconfig.json under templates/ would be a TypeScript project of this repository); the managed files are the render of `starci app sync` (sync/index.mts), so a fresh app
-// is in sync by construction. The lockfile is never written by hand: once the files are written, npm resolves the real one
+// tsconfig.json under templates/ would be a TypeScript project of this repository); the managed files are the rendered templates (sync/index.mts), so a fresh app
+// equals them by construction. The lockfile is never written by hand: once the files are written, npm resolves the real one
 // (`npm install --package-lock-only`, no node_modules, no scripts), so `npm ci` installs the new app as it is. When npm cannot
 // resolve it the scaffold fails (HFS_SCAFFOLD_LOCK_FAILED), names the step and unlinks its own generated entries. Replaced or
 // occupied entries are retained with a cleanup message. The only existing root accepted is an empty unborn main Git repository; a

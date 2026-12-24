@@ -4,6 +4,13 @@ Earlier history is in git.
 
 ## 1.0.28 - 2026-12-24
 
+- Fixed: the CLI knows the harness checkout by what stays in it (`cli/package.json`, `contexts/README.md`, `packages/`), one test for the state folder, the app secrets, the machine store and `contexts anatomy`; no longer by `ops/checks.yaml` or `policy/quality.yaml`. A CLI that is not in a checkout and is about to start an empty state folder says so (`STATE_FOLDER_NEW`).
+  App follow-up: raise the CLI pin, before the harness checkout loses `ops/` or `policy/`; an older copy then finds neither the state nor an app's secrets.
+- Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
+- Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
+
+- Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.
+
 - Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
 
 - Changed: one pool for all heavy work, in MiB and cores, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.

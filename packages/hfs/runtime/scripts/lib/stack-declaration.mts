@@ -190,7 +190,7 @@ export function readGateDeclarations(doc: unknown, allowed: ReadonlySet<ProfileG
 
 /**
  * The gates the stack declaration of the app at `repoRoot` switches off, each with its reason: the one reader every rule that requires a gate's step in a managed
- * file calls, so a gate declared off is not required where the render (`app sync`) leaves it out, and a gate removed without a declaration is still refused.
+ * file calls, so a gate declared off is not required where the template leaves it out, and a gate removed without a declaration is still refused.
  */
 export function declaredGatesOff(repoRoot: unknown): Partial<Record<ProfileGate, string>> {
   // The one file alone (no folder probe), so a per-file rule that reads it declares exactly that dependency.

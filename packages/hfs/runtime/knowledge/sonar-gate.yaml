@@ -22,7 +22,7 @@ gate:
 newCode:
   # Coverage of the measured logic files only (the `ruleParams.be.logicRoles` roles of the `coverage: required` slots). The be unit run writes coverage/lcov.info (@starci/jest-preset coverageReporters lcov) and the
   # managed sonar-project.properties imports it (sonar.javascript.lcov.reportPaths=be/coverage/lcov.info) with
-  # sonar.coverage.exclusions = the complement of the measured files (SonarQube has no coverage inclusions), rendered by starci app sync from the one derivation scripts/hfs/coverage-scope.mts (be/jest.config.js and codecov.yml
+  # sonar.coverage.exclusions = the complement of the measured files (SonarQube has no coverage inclusions), rendered by @starci/hfs from the one derivation scripts/hfs/coverage-scope.mts (be/jest.config.js and codecov.yml
   # are rendered from it too; a hand edit of any of them is R204 HFS_COVERAGE_SCOPE_DRIFT). The feature tier, declaration files, tests and
   # fe/ are never coverage targets, so coverage on these conditions is the coverage of the modules' logic alone.
   # This is THE patch bar (owner 2026-11-25): new or changed measured code reaches 80, here and in codecov.yml's patch status.

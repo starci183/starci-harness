@@ -4,7 +4,7 @@ import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { qualityServices, serviceCredentialNames } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/repo-identity.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
-import { badgeTokenNotices, renderReadmeBadges } from './readme-badges.mjs';
+import { renderReadmeBadges } from './readme-badges.mjs';
 import { DECLARATION } from './sonar-key.mjs';
 
 // reason: the stack declaration is YAML parsed from disk; its shape is checked by the readers that consume it
@@ -47,12 +47,10 @@ export function dependabotUpdates(dependabot: { ecosystems: string[]; schedule: 
 }
 
 /** README badges use only public manifest fields and the package repository fallback. */
-export function readDeclaredBadges(root: string, { parseYaml = bundledParseYaml as ParseYaml, notices }: { parseYaml?: ParseYaml | undefined; notices?: string[] | undefined } = {}): string {
+export function readDeclaredBadges(root: string, { parseYaml = bundledParseYaml as ParseYaml }: { parseYaml?: ParseYaml | undefined } = {}): string {
   // reason: the declaration and package.json are parsed from disk
   let doc: any = {}, pkg: any = {};
   try { doc = parseYaml(fs.readFileSync(path.join(root, DECLARATION), 'utf8')); } catch { /* No declaration. */ }
   try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch { /* No repository fallback. */ }
-  const options = { repository: pkg.repository, example: isRuntimeExampleApp(root) };
-  notices?.push(...badgeTokenNotices(doc, options));
-  return renderReadmeBadges(doc, options);
+  return renderReadmeBadges(doc, { repository: pkg.repository, example: isRuntimeExampleApp(root) });
 }

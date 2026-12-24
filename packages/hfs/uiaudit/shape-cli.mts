@@ -1,6 +1,6 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `starci shape status [--json]`, `starci shape migrate [--execute]
-// [--json]` (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. `status` says where each review stands. `migrate` rewrites the screens and the schema 1 records as schema 2 records.
+// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `starci shape status [--json]`
+// (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
+// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. `status` says where each review stands. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,9 +10,8 @@ import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-s
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import { nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { drawnWith } from './shape-drawn.mjs';
-import { applyMigration, planMigration } from './shape-migrate.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | starci shape status [--json] | starci shape migrate [--execute] [--json]';
+export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | starci shape status [--json]';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
 
@@ -56,7 +55,7 @@ function neighbours(cwd: string, { id, kind, doc }: ShapeRecord): string[] {
 function prepare(cwd: string, record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
   const { id, kind, file, doc } = record;
   if (doc === null) return { error: `${file} is not YAML` };
-  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: run \`starci shape migrate\` first` };
+  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (PROJECT-GALLERY-12)` };
   const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()));
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };
   const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
@@ -117,7 +116,7 @@ function status(argv: readonly string[], { cwd, stdout }: Io): number {
   if (rest.length > 0) throw new Error(USAGE);
   const rows = shapeRecords(cwd, galleryParams()).map(({ id, file, doc }) => {
     if (doc === null) return { id, state: 'invalid', detail: `${file} is not YAML` };
-    if (doc['schema'] !== SHAPE_SCHEMA) return { id, state: 'invalid', detail: 'not schema 2 yet: starci shape migrate' };
+    if (doc['schema'] !== SHAPE_SCHEMA) return { id, state: 'invalid', detail: 'not schema 2: write it again by hand (PROJECT-GALLERY-12)' };
     return { id, ...reviewState(doc, shotsOf(path.join(cwd, ...path.posix.dirname(file).split('/')), doc)) };
   });
   if (on.has('json')) { stdout(`${JSON.stringify({ shapes: rows })}\n`); return 0; }
@@ -127,25 +126,12 @@ function status(argv: readonly string[], { cwd, stdout }: Io): number {
   return 0;
 }
 
-function migrate(argv: readonly string[], { cwd, stdout }: Io): number {
-  const { on, rest } = parse(argv, [], ['--execute', '--json']);
-  if (rest.length > 0) throw new Error(USAGE);
-  const plan = planMigration(cwd, galleryParams());
-  if (on.has('execute')) applyMigration(cwd, plan);
-  if (on.has('json')) { stdout(`${JSON.stringify({ executed: on.has('execute'), records: plan.records.length, moved: plan.moves.length, written: plan.samples.length, removed: plan.removals.length, left: plan.left, byHand: plan.byHand })}\n`); return 0; }
-  for (const note of plan.byHand) stdout(`by hand       ${note}\n`);
-  for (const id of plan.left) stdout(`left          ${id}: no record is seen on it; make it a shape of its page, block or overlay, or delete it\n`);
-  stdout(`shape migrate: ${String(plan.records.length)} record(s) in schema 2, ${String(plan.moves.length)} sample(s) moved to gallery/data and ${String(plan.samples.length)} written there, ${String(plan.removals.length)} old file(s) removed, ${String(plan.left.length)} screen(s) left, ${String(plan.byHand.length)} to settle by hand${on.has('execute') ? '' : ' (nothing written: add --execute)'}\n`);
-  return 0;
-}
-
-/** `starci shape`: review, status or migrate. */
+/** `starci shape`: review or status. */
 export function shapeMain(argv: string[], io: Io): number {
   const [action, ...rest] = argv;
   try {
     if (action === 'review') return review(rest, io);
     if (action === 'status') return status(rest, io);
-    if (action === 'migrate') return migrate(rest, io);
     throw new Error(USAGE);
   } catch (error) { io.stderr(`starci shape: ${(error as Error).message}\n`); return 2; }
 }

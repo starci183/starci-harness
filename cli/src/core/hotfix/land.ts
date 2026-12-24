@@ -4,6 +4,7 @@ import { pidAlive } from "../../shared/exec.js"
 import { currentBranch, mainCheckout, samePath, gitOutcome as git } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
 import { landPaths, releaseLockFile, takeDevLock } from "../landing/lane-state.js"
+import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { lockScope } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
 import { loadDevSettings } from "../services/machines.js"
@@ -230,8 +231,17 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
             }
             say(`rebased the hotfix onto origin/dev ${(await git(root, ["rev-parse", "origin/dev"])).out.slice(0, 10)}`)
         }
-        const sha = (await git(root, ["rev-parse", "HEAD"])).out
         const base = (await git(root, ["rev-parse", "HEAD~1"])).out
+        // Judged on the tree that lands: the rebase may have brought in another landing's lockfile.
+        const skip = await skipCiOf(root, "HEAD", say)
+        if (skip !== undefined) {
+            const marked = await git(root, ["-c", "commit.gpgsign=false", "commit-tree", "HEAD^{tree}", "-p", base, "-m", withSkipCi(hotfixMessage(given.message, scope), skip)])
+            if (!marked.ok || marked.out === "" || !(await git(root, ["update-ref", "-m", "starci hotfix", "HEAD", marked.out])).ok) {
+                await git(root, ["reset", "--mixed", "-q", base])
+                throw new Refusal("HOTFIX_COMMIT", `git commit-tree: ${marked.err} (nothing landed; your edit is back in the working tree)`)
+            }
+        }
+        const sha = (await git(root, ["rev-parse", "HEAD"])).out
         say(`hotfix commit ${sha.slice(0, 10)} on origin/dev ${base.slice(0, 10)}: ${String(scope.files)} file(s) / ${String(scope.lines)} line(s); pushing dev (no check)`)
         const release = grantPass(root, sha)
         let pushed: Awaited<ReturnType<HotfixDeps["push"]>>
@@ -266,7 +276,7 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
                 }
                 for (const failure of publishFailed) say(`dev publish FAILED ${failure}`)
                 if (publishFailed.length > 0) say("run starci npm publish-dev --execute in the harness checkout once the failure is fixed: it publishes what this run did not")
-                say(published.length === 0 ? "dev publish: nothing published, so no app syncs" : `dev publish: ${published.join(", ")} to the local registry; syncing every app dev checkout of devSync.repos now, no debounce (each one's devSync.local installs the new dev build; no committed pin changes)`)
+                say(published.length === 0 ? "dev publish: nothing published, so no app checkout is updated" : `dev publish: ${published.join(", ")} to the local registry; updating every app dev checkout of devSync.repos now, no debounce (each one's devSync.local installs the new dev build; no committed pin changes)`)
                 for (const checkout of await deps.syncTargets(root, published)) restarts.push(await deps.restart(checkout, { light: false }, say))
                 if (published.length > 0 && restarts.length === 0) say("no app dev checkout to sync: devSync.repos of the local settings names none")
             }

@@ -19,7 +19,7 @@ import { appCiVerb } from "./core/app/ci.js"
 import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
-import { shapeMigrateVerb, shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
+import { shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
 import { appDataVerb } from "./core/app/data.js"
 import { dataStandardVerb } from "./core/data/standard.js"
@@ -33,7 +33,6 @@ import { appScaffoldVerb } from "./core/app/scaffold.js"
 import { appAlertsVerb } from "./core/app/alerts.js"
 import { appSecretVerb } from "./core/app/secret.js"
 import { appStackVerb } from "./core/app/stack.js"
-import { appSyncVerb } from "./core/app/sync.js"
 import { appSlotVerb } from "./core/app/slot.js"
 import { appWorldVerb } from "./core/app/world.js"
 import { checkLooseningVerb } from "./core/check/loosening.js"
@@ -150,7 +149,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     auditStatusVerb,
     shapeReviewVerb,
     shapeStatusVerb,
-    shapeMigrateVerb,
     appDataVerb,
     dataStandardVerb,
     appDbVerb,
@@ -164,7 +162,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appSecretVerb,
     appSlotVerb,
     appStackVerb,
-    appSyncVerb,
     appWorldVerb,
     checkLooseningVerb,
     checkSecretsVerb,

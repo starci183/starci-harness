@@ -1,4 +1,4 @@
-// The workflows `starci app sync` generates must pass the harness's own rules: a template that fails an hfs rule is red in every app after a sync
+// The managed workflows must pass the harness's own rules: a template that fails an hfs rule is red in every app that takes it
 // (6.17.69: the retry helper of images.yml held `while true` with a sleep, HFS_DEPLOY_SCHEDULER). Every managed workflow of representative apps (the runner's
 // builder with the gha cache, the remote builder with a registry cache, a mirrored registry, the app's own runner, charts and job images) is rendered into an
 // app and the whole rule set runs over it; any finding on a workflow fails. The scaffolded Dockerfiles of the same app ride along: their COPY sets are what the

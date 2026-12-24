@@ -478,7 +478,7 @@ export function environmentRecipients(
     `# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.\n${stringifyYaml(config)}`,
   );
   stdout(
-    `${environment}: ${next.join(", ")}; a member sealed before keeps its recipients until it is sealed again (starci app secret migrate --env ${environment} <member> --execute)\n`,
+    `${environment}: ${next.join(", ")}; a member sealed before keeps its recipients until it is sealed again (starci app secret audit --env ${environment} prints the command)\n`,
   );
   return 0;
 }

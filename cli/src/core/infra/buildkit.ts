@@ -495,7 +495,7 @@ echo changed`,
         notes: [
             `a new ed25519 key is made on this machine; its private half goes only to the Actions secret ${BUILDER_SECRETS.key} of ${repo} (gh secret set, on stdin, never printed), with ${BUILDER_SECRETS.host} and ${BUILDER_SECRETS.knownHosts}`,
             `the key opens nothing but \`${GATE_REQUEST}\`; \`vps grant\` never touches ${file}`,
-            `the repository opts in with ci.imageBuilder: remote in .starcistacks/application-stacks.yaml, then \`starci app sync\``,
+            `the repository opts in with ci.imageBuilder: remote in .starcistacks/application-stacks.yaml, then \`starci app check\` shows the lines its workflows need`,
         ],
     }
 }

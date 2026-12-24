@@ -95,7 +95,7 @@ It ships as a package, never as an image: `be/apps/<app>/` tracks no Dockerfile 
 `{ "<command>": "dist/apps/<app>/src/main.js" }`, not private, `files` `["dist"]`, a version, its runtime dependencies at
 the versions the app root pins) and `tsconfig.build.json` (extends `../../tsconfig.build.json`; `outDir` `./dist`,
 `rootDir` `../..`, `files` `["src/main.ts"]`, `include` `[]`), with an optional `README.md`. `npm run build:<app>`, which
-`starci app sync` renders, compiles the import closure of its `main.ts` into `be/apps/<app>/dist/`, and the package is
+the managed templates render, compiles the import closure of its `main.ts` into `be/apps/<app>/dist/`, and the package is
 packed and published from `be/apps/<app>` (`npm pack`, `npm publish`); the root `cli`, `migrate`, `start:*` and
 `docker:build*` scripts and the images workflow never name it.
 

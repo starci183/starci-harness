@@ -142,7 +142,7 @@ is an exception in `policy/loosening.yaml` with its reason, never inline.
 ### CONTRIB-12 One verb, one file
 
 A verb is one `defineVerb` in its own file. Refusals throw `Refusal(code, message)`; a red verdict returns exit code 1. Where the file lies, what a command may
-do and import, and how one is added: [contexts/harness/cli.md](contexts/harness/cli.md) HARNESS-CLI-1..9.
+do and import, and how one is added: [contexts/harness/cli.md](contexts/harness/cli.md) HARNESS-CLI-1..10.
 
 ### CONTRIB-13 No shell
 

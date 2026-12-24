@@ -86,8 +86,13 @@ Enforced by: R155 BE_PATTERN_SPEC_MISSING (and BE_PROOF_LANE_MISSING when no int
   - In a multi-service deployment (`NatsJetStreamTransportAdapter`), `@starci/bus` publishes each committed outbox envelope
     once to its NATS JetStream subject, and each consumer binds its own durable subscription under its consumer name (a name
     NATS refuses is mapped to a stable accepted one), so every consumer keeps an independent cursor and ack state.
-  - A NATS outage of any length is waited out. A transport lost for good (`BUS_TRANSPORT_CLOSED`) ends the process, so the
-    platform starts it again; an app that sets its own `onClosed` stops being ready instead.
+  - A NATS outage of any length is waited out: `@starci/bus` reconnects without limit, logs the loss and the return, and keeps
+    committed events in the outbox. A subscriber receives nothing meanwhile and goes on from its durable cursor; what it had
+    not acknowledged is delivered again and the inbox skips it.
+  - A process that relays or consumes registers `OutboxRelayService` (its `probe()`) as a required probe of its readiness; one
+    that only writes the outbox does not, since an outage does not stop it.
+  - A transport lost for good (`BUS_TRANSPORT_CLOSED`) ends the process, so the platform starts it again; an app that sets its
+    own `onClosed` stops being ready instead.
   - Subscriptions are declared statically with literal constants (`subscribe(CONSUMER, consumer, { maxDeliveries })`).
 - **Inbox dedupe on a business key:** every event payload carries `dedupeKey`, the business identity of the fact (an order
   id, a receipt id), stable across redelivery and replay. The service the consumer's command reaches claims

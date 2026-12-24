@@ -11,7 +11,7 @@
 //   no-world-layers        no run step runs an integration, e2e or contract suite (they run on request only, never in CI: R12)
 //   timeouts               every job declares timeout-minutes
 //   sha-pinned-actions     every remote `uses:` names a 40-hex commit sha (docker:// a sha256 digest; ./ local actions allowed)
-// An item never requires the step of a gate the app's stack declaration switches off (PROJECT-LINT-4: coverage, test, wiring), since `app sync` renders none.
+// An item never requires the step of a gate the app's stack declaration switches off (PROJECT-LINT-4: coverage, test, wiring), since the managed templates render none.
 // `ciStandardFindings({doc, file, scope})` is the pure core: scope `app-ci` (an app's managed .github/workflows/ci.yml: the example apps and every app through the
 // app check) or `runtime` (the runtime repository's own workflows, scripts/hfs/runtime-rules/runtime-ci-standard.mjs), each checking the items whose `covers` names it.
 import fs from 'node:fs';

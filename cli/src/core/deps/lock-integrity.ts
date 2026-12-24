@@ -1,7 +1,7 @@
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { git } from "../../shared/git.js"
-import { committedFiles, LOCKFILE } from "./local-refs.js"
+import { committedFiles, LOCKFILE } from "../../shared/local-refs.js"
 import { harnessLocked } from "./lockfile.js"
 import type { LockedPackage } from "./lockfile.js"
 import { npmCopy } from "./npm-copy.js"

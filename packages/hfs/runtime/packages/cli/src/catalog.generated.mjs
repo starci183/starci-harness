@@ -641,7 +641,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "secret": {
-          "summary": "initialize, seal, edit, materialize, verify, migrate, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
+          "summary": "initialize, seal, edit, materialize, verify, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
           "flags": [],
           "positional": [
             {
@@ -666,18 +666,6 @@ export const CATALOG = {
         },
         "stack": {
           "summary": "Swarm deploy tooling of an app (prepare to rollback, dry runs without --execute)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "sync": {
-          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; suggest the ext/rules/project/ path and manifest entry for a loose check without moving it",
           "flags": [],
           "positional": [
             {
@@ -816,18 +804,6 @@ export const CATALOG = {
         },
         "status": {
           "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "migrate": {
-          "summary": "rewrite the gallery screens (gallery/pages, gallery/screens) and the schema 1 records of gallery/shapes as schema 2 shape.yaml records with their samples in gallery/data; prints what it would do, the screens no record is seen on (kept in place) and what is left to settle by hand; --execute writes",
           "flags": [],
           "positional": [
             {
@@ -2536,7 +2512,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "exec": {
-          "summary": "run one program of node_modules/.bin, or node <file>, under the machine's memory pool, never fetching it; its output and exit code are the program's own",
+          "summary": "run one program of node_modules/.bin, or node <file> or node --test, under the machine's memory pool, never fetching it; its output and exit code are the program's own",
           "flags": [
             {
               "name": "kind",

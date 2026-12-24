@@ -467,3 +467,17 @@ void test("--ungated never collects a lane with an uncommitted tracked change", 
     assert.deepEqual(skipped, [{ lane: "b", reason: "tracked changes are not committed" }])
     assert.deepEqual(selectLanes(await readCandidates(main, dir, "dev"), { only: ["b"], max: 10, ungated: true }).chosen, [], "not even when --lanes names it")
 })
+
+void test("a batch whose tree installs from the local registry lands with one commit on top that says [skip ci]; the lanes keep their own merge commits", async (t) => {
+    const lock = `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: "http://127.0.0.1:4873/@starci/hfs/-/hfs-6.2.2.tgz" } } }, null, 2)}\n`
+    const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "package-lock.json": lock } })
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: badFileGate([]),
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+    })
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a landed", "b landed"])
+    assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev"), /^batch-1: no CI\n\n\[skip ci\] package-lock\.json: /u)
+    assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev^^{tree}"), "it changes no file")
+    assert.equal(gitIn(origin, "rev-list", "--merges", "--count", `${start}..dev`), "2")
+})

@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 import { IdentityAttemptEntity } from "./identity-attempt.entity"
 import { IdentityEmailTokenEntity } from "./identity-email-token.entity"
 import { IdentityRefreshTokenEntity } from "./identity-refresh-token.entity"

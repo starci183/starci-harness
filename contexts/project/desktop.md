@@ -73,8 +73,8 @@ desktop/
 .github/workflows/desktop-release.yml rendered: the release workflow
 ```
 
-`starci app sync --execute` writes the rendered files from the declaration (`sync/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` is what a hand edit meets. To
-change the app you change `hfs.json`, not the files. The managed `.prettierignore` lists `desktop/` (the rendered files are byte-for-byte) and the managed
+The files follow from the declaration (`sync/desktop.mts`); `HFS_MANAGED_FILE_DRIFT` shows the lines that differ from it. To
+change the app you change `hfs.json`, then apply those lines. The managed `.prettierignore` lists `desktop/` (the rendered files are byte-for-byte) and the managed
 `.gitignore` lists `target/` and `gen/`.
 
 **The version is the web app's.** `tauri.conf.json` has `"version": "../../package.json"`: Tauri reads the version from the root `package.json`, so the
@@ -94,7 +94,7 @@ workflow's verify job refuses any other).
 
 | verb | what | needs |
 |---|---|---|
-| `starci app desktop init --name N --identifier I --origin O [--app A] [--scheme S]... [--allowed-origin O]... [--repo owner/name --updater-pubkey K]` | declares `sides.desktop` in `hfs.json`, adds the CI secret names to `ci.secrets` (all optional), then runs `starci app sync --execute`; prints the owner steps | nothing |
+| `starci app desktop init --name N --identifier I --origin O [--app A] [--scheme S]... [--allowed-origin O]... [--repo owner/name --updater-pubkey K]` | declares `sides.desktop` in `hfs.json`, adds the CI secret names to `ci.secrets` (all optional), then writes the desktop files that do not exist yet; prints the owner steps and the files an agent brings up to their template by hand | nothing |
 | `starci app desktop doctor [--json]` | says whether this machine has `rustc`, `cargo` and `cargo-tauri` (and the hint for what is missing) | nothing; exit 1 only reports |
 | `starci app desktop build [--target <os>] [--debug] [--bundles a,b]` | `cargo tauri build` in `desktop/`, for **this machine's own system**; `--target` is `macos`, `macos-arm64`, `macos-x64`, `windows`, `linux`, their `-arm64` variants or a Rust triple of the same system | the Rust toolchain and `cargo-tauri` at the pinned version |
 | `starci app desktop dev` | `cargo tauri dev`: the window on `devOrigin` | the same; the web app running |
