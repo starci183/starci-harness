@@ -2,7 +2,6 @@ import { doctorVerb } from "./core/doctor.js"
 import { explainVerb } from "./core/explain.js"
 import { releaseAffectedVerb } from "./core/release/affected.js"
 import { releasePublishVerb } from "./core/release/publish.js"
-import { releasePushVerb } from "./core/release/push.js"
 import { checkVerb } from "./core/release/gate.js"
 import { releaseBackMergeVerb } from "./core/release/back-merge.js"
 import { releasePromoteVerb } from "./core/release/promote.js"
@@ -53,8 +52,7 @@ import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { hostExecVerb } from "./core/os/exec.js"
 import { vpsDoctorVerb } from "./core/vps/read.js"
-import { vpsScanVerb } from "./core/vps/install.js"
-import { vpsImportVerb, vpsPlanVerb } from "./core/vps/placement.js"
+import { vpsPlanVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
 import { vpsBootstrapVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
@@ -65,7 +63,6 @@ import { vpsRestartVerb } from "./command/vps/restart.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { hostConfigSetVerb } from "./core/config/set.js"
-import { configInitVerb } from "./core/config/init.js"
 import { checkDnaVerb } from "./core/dna/check.js"
 import { dockerBuildVerb } from "./command/docker/build.js"
 import { dockerDownVerb } from "./command/docker/down.js"
@@ -81,7 +78,6 @@ import { lanePullVerb } from "./core/dev/sync.js"
 import { lanePullRunnerVerb } from "./core/dev/sync-runner.js"
 import { lanePromoteVerb } from "./core/dev/promote.js"
 import { laneHooksVerb } from "./core/lane/hooks.js"
-import { laneIntoVerb } from "./core/lane/into.js"
 import { laneRemoveVerb } from "./core/lane/remove.js"
 import { lanePruneInstallsVerb } from "./core/lane/prune-installs.js"
 import { laneReapVerb } from "./core/ops/reap.js"
@@ -103,7 +99,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     versionVerb,
     explainVerb,
     doctorVerb,
-    releasePushVerb,
     releasePublishVerb,
     releaseAffectedVerb,
     checkVerb,
@@ -163,9 +158,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsUpVerb,
     vpsDownVerb,
     vpsRestartVerb,
-    vpsImportVerb,
     vpsPlanVerb,
-    vpsScanVerb,
     vpsExecVerb,
     vpsGrantVerb,
     vpsRevokeVerb,
@@ -175,7 +168,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsDomainVerb,
     vpsCloudflareVerb,
     hostConfigSetVerb,
-    configInitVerb,
     checkDnaVerb,
     npmInstallLocalVerb,
     npmPublishLocalVerb,
@@ -188,7 +180,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     dockerUpVerb,
     dockerDownVerb,
     laneHooksVerb,
-    laneIntoVerb,
     laneCiWatchVerb,
     lanePullVerb,
     lanePullRunnerVerb,

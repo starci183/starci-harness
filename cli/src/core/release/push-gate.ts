@@ -22,7 +22,7 @@ export const ciBase = async (root: string, head: string, previous: string | null
 }
 
 /**
- * What `release push` judges in the harness repository before it pushes, the light gates CI refuses a push on: the publish
+ * What `release promote` judges in the harness repository before it pushes, the light gates CI refuses a push on: the publish
  * plan of publish.yml's judge step against the base CI would use (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
  * RELEASE_DEPENDENCY_UNPUBLISHED) and the contexts anchors (no duplicate, no dangling link: PUSH_ANCHORS_RED).
  */

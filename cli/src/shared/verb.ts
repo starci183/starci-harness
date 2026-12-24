@@ -104,11 +104,8 @@ export const defineVerb = <T, F extends Readonly<Record<string, FlagSpec>>>(
     definition: VerbDefinition<T, F>,
 ): VerbDefinition<T, F> => definition
 
-/** The roles that may run a read-only verb: every role. */
+/** Every role: who may run a command that reads, and one that writes locally or lands a lane. Debug lands lanes of its own like any other. */
 export const EVERYONE: readonly Role[] = ["owner", "release", "coordinator", "lead", "worker", "agent", "debug"]
-
-/** The roles that may run a local-write verb open to all: everyone but debug. */
-export const WRITERS: readonly Role[] = EVERYONE.filter((role) => role !== "debug")
 
 /** The command spelling of a verb, e.g. `check secrets`. */
 export const spellingOf = (verb: AnyVerb): string => verb.path.join(" ")

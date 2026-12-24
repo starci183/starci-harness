@@ -1,5 +1,5 @@
 // push-scan.mts - the secret scan of an outgoing range, shared by the Supervisor's push of the product repositories (push-mains.mjs) and the push gate of the runtime
-// repository (scripts/guards/release-push-gate.mts, `starci release push`). Findings name the file, line and pattern, never the value. Its imports stay light on purpose: the
+// repository (scripts/guards/release-push-gate.mts, `starci release promote`). Findings name the file, line and pattern, never the value. Its imports stay light on purpose: the
 // runtime push hook is bundled with the hfs package (scripts/hfs/sync-runtime.mjs) and must not drag the supervisor in.
 import path from 'node:path';
 import { safeRemove } from '../api/fs/safe-remove.mjs';

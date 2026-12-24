@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from "node:path"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
@@ -135,7 +135,7 @@ export const contextsAnatomyVerb = defineVerb({
     runtimeOnly: true,
     summary: "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/contexts-anatomy",
     flags: {
         execute: { kind: "boolean", summary: "write contexts/index/ (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },

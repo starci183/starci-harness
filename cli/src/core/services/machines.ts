@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { parse, parseDocument, stringify } from "yaml"
 import { z } from "zod"
@@ -332,15 +332,14 @@ export const checkPrivate = (file: string, root: string = dirname(dirname(file))
     }
 }
 
-const storeSettings = (file: string, content: string, create: boolean): void => {
+const storeSettings = (file: string, content: string): void => {
     checkPrivate(file)
     parseMachines(file, content)
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     const temp = `${file}.${randomUUID()}.tmp`
     writeFileSync(temp, content, { encoding: "utf8", flag: "wx", mode: 0o600 })
     try {
-        if (create) linkSync(temp, file)
-        else renameSync(temp, file)
+        renameSync(temp, file)
     } finally {
         if (existsSync(temp)) unlinkSync(temp)
     }
@@ -365,7 +364,7 @@ export const editSettings = (file: string, path: readonly string[], value: unkno
     const doc = parseDocument(content)
     if (value === undefined) doc.deleteIn(path)
     else doc.setIn(path, doc.createNode(value))
-    storeSettings(file, doc.toString({ lineWidth: 0 }), false)
+    storeSettings(file, doc.toString({ lineWidth: 0 }))
 }
 
 /** Writes one machine of settings.yaml (or forgets it with `undefined`); nothing else of the file changes (editSettings). */
@@ -377,31 +376,6 @@ export const writeMachine = (file: string, name: string, machine: Machine | unde
 /** Sets `devSync.local` of settings.yaml to exactly `entries`; nothing else of the file changes (editSettings). */
 export const writeDevSyncLocal = (file: string, entries: readonly string[]): void => {
     editSettings(file, ["devSync", "local"], [...entries])
-}
-
-/** Local steps of config init. The result never includes a setting or a machine name. */
-export interface SettingsInit {
-    readonly target: string
-    readonly steps: string[]
-    readonly executed: boolean
-}
-
-/** Create only missing paths in the private config tree. An existing settings file must validate. */
-export const initSettings = (execute: boolean): SettingsInit => {
-    const { file: target, exists } = readMachines()
-    const vps = join(dirname(target), "vps")
-    const servers = join(vps, "servers")
-    const steps: string[] = []
-    checkPrivate(target)
-    const hasVps = regular(vps, "directory")
-    const hasServers = hasVps && regular(servers, "directory")
-    if (!exists) steps.push(`create ${target}`)
-    if (!hasVps) steps.push(`create ${vps}`)
-    if (!hasServers) steps.push(`create ${servers}`)
-    if (execute && !exists) storeSettings(target, stringify({ schema: settingsSchema }), true)
-    if (execute && !hasVps) mkdirSync(vps, { recursive: true, mode: 0o700 })
-    if (execute && !hasServers) mkdirSync(servers, { recursive: true, mode: 0o700 })
-    return { target, steps, executed: execute }
 }
 
 /** Whether a machine is this host (`local`) or a server. */

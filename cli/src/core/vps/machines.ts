@@ -78,8 +78,8 @@ interface LoginFlags {
 
 const loginOf = (flags: LoginFlags): Partial<Machine> => {
     const port = flags.port === undefined ? undefined : Number(flags.port)
-    if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) throw new UsageError(`--port ${String(flags.port)} is no port`)
-    if (flags["ssh-key"] !== undefined && !existsSync(flags["ssh-key"])) throw new Refusal("HOST_SSH_KEY_MISSING", `--ssh-key ${flags["ssh-key"]} does not exist (settings.yaml keeps the path, never the key)`)
+    if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) throw new UsageError(`port ${String(flags.port)} is no port`)
+    if (flags["ssh-key"] !== undefined && !existsSync(flags["ssh-key"])) throw new Refusal("HOST_SSH_KEY_MISSING", `the ssh key ${flags["ssh-key"]} does not exist (settings.yaml keeps the path, never the key)`)
     return {
         ...(flags.host === undefined ? {} : { host: flags.host }),
         ...(flags.user === undefined ? {} : { user: flags.user }),

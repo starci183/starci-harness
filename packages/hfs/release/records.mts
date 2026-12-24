@@ -1,6 +1,6 @@
 // records.mts - the release records of an app, all under <git common dir>/starci-release (gate.mts releaseDir):
 //   <head>.l4.json        the L4 record: every gate of the release gate passed on a clean HEAD (gate.mts writes it)
-//   <head>.urgent.json    the URGENT record: `release push --urgent` tagged and pushed HEAD after the
+//   <head>.urgent.json    the URGENT record: `app release push --urgent` tagged and pushed HEAD after the
 //                         fast local checks alone; it names who (role), why (reason), the checks with their verdicts and the commit, and
 //                         carries the back-fill verdict once `app check --release --backfill <tag>` has run the full gate on the same commit
 //   <head12>/rows.json    every gate row run on that head (name, command, verdict, log and its sha256), so a later urgent push reuses a green

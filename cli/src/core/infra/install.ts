@@ -5,7 +5,7 @@ import { probeValues } from "./probe.js"
 import type { VpsPolicy } from "./policy.js"
 
 
-/** The read-only scan of `vps scan`: what is on the box, one `key=value` per fact; it changes nothing and prints no secret. */
+/** The facts `vps doctor` prints: what is on the box, one `key=value` per fact; it changes nothing and prints no secret. */
 export const scanScript = (policy: VpsPolicy, buildkit: BuildkitService): string =>
     `
 ${cleanScript(policy)}

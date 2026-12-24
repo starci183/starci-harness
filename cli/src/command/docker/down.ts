@@ -1,5 +1,5 @@
 import { laneIfAny } from "../../core/lane/holder.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import { dockerDown, dockerPorts } from "./docker.js"
 import { readWords } from "./words.js"
@@ -9,7 +9,7 @@ export const dockerDownVerb = defineVerb({
     path: ["docker", "down"],
     summary: "stop and remove the containers and networks of a compose file; volumes and images stay, and any spelling that deletes them is refused",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/docker-down",
     flags: {
         args: { kind: "rest", summary: "the options of docker compose and of down, then the services, after --" },

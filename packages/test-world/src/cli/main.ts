@@ -1,4 +1,4 @@
-/** The implementation of `starci app stack`: `up`, `down` and `status` of the shared warm stack. */
+/** The implementation of `starci test world`: `up`, `down` and `status` of the shared warm stack. */
 import { TestWorldErrorCode, worldError } from "../errors"
 import { lazyRequire } from "../lazy"
 import { matchesKind, readStackDefinition } from "../config/stack-file"
@@ -39,7 +39,7 @@ export const EXIT_USAGE = 2
 export const EXIT_LEASED = 2
 
 /** The usage text. */
-export const USAGE = `Usage: starci app stack <up|down|status> [options]
+export const USAGE = `Usage: starci test world <up|down|status> [options]
 
 Commands:
   up        start (or find) the shared warm containers of the stack definition
@@ -151,7 +151,7 @@ export const main = async (argv: ReadonlyArray<string>, dependencies: CliDepende
         return 0
     }
     if ("usageError" in parsed) {
-        err(`starci app stack: ${parsed.usageError}\n\n${USAGE}`)
+        err(`starci test world: ${parsed.usageError}\n\n${USAGE}`)
         return EXIT_USAGE
     }
     const line = (text: string): void => out(`${text}\n`)
@@ -172,7 +172,7 @@ export const main = async (argv: ReadonlyArray<string>, dependencies: CliDepende
                 const status = await stack.status()
                 if (status.leases.length > 0) {
                     err(
-                        `starci app stack: refusing to stop the stack, ${status.leases.length} live lease(s) hold it: ${status.leases.map((lease) => `${lease.namespace} (run ${lease.runId}, pid ${lease.pid})`).join(", ")}. Use --force to stop it anyway.\n`,
+                        `starci test world: refusing to stop the stack, ${status.leases.length} live lease(s) hold it: ${status.leases.map((lease) => `${lease.namespace} (run ${lease.runId}, pid ${lease.pid})`).join(", ")}. Use --force to stop it anyway.\n`,
                     )
                     return EXIT_LEASED
                 }
@@ -186,7 +186,7 @@ export const main = async (argv: ReadonlyArray<string>, dependencies: CliDepende
         const root = parsed.cwd ?? dependencies.cwd ?? process.cwd()
         const images = imagesFromDefinition(root, parsed.stack, parsed.services)
         if (images.length === 0) {
-            err(`starci app stack: the stack definition ${parsed.stack} under ${root} has no service this library supports (${INFRA_SERVICES.join(", ")})\n`)
+            err(`starci test world: the stack definition ${parsed.stack} under ${root} has no service this library supports (${INFRA_SERVICES.join(", ")})\n`)
             return 1
         }
         const status = await stack.up(images, parsed.k3d ? { images: [], root } : undefined)
@@ -194,7 +194,7 @@ export const main = async (argv: ReadonlyArray<string>, dependencies: CliDepende
         for (const row of formatLeases(status)) line(row)
         return 0
     } catch (error) {
-        err(`starci app stack: ${error instanceof Error ? error.message : String(error)}\n`)
+        err(`starci test world: ${error instanceof Error ? error.message : String(error)}\n`)
         return 1
     }
 }

@@ -7,7 +7,7 @@ name: ci
 #                 and uploads, never judged); a pull request into main always runs the full gate
 #   pull_request  the checks and the image builds of a change to main, with no secret and no environment (a Dependabot or fork run has none anyway);
 #                 and no run of this workflow executes a pull request's code with a token that can write
-#   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the release push sends main and its tag together; the tag run is the release run)
+#   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the app release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
 #   tag v*        the release run: {{ciReleaseRun}}; a unit that declares a pending cutover is not contacted (no preflight, no
 #                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/cutover/cutover-pending.yaml)

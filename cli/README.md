@@ -75,7 +75,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
   never starts with `--`; a repeated single-value flag is refused, and so is a flag the action does not take, never ignored
   (a read-only action refuses `--execute`); an unknown verb or flag fails with one message and code. A spelling outside the
   dictionary is unknown, and help is generated from the parser tables, so it cannot drift.
-- **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release push`
+- **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release promote`
   (the harness repository) and `app release push` (an app); `check secrets` and `app check --gate secrets` (`check *` judges the
   harness repository and its packages, `app check` a product app); `stack backup` (volumes) and `db dump` (the database);
   `stack prune` (Swarm objects) and `stack retire` (old compose projects), `doctor` and `host doctor` (host diagnostics).
@@ -333,7 +333,7 @@ mechanism in the doc comment of `core/deps/packages.ts`; nothing is linked or co
 runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
-`@starci/hfs`), `release push` and an executed `app release`.
+`@starci/hfs`), `release promote` and an executed `app release`.
 Use a [worktree of the harness](../hooks/start/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
@@ -358,7 +358,7 @@ The require-ci gate (`core/check/ci.ts`) reads a commit's verdict from `gh run l
 verdict is `pending` while any of those runs is not completed, `red` when any concluded in anything but success, skipped or cancelled (a failed `ci`
 and a failed `publish` alike), `cancelled` when the only blemish is a cancelled run (a `ci` superseded by a newer push, a `publish` replaced in its
 queue), `green` otherwise, `none` without a run and `unreadable` when GitHub cannot be asked; only `green` exits 0, so `requireCi` actions never act on
-a commit that was cancelled, still publishing or failed to publish. `release push` and CI's plan measure from the head of the last `ci` run on main
+a commit that was cancelled, still publishing or failed to publish. `release promote` and CI's plan measure from the head of the last `ci` run on main
 whose conclusion is `success` (`ciBase`, the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
 `release publish` plans every version not yet on npm, however many runs were cancelled between. `release publish --tarballs <dir>` publishes
 the `npm pack` tarballs a CI job packed after its tests (`name-version.tgz`, stamped with the commit's source digest and `gitHead`, never rebuilt;
@@ -370,7 +370,7 @@ commit whose CLI version npm serves (`isDoneFollow`).
 in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
 `backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
-(`core/release/push.ts`, the judgements `release push` makes) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
+(`core/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
@@ -438,8 +438,7 @@ them, streams redacted output, and appends an audit record to `.runtime/os-exec.
 
 ### Roles and machines
 
-`starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
-`<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite.
+The first `starci vps add` or `starci host config set` writes `.config/settings.yaml`. A server's file is copied to `.config/vps/<id>.yaml`, and `starci vps plan <id>` checks it.
 `starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
 See `contexts/machine/vps/install-file.yaml` for the contract and scope.

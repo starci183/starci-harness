@@ -204,7 +204,7 @@ export const lanePromoteVerb = defineVerb({
     path: ["lane", "promote"],
     summary: "move dev to the integration branch the repository's lanes land into (landInto of the local settings, or --from), only when the owner asks: under the dev lock fast-forward dev to origin/<from>, or one merge commit when dev holds commits the branch lacks (never forced; a conflict refuses LANE_PROMOTE_CONFLICT and pushes nothing), push dev (an app's through app push from a worktree at the pushed commit, so its pre-push hook judges that tree), then mark the lane pull once (the harness publishes its dev line instead); dry until --execute, printing the lanes (Landed-lane trailers) that would arrive on dev",
     effect: "remote",
-    roles: ["owner", "coordinator", "lead", "release"],
+    roles: ["owner", "coordinator", "lead", "release", "debug"],
     schema: "starci/lane-promote",
     flags: {
         dir: { kind: "string", summary: "a checkout of the app (default: the current folder)" },

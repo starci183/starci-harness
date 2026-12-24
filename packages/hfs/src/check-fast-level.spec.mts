@@ -97,10 +97,9 @@ test("the lane's own tests: the specs its diff touches and the specs whose closu
   assert.match(none.lines[0] ?? '', /none of 3 unit spec/u);
 });
 
-test('the pre-push hook runs the fast level once for a push of dev or a lane branch, and the full level for main, a release tag or another branch', (t) => {
+test('the pre-push hook hands the pushed refs to one check, which runs the fast level for a push of dev or a lane branch, and the full level for main, a release tag or another branch', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
-  assert.match(hook, /^ {2}node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu);
-  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full --push-refs "\$refs"$/mu);
+  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --push-refs "\$refs"$/mu);
   const repo = repository(t, hook);
   for (const lines of [[ref('refs/heads/dev', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO), ref('refs/heads/dev', repo.head, ZERO)]]) {
     const run = push(repo, lines);
@@ -132,7 +131,7 @@ test('the pre-push hook runs no check and exits 0 when git hands it no refs (a p
   assert.match(real.stdout, /app check level dev/u, 'a push that carries a ref is still judged');
 });
 
-test('the release gate (app release, release cut and release push judge through it or the main hook) runs the full level', () => {
+test('the release gate (app release, app release push judge through it or the main hook) runs the full level', () => {
   const at = APP_CHECK_COMMAND.indexOf('--level');
   assert.equal(checkLevelOf(at === -1 ? undefined : APP_CHECK_COMMAND[at + 1]), 'full');
   assert.deepEqual(APP_CHECK_COMMAND.slice(0, 6), ['npx', 'starci', 'app', 'check', '--env', 'prod']);

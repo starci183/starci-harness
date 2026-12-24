@@ -10,7 +10,7 @@ import { defineVerb } from "../../shared/verb.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
- * The main -> dev back-merge of a release train. A train lands dev on main (the FULL gate, then `release push`), and `release publish` (publish.yml)
+ * The main -> dev back-merge of a release train. A train lands dev on main (`release promote`: the FULL gate, then the push), and `release publish` (publish.yml)
  * may add one commit on main after it, the cli-follow commit that moves the CLI onto the pins npm now serves. That commit, and anything else main
  * holds that dev lacks, comes back to dev at once, so main stays an ancestor of dev and the two lines never drift.
  */

@@ -7,7 +7,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { branchBase, changedFiles, repositoryRoot } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
@@ -238,7 +238,7 @@ export const npmPublishLocalVerb = defineVerb({
     path: ["npm", "publish-local"],
     summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
     effect: "host",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-publish-local",
     flags: {
         execute: { kind: "boolean", summary: "start or reuse the registry container, build and publish (default: print the plan only)" },

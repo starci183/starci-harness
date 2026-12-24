@@ -7,7 +7,7 @@ import { Refusal } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { LANE_CHECK_ARGS } from "../lane/gate.js"
 import type { PushTarget } from "../deps/dev-local.js"
-import { fastTarget, levelOfTarget, pushRefsOf, pushTargetOfArgs, runFastCheck, runFullCheck } from "./fast-check.js"
+import { fastTarget, levelOfCheck, levelOfTarget, pushRefsOf, pushTargetOfArgs, runFastCheck, runFullCheck } from "./fast-check.js"
 import type { FastPorts } from "./fast-check.js"
 import { FULL_CHECK_ARGS, warmAndPush } from "./push.js"
 import type { PushPorts } from "./push.js"
@@ -27,6 +27,18 @@ void test("a landing on dev is detected from the target: every ref dev or a lane
     assert.equal(levelOfTarget(pushTargetOfArgs([], undefined)), "full", "a detached HEAD with no refspec names nothing")
     assert.deepEqual(fastTarget(undefined).refs, ["refs/heads/dev"], "a dev-level check with no push refs judges for dev")
     assert.deepEqual(fastTarget(`${line("refs/heads/lane/x")}\n`).refs, ["refs/heads/lane/x"])
+})
+
+void test("a push with no --level is judged at the level of its refs; a push judged as main and a check with no push at the full one", () => {
+    const integration = ["refs/heads/dev2"]
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev"), [], false), "dev")
+    assert.equal(levelOfCheck(undefined, `${line("refs/heads/lane/x")}\n${line("refs/heads/dev2")}\n`, integration, false), "dev")
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev2"), [], false), "full", "dev2 is no integration branch of this machine")
+    assert.equal(levelOfCheck(undefined, `${line("refs/heads/dev")}\n${line("refs/heads/main")}`, integration, false), "full")
+    assert.equal(levelOfCheck(undefined, line("refs/heads/dev"), [], true), "full", "judged as main")
+    assert.equal(levelOfCheck(undefined, undefined, integration, false), "full")
+    assert.equal(levelOfCheck("dev", undefined, [], true), "dev", "--level is taken at its word")
+    assert.equal(levelOfCheck("full", line("refs/heads/dev"), [], false), "full")
 })
 
 void test("the lane push uses the fast level; the full push path uses the full level", () => {

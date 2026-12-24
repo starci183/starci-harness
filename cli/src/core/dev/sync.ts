@@ -4,7 +4,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, trackedChanges, gitOutcome as gitOk } from "../../shared/git.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
 import { installLocal, parseRequested, writeInstallRecord } from "../../command/npm/install-local.js"
@@ -579,7 +579,7 @@ export const lanePullVerb = defineVerb({
     path: ["lane", "pull"],
     summary: "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-pull",
     flags: {
         local: { kind: "list", summary: "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm" },

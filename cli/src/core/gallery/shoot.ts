@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { lanesRoot } from "../resources/lanes.js"
 import { registerRun } from "../state/runs.js"
 import { laneIfAny, positiveInt } from "../lane/holder.js"
@@ -123,7 +123,7 @@ export const testShootVerb = defineVerb({
     path: ["test", "shoot"],
     summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/test-shoot",
     flags: {
         command: { kind: "rest", summary: "the app's capture command and its arguments, after -- ({port} and {url} are replaced); optional when gallery/shoot.json exists" },

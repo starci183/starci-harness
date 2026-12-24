@@ -9,7 +9,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGit, isAncestor, refExists, repositoryRoot, resolveSha } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { affectedBy } from "../../core/release/affected.js"
@@ -532,7 +532,7 @@ export const npmPublishDevVerb = defineVerb({
     path: ["npm", "publish-dev"],
     summary: "publish the harness's dev line to the registry on this machine: every package changed since the last dev publish (or --since) and every package that pins one of them, each as X.Y.Z-dev.N (the next release, N monotonic), its publish copy pinning the dev builds exactly (no committed file changes); then devSync.local of the local settings names exactly those versions; dry until --execute, a rerun at the same head changes nothing",
     effect: "host",
-    roles: WRITERS,
+    roles: ["owner", "release", "coordinator", "lead", "worker", "agent"],
     schema: "starci/npm-publish-dev",
     flags: {
         execute: { kind: "boolean", summary: "build, publish and write devSync.local (default: print the plan only)" },

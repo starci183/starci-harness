@@ -38,10 +38,10 @@ const OLD_NAME = /\bdeprecated\b|\blegacy\b|\brenamed\b|\bformerly\b|\bold (?:na
 
 const manifest = loadShapeManifest(ROOT)
 
-/** Whether contexts/hfs/harness.yaml lets command/ hold this file: the one list of the groups. */
+/** Whether contexts/hfs/harness-slot/never.cli-group.yaml lets command/ hold this file: the one list of the groups. */
 const mayHold = (file: string): boolean => {
     const slot = manifest.slots.find((entry) => entry.id === "never.cli-group")
-    assert.ok(slot, "contexts/hfs/harness.yaml declares never.cli-group")
+    assert.ok(slot, "contexts/hfs/harness-slot/ holds never.cli-group")
     return (slot.except ?? []).some((pattern) => compilePattern(pattern).regex.test(`cli/src/${file}`))
 }
 

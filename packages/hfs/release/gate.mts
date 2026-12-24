@@ -32,7 +32,7 @@ export interface Gate {
 // reason: the quality services come from the YAML-parsed stack declaration (ci-declaration.mts qualityServices); the gate reads only the fields it names
 type Services = any;
 type SonarProvider = any;
-/** The release block normalised, with the package version: what the release check and `release push` run. */
+/** The release block normalised, with the package version: what the release check and `app release push` run. */
 export interface ReleaseConfig {
   root?: string; version?: string; gates: Gate[]; tagPrefix: string; defaultBranch: string; requireCi: boolean; services: Services;
 }
@@ -264,7 +264,7 @@ export function normalizeRelease(block: unknown, scripts: Record<string, unknown
   }
   const tagPrefix = raw.tagPrefix ?? 'v';
   const defaultBranch = raw.defaultBranch ?? 'main';
-  // The candidate CI of `release push` is an app's choice and off by default; the local gate never is.
+  // The candidate CI of `app release push` is an app's choice and off by default; the local gate never is.
   const requireCi = raw.requireCi ?? false;
   if (typeof tagPrefix !== 'string' || !PREFIX.test(tagPrefix)) problems.push(`release.tagPrefix: must match ${PREFIX}`);
   if (!refName(defaultBranch)) problems.push(`release.defaultBranch: must match ${REF_NAME}`);
@@ -669,7 +669,7 @@ export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string,
 /**
  * `starci app check --release` : dry run prints the preconditions, the gate list, the head and the tag; --execute runs every gate and, only if required gates pass,
  * writes the L4 record and creates the annotated tag. options: { execute, source (the --sha ref), tagPrefix, platform, backfill, openTicket }.
- * With `backfill` (a tag pushed by `release push --urgent`, checked out at HEAD) the same full gate judges that commit: green writes its L4 record
+ * With `backfill` (a tag pushed by `app release push --urgent`, checked out at HEAD) the same full gate judges that commit: green writes its L4 record
  * (promotedFrom the urgent record) and marks the urgent record promoted, with no new tag and no push; red opens a fix ticket through `openTicket`.
  */
 export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, options: {

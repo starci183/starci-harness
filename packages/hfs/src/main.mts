@@ -28,7 +28,7 @@
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
 //                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
 //                                            progress goes to stderr (--quiet silences it).
-//                                            --level full|dev (default full): full is every gate, the main cut, a push of main, release push and app release; dev is the
+//                                            --level full|dev (default full): full is every gate, the main cut, a push of main and app release; dev is the
 //                                            FAST level of a landing on dev (cache/fast-level.mts): types with its package builds and codegen, the lane's own tests, db and the design
 //                                            approval, and it prints one line naming what it skips (they run once at the main cut). It takes only --json, --env and --fresh.
 //                                            --coverage-from <lcov> judges a coverage report produced elsewhere (the merge of a sharded unit run) and records nothing.
@@ -339,9 +339,13 @@ const VERB_USAGE: Record<string, string[]> = {
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain).
 VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_CHECK_FLAGS as FlagTable))];
-export const USAGE = `${VERBS.flatMap((verb) => VERB_USAGE[verb]).join('\n')}
-every verb: [--cwd <dir>] [--quiet] [--help]
-`;
+const EVERY_VERB = 'every verb: [--cwd <dir>] [--quiet] [--help]\n';
+export const USAGE = `${VERBS.flatMap((verb) => VERB_USAGE[verb]).join('\n')}\n${EVERY_VERB}`;
+/** What `--help` prints: the lines of the verb it stands after, or of every verb when it stands alone. */
+const usageOf = (verb: string | undefined): string => {
+  const lines = verb === undefined ? undefined : VERB_USAGE[verb];
+  return lines === undefined ? USAGE : `${lines.join('\n')}\n${EVERY_VERB}`;
+};
 const PER_CODE_LIMIT = 25;
 
 /** Splits the arguments of a parsed verb into { positional, <flag>: value }; a flag the verb does not take, a repeated single value or a missing value is refused. */
@@ -1284,7 +1288,7 @@ export async function main(argv: string[], {
     const [verb, ...given] = global.argv;
     // --quiet silences stdout for every verb but check, whose diagnosis it keeps (its progress on stderr is what it mutes).
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
-    if (global.help) { out(USAGE); return 0; }
+    if (global.help) { out(usageOf(verb)); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
     return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, orchestrate, runLinter, checkApp });
   } catch (error) {

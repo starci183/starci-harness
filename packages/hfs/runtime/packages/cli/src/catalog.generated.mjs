@@ -54,28 +54,6 @@ export const CATALOG = {
     },
     "release": {
       "verbs": {
-        "push": {
-          "summary": "push main right after a green scoped check (dry until --execute): refuses a dirty tree, a non fast-forward or a secret in the pushed range",
-          "flags": [
-            {
-              "name": "remote",
-              "type": "string",
-              "summary": "the remote to push to (default origin)"
-            },
-            {
-              "name": "branch",
-              "type": "string",
-              "summary": "the branch to push (default main)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "push for real (default: a dry run that runs every judgement and pushes nothing)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "publish": {
           "summary": "plan the npm publication of every package version not yet on the registry; --execute performs it and reads each back",
           "flags": [
@@ -148,7 +126,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by release push's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -333,7 +311,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release push and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release promote and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -925,18 +903,6 @@ export const CATALOG = {
               "name": "cwd",
               "type": "string",
               "summary": "a folder of the worktree (default: the current directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "into": {
-          "summary": "print the branch the repository's lanes land into: dev, or the integration branch devSync.repos.<repo>.landInto of the local settings names (the managed pre-push hook reads it to judge a push of that branch at the fast level)",
-          "flags": [
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "a checkout of the repository (default: the current folder)"
             }
           ],
           "positional": [],
@@ -1617,7 +1583,7 @@ export const CATALOG = {
     "vps": {
       "verbs": {
         "doctor": {
-          "summary": "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, failed SSH logins, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records); then each shared service of infra/vps/services: its stack, tasks, model line and network",
+          "summary": "the facts of one managed server (OS, control panel, web listeners, firewall, Docker, swarm, k3s, the addresses Traefik answers on, build keys), then its judgment against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, failed SSH logins, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records); then each shared service of infra/vps/services: its stack, tasks, model line and network",
           "flags": [],
           "positional": [
             {
@@ -1840,30 +1806,6 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "import": {
-          "summary": "validate one private server file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
-          "flags": [
-            {
-              "name": "from",
-              "type": "string",
-              "summary": "configuration folder containing vps/<id>.yaml",
-              "required": true
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "plan": {
           "summary": "offline: validate .config/vps/<id>.yaml and the supplied app checkouts, show addon placement, runners, private k3s VMs and capacity. Exit 1 over budget. No provisioning, credentials or network",
           "flags": [
@@ -1878,18 +1820,6 @@ export const CATALOG = {
               "summary": "additional resources already committed to other workloads, in cpus,memoryGiB,diskGiB order"
             }
           ],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "scan": {
-          "summary": "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the flow server decides)",
-          "flags": [],
           "positional": [
             {
               "name": "id",
@@ -2160,22 +2090,6 @@ export const CATALOG = {
               "variadic": false
             }
           ],
-          "json": "flag"
-        }
-      }
-    },
-    "config": {
-      "verbs": {
-        "init": {
-          "summary": "initialize .config/settings.yaml, .config/vps/ and .config/vps/servers/ once, preserving existing files",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan to this installation only (default: print the steps without changing files)"
-            }
-          ],
-          "positional": [],
           "json": "flag"
         }
       }

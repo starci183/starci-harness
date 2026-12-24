@@ -1,4 +1,4 @@
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { run } from "../../shared/heavy/index.js"
 import { SHARED, answer, callOf, perform, scriptRequest } from "./request.js"
 import type { NpmCall, NpmResult } from "./request.js"
@@ -11,7 +11,7 @@ export const npmRunVerb = defineVerb({
     path: ["npm", "run"],
     summary: "run one script of the package under the machine's memory pool; its output and exit code are the script's own",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-run",
     flags: {
         script: { kind: "string", required: true, positional: true, summary: "the script of package.json; build, test, lint and typecheck say their kind, any other needs --kind" },

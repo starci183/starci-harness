@@ -1,5 +1,5 @@
 // Where a file of the CLI may lie (contexts/harness/cli/top-folders.yaml, contexts/harness/cli/group.yaml): the slots never.cli-elsewhere, never.cli-group and never.cli-core of
-// contexts/hfs/harness.yaml, read from the real manifest. core/ is being emptied: the files it held are named one by one, so a new one is red and the list only
+// contexts/hfs/harness-slot/, read from the real manifest. core/ is being emptied: the files it held are named one by one, so a new one is red and the list only
 // shrinks. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"

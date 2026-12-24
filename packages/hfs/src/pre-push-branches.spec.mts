@@ -34,7 +34,7 @@ test('the happy path: main fast-forwards to a commit on dev, judged as main by t
   assert.match(other.stdout, /judged branch: \(the checkout\).*level full/);
 });
 
-test('the integration branch the lanes land into (starci lane into) runs the fast level as dev does; any other branch is judged at the full level', t => {
+test('the integration branch the lanes land into runs the fast level as dev does; any other branch is judged at the full level', t => {
   const repo = repository(t, HOOK, { landInto: 'dev2' });
   const landed = push(repo, [ref('refs/heads/dev2', repo.head, repo.older)]);
   assert.equal(landed.status, 0, landed.stderr);

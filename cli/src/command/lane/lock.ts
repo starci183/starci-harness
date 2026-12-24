@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { UsageError } from "../../shared/errors.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { STACK_LOCK, withLock } from "../../core/resources/locks.js"
 import { lanesRoot } from "../../core/resources/lanes.js"
 import { laneHolder, waitSeconds } from "../../core/lane/holder.js"
@@ -15,7 +15,7 @@ export const laneLockVerb = defineVerb({
     path: ["lane", "lock"],
     summary: "hold a named lock of this host while one command runs (stack: the one shared dev stack): it is let go when the command ends, fails or dies; while another process holds it this waits, and says who does with the id starci lane kill takes",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-lock",
     flags: {
         name: { kind: "string", summary: `the lock: ${LOCKS.join(", ")}`, required: true, positional: true },
