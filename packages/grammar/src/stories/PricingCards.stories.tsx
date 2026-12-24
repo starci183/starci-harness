@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TablerCircleCheck } from '../core/leaf/Icon/tabler.js';
+import { HeroCheckCircle } from '../core/leaf/Icon/heroicons.js';
 import * as G from '../common/index.js';
 
 const meta: Meta = { title: 'Surfaces/Pricing cards', parameters: { layout: 'padded' } };
@@ -40,7 +40,7 @@ export const PricingGrid: Story = {
               </G.Stack>
               <G.Stack gap="row">
                 {plan.features.map((feature) => (
-                  <G.Text key={feature} role="body" startContent={<G.Icon source={TablerCircleCheck} usage="control" />}>{feature}</G.Text>
+                  <G.Text key={feature} role="body" startContent={<G.Icon source={HeroCheckCircle} usage="control" />}>{feature}</G.Text>
                 ))}
               </G.Stack>
             </G.SurfaceCard>

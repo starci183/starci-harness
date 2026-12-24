@@ -4,7 +4,7 @@ import { Background, EdgeLabelRenderer, Handle, Position, ReactFlow, ReactFlowPr
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react"
 import { Alert, CodeBlock, Drawer, IconTile, Skeleton, Text } from "../../../index.js"
 import { DiagramChipContext } from "../../../diagramChipContext.js"
-import { TablerPencil } from "../../../leaf/Icon/tabler.js"
+import { HeroPencil } from "../../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../../tier.js"
 import type { FlowLayout, SizedNode } from "../layout.js"
 import { measureLabel } from "../shared/canvas.js"
@@ -241,7 +241,7 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
                 ) : null}
                 {node.edit === true ? (
                     <span className="starci-graph-diagram-edit" data-grammar-mermaid-edit="true" aria-hidden="true">
-                        <IconTile source={TablerPencil} tone="accent" size="item" />
+                        <IconTile source={HeroPencil} tone="accent" size="item" />
                     </span>
                 ) : null}
             </span>

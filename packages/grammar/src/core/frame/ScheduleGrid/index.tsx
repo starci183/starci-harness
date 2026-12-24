@@ -8,7 +8,7 @@ import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import { ScheduleOverlay, useScheduleOverlay } from "./geometry.js"
 import { columnLabelOf, dependenciesOf, depthOf, hiddenRowIds, rangeOf, spanLanes, type SpanPlacement } from "./lanes.js"
-import { TablerChevronDown } from "../../leaf/Icon/tabler.js"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { SCHEDULE_DRAG_TYPE } from "./dragType.js"
 
 export type ScheduleTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
@@ -374,7 +374,7 @@ export const ScheduleGrid = ({ label, columns, rows, items, cellLabels = [], emp
                 {row.isGroup === true && onRowToggle !== undefined && !isLoading ? (
                     <button type="button" className="starci-core-schedule-group-toggle" aria-expanded={row.isCollapsed !== true} onClick={() => onRowToggle(row.id, row.isCollapsed !== true)}>
                         <span className="starci-core-schedule-group-label">{row.label}</span>
-                        <TablerChevronDown className="starci-core-schedule-group-chevron" aria-hidden="true" data-grammar-collapsed={row.isCollapsed === true ? "true" : "false"} />
+                        <HeroChevronDown className="starci-core-schedule-group-chevron" aria-hidden="true" data-grammar-collapsed={row.isCollapsed === true ? "true" : "false"} />
                     </button>
                 ) : row.label}
             </th>

@@ -19,7 +19,7 @@ import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { CardActionsScope } from "../../zoneContext.js"
 import { SurfaceCardTile } from "./SurfaceCardTile.js"
-import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import {
     getSurfaceCardClassName,
     surfaceActionsClassName,
@@ -243,12 +243,12 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             {body?.menu === undefined ? null : (
                 <span className="starci-core-body-menu" data-grammar-body-menu="true">
                     {isLoading || disabled ? (
-                        <IconButton label={body.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={disabled} />
+                        <IconButton label={body.menu.label} source={HeroEllipsisHorizontal} variant="border" isLoading={isLoading} isDisabled={disabled} />
                     ) : (
                         <DropdownMenu
                             placement="bottom end"
                             entries={body.menu.entries}
-                            trigger={<IconButton label={body.menu.label} source={TablerDots} variant="border" />}
+                            trigger={<IconButton label={body.menu.label} source={HeroEllipsisHorizontal} variant="border" />}
                         />
                     )}
                 </span>

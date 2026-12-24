@@ -421,7 +421,7 @@
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;
         /*
-         * THE ICON TABLE. One set (Tabler outline), never filled, not even for a current or selected state (that is shown by
+         * THE ICON TABLE. One set (Heroicons 24 outline), never filled, not even for a current or selected state (that is shown by
          * colour and background); four roles, never pixels in an app (Icon `usage`):
          *   control  16: the ONE leading icon beside words, always 14px words (body, label.item, label.field, a button label, a menu or
          *            list entry) one inline step (8) away; every labelled button glyph (sm, md, lg), a field's or chip's, a navigation

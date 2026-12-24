@@ -1,18 +1,15 @@
 import type { ReactNode } from 'react';
-import { TablerCalendar as IconCalendar } from '../../../core/leaf/Icon/tabler.js';
-import { TablerAdjustmentsHorizontal as IconAdjustmentsHorizontal } from '../../../core/leaf/Icon/tabler.js';
-import { TablerListCheck as IconListCheck } from '../../../core/leaf/Icon/tabler.js';
-import { TablerMessages as IconMessages } from '../../../core/leaf/Icon/tabler.js';
-import { TablerUser as IconUser } from '../../../core/leaf/Icon/tabler.js';
+import { HeroAdjustmentsHorizontal as AdjustmentsHorizontalIcon } from '../../../core/leaf/Icon/heroicons.js';
+import { HeroCalendar as CalendarIcon, HeroChatBubbleLeftRight as ChatBubbleLeftRightIcon, HeroClipboardDocumentCheck as ClipboardDocumentCheckIcon, HeroUser as UserIcon } from '../../heroicons.js';
 import { Avatar, BottomNav, IdentityLockup, Sidebar, TopBar, WorkspaceShell } from '../../../common/index.js';
 
 const places = [
-  { id: 'today', label: 'Hôm nay', source: IconListCheck, href: '/today' },
-  { id: 'calendar', label: 'Lịch hẹn', source: IconCalendar, href: '/calendar' },
-  { id: 'inbox', label: 'Tin nhắn', source: IconMessages, href: '/inbox', badge: 3, badgeLabel: '3 cuộc chưa trả lời' },
-  { id: 'customers', label: 'Khách hàng', source: IconUser, href: '/customers' },
+  { id: 'today', label: 'Hôm nay', source: ClipboardDocumentCheckIcon, href: '/today' },
+  { id: 'calendar', label: 'Lịch hẹn', source: CalendarIcon, href: '/calendar' },
+  { id: 'inbox', label: 'Tin nhắn', source: ChatBubbleLeftRightIcon, href: '/inbox', badge: 3, badgeLabel: '3 cuộc chưa trả lời' },
+  { id: 'customers', label: 'Khách hàng', source: UserIcon, href: '/customers' },
 ];
-const settings = { id: 'settings', label: 'Cài đặt', source: IconAdjustmentsHorizontal, href: '/settings' };
+const settings = { id: 'settings', label: 'Cài đặt', source: AdjustmentsHorizontalIcon, href: '/settings' };
 
 /** The app round a page: written once in the app's layout, never in a page. `mainLandmark="caller"`: the page brings its own main region. */
 export const AppFrame = ({ place, children }: { readonly place: string; readonly children: ReactNode }) => (

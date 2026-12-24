@@ -3489,6 +3489,8 @@
         border-radius: var(--grammar-radius-round) !important;
         color: transparent !important;
     }
+    /* The tick of a small mark is drawn as heavy as a checkbox's. */
+    .starci-core-data-table-list-mark path { stroke-width: 2.5 !important; }
     .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
     }
     .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;

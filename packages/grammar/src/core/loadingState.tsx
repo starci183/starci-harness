@@ -7,7 +7,7 @@ import { usePageStateFill } from "./fillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
 import { IconTile } from "./leaf/IconTile/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
-import { TablerCloudOff, TablerFileUnknown, TablerLock, TablerWifiOff } from "./leaf/Icon/tabler.js"
+import { HeroCloudSlash, HeroDocumentQuestionMark, HeroLockClosed, HeroSignalSlash } from "./leaf/Icon/heroicons.js"
 import { Text } from "./leaf/Text/index.js"
 import { Stand } from "./standingContext.js"
 
@@ -35,10 +35,10 @@ import { Stand } from "./standingContext.js"
 export type ErrorReason = "failed" | "offline" | "forbidden" | "missing"
 
 const REASON_MARKS: Readonly<Record<ErrorReason, { readonly source: IconSource; readonly isFailure: boolean }>> = {
-    failed: { source: TablerCloudOff, isFailure: true },
-    offline: { source: TablerWifiOff, isFailure: true },
-    forbidden: { source: TablerLock, isFailure: false },
-    missing: { source: TablerFileUnknown, isFailure: false },
+    failed: { source: HeroCloudSlash, isFailure: true },
+    offline: { source: HeroSignalSlash, isFailure: true },
+    forbidden: { source: HeroLockClosed, isFailure: false },
+    missing: { source: HeroDocumentQuestionMark, isFailure: false },
 }
 
 const watchConnection = (notify: () => void): (() => void) => {

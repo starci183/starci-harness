@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { type FlowLayout, type LayoutPort, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import type { GraphPosition } from "../types.js"
-import { CornerUpLeft } from "./glyphs.js"
+import { HeroArrowTurnUpLeft } from "../../../leaf/Icon/heroicons.js"
 import { STEP_JUMP, stepJumpPorts } from "./jumps.js"
 
 /** The side of its source a jump stands on: `EAST` (the right, unless a forward side road leaves there) or `WEST` (the left). */
@@ -53,14 +53,14 @@ export const StepJump = ({ targetId, title, icon, times, backLabel, onJump, run,
         h(
             "span",
             { className: "starci-step-jump-head", title: words },
-            h(IconTile, { source: icon ?? CornerUpLeft, tone: "neutral", size: "item" }),
+            h(IconTile, { source: icon ?? HeroArrowTurnUpLeft, tone: "neutral", size: "item" }),
             h("span", { className: "starci-step-jump-title" }, h(Text, { role: "caption", overflow: "truncate" }, words)),
         ),
         // The button's press bubbles to the node's one handler.
         h(
             "button",
             { type: "button", className: "starci-step-jump-back", "aria-label": `${backLabel}: ${title}` },
-            h("span", { className: "starci-step-jump-glyph", "aria-hidden": true }, h(Icon, { source: CornerUpLeft, usage: "text" })),
+            h("span", { className: "starci-step-jump-glyph", "aria-hidden": true }, h(Icon, { source: HeroArrowTurnUpLeft, usage: "text" })),
             h(Text, { role: "label.field", overflow: "truncate" }, backLabel),
         ),
         renderPort === undefined ? null : stepJumpPorts(side).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),

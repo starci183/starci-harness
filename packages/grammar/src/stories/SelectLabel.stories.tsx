@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
 import { Matrix, State, UploadGlyph } from "./fixtures.js"
-import { TablerCalendar } from '../core/leaf/Icon/tabler.js';
-import { TablerFilter } from '../core/leaf/Icon/tabler.js';
+import { HeroCalendar, HeroFunnel } from './heroicons.js';
 
 /*
  * A row picker whose label is the row's own words (a level per connection): `isLabelHidden` keeps the label as the accessible name and
@@ -85,10 +84,10 @@ export const Select390: Story = { name: 'Select: the trigger is 40 (390)', ...at
 export const SelectWithIcon: Story = {
   render: () => (
     <Matrix maxWidth={360}>
-      <State label="field" direction="column"><G.Select label="Period" icon={TablerCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="week" /></State>
-      <State label="pill with a prefix" direction="column"><G.Select label="Status" appearance="pill" icon={TablerFilter} prefix="Status:" options={[{ id: "open", label: "Open" }, { id: "done", label: "Done" }]} defaultValue="open" /></State>
-      <State label="compact" direction="column"><G.Select label="Period" appearance="compact" icon={TablerCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="month" /></State>
-      <State label="loading (same box)" direction="column"><G.Select label="Period" appearance="compact" icon={TablerCalendar} options={[{ id: "week", label: "This week" }]} defaultValue="week" isLoading /></State>
+      <State label="field" direction="column"><G.Select label="Period" icon={HeroCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="week" /></State>
+      <State label="pill with a prefix" direction="column"><G.Select label="Status" appearance="pill" icon={HeroFunnel} prefix="Status:" options={[{ id: "open", label: "Open" }, { id: "done", label: "Done" }]} defaultValue="open" /></State>
+      <State label="compact" direction="column"><G.Select label="Period" appearance="compact" icon={HeroCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="month" /></State>
+      <State label="loading (same box)" direction="column"><G.Select label="Period" appearance="compact" icon={HeroCalendar} options={[{ id: "week", label: "This week" }]} defaultValue="week" isLoading /></State>
     </Matrix>
   ),
 }

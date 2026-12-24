@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComponentType, ReactNode, SVGProps } from "react"
-import { TablerCheck, TablerCircleCheck, TablerCircleX, TablerX } from "./leaf/Icon/tabler.js"
+import { HeroCheck, HeroCheckCircle, HeroXCircle, HeroXMark } from "./leaf/Icon/heroicons.js"
 import { useMarkerHost } from "./markerContext.js"
 import { tileStanding, useStanding } from "./standingContext.js"
 import type { MARK_STATES } from "./markStates.js"
@@ -45,8 +45,8 @@ export const STATUS_GLYPH: {
     readonly tile: Readonly<Record<Exclude<MarkState, "running">, Glyph>>
     readonly inline: Readonly<Record<Exclude<MarkState, "running">, Glyph>>
 } = {
-    tile: { done: TablerCheck, waiting: BareCircleIcon, error: TablerX, skipped: BareCircleIcon, notRun: BareCircleIcon },
-    inline: { done: TablerCircleCheck, waiting: CircleIcon, error: TablerCircleX, skipped: CircleIcon, notRun: CircleIcon },
+    tile: { done: HeroCheck, waiting: BareCircleIcon, error: HeroXMark, skipped: BareCircleIcon, notRun: BareCircleIcon },
+    inline: { done: HeroCheckCircle, waiting: CircleIcon, error: HeroXCircle, skipped: CircleIcon, notRun: CircleIcon },
 }
 const TILE_GLYPH = STATUS_GLYPH.tile
 const INLINE_GLYPH = STATUS_GLYPH.inline

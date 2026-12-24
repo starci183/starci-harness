@@ -5,7 +5,7 @@ import { useNestedQuote } from "../../nestedBlockContext.js"
 import { ChatThreadContext } from "../../hostContexts.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
-import { TablerQuote } from "../../leaf/Icon/tabler.js"
+import { HeroQuote } from "../../leaf/Icon/heroicons.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useStanding } from "../../standingContext.js"
 
@@ -71,7 +71,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             {...(inChat ? { "data-grammar-in-chat": "" } : {})}
         >
             {/* Opens with the quote mark; decorative, the blockquote already says it is a quote. */}
-            <TablerQuote className="starci-core-quote-mark" aria-hidden />
+            <HeroQuote className="starci-core-quote-mark" aria-hidden />
             {source == null ? null : <span className="starci-core-quote-source">{source}</span>}
             <span className="starci-core-quote-words">{children ?? text}</span>
             {byline == null ? null : <span className="starci-core-quote-byline">{byline}</span>}

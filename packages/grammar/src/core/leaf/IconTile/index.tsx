@@ -3,8 +3,7 @@
 import { cn, skeletonVariants } from "@heroui/react"
 import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
-import { HeroCheck, HeroXMark } from "../Icon/heroicons.js"
-import { TablerExclamationMark } from "../Icon/tabler.js"
+import { HeroCheck, HeroExclamationMark, HeroXMark } from "../Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
@@ -211,7 +210,7 @@ export const IconTile = (props: IconTileProps) => {
         const isEmpty = isItem && !isWarning && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
             <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={props.size ?? "row"}>
-                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <TablerExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
+                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <HeroExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
     }

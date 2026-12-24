@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { Icon } from "../../leaf/Icon/index.js"
-import { TablerPin, TablerX } from "../../leaf/Icon/tabler.js"
+import { HeroPushPin, HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { withRegionInert } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -94,7 +94,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
                             <span className="starci-core-note-tab-title">{tab.title}</span>
                             {tab.isPinned === true ? (
                                 <span className="starci-core-note-tab-end" data-grammar-note-tab-end="pin" role="img" aria-label={pinnedLabel}>
-                                    <Icon source={TablerPin} usage="text" />
+                                    <Icon source={HeroPushPin} usage="text" />
                                 </span>
                             ) : (
                                 <span className="starci-core-note-tab-end">
@@ -109,7 +109,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
                                             onClose(tab.id)
                                         }}
                                     >
-                                        <Icon source={TablerX} usage="text" />
+                                        <Icon source={HeroXMark} usage="text" />
                                     </button>
                                 </span>
                             )}

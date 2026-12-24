@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { IconButton } from "../../leaf/IconButton/index.js"
-import { TablerLayoutSidebar, TablerLayoutSidebarRight } from "../../leaf/Icon/tabler.js"
+import { HeroSplitPane, HeroSplitPaneEnd } from "../../leaf/Icon/heroicons.js"
 import { Drawer } from "../Drawer/index.js"
 import { Stand } from "../../standingContext.js"
 
@@ -198,7 +198,7 @@ export const VaultFrame = ({
                     {left === undefined && (ribbon === undefined || !phone) ? null : (
                         <IconButton
                             variant="link"
-                            source={TablerLayoutSidebar}
+                            source={HeroSplitPane}
                             label={leftLabel}
                             isActive={phone ? sheet === "left" : shown.left}
                             aria-expanded={phone ? sheet === "left" : shown.left}
@@ -209,7 +209,7 @@ export const VaultFrame = ({
                     {right === undefined ? null : (
                         <IconButton
                             variant="link"
-                            source={TablerLayoutSidebarRight}
+                            source={HeroSplitPaneEnd}
                             label={rightLabel}
                             isActive={phone ? sheet === "right" : shown.right}
                             aria-expanded={phone ? sheet === "right" : shown.right}

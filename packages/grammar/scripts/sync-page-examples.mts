@@ -21,7 +21,7 @@ const problems: string[] = []
 /** What an app writes for an import of a page file; undefined when the app needs no other words (react, a page beside it), null when it has no way to get it. */
 const appImport = (from: string, family: string): readonly [string, string] | null | undefined => {
     if (from === "react" || from.startsWith("./")) return undefined
-    if (from.endsWith("/core/leaf/Icon/tabler.js")) return [`TablerX as IconX from '${from}'`, "IconX from '@tabler/icons-react'"]
+    if (from.endsWith("/heroicons.js")) return [`HeroX as XIcon from '${from}'`, "XIcon from '@heroicons/react/24/outline'"]
     const path = from === "../../../common/index.js" ? family : /^(?:\.\.\/){3}(.+)\/index\.js$/u.exec(from)?.[1]
     return path !== undefined && `./${path}` in published ? [`'${from}'`, `'@starci/grammar/${path}'`] : null
 }

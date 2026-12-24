@@ -6,7 +6,7 @@ import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Progress } from "../../leaf/Progress/index.js"
-import { TablerPhoto, TablerUpload } from "../../leaf/Icon/tabler.js"
+import { HeroArrowUpTray, HeroPhoto } from "../../leaf/Icon/heroicons.js"
 
 /** The words of a one-image frame; English by default, the app passes its own (any subset). */
 export type FileDropzoneImageLabels = {
@@ -188,7 +188,7 @@ const FileDropzoneControl = ({
                         {hasPicture ? <img className="starci-core-file-dropzone-preview" src={image.src ?? ""} alt={image.alt} /> : null}
                         {hasPicture && imageState !== "over" ? null : (
                             <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">
-                                {imageState === "over" || imageState === "uploading" ? <TablerUpload /> : <TablerPhoto />}
+                                {imageState === "over" || imageState === "uploading" ? <HeroArrowUpTray /> : <HeroPhoto />}
                             </span>
                         )}
                         {isUploading ? (

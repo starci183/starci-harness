@@ -3,8 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { KnowledgeGraph } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
-import { TablerFileText, TablerHash, TablerLink } from '../core/leaf/Icon/tabler.js';
-import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, GraphGlyph, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
+import { HeroDocumentText, HeroLink } from '../core/leaf/Icon/heroicons.js';
+import { HeroHashtag, HeroShare } from './heroicons.js';
+import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
 
 /**
  * THE VAULT (0.64.43): every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
@@ -74,7 +75,7 @@ const VaultPage = () => {
         centerHead={
           <G.NoteTabs
             label="Ghi chú đang mở"
-            tabs={tabs.map((id) => ({ id, title: NAMES.get(id) ?? id, icon: glyph(id === 'graph' ? GraphGlyph : TablerFileText), isDirty: dirty.has(id) }))}
+            tabs={tabs.map((id) => ({ id, title: NAMES.get(id) ?? id, icon: glyph(id === 'graph' ? HeroShare : HeroDocumentText), isDirty: dirty.has(id) }))}
             activeId={active}
             onSelect={setActive}
             onClose={(id) => {
@@ -92,9 +93,9 @@ const VaultPage = () => {
             activeId={side}
             onSelect={setSide}
             tabs={[
-              { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', count: 2, content: <G.Section kind="list" ariaLabel="Liên kết đến" empty={null} items={[{ id: 'n-vip', title: 'Chính sách khách hàng thân thiết', onPress: () => open('n-vip'), menu: { label: 'Thêm thao tác: Chính sách khách hàng thân thiết', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }, { id: 'unlink', label: 'Bỏ liên kết' }] } }, { id: 'n-welcome', title: 'Bắt đầu từ đây', onPress: () => open('n-welcome'), menu: { label: 'Thêm thao tác: Bắt đầu từ đây', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }] } }]} /> },
-              { id: 'local', icon: glyph(GraphGlyph), label: 'Đồ thị cục bộ', content: <KnowledgeGraph compact nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} /> },
-              { id: 'tags', icon: glyph(TablerHash), label: 'Thẻ', count: 2, content: <G.Text>#gia #dich-vu/combo</G.Text> },
+              { id: 'backlinks', icon: glyph(HeroLink), label: 'Liên kết đến', count: 2, content: <G.Section kind="list" ariaLabel="Liên kết đến" empty={null} items={[{ id: 'n-vip', title: 'Chính sách khách hàng thân thiết', onPress: () => open('n-vip'), menu: { label: 'Thêm thao tác: Chính sách khách hàng thân thiết', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }, { id: 'unlink', label: 'Bỏ liên kết' }] } }, { id: 'n-welcome', title: 'Bắt đầu từ đây', onPress: () => open('n-welcome'), menu: { label: 'Thêm thao tác: Bắt đầu từ đây', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }] } }]} /> },
+              { id: 'local', icon: glyph(HeroShare), label: 'Đồ thị cục bộ', content: <KnowledgeGraph compact nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} /> },
+              { id: 'tags', icon: glyph(HeroHashtag), label: 'Thẻ', count: 2, content: <G.Text>#gia #dich-vu/combo</G.Text> },
             ]}
           />
         }

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
 import { BookGlyph } from './fixtures.js';
+import { HeroLanguage } from './heroicons.js';
 
 /*
  * THE MOBILE STANDARD (0.64.64). Every story here is drawn at a 360 or a 375 phone with no app CSS
@@ -32,19 +33,12 @@ const at = (value: keyof typeof VIEWPORTS) => ({
 
 const noop = (): void => undefined;
 
-/** A heroicons outline "language" glyph, as an app passes it to an IconButton. */
-const LanguageGlyph = (props: { readonly className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true" {...props}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802" />
-  </svg>
-);
-
 /** The language menu every entry screen carries: an app passes `variant="border"`, and in a bar the Grammar draws it as a ghost. */
 const LanguageSwitch = () => (
   <G.DropdownMenu
     placement="bottom end"
     entries={[{ kind: 'section', id: 'language', label: 'Ngôn ngữ', items: [{ id: 'vi', label: 'Tiếng Việt' }, { id: 'en', label: 'English' }], selection: { mode: 'single', selectedIds: ['vi'], onChange: noop } }]}
-    trigger={<G.IconButton source={LanguageGlyph} label="Ngôn ngữ" variant="border" />}
+    trigger={<G.IconButton source={HeroLanguage} label="Ngôn ngữ" variant="border" />}
   />
 );
 

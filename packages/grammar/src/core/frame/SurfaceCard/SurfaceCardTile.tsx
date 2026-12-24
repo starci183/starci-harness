@@ -11,7 +11,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { BadgeData, ItemAction, TileData, TileMark, TilePoster } from "../../surfaceCardData.js"
 import { tileClassName } from "./classNames.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
-import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import { StatusDotMark } from "../../leaf/StatusDot/index.js"
 
 /** A tile poster names its frame by shape; the picture claims that shape as a ratio. */
@@ -101,12 +101,12 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                     {data.menu === undefined ? null : (
                         <span className="starci-core-tile-menu">
                             {isLoading || isDisabled ? (
-                                <IconButton label={data.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={isDisabled} />
+                                <IconButton label={data.menu.label} source={HeroEllipsisHorizontal} variant="border" isLoading={isLoading} isDisabled={isDisabled} />
                             ) : (
                                 <DropdownMenu
                                     placement="bottom end"
                                     entries={data.menu.entries}
-                                    trigger={<IconButton label={data.menu.label} source={TablerDots} variant="border" />}
+                                    trigger={<IconButton label={data.menu.label} source={HeroEllipsisHorizontal} variant="border" />}
                                 />
                             )}
                         </span>

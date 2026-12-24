@@ -22,7 +22,7 @@ import { LinkHostContext } from "../../linkHostContext.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { BadgeData, ItemAction, ItemLeading, ListRowData } from "../../surfaceCardData.js"
-import { TablerGripVertical } from "../../leaf/Icon/tabler.js"
+import { HeroGripVertical } from "../../leaf/Icon/heroicons.js"
 import { RowMore } from "../../RowMore.js"
 import { useInSidePanel } from "../../sidePanelContext.js"
 import { Stand, useStanding } from "../../standingContext.js"
@@ -317,7 +317,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 data-contract="GAP-3 PADDING-4 BOUNDARY-3"
             >
                 {drag?.keyHint === undefined ? null : <span id={hintId} hidden>{drag.keyHint}</span>}
-                {drag === undefined ? null : <span className="starci-core-list-row-grip" aria-hidden="true"><Icon source={TablerGripVertical} usage="text" /></span>}
+                {drag === undefined ? null : <span className="starci-core-list-row-grip" aria-hidden="true"><Icon source={HeroGripVertical} usage="text" /></span>}
                 {row.diff === undefined && row.leading === undefined && !hasMark ? null : (
                     <span className="starci-core-list-row-leading">
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}

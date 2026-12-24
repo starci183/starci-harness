@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
-import { TablerFileText, TablerLink } from '../core/leaf/Icon/tabler.js';
+import { HeroDocumentText, HeroLink } from '../core/leaf/Icon/heroicons.js';
 import { glyph } from './vaultFixtures.js';
 
 /**
@@ -17,10 +17,10 @@ export default meta;
 type Story = StoryObj;
 
 const INITIAL_TABS: readonly G.NoteTab[] = [
-  { id: 'n-price', title: 'Bảng giá dịch vụ', icon: glyph(TablerFileText), isPinned: true },
-  { id: 'n-facial', title: 'Quy trình chăm sóc da mặt cho khách lần đầu', icon: glyph(TablerFileText), isDirty: true },
-  { id: 'n-vip', title: 'Chính sách khách hàng thân thiết', icon: glyph(TablerFileText) },
-  { id: 'graph', title: 'Đồ thị kiến thức', icon: glyph(TablerLink) },
+  { id: 'n-price', title: 'Bảng giá dịch vụ', icon: glyph(HeroDocumentText), isPinned: true },
+  { id: 'n-facial', title: 'Quy trình chăm sóc da mặt cho khách lần đầu', icon: glyph(HeroDocumentText), isDirty: true },
+  { id: 'n-vip', title: 'Chính sách khách hàng thân thiết', icon: glyph(HeroDocumentText) },
+  { id: 'graph', title: 'Đồ thị kiến thức', icon: glyph(HeroLink) },
 ];
 
 export const Interactive: Story = {

@@ -7,8 +7,8 @@ import { Badge } from "../Badge/index.js"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
-import { DismissGlyph } from "./dismissGlyph.js"
 import type { NoChildren } from "../../tier.js"
 import { useStanding } from "../../standingContext.js"
 
@@ -121,7 +121,7 @@ const IconButtonFace = ({
         ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
     }
     const variant = BUTTON_VENDOR_VARIANT[look]
-    const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
+    const source = givenSource ?? (givenGlyph === undefined ? HeroXMark : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading
     const glyph = isLoading ? null : isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : <Icon source={source} usage="control" />

@@ -15,8 +15,15 @@ import {
 } from "./playback.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Slider, type SliderValue } from "../../leaf/Slider/index.js"
-import { HeroExclamationTriangle, HeroNoSymbol } from "../../leaf/Icon/heroicons.js"
-import { HeroCaptions, HeroPause, HeroPlay, HeroSpeakerWave, HeroSpeakerXMark } from "./glyphs.js"
+import {
+    HeroChatBubbleBottomCenterText,
+    HeroExclamationTriangle,
+    HeroNoSymbol,
+    HeroPause,
+    HeroPlay,
+    HeroSpeakerWave,
+    HeroSpeakerXMark,
+} from "../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
 import { formatVideoTime } from "./time.js"
 
@@ -450,7 +457,7 @@ const VideoInner = ({
                     />
                     {hasTracks ? (
                         <IconButton
-                            source={HeroCaptions}
+                            source={HeroChatBubbleBottomCenterText}
                             label={captionsEnabled ? words.captionsOff : words.captionsOn}
                             variant="link"
                             isActive={captionsEnabled}

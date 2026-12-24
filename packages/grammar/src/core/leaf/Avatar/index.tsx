@@ -12,7 +12,7 @@ import { StatusDotMark, type StatusDotTone } from "../StatusDot/index.js"
 import type { IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
-import { TablerMessageDots } from "../Icon/tabler.js"
+import { HeroChatBubbleLeftEllipsis } from "../Icon/heroicons.js"
 import { CHANNEL_LOGOS } from "../../logos/channelLogos.js"
 import { useAvatarGroupContext } from "../../avatarGroupContext.js"
 import { useStanding } from "../../standingContext.js"
@@ -137,7 +137,7 @@ export const AvatarMarkPlate = ({ mark }: { readonly mark: AvatarMark }) => (
 
 /** The logo of a mark: the app's node, the app's icon source drawn as a decorative glyph, or (none passed) the generic channel glyph; never initials. */
 const markLogo = (logo: AvatarMark["logo"]): ReactNode => {
-    if (logo === undefined) return <TablerMessageDots aria-hidden="true" focusable="false" />
+    if (logo === undefined) return <HeroChatBubbleLeftEllipsis aria-hidden="true" focusable="false" />
     // An icon source is a component: a function, or a forwardRef or memo object (Heroicons), never an element.
     if (typeof logo === "function" || (typeof logo === "object" && logo !== null && !isValidElement(logo) && "$$typeof" in logo)) {
         return createElement(logo as unknown as ComponentType<{ "aria-hidden": boolean; focusable: "false" }>, { "aria-hidden": true, focusable: "false" })

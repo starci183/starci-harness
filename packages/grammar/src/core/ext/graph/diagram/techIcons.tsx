@@ -3,13 +3,14 @@
  * logos. A mark fills with `currentColor`; the chip it stands in (`LogoChip`) sets that colour to the brand's own hex (`techIconColors`, simple-icons' `hex`)
  * when the hex keeps a 3:1 contrast against the chip in the theme in force, else leaves the node's ink (`logoInk.ts`). A mark is hidden from a screen reader
  * (the node's words name it). The brand paths and colours are vendored from simple-icons (`core/logos/techLogos.ts`, part of the one registry of logos, CC0, no runtime dependency); `database` and
- * `service` are Grammar's own outline marks for a store or a program no logo names, always in the ink.
+ * `service` are glyphs of the one icon set for a store or a program no logo names, always in the ink.
  *
  * Why simple-icons and not Iconify's `logos:` set: the full multi-colour originals would add a dependency (or vendored multi-path art under mixed
  * licences) and many of them carry their own dark ink, which vanishes on a dark node; one path per logo, one brand hex and a contrast fallback stays
  * small, CC0 and legible in light and dark alike.
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react"
+import { HeroCircleStack, HeroServer } from "../../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../../leaf/IconTile/index.js"
 import type { Logo } from "../../../logos/logo.js"
 import { TECH_LOGOS } from "../../../logos/techLogos.js"
@@ -17,12 +18,6 @@ import { TECH_LOGOS } from "../../../logos/techLogos.js"
 const brand = (path: string): ReactElement => (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
         <path d={path} />
-    </svg>
-)
-
-const outline = (children: ReactNode): ReactElement => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        {children}
     </svg>
 )
 
@@ -109,20 +104,8 @@ export const techNameOf = (icon: string | undefined): string | undefined => {
 export const techIcons: Readonly<Record<string, ReactNode>> = {
     ...BRANDS,
     ...Object.fromEntries(Object.entries(ALIASES).flatMap(([alias, name]) => (BRANDS[name] === undefined ? [] : [[alias, BRANDS[name]]]))),
-    database: outline(
-        <>
-            <ellipse cx={12} cy={5.5} rx={7.5} ry={2.8} />
-            <path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13" />
-            <path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" />
-        </>,
-    ),
-    service: outline(
-        <>
-            <rect x={3.5} y={4} width={17} height={6.5} rx={1.5} />
-            <rect x={3.5} y={13.5} width={17} height={6.5} rx={1.5} />
-            <path d="M7 7.25h.01M7 16.75h.01" />
-        </>,
-    ),
+    database: <HeroCircleStack aria-hidden="true" />,
+    service: <HeroServer aria-hidden="true" />,
 }
 
 /** The icons a diagram draws: the built-in logos with the app's own on top, which win over a built-in of the same name. */

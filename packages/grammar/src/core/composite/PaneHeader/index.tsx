@@ -13,7 +13,7 @@ import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerArrowLeft } from "../../leaf/Icon/tabler.js"
+import { HeroArrowLeft } from "../../leaf/Icon/heroicons.js"
 
 /** One secondary command of a head (0.64.66): a text command, drawn as a `border` Button in a wide head and as a row of the "..." menu in a narrow one. */
 export type PaneHeaderSecondary = {
@@ -114,7 +114,7 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
         >
             {back === undefined ? null : (
                 <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
-                    <IconButton variant="border" source={TablerArrowLeft} label={back.label} onPress={back.onPress} />
+                    <IconButton variant="border" source={HeroArrowLeft} label={back.label} onPress={back.onPress} />
                 </span>
             )}
             {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}

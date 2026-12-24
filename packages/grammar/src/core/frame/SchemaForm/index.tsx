@@ -8,13 +8,12 @@ import { Textarea } from "../../branch/Textarea/index.js"
 import { FileDropzone } from "../../branch/FileDropzone/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
-import { HeroCheck } from "../../leaf/Icon/heroicons.js"
+import { HeroArrowDown, HeroArrowUp, HeroCheck, HeroPencil, HeroTrash } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Meter } from "../../leaf/Meter/index.js"
 import { NumberField } from "../../leaf/NumberField/index.js"
 import { Switch } from "../../leaf/Switch/index.js"
 import { TypingDots } from "../../leaf/TypingDots/index.js"
-import { TablerArrowDown, TablerArrowUp, TablerPencil, TablerTrash } from "../../leaf/Icon/tabler.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 import {
@@ -153,7 +152,7 @@ const LabelWithMarks = ({ title, unit, mark, labels }: { readonly title: string;
         <span>{unit === undefined ? title : `${title} (${unit})`}</span>
         {mark === "edited" ? (
             <span className="starci-core-schema-mark" data-grammar-schema-mark="edited">
-                <Icon source={TablerPencil} usage="text" />
+                <Icon source={HeroPencil} usage="text" />
                 {labels.edited}
             </span>
         ) : null}
@@ -345,11 +344,11 @@ const Rows = ({ path, field, title, ctx }: { readonly path: SchemaFormPath; read
                                 <span className="starci-core-schema-row-head">
                                     <span className="starci-core-schema-row-number">{index + 1}</span>
                                     <span className="starci-core-schema-row-name">{itemName(index)}</span>
-                                    {mark === "edited" ? <span className="starci-core-schema-mark" data-grammar-schema-mark="edited"><Icon source={TablerPencil} usage="text" />{labels.edited}</span> : null}
+                                    {mark === "edited" ? <span className="starci-core-schema-mark" data-grammar-schema-mark="edited"><Icon source={HeroPencil} usage="text" />{labels.edited}</span> : null}
                                     <span className="starci-core-schema-row-actions">
-                                        <IconButton label={labels.moveUp(itemName(index))} source={TablerArrowUp} isDisabled={index === 0} onPress={() => move(index, index - 1)} />
-                                        <IconButton label={labels.moveDown(itemName(index))} source={TablerArrowDown} isDisabled={index === list.length - 1} onPress={() => move(index, index + 1)} />
-                                        <IconButton label={labels.remove(itemName(index))} source={TablerTrash} onPress={() => replace(list.filter((_item, other) => other !== index))} />
+                                        <IconButton label={labels.moveUp(itemName(index))} source={HeroArrowUp} isDisabled={index === 0} onPress={() => move(index, index - 1)} />
+                                        <IconButton label={labels.moveDown(itemName(index))} source={HeroArrowDown} isDisabled={index === list.length - 1} onPress={() => move(index, index + 1)} />
+                                        <IconButton label={labels.remove(itemName(index))} source={HeroTrash} onPress={() => replace(list.filter((_item, other) => other !== index))} />
                                     </span>
                                 </span>
                                 <div className="starci-core-schema-row-fields" data-grammar-schema-columns={columns.join(" ")}>

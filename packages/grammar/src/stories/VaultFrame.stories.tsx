@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { TablerLink } from '../core/leaf/Icon/tabler.js';
+import { HeroLink } from '../core/leaf/Icon/heroicons.js';
 import { RIBBON, TREE, glyph } from './vaultFixtures.js';
 
 /**
@@ -39,7 +39,7 @@ export const DefaultDesktop: Story = {
             activeId="backlinks"
             onSelect={() => undefined}
             tabs={[
-              { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', count: 2, content: <G.Text>Chính sách khách hàng thân thiết, Quy trình lễ tân.</G.Text> },
+              { id: 'backlinks', icon: glyph(HeroLink), label: 'Liên kết đến', count: 2, content: <G.Text>Chính sách khách hàng thân thiết, Quy trình lễ tân.</G.Text> },
             ]}
           />
         }
@@ -70,7 +70,7 @@ export const NarrowContainer: Story = {
             activeId="backlinks"
             onSelect={() => undefined}
             tabs={[
-              { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', content: <G.Text>Không có liên kết.</G.Text> },
+              { id: 'backlinks', icon: glyph(HeroLink), label: 'Liên kết đến', content: <G.Text>Không có liên kết.</G.Text> },
             ]}
           />
         }

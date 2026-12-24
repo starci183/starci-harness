@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react"
 import { Button, Disclosure, IconButton, SearchField, Slider, Switch } from "../../../index.js"
-import { TablerAdjustmentsHorizontal, TablerArrowsMaximize, TablerMinus, TablerPlus } from "../../../leaf/Icon/tabler.js"
+import { HeroAdjustmentsHorizontal, HeroArrowsPointingOut, HeroMinus, HeroPlus } from "../../../leaf/Icon/heroicons.js"
 import {
     GRAPH_VIEW_COLOURS,
     GRAPH_VIEW_DEFAULT_SETTINGS,
@@ -465,13 +465,13 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
                 </svg>
             </div>
             <div className="starci-graph-view-controls" role="group" aria-label={labels.fit}>
-                {compact ? null : <IconButton source={TablerPlus} label={labels.zoomIn} onPress={() => zoomBy(1.25)} />}
-                {compact ? null : <IconButton source={TablerMinus} label={labels.zoomOut} onPress={() => zoomBy(0.8)} />}
-                <IconButton source={TablerArrowsMaximize} label={labels.fit} onPress={fit} />
+                {compact ? null : <IconButton source={HeroPlus} label={labels.zoomIn} onPress={() => zoomBy(1.25)} />}
+                {compact ? null : <IconButton source={HeroMinus} label={labels.zoomOut} onPress={() => zoomBy(0.8)} />}
+                <IconButton source={HeroArrowsPointingOut} label={labels.fit} onPress={fit} />
             </div>
             {compact ? null : (
                 <div className="starci-graph-view-settings" data-open={isPanelOpen ? "true" : "false"}>
-                    <IconButton source={TablerAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
+                    <IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
                     {isPanelOpen ? (
                         <div className="starci-graph-view-panel" role="region" aria-label={labels.settings}>
                             <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />

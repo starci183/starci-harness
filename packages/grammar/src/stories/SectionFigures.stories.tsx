@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import * as E from '../core/ext/recharts/index.js';
 import { Matrix, State } from './fixtures.js';
-import type { SVGProps } from 'react';
 import { noop } from './fixtures.js';
+import { HeroPause, HeroPlay } from '../core/leaf/Icon/heroicons.js';
 
 /** A figure's trend chart: the ext Sparkline (core takes the drawn chart, never its numbers). */
 const trend = (label: string, values: readonly number[]) => (
@@ -127,19 +127,6 @@ export const DeltaChipPhone: Story = {
   ),
 };
 
-/** A play triangle drawn on its optical centre, as a run's resume command is. */
-const PlayGlyph = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M7 4.5v15l12.5-7.5z" />
-  </svg>
-);
-
-const PauseGlyph = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M8 5v14M16 5v14" />
-  </svg>
-);
-
 /** (2) + (3) The state strip of a workflow: "Trạng thái" is "Đang bật" in the success ink with its round pause at the end of the value line. */
 export const FigureActionAndTone: Story = {
   render: () => (
@@ -148,7 +135,7 @@ export const FigureActionAndTone: Story = {
         kind="figures"
         ariaLabel="Trạng thái luồng"
         items={[
-          { id: 'running', term: 'Trạng thái', value: 'Đang bật', meta: 'Nhận sự kiện mới', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop } },
+          { id: 'running', term: 'Trạng thái', value: 'Đang bật', meta: 'Nhận sự kiện mới', action: { label: 'Tạm dừng', source: HeroPause, onPress: noop } },
           { id: 'live', term: 'Đang chạy', value: 3, meta: 'Chạy 2 · Chờ bạn 1' },
           { id: 'queued', term: 'Đang chờ', value: 0 },
           { id: 'oldest', term: 'Chờ lâu nhất', value: '—' },
@@ -166,7 +153,7 @@ export const FigureActionPaused: Story = {
         kind="figures"
         ariaLabel="Trạng thái luồng"
         items={[
-          { id: 'running', term: 'Trạng thái', value: 'Tắt', meta: 'Không nhận sự kiện mới · 2 lượt đang giữ', action: { label: 'Chạy lại', source: PlayGlyph, onPress: noop } },
+          { id: 'running', term: 'Trạng thái', value: 'Tắt', meta: 'Không nhận sự kiện mới · 2 lượt đang giữ', action: { label: 'Chạy lại', source: HeroPlay, onPress: noop } },
           { id: 'live', term: 'Đang chạy', value: 2 },
           { id: 'queued', term: 'Đang chờ', value: 1 },
         ]}
@@ -176,7 +163,7 @@ export const FigureActionPaused: Story = {
         kind="figures"
         ariaLabel="Đang tạm dừng"
         items={[
-          { id: 'running', term: 'Trạng thái', value: 'Đang bật', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop, isPending: true } },
+          { id: 'running', term: 'Trạng thái', value: 'Đang bật', action: { label: 'Tạm dừng', source: HeroPause, onPress: noop, isPending: true } },
           { id: 'live', term: 'Đang chạy', value: 1 },
         ]}
       />
