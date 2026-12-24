@@ -18,6 +18,7 @@
 - Why is a raw `img`, `picture` or `video` refused in an app? [media.native](media.native.yaml)
 - How does a reader know an example is not live data? [placeholder-slot.tag](placeholder-slot.tag.yaml)
 - What sets quoted words apart? [quote.look](quote.look.yaml)
+- How large are the words of a quote that stands inside another block? [quote.words](quote.words.yaml)
 - How does an in-page link land clear of the sticky header? [section.anchor](section.anchor.yaml)
 - What does the `filter` of a section narrow? [section.filter](section.filter.yaml)
 - What stands in the head of a section? [section.head](section.head.yaml)
