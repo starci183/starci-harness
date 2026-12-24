@@ -9,7 +9,7 @@ export const MAX_PRIMARIES = 1
 /** Up to this many fields may stand open on a page that is no form: a quick note, one inline value. */
 export const MAX_LOOSE_FIELDS = 2
 
-/** A white surface may end in this much empty height, in px; more is a slab nobody asked for (contexts/ui/structure/surface/bare-or-surface.yaml). */
+/** A white surface may end in this much empty height, in px; more is a slab nobody asked for (contexts/ui/structure/surface/reach.yaml). */
 export const MAX_BLANK = 240
 
 export interface FirstViewFacts {
@@ -113,7 +113,7 @@ export function judgeFirstView(facts: FirstViewFacts, exemptions: FirstViewExemp
     }
     const slabs = facts.blanks.filter((blank) => blank.px > MAX_BLANK)
     if (exemptions.workspace === undefined && slabs.length > 0) {
-        problems.push(`empty white slabs: ${slabs.map((blank) => `"${blank.name}" ends ${String(blank.px)}px before its surface does`).join(", ")}. A surface is as tall as its content, and what is only read stands on the ground (contexts/ui/structure/surface/bare-or-surface.yaml); a \`Pane\` is for a working area or regions side by side`)
+        problems.push(`empty white slabs: ${slabs.map((blank) => `"${blank.name}" ends ${String(blank.px)}px before its surface does`).join(", ")}. A surface is as tall as its content, and what is only read stands on the ground (contexts/ui/structure/surface/reach.yaml); a \`Pane\` is for a working area or regions side by side`)
     }
     problems.push(...judgeChips(facts.chipRows ?? []))
     return problems

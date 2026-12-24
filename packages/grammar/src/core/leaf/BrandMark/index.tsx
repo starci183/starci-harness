@@ -15,7 +15,7 @@ export type BrandMarkProps = NoChildren & {
 /**
  * LEAF - `BrandMark`: a logo of the Grammar's one registry (identity providers, AI vendors, channels, technologies), drawn at the control icon size (16,
  * `--grammar-icon-control`) or at the size its host gives, Grammar's own SVG with no network fetch.
- * A brand mark is a LOGO, not a UI icon: the outline-only rule (contexts/ui/use/card/lone-icon.yaml) governs icons, and a logo keeps the shape and the colours its owner drew. A mark
+ * A brand mark is a LOGO, not a UI icon: the outline-only rule (contexts/grammar/rule/icon/icon.filled.yaml) governs icons, and a logo keeps the shape and the colours its owner drew. A mark
  * whose brand colour is black (GitHub, OpenAI, X) follows the foreground (`currentColor`), so it reads in light and dark. The mark is decorative: the words beside
  * it name it. `Button` draws it through `startBrand`, `RadioGroup` and `Select` through an option's `logo`; it is never placed by hand. The marks belong to
  * their owners and are drawn only to name them.

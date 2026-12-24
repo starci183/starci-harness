@@ -119,7 +119,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
  */
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
@@ -205,7 +205,7 @@ const SelectControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const Select = withRegionLoading(SelectInner)

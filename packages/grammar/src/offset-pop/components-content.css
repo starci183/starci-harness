@@ -72,7 +72,7 @@
     /* A field mark is a small chip, as a Badge is: the ink outline at the pill radius, ink words. */
     /* @grammar-owner: SchemaForm */
 
-    /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (contexts/ui/structure/surface/face.yaml). */
+    /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (contexts/grammar/offset-pop/look/material/radius.role.yaml). */
     /* @grammar-owner: ConflictCard, SchemaForm */
 
     /* ---------------------------------------------------------------- a featured SurfaceCard */

@@ -147,7 +147,7 @@ const ColorPickerControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
  * `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) => isLoading

@@ -42,7 +42,7 @@ export type NumberFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const NumberFieldInner = ({ isLoading = false, ...props }: NumberFieldProps) => isLoading
@@ -98,7 +98,7 @@ const NumberFieldControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const NumberField = withRegionLoading(NumberFieldInner)

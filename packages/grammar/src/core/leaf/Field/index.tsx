@@ -326,7 +326,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
 }
 
 /**
- * Loading view of a form control (contexts/ui/state/loading-and-failed.yaml). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
+ * Loading view of a form control (contexts/ui/state/loading-real-parts.yaml). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
  * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a 40px field box,
  * a Switch track at its kind's size, a check box beside a line, choice rows, pills, marks, a slider track, a drop zone), with one fill, no border, no ring and no tone.
  * The parts keep the field's slots (`data-slot="label"`, `data-grammar-field-control`, `data-grammar-field-description`), so a form grid places them as it places a ready

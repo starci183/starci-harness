@@ -347,7 +347,7 @@
         padding-block: var(--grammar-identity-gap) !important;
         gap: var(--grammar-identity-gap) !important;
     }
-    /* The one exception to the console's 400 and 500 (contexts/ui/structure/type/one-size.yaml): the names are 500 already, so the current one needs a step of its own to read without colour. */
+    /* The one exception to the console's 400 and 500 (contexts/grammar/rule/type/type.weight.yaml): the names are 500 already, so the current one needs a step of its own to read without colour. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] {
         --grammar-weight-semibold: 600;
 

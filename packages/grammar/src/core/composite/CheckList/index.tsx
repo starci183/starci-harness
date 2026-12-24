@@ -59,7 +59,7 @@ export type CheckListProps = NoChildren & {
      */
     readonly tone?: CheckListTone
     /**
-     * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
+     * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
      * with no items yet, renders three placeholder rows. Marks the list `aria-busy`.
      */
     readonly isLoading?: boolean

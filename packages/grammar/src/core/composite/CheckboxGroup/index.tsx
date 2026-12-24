@@ -51,7 +51,7 @@ export type CheckboxGroupProps = NoChildren & FieldControlProps & {
  */
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const CheckboxGroupInner = ({ isLoading = false, ...props }: CheckboxGroupProps) => isLoading
@@ -103,7 +103,7 @@ const CheckboxGroupControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const CheckboxGroup = withRegionLoading(CheckboxGroupInner)

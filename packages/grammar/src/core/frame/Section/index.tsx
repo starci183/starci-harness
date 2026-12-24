@@ -98,7 +98,7 @@ type FiguresSection = NoChildren & {
 /** The status every section takes from its read (contexts/ui/state/read-states.yaml). */
 type SectionStatus = {
     /**
-     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The head keeps its title and draws `meta` and
+     * The first read has no data yet (contexts/ui/state/read-states.yaml). The head keeps its title and draws `meta` and
      * `action` as geometry, and the caption below the body as a skeleton line; the count is hidden; the rows are drawn from the rows given (the block's same-shape placeholder)
      * or a default few; a region's children follow. A refresh that already has data is not loading. Inside a loading
      * region the section follows the region.

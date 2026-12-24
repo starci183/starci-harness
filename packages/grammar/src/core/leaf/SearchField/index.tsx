@@ -57,7 +57,7 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const SearchFieldInner = ({ isLoading = false, ...props }: SearchFieldProps) => {
@@ -129,7 +129,7 @@ const SearchFieldControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const SearchField = withRegionLoading(SearchFieldInner)

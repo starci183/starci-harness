@@ -302,7 +302,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 const MessageBubbleInner = (props: MessageBubbleProps) => {
@@ -327,7 +327,7 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 export const MessageBubble = withRegionLoading(MessageBubbleInner)

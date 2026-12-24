@@ -83,7 +83,7 @@ type AlertBase = {
      */
     readonly urgency?: AlertUrgency
     /**
-     * Unresolved banner (contexts/ui/state/loading-and-failed.yaml): the same anatomy in the neutral tone, not announced (no status role), its
+     * Unresolved banner (contexts/ui/state/skeleton-plain.yaml): the same anatomy in the neutral tone, not announced (no status role), its
      * glyph, title, description and actions laid out unseen under shimmers, so it keeps the ready box (skeleton parity).
      */
     readonly isLoading?: boolean

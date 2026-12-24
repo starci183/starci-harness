@@ -21,7 +21,7 @@ export type LayerStackProps = NoChildren & {
     readonly spread?: number
     /** The layer being explained now: it slides out and grows a little with a halo while the others fade. Omit when no layer is singled out. */
     readonly activeId?: string
-    /** Skeleton parity (contexts/ui/state/loading-and-failed.yaml): the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
+    /** Skeleton parity (contexts/ui/state/nothing-jumps.yaml): the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
     readonly isLoading?: boolean
 }
 

@@ -88,7 +88,7 @@ const writeClipboard = async (text: string | Promise<string>): Promise<void> => 
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
@@ -234,7 +234,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
 }
 
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 export const CopyField = withRegionLoading(CopyFieldInner)

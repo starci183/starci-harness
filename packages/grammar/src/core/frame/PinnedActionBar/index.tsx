@@ -58,7 +58,7 @@ export type PinnedActionBarProps = SingleCommandBar | SummaryBar | TotalBar
  * (contexts/ui/structure/surface/line.yaml), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
  * inset. It holds one Button, or a summary (or a `total`, its amount in full ink) beside up to two Buttons (dismiss, then commit); it is not
  * navigation. Hidden at 48rem and wider unless `visibility="always"`, so the same
- * command is shown once per viewport (contexts/ui/structure/region/sticky-when-narrow.yaml).
+ * command is shown once per viewport (contexts/ui/structure/width/one-branch.yaml).
  */
 export const PinnedActionBar = (props: PinnedActionBarProps) => {
     const { label, visibility = "narrow" } = props

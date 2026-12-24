@@ -1,4 +1,4 @@
-// The words the gallery shows, by locale (contexts/media/gallery/app.yaml): `vi` and `en` have a table, any other locale reads `en`. The field names of a screen's note
+// The words the gallery shows, by locale (contexts/media/gallery/language.yaml): `vi` and `en` have a table, any other locale reads `en`. The field names of a screen's note
 // (`Vì sao`, `Luật`, `Grammar`) are the owner's and stay as written in both.
 import type { ShapeStatus } from "./shape.ts"
 

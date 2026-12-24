@@ -66,7 +66,7 @@
 
     /*
      * A Meter's foreground tone is a measure that spends no accent: the fill is HeroUI's text colour on the default track,
-     * for a screen whose one accent mass is its commit (contexts/ui/structure/accent/budget.yaml). The vendor's colour variant writes `--meter-fill` on the
+     * for a screen whose one accent mass is its commit (contexts/ui/structure/accent/meter-beside-primary.yaml). The vendor's colour variant writes `--meter-fill` on the
      * same element and consumers import this sheet on either side of `@heroui/styles`, so layer rank cannot decide: the
      * fill variable is `!important`. The segments read `--_overlay-tone`.
      */
@@ -1147,7 +1147,7 @@
         pointer-events: none;
     }
 
-    /* Loading meter (contexts/ui/state/loading-and-failed.yaml, `isLoading`): the label stays real, the bar is a static Skeleton bar of the track height. */
+    /* Loading meter (contexts/ui/state/loading-real-parts.yaml, `isLoading`): the label stays real, the bar is a static Skeleton bar of the track height. */
     .starci-core-meter-skeleton-bar { display: block; block-size: var(--grammar-bar-md); overflow: hidden; }
 
     /* `size="sm"`: the thin track is HeroUI's own `.meter--sm` (h-1); only the loading bar, which is ours, follows it. */

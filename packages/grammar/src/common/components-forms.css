@@ -148,7 +148,7 @@
     /* @grammar-owner: Textarea */
 
     /*
-     * Loading field (contexts/ui/state/loading-and-failed.yaml).
+     * Loading field (contexts/ui/state/loading-real-parts.yaml).
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,
      * no border, no ring, no tone. This sheet only places and sizes the shapes; their look is the vendor's.
      */
@@ -162,7 +162,7 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/loading-and-failed.yaml). */
+    /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/nothing-jumps.yaml). */
     .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
     .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }

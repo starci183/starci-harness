@@ -9,7 +9,7 @@ import type { NoChildren } from "../../tier.js"
 
 /**
  * The colour of the fill: the meaning of what is measured. `accent` is the default; `foreground` is HeroUI's text colour,
- * a bar that spends no accent beside a screen's one commit (contexts/ui/structure/accent/budget.yaml). HeroUI's palette tones, and any tone the app declared
+ * a bar that spends no accent beside a screen's one commit (contexts/ui/structure/accent/meter-beside-primary.yaml). HeroUI's palette tones, and any tone the app declared
  * in `GrammarToneRegistry`.
  */
 export type ProgressTone = "accent" | "foreground" | "info" | "success" | "warning" | "danger" | CustomTone

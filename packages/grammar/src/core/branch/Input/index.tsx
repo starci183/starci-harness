@@ -104,7 +104,7 @@ const KINDS = {
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 const InputInner = ({ isLoading = false, ...props }: InputProps) => isLoading
@@ -280,7 +280,7 @@ const InputControl = ({
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 export const Input = withRegionLoading(InputInner)

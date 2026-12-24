@@ -11,7 +11,7 @@ export type PaneSectionProps = {
     readonly children: ReactNode
     /** Takes the remaining block size of the pane (min-height 0). */
     readonly grow?: boolean
-    /** Its own vertical scroll owner (contexts/ui/structure/width/overflow.yaml) with the inset inside the scroller. Implies grow. */
+    /** Its own vertical scroll owner (contexts/ui/structure/region/scroll-owner.yaml) with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
         /** @deprecated Since 0.64.18 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
@@ -35,7 +35,7 @@ export type PaneSectionProps = {
     /** `start`: a hairline on the block-start edge, for a pinned decision bar or footer that the content above must not run into. */
     readonly rule?: "start"
     /**
-     * The first read of this band has no data yet (contexts/ui/state/loading-and-failed.yaml). The band is `aria-busy` and tells every Grammar component
+     * The first read of this band has no data yet (contexts/ui/state/loading-reach.yaml). The band is `aria-busy` and tells every Grammar component
      * inside it (`Section`, `SurfaceCard`, `ListBox`, `Timeline`, `DataTable`, `MessageBubble`) to draw its loading structure, so
      * one flag covers the band. A refresh that has data is not loading.
      */

@@ -203,7 +203,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectedCountLabel?: (count: number) => string
 }
 
-/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (contexts/ui/state/loading-and-failed.yaml). */
+/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (contexts/ui/state/read-states.yaml). */
 const hideFromAssistiveTechnology = (node: HTMLElement | null) => node?.setAttribute("aria-hidden", "true")
 
 const SELECTION_COLUMN = "starci-data-table-selection"
@@ -510,7 +510,7 @@ export const DataTable = <Row extends DataTableRow>({
     const isRowSelected = (id: string) => selection === "all" || selection.includes(id)
     const isLoading = useIsLoading(ownLoading)
     const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}`, source: rows[index] })) : []
-    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (contexts/ui/state/loading-and-failed.yaml), else a line of text.
+    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (contexts/ui/use/list-table/loading.yaml), else a line of text.
     const bone = (source: Row | undefined, column: DataTableColumn<Row>) => source === undefined || column.editor !== undefined
         ? <Skeleton shape="text" />
         : <SkeletonPlaceholder shape="block">{renderCell(source, column.id)}</SkeletonPlaceholder>

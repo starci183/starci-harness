@@ -54,7 +54,7 @@ type PageCommonProps = {
      * the page's only head. Pass it only while a narrow grid shows a detail pane; wide screens and a list pane keep the band.
      */
     readonly headerCollapse?: "narrow"
-    /** Unresolved page subject (contexts/ui/state/loading-and-failed.yaml): passed to the header, which keeps its slots' boxes. The body owns its own loading. */
+    /** Unresolved page subject (contexts/ui/state/nothing-jumps.yaml): passed to the header, which keeps its slots' boxes. The body owns its own loading. */
     readonly isLoading?: boolean
     /**
      * The content zone is loading (0.52.3): everything below the page header is skeleton edge to edge, section headings, labels and copy

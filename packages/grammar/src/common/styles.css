@@ -455,7 +455,7 @@
     }
 
     /*
-     * Proximity (contexts/ui/structure/space/space.choose.gap.yaml under contexts/ui/structure/space/space.choose.gap.yaml): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
+     * Proximity (contexts/ui/structure/space/heading-gap.yaml under contexts/ui/structure/space/space.choose.gap.yaml): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
      * parts it from what is above; in the fixed 40 box the line's own room made that 20 against 40. A head with a command keeps the box, and so does a head in a
      * grid, where the sections of two columns start on one line.
      */
@@ -473,7 +473,7 @@
 
     /*
      * The filter row of a section, a list's or a region's alike (0.43.1): ONE flat wrapping row in the order given, the controls on one bottom
-     * edge (contexts/ui/structure/space/space.choose.gap.yaml). The tabs hug their labels, the search grows into what is left (never under 12rem), each select keeps its own width and
+     * edge (contexts/grammar/rule/read/section.filter.yaml). The tabs hug their labels, the search grows into what is left (never under 12rem), each select keeps its own width and
      * never wraps its words; a peer that no longer fits wraps to the next line. Every peer is a field the vendor draws full width, so the row
      * sets each one's share here. Its own width decides the narrow step (48rem, the Grammar's stacking step): below it the tabs, the search and a
      * `field` select each take a full line, while a `pill` or `compact` select keeps its content width and shares a wrapping line with the next
@@ -2749,7 +2749,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* Skeleton row (contexts/ui/state/loading-and-failed.yaml): the copy lines take a share of the row, the action keeps a button footprint. */
+    /* Skeleton row (contexts/ui/state/nothing-jumps.yaml): the copy lines take a share of the row, the action keeps a button footprint. */
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-name { flex: 0 1 55%; }
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-description { inline-size: 85%; }
     /* A row whose leading mark is a tile (a provider logo) draws its skeleton as the tile: a rounded square, not a circle. */
@@ -6752,7 +6752,7 @@
     }
 
     /*
-     * A Button's focus ring is the keyboard's alone (contexts/ui/judge/focus/order.yaml: never stuck after a mouse click). react-aria calls focus that script moves with no key or
+     * A Button's focus ring is the keyboard's alone (never stuck after a mouse click). react-aria calls focus that script moves with no key or
      * pointer event before it "virtual" and marks it `data-focus-visible`, so a sheet that gives focus back to the button that opened it with a mouse click left the vendor's
      * ring on it. The browser's own :focus-visible tells a keyboard from a script that follows a pointer, so it alone draws the ring: a button react-aria marks and the
      * browser does not wears neither the outline nor the vendor's ring shadow.
