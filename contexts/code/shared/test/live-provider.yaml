@@ -5,4 +5,7 @@ answer: >-
 rows:
   - { when: a key is missing, then: "it is sealed from this host, never written in a file or in the spec, and reported by its name without its value" }
   - { when: a run is outside custody, then: "`TEST_WORLD_NOT_DECLARED`" }
+never:
+  - "a live spec started with jest or npm itself: an agent runs it only through the harness's run for a live provider, which opens the custody"
 held: ["`cli/src/core/testing/custody.ts`"]
+see: [project/work/missing-research]
