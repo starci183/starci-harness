@@ -71,8 +71,8 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
 
 const SLICES: ReadonlySet<string> = new Set(SLICE_SIDES.map((side) => `project/${sliceFile(side)}`))
 
-/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml) the indexes of choices (the pick files) and the indexes of truths. */
-const isRepeating = (file: string): boolean => SLICES.has(file) || isPickIndex(file) || /^(?:grammar|update)\/(?:[^/]+\/)?index\.md$/.test(file)
+/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml) the indexes of choices (the pick files) the indexes of truths and the brief. */
+const isRepeating = (file: string): boolean => SLICES.has(file) || isPickIndex(file) || /^(?:(?:grammar|update)\/.*index|brief\/.*)\.md$/.test(file)
 
 /** The files searched, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {

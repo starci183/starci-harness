@@ -25,6 +25,9 @@ const SAME_SHARE = 0.6
 const RUN = 5
 const MIN_RUNS = 12
 
+/** A role is named by its title, a law by its sentence; the brief asks nothing. */
+const NO_ASK: ReadonlySet<string> = new Set(["role", "law", "domain", "job"])
+
 const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })
 
 const wordsOf = (text: string): string[] => text.toLowerCase().match(/[a-z0-9][a-z0-9-]*/g) ?? []
@@ -51,7 +54,7 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
         const { doc, file, kind } = truth
         const out: TruthFinding[] = []
         const say = (detail: string): void => void out.push(finding("truth-form", file, detail))
-        if (doc.ask === undefined && kind !== "role" && kind !== "law" && kind !== "task") say("has no `ask`: a truth answers one question, so write it")
+        if (doc.ask === undefined && !NO_ASK.has(kind)) say("has no `ask`: a truth answers one question, so write it")
         if (doc.ask !== undefined && (doc.ask.match(/\?/g)?.length !== 1 || !doc.ask.trim().endsWith("?"))) say(`asks "${doc.ask}": one question with one question mark at its end; a second question is a second file`)
         const answers = kind === "rule" || kind === "why" || kind === "look" || kind === "part"
         if (answers && doc.answer === undefined && doc.rows === undefined) say("answers nothing: write `answer`, `rows` or both")

@@ -1,163 +1,213 @@
 import { existsSync } from "node:fs"
 import { join, posix } from "node:path"
 import { SHARED_KINDS } from "../../shared/truth-tree.js"
-import type { Truth, TruthTree } from "../../shared/truth-tree.js"
+import type { Reading, Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { TruthFinding } from "./truth-gate.js"
-import { PageText, VIEW_MARKER, table } from "./truth-views.js"
+import { PageText, VIEW_MARKER, placesOf } from "./truth-views.js"
 
 /**
- * The way to a truth without reading everything: contexts/BRIEF.md says what to read before each task (contexts/brief/<task>.yaml) and at
- * each moment of a change (contexts/update/<part>/<moment>.yaml), and leads to one index for each folder of truths, a line a truth: its
- * question and its file. All of them are generated.
+ * The way to a truth without reading everything, in three opens: contexts/brief/main.md names the parts a job needs, a part
+ * (brief/part/<domain>.md) names what to read of one domain, an index (index.md beside the truths) has their questions, and there is the
+ * file. All of it is generated, from contexts/brief and from the truths themselves.
  */
 
-/** The most lines BRIEF.md may have: an agent reads it whole at every start. */
-const MAX_BRIEF_LINES = 120
-const LAW_CHARS = 160
+/** The most lines of each page, since an agent reads it whole. */
+const MAX_LINES = { main: 40, part: 60, index: 80 } as const
 
-/** The moments of each part of update/, as BRIEF.md heads them. */
-const MOMENT_GROUPS: Readonly<Record<string, string>> = { harness: "Changing the harness", grammar: "Changing the Grammar", app: "Taking a new version in an app" }
+const MAIN = "brief/main.md"
+const MOMENT_HEADING = "When you change it"
 
-const LAST = 1000
-
-interface IndexPage {
+interface Page {
     /** Relative to contexts/. */
     readonly file: string
-    readonly title: string
-    readonly truths: readonly Truth[]
+    readonly text: string
 }
 
-/** The index a truth stands in, relative to contexts/; undefined for a moment and a task, which BRIEF.md names itself. */
-const indexOf = (truth: Truth): string | undefined => {
-    if (truth.kind === "moment" || truth.kind === "task") return undefined
-    if (truth.area === "update") return "update/index.md"
-    return `grammar/${truth.family ?? truth.kind}/index.md`
-}
+const kindOf = (tree: TruthTree, kind: Truth["kind"]): Truth[] => tree.truths.filter((truth) => truth.kind === kind)
+const text = (truth: Truth, key: string): string => (typeof truth.doc[key] === "string" ? truth.doc[key] : "")
+const byOrder = (left: Truth, right: Truth): number => Number(left.doc.order ?? 0) - Number(right.doc.order ?? 0) || left.id.localeCompare(right.id, "en")
+const partFile = (domain: string): string => `brief/part/${domain}.md`
 
-const TITLES: Readonly<Record<(typeof SHARED_KINDS)[number], string>> = {
-    rule: "Rules of every grammar",
-    role: "Roles of a grammar",
-    law: "Measured laws",
-    token: "Theme tokens",
-    vendor: "HeroUI components",
-}
+/** Whether a truth stands in an index: a moment and the brief itself do not, the parts name them. */
+const isIndexed = (truth: Truth): boolean => truth.kind !== "moment" && truth.area !== "brief"
+
+/** The index of a truth, relative to contexts/: index.md beside its file. */
+const indexOf = (truth: Truth): string => `${posix.dirname(truth.file)}/index.md`
+
+const TITLES: Readonly<Record<string, string>> = { rule: "Rules", role: "Roles of a grammar", law: "Measured laws", token: "Theme tokens", vendor: "HeroUI components", why: "Why", look: "Look", page: "Pages", part: "Own parts" }
 
 const titleOf = (file: string): string => {
-    const folder = file.split("/")[1] ?? ""
-    if (file === "update/index.md") return "Rules of a change"
-    const shared = SHARED_KINDS.find((kind) => kind === folder)
-    return shared === undefined ? `Truths of ${folder}` : TITLES[shared]
+    const [area = "", first = "", second] = posix.dirname(file).split("/")
+    if (area === "update") return "Rules of a change"
+    if (first === "rule") return `Rules of every grammar: ${second ?? ""}`
+    return (SHARED_KINDS as readonly string[]).includes(first) ? (TITLES[first] ?? first) : `${TITLES[second ?? ""] ?? ""} of ${first}`
 }
 
-const indexPages = (tree: TruthTree): IndexPage[] => {
-    const pages = new Map<string, Truth[]>()
-    for (const truth of tree.truths) {
-        const file = indexOf(truth)
-        if (file !== undefined) pages.set(file, [...(pages.get(file) ?? []), truth])
+const link = (from: string, truth: Truth, name: string): string => `[${name}](${posix.relative(posix.dirname(from), truth.file)})`
+
+/** One line a truth: its question; a role is its name and components. What may be chosen freely stands with it. */
+const lineOf = (file: string, truth: Truth): string => {
+    const said = truth.kind === "role" ? `${text(truth, "title")}: ${(truth.doc.renderers as readonly string[]).join(", ")}` : (truth.doc.ask ?? truth.id)
+    return `- ${said} ${link(file, truth, truth.id)}${truth.doc.free === undefined ? "" : ` Free: ${truth.doc.free}`}`
+}
+
+/** The kinds whose files all ask one thing of many subjects, so a line is one group and each file its name: the laws of a role, the looks under one heading. */
+const groupOf = (tree: TruthTree, truth: Truth): string | undefined => {
+    if (truth.kind !== "law" && truth.kind !== "look") return undefined
+    const place = placesOf(truth, tree)[0]
+    return typeof place === "string" ? place : place?.heading
+}
+
+const shortName = (truth: Truth): string => (truth.kind === "look" ? (truth.id.split(".look.")[1] ?? truth.id) : truth.id.replace(/^DNA-(?:COMMON-)?/, ""))
+
+const renderIndex = (tree: TruthTree, file: string, truths: readonly Truth[]): Page => {
+    const groups = new Map<string, Truth[]>()
+    for (const truth of truths) {
+        const group = groupOf(tree, truth)
+        if (group !== undefined) groups.set(group, [...(groups.get(group) ?? []), truth])
     }
-    return [...pages].map(([file, truths]) => ({ file, title: titleOf(file), truths }))
+    const grouped = [...groups].map(([group, held]) => `- ${group}: ${held.map((truth) => link(file, truth, shortName(truth))).join(", ")}`)
+    const single = truths.filter((truth) => groupOf(tree, truth) === undefined).map((truth) => lineOf(file, truth))
+    return { file, text: `# ${titleOf(file)}\n\n${VIEW_MARKER}\n\n${[...grouped, ...single].join("\n")}\n` }
 }
 
-const cut = (text: string): string => {
-    if (text.length <= LAW_CHARS) return text
-    const head = text.slice(0, LAW_CHARS)
-    return `${head.slice(0, head.lastIndexOf(" "))} ...`
+const indexPages = (tree: TruthTree): Page[] => {
+    const held = new Map<string, Truth[]>()
+    for (const truth of tree.truths.filter(isIndexed)) held.set(indexOf(truth), [...(held.get(indexOf(truth)) ?? []), truth])
+    return [...held].map(([file, truths]) => renderIndex(tree, file, truths))
 }
 
-/** What a line says of a truth: its question; a role is its name and components, a law its sentence. */
-const lineOf = (truth: Truth): string => {
-    const { ask, title, renderers, law } = truth.doc
-    if (truth.kind === "role") return `${String(title)}: ${(renderers as readonly string[]).join(", ")}`
-    if (ask !== undefined) return ask
-    return cut(typeof law === "string" ? law.replace(/\s+/g, " ") : truth.id)
-}
-
-/** The folder a truth lies in under its index: the topic of a rule, the kind of a family's truth. */
-const groupOf = (page: IndexPage, truth: Truth): string => posix.relative(posix.dirname(page.file), posix.dirname(truth.file))
-
-const renderIndex = (page: IndexPage): string => {
-    const groups = [...new Set(page.truths.map((truth) => groupOf(page, truth)))].sort((left, right) => left.localeCompare(right, "en"))
-    const blocks = groups.flatMap((group) => {
-        const lines = page.truths.filter((truth) => groupOf(page, truth) === group).map((truth) => `- ${lineOf(truth)} [${truth.id}](${posix.relative(posix.dirname(page.file), truth.file)})`)
-        return [...(group === "" ? [] : [`## ${group}`]), lines.join("\n")]
-    })
-    return `${[`# ${page.title}`, VIEW_MARKER, "One line a truth: its question, then its file. Open the file of the question you have.", ...blocks].join("\n\n")}\n`
-}
-
-interface Reading {
-    readonly open: string
-    readonly for?: string | undefined
-}
-
-interface Row {
-    readonly group: string
-    readonly order: number
-    readonly when: string
-    readonly read: string
-}
-
-const readingsOf = (truth: Truth): readonly Reading[] => (truth.kind === "task" ? (truth.doc.read as readonly Reading[]) : [])
+const readingsOf = (part: Truth): readonly Reading[] => part.doc.read as readonly Reading[]
 
 /** Whether a reading lies in the app at work, where this repository cannot look. */
 const isOfApp = (open: string): boolean => open.startsWith("<app>/")
 
-const taskRow = (truth: Truth, text: PageText): Row => {
-    const { doc } = truth
-    const read = readingsOf(truth).map((one) => {
-        const target = isOfApp(one.open) ? `\`${one.open}\`` : text.opening(one.open)
-        return one.for === undefined ? target : `${target} (${text.cell(one.for)})`
-    })
-    return { group: String(doc.group), order: Number(doc.order), when: text.cell(String(doc.when)), read: `${read.join(", ")}${typeof doc.then === "string" ? `. ${text.cell(doc.then)}` : ""}` }
-}
+/** The indexes a reading opens: one by its path, or every index under a folder, whose path ends in `/`; a new folder of truths then appears by itself. */
+const indexesOpened = (open: string, indexes: readonly string[]): string[] => indexes.map((file) => `contexts/${file}`).filter((file) => (open.endsWith("/") ? file.startsWith(open) : file === open))
 
-const momentRow = (truth: Truth, text: PageText, at: number): Row => {
-    const place = [truth.doc.view ?? {}].flat()[0]
-    const part = truth.file.split("/")[1] ?? ""
-    return { group: MOMENT_GROUPS[part] ?? part, order: LAST * (at + 1) + (place?.order ?? LAST - 1), when: text.cell(String(truth.doc.when)), read: text.opening(truth.id) }
-}
+/** The moments of a part of update/, which the part of the brief lists whole. */
+const momentsOf = (tree: TruthTree, part: Truth): Truth[] =>
+    kindOf(tree, "moment")
+        .filter((moment) => moment.file.startsWith(`update/${text(part, "moments")}/`))
+        .sort((left, right) => orderOf(left) - orderOf(right) || left.id.localeCompare(right.id, "en"))
 
-const renderBrief = (tree: TruthTree): readonly { readonly file: string; readonly text: string }[] =>
-    tree.pages
-        .filter((page) => page.area === "brief")
-        .map((page) => {
-            const text = new PageText(page.file, tree, () => undefined)
-            const parts = Object.keys(MOMENT_GROUPS)
-            const rows = [
-                ...tree.truths.filter((truth) => truth.kind === "task").map((truth) => taskRow(truth, text)),
-                ...tree.truths.filter((truth) => truth.kind === "moment").map((truth) => momentRow(truth, text, parts.indexOf(truth.file.split("/")[1] ?? ""))),
-            ].sort((left, right) => left.order - right.order)
-            const groups = [...new Set(rows.map((row) => row.group))]
-            const blocks = groups.flatMap((group) => [`## ${group}`, table(["When", "Read"], rows.filter((row) => row.group === group).map((row) => [row.when, row.read]))])
-            return { file: page.file, text: `${[`# ${page.title}`, VIEW_MARKER, ...(page.intro === undefined ? [] : [text.prose(page.intro)]), ...blocks].join("\n\n")}\n` }
+const orderOf = (moment: Truth): number => [moment.doc.view ?? {}].flat()[0]?.order ?? Number.MAX_SAFE_INTEGER
+
+const renderPart = (tree: TruthTree, part: Truth, name: string): Page => {
+    const page = new PageText(partFile(name), tree, () => undefined)
+    const known = new Map(tree.truths.map((truth) => [truth.id, truth]))
+    const indexes = indexPages(tree).map((index) => index.file)
+    const folderLine = (reading: Reading): string => {
+        const links = indexesOpened(reading.open, indexes).map((file) => {
+            const folder = posix.dirname(file.slice("contexts/".length)).split("/").slice(1).join("/")
+            const holds = tree.kinds[folder]
+            return `[${posix.basename(folder)}](${page.path(file)})${holds === undefined ? "" : ` (${holds})`}`
         })
-
-/** BRIEF.md and the indexes, each relative to contexts/. */
-export const briefPages = (tree: TruthTree): { readonly file: string; readonly text: string }[] => [...renderBrief(tree), ...indexPages(tree).map((page) => ({ file: page.file, text: renderIndex(page) }))]
-
-/** What is wrong with the way in: an index no task leads to, a reading that is not there, a brief too long to read at every start. */
-export const judgeBrief = (knowledge: string, tree: TruthTree, resolves: (anchor: string) => boolean): TruthFinding[] => {
-    const briefs = renderBrief(tree)
-    if (briefs.length === 0) return []
-    const tasks = tree.truths.filter((truth) => truth.kind === "task")
-    const ids = new Set(tree.truths.map((truth) => truth.id))
-    const written = new Set(briefPages(tree).map((page) => `contexts/${page.file}`))
-    const opened = new Set(tasks.flatMap((truth) => readingsOf(truth).map((one) => one.open.split("#")[0] ?? "")))
-    const isThere = (open: string): boolean => {
-        const [file = "", anchor] = open.split("#")
-        if (ids.has(open) || written.has(file)) return true
-        return existsSync(join(knowledge, "..", file)) && (anchor === undefined || resolves(open))
+        return `- ${reading.for === undefined ? "" : `${page.prose(reading.for)}: `}${links.join(", ")}`
     }
+    const lineFor = (reading: Reading): string => {
+        if (reading.open.endsWith("/") && !isOfApp(reading.open)) return folderLine(reading)
+        const truth = known.get(reading.open)
+        const said = reading.for ?? (truth === undefined ? undefined : text(truth, "when") || truth.doc.ask)
+        return `- ${isOfApp(reading.open) ? `\`${reading.open}\`` : page.opening(reading.open)}${said === undefined ? "" : `: ${page.prose(said)}`}`
+    }
+    const moments = part.doc.moments === undefined ? [] : momentsOf(tree, part).map((moment) => `- When ${text(moment, "when")}: ${page.opening(moment.id)}`)
+    const headings = [undefined, ...new Set([...readingsOf(part).flatMap((one) => one.under ?? []), ...(moments.length === 0 ? [] : [MOMENT_HEADING])])]
+    const blocks = headings.flatMap((heading) => {
+        const lines = [...readingsOf(part).filter((one) => one.under === heading).map(lineFor), ...(heading === MOMENT_HEADING ? moments : [])]
+        return lines.length === 0 ? [] : [...(heading === undefined ? [] : [`## ${heading}`]), lines.join("\n")]
+    })
+    return { file: partFile(name), text: `${[`# ${text(part, "title")}`, VIEW_MARKER, `Holds ${text(part, "covers")}.`, `Not here: ${text(part, "not")}.`, ...blocks].join("\n\n")}\n` }
+}
+
+const nameOf = (truth: Truth): string => posix.basename(truth.file, ".yaml")
+
+const renderMain = (tree: TruthTree, head: NonNullable<TruthTree["brief"]>): Page => {
+    const page = new PageText(MAIN, tree, () => undefined)
+    const parts = new Map(kindOf(tree, "domain").sort(byOrder).map((part) => [nameOf(part), part]))
+    const linked = (name: string): string => `[${text(parts.get(name) ?? { doc: { title: name } } as unknown as Truth, "title")}](part/${name}.md)`
+    const jobs = kindOf(tree, "job").sort(byOrder).map((job) => `- When ${text(job, "when")}: ${(job.doc.parts as readonly string[]).map(linked).join(", ")}`)
+    const domains = [...parts].map(([name, part]) => `- ${linked(name)}: ${text(part, "covers")}. Not: ${text(part, "not")}.`)
+    const intro = head.intro === undefined ? [] : [page.prose(head.intro)]
+    return { file: MAIN, text: `${[`# ${head.title}`, VIEW_MARKER, ...intro, "## By job", jobs.join("\n"), "## By domain", domains.join("\n")].join("\n\n")}\n` }
+}
+
+const partPages = (tree: TruthTree): Page[] => kindOf(tree, "domain").map((part) => renderPart(tree, part, nameOf(part)))
+
+/** The pages of the brief and every index, each relative to contexts/. */
+export const briefPages = (tree: TruthTree): Page[] => [...(tree.brief === undefined ? [] : [renderMain(tree, tree.brief), ...partPages(tree)]), ...indexPages(tree)]
+
+const finding = (file: string, detail: string): TruthFinding => ({ kind: "brief", file, detail })
+
+const tooLong = (pages: readonly Page[], most: number): TruthFinding[] =>
+    pages.flatMap((page) => {
+        const lines = page.text.trimEnd().split("\n").length
+        return lines <= most ? [] : [finding(page.file, `has ${String(lines)} lines and may have ${String(most)}: an agent reads it whole, so split what it lists`)]
+    })
+
+/** The parts that lead to each index, truth and file: what they open, the truths of an index they open, the moments they list. */
+const leads = (tree: TruthTree): ReadonlyMap<string, ReadonlySet<string>> => {
+    const out = new Map<string, Set<string>>()
+    const indexes = indexPages(tree).map((page) => page.file)
+    const add = (target: string, part: string): void => void out.set(target, (out.get(target) ?? new Set()).add(part))
+    for (const part of kindOf(tree, "domain")) {
+        for (const { open } of readingsOf(part)) {
+            const opened = indexesOpened(open, indexes)
+            for (const target of opened.length === 0 ? [open] : opened) add(target, part.file)
+            for (const truth of tree.truths) if (isIndexed(truth) && opened.includes(`contexts/${indexOf(truth)}`)) add(truth.id, part.file)
+        }
+        for (const moment of part.doc.moments === undefined ? [] : momentsOf(tree, part)) add(moment.id, part.file)
+    }
+    return out
+}
+
+/** What is wrong with the readings of the parts: one that is not there, one two parts open, a page of another part. */
+const readingFindings = (knowledge: string, tree: TruthTree, resolves: (anchor: string) => boolean): TruthFinding[] => {
+    const ids = new Set(tree.truths.map((truth) => truth.id))
+    const indexes = indexPages(tree).map((page) => page.file)
+    const written = new Set(briefPages(tree).map((page) => `contexts/${page.file}`))
+    const isThere = (open: string): boolean => {
+        if (open.endsWith("/")) return indexesOpened(open, indexes).length > 0
+        const [file = "", anchor] = open.split("#")
+        return ids.has(open) || written.has(file) || (existsSync(join(knowledge, "..", file)) && (anchor === undefined || resolves(open)))
+    }
+    return kindOf(tree, "domain").flatMap((part) =>
+        readingsOf(part).flatMap(({ open }) => {
+            if (open.startsWith("contexts/brief/") || open.startsWith("brief.")) return [finding(part.file, `opens ${open}, a page of the brief: a part opens indexes and files, a job names the parts it needs`)]
+            return isOfApp(open) || isThere(open) ? [] : [finding(part.file, `opens ${open}, which is no truth, no file from the root of the harness and no anchor`)]
+        }),
+    )
+}
+
+/** What the brief does not lead to, and what two parts lead to. */
+const reachFindings = (tree: TruthTree): TruthFinding[] => {
+    const led = leads(tree)
+    const indexed = indexPages(tree).map((page) => ({ target: `contexts/${page.file}`, file: page.file }))
+    const lostIndexes = indexed.filter(({ target }) => !led.has(target)).map(({ file }) => finding(file, "is opened by no part of contexts/brief/part, so nobody finds it: name it under `read` of the domain it belongs to"))
+    const lostMoments = kindOf(tree, "moment").filter((moment) => !led.has(moment.id)).map((moment) => finding(moment.file, "is listed by no part of contexts/brief/part: give the domain it belongs to `moments`, or open it there"))
+    const twice = [...led].filter(([, parts]) => parts.size > 1).map(([target, parts]) => finding([...parts][1] ?? "", `leads to ${target}, and so does ${[...parts][0] ?? ""}: one domain owns it`))
+    return [...lostIndexes, ...lostMoments, ...twice]
+}
+
+const jobFindings = (tree: TruthTree): TruthFinding[] => {
+    const jobs = kindOf(tree, "job")
+    const parts = new Map(kindOf(tree, "domain").map((part) => [nameOf(part), part]))
+    const named = new Set(jobs.flatMap((job) => job.doc.parts as readonly string[]))
     return [
-        ...tasks.flatMap((truth) =>
-            readingsOf(truth)
-                .filter((one) => !isOfApp(one.open) && !isThere(one.open))
-                .map((one): TruthFinding => ({ kind: "brief", file: truth.file, detail: `reads ${one.open}, which is no truth, no file from the root of the harness and no anchor` })),
-        ),
-        ...indexPages(tree)
-            .filter((page) => !opened.has(`contexts/${page.file}`))
-            .map((page): TruthFinding => ({ kind: "brief", file: page.file, detail: `is an index no task of contexts/brief reads, so nobody finds its ${String(page.truths.length)} truth(s): name it under \`read\` of the task that needs it` })),
-        ...briefs
-            .filter((page) => page.text.trimEnd().split("\n").length > MAX_BRIEF_LINES)
-            .map((page): TruthFinding => ({ kind: "brief", file: page.file, detail: `has ${String(page.text.trimEnd().split("\n").length)} lines and may have ${String(MAX_BRIEF_LINES)}: an agent reads it whole at every start, so join tasks or drop one` })),
+        ...jobs.flatMap((job) => (job.doc.parts as readonly string[]).filter((name) => !parts.has(name)).map((name) => finding(job.file, `names the part ${name}, and brief/part/ has no ${name}.yaml`))),
+        ...[...parts].filter(([name]) => !named.has(name)).map(([, part]) => finding(part.file, "is named by no job of contexts/brief/job, so no reader comes to it")),
+    ]
+}
+
+/** What is wrong with the way in; nothing where the tree has no brief. */
+export const judgeBrief = (knowledge: string, tree: TruthTree, resolves: (anchor: string) => boolean): TruthFinding[] => {
+    if (tree.brief === undefined) return []
+    return [
+        ...tooLong([renderMain(tree, tree.brief)], MAX_LINES.main),
+        ...tooLong(partPages(tree), MAX_LINES.part),
+        ...tooLong(indexPages(tree), MAX_LINES.index),
+        ...readingFindings(knowledge, tree, resolves),
+        ...reachFindings(tree),
+        ...jobFindings(tree),
     ]
 }

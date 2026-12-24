@@ -34,7 +34,7 @@ const textOf = (doc: TruthDoc, key: string): string | undefined => (typeof doc[k
 /** A truth a page shows. */
 type ShownTruth = Truth & { readonly kind: keyof typeof KIND_PAGE }
 
-/** Whether a page shows this kind: a moment and a task are read in their own file, and contexts/BRIEF.md leads to it. */
+/** Whether a page shows this kind: a moment is read in its own file, and contexts/brief leads to it. */
 const isShown = (truth: Truth): truth is ShownTruth => truth.kind in KIND_PAGE
 
 /** Where a truth stands when its file does not say. */
@@ -150,7 +150,7 @@ const tail = (doc: TruthDoc, text: PageText, self: string): string[] => {
     const held = doc.held === undefined || doc.held.length === 0 ? [] : [`Held by ${doc.held.map((one) => text.prose(holder(one), self)).join(doc.held.some((one) => one.includes(": ")) ? "; " : ", ")}.`]
     const see = doc.see === undefined ? [] : [`See ${doc.see.map((one) => text.neighbour(one)).join(", ")}.`]
     const last = [...held, ...see].join(" ")
-    return [...(doc.why === undefined ? [] : [`Why: ${text.prose(doc.why, self)}`]), ...(last === "" ? [] : [last])]
+    return [...(doc.free === undefined ? [] : [`Free: ${text.prose(doc.free, self)}`]), ...(doc.why === undefined ? [] : [`Why: ${text.prose(doc.why, self)}`]), ...(last === "" ? [] : [last])]
 }
 
 /** The question with its answer, and the rows of which the first true one holds. */
@@ -161,7 +161,7 @@ const answered = (truth: Truth, text: PageText): string[] => {
     return [...(said === "" ? [] : [said]), ...(rows === undefined ? [] : [table(["When", "Then"], rows.map((row) => [text.cell(row.when, truth.id), text.cell(row.then, truth.id)]))])]
 }
 
-const COMMON_KEYS: ReadonlySet<string> = new Set(["id", "ask", "scope", "answer", "rows", "why", "held", "see", "paths", "view"])
+const COMMON_KEYS: ReadonlySet<string> = new Set(["id", "ask", "scope", "answer", "rows", "why", "held", "see", "paths", "free", "view"])
 
 /** The fields only this truth has, each a bullet; a list of long items under it. */
 const openFields = (doc: TruthDoc, text: PageText, skip: readonly string[]): string[] => {
@@ -334,5 +334,5 @@ export const renderView = (tree: TruthTree, page: ViewPage, locate: Locate): str
     return `${blocks.join("\n\n")}\n`
 }
 
-/** Every view the indexes of grammar/ and update/ name, relative to contexts/; the page of brief/ is written by brief.ts. */
-export const truthViews = (tree: TruthTree, locate: Locate): { readonly file: string; readonly text: string }[] => tree.pages.filter((page) => page.area !== "brief").map((page) => ({ file: page.file, text: renderView(tree, page, locate) }))
+/** Every view the indexes of grammar/ and update/ name, relative to contexts/; the pages of brief/ are written by brief.ts. */
+export const truthViews = (tree: TruthTree, locate: Locate): { readonly file: string; readonly text: string }[] => tree.pages.map((page) => ({ file: page.file, text: renderView(tree, page, locate) }))

@@ -11,7 +11,7 @@ import { z } from "zod"
  *   grammar/  rule/<topic>/<question>.yaml   role/<role>.yaml   law/<DNA-ID>.yaml   token/<group>.yaml   vendor/<component>.yaml
  *             <family>/{why,look,page,part}/<name>.yaml
  *   update/   rule/<question>.yaml   <harness|grammar|app>/<moment>.yaml   what to do at one moment of a change
- *   brief/    <task>.yaml   what to read before one task
+ *   brief/    part/<domain>.yaml   what to read of one domain        job/<job>.yaml   the domains one job needs
  */
 
 /** The folders of contexts/ that hold truths, each with an index.yaml. */
@@ -23,7 +23,7 @@ export const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
 export const FAMILY_KINDS = ["why", "look", "page", "part"] as const
 /** The parts of update/, each a folder of moments. */
 export const MOMENT_AREAS = ["harness", "grammar", "app"] as const
-export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "task"
+export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "domain" | "job"
 
 /** The scope of a truth that no family owns. */
 export const EVERY_GRAMMAR = "every grammar"
@@ -46,11 +46,17 @@ const common = {
     see: wordList.optional(),
     // the files a change to which has to know this truth, as globs from the root
     paths: wordList.optional(),
+    // what may be chosen freely and within which bounds; without it the answer is closed
+    free: words.optional(),
     view: z.union([placeSchema, z.array(placeSchema).min(1)]).optional(),
 }
 
 const override = z.strictObject({ kind: z.enum(["slot", "style", "default", "role"]), target: words, reason: words, rule: words.optional(), status: z.literal("proposed").optional() })
 const wrapper = z.strictObject({ file: words, wraps: z.array(words), delegates: z.record(z.string(), wordList).optional(), overrides: z.array(override).min(1).optional() })
+
+/** What to open: the id of a truth, or a file from the root of the harness with an optional `#anchor`; `<app>/...` lies in the app's own repository. */
+const readingSchema = z.strictObject({ open: words, for: words.optional(), under: words.optional() })
+export type Reading = z.infer<typeof readingSchema>
 
 const plain = z.strictObject(common)
 const SCHEMAS = {
@@ -91,17 +97,18 @@ const SCHEMAS = {
         // words of which one stands in the edited text before `paths` names this moment
         edits: wordList.optional(),
     }),
-    task: z.strictObject({
+    // a domain of the brief: what an agent opens for one part of the work
+    domain: z.strictObject({
         id: words,
-        when: words,
-        // what to open: the id of a truth, or a file from the root of the harness with an optional `#anchor`; `<app>/...` lies in the app's own repository
-        read: z.array(z.strictObject({ open: words, for: words.optional() })).min(1),
-        then: words.optional(),
-        group: words,
+        title: words,
+        covers: words,
+        not: words,
+        read: z.array(readingSchema).min(1),
+        moments: z.enum(MOMENT_AREAS).optional(),
         order: z.number(),
-        paths: wordList.optional(),
-        edits: wordList.optional(),
     }),
+    // a job names the domains it needs, in reading order
+    job: z.strictObject({ id: words, when: words, parts: z.array(words).min(1).max(3), order: z.number() }),
 } as const
 
 /** The content of a truth's file: what every kind has, and the fields of its own kind. */
@@ -137,10 +144,18 @@ export interface ViewPage {
 
 const indexSchema = z.looseObject({
     schema: z.enum(["starci/grammar", "starci/update", "starci/brief"]),
+    title: words.optional(),
+    intro: words.optional(),
     grammars: wordList.optional(),
     kinds: z.record(z.string(), words).default({}),
     views: z.array(z.strictObject({ page: words, title: words, intro: words.optional() })).default([]),
 })
+
+/** The first page of the brief: its title and the sentence under it. */
+export interface BriefHead {
+    readonly title: string
+    readonly intro: string | undefined
+}
 
 /** The truths of every tree: the Grammar's families, the pages, the truths and what is wrong with their files. */
 export interface TruthTree {
@@ -148,6 +163,8 @@ export interface TruthTree {
     /** What each folder of grammar/ holds, in the words of its index.yaml. */
     readonly kinds: Readonly<Record<string, string>>
     readonly pages: readonly ViewPage[]
+    /** The head of contexts/brief/main.md; undefined where there is no brief. */
+    readonly brief: BriefHead | undefined
     readonly truths: readonly Truth[]
     readonly faults: readonly TruthFault[]
 }
@@ -166,7 +183,7 @@ export const grammarFamilies = (grammar: string): readonly string[] => {
 const MOMENT_FILE = /^(?:contexts\/)?update\/(?:rule|(harness|grammar|app))\/([^/]+)\.yaml$/
 
 /** Where a file of brief/ stands. */
-const TASK_FILE = /^(?:contexts\/)?brief\/(?!index\.)([^/]+)\.yaml$/
+const BRIEF_FILE = /^(?:contexts\/)?brief\/(part|job)\/([^/]+)\.yaml$/
 
 /** Where a file of contexts/grammar stands: its kind, its family and its name. */
 const TRUTH_FILE = /^(?:contexts\/)?grammar\/(?:(rule)\/[^/]+|(role|law|token|vendor)|([^/]+)\/(why|look|page|part))\/([^/]+)\.yaml$/
@@ -175,8 +192,8 @@ const TRUTH_FILE = /^(?:contexts\/)?grammar\/(?:(rule)\/[^/]+|(role|law|token|ve
 export const truthIdOf = (file: string): string | undefined => {
     const moment = MOMENT_FILE.exec(file)
     if (moment !== null) return ["update", moment[1], moment[2]].filter((part) => part !== undefined).join(".")
-    const task = TASK_FILE.exec(file)?.[1]
-    if (task !== undefined) return `brief.${task}`
+    const brief = BRIEF_FILE.exec(file)
+    if (brief !== null) return `brief.${brief[1] === "job" ? "job." : ""}${brief[2] ?? ""}`
     const match = TRUTH_FILE.exec(file)
     if (match === null) return undefined
     const [, rule, shared, family, kind, name = ""] = match
@@ -187,7 +204,7 @@ export const truthIdOf = (file: string): string | undefined => {
 }
 
 /** The kinds whose files write their bare name as `id`: the folder says the rest. */
-const BARE: ReadonlySet<TruthKind> = new Set<TruthKind>(["role", "token", "vendor", "task"])
+const BARE: ReadonlySet<TruthKind> = new Set<TruthKind>(["role", "token", "vendor"])
 
 /** The id a file writes for itself. */
 const writtenId = (kind: TruthKind, id: string): string => (BARE.has(kind) ? id.slice(id.indexOf(".") + 1) : id)
@@ -208,7 +225,7 @@ const firstLine = (error: unknown): string => (error instanceof Error ? (error.m
 const readTruth = (path: string, place: Pick<Truth, "area" | "kind" | "family" | "file">): Truth | TruthFault => {
     const { file, kind } = place
     const id = truthIdOf(file)
-    if (id === undefined) return { file, detail: "lies in no folder of a truth: grammar/ holds rule/<topic>/, role/, law/, token/, vendor/ and <family>/{why,look,page,part}/, update/ holds rule/, harness/, grammar/ and app/, each one level deep, brief/ its files" }
+    if (id === undefined) return { file, detail: "lies in no folder of a truth: grammar/ holds rule/<topic>/, role/, law/, token/, vendor/ and <family>/{why,look,page,part}/, update/ holds rule/, harness/, grammar/ and app/, brief/ holds part/ and job/, each one level deep" }
     const text = read(path)
     let raw: unknown
     try {
@@ -240,7 +257,7 @@ interface TruthFolder {
 }
 
 const foldersOf = (area: TruthArea, families: readonly string[]): readonly TruthFolder[] => {
-    if (area === "brief") return [{ dir: ".", kind: "task" }]
+    if (area === "brief") return [{ dir: "part", kind: "domain" }, { dir: "job", kind: "job" }]
     if (area === "update") return [{ dir: "rule", kind: "rule" }, ...MOMENT_AREAS.map((dir) => ({ dir, kind: "moment" as const }))]
     return [...SHARED_KINDS.map((kind) => ({ dir: kind, kind })), ...families.flatMap((family) => FAMILY_KINDS.map((kind) => ({ dir: `${family}/${kind}`, kind, family })))]
 }
@@ -252,6 +269,7 @@ export const readTruthTree = (knowledge: string): TruthTree => {
     const pages: ViewPage[] = []
     let families: readonly string[] = []
     let kinds: Readonly<Record<string, string>> = {}
+    let brief: BriefHead | undefined
     for (const area of TRUTH_AREAS) {
         const index = readIndex(knowledge, area)
         if (index === undefined) continue
@@ -264,13 +282,14 @@ export const readTruthTree = (knowledge: string): TruthTree => {
             families = held.grammars ?? []
             kinds = held.kinds
         }
+        if (area === "brief") brief = { title: held.title ?? "Where to read", intro: held.intro }
         pages.push(...held.views.map(({ page, title, intro }) => ({ area, file: posix.join(area, page), title, intro })))
         for (const { dir, kind, family } of foldersOf(area, held.grammars ?? []))
-            for (const path of yamlUnder(join(knowledge, area, dir)).filter((one) => one !== join(knowledge, area, "index.yaml"))) {
+            for (const path of yamlUnder(join(knowledge, area, dir))) {
                 const found = readTruth(path, { area, kind, family, file: relative(knowledge, path).replaceAll("\\", "/") })
                 if ("detail" in found) faults.push(found)
                 else truths.push(found)
             }
     }
-    return { families, kinds, pages, truths, faults }
+    return { families, kinds, pages, brief, truths, faults }
 }

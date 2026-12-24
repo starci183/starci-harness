@@ -79,7 +79,7 @@ const locateIn = (root: string): Locate => {
     }
 }
 
-/** The files the generator writes, each whole: one slice per side, the views of the truths, contexts/BRIEF.md with the indexes it leads to, and the index of choices of each Grammar family. */
+/** The files the generator writes, each whole: one slice per side, the views of the truths, contexts/brief with the indexes it leads to, and the index of choices of each Grammar family. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => {
     const tree = readTruthTree(knowledge)
     return [
