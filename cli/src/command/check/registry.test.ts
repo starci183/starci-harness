@@ -177,7 +177,7 @@ void test("the exceptions only shrink: one that breaks nothing, one past its dat
     const listed: Exceptions = { ...none, exceptions: [{ rule: "contexts/harness/cli/reading.yaml", why: "goes with the move", commands: ["host status"] }] }
     assert.deepEqual(red([reads], listed), [])
     assert.deepEqual(red([], listed), ["contexts/harness/cli/reading.yaml host status is no exception any more: delete it from contexts/harness/cli/structure-exceptions.yaml"])
-    assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of policy\/cli\.yaml ran out on 2026-12-23/)
+    assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of contexts\/harness\/cli\/structure-exceptions\.yaml ran out on 2026-12-23/)
     assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["contexts/harness/cli/reading.yaml host status is named twice in contexts/harness/cli/structure-exceptions.yaml"])
 })
 

@@ -1,4 +1,4 @@
-// Nothing of the harness stands unread (contexts/harness/cli/structure-change.yaml): every command is named by a context or a skill, which says when to use it, a command
+// Nothing of the harness stands unread (contexts/harness/cli/structure-change.yaml): every command is named by a flow or a hook, which says when to use it, a command
 // contexts/update names exists, and AGENTS.md sends an agent to the map. That the map leads to every truth is `contexts anatomy`'s. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
