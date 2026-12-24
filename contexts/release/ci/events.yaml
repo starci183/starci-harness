@@ -10,4 +10,4 @@ rows:
   - { when: "the night, or a dispatch of `cache-verify.yml`", then: the proof of the check cache }
   - { when: a dispatch of `stack-deploy.yml` or `k3s-deploy.yml`, then: "deploy, redeploy or roll back one unit, for a tag whose CI is green, or an urgent tag" }
 held: [R251, R301]
-see: [lane/lint/profile-of-a-run, lane/cache/verify]
+see: [lane/lint/run-profile, lane/cache/verify]

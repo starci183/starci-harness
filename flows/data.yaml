@@ -1,0 +1,24 @@
+when: you change a table, a migration, the data an app is born with, or a copy of its data
+paths: ["<app>/db/**", "<app>/be/**/*.entity.ts", "<app>/.starcistacks/seeds/**", "<app>/.starcistacks/**/seeds/**"]
+after: [package, stack]
+guideline:
+  - { know: "how a schema changes: the file, its keys, its policies, what may be dropped and when", where: code/be/migration, missing: stop, cli: "starci app db new <kebab-name>" }
+  - { know: "which database holds it, which role owns it and which one the app has", where: code/be/database, missing: stop }
+  - { know: "how an entity maps a table", where: code/be/persistence, missing: stop, cli: starci app db drift }
+  - { know: "where seed data lies, what kinds there are, and how it is applied, copied and brought back", where: project/data, missing: stop }
+  - { know: "which file each part lies in", where: hfs, missing: stop, cli: "starci app slot <path>" }
+steps:
+  - do: read the tables as the migrations build them today, and every reader and writer of what you change
+  - do: "a schema change: `starci app db new <kebab-name>` makes the empty migration, with `--database <name>` when the app has more than one; write the statements in it. A new table with
+      its entity comes from `starci app add table <name>`"
+  - do: make the entity map what the migration makes
+  - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration"
+  - do: "a long chain to one: first on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --seed-tables
+      <tables>`; read the report and repeat with `--execute`. Migrations written on another branch come after it: `starci app db restamp --execute`"
+  - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, `starci app db adopt --database <name>
+      --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
+  - do: "a repository of standard data: `starci app data-standard init --dir <folder>`, with `--adapter` when raw files are converted into it"
+  - do: "data brought back from a copy, into the environment it came from: `starci app data status --env <unit>`, `starci app data verify --env <unit> --set <id>`, then `starci app data sync
+      --env <unit> --set <id> --from <commit>`, dry first and then with `--execute`"
+  - run: starci app db drift            # the entities against the schema the whole chain builds in a throwaway database
+  - do: "red: mend the new migration, never one that is on dev already; that one is followed by the next"

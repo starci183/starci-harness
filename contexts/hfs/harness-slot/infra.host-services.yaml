@@ -1,6 +1,6 @@
 ask: What does harness slot infra.host-services hold?
 data:
-  order: 410
+  order: 430
   path: infra/host/services.yaml
   presence: required
   holds: the services of this machine (liveness, start, stop, schedule), as data the host verbs run

@@ -1,8 +1,7 @@
-ask: With which command does each kind of spec run?
-answer: Any kind but unit runs only on request on this machine, never in a hook, a gate or CI.
+ask: When does each kind of spec run?
 rows:
-  - { when: unit, then: "`npm test` of `be/`, by CI too" }
-  - { when: "integration, e2e", then: "`starci test integration`, `starci test e2e`: `code/be/test/slots`, `code/be/test/cache`" }
-  - { when: contract, then: "`starci test contract`; never cached, and no other kind selects it" }
+  - { when: unit, then: "at every landing, those the change reaches; all of them in CI" }
+  - { when: "integration, e2e", then: "only on request, on this machine; never in a hook, a gate or CI" }
+  - { when: contract, then: "as integration and e2e; never cached, and no run of another kind takes it along" }
 held: [ "e2e-in-automatic-gate: R12" ]
-see: [ code/shared/test/own-tests, code/shared/test/world-run ]
+see: [ code/shared/test/own-tests ]

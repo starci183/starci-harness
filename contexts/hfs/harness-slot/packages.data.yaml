@@ -1,6 +1,6 @@
 ask: What does harness slot packages.data hold?
 data:
-  order: 640
+  order: 650
   path:
     - "packages/<name>/fixtures/"
     - "packages/<name>/migrations/*.sql"

@@ -1,0 +1,11 @@
+ask: What does the lead look at before a drawn page is published?
+answer: "Every section at full size, against the rules named here. A later round redraws only the pages the owner names."
+rows:
+  - { when: the sections, then: "`media/canvas/states` and `media/canvas/fragment`: the ids, both widths, the labels" }
+  - { when: the actions, then: "`ui/structure/action/primary-count`" }
+  - { when: "the grounds, the cards, the badges", then: "`ui/structure/surface/bare-or-surface`, `ui/use/chip`" }
+  - { when: the 390 frame, then: "`media/canvas/frame`: reflowed, not shrunk" }
+  - { when: the data, then: "`ui/words/sample-data`" }
+  - { when: the note, then: "`media/canvas/note`: a whole `explain.md`" }
+held: [review]
+see: [media/canvas/compose]

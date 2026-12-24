@@ -1,6 +1,6 @@
 ask: What does harness slot infra.host-stack hold?
 data:
-  order: 420
+  order: 440
   path: "infra/host/stack/**"
   presence: optional
   holds: the compose files of the host stack infra/host/services.yaml declares (Sonar, its database, the tunnel, the local npm registry and its config, the embeddings gate), as data the host verbs run

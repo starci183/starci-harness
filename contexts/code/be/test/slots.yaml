@@ -1,7 +1,7 @@
 code: BE-TEST-17
 ask: How many spec files of a world kind run at once?
 answer: As many as the app declares in `.starcistacks/application-stacks.yaml`, from 1 to 8 for each kind, 1 when nothing is said. Each file runs in a
-  process of its own on a data slot of its own. `starci test <kind> --workers <n>` says another number for one run; jest's `--maxWorkers` is not read.
+  process of its own on a data slot of its own. One run may be given another number; jest's `--maxWorkers` is not read.
 data:
   lang: yaml
   code: |
@@ -10,4 +10,4 @@ data:
       e2e: { workers: 3 }
 why: The app knows how much of the real stack its machine holds.
 held: [ "HFS_STACKS_SHAPE, the `tests` property of `starci/application-stacks`" ]
-see: [ code/shared/test/world-run, code/be/test/cache, code/be/test/exclusive ]
+see: [ code/be/test/cache, code/be/test/exclusive ]

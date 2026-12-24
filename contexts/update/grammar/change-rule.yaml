@@ -14,4 +14,4 @@ never:
 held:
   - "npm test: the specs of each package"
   - "ANATOMY_RULE_NO_DOC: a rule no page names"
-  - "starci dna check: measures the laws on demand and reports `not-exercised`; no gate runs it"
+  - "cli/src/core/dna: the laws are measured on demand, never by a gate; a law no story shows is `not-exercised`"

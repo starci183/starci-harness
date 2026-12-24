@@ -1,7 +1,7 @@
 ask: How does a database that was migrated before it had a name keep its history?
 rows:
   - when: its rows stand in the shared ledger `supabase_migrations.schema_migrations`
-    then: "`starci app db adopt --database <name>` moves them into its own; `starci app stack up` does it for every declared database first"
+    then: the bring-up of the stack moves them into its own ledger, for every declared database, before the first migration under the name
   - when: its chain was applied by hand and never recorded
-    then: "declare `database.databases.<name>.adopt.appliedThrough: <stamp>`, and adopt records the chain up to it"
+    then: "declare `database.databases.<name>.adopt.appliedThrough: <stamp>`, and the chain up to that stamp is recorded as applied"
 held: [ "databases: R454" ]

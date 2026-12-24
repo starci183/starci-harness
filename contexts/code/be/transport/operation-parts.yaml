@@ -1,0 +1,6 @@
+ask: What belongs to one operation of a REST app?
+answer: "Its controller, its two DTOs, its mapper and its HTTP module, composed in the api group; the command or query behind them; and its entry in the committed document."
+rows:
+  - { when: the module of its feature is full, then: "split the feature by the noun its operations act on; a door never imports a wider owner instead" }
+held: [ "contract-snapshot-drift: R23" ]
+see: [ code/be/imports/full-index, code/be/transport/files, code/be/transport/openapi ]

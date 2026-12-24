@@ -1,6 +1,6 @@
 ask: What does harness slot cli.entry hold?
 data:
-  order: 500
+  order: 510
   path: "cli/src/{main.ts,registry.ts}"
   presence: required
   requires:

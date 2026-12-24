@@ -1,8 +1,0 @@
-when: an app takes a new version, or you add or raise a library
-paths: ["<app>/**/package.json"]
-needs:
-  - { know: "the exact version, and that this library is the one for the job", where: package/stack, missing: stop }
-  - { know: "whether it comes from npm or from the registry of this computer", where: package/registry, missing: stop }
-  - { know: "what changed between the two versions, and what the app has to change with it: the steps and their commands", where: update/app, missing: stop }
-  - { know: "which checks have to be green", where: lane/check, missing: stop }
-  - { know: "the steps and their commands to dev", where: lane/land, missing: stop }

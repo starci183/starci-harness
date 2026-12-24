@@ -2,6 +2,6 @@ code: BE-OPERATIONS-1
 ask: How does an app serve versioned operations on one route?
 answer: "It declares them once with `defineOperations` of `platform/operations`: `query` and `mutation` entries with bounded input and output of
   `*.schema.ts` and literal refusal codes. The route checks the request with `OperationValidationPolicy` of the same table and answers
-  `OperationReply<Table>`; `starci app emit` makes the OpenAPI file from it. An app without such a route has no table."
+  `OperationReply<Table>`; the OpenAPI file is generated from it. An app without such a route has no table."
 why: One typed table gives the generator, the route and the handlers the same types.
 held: [ "operation-contract-decidable: R95", "operation-table-schemas: R95", "operation-route-driven-by-table: R95", "contract-snapshot-drift: R23" ]

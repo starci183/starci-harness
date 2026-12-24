@@ -1,4 +1,0 @@
-ask: What do I read when a migration fails?
-answer: The `ERROR:` lines of psql with their DETAIL, HINT and LINE, which `starci app db migrate` and `adopt` print; the NOTICE lines before them are
-  left out.
-held: [ review ]

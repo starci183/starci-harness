@@ -1,6 +1,6 @@
 ask: What does harness slot packages.package hold?
 data:
-  order: 550
+  order: 560
   path: "packages/<name>/{package.json,package-lock.json,README.md,LICENSE,CHANGELOG.md,.gitignore,.npmrc}"
   presence: required
   per: "packages/<name>/"

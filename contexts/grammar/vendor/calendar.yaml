@@ -25,3 +25,6 @@ data:
         - kind: style
           target: "Calendar.Cell:radius"
           reason: "loading calendar cell matches Grammar --grammar-radius-item skeleton corner role"
+        - kind: style
+          target: "Calendar.NavButton:color"
+          reason: "month arrows stand on a neutral ground, so they read --accent, not HeroUI's accent-soft-foreground (grammar/rule/paint/tone.by-ground)"

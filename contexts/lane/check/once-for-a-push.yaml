@@ -1,4 +1,0 @@
-ask: "Why does the hook not check again after `lane gate`?"
-answer: >-
-  A green fast run on a clean tree is remembered by its content, the harness version and `origin/dev`, so the hook of the push that follows finds
-  it. One push is judged once.

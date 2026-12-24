@@ -2,7 +2,7 @@ ask: With what is each part of a film made?
 answer: "The film folder lies outside every repository and pins its versions in its own `package.json`."
 rows:
   - { when: recording the app, then: "`playwright-core` with the installed Chrome headless and `recordVideo`; one helper module opens a page, glides to a click, draws the cursor and closes the clip" }
-  - { when: signing in, then: "the seeded owner of the dev stack through the app's own login; the password comes from `starci app secret get --to-file` and is never printed" }
+  - { when: signing in, then: "the seeded owner of the dev stack through the app's own login; the password comes out of the app's custody into a file and is never printed" }
   - { when: a scene, then: "a function of a page, in one Node script a group of scenes" }
   - { when: "a \"before\" scene, the trouble without the product", then: "a static page of HTML, CSS and JS, recorded the same way from `file://`" }
   - { when: encoding, then: "`ffmpeg`: cut the load at the start, 1920×1080, 25 fps, VP9 webm (`libvpx-vp9 -crf 30`)" }

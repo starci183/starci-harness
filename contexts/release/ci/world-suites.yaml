@@ -1,7 +1,7 @@
 ask: "When do integration, e2e and contract specs run?"
 answer: >-
-  Only when a person or a task asks for them, on a local machine: `starci test integration|e2e` or the npm scripts. No workflow, hook, coverage run,
-  release or lane starts them, and an app has no `e2e.yml`. The proof CI keeps that the app starts is `app check --gate wiring`.
+  Only when a person or a task asks for them, on a local machine. No workflow, hook, coverage run, release or lane starts them, and an app has no
+  `e2e.yml`. The proof CI keeps that the app starts is the wiring gate.
 why: "They need the test world, its services and its time."
 held: ["R12: HFS_E2E_IN_AUTOMATIC_GATE", R301, R272]
 see: [code/be/test/slots, lane/worktree/suites]

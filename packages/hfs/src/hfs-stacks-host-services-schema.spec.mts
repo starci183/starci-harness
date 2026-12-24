@@ -1,5 +1,5 @@
 // `environments.<env>.hostServices` of application-stacks.schema.yaml: the host services an environment needs, judged by the starci CLI against
-// the owner host's own config.yaml (contexts/machine/host-stack/need-of-an-app.yaml). The schema takes the shape the CLI reads (cli/src/core/services/host-needs.ts):
+// the owner host's own config.yaml (contexts/machine/host-stack/app-needs.yaml). The schema takes the shape the CLI reads (cli/src/core/services/host-needs.ts):
 // an optional landing machine and each need with the machines that may serve it, in order; a machine is a name, never an address.
 import test from 'node:test';
 import assert from 'node:assert/strict';

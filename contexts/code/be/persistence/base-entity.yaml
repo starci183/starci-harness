@@ -1,6 +1,6 @@
 ask: Which columns does an entity inherit?
-answer: Those every table shares, from `abstract.entity.ts` of `platform/database`; it never repeats them. The base maps no table, and `starci app add
-  table` writes it with the first table that extends it.
+answer: Those every table shares, from `abstract.entity.ts` of `platform/database`; it never repeats them. The base maps no table, and it is
+  written with the first table that extends it.
 rows:
   - { when: "`created_at` and `updated_at`, set by the database", then: it extends `AbstractEntity` }
   - { when: those and the generated uuid `id`, then: it extends `UuidAbstractEntity` }

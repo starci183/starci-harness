@@ -1,0 +1,20 @@
+ask: How is a drawn screen marked up in its page's fragment?
+answer: >-
+  One `section` for each screen: the base screen first, then each state the page has, in the order of `media/canvas/states`. `id` is the screen id
+  with `/` written `-`, `data-pid` the gallery id itself, `data-route` its route. A section without `id`, `data-pid` or `data-title` is refused.
+data:
+  lang: html
+  code: |
+    <section class="page" id="customers-list-empty" data-pid="customers/list-empty" data-route="/customers" data-title="Khách hàng, trống">
+      <h2>Khách hàng, trống</h2>
+      <div class="pid">gallery: customers/list-empty</div>
+      <div class="status">Bản vẽ, chờ duyệt</div>
+      <div class="row">
+        <div class="frame"><div class="lbl">Khách hàng, trống · 1440</div><div class="scr w1440 zoom">…</div></div>
+        <div class="frame"><div class="lbl">Khách hàng, trống · 390</div><div class="scr w390">…</div></div>
+        <div class="note">…</div>
+      </div>
+    </section>
+held: [skills/design/kit/build.mjs, review]
+see: [media/canvas/files, media/canvas/frame, media/canvas/note-markup, media/canvas/status-chip]
+paths: ["<app>/.starcistacks/canvas/pages/*.html"]

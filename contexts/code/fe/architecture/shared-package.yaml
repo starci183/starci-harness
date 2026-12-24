@@ -8,5 +8,5 @@ rows:
   - { when: both sides use it, then: "a root package `packages/<pkg>` (`project/package/shared-code`)" }
 why: Apps that import each other cannot build or deploy separately, and a package export is a distribution contract.
 held: ["app-isolation: R64", "cross-app-duplicate: R21", "package-export-bypass: R30", "package-imports-app: R26",
-  "`ARCH_INTERNAL_IMPORT_OUTSIDE` for a root package, which stops the lint run and `app check`"]
+  "`ARCH_INTERNAL_IMPORT_OUTSIDE` for a root package, which stops the lint run and the app check"]
 see: [project/package/shared-code]

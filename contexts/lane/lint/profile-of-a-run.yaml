@@ -1,5 +1,0 @@
-ask: "Which branch profile is a run judged under?"
-answer: >-
-  That of the branch it judges, not of the one it merges into: the source branch of a pull request, except into the default branch, which is judged
-  in full; the pushed branch; else the checked-out one. A push of `main` or a tag is judged as `main`. `starci app check --profile` prints it.
-held: ["`packages/hfs/runtime/scripts/hfs/branch-profile.mts`"]

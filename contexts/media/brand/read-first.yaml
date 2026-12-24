@@ -1,6 +1,6 @@
 ask: What does an agent read before designing a screen or writing a shot?
 answer: >-
   All of `.starcistacks/brand/`: `brand.md`, `illustration.yaml` and `.md`, the reference pictures and the shots there are, so a new one is their
-  sibling. In a design a colour is named by its token, never by a value. `skills/design/SKILL.md` and `skills/starci/references/screen.md` start there.
+  sibling. In a design a colour is named by its token, never by a value.
 held: [review]
 code: PROJECT-BRAND-3

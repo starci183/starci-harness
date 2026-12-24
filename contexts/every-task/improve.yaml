@@ -1,7 +1,7 @@
 ask: How do I take on improving something that already runs?
 answer: Judge it by the rules first; only then change it. Each fault has its own table (`every-task/needs`).
 do:
-  - Look at what runs, on the running app or in its code, and hold it against the guidelines of its constraints.
+  - Look at what runs, on the running app or in its code, and hold it against the `guideline` of its flows.
   - Write the list of faults. Each names the truth that proves it.
   - Write down what is right too, so that nobody touches it.
   - "Mend the faults a rule names. Where a truth says `free`, choose within its bounds."
@@ -9,4 +9,4 @@ do:
 never:
   - a change whose only reason is that it looks better to you
 held: [review]
-see: [every-task/build-new, update/grammar/mend-a-finding, ui/judge]
+see: [every-task/build-new, update/grammar/mend-finding, ui/judge]

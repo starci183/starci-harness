@@ -1,5 +1,5 @@
 ask: What must I have before I start to make something?
-answer: "Two parts, both settled in one table of your plan: the base context, and each guideline `contexts/constraints/<job>.yaml` asks for. The columns are the part, what must be known, where you found it and the
+answer: "Two parts, both settled in one table of your plan: the base context, and each line of `guideline` in the flows you chose. The columns are the part, what must be known, where you found it and the
   result. One part found (a button, a field) settles no other. The table goes into your last report, never into a file."
 rows:
   - { when: "it is the business, the repository, a file or how it works today", then: "clear: name the place in the repository (`every-task/base-context`)" }
@@ -10,4 +10,4 @@ rows:
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
 held: [review]
-see: [every-task/against-a-rule, update/harness/write-a-truth, update/harness/mend-a-miss]
+see: [every-task/rule-conflict, update/harness/write-truth, update/harness/mend-miss]

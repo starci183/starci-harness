@@ -1,7 +1,7 @@
 ask: What else do I look at for each kind of picture?
 rows:
 - when: a page
-  then: what waits stands first, no more is open than `ui/structure/fold/place-of-a-part` allows, a surface has its reason by `ui/structure/surface/bare-or-surface`,
+  then: what waits stands first, no more is open than `ui/structure/fold/part-place` allows, a surface has its reason by `ui/structure/surface/bare-or-surface`,
     and it is not two pages
 - {when: a block, then: every action its parts name is there; its skeleton has the same parts and no word that is not true yet}
 - when: a layout

@@ -1,7 +1,12 @@
-ask: How is a landed UI change looked at before the gallery is shot?
-do:
-  - "After the lane lands and the dev sync ran, open every screen the change reaches on the dev workspace with real data (a demo as full as a customer's), at 1440 and 390, in every state the data reaches: `starci app look --env dev --paths <route,…>` signs in as `gallery/look.json` declares, shoots the running stack and never starts a server."
-  - "Judge each shot with the lenses tech-leak, truth and business (`media/screen-record/lenses`), and check: rows of a list share one left edge; every control has the one control height (`grammar/token/size`); every truncation is deliberate."
-  - "Fix, land, sync and look again until clean. Put the shots and their `index.json` in the lane's evidence bundle (`reports/look/` or `--out`)."
+ask: What is looked for on a changed screen once it runs on dev?
+answer: >-
+  Every screen the change reaches, on the running dev stack with real data (a demo as full as a customer's), at 1440 and 390, in every state the
+  data reaches. All of these are looked for.
+rows:
+  - { when: "the lenses", then: "tech-leak, truth and business (`media/screen-record/lenses`)" }
+  - { when: "the edges", then: "rows of a list share one left edge, and every control has the one control height (`grammar/token/size`)" }
+  - { when: "the words", then: every truncation is deliberate }
+  - { when: "something is found", then: "it is fixed, landed, synced and looked at again, until nothing is" }
+  - { when: "the shots", then: "they and their `index.json` go into the lane's evidence bundle, never into git; `gallery/look.json` says who signs in" }
 why: Green gates and shots of clean demo data prove nothing about the page the owner opens next.
 held: [review]

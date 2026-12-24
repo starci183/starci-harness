@@ -4,7 +4,7 @@ answer: From the committed contract in `be/contracts/<service>/`, never from its
 rows:
   - { when: a call, then: "`schema.graphql` or `openapi.json`" }
   - when: an event
-    then: "`events.json`: name, version, fields, and `compensates` for the event of a failure; `starci app emit` writes it, equal to the event classes"
+    then: "`events.json`: name, version, fields, and `compensates` for the event of a failure; generated, equal to the event classes"
   - when: what a consumer reads
     then: the literal table `CONSUMES` in `consumes.ts` of its app (service, event, version); each entry exists at the provider in that version
 why: A change on either side is a reviewed difference in one file and a failing check on the other.

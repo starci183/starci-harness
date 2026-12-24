@@ -1,6 +1,6 @@
 ask: What does harness slot cli.shared hold?
 data:
-  order: 530
+  order: 540
   path:
     - "cli/src/shared/*.ts"
     - "cli/src/shared/<module>/*.ts"

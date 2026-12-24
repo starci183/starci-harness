@@ -1,7 +1,0 @@
-when: you open a lane, check, commit, land, or mend a red check
-needs:
-  - { know: "what a lane is, its name, its folder and its install", where: lane/worktree, missing: stop }
-  - { know: "what is locked, and what a waiting command waits for", where: lane/lock, missing: stop }
-  - { know: "which checks have to be green, when each runs, and what a red one asks", where: lane/check, missing: stop }
-  - { know: "who may land and push, and what a role never does", where: every-task, missing: stop }
-  - { know: "the steps and their commands: open, install, check, gate, land, remove", where: lane/land, missing: stop }

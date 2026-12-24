@@ -1,7 +1,7 @@
 ask: What does explain.md say about a screen?
 answer: >-
   Front matter `title`, `route`, `area`, an introduction, and one `## <region>` per region (header band, pane, field, table, dialog) with `Vì sao:`
-  (what it is and why, naming the owner law), `Luật:` (the law by its contexts anchor, `starci contexts anchor <id>`, or the decision file's name;
+  (what it is and why, naming the owner law), `Luật:` (the law by its path in `contexts/`, or the decision file's name;
   the gate does not resolve it) and `Grammar:` (component and prop, with source path). `## Phương án đã cân nhắc` is the one section that is no
   region. A screen with shots has a record; a front matter lacking `title`, `route` or `area`, or naming another area than its folder, is a warning.
 held: [HFS_APP_GALLERY_EXPLAIN_MISSING, HFS_APP_GALLERY_FRONT_MATTER]

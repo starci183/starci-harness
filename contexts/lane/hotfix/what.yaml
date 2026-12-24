@@ -3,5 +3,5 @@ answer: >-
   When the coordinator can make it from the chat, in the app's dev checkout, without having to think it through: a word, a CSS value, a one-line
   bug, a typo in a seed, a value of the configuration. It lands on `dev` and restarts at once. A subagent never makes one, and a fix that needs
   thought is a lane.
-held: ["`starci hotfix`, verbs of the roles owner and coordinator"]
+held: ["the roles owner and coordinator of its verbs, `cli/src/core/hotfix`"]
 see: [lane/hotfix/limits]

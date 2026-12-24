@@ -1,3 +1,0 @@
-ask: "Do I repeat a full local run before a push?"
-answer: "No. The push has its gate, and CI judges after it. When CI fails, read the failure and mend it."
-see: [lane/check/once-for-a-push, lane/land/red-dev]

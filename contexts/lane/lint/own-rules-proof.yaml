@@ -1,4 +1,4 @@
-ask: "Does a green `starci app check` prove that a project's own program ran?"
+ask: "Does a green app check prove that a project's own program ran?"
 answer: >-
   No. The fast level leaves the checks out, a gate may be declared off, and a verdict may be a reused one. Read the line of the run: fresh, reused,
   skipped or off.

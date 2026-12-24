@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join, posix, relative } from "node:path"
-import { parse } from "yaml"
 import { z } from "zod"
+import type { FormFault } from "./yaml-form.js"
+import { issues, readForm, readText, wordList, words, yamlUnder } from "./yaml-form.js"
 
 /**
  * The one reader of the truths of `contexts/`: a truth is one yaml file that answers one question, and its name is its path without
@@ -10,12 +11,11 @@ import { z } from "zod"
  *
  *   <domain>/about.yaml              what the domain is about and what not; a folder below it may have one with its line for the index
  *   <domain>/<folders>/<name>.yaml   one truth: a question, and `answer`, `rows`, `free`, `do` or `data`
- *   constraints/<job>.yaml           what must be known before anything of one job is made
  *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,page,part}/, whose `data` code reads
  *   <any>/pick/                      the choices between components, in the form of command/contexts/pick-files.ts
  */
 
-/** The folders of contexts/ that answer something; index/ and constraints/ answer nothing. */
+/** The folders of contexts/ that answer something; index/ answers nothing. */
 export const DOMAINS = ["every-task", "ui", "grammar", "code", "project", "hfs", "media", "lane", "package", "release", "machine", "harness", "update"] as const
 export type Domain = (typeof DOMAINS)[number]
 
@@ -27,9 +27,6 @@ export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[nu
 
 /** The role a law names for what every grammar mounts. */
 export const ROOT_ROLE = "root"
-
-const words = z.string().trim().min(1)
-const wordList = z.array(words).min(1)
 
 /** What the maker of a thing chooses, and the bounds of the choice. */
 const freedom = z.strictObject({ choose: words, within: z.union([words, wordList]) })
@@ -97,13 +94,6 @@ export type LawData = z.infer<(typeof DATA)["law"]>
 export type TokenData = z.infer<(typeof DATA)["token"]>
 export type VendorData = z.infer<(typeof DATA)["vendor"]>
 
-/** What a job needs to know, where that is found (a domain or a folder of one), and what a missing answer does to the job. */
-const constraint = z.strictObject({
-    when: words,
-    paths: wordList.optional(),
-    needs: z.array(z.strictObject({ know: words, where: words, missing: z.enum(["stop", "leave"]) })).min(1),
-})
-
 /**
  * The head of a folder: `holds` is its line in the index, `not` what a reader looks for here and finds elsewhere. `slots` and `files` tie a
  * topic of code/ to hfs/slots.yaml; `families` names the families of the Grammar, each a folder of it.
@@ -133,37 +123,21 @@ export interface Truth {
     readonly doc: TruthDoc
 }
 
-/** One file of constraints/: the job's name and what it needs. */
-export interface Constraint extends z.infer<typeof constraint> {
-    readonly job: string
-    readonly file: string
-    readonly lines: number
-}
-
-/** One fault of the tree: where, and what to write instead. */
-export interface TruthFault {
-    readonly file: string
-    readonly detail: string
-}
-
-/** The truths of every domain, the heads of their folders, the constraints, and what is wrong with their files. */
+/** The truths of every domain, the heads of their folders, and what is wrong with their files. */
 export interface TruthTree {
     readonly families: readonly string[]
     /** The head of each folder that has one, by its path from contexts/. */
     readonly abouts: ReadonlyMap<string, About>
-    readonly constraints: readonly Constraint[]
     readonly truths: readonly Truth[]
-    readonly faults: readonly TruthFault[]
+    readonly faults: readonly FormFault[]
 }
-
-const read = (file: string): string => readFileSync(file, "utf8").replaceAll("\r\n", "\n")
 
 /** The families of the Grammar, as `<grammar>/about.yaml` names them; none where there is no such file. */
 export const grammarFamilies = (grammar: string): readonly string[] => {
     const file = join(grammar, "about.yaml")
     if (!existsSync(file)) return []
-    const parsed = about.safeParse(parse(read(file)))
-    return parsed.success ? (parsed.data.families ?? []) : []
+    const read = readForm(readText(file), about)
+    return "fault" in read ? [] : (read.data.families ?? [])
 }
 
 /** Every file of contexts/ that is yaml and no truth, since code reads it whole and it holds many. */
@@ -174,18 +148,6 @@ const GRAMMAR_FILE = new RegExp(`^grammar/(?:(${SHARED_KINDS.join("|")})|([^/]+)
 
 const isPick = (file: string): boolean => /^(?:ui|grammar\/[^/]+)\/pick\//.test(file)
 
-const yamlUnder = (dir: string): string[] =>
-    existsSync(dir)
-        ? readdirSync(dir, { recursive: true, withFileTypes: true })
-              .filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name))
-              .map((entry) => join(entry.parentPath, entry.name))
-              .sort((left, right) => left.localeCompare(right, "en"))
-        : []
-
-const issues = (error: z.ZodError): string => error.issues.map((issue) => `${issue.path.map(String).join(".") || "the file"}: ${issue.message}`).join("; ")
-
-const firstLine = (error: unknown): string => (error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error))
-
 /** Whether a reader needs this file, by its path and its text; parsing is what costs, so who needs few says which. */
 export type Wants = (file: string, text: string) => boolean
 
@@ -195,25 +157,17 @@ interface Gathered {
     readonly wants: Wants
     families: readonly string[]
     readonly abouts: Map<string, About>
-    readonly constraints: Constraint[]
     readonly truths: Truth[]
-    readonly faults: TruthFault[]
+    readonly faults: FormFault[]
 }
 
 /** Reads one file and hands on what it says, or keeps its fault. */
 const take = <T>(into: Gathered, file: string, schema: z.ZodType<T>, use: (data: T, lines: number) => void): void => {
-    const text = read(join(into.knowledge, file))
+    const text = readText(join(into.knowledge, file))
     if (!into.wants(file, text)) return
-    let raw: unknown
-    try {
-        raw = parse(text)
-    } catch (error: unknown) {
-        into.faults.push({ file, detail: `is not YAML: ${firstLine(error)}` })
-        return
-    }
-    const parsed = schema.safeParse(raw)
-    if (parsed.success) use(parsed.data, text.trimEnd().split("\n").length)
-    else into.faults.push({ file, detail: issues(parsed.error) })
+    const read = readForm(text, schema)
+    if ("fault" in read) into.faults.push({ file, detail: read.fault })
+    else use(read.data, read.lines)
 }
 
 /** What a truth is by its place alone; undefined for a file of the Grammar in no folder of it. */
@@ -250,10 +204,9 @@ const takeFile = (into: Gathered, domain: Domain, file: string): void => {
 
 /** Reads every truth of `knowledge` (contexts/) that `wants` takes, else all of them. A file that is not its form is a fault and is left out. */
 export const readTruthTree = (knowledge: string, wants: Wants = () => true): TruthTree => {
-    const into: Gathered = { knowledge, wants, families: grammarFamilies(join(knowledge, "grammar")), abouts: new Map(), constraints: [], truths: [], faults: [] }
+    const into: Gathered = { knowledge, wants, families: grammarFamilies(join(knowledge, "grammar")), abouts: new Map(), truths: [], faults: [] }
     const filesOf = (folder: string): string[] => yamlUnder(join(knowledge, folder)).map((path) => relative(knowledge, path).replaceAll("\\", "/"))
     for (const domain of DOMAINS) for (const file of filesOf(domain)) takeFile(into, domain, file)
-    for (const file of filesOf("constraints")) take(into, file, constraint, (data, lines) => void into.constraints.push({ ...data, job: posix.basename(file, ".yaml"), file, lines }))
     return into
 }
 

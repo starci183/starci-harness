@@ -3,7 +3,7 @@ code: DISCIPLINE-4
 answer: It shows no real person and no brand of others.
 rows:
 - when: it is a picture of the project
-  then: '`starci app draw` makes it from the app''s brand and a shot of its own, into the statics folder beside its `<name>.prompt.yaml`; the app reads it by a statics
+  then: 'it is drawn from the app''s brand and a shot of its own, by the one road of `media/brand/one-road`, into the statics folder beside its `<name>.prompt.yaml`; the app reads it by a statics
     key, never a committed copy'
 - {when: the product makes it while running, then: 'a draft in object storage, public only after a person approves it'}
 held: [ui/judge/source/mascot, review]

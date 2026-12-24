@@ -2,7 +2,7 @@ ask: What do I do when I remove, replace or rename something of the harness?
 answer: The old form goes completely, in one change, and each app follows when it takes the version.
 do:
   - Say what replaces it. If an app would lose something it does today, stop; the owner decides (`update/rule/owner-question`).
-  - "Find every use by its name: callers, specs, documents, skills, hooks, workflows, templates and generated tables here; then the apps, which you only search."
+  - "Find every use by its name: callers, specs, documents, flows, hooks, skills, workflows, templates and generated tables here; then the apps, which you only search."
   - "Delete it everywhere: code, types, exports, fixtures, baselines, lint rules, enforcer and catalog rows, documents and every link to it. A new name replaces the old one
     in all these places."
   - Rewrite the truths and pages that own the concept to describe what exists now (`update/rule/present-tense`).
@@ -15,7 +15,7 @@ never:
   - a removal held back until every app has moved; the apps stay on their pins
 held:
   - "the compiler: a missing export"
-  - "starci contexts anchor: a link to a section or a truth that is gone"
-  - "HFS_DOC_COMMAND_UNKNOWN: an app document that names a command that is gone"
+  - "ANCHOR_DANGLING: a link to a section or a truth that is gone"
+  - "HFS_DOC_COMMAND_UNKNOWN, ANATOMY_COMMAND_UNKNOWN: an app document, a flow or a hook that names a command that is gone"
   - review
 see: [update/grammar/remove-or-rename, update/app/take-version]

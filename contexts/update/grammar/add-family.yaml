@@ -4,4 +4,4 @@ do:
   - Read what every grammar provides, `contexts/grammar/role`, and what HeroUI ships and a grammar must keep, `contexts/grammar/vendor`.
   - Add the family to `families` of `grammar/about.yaml` and fill its folder with the same truths as the other families, `why/`, `look/` and `page/`.
   - Give it a root, a `dna.ts` and a sheet of its own in `packages/grammar/src/<id>/`, and nothing that Common owns (`grammar/rule/base/base.common`).
-held: ["starci contexts anatomy: a look file one family has and the other lacks", review]
+held: ["ANATOMY_LOOK_PAIR: a look file one family has and the other lacks", review]

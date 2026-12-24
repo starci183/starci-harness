@@ -1,5 +1,5 @@
 ask: "How is production mended when CI cannot be waited for?"
 answer: >-
-  By the owner: `starci app stack deploy --env <env> --urgent --reason "<text>" --execute` from their machine. It runs the types and the build,
-  tags, builds the images here and deploys them.
+  By the owner, from their machine, with the reason written down. The types and the build run, the commit is tagged, its images are built there and
+  deployed.
 see: [release/deploy/urgent-floor, release/deploy/urgent-after]

@@ -5,4 +5,4 @@ rows:
   - { when: "`generated`", then: "copies made from an owner in `contexts/`" }
   - { when: "`holds`, `rule`", then: "what lies there and the rule it serves" }
   - { when: "`enforce`, `exceptions`", then: "`target` is a law whose exceptions name a file, `until`, `owner` and `why`; a gate slot has none" }
-held: [starci check shape]
+held: ["cli/src/core/check/shape-scan.ts"]

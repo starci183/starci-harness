@@ -1,6 +1,6 @@
 ask: What does harness slot packages.grammar-tools hold?
 data:
-  order: 590
+  order: 600
   path:
     - "packages/grammar/scripts/*.mts"
     - "packages/grammar/scripts/lint/*.mts"

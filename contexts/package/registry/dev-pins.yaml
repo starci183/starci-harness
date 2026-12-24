@@ -2,8 +2,8 @@ ask: May local-registry pins be committed and pushed?
 answer: >-
   Only when the committed `hfs.json` declares `"deps": { "devAllowsLocalRegistry": true }`: exact local pins and their lock entries go to `dev` and to lane branches.
 rows:
-  - { when: "such a push", then: "`--push-refs` accepts DEPS_PIN_UNPUBLISHED for an exact version the local registry serves, DEPS_LOCAL_REGISTRY_COMMITTED for references to it only, and DEPS_LOCK_INTEGRITY, and prints one `dev-local:` note" }
-  - { when: "main, a release branch, a tag, `release push`, `app release`, a prod deploy", then: "no dev target, everything keeps refusing: restore first (`package/registry/restore`)" }
+  - { when: "such a push", then: "an exact version the local registry serves passes, with its lock entries; the gate prints one `dev-local:` note" }
+  - { when: "main, a release branch, a tag, a prod deploy", then: "no dev target, everything keeps refusing: restore first (`package/registry/restore`)" }
   - { when: "an environment variable to widen it", then: none exists }
-  - { when: "a landing on dev (lane, batch, hotfix, `starci dev promote`) whose lockfile names a registry of this machine", then: "the commit says `[skip ci]` and no run is watched; the first landing with npm pins runs CI again" }
-held: ["DEPS_PIN_UNPUBLISHED", "DEPS_LOCK_INTEGRITY"]
+  - { when: "a landing on dev (a lane, a batch, a hotfix, a promotion) whose lockfile names a registry of this machine", then: "the commit says `[skip ci]` and no run is watched; the first landing with npm pins runs CI again" }
+held: ["DEPS_PIN_UNPUBLISHED", "DEPS_LOCAL_REGISTRY_COMMITTED", "DEPS_LOCK_INTEGRITY"]

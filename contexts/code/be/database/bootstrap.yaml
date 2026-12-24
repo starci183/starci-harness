@@ -3,7 +3,7 @@ answer: The superuser step of the harness, never a person by hand and never a mi
 rows:
   - { when: "the roles, the schema and what the app and readonly roles may see", then: "at every deploy, before the first migration" }
   - when: "`db/bootstrap.sql`: the schemas all databases share, `auth.users`, the roles of the platform"
-    then: once for each PostgreSQL database; `db migrate` refuses an empty one without them (`DB_SHARED_BOOTSTRAP_MISSING`)
+    then: once for each PostgreSQL database; a migration of an empty one without them is refused (`DB_SHARED_BOOTSTRAP_MISSING`)
   - { when: table rights of the app role, then: the migration that makes the table grants them }
   - { when: a new login, then: gets a password made on the server; one the owner sealed is set from custody and never printed }
   - when: "`anon`, `authenticated`, `service_role`"

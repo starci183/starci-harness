@@ -1,10 +1,19 @@
 ask: "Where does a rule go that a machine could decide?"
 answer: >-
+<<<<<<< HEAD
   Into the machine that owns its kind, once: lint for a code pattern, `starci app check` for the tree, a spec for the behaviour of the back end. Its
   law gets a file in `contexts/hfs/rule/` with its enforcer, which goes
+=======
+  Into the machine that owns its kind, once: lint for a code pattern, the app check for the tree, a spec for the behaviour of the back end. Its
+  law gets a row with its enforcer in both catalogs, `contexts/hfs/rule` and `contexts/hfs/rule`, and leaves both
+>>>>>>> lane/contexts-grammar
   when its check goes; the truth keeps the reason and names the enforcer under `held`. A check that
   demands something also refuses its absence.
 why: A check that judges only what exists lets work pass by leaving the thing out or putting it elsewhere.
 see: [lane/lint/one-check, lane/lint/lint-or-test, update]
+<<<<<<< HEAD
 held: ["`starci contexts anatomy`: one rule covers one condition"]
+=======
+held: ["the gate of `contexts/`: the two catalogs agree"]
+>>>>>>> lane/contexts-grammar
 code: PROJECT-LINT-1

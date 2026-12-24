@@ -2,7 +2,7 @@ ask: What does harness slot cli.package hold?
 data:
 
   # --- the one CLI: cli/
-  order: 490
+  order: 500
   path: "cli/{package.json,package-lock.json,README.md,tsconfig.json,tsconfig.build.json,eslint.config.ts}"
   presence: required
   requires:

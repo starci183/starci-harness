@@ -1,5 +1,5 @@
 ask: May a brand base be written as one text?
 answer: >-
-  Yes: `{ version, text }` in place of the fields is a base too, rendered as the text, a blank line, then the shot. With fields, `starci app draw`
-  writes the block itself in the order of the field table.
+  Yes: `{ version, text }` in place of the fields is a base too, rendered as the text, a blank line, then the shot. With fields, the block is
+  written in the order of the field table.
 see: [media/brand/base-fields]

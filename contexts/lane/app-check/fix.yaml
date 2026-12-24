@@ -1,2 +1,2 @@
-ask: "How do I let the linters repair what they can?"
-answer: "`starci app check --gate lint --fix`: ESLint and stylelint write, then the check judges the result like any edit."
+ask: "May the linters repair what they find?"
+answer: "Yes, what ESLint and stylelint can write by themselves. The check then judges the result like any edit."

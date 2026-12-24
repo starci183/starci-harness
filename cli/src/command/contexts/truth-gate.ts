@@ -1,9 +1,12 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { DOMAINS, ROOT_ROLE, namesOf } from "../../shared/truth-tree.js"
-import type { LawData, Truth, TruthFault, TruthTree } from "../../shared/truth-tree.js"
-import { commandFindings } from "./truth-commands.js"
+import type { FlowTree } from "../../shared/flow-tree.js"
+import type { LawData, Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { AnyVerb } from "../../shared/verb.js"
+import { filesUnder } from "../../shared/yaml-form.js"
+import type { FormFault } from "../../shared/yaml-form.js"
+import { judgeFlows } from "./flow-gate.js"
 
 /**
  * Judges the truths of contexts/: one file asks one question and answers it in one way, nobody writes it a second time, and every name it
@@ -11,11 +14,11 @@ import type { AnyVerb } from "../../shared/verb.js"
  */
 
 /** What is wrong, by kind; anatomy-gate.ts gives each its code. */
-export interface TruthFinding extends TruthFault {
-    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "index" | "constraint" | "command-unknown" | "command-unnamed"
+export interface TruthFinding extends FormFault {
+    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "index" | "flow" | "command-unknown" | "command-unnamed" | "command-in-truth"
 }
 
-/** The most lines of a truth, and of one with steps or data; a constraint is a list as short as a truth. */
+/** The most lines of a truth, and of one with steps or data. */
 const MAX_LINES = { truth: 40, listed: 60 } as const
 /** The most folders between a domain and a file. */
 const MAX_FOLDERS = 3
@@ -32,6 +35,9 @@ const wordsOf = (text: string): string[] => text.toLowerCase().match(/[a-z0-9][a
 const meet = (left: Truth, right: Truth): boolean => left.family === undefined || right.family === undefined || left.family === right.family
 
 const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|R\d+|DNA(?:-[A-Z0-9]+)+)$/
+
+/** An article makes a name a sentence, and a path is read at once. */
+const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
 
 /** What is wrong with the way a truth answers. */
 const answerFault = ({ doc, kind }: Truth): string | undefined => {
@@ -54,6 +60,7 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
             ...(answer === undefined ? [] : [answer]),
             ...(/\]\([^)]*\)/.test(JSON.stringify({ ...doc, data: undefined })) ? ["holds a Markdown link: name a truth by its path in backticks"] : []),
             ...(NAME.test(short) ? [] : [`is named ${short}: a name is lower case with hyphens and says what is asked`]),
+            ...(ARTICLE.test(short) ? [`is named ${short}: a name is a short noun or verb without a, an or the, so version-of-a-package is package-version`] : []),
             ...(folders > MAX_FOLDERS ? [`lies ${String(folders)} folders below its domain and may lie ${String(MAX_FOLDERS)}`] : []),
         ].map((detail) => finding("truth-form", file, detail))
     })
@@ -66,10 +73,7 @@ const isTable = (data: unknown): boolean => {
 
 const longFindings = (tree: TruthTree): TruthFinding[] => {
     const long = (file: string, lines: number, most: number): TruthFinding[] => (lines <= most ? [] : [finding("truth-long", file, `has ${String(lines)} lines and may have ${String(most)}: it answers more than one question, so split it`)])
-    return [
-        ...tree.truths.filter(({ kind, doc }) => kind !== "choice" && !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed)),
-        ...tree.constraints.flatMap(({ file, lines }) => long(file, lines, MAX_LINES.truth)),
-    ]
+    return tree.truths.filter(({ kind, doc }) => kind !== "choice" && !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed))
 }
 
 const answerOf = ({ doc }: Truth): string => [doc.answer ?? "", ...(doc.rows ?? []).flatMap((row) => [row.when, row.then])].join(" ")
@@ -113,13 +117,13 @@ const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
 const DOMAIN_NAMES = DOMAINS.join("|")
 /** Not the folder contexts/ of the CLI's own code, `core/contexts/` or a relative `./contexts/`. */
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
-/** A path that names a truth, a folder of truths or another file of contexts/, in backticks or with `contexts/` before it. */
-const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES})/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
+/** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. */
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows|hooks/(?:start|end))/[\\w./-]*[\\w-](?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
 const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
 
-/** Says of a name whether a truth, a folder of truths, a constraint, a page of the index or a file of the harness has it. */
+/** Says of a name whether a truth, a folder of truths, a flow, a page of the index or a file of the harness has it. */
 const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolean) => {
-    const known = new Set<string>(["index", "constraints"])
+    const known = new Set<string>(["index"])
     for (const truth of tree.truths) {
         for (const name of namesOf(truth)) {
             known.add(name)
@@ -130,7 +134,7 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
     }
     return (name) => {
         const plain = name.replace(/^contexts\//, "").replace(/\/$/, "")
-        return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || existsSync(join(knowledge, "..", name))
+        return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || ["", ".yaml"].some((end) => existsSync(join(knowledge, "..", `${name}${end}`)))
     }
 }
 
@@ -178,23 +182,18 @@ const lookFindings = (tree: TruthTree): TruthFinding[] => {
     ])
 }
 
-const filesUnder = (dir: string, accept: RegExp): string[] =>
-    existsSync(dir)
-        ? readdirSync(dir, { recursive: true, withFileTypes: true })
-              .filter((entry) => entry.isFile() && accept.test(entry.name) && !entry.parentPath.includes("node_modules"))
-              .map((entry) => join(entry.parentPath, entry.name).replaceAll("\\", "/"))
-        : []
-
 /** The pages written by hand, and the yaml files no reader takes. */
-const strayFindings = (knowledge: string): TruthFinding[] =>
-    filesUnder(knowledge, /\.(?:md|ya?ml)$/)
+const strayFindings = (knowledge: string): TruthFinding[] => [
+    ...["flows", "hooks"].flatMap((folder) => filesUnder(join(knowledge, "..", folder), /\.md$/)).map((path) => finding("page-by-hand", relative(knowledge, path).replaceAll("\\", "/"), "is a page among the flows and hooks: each of them is a yaml file, and what holds is a truth of contexts/")),
+    ...filesUnder(knowledge, /\.(?:md|ya?ml)$/)
         .map((path) => relative(knowledge, path).replaceAll("\\", "/"))
         .flatMap((file) => {
             const folder = file.split("/")[0] ?? ""
             if (folder === "index") return []
             if (file.endsWith(".md")) return [finding("page-by-hand", file, "is a page outside contexts/index/: write each truth of it as a yaml file of its domain and delete the page")]
-            return folder === "constraints" || (DOMAINS as readonly string[]).includes(folder) ? [] : [finding("truth-form", file, `lies in no domain: contexts/ holds ${DOMAINS.join("/, ")}/, constraints/ and index/`)]
-        })
+            return (DOMAINS as readonly string[]).includes(folder) ? [] : [finding("truth-form", file, `lies in no domain: contexts/ holds ${DOMAINS.join("/, ")}/ and index/`)]
+        }),
+]
 
 /** What outside contexts/ names a truth: what an agent, a person or a lint message reads; specs make up their own names. */
 const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
@@ -205,30 +204,31 @@ const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
     ["packages", /(?<!\.spec|\.test|\.d|CHANGELOG)\.(?:ts|mts|tsx|css|md|ya?ml|json)$/],
 ]
 const READER_FILES = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md"]
-const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]`, "g")
+const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]|(?<![\\w/-])(?:(?:\\.\\./)+)?(?:flows|hooks/(?:start|end))/[\\w-]+\\.yaml`, "g")
 
-/** The names of contexts/ other files of the harness use that lead nowhere; one cut off before a `<side>` and an import are no names. */
+/** The names of contexts/, flows/ and hooks/ other files of the harness use that lead nowhere; one cut off before a `<side>` and an import are no names. */
 const readerFindings = (knowledge: string, isThere: (name: string) => boolean): TruthFinding[] => {
     const root = join(knowledge, "..").replaceAll("\\", "/")
     const files = [...READER_FILES.map((file) => `${root}/${file}`).filter((file) => existsSync(file)), ...READERS.flatMap(([folder, accept]) => filesUnder(join(root, folder), accept))]
     return files
         .filter((file) => !file.includes("/dist/"))
         .flatMap((file) => {
-            const lost = [...new Set((readFileSync(file, "utf8").match(CITED) ?? []).filter((name) => !/(?:-|\.js)$/.test(name) && !isThere(name)))]
+            const lost = [...new Set((readFileSync(file, "utf8").match(CITED) ?? []).map((name) => name.replace(/^(?:\.\.\/)+/, "")).filter((name) => !/(?:-|\.js)$/.test(name) && !isThere(name)))]
             return lost.map((name) => finding("truth-see", `../${posix.relative(root, file)}`, `names ${name}, which is not there`))
         })
 }
 
-/** What the gate needs beside the tree: the commands of this build. */
+/** What the gate needs beside the tree: the flows and hooks, the commands of this build, and the rules hfs/rule still holds in one file. */
 export interface TruthContext {
+    readonly flows: FlowTree
     readonly verbs: readonly AnyVerb[]
 }
 
-/** Everything wrong with the truths under `knowledge` (contexts/) and with what the harness calls them. */
-export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs }: TruthContext): TruthFinding[] => {
+/** Everything wrong with the truths under `knowledge` (contexts/), with the flows and hooks beside it and with what the harness calls them. */
+export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, isRule }: TruthContext): TruthFinding[] => {
     const isThere = resolver(knowledge, tree)
     return [
-        ...tree.faults.map((fault) => finding(fault.file.startsWith("constraints/") ? "constraint" : "truth-form", fault.file, fault.detail)),
+        ...tree.faults.map((fault) => finding("truth-form", fault.file, fault.detail)),
         ...formFindings(tree),
         ...longFindings(tree),
         ...askedTwice(tree.truths),
@@ -238,6 +238,6 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs }: Truth
         ...lookFindings(tree),
         ...strayFindings(knowledge),
         ...readerFindings(knowledge, isThere),
-        ...commandFindings(tree, verbs),
+        ...judgeFlows(knowledge, tree, flows, verbs),
     ]
 }

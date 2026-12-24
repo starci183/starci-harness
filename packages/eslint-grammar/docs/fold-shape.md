@@ -1,6 +1,6 @@
 # A fold states its answer, stops at two levels and hides nothing that is wrong
 
-Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/structure/fold/place-of-a-part.yaml`.
+Law module: `fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/structure/fold/part-place.yaml`.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline. There is no allowlist and no option.
 

@@ -46,7 +46,7 @@ export const stdinSecrets = (names: string, text: string): Record<string, string
  * script file as root (`sudo -n` when the sealed login is the ops user) over the server's sealed login, streams its stdout and stderr
  * (redacted), and appends one line to `<runtime>/vps-exec.log`. `--stdin-env A,B` reads one value per line from the local stdin and hands each
  * to the script as an exported variable on ssh's stdin (stdinSecrets), so a pipe from `sops -d` reaches the server and nowhere else; the log keeps the names. Without --execute it prints the script and its sha256 and runs nothing. A
- * script that repeats becomes a primitive in a lane (skills/install-vps).
+ * script that repeats becomes a primitive in a lane (flows/server.yaml).
  */
 export const vpsExecVerb = defineVerb({
     path: ["vps", "exec"],

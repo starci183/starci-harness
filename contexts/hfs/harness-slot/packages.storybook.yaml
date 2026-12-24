@@ -1,6 +1,6 @@
 ask: What does harness slot packages.storybook hold?
 data:
-  order: 670
+  order: 680
   path: "packages/grammar/.storybook/*.{ts,tsx}"
   presence: optional
   holds: the Grammar's Storybook configuration

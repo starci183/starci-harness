@@ -1,5 +1,5 @@
 ask: How are the pictures of a shape taken?
 answer: >-
-  `gallery-shooter --shapes` (`@starci/gallery`) writes `<shape>.<width>.png` beside the record, git-ignored: a page whole, a block or overlay cut
+  The shooter of `@starci/gallery`, told to take shapes (`--shapes`), writes `<shape>.<width>.png` beside the record, git-ignored: a page whole, a block or overlay cut
   out of its page. `--skeletons` writes `<shape>.loading.<width>.png`, for the skeleton check only. The gallery's Shape view shows them with the
   review.

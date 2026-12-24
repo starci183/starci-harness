@@ -1,0 +1,9 @@
+ask: What belongs to a change of a `@starci` package?
+answer: >-
+  In a lane of the harness: the change, and in its last commit the version of that package alone with a `## <version>` section in its CHANGELOG, one line for what changed and `App
+  follow-up:` with the edit an app has to make, or `none`. The CI train promotes and publishes it.
+rows:
+  - { when: a package that does not need the new API, then: keeps its version }
+  - { when: an app that uses it, then: raises the pin of the edited package only }
+held: [review]
+see: [lane/land/package-version, package/registry/route]

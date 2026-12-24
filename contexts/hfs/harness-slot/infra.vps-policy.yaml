@@ -1,6 +1,6 @@
 ask: What does harness slot infra.vps-policy hold?
 data:
-  order: 430
+  order: 450
   path: infra/vps/policy.yaml
   presence: required
   holds: the managed VPS policy; real server declarations and sealed envelopes live only in the private .config/vps/ folder

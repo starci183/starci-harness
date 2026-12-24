@@ -1,6 +1,6 @@
 ask: What does harness slot packages.build-config hold?
 data:
-  order: 560
+  order: 570
   path:
     - "packages/<name>/{tsconfig.json,tsconfig.*.json,eslint.config.ts,stylelint.config.ts}"
     - "packages/<name>/scripts/*.ts"

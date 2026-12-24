@@ -1,5 +1,5 @@
 ask: What proves that the app can start?
-answer: "`starci app check --gate wiring`: it compiles the real AppModule graph after it scanned it for rings. A pattern the app declares is proven by
+answer: "The gate `wiring`: it compiles the real AppModule graph after it scanned it for rings. A pattern the app declares is proven by
   integration specs besides."
 rows:
   - when: a module that boots the app on stubbed ports, declared in `sides.be.apps[].boot`

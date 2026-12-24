@@ -1,6 +1,6 @@
 ask: What does harness slot packages.presets hold?
 data:
-  order: 660
+  order: 670
   path: ["packages/tsconfig/*.json", "packages/tsconfig/config.spec.ts"]
   presence: optional
   holds: the strict TypeScript presets base, be, build, next and e2e

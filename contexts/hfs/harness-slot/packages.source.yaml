@@ -1,6 +1,6 @@
 ask: What does harness slot packages.source hold?
 data:
-  order: 570
+  order: 580
   path: "packages/<name>/src/"
   presence: required
   per: "packages/<name>/"

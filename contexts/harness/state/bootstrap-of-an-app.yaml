@@ -1,7 +1,0 @@
-ask: What does an app write in its AGENTS.md about the harness?
-do:
-  - "\"Before planning or editing, read `<harness>/contexts/index/main.md` whole, then the constraints file of your job.\" `<harness>` is the absolute path of the checkout."
-  - "\"Run the harness as `node <harness>/cli/dist/main.js`, or `starci` when linked. With no checkout on this machine run `npx starci-harness <verb>` with STARCI_LOCAL_ROOT set, and read the contexts in the
-    folder of that package.\""
-  - "\"Harness state lives under `<harness>/.runtime` or STARCI_LOCAL_ROOT, never in this repository; `.starcistacks/` here is product content only: the stacks and the Work.\""
-held: [review]

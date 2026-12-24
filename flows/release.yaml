@@ -1,0 +1,28 @@
+when: "you release, deploy or roll back an app or the harness, restore its data, run a one-off job on it, or a pipeline is red"
+guideline:
+  - { know: "what your role may do, and what waits for the owner", where: every-task, missing: stop }
+  - { know: "which commit and version may go out, what has to be green, and which release waits for a person", where: release/train, missing: stop }
+  - { know: "how `dev`, `main` and an integration branch stand to each other", where: lane/branch, missing: stop }
+  - { know: "when a migration runs, what it may do to the data, and the way back", where: release/migration, missing: stop }
+  - { know: "how the target is declared, and who deploys to it", where: release/target, missing: stop }
+  - { know: "the order of a deploy, who may stop it, the urgent way, and what proves it", where: release/deploy, missing: stop }
+  - { know: "how the secrets of an environment are declared and who may open them", where: project/secrets, missing: stop }
+  - { know: "what CI runs for which event, and how a red run is read", where: release/ci, missing: stop }
+  - { know: "how the harness and its packages reach npm", where: harness/publish, missing: leave }
+steps:
+  - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at that tag"
+  - do: "`git fetch origin --tags`, then `gh run list --commit <sha>`: take over what is done for this same commit, follow what already runs, start neither a second time"
+  - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself. `starci app auto-release` without `--execute` says what it
+      would release; its log is `<lanes>/_land-status/_dev-ci/<sha>.log`"
+  - do: "the harness: its train releases by itself after a green `ci` of `dev`: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`"
+  - do: "a unit with `deploy.auto` is deployed by the run of the tag: follow it. Any other first shows its tag green, its images there, the unit before it proven and no pause set. Swarm:
+      `starci app stack deploy --env <env>/<stack> --tag <tag>`, read the plan, then with `--execute`. k3s: `gh workflow run k3s-deploy.yml --ref <tag> -f environment=<env> -f stack=<stack>
+      -f operation=deploy -f tag=<tag>`, or from a machine that reaches it `starci app stack preflight --env <env>/<stack> --execute`, then the same `starci app stack deploy` with `--rollback-on-fail`"
+  - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
+  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, then `starci app db restore`, dry, then with `--execute`"
+  - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first account too), dry, then with
+      `--execute`. What the app declares besides runs by its own workflow and runbook"
+  - do: "an integration branch goes to `dev` when the owner asks: `starci lane promote --dir <app> --from <branch>` lists what would arrive, then with `--execute`.
+      Any other branch of an app that is neither `dev` nor a lane is pushed with `starci app push`"
+  - do: "a red pipeline: `gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it. Run the same gate here, `starci app check --gate <name>`, mend the cause in a stage
+      of its own on `dev`, and let the newer commit release"

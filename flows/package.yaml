@@ -1,0 +1,21 @@
+when: "you add or raise a library, or an app takes a new version of the harness or of a `@starci` package"
+paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
+after: [harness, grammar]
+guideline:
+  - { know: "which library does the job, and its exact version", where: package/stack, missing: stop }
+  - { know: "from which registry it comes, which pins may be committed, and what an app does to go back to npm", where: package/registry, missing: stop }
+  - { know: "how an app takes a version, and what is looked at after one of the Grammar", where: update/app, missing: stop, cli: starci app check }
+steps:
+  - do: "read the CHANGELOG from the version the app has to the one it takes. `App follow-up:` is the work list; of the Grammar note the `Look:` lines too, and the records in
+      `gallery/shapes` that had no settled review before you came: they are not yours"
+  - do: "a version of the `@starci` family: `starci npm install-local <package>... --execute`, from the registry of this computer. When it is not there yet, `starci npm publish-local
+      --execute` in the worktree of the repository that makes the package"
+  - do: "any other library: `starci npm install <package>@<version>` in the folder of the `package.json` that needs it, with `--dev` for one only the build uses"
+  - do: "generate before you judge, when the app has the script: `starci npm run codegen --kind build`. Without it every use of a generated type is red"
+  - run: starci app check
+  - do: "red: each finding names the file, what is wrong and what is expected. Edit the code by hand until it is green; a file the app has to match is copied from the text the finding prints"
+  - do: "a version of the Grammar: `starci test shoot` for the shapes it can reach, then `starci test ui-review --all --out <folder>`; open each picture that differs, and let
+      `contexts/update/app/take-grammar-version.yaml` decide what becomes of it"
+  - do: "a message was unclear or a follow-up line was missing: mend it in the harness, by the flow `harness`, before the next app starts"
+  - do: "`hfs.json` does not declare `deps.devAllowsLocalRegistry`: go back to npm before the commit, `starci npm install-local --restore` in the worktree that installed, then raise each
+      pin to the version npm serves. When it does, `dev` keeps the local pins and the release goes back"

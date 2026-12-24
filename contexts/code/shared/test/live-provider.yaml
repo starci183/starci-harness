@@ -1,9 +1,11 @@
-ask: How is a spec against a live provider run?
+ask: Where does a spec against a live provider get its keys?
 answer: >-
-  Its `useSandbox` declares string-literal key names (inline or in a `const` of the spec or a relative module), and only
-  that run's environment gets them from the app's custody (`.starcistacks/<env>/<stack>` sealed members). An agent runs it only
-  with `starci test live <spec...>`.
+  From the app's custody alone (the sealed members of `.starcistacks/<env>/<stack>`), and only the environment of that one run gets them. Its
+  `useSandbox` declares the names of the keys as string literals, inline or in a `const` of the spec or of a relative module.
 rows:
-  - { when: a key is missing, then: "seal it with `starci app secret set <env> <member> <KEY> --from-host <KEY>`, never write it in a file or the spec; report it by name without its value" }
+  - { when: a key is missing, then: "it is sealed from this host, never written in a file or in the spec, and reported by its name without its value" }
   - { when: a run is outside custody, then: "`TEST_WORLD_NOT_DECLARED`" }
+never:
+  - "a live spec started with jest or npm itself: an agent runs it only through the harness's run for a live provider, which opens the custody"
 held: ["`cli/src/core/testing/custody.ts`"]
+see: [project/work/missing-research]

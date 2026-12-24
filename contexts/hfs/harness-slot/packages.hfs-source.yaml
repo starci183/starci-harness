@@ -1,6 +1,6 @@
 ask: What does harness slot packages.hfs-source hold?
 data:
-  order: 580
+  order: 590
   path:
     - "packages/hfs/{audit,cache,ci,coverage,data,db,desktop,emit,lint,managed,release,scaffold,scripts,stack,uiaudit}/**/*.{mts,cts}"
     - packages/hfs/src/main.mts

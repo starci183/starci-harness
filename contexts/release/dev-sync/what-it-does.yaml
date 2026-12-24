@@ -2,5 +2,5 @@ ask: "How does the dev stack of an app get what has landed?"
 answer: >-
   By the dev sync. A landing marks the app's dev checkout; one runner a checkout waits until no landing has come for `debounceSeconds`, then brings
   the checkout to `origin/dev`, installs, builds, migrates and restarts what changed. Nobody syncs, installs or restarts by hand after a landing.
-held: ["`starci dev sync-runner`", "`cli/src/core/dev`"]
+held: ["`cli/src/core/dev`"]
 see: [release/dev-sync/restarted, release/dev-sync/failed, lane/stack/whose]

@@ -2,7 +2,7 @@ ask: What does harness slot skills.skill hold?
 data:
 
   # --- skills
-  order: 680
+  order: 690
   path: "skills/<skill>/{SKILL.md,references/*.md,kit/*.{css,mjs}}"
   presence: required
   per: "skills/<skill>/"

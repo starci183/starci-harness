@@ -2,6 +2,6 @@ ask: When do statics reach a running dev bucket?
 rows:
   - { when: "the volume is fresh", then: "the full mirror runs on `up`" }
   - { when: "the statics did not change", then: "the digest matches and `up` uploads nothing" }
-  - { when: "the statics changed", then: "`starci dev sync` sees a path a compose service mounts (`declaredImageInputs`, `cli/src/core/dev/declared.ts`), brings the stack up, and `storage-init` adds and overwrites" }
+  - { when: "the statics changed", then: "the dev sync sees a path a compose service mounts (`declaredImageInputs`, `cli/src/core/dev/declared.ts`), brings the stack up, and `storage-init` adds and overwrites" }
 why: Statics must be in the store the app reads, on a fresh machine and after a change, without a step a person can forget.
 held: [review]

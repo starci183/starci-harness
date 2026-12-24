@@ -1,5 +1,4 @@
 ask: "Who takes the locks?"
 answer: >-
-  The verbs themselves: `npm ci`, `npm install`, `lane gate` and the landing. By hand a lane takes only the stack, `starci lane lock stack --
-  <command>`, for exactly the life of that command. A script of an app calls `starci npm ci`, `npm install`, `npm run` or `npm exec`, so its locks
-  and its memory are booked too.
+  The commands of the harness themselves: an install, the gate of a lane and the landing. By hand a lane takes only the stack, for exactly the life
+  of one command. A script of an app installs, builds and runs its tools through the harness, so its locks and its memory are booked too.

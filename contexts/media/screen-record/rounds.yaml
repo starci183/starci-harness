@@ -1,6 +1,6 @@
 ask: How many audit rounds does a screen get?
 answer: >-
   At least 2 and at most 4 a cycle, each running all ten lenses, until every lens of the last is `pass` or `fixed`. Still `open` after round 4 goes
-  to `escalate` (`needs owner: <why>`). A screen looked at again after round 4 opens a new cycle with `starci audit cycle`; `run` records nothing
+  to `escalate` (`needs owner: <why>`). A screen looked at again after round 4 opens a new cycle; nothing is recorded
   past round 4, so a new image never inherits its verdicts.
 held: [UI_AUDIT_ROUNDS_FEW, UI_AUDIT_OPEN, UI_AUDIT_NEEDS_OWNER]

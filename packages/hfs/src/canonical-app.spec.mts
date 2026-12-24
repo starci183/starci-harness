@@ -122,7 +122,7 @@ test('the pre-commit guard refuses a managed file that differs from its template
   fs.writeFileSync(properties, drifted);
   const found = await run(['check', '--staged'], { cwd: root });
   assert.equal(found.code, 1);
-  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff \(harness contexts\/update\/app\/take-version\.md\)$/m);
+  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff \(harness contexts\/update\/app\/take-version\.yaml\)$/m);
   assert.ok(found.out.includes(`\n      -sonar.cpd.exclusions=hand/**\n      +${wanted}\n`), found.out);
   assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the check writes nothing');
 });

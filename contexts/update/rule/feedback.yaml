@@ -5,4 +5,4 @@ never:
   - a log of decisions, a lessons section or a design document beside the owner of the fact
   - a rule that cites a ruling, a log or a date
 held: [review]
-see: [update/harness/mend-a-miss, update/rule/new-check]
+see: [update/harness/mend-miss, update/rule/new-check]
