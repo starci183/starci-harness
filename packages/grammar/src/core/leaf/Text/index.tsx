@@ -17,7 +17,7 @@ export type TextAs = "div" | "p" | "span"
  * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
  */
 export type TextTone = "default" | "muted" | "info" | "success" | "warning" | "danger"
-/** `figure` is the leading value of a region (FONT-5): a price, a total, a count read first, in tabular figures. */
+/** `figure` is the leading value of a region (contexts/ui/structure/type/rank.yaml): a price, a total, a count read first, in tabular figures. */
 export type TextLive = "off" | "polite" | "assertive"
 export type TextOverflow = "wrap" | "truncate" | "clamp-2"
 
@@ -56,7 +56,7 @@ export type TextProps = {
     readonly tabular?: boolean
     /**
      * The unit of a figure (`role="figure"` or `"display.figure"`, 0.64.79): the "/tháng" after a price, the "người" after a count. It
-     * stands right after the value on the value's baseline, lighter than the value (DISCIPLINE-2): the body size and weight in the muted
+     * stands right after the value on the value's baseline, lighter than the value (contexts/ui/structure/rank/key-figure.yaml): the body size and weight in the muted
      * ink, the look of a figure cell's unit in `Section kind="figures"`. It belongs to the figure's one line, so it is never a second,
      * smaller `Text` beside or inside the figure (`starci-grammar/same-line-size` refuses that, and a `unit` on any other role).
      */

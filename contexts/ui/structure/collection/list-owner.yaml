@@ -1,5 +1,4 @@
 ask: What does a list of one kind of thing stand in?
-code: COLLECTION-1
 answer: One `Section kind="list"` of typed rows, wherever it stands, with `Tabs kind="filter"` in its filter slot when it narrows. The section carries the one visible
   heading, the name, the count and the page command. A missing container is a gap of the Grammar, never a card in its place.
 held: [review]

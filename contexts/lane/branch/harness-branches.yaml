@@ -5,4 +5,3 @@ answer: >-
   checkout stands on is the owner's choice; no verb switches it.
 held: [review, "the ruleset of `main`: no force push, no deletion"]
 see: [harness/publish/workflows, lane/check/harness-gate]
-code: PROJECT-BRANCH-3

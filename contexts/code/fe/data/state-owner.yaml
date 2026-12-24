@@ -1,4 +1,3 @@
-code: FE-STATE-1
 ask: Which store owns a piece of state?
 rows:
   - { when: server data, then: its SWR hook (the cache) }

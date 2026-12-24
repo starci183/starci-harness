@@ -1,4 +1,4 @@
-// gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, PROJECT-GALLERY-2). The files are managed
+// gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The files are managed
 // (the managed templates render them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
 //   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app check` and apply what it shows;
 // and the explanation every page carries (`<pages>/<area>/<screen>/explain.md`, read from the work tree because the shots are never tracked):
@@ -6,12 +6,12 @@
 //   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
 //   HFS_APP_GALLERY_SCREEN_FILE        a screen folder holds a file or folder other than 1440.png, 390.png, explain.md and links.json (a state or an agent is its own folder);
 //   HFS_APP_GALLERY_LINKS              a links.json, the flows.json or the routes.json is malformed or names a screen folder or a route that does not exist;
-//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of PROJECT-GALLERY-8 (schema 1, or schema 2 with the place of each region, LAYOUT-7);
+//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/when-used.yaml (schema 1, or schema 2 with the place of each region, contexts/ui/structure/fold/part-place.yaml);
 //   HFS_APP_GALLERY_REGION_LOST        a changed schema 2 screen.yaml drops a region its base version had (rules/gallery-coupling.mts, which has the base);
-// and the coverage of the front end (PROJECT-GALLERY-4), judged from the explain.md files alone (the shots are local evidence):
+// and the coverage of the front end (contexts/media/gallery/route-coverage.yaml), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
 //                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
-// and the design pass drawn before code (PROJECT-GALLERY-6, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
+// and the design pass drawn before code (contexts/media/canvas/purpose.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -32,7 +32,7 @@ import type { Parsed, Repo } from './rule-types.mjs';
 export const GALLERY_FILES = Object.freeze(['package.json', 'index.html', 'README.md', 'vite.config.js']);
 const posix = path.posix;
 
-/** The state shots (`empty-1440.png`) a screen.yaml lists under `shots`: the one extra a screen folder may hold (PROJECT-GALLERY-8). */
+/** The state shots (`empty-1440.png`) a screen.yaml lists under `shots`: the one extra a screen folder may hold (contexts/media/screen-record/when-used.yaml). */
 function stateShotNames(dir: string): Set<string> {
   try {
     const doc = parseYaml(fs.readFileSync(path.join(dir, SCREEN_FILE), 'utf8')) as { shots?: unknown } | null;
@@ -112,7 +112,7 @@ export function screenRouteKeys(repoRoot: string, params: GalleryParams, screens
 }
 
 /**
- * Findings of the coverage (PROJECT-GALLERY-4): every `page.tsx` route of the front end has a screen folder whose explain.md `route` matches it, or a reasoned exclusion in
+ * Findings of the coverage (contexts/media/gallery/route-coverage.yaml): every `page.tsx` route of the front end has a screen folder whose explain.md `route` matches it, or a reasoned exclusion in
  * `gallery/routes.json`. A missing screen is HFS_APP_GALLERY_ROUTE_MISSING (`local`: report-only in `--env local`, an error in `--env prod`); an unreadable `routes.json`
  * and an exclusion of a route the front end does not have are HFS_APP_GALLERY_LINKS.
  */
@@ -122,28 +122,28 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   const findings = [];
   const file = `${params.dir}/routes.json`;
   const { exclusions, problem } = routeExclusions(readText(repoRoot, file));
-  if (problem !== null) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} ${problem} (PROJECT-GALLERY-4)`));
+  if (problem !== null) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} ${problem} (contexts/media/gallery/route-coverage.yaml)`));
   const stale = staleExclusions(exclusions, routes);
-  if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (PROJECT-GALLERY-4)`));
+  if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-coverage.yaml)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
-  // a page record of schema 2 covers the route its `at` names (PROJECT-GALLERY-12)
+  // a page record of schema 2 covers the route its `at` names (contexts/media/shape/review.yaml)
   for (const { id, kind, file: record, doc } of shapeRecords(repoRoot, params)) {
     if (kind !== 'page' || doc === null || typeof doc['at'] !== 'string') continue;
     const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(typeof doc['app'] === 'string' ? { app: doc['app'] } : {}) });
     if (resolved.key !== null) covered.add(resolved.key);
     if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: doc['at'] });
   }
-  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (PROJECT-GALLERY-4)`, { local: true }));
+  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
   for (const route of routes) {
     if (covered.has(route.key) || excluded.has(route.key)) continue;
-    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write ${params.dir}/shapes/pages/<Name>/shape.yaml whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (PROJECT-GALLERY-4)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write ${params.dir}/shapes/pages/<Name>/shape.yaml whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
   }
   return findings;
 }
 
 /**
- * Findings of the pages (PROJECT-GALLERY-2): the layout of every screen folder, a screen.yaml or explain.md beside any shot with its front matter, the targets of every links.json and of flows.json.
+ * Findings of the pages (contexts/media/gallery/explain-regions.yaml): the layout of every screen folder, a screen.yaml or explain.md beside any shot with its front matter, the targets of every links.json and of flows.json.
  */
 function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file: string) => boolean) {
   const findings = [];
@@ -152,46 +152,46 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
   const missingScreens = (list: string[]): string => `${named(list)}, which ${list.length === 1 ? 'is not a screen folder' : 'are not screen folders'} of ${params.pages}/`;
   for (const name of loose) {
     const file = `${params.pages}/${name}`;
-    if (inScope(file)) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${file} sits outside a screen folder: a file belongs in ${params.pages}/<area>/<screen>/ (PROJECT-GALLERY-2)`));
+    if (inScope(file)) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${file} sits outside a screen folder: a file belongs in ${params.pages}/<area>/<screen>/ (contexts/media/gallery/explain-regions.yaml)`));
   }
   for (const { area, screen, shots, stray } of screens) {
     const folder = `${params.pages}/${area}/${screen}`;
     const file = `${folder}/explain.md`;
     if (!inScope(file) && !inScope(`${folder}/${SCREEN_FILE}`)) continue;
-    if (stray.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', folder, `${folder} holds ${stray.map((name) => `"${name}"`).join(', ')}: a screen folder holds only ${[...SHOT_FILES, SCREEN_FILE, 'links.json'].join(', ')} (and the state shots its screen.yaml lists) and no folder; a state or an agent variant is its own screen folder (PROJECT-GALLERY-2)`));
+    if (stray.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', folder, `${folder} holds ${stray.map((name) => `"${name}"`).join(', ')}: a screen folder holds only ${[...SHOT_FILES, SCREEN_FILE, 'links.json'].join(', ')} (and the state shots its screen.yaml lists) and no folder; a state or an agent variant is its own screen folder (contexts/media/gallery/explain-regions.yaml)`));
     const links = jsonOf(repoRoot, `${folder}/links.json`);
-    if (links.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is not JSON (PROJECT-GALLERY-2)`));
+    if (links.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is not JSON (contexts/media/gallery/explain-regions.yaml)`));
     else if (links.kind === 'ok') {
       const targets = linkTargets(links.value);
-      if (targets === null) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is a list (or { "links": [...] }) of { "to": "<area>/<screen>", "x", "y", "w", "h" } hotspots; an entry has no text "to" (PROJECT-GALLERY-2)`));
-      else if (dangling(targets, known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json points at ${missingScreens(dangling(targets, known))} (PROJECT-GALLERY-2)`));
+      if (targets === null) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json is a list (or { "links": [...] }) of { "to": "<area>/<screen>", "x", "y", "w", "h" } hotspots; an entry has no text "to" (contexts/media/gallery/explain-regions.yaml)`));
+      else if (dangling(targets, known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', `${folder}/links.json`, `${folder}/links.json points at ${missingScreens(dangling(targets, known))} (contexts/media/gallery/explain-regions.yaml)`));
     }
     const source = screenSource(folder, (rel) => readText(repoRoot, rel));
     if (source === null) {
-      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); schema: ${SCREEN_SCHEMA}, each section with its place (PROJECT-GALLERY-8, LAYOUT-7)`));
+      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); schema: ${SCREEN_SCHEMA}, each section with its place (contexts/media/screen-record/when-used.yaml, contexts/ui/structure/fold/part-place.yaml)`));
       continue;
     }
     if (source.kind === 'yaml') {
-      if (readText(repoRoot, file) !== null) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${folder} holds both ${SCREEN_FILE} and explain.md: ${SCREEN_FILE} replaces explain.md, delete it (PROJECT-GALLERY-8)`));
+      if (readText(repoRoot, file) !== null) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${folder} holds both ${SCREEN_FILE} and explain.md: ${SCREEN_FILE} replaces explain.md, delete it (contexts/media/screen-record/when-used.yaml)`));
       const parsed = parseScreen(readText(repoRoot, source.file) ?? '', `${area}/${screen}`);
       // the one UI-audit requirement left: the screen.yaml is well formed, its audit block included; what the audit found is evidence, not a finding
       const invalid = parsed.parseError !== null ? [parsed.parseError] : [...parsed.doc, ...parsed.audit];
-      if (invalid.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_INVALID', source.file, `${source.file} ${invalid.slice(0, 6).join('; ')}${invalid.length > 6 ? `; and ${invalid.length - 6} more` : ''} (PROJECT-GALLERY-8)`));
+      if (invalid.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_INVALID', source.file, `${source.file} ${invalid.slice(0, 6).join('; ')}${invalid.length > 6 ? `; and ${invalid.length - 6} more` : ''} (contexts/media/screen-record/when-used.yaml)`));
     }
     const explanation = source.explanation;
     const lacking = missingFrontMatter(explanation);
     const declared = explanation.meta['area'] ?? '';
     const problems = [...(lacking.length > 0 ? [`the front matter lacks ${lacking.join(', ')}`] : []), ...(declared !== '' && declared !== area ? [`its area "${declared}" is not the folder's "${area}"`] : [])];
-    if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_FRONT_MATTER', source.file, `${file}: ${problems.join('; ')} (PROJECT-GALLERY-2)`, { level: 'warning' }));
+    if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_FRONT_MATTER', source.file, `${file}: ${problems.join('; ')} (contexts/media/gallery/explain-regions.yaml)`, { level: 'warning' }));
   }
   const flowsFile = `${params.dir}/flows.json`;
   if (inScope(flowsFile)) {
     const flows = jsonOf(repoRoot, flowsFile);
-    if (flows.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is not JSON (PROJECT-GALLERY-2)`));
+    if (flows.kind === 'invalid') findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is not JSON (contexts/media/gallery/explain-regions.yaml)`));
     else if (flows.kind === 'ok') {
       const list = flowList(flows.value);
-      if (list === null) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is an object { "<flow name>": ["<area>/<screen>", ...] } (or a list of { "name", "screens" }) of ordered screen ids (PROJECT-GALLERY-2)`));
-      else if (dangling(list.flatMap((flow) => flow.screens), known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} names ${missingScreens(dangling(list.flatMap((flow) => flow.screens), known))} (PROJECT-GALLERY-2)`));
+      if (list === null) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} is an object { "<flow name>": ["<area>/<screen>", ...] } (or a list of { "name", "screens" }) of ordered screen ids (contexts/media/gallery/explain-regions.yaml)`));
+      else if (dangling(list.flatMap((flow) => flow.screens), known).length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', flowsFile, `${flowsFile} names ${missingScreens(dangling(list.flatMap((flow) => flow.screens), known))} (contexts/media/gallery/explain-regions.yaml)`));
     }
   }
   return findings;
@@ -209,7 +209,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const missing = GALLERY_FILES.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
     const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
-    findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, PROJECT-GALLERY-1, PROJECT-GALLERY-2); ${how}`));
+    findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml); ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.

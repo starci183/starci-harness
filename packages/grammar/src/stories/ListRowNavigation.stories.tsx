@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
-/** LIST-ROW-NAVIGATION (0.37.6): a list row that opens something is pressable as a WHOLE row and ends in a chevron, by `href` or `onPress`; no per-row "View" button. */
+/** contexts/ui/use/list-table/row-opens.yaml (0.37.6): a list row that opens something is pressable as a WHOLE row and ends in a chevron, by `href` or `onPress`; no per-row "View" button. */
 const meta: Meta = { title: 'Surfaces/List row navigation' };
 export default meta;
 type Story = StoryObj;

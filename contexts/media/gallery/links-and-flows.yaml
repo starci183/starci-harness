@@ -4,5 +4,4 @@ answer: >-
   `gallery/flows.json` names flows as ordered screen ids. The flow map draws each flow and every link. A `to` or step naming no screen folder is
   `HFS_APP_GALLERY_LINKS`.
 held: [HFS_APP_GALLERY_LINKS]
-code: PROJECT-GALLERY-3
 paths: ["<app>/gallery/**/*.json"]

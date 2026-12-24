@@ -1,4 +1,3 @@
-code: SHARED-SCRIPTS-2
 ask: How is generated code changed?
 answer: >-
   Only by its command: GraphQL types by `npm run codegen` (into the ignored `__generated__/`), the back end's contract

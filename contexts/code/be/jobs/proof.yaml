@@ -1,4 +1,3 @@
-code: BE-JOBS-5
 ask: What proves the fence of a job?
 answer: "Integration specs titled `fenced-job/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`, with the real runner and real
   Postgres through `useTestWorld`."

@@ -1,4 +1,4 @@
-// local-db-upgrade.mts - `starci app stack db-upgrade --env <dev env> [--old-image <ref>] [--execute]` (PROJECT-STACKS-19): the Postgres major upgrade of a
+// local-db-upgrade.mts - `starci app stack db-upgrade --env <dev env> [--old-image <ref>] [--execute]` (contexts/project/data/postgres-major.yaml): the Postgres major upgrade of a
 // docker-compose dev environment's database, every step in containers (no host psql). The volumes are declared, never guessed, in `local.dbUpgrade`,
 // exactly one of:
 //   from       the old docker volume: it is restored into the database volume the compose file mounts (absent or empty) and never written

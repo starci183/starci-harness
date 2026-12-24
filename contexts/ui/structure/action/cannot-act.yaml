@@ -1,5 +1,4 @@
 ask: How do I show that a control cannot act now?
-code: [CTA-3, ACTION-2, STATE-2]
 rows:
 - {when: 'the work cannot start (a permission, a prerequisite)', then: '`isDisabled` on that control: inert'}
 - when: this control accepted work that has not settled

@@ -371,7 +371,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "draw": {
-          "summary": "<shot>: the one way a project draws a picture (PROJECT-BRAND-6): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
+          "summary": "<shot>: the one way a project draws a picture (contexts/media/brand/one-road.yaml): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
           "flags": [],
           "positional": [
             {
@@ -590,7 +590,7 @@ export const CATALOG = {
     "test": {
       "verbs": {
         "ui-audit": {
-          "summary": "prepare the next UI audit round of a gallery screen (PROJECT-GALLERY-8): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
+          "summary": "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/when-used.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
           "flags": [],
           "positional": [
             {
@@ -614,7 +614,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ui-review": {
-          "summary": "prepare the next review round of a block, page, layout or overlay (PROJECT-GALLERY-12): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+          "summary": "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
           "flags": [],
           "positional": [
             {
@@ -755,7 +755,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (contexts/media/ui-change/applies-to.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -1864,7 +1864,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "grant": {
-          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
+          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/sealed-form.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
           "flags": [
             {
               "name": "app",

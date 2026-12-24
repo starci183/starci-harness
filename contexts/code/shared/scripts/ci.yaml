@@ -1,11 +1,10 @@
-code: SHARED-SCRIPTS-3
 ask: What does the app's CI run?
 answer: >-
   The managed `.github/workflows/ci.yml`, on main: a fast job (production dependency audit, `format:check`,
   the proof of R272 that the app starts, `typecheck`), lint per side, the unit suite in shards with one coverage merge
-  (BE-TEST-13), judged once, the builds, the Sonar gate on `v*` tags, the database migration checks and the row types.
+  (`code/be/test/coverage`), judged once, the builds, the Sonar gate on `v*` tags, the database migration checks and the row types.
 rows:
   - { when: CI is red, then: "a separate fix scoped to the failing checks" }
 why: The checks before a push stay fast; everything slower is judged once, by the same workflow in every app.
 held: ["slot `app.ci`: R05", "`gh run list --commit <sha>` reads the result"]
-see: [BE-TEST-13]
+see: [code/be/test/coverage]

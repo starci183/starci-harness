@@ -84,7 +84,7 @@ function copyDocumentKind(file: string, doc: Parsed, text: string): string | nul
 export function dataInCodeFindings(file: string, text: string | null): Finding[] {
   if (!file.endsWith('.json') || text === null) return [];
   const kind = copyDocumentKind(file, parse(text), text);
-  return kind === null ? [] : [found('HFS_DATA_IN_CODE', file, `${file} is a ${kind} of a seed copy; data lives in git only in a copy repository (<name>-seed-standard, <name>-seed-backup-<env>): move it there and remove it from this project (PROJECT-STACKS-13)`, { kind })];
+  return kind === null ? [] : [found('HFS_DATA_IN_CODE', file, `${file} is a ${kind} of a seed copy; data lives in git only in a copy repository (<name>-seed-standard, <name>-seed-backup-<env>): move it there and remove it from this project (contexts/project/data/seed-copies.yaml)`, { kind })];
 }
 
 /** HFS_DATA_IN_CODE for the data/ blobs/ index/ trees next to a tracked manifest: `manifests` are the tracked manifest paths, `all` the tracked tree. One finding per tree. */
@@ -94,7 +94,7 @@ export function dataTreeInCodeFindings(manifests: readonly string[], all: readon
     const base = path.posix.dirname(manifest) === '.' ? '' : `${path.posix.dirname(manifest)}/`;
     for (const tree of DATA_TREES) {
       const held = all.filter((file) => file.startsWith(`${base}${tree}`));
-      if (held.length) findings.push(found('HFS_DATA_IN_CODE', `${base}${tree}`, `${base}${tree} holds ${String(held.length)} copy file(s) next to the data manifest ${manifest}; data lives in git only in a copy repository: move the tree there and remove it from this project (PROJECT-STACKS-13)`, { kind: 'copy tree', files: held.length }));
+      if (held.length) findings.push(found('HFS_DATA_IN_CODE', `${base}${tree}`, `${base}${tree} holds ${String(held.length)} copy file(s) next to the data manifest ${manifest}; data lives in git only in a copy repository: move the tree there and remove it from this project (contexts/project/data/seed-copies.yaml)`, { kind: 'copy tree', files: held.length }));
     }
   }
   return findings;
@@ -106,7 +106,7 @@ export const isDependencyFile = (file: string): boolean => /(?:^|\/)(?:package\.
 /** HFS_DATA_IN_CODE for one dependency file of a code project. */
 export function dataDependencyFindings(file: string, text: string | null): Finding[] {
   if (text === null || !isDependencyFile(file) || !text.includes('-seed-')) return [];
-  const at = (where: string, repository: string) => [found('HFS_DATA_IN_CODE', file, `${file} names the copy repository ${repository} in ${where}; a code project never depends on a seed copy (no dependency, submodule, workspace or path into one): its data enters through the bring-up's seed step or an explicit sync (PROJECT-STACKS-13)`, { repository })];
+  const at = (where: string, repository: string) => [found('HFS_DATA_IN_CODE', file, `${file} names the copy repository ${repository} in ${where}; a code project never depends on a seed copy (no dependency, submodule, workspace or path into one): its data enters through the bring-up's seed step or an explicit sync (contexts/project/data/seed-copies.yaml)`, { repository })];
   if (!file.endsWith('package.json')) {
     const name = COPY_NAME.exec(text)?.[0];
     return name === undefined ? [] : at(file.endsWith('.gitmodules') ? 'a submodule' : 'a path', name);
@@ -147,7 +147,7 @@ export function dataBoundaryFindings({ repoRoot, repo, isRoot, all = [] }: { rep
 /** The reads a copy repository's judgement makes: the tracked paths, a file's text (null: absent, binary or too large) and its byte size (null: unknown). */
 export interface CopyReader { files: readonly string[]; read: (file: string) => string | null; sizeOf: (file: string) => number | null }
 
-const drift = (message: string, file = DATA_MANIFEST): Finding => found('HFS_DATA_COPY_INVALID', file, `${message} (PROJECT-STACKS-13)`);
+const drift = (message: string, file = DATA_MANIFEST): Finding => found('HFS_DATA_COPY_INVALID', file, `${message} (contexts/project/data/seed-copies.yaml)`);
 
 /** A snapshot's set headers use the format of the copy, even when a store uses its own format on the wire. */
 function setSchemaFindings(manifest: Record<string, Parsed>): Finding[] {
@@ -199,28 +199,28 @@ const MAYBE_ENVELOPE = /\.(?:json|ya?ml|env)$/u;
  */
 export function dataCopyFindings({ manifestText, files, read, sizeOf }: { manifestText: string | null } & CopyReader): Finding[] {
   const manifest = copyManifestOf(parse(manifestText));
-  if (manifest === null) return [found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `${DATA_MANIFEST} is no copy manifest: it carries schema "${DATA_MANIFEST_SCHEMA}" (PROJECT-STACKS-13)`)];
+  if (manifest === null) return [found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `${DATA_MANIFEST} is no copy manifest: it carries schema "${DATA_MANIFEST_SCHEMA}" (contexts/project/data/seed-copies.yaml)`)];
   const findings = driftFindings(manifest, files);
   const dataFiles = files.filter(isDataFile);
   if (manifest.purpose === 'seed-backup') {
     for (const file of dataFiles) {
       const text = read(file);
       if (!file.endsWith(SEALED_SUFFIX) || text === null || !isSopsEnvelope(text))
-        findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is not sealed: every file under data/, blobs/ and index/ of a seed-backup is a ${SEALED_SUFFIX} sops envelope (binary mode, age) to the environment's recipients; seal it with the driver before the commit (PROJECT-STACKS-13)`));
+        findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is not sealed: every file under data/, blobs/ and index/ of a seed-backup is a ${SEALED_SUFFIX} sops envelope (binary mode, age) to the environment's recipients; seal it with the driver before the commit (contexts/project/data/seed-copies.yaml)`));
     }
   } else if (manifest.purpose === 'seed-standard') {
-    if (manifest.sealing !== undefined && manifest.sealing !== 'none') findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `${DATA_MANIFEST} says sealing ${JSON.stringify(manifest.sealing)}; a seed-standard is plain and holds no secret (PROJECT-STACKS-13)`));
+    if (manifest.sealing !== undefined && manifest.sealing !== 'none') findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `${DATA_MANIFEST} says sealing ${JSON.stringify(manifest.sealing)}; a seed-standard is plain and holds no secret (contexts/project/data/seed-copies.yaml)`));
     for (const file of files) {
       if (sealedByName(file) || (MAYBE_ENVELOPE.test(file) && file !== DATA_MANIFEST && isSopsEnvelope(read(file))))
-        findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is sealed; a seed-standard is plain, readable and diffable, and holds no secret: a credential stays in the project's stack custody (PROJECT-STACKS-13)`));
+        findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is sealed; a seed-standard is plain, readable and diffable, and holds no secret: a credential stays in the project's stack custody (contexts/project/data/seed-copies.yaml)`));
     }
   }
   let total = 0;
   for (const file of files.filter(isSizedFile)) {
     const size = sizeOf(file) ?? 0;
     total += size;
-    if (size > GIT_SHARD_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is ${String(size)} bytes; no data file or raw/ file of a git copy exceeds ${String(GIT_SHARD_BYTES)} bytes (4 MiB): write it in smaller shards or chunks, or split the authored file (PROJECT-STACKS-13)`, { bytes: size }));
+    if (size > GIT_SHARD_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is ${String(size)} bytes; no data file or raw/ file of a git copy exceeds ${String(GIT_SHARD_BYTES)} bytes (4 MiB): write it in smaller shards or chunks, or split the authored file (contexts/project/data/seed-copies.yaml)`, { bytes: size }));
   }
-  if (total > GIT_CAP_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `the data files and raw/ of this copy hold ${String(total)} bytes, over the ${String(GIT_CAP_BYTES)} bytes (500 MiB) a git copy may hold: the data set has outgrown git, declare the s3 driver for it (PROJECT-STACKS-13, PROJECT-STACKS-14)`, { bytes: total }));
+  if (total > GIT_CAP_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `the data files and raw/ of this copy hold ${String(total)} bytes, over the ${String(GIT_CAP_BYTES)} bytes (500 MiB) a git copy may hold: the data set has outgrown git, declare the s3 driver for it (contexts/project/data/seed-copies.yaml, contexts/project/data/store-adapters.yaml)`, { bytes: total }));
   return findings;
 }

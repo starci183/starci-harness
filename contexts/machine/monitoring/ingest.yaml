@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-7
 ask: How do a customer's installs push metrics and logs to the shared monitor?
 answer: >-
   One entry per app in `infra/vps/monitor/ingest.yaml` registers its public `host`, `verify` URL, the `header` naming the instance, the `label`

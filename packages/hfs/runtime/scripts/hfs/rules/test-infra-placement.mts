@@ -1,5 +1,5 @@
-// test-infra-placement.mts - what no eslint run can promise, because an app may lint nothing on its dev branch: the test law of BE-TEST-1 and
-// BE-TEST-12 read straight from the tracked tree, as TypeScript syntax trees (never by matching names in text).
+// test-infra-placement.mts - what no eslint run can promise, because an app may lint nothing on its dev branch: the test law of contexts/code/be/test/place.yaml and
+// contexts/code/be/test/no-own-world.yaml read straight from the tracked tree, as TypeScript syntax trees (never by matching names in text).
 //   1. BE_TEST_TOPOLOGY (R47): test infrastructure lives only in `src/tests/world/` (@starci/test-world). A file under `src/tests/` outside
 //      the world that imports `@nestjs/testing`, an app's `AppModule` / `app.module`, `NestFactory`, a container or docker client
 //      (`testcontainers`, `@testcontainers/*`, `dockerode`, `docker-modem`), or calls `createTestingModule` or `.listen(` is a homemade world.

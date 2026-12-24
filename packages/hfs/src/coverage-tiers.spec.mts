@@ -1,4 +1,4 @@
-// The coverage tiers (BE-TEST-13, R273): the numbers are the canon gate's, which module is in which tier is the app's
+// The coverage tiers (contexts/code/be/test/coverage.yaml, R273): the numbers are the canon gate's, which module is in which tier is the app's
 // declaration (hfs.json sides.be.coverageTiers), and the renders (be/jest.config.js, codecov.yml) and the hfs.json shape check read them.
 import test from 'node:test';
 import assert from 'node:assert/strict';

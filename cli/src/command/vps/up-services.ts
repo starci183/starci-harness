@@ -192,7 +192,7 @@ export const serviceStatusLines = async (scope: Scope, session: SshSession): Pro
 export interface GrantFlags { readonly app?: string | undefined; readonly env?: string | undefined; readonly member?: string | undefined; readonly key?: string | undefined; readonly execute: boolean }
 
 /**
- * `vps grant <id> --service <name>`: seals the gate's key into one app environment's member through `starci app secret set` (PROJECT-STACKS-5), the copy
+ * `vps grant <id> --service <name>`: seals the gate's key into one app environment's member through `starci app secret set` (contexts/project/secrets/sealed-form.yaml), the copy
  * its opt-in `environments.<env>/<stack>.services.<name>` grants to its consumers. Reaches no server: the key is opened from the sealed file `vps up` wrote.
  */
 export const grantService = async (scope: Scope, flags: GrantFlags, context: VerbContext): Promise<VerbResult<VpsData>> => {

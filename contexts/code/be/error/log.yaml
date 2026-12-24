@@ -1,4 +1,3 @@
-code: BE-ERROR-4
 ask: Where is a failure logged?
 answer: Once, at the one place that answers it. Features, domain and integrations throw and log nothing.
 rows:

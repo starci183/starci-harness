@@ -1,4 +1,3 @@
-code: FE-WIRE-GENERATED
 ask: Where do the wire types come from?
 answer: >-
   The front end reads `be/contracts/<app>/schema.graphql` in place (`hfs.json` `sides.fe.reads`), keeps no copy, and

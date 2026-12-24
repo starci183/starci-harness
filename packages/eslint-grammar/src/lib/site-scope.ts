@@ -7,7 +7,7 @@ import type { ReaderContext } from "./types.ts"
  *   - an owner of `fe.components` or `fe.feature` named `Site…` or `Marketing…` (its `<name>` binding: `SiteHead`, `SiteBrandPage`);
  *   - an owner of the app's UI package `fe.package.ui` named `Site…` or `Marketing…`: the folder under its layer folder
  *     (`packages/app-ui/src/leaves/SiteCompanyForm/index.tsx`), the site's renderers shared by its apps;
- *   - a route file of `fe.route` under the `(site)` or `(marketing)` route group (FE-CSS-2 names the marketing `(site)` group);
+ *   - a route file of `fe.route` under the `(site)` or `(marketing)` route group (contexts/code/fe/ui/globals-order.yaml names the marketing `(site)` group);
  *   - a capability of `fe.modules` named `site…` or `marketing…` (`modules/site-home`).
  */
 export const SITE_SLOT = "fe.site"

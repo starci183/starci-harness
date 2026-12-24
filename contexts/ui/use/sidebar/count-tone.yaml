@@ -1,4 +1,3 @@
-code: sidebar.choose.count-tone
 ask: Which tone does a count on a navigation item take?
 answer: The first row that applies.
 rows:

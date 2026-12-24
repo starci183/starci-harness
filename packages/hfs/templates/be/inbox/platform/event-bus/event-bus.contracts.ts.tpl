@@ -1,6 +1,6 @@
 /**
  * The suffix of a consumer's dead-letter queue: a delivery past its consumer's maxDeliveries moves from `<topic>__<consumer>` to
- * `<topic>__<consumer>__dead`, which an operator reads and replays (BE-EVENT-BUS-4).
+ * `<topic>__<consumer>__dead`, which an operator reads and replays (contexts/code/be/event-bus/consumer.yaml).
  */
 export const DEAD_QUEUE_SUFFIX = "__dead"
 

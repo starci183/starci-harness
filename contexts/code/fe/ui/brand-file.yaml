@@ -1,4 +1,3 @@
-code: FE-CSS-3
 ask: Where does an app write a colour?
 answer: >-
   Only in `modules/brand/brand.css`, one file for every web app of a front end. It sets HeroUI's tokens (the app's theme,

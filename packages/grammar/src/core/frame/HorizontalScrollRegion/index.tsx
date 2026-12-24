@@ -8,8 +8,8 @@ import { scrollRegionFocusProps } from "../VerticalScrollRegion/index.js"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the axis scrolls, full stop (OVERFLOW-3). `needed` is
- * the same one axis scrolling only where the content actually overflows (OVERFLOW-4) - the answer a
+ * `always` is the region standing on its own: the axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml). `needed` is
+ * the same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml) - the answer a
  * peer strip gives.
  */
 export type HorizontalScrollRegionOverflow = "always" | "needed"

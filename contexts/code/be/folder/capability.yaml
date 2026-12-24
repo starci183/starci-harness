@@ -1,4 +1,3 @@
-code: BE-FOLDER-4
 ask: What stands in the folder of a capability?
 answer: One `index.ts` at its root and only the parts it owns; no empty folder.
 rows:

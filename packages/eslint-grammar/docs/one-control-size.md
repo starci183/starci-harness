@@ -29,4 +29,4 @@ Runs at error (`eslint --fix` drops deprecated `size="sm"` and `size="xs"` attri
 <Button size="lg" href="/start">Start</Button>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

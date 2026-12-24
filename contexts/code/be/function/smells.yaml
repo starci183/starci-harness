@@ -1,4 +1,3 @@
-code: BE-FUNCTION-10
 ask: Which small forms does the scan refuse?
 rows:
   - { when: "`charCodeAt`", then: "`codePointAt`" }

@@ -50,8 +50,6 @@ const truth = z.strictObject({
     // the files a change to which has to know this truth, as globs from the root; `edits`: words of which one stands in the edited text
     paths: wordList.optional(),
     edits: wordList.optional(),
-    // the ids code and packages still cite it by
-    code: z.union([words, wordList]).optional(),
 })
 /** What a truth says; only a family's answers to a shared choice ask nothing. */
 export type TruthDoc = Omit<z.infer<typeof truth>, "ask"> & { readonly ask?: string | undefined }
@@ -213,10 +211,10 @@ export const readTruthTree = (knowledge: string, wants: Wants = () => true): Tru
 /** The file names a lint, a measurement or an app names alone: a measured law, a rule of hfs, a choice (`select.choose.role`). */
 const PRINTED = /^(?:DNA-.+|R\d+|[\w-]+\.choose\.[\w.-]+)$/
 
-/** Every name a truth answers to: its path, its file name where that is named alone, and the code it still carries. A family's answer to a shared choice leaves the name to the choice. */
+/** Every name a truth answers to: its path and its file name where that is named alone. A family's answer to a shared choice leaves the name to the choice. */
 export const namesOf = (truth: Truth): readonly string[] => {
     const alone = PRINTED.test(truth.short) && truth.doc.ask !== undefined
-    return [truth.name, ...(alone ? [truth.short] : []), ...[truth.doc.code ?? []].flat()]
+    return [truth.name, ...(alone ? [truth.short] : [])]
 }
 
 /** The rows of a truth that can be cited from outside, each by its key. */

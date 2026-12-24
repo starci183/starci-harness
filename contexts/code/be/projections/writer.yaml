@@ -1,4 +1,3 @@
-code: BE-PROJECTIONS-1
 ask: Who writes the table of a projection?
 answer: "Only `<name>.projection.ts`, beside its entity `<name>.projection-entity.ts`: no domain service, handler, reactor, job or other projection.
   Both the table and its registration lie in `modules/projections/<name>/persistence/`."

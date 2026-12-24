@@ -1,4 +1,3 @@
-code: BE-EVENT-BUS-2
 ask: How is an event written?
 answer: In `be/src/modules/events/<service>/<event>.event.ts`, one in a file, named after the event (`order.placed` is `order-placed.event.ts`).
 rows:

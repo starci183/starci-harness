@@ -1,4 +1,3 @@
-code: BE-REALTIME-4
 ask: What proves a realtime channel?
 answer: "Integration specs titled `realtime/<scenario>: ...` for each scenario of `ruleParams.be.patternScenarios`, with a real event-stream or socket
   client that carries the token of the principal: a push arrives, a foreign topic stays silent, a disconnect releases the subscription, a push crosses

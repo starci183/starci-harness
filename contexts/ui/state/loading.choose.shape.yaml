@@ -1,5 +1,4 @@
 ask: Who draws the skeleton of a region?
-code: [LOADING-1, LOADING-2, LOADING-3, LOADING-4, LOADING-5]
 rows:
 - row: geometry
   when: the region shows a list, rows, a thread, figures or a card

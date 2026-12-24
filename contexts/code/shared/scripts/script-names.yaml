@@ -1,4 +1,3 @@
-code: SHARED-SCRIPTS-1
 ask: How does an author run a command of the app?
 answer: >-
   By its script name: `typecheck`, `lint`, `format`, `format:check`, `test`, `typecheck:tests`, `test:integration`,

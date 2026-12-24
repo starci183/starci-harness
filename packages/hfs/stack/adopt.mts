@@ -1,4 +1,4 @@
-// adopt.mts - the first release of a renamed stack takes over the data of the stack it was renamed from (`stack deploy --adopt`, PROJECT-STACKS-18).
+// adopt.mts - the first release of a renamed stack takes over the data of the stack it was renamed from (`stack deploy --adopt`, contexts/project/data/runtime-rename.yaml).
 // A new stack name has no accepted release, so a plain deploy would take the first start, which refuses a populated database (STACK_FIRST_START_NOT_EMPTY).
 // `--adopt` replaces the first start when `deploy.renamedFrom` proves where the data came from:
 //   preflight   (before anything changes) renamedFrom is declared, this stack has no accepted release, every new volume of the map exists and is not empty,
@@ -9,7 +9,7 @@
 //   adopt step  a `stack` database: the hold deploy starts the database alone on the copied volume; the step proves it carries a migration history
 //               (STACK_ADOPT_NO_HISTORY otherwise) and runs the plain deploy path inside it: migrate preview, a verified backup when something is pending,
 //               the expand migrations, then gives the declared app role its sealed password (a migration may have just created it). Then the real deploy, converge, seed, post-deploy, verify, accept and the contract migrations, as any deploy.
-// A Postgres major upgrade that keeps the stack name (`deploy.dbUpgrade`, PROJECT-STACKS-19) adopts the same way: the preflight proves this stack has an
+// A Postgres major upgrade that keeps the stack name (`deploy.dbUpgrade`, contexts/project/data/postgres-major.yaml) adopts the same way: the preflight proves this stack has an
 // accepted release (the rollback target, on the old volume with the old image), its database runs nothing, the newest `db-upgrade` attempt of its journal
 // is done and restored into the declared new volume with the db image this deploy runs (STACK_ADOPT_UPGRADE_*); then the same hold deploy and adopt step.
 // Its rollback is a plain one (stack rollback --data-acknowledged, STACK_ROLLBACK_UPGRADED_DATA without it).

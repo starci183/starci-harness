@@ -1,4 +1,3 @@
-code: BE-SAGA-2
 ask: How does the state of a saga run change?
 answer: "Only through `platform/saga`: a transition names the version it read and raises it by one, after its event was claimed in the inbox. The
   state type has `status` and `version: number`; a consumer passes the `eventId` of the delivery to its command. A step that fails lets the failure

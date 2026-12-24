@@ -30,4 +30,4 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 <Section title="Runs" caption="Everyone on the team">...</Section>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

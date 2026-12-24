@@ -32,4 +32,4 @@ It leaves alone colour utilities (`text-muted`), the role classes, the app's the
 
 `grammarConfig` runs the rule at error like every other family rule. An app has no override, because its `eslint.config.mjs` is the managed one-liner (R17).
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

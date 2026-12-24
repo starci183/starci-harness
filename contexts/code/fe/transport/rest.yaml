@@ -1,4 +1,3 @@
-code: FE-API-REST
 ask: When does the front end call REST?
 answer: >-
   For a binary upload, a presigned-URL request or an identity-provider endpoint: one file under `modules/api/rest/<area>/`

@@ -20,7 +20,7 @@ const walk = (dir: string): string[] =>
         return /\.(css|ts|tsx)$/.test(name) && !name.endsWith(".d.ts") ? [path] : []
     })
 /*
- * THE GROUND DECIDES A TONE'S TOKEN (tone.choose.pair in contexts/ui/presentation.md), in every family: on an `x-soft` ground the content
+ * THE GROUND DECIDES A TONE'S TOKEN (contexts/grammar/rule/paint/tone.by-ground.yaml), in every family: on an `x-soft` ground the content
  * reads `x-soft-foreground`, anywhere else `x`. A rule that lays its own soft ground shows it; a rule whose ground is laid by another rule
  * is declared here, once, with that ground.
  */

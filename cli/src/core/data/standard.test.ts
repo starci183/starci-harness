@@ -1,4 +1,4 @@
-// `starci app data-standard init` (PROJECT-STACKS-13, R434): a seed-standard copy repository is born with its guard, the commit hook and the CI
+// `starci app data-standard init` (contexts/project/data/seed-copies.yaml, R434): a seed-standard copy repository is born with its guard, the commit hook and the CI
 // workflow each running `starci app check --staged`, and with --adapter its raw/ and adapter/; it refuses a name that is no standard's and
 // a code project, and keeps a file a person changed. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"

@@ -114,7 +114,7 @@ export interface RepoView {
   grammar?: string;
   extraPackages?: readonly { name: string; reason: string }[];
   sides?: Record<Side, RepoView>;
-  /** The sides hfs.json declares (app view only, PROJECT-1); a side outside it resolves to an empty view under `sides` and is never checked. */
+  /** The sides hfs.json declares (app view only, contexts/project/shape/project.yaml); a side outside it resolves to an empty view under `sides` and is never checked. */
   declaredSides?: readonly ProjectSide[];
   /** The nivoos packages hfs.json declares (app view only, `sides.nivoos`, R436): packages/<name>/ of each is a slot app.nivoos-package, not an app.packages one. */
   nivoosPackages?: readonly NivoosPackage[];

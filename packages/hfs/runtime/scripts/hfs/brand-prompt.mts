@@ -19,7 +19,7 @@ const SHOT_FIELDS: readonly string[] = ['base', 'subject', 'story', 'composition
 const PLACE_FIELDS: readonly string[] = ['key', 'at', 'sizes'];
 /** A picture of the brand's own references folder: no way out of it. */
 const REFERENCE_FILE = /^references\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(?:png|jpe?g|webp)$/u;
-/** A staticsKey without its extension: an area folder, then kebab-case names (PROJECT-STATICS-1). */
+/** A staticsKey without its extension: an area folder, then kebab-case names (contexts/media/statics/home.yaml). */
 const KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+$/u;
 const RATIO = /^[1-9]\d*:[1-9]\d*$/u;
 

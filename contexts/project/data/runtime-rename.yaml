@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-18
 ask: How does a Swarm stack move to new runtime names?
 answer: >-
   In one maintenance window: standby, volume copy, adopt (each dry until `--execute`, each executed run one attempt recorded under the deploy lock of the stack it acts on), with no empty instance on the public hosts. The environment declares its origin once,

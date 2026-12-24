@@ -1,5 +1,4 @@
 ask: What does a code excerpt or unfamiliar term take?
-code: CODE-BLOCK-LANGUAGE
 answer: '`CodeBlock`: `path` names the file instead of the language, `lineNumbers`, `highlightLines` and `note` are for lesson excerpts; a one-line command with no
   title, path or Copy draws no language header. A term the reader may not know is a `GlossaryTerm`.'
 held: [story Content/Lesson parts (0.55.1)]

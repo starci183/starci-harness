@@ -4,7 +4,7 @@ title: Confirm email
 route: /auth/confirm
 area: auth
 summary: The confirm-email door of the starter. One Grammar Page; replace the copy and the form with
-  the product's own and keep this explanation current (PROJECT-GALLERY-5).
+  the product's own and keep this explanation current (contexts/media/gallery/coupling.yaml).
 code:
   - features/pages/AppConfirmPage
   - components/blocks/EmailDoorForm

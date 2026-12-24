@@ -66,7 +66,7 @@ export type PaneHeaderProps = NoChildren & {
      * after `actions`, for a side pane that opens beside the page and goes away.
      */
     readonly close?: { readonly label: string; readonly onPress: () => void }
-    /** The subject is unresolved (STATE-8): `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
+    /** The subject is unresolved (contexts/ui/state/loading-and-failed.yaml): `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
     readonly isLoading?: boolean
 }
 

@@ -7,7 +7,7 @@ export interface QueueOutbox {
     write(tx: EntityManager, queue: string, payload: object, correlationId: string): Promise<void>
 }
 
-/** Hands a parked delivery to its queue again under a new delivery id, so its handler runs it once more (BE-RESILIENCE-2 resume). */
+/** Hands a parked delivery to its queue again under a new delivery id, so its handler runs it once more (contexts/code/be/resilience/flow.yaml resume). */
 export interface QueueRedelivery {
     /** Adds the delivery to `queue` with `deliveryId` and resolves once Redis holds it durably; an id BullMQ already holds changes nothing. */
     redeliver(queue: string, deliveryId: string, payload: object, correlationId: string): Promise<void>

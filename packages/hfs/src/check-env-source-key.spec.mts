@@ -181,7 +181,7 @@ test('the managed hook, the CI templates and the release gate judge as prod', ()
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);
     assert.match(verify, /starci app check --env prod --fresh \$\{\{ matrix\.args \}\} --verdict /mu, 'every shard of the verify judges as prod');
     const ci = read(`${flavour}/github/workflows/ci.yml`);
-    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, PROJECT-LINT-4): the placeholder stands for a command that judges as prod.
+    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, contexts/lane/lint/gate-off.yaml): the placeholder stands for a command that judges as prod.
     const rendered = ciWorkflowCommands({ files: [], read: () => { throw Object.assign(new Error('absent'), { code: 'ENOENT' }); } });
     const runs = ci.split('\n').filter((line) => /starci app check\b/u.test(line) && !line.trimStart().startsWith('#'));
     assert.ok(runs.length > 0 || ci.includes('{{ciFormatRun}}'));

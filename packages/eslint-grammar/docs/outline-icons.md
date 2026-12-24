@@ -24,4 +24,4 @@ import { CheckIcon } from "@heroicons/react/16/solid"
 import { CheckCircleIcon } from "@heroicons/react/24/outline"
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

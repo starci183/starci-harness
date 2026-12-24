@@ -1,4 +1,3 @@
-code: SHARED-LOOSENING-1
 ask: What may no file hold to make a check pass?
 answer: >-
   No `eslint-disable` or inline ESLint config, `stylelint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`,

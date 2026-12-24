@@ -1,4 +1,3 @@
-code: BE-JOBS-9
 ask: Where is a job declared?
 answer: Once, with `defineJob` of `platform/jobs`, in `modules/queues/<queue>/<queue>.jobs.ts`; the producer and the processor both read it.
 rows:

@@ -1,4 +1,3 @@
-code: FE-FOLDER-4
 ask: Which boundary files must every app have?
 answer: >-
   `app/global-error.tsx`; `app/[locale]/layout.tsx` and `not-found.tsx`; `error.tsx` and `loading.tsx` in a route group

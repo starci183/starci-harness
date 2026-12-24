@@ -53,7 +53,7 @@ export type SwitchProps = NoChildren & Omit<FieldControlProps, "description" | "
     /** The thumb glyph while on (a sun/moon theme switch passes the moon here). Needs `thumbIcon`; without one it is ignored. */
     readonly selectedThumbIcon?: IconSource
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */

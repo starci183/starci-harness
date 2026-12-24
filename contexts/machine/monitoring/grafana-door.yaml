@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-3
 ask: How does the owner reach Grafana?
 answer: >-
   At `https://grafana-<id>.<domain>` (`grafana.door.subdomain` under `ingress.domain` of `infra/vps/policy.yaml`), a door opened

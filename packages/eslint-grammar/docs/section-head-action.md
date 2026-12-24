@@ -28,4 +28,4 @@ Every rule below is an error in `grammarConfig`; none can be switched off or sup
 <Section title="Provider" count={2} action={<Button onPress={add}>Add provider</Button>}>...</Section>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

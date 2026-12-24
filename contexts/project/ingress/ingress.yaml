@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-4
 ask: Who publishes a port in a unit?
 answer: >-
   One declared ingress component only; every other service is on internal networks. The check keys on the component's role and published ports, not

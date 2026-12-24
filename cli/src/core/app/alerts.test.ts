@@ -1,4 +1,4 @@
-// `starci app alerts --env <env>`: the app's own alert bot (PROJECT-MONITORING-5), never the harness bot. The Bot API is a mock
+// `starci app alerts --env <env>`: the app's own alert bot (contexts/machine/monitoring/alert-bot.yaml), never the harness bot. The Bot API is a mock
 // fetch and the sealed store a fixture; no real Telegram call, no sops. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"

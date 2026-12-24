@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-3
 ask: How does each kind of unit run?
 rows:
   - { when: "a `dev` unit", then: "every dependency in Docker Linux containers from the unit's compose files, app processes may run natively; non-secret config under `runtime/{config,env}/`" }

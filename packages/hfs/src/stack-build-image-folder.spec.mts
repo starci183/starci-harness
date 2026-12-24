@@ -3,7 +3,7 @@
 // proves: STACK_BUILD_AMBIGUOUS
 // proves: STACK_BUILD_AMBIGUOUS
 // `starci app stack build` resolves the Dockerfile of a deploy image: .starcistacks/images/<app>/Dockerfile when the stacks keep one (a custom service or a
-// job image, PROJECT-STACKS-11), else the Dockerfile of the app under be/apps or fe/apps; ambiguity and absence are refusals.
+// job image, contexts/project/stacks/service-images.yaml), else the Dockerfile of the app under be/apps or fe/apps; ambiguity and absence are refusals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

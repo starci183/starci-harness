@@ -10,7 +10,7 @@ import '../core/ext/graph/styles.css';
  * the sides (in at the top, out at the bottom, a side road out at the right, a loop out and in at the left) with the fewest bends: straight down the
  * column, one bend to a side column, one bend back into the spine, a U on the left for a loop, bars for a fork and a join. Two edges into one node meet
  * at a merge dot above it; three or more drop straight into a merge bar that carries the one arrow. Every edge kind has its own look. A step opens the
- * app's drawer (`onNodeOpen`, `FlowStepDrawer`). Proof is by reading (GRAMMAR-NO-TESTS): each story names what to look at.
+ * app's drawer (`onNodeOpen`, `FlowStepDrawer`). Proof is by reading (contexts/ui/judge/grammar-no-tests.yaml): each story names what to look at.
  */
 const meta: Meta = { title: 'Graph/Flow spine layout (0.64.0)', parameters: { layout: 'padded' } };
 export default meta;

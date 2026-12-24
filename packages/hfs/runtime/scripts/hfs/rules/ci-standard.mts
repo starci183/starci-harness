@@ -6,12 +6,12 @@
 //   sonar-lint-per-side    a lint with --out names --side
 //   required-providers      no continue-on-error; Codecov fail_ci_if_error true; no availability probe, no secret-gated Codecov or Sonar step
 //   test-sharding          the test job is a shard matrix; each shard runs --shard=i/N with STARCI_COVERAGE_SHARD and no threshold or pass-empty flag; the coverage job merges, then proves
-//   lint-parallel          the lint job is a matrix over the app sides the project declares (be, fe; PROJECT-1), plus packages in an app with root packages
+//   lint-parallel          the lint job is a matrix over the app sides the project declares (be, fe; contexts/project/shape/project.yaml), plus packages in an app with root packages
 //   cache-saved-always     no cache keyed by the commit sha; actions/cache/save runs under if: always()
 //   no-world-layers        no run step runs an integration, e2e or contract suite (they run on request only, never in CI: R12)
 //   timeouts               every job declares timeout-minutes
 //   sha-pinned-actions     every remote `uses:` names a 40-hex commit sha (docker:// a sha256 digest; ./ local actions allowed)
-// An item never requires the step of a gate the app's stack declaration switches off (PROJECT-LINT-4: coverage, test, wiring), since the managed templates render none.
+// An item never requires the step of a gate the app's stack declaration switches off (contexts/lane/lint/gate-off.yaml: coverage, test, wiring), since the managed templates render none.
 // `ciStandardFindings({doc, file, scope})` is the pure core: scope `app-ci` (an app's managed .github/workflows/ci.yml: the example apps and every app through the
 // app check) or `runtime` (the runtime repository's own workflows, scripts/hfs/runtime-rules/runtime-ci-standard.mjs), each checking the items whose `covers` names it.
 import fs from 'node:fs';
@@ -26,7 +26,7 @@ import type { Parsed } from './rule-types.mjs';
 import { sideDeclared } from '../project-sides.mjs';
 import { declaredGatesOff, type ProfileGate } from '../../lib/stack-declaration.mjs';
 
-/** The gates the app's stack declaration switches off (PROJECT-LINT-4): the render leaves their steps out, so an item never requires the step of an off gate. */
+/** The gates the app's stack declaration switches off (contexts/lane/lint/gate-off.yaml): the render leaves their steps out, so an item never requires the step of an off gate. */
 type GatesOff = Partial<Record<ProfileGate, string>>;
 
 export const CI_STANDARD = 'CI_STANDARD';
@@ -118,7 +118,7 @@ function preflightShape(doc: Parsed, preflightIds: readonly string[], say: Parse
     if (String(job.uses) !== './.github/workflows/k3s-deploy.yml' || job.with?.operation !== 'preflight') out.push(say('job-shape', `job ${id} preflights through the reusable ./.github/workflows/k3s-deploy.yml with operation: preflight, never with steps of its own`));
     if (record(doc.jobs?.images) && !images.includes(id)) out.push(say('job-shape', `the images job must need ${id}: nothing is built before the cluster is proved able to take the release`));
     const condition = `\${{ needs.plan.outputs.release == 'true' && ${notPending(job)} }}`;
-    if (String(job.if ?? '').trim() !== condition) out.push(say('job-shape', `job ${id} runs on every release tag unless the plan found its own unit pending its cutover (PROJECT-STACKS-20): its condition is ${condition}`));
+    if (String(job.if ?? '').trim() !== condition) out.push(say('job-shape', `job ${id} runs on every release tag unless the plan found its own unit pending its cutover (contexts/project/cutover/cutover-pending.yaml): its condition is ${condition}`));
   }
   return out;
 }
@@ -130,7 +130,7 @@ const notPending = (job: Parsed) => `!contains(needs.plan.outputs.cutover, '"${u
 const READS_CUTOVER = /needs\.plan\.outputs\.cutover\b/u;
 const CUTOVER_VERB = /^npx --no-install starci app stack cutover$/u;
 
-/** The cutovers of a release (PROJECT-STACKS-20): a job is left out only for its own unit, and the plan job alone answers, at run time and on every release. */
+/** The cutovers of a release (contexts/project/cutover/cutover-pending.yaml): a job is left out only for its own unit, and the plan job alone answers, at run time and on every release. */
 function cutoverShape(doc: Parsed, unitJobs: readonly string[], say: Parsed) {
   const out = [];
   const readers = jobsOf(doc).filter(([, job]) => READS_CUTOVER.test(String(job.if ?? '')));

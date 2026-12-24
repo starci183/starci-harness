@@ -1,4 +1,3 @@
-code: BE-NAMING-8
 ask: How is a GraphQL operation named?
 answer: 'In camelCase in its decorator, equal to the method of the resolver: `@Query(() => OrderType, { name: "order" })`. Each operation is one
   field, and its input object is the argument `input`.'

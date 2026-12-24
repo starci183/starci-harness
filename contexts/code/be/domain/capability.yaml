@@ -1,4 +1,3 @@
-code: BE-DOMAIN-1
 ask: What does a domain capability own?
 answer: Its rules, its tables and its transaction. Its service is the only writer of its tables and works through its entities on the injected
   `EntityManager`, never through SQL text, a repository or a store class.

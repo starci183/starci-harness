@@ -175,7 +175,7 @@ const eventFiles = (root: string, provider: string, values: Readonly<Record<stri
   return { planned, patches };
 };
 
-/** The entity file (BE-PERSISTENCE-3), where the provider inbox's `<provider>InboxEntities` is spread once into the `<NAME>_ENTITIES` of its database. */
+/** The entity file (contexts/code/be/persistence/entity.yaml), where the provider inbox's `<provider>InboxEntities` is spread once into the `<NAME>_ENTITIES` of its database. */
 const ENTITIES_FILE = ["be", "src", "modules", "platform", "database", "entities.ts"];
 
 /** entities.ts with the receipt entity list imported from the provider inbox barrel and spread into the entity list of `database`. */

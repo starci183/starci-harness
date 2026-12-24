@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
-/** FE-APP-SHELL-1..5: static app-frame and visible navbar composition from the UI canon. */
+/** contexts/ui/structure/shell/frame.yaml: static app-frame and visible navbar composition from the UI canon. */
 import { isProductSource } from "./shared/scope.ts"
 import { grammarName, isBarControl, propOf, resolveLocal, textProp } from "./lib/app-shell.ts"
 import { isAppBar, isAppShell, isNavigationDrawer } from "./lib/app-shell-scope.ts"
@@ -66,7 +66,7 @@ const barControlHeight = (context: ReaderContext, control: TSESTree.JSXOpeningEl
 
 /** Every visible control in a navbar band uses the shared control height through its published size API. */
 export const navbarControlSize: Rule.RuleModule = defineRule({
-  meta: meta("FE_NAVBAR_CONTROL_SIZE", "FE-APP-SHELL-2 requires the shared control height on bar controls.", {
+  meta: meta("FE_NAVBAR_CONTROL_SIZE", "contexts/ui/structure/shell/bar-controls.yaml requires the shared control height on bar controls.", {
     control: "FE_NAVBAR_CONTROL_SIZE: {{name}} in the navbar band needs Grammar's shared control height: omit size or use md for Button/IconButton/Avatar, kind=\"toggle\" (or no kind and no size) for Switch, and size=\"control\" for the other bar controls.",
     compact: "FE_NAVBAR_CONTROL_SIZE: a Switch kind=\"compact\" (32x18, no thumb glyph) in the navbar band breaks the bar's one 40px height; the bar's switch is kind=\"toggle\" (72x40, the theme switch). Compact is for a setting in a row, a list, a table cell or a toolbar.",
   }),

@@ -1,5 +1,5 @@
 /**
- * Twin tests for FOLD-SHAPE (LAYOUT-7, finding code FE_FOLD_SHAPE): a fold states its answer, stops at two levels, hides nothing that is wrong and names the thing.
+ * Twin tests for FOLD-SHAPE (contexts/ui/structure/fold/part-place.yaml, finding code FE_FOLD_SHAPE): a fold states its answer, stops at two levels, hides nothing that is wrong and names the thing.
  *
  *   node --test src/fold-shape.spec.ts
  */

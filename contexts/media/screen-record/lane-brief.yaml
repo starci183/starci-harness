@@ -4,4 +4,3 @@ answer: >-
   the Grammar component that draws it, found by `ui/think/choose` and the choices of the app's family, `grammar/<family>/pick`. An element with no component goes to the
   Grammar first as its own lane; the app never composes it from primitives. In a gallery of shapes the `shape.yaml` is that map.
 held: [review]
-code: PROJECT-GALLERY-10

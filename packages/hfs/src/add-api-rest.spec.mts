@@ -1,5 +1,5 @@
-// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (BE-TRANSPORT-1,
-// BE-TRANSPORT-4): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
+// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (contexts/code/be/transport/files.yaml,
+// contexts/code/be/transport/openapi.yaml): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
 // a GraphQL door, peer or platform (R278); a graphql app keeps its resolver. The emitted document and R396 are proved on a scaffold (rest-contract.spec).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

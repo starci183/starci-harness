@@ -70,7 +70,7 @@ export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     /** Options are still arriving. The trigger stays named and focusable, announces pending, and does not open. */
     readonly isPending?: boolean
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -119,7 +119,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
@@ -205,7 +205,7 @@ const SelectControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const Select = withRegionLoading(SelectInner)

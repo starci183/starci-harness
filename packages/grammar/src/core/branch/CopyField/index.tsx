@@ -25,7 +25,7 @@ type CopyFieldBase = {
     readonly isDisabled?: boolean
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Initial unresolved content (knowledge STATE-8): the ready anatomy, inert, its field box painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the ready anatomy, inert, its field box painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -88,7 +88,7 @@ const writeClipboard = async (text: string | Promise<string>): Promise<void> => 
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 const CopyFieldInner = (props: CopyFieldProps) => props.isLoading === true
@@ -234,7 +234,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope`
  * (inert, `aria-busy`, the field box painted as a Skeleton), so the loading field keeps the ready box, label and description.
  */
 export const CopyField = withRegionLoading(CopyFieldInner)

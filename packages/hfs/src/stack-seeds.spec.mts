@@ -1,4 +1,4 @@
-// The seed step (PROJECT-STACKS-12) against a fake psql and a fake sops seam: it plans without writing, applies the shared level and then
+// The seed step (contexts/project/data/seed-levels.yaml) against a fake psql and a fake sops seam: it plans without writing, applies the shared level and then
 // the environment's in order with one receipt per entry in public.starci_seed_receipts, a rerun with nothing changed applies nothing, an
 // upsert reruns on a changed file or a rotated secret while a once entry never reruns, the opened secret values reach the app command on
 // stdin only (never a line, argv or receipt), a files entry is validated only, and every failure leaves no receipt. An always entry runs on every

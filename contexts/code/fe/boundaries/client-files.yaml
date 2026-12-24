@@ -1,4 +1,3 @@
-code: FE-BOUNDARY-2
 ask: Which front-end files are client files?
 answer: >-
   Route files, page and layout owners and pure halves are server components. `"use client"` sits only where the list

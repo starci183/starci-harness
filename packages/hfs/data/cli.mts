@@ -1,4 +1,4 @@
-// cli.mts - `starci app data <status|verify|sync>`: the explicit read of a seed-backup copy (PROJECT-STACKS-13, PROJECT-STACKS-14).
+// cli.mts - `starci app data <status|verify|sync>`: the explicit read of a seed-backup copy (contexts/project/data/seed-copies.yaml, contexts/project/data/store-adapters.yaml).
 //   starci app data status --env <env> [--set <id>] [--json]
 //   starci app data verify --env <env> --set <id> [--from <commit>] [--json]
 //   starci app data sync   --env <env> --set <id> --from <commit> [--execute] [--json]
@@ -38,7 +38,7 @@ const STATUS_COPIES = 5;
 const MIB = 1_048_576;
 const short = (text: string): string => text.slice(0, 12);
 
-/** The seed-backup set of an environment that `--set` names, with its repository resolved; the refusals of PROJECT-STACKS-13 come from here. */
+/** The seed-backup set of an environment that `--set` names, with its repository resolved; the refusals of contexts/project/data/seed-copies.yaml come from here. */
 function backupSet(declaration: DataDeclaration, env: string, id: string): { set: DeclaredSet; destination: { repository: string; name: string } } {
   const set = declaration.sets.find((item) => item.id === id);
   if (set === undefined) throw refusal('DATA_USAGE', `--set ${id} is not a data set of the stack (${declaration.sets.map((item) => item.id).join(', ')})`);
@@ -147,7 +147,7 @@ async function holdsData(stores: readonly StoreAdapter[], sets: readonly { store
 }
 
 /**
- * Whether the target is protected by a backup (the reset rule of PROJECT-STACKS-6, "take a backup first"): a healthy copy taken in THIS environment,
+ * Whether the target is protected by a backup (the reset rule of contexts/project/stacks/operations.yaml, "take a backup first"): a healthy copy taken in THIS environment,
  * younger than the set's `maxAgeMinutes`, and not the snapshot being synced.
  */
 async function protectedByBackup(ctx: VerbContext, open: OpenCopy, env: string, set: DeclaredSet, snapshot: CopyRef, identity: OpenContext): Promise<boolean> {
@@ -177,7 +177,7 @@ async function sync(ctx: VerbContext, declaration: DataDeclaration, env: string,
   if (declared.length !== set.stores.length) throw refusal('DATA_SYNC_STORE_COMMAND', `the set ${set.id} names a store that data.stores does not declare`);
   const stores = (deps.stores ?? openLocalStores)(ctx, env, declared);
   if (await holdsData(stores, verdict.manifest.sets) && !(await protectedByBackup(ctx, open, env, set, ref, identity))) {
-    throw refusal('DATA_SYNC_TARGET_UNPROTECTED', `the stores of ${env} hold data and no healthy backup of ${env} younger than ${String(set.maxAgeMinutes)} minutes other than this snapshot exists: take a backup first (the reset rule of PROJECT-STACKS-6)`);
+    throw refusal('DATA_SYNC_TARGET_UNPROTECTED', `the stores of ${env} hold data and no healthy backup of ${env} younger than ${String(set.maxAgeMinutes)} minutes other than this snapshot exists: take a backup first (the reset rule of contexts/project/stacks/operations.yaml)`);
   }
   const source = await open.driver.read(ref, identity);
   const reports = await restoreFrom(source, stores, { dryRun: !execute, mode: 'merge' });

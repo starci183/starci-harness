@@ -1,4 +1,3 @@
-code: BE-IMPORTS-7
 ask: How does a spec import a module of the app?
 answer: "Through the same aliases as the code: the Jest preset maps `@features/*`, `@modules/*` and `@tests/*` as `be/tsconfig.json` declares them. A
   spec never calls `jest.mock` on a module path."

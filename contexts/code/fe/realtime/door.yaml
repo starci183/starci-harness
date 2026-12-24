@@ -1,4 +1,3 @@
-code: FE-REALTIME-2
 ask: Which door does the front end use for a push?
 rows:
   - { when: a typed push of a schema type the client already reads through GraphQL, then: "a GraphQL subscription in the Apollo clients folder (graphql-ws)" }
@@ -6,4 +5,4 @@ rows:
   - { when: "one-way push (a changing status, job progress, activity, streamed tokens)", then: "server-sent events, the default: a stream operation on the app's one `@starci/event-stream` instance" }
 why: The stream is cheaper and resumable, and the choice follows what is pushed and which way, not the API's default.
 held: ["fetch-only-in-api-client: R50 (`EventSource` and native WebSocket are refused, socket.io only in `hooks/socketio`)", "review: the choice of door"]
-see: [BE-REALTIME-1]
+see: [code/be/realtime/channel]

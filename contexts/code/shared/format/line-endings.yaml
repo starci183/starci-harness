@@ -1,4 +1,3 @@
-code: SHARED-FORMAT-2
 ask: How are line endings and editor settings set?
 answer: >-
   Text files end lines with LF, and `.gitattributes`, `.editorconfig` and `.prettierignore` are managed files

@@ -1,4 +1,3 @@
 ask: May a screen say success while work is running?
-code: TRUTH-3
 answer: 'Never: only after authority confirmed it. A promised retry or route exists.'
 held: [review]

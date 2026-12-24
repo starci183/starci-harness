@@ -1,4 +1,3 @@
-code: BE-AI-4
 ask: How is a model task written?
 answer: "As one method of the client: a `ChatPromptTemplate` from `<task>.templates.ts`, piped to the model. A failure becomes the error of the
   integration with its cause."

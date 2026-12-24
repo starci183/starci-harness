@@ -63,7 +63,7 @@ test(`R32 accepts app composition and rejects business files`, (t) => {
 
   test(`R35 accepts owned schema and rejects misplaced entities and undeclared connections`, (t) => {
       const misplaced = "src/features/api/checkout/application/record.entity.ts"
-      // no be migration: the owned shape is the entity list that CORE_ENTITIES names (BE-PERSISTENCE-3)
+      // no be migration: the owned shape is the entity list that CORE_ENTITIES names (contexts/code/be/persistence/entity.yaml)
       const correct = entityRepo(t, ENTITY_NAMED, { [misplaced]: ENTITY })
       const unknown = entityRepo(t, ENTITY_NAMED, { [APP]: entityRegistration("journal"), "apps/cli/src/app.module.ts": entityRegistration("journal") })
       correct.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
@@ -80,7 +80,7 @@ test(`R32 accepts app composition and rejects business files`, (t) => {
       })
   })
 
-/** The owned shape (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list. */
+/** The owned shape (contexts/code/be/persistence/entity.yaml): entities and their list, no be migration, CORE_ENTITIES the one registered list. */
 const ENTITY_SCHEMA_FILES = {
     "src/modules/platform/database/index.ts": "export { DatabaseModule } from './database.module';\n",
     "src/modules/platform/database/database.module.ts": "import { Module } from '@nestjs/common';\n@Module({})\nexport class DatabaseModule { static register(options: { entities: readonly unknown[] }) { return { module: DatabaseModule, ...options } } }\n",

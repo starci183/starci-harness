@@ -1,5 +1,4 @@
 ask: What is left of a part that is not there?
-code: STATE-3
 answer: 'Nothing: it is unmounted through the published optional prop, with no wrapper, track, divider, spacer, scroll range or focus stop. Hidden but mounted is
   not absent.'
 held: [review]

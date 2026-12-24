@@ -89,7 +89,7 @@ export const iconButtonBadgeText = (badge: number | string | undefined, max = 99
  */
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 const IconButtonInner = (props: IconButtonProps) => (props.isLoading === true ? <HiddenSkeleton><IconButtonFace {...props} /></HiddenSkeleton> : <IconButtonFace {...props} />)
 
 const IconButtonFace = ({
@@ -184,5 +184,5 @@ const IconButtonFace = ({
     )
 }
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 export const IconButton = withRegionInert(IconButtonInner)

@@ -1,4 +1,3 @@
-code: BE-INJECTION-1
 ask: How does a class get what it depends on?
 answer: Through its constructor, `private readonly`.
 data: |

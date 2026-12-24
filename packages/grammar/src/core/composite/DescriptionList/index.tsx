@@ -44,7 +44,7 @@ export type DescriptionListProps = NoChildren & {
      */
     readonly density?: "default" | "compact"
     /**
-     * Unresolved values (knowledge STATE-8): every `term` stays real text; each `description` is laid out unseen under a
+     * Unresolved values (contexts/ui/state/loading-and-failed.yaml): every `term` stays real text; each `description` is laid out unseen under a
      * shimmer bar, so every pair keeps its ready size (skeleton parity). The list is `aria-busy`.
      */
     readonly isLoading?: boolean

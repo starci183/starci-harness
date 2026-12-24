@@ -46,7 +46,7 @@ type StepperBaseProps = NoChildren & {
     /** App-owned assistive text per state, e.g. "completed". Omitted states are announced by position only. */
     readonly stateLabel?: (state: StepperStepState) => string | undefined
     /**
-     * The flow is loading (knowledge STATE-8): step labels stay real text when given (an empty label draws a Skeleton text line), each
+     * The flow is loading (contexts/ui/state/loading-and-failed.yaml): step labels stay real text when given (an empty label draws a Skeleton text line), each
      * marker becomes a static Skeleton circle, descriptions are not drawn, no step is current or a button, and the landmark is `aria-busy`.
      * The horizontal connector lines keep the border colour, since no step is complete.
      */

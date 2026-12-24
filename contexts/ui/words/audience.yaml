@@ -1,5 +1,4 @@
 ask: Whom are the words of an app written for?
-code: CONTENT-2
 answer: The `audience` its front end declares in `hfs.json` (`sides.fe.apps[]`).
 rows:
 - {when: '`business`: a shop owner and their staff', then: business concepts only}

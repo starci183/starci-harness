@@ -1,4 +1,3 @@
-code: BE-REALTIME-5
 ask: How does a stream survive a lost connection?
 answer: Each frame has an `id`, unique in its topic, and the hub keeps a bounded replay of each topic.
 rows:

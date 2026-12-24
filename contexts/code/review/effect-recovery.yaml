@@ -1,4 +1,3 @@
-code: CODE-REVIEW-5
 ask: What must a mutation or external effect state?
 answer: >-
   Its atomicity, identity, deadline, failure and retry or recovery, through the mechanism `code/be/mechanism/choose` chose (competing

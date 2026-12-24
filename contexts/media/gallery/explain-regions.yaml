@@ -5,5 +5,4 @@ answer: >-
   the gate does not resolve it) and `Grammar:` (component and prop, with source path). `## Phương án đã cân nhắc` is the one section that is no
   region. A screen with shots has a record; a front matter lacking `title`, `route` or `area`, or naming another area than its folder, is a warning.
 held: [HFS_APP_GALLERY_EXPLAIN_MISSING, HFS_APP_GALLERY_FRONT_MATTER]
-code: PROJECT-GALLERY-2
 paths: ["<app>/gallery/pages/**/explain.md"]

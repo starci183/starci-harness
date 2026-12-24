@@ -14,14 +14,14 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The schema a new screen.yaml is written in: every section names its place on the page (LAYOUT-7, contexts/ui/structure/fold/part-place.yaml). */
+/** The schema a new screen.yaml is written in: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml, contexts/ui/structure/fold/part-place.yaml). */
 export const SCREEN_SCHEMA = 2;
 /** The schema from before the places: still valid as it stands. */
 export const LEGACY_SCREEN_SCHEMA = 1;
-/** Where a region of the page stands (schema 2, LAYOUT-7): `frame` is the shell and the page's title block, `setting` a row with its value, `page` its own page or tab, `omitted` no longer drawn. */
+/** Where a region of the page stands (schema 2, contexts/ui/structure/fold/part-place.yaml): `frame` is the shell and the page's title block, `setting` a row with its value, `page` its own page or tab, `omitted` no longer drawn. */
 export const PLACES = ['frame', 'open', 'setting', 'accordion', 'dialog', 'drawer', 'page', 'omitted'] as const;
 export type Place = (typeof PLACES)[number];
-/** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of LAYOUT-7). */
+/** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of contexts/ui/structure/fold/part-place.yaml). */
 export const MAX_OPEN = 4;
 /**
  * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/business-first.yaml): a round has all ten. A round written before the content lenses
@@ -33,7 +33,7 @@ export const LENSES = [...CORE_LENSES, ...CONTENT_LENSES] as const;
 export type Lens = (typeof LENSES)[number];
 export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   order: 'Content order: what the user needs first comes first.',
-  layout: 'Arrangement first, and in words: does each region stand where LAYOUT-7 puts it (`place` and `why` in screen.yaml); does the first view say what state this is, what to do now and what it is about; do words stand on the ground, a surface only round what is pressed or is an object (LAYOUT-8); is a long page really two jobs? Name the weakest region and its better place, or why there is none: a pass without that reading is no verdict. Only then the Grammar rules and the control checklist below (height 40, no wrapped label, overflow to the menu).',
+  layout: 'Arrangement first, and in words: does each region stand where contexts/ui/structure/fold/part-place.yaml puts it (`place` and `why` in screen.yaml); does the first view say what state this is, what to do now and what it is about; do words stand on the ground, a surface only round what is pressed or is an object (contexts/ui/structure/surface/bare-or-surface.yaml); is a long page really two jobs? Name the weakest region and its better place, or why there is none: a pass without that reading is no verdict. Only then the Grammar rules and the control checklist below (height 40, no wrapped label, overflow to the menu).',
   actionable: 'Every value shows how to change it.',
   live: 'Running, done, waiting and failed are visible with an icon and motion.',
   words: 'No mixed English or raw ids; one term per concept.',
@@ -98,7 +98,7 @@ const STATE_SHOT = /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:1440|390)$/u;
 
 export interface ShotRecord { file: string; sha256: string | null }
 export interface Section { id: string; title: string; shows?: string; why: string; actions?: string[]; states?: Record<string, string | null>; needsApi?: string[]; law?: string; grammar?: string;
-  /** Schema 2 (LAYOUT-7): where the region stands; `why` says why there. */
+  /** Schema 2 (contexts/ui/structure/fold/part-place.yaml): where the region stands; `why` says why there. */
   place?: Place;
   /** What the closed row of a `setting` or `accordion` shows. */
   answer?: string;
@@ -161,38 +161,38 @@ const SECTION_KEYS: ReadonlySet<string> = new Set(['id', 'title', 'shows', 'why'
 const ROUTE = /^\/\S*$/u;
 const SCREEN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-/** The problems of one schema 2 section's place (LAYOUT-7). `at` names the section. */
+/** The problems of one schema 2 section's place (contexts/ui/structure/fold/part-place.yaml). `at` names the section. */
 function placeProblems(section: Record<string, unknown>, at: string): string[] {
   const problems: string[] = [];
   const place = section['place'];
   const placed = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
-  if (place === undefined) problems.push(`${at} has no place: ask the questions of LAYOUT-7 in order and write one of ${PLACES.join(', ')}, with why it stands there`);
-  else if (!placed) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (LAYOUT-7)`);
+  if (place === undefined) problems.push(`${at} has no place: ask the questions of contexts/ui/structure/fold/part-place.yaml in order and write one of ${PLACES.join(', ')}, with why it stands there`);
+  else if (!placed) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
   const answer = section['answer'];
-  if ((place === 'setting' || place === 'accordion') && !text(answer)) problems.push(`${at}.answer is missing: a closed ${place} shows its value or answer, write the words it shows (LAYOUT-7)`);
+  if ((place === 'setting' || place === 'accordion') && !text(answer)) problems.push(`${at}.answer is missing: a closed ${place} shows its value or answer, write the words it shows (contexts/ui/structure/fold/part-place.yaml)`);
   else if (answer !== undefined && !text(answer)) problems.push(`${at}.answer is not a text`);
   const to = section['to'];
-  if (place === 'page' && to === undefined) problems.push(`${at}.to is missing: name the page that holds the region now, a route such as /customers or a gallery screen <area>/<screen> (LAYOUT-7)`);
-  else if (to !== undefined && placed && place !== 'page' && place !== 'omitted') problems.push(`${at}.to belongs to place page or omitted: drop it, or place the region on its own page (LAYOUT-7)`);
-  else if (to !== undefined && (typeof to !== 'string' || !(ROUTE.test(to) || SCREEN_ID.test(to)))) problems.push(`${at}.to is ${JSON.stringify(to)}: write a route starting with "/" or a gallery screen <area>/<screen> (LAYOUT-7)`);
+  if (place === 'page' && to === undefined) problems.push(`${at}.to is missing: name the page that holds the region now, a route such as /customers or a gallery screen <area>/<screen> (contexts/ui/structure/fold/part-place.yaml)`);
+  else if (to !== undefined && placed && place !== 'page' && place !== 'omitted') problems.push(`${at}.to belongs to place page or omitted: drop it, or place the region on its own page (contexts/ui/structure/fold/part-place.yaml)`);
+  else if (to !== undefined && (typeof to !== 'string' || !(ROUTE.test(to) || SCREEN_ID.test(to)))) problems.push(`${at}.to is ${JSON.stringify(to)}: write a route starting with "/" or a gallery screen <area>/<screen> (contexts/ui/structure/fold/part-place.yaml)`);
   const urgent = section['urgent'];
   if (urgent !== undefined && typeof urgent !== 'boolean') problems.push(`${at}.urgent is not true: write urgent: true, or leave it out`);
-  else if (urgent === true && placed && place !== 'open') problems.push(`${at} is urgent and its place is ${String(place)}: what is wrong now or waits on the reader is never folded or moved away, write place: open (LAYOUT-7)`);
+  else if (urgent === true && placed && place !== 'open') problems.push(`${at} is urgent and its place is ${String(place)}: what is wrong now or waits on the reader is never folded or moved away, write place: open (contexts/ui/structure/fold/part-place.yaml)`);
   const was = section['was'];
   if (was !== undefined && !(Array.isArray(was) && was.every((old) => typeof old === 'string' && KEBAB.test(old)))) problems.push(`${at}.was is not a list of the ids of the older sections it replaces`);
-  if (place === 'omitted' && Array.isArray(section['actions']) && section['actions'].length > 0) problems.push(`${at} is omitted and still has actions (${section['actions'].map((action) => `"${String(action)}"`).join(', ')}): move each action to the section that now holds it (LAYOUT-7)`);
+  if (place === 'omitted' && Array.isArray(section['actions']) && section['actions'].length > 0) problems.push(`${at} is omitted and still has actions (${section['actions'].map((action) => `"${String(action)}"`).join(', ')}): move each action to the section that now holds it (contexts/ui/structure/fold/part-place.yaml)`);
   const unknown = Object.keys(section).filter((key) => !SECTION_KEYS.has(key));
   if (unknown.length > 0) problems.push(`${at} has the unknown key${unknown.length === 1 ? '' : 's'} ${unknown.join(', ')}: a section holds ${[...SECTION_KEYS].join(', ')}`);
   return problems;
 }
 
-/** The problems of a schema 2 document's `workspace`, `form` and count of open sections (LAYOUT-7). */
+/** The problems of a schema 2 document's `workspace`, `form` and count of open sections (contexts/ui/structure/fold/part-place.yaml). */
 function budgetProblems(value: Record<string, unknown>, sections: readonly unknown[]): string[] {
   const problems: string[] = [];
-  if ('workspace' in value && !text(value['workspace'])) problems.push('workspace is not a text: say why the page is a working surface (an editor, a board, a chat, a canvas), or leave it out (LAYOUT-7)');
-  if ('form' in value && !text(value['form'])) problems.push('form is not a text: say why the page\'s job is to be filled in (sign-up, checkout, create), or leave it out (LAYOUT-7)');
+  if ('workspace' in value && !text(value['workspace'])) problems.push('workspace is not a text: say why the page is a working surface (an editor, a board, a chat, a canvas), or leave it out (contexts/ui/structure/fold/part-place.yaml)');
+  if ('form' in value && !text(value['form'])) problems.push('form is not a text: say why the page\'s job is to be filled in (sign-up, checkout, create), or leave it out (contexts/ui/structure/fold/part-place.yaml)');
   const open = sections.filter(plain).filter((section) => section['place'] === 'open').map((section) => String(section['id'] ?? '?'));
-  if (open.length > MAX_OPEN && !text(value['workspace'])) problems.push(`has ${open.length} sections with place: open (${open.join(', ')}), at most ${MAX_OPEN}: make the others a setting, accordion, dialog, drawer, page or omitted, or write workspace: <reason> when the page is an editor, a board, a chat or a canvas (LAYOUT-7)`);
+  if (open.length > MAX_OPEN && !text(value['workspace'])) problems.push(`has ${open.length} sections with place: open (${open.join(', ')}), at most ${MAX_OPEN}: make the others a setting, accordion, dialog, drawer, page or omitted, or write workspace: <reason> when the page is an editor, a board, a chat or a canvas (contexts/ui/structure/fold/part-place.yaml)`);
   return problems;
 }
 
@@ -305,10 +305,10 @@ export const AUDIT_CODES = Object.freeze({
 /** The tracker code of a touched screen whose screen.yaml has no places yet. */
 export const PLACE_MISSING = 'UI_PLACE_MISSING';
 
-/** The to-do of one touched screen still in schema 1: its regions have no place (LAYOUT-7). Null for a schema 2 file, and for a screen with no readable screen.yaml. */
+/** The to-do of one touched screen still in schema 1: its regions have no place (contexts/ui/structure/fold/part-place.yaml). Null for a schema 2 file, and for a screen with no readable screen.yaml. */
 export function judgePlaces(id: string, value: Record<string, unknown> | null): AuditFinding | null {
   if (value === null || value['schema'] !== LEGACY_SCREEN_SCHEMA) return null;
-  return { code: PLACE_MISSING, message: `the screen ${id} changed and its screen.yaml is schema ${LEGACY_SCREEN_SCHEMA}: write the place of each region (LAYOUT-7) and set schema: ${SCREEN_SCHEMA} (PROJECT-GALLERY-8)` };
+  return { code: PLACE_MISSING, message: `the screen ${id} changed and its screen.yaml is schema ${LEGACY_SCREEN_SCHEMA}: write the place of each region (contexts/ui/structure/fold/part-place.yaml) and set schema: ${SCREEN_SCHEMA} (contexts/media/screen-record/when-used.yaml)` };
 }
 
 const norm = (agent: unknown): string => String(agent ?? '').trim().toLowerCase();
@@ -329,14 +329,14 @@ export function hasBaseline(audit: Audit): boolean {
 }
 
 /**
- * The UI audit verdict of one touched screen (PROJECT-GALLERY-8): every finding with its code, empty when the audit stands. A screen with no audit is UI_AUDIT_MISSING; a screen whose
+ * The UI audit verdict of one touched screen (contexts/media/screen-record/when-used.yaml): every finding with its code, empty when the audit stands. A screen with no audit is UI_AUDIT_MISSING; a screen whose
  * audit has passed once (its baseline) is never judged again; until then its first cycle is judged in full (stale shots or code, self-review, fewer than two rounds, open lenses,
  * open after round 4, nothing considered). A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID, reported for every screen by the gallery rule, not here.
  */
 export function judgeAudit(facts: AuditFacts): AuditFinding[] {
   const { id, value } = facts;
   const folder = `the screen ${id}`;
-  if (value === null || value['audit'] === null || value['audit'] === undefined) return [{ code: AUDIT_CODES.missing, message: `${folder} changed (its code, its screen.yaml or its shots) and has no audit: run \`starci test ui-audit ${id}\`, let an auditor agent other than the builder fill the rounds until they pass: the pass is its baseline (PROJECT-GALLERY-8)` }];
+  if (value === null || value['audit'] === null || value['audit'] === undefined) return [{ code: AUDIT_CODES.missing, message: `${folder} changed (its code, its screen.yaml or its shots) and has no audit: run \`starci test ui-audit ${id}\`, let an auditor agent other than the builder fill the rounds until they pass: the pass is its baseline (contexts/media/screen-record/when-used.yaml)` }];
   if (auditProblems(value['audit']).length > 0) return [];
   const audit = value['audit'] as unknown as Audit;
   // passed once: from now on its screen.yaml is the reference a later fix compares against, never a finding
@@ -345,21 +345,21 @@ export function judgeAudit(facts: AuditFacts): AuditFinding[] {
   const shots = (plain(value['shots']) ? value['shots'] : {}) as Record<string, ShotRecord | undefined>;
   for (const width of SHOT_WIDTHS) {
     const recorded = shots[width]?.sha256 ?? null;
-    if (recorded === null) findings.push({ code: AUDIT_CODES.stale, message: `${folder} records no sha256 for its ${width} shot: shoot it and run \`starci test ui-audit ${id}\` to record it (PROJECT-GALLERY-8)` });
-    else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci test ui-audit ${id}\` for a round on the new shot (PROJECT-GALLERY-8)` });
+    if (recorded === null) findings.push({ code: AUDIT_CODES.stale, message: `${folder} records no sha256 for its ${width} shot: shoot it and run \`starci test ui-audit ${id}\` to record it (contexts/media/screen-record/when-used.yaml)` });
+    else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci test ui-audit ${id}\` for a round on the new shot (contexts/media/screen-record/when-used.yaml)` });
   }
-  if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci test ui-audit ${id}\` (PROJECT-GALLERY-8)` });
-  if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (PROJECT-GALLERY-8)` });
-  if (audit.rounds.length < MIN_ROUNDS) findings.push({ code: AUDIT_CODES.few, message: `${folder} has ${audit.rounds.length} audit round${audit.rounds.length === 1 ? '' : 's'}, at least ${MIN_ROUNDS}: round 1 finds, the fixes land, round 2 checks (PROJECT-GALLERY-8)` });
+  if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci test ui-audit ${id}\` (contexts/media/screen-record/when-used.yaml)` });
+  if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (contexts/media/screen-record/when-used.yaml)` });
+  if (audit.rounds.length < MIN_ROUNDS) findings.push({ code: AUDIT_CODES.few, message: `${folder} has ${audit.rounds.length} audit round${audit.rounds.length === 1 ? '' : 's'}, at least ${MIN_ROUNDS}: round 1 finds, the fixes land, round 2 checks (contexts/media/screen-record/when-used.yaml)` });
   const last = audit.rounds.at(-1);
   const open = last === undefined ? [] : lensesOf(last.lenses).filter((lens) => last.lenses[lens].verdict === 'open');
   if (open.length > 0) {
     findings.push(audit.rounds.length >= MAX_ROUNDS
-      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (PROJECT-GALLERY-8)` }
-      : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (PROJECT-GALLERY-8)` });
+      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (contexts/media/screen-record/when-used.yaml)` }
+      : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (contexts/media/screen-record/when-used.yaml)` });
   }
   const considered = Array.isArray(value['considered']) ? value['considered'] : [];
-  if (considered.length === 0) findings.push({ code: AUDIT_CODES.considered, message: `${folder} records no option considered: list each option weighed with why it was chosen or rejected (PROJECT-GALLERY-8)` });
+  if (considered.length === 0) findings.push({ code: AUDIT_CODES.considered, message: `${folder} records no option considered: list each option weighed with why it was chosen or rejected (contexts/media/screen-record/when-used.yaml)` });
   return findings;
 }
 

@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-6
 ask: May a transaction call something outside the database?
 answer: "No: nothing from `integrations/**`, no `HttpClient`, no publisher."
 rows:

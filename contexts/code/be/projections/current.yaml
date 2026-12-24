@@ -1,4 +1,3 @@
-code: BE-PROJECTIONS-3
 ask: What keeps a projection current?
 answer: It publishes no event and enqueues no job itself, and reads the facts of its own context through the domain services of that context.
 rows:

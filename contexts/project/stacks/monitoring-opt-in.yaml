@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-17
 ask: May an app unit run its own Prometheus or Grafana?
 answer: >-
   No: a Swarm unit wanting metrics, logs, probes, traces or profiles declares `monitoring` and the server's one shared stack keeps them

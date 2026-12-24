@@ -35,6 +35,6 @@ This inventory declares names, consumers and mounted file paths. Scaffolding gen
 | `NEXT_PUBLIC_API_URL` | Front-end auth doors of the API |
 | `NEXT_PUBLIC_GRAPHQL_URL` | Front-end GraphQL transport |
 | `STATICS_BUCKET`, `STATICS_PREFIX`, `STATICS_PUBLIC` | The `storage-init` job: the bucket, the prefix it mirrors `statics/` into, and whether that prefix alone is publicly readable (`download` or `none`) |
-| `NEXT_PUBLIC_STATICS_URL` | Front-end public base of the repo-owned statics: `https://storage.<host>/<bucket>/statics` (the `storage` service, PROJECT-STATICS-5) |
+| `NEXT_PUBLIC_STATICS_URL` | Front-end public base of the repo-owned statics: `https://storage.<host>/<bucket>/statics` (the `storage` service, `contexts/media/statics/deployed-image.yaml`) |
 
 Public front-end configuration is supplied at build time and stays outside sealed custody. Set real values in the six `.starcistacks/prod/app/secrets/*.enc` members at the declared paths; their versioned external secrets are `{{project}}-prod-app-<member>-v1`. The database deploy workflow reads `DATABASE_URL` from the sealed `database-url` member of its environment; it never enters an API container.

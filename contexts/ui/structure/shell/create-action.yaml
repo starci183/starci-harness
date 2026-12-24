@@ -1,4 +1,3 @@
 ask: Where does a create action live?
-code: FE-APP-SHELL-5
 answer: On the page whose content it changes, never in the app bar.
 held: [review]

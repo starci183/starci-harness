@@ -1,4 +1,3 @@
-code: BE-JOBS-2
 ask: What must every write to a claimed job carry?
 answer: "The token it was claimed with: `advance`, `complete` and `fail` take `{ jobId, expectedFencingToken }`, both required. Zero matching rows
   throws the fenced-out error, and the worker stops. Nothing catches around such a write; the base class `FencedProcessor` owns the failure path."

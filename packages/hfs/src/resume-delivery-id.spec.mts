@@ -1,4 +1,4 @@
-// The delivery id of a resumed parked job (BE-JOBS-7): `<jobKey>:r<n>`. The outbox check `job_outbox_dedupe_key_check` refuses a dedupe key
+// The delivery id of a resumed parked job (contexts/code/be/jobs/dead-letter.yaml): `<jobKey>:r<n>`. The outbox check `job_outbox_dedupe_key_check` refuses a dedupe key
 // without a `:`, so the old `<jobKey>-r<n>` dead-lettered every sweep resume; `jobKeyOf` parses the suffix back from the end, once.
 import test from 'node:test';
 import assert from 'node:assert/strict';

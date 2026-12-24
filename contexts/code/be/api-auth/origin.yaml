@@ -1,4 +1,3 @@
-code: BE-AUTH-5
 ask: How is a request from another site stopped?
 answer: "`OriginGuard` judges `POST`, `PUT`, `PATCH` and `DELETE`; `GET`, `HEAD` and `OPTIONS` are not judged."
 rows:

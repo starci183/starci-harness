@@ -1,4 +1,3 @@
-code: FE-I18N-5
 ask: Who computes and who shows a date, a time or money?
 rows:
   - { when: date and time, then: "computed by the one dayjs instance of `modules/dayjs` in the product time zone; shown with `useFormatter` / `getFormatter`" }

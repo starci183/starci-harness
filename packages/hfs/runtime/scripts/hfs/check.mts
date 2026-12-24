@@ -271,7 +271,7 @@ interface ContentRuleInput {
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
     { id: 'secret', run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
-    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, PROJECT-LINT-4).
+    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, contexts/lane/lint/gate-off.yaml).
     { id: 'bypass-marker', run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }

@@ -1,4 +1,3 @@
-code: BE-REALTIME-8
 ask: How does a client follow the progress of jobs?
 answer: Through one door of the app for all jobs. It returns one call of the stream read service of `platform/jobs`, for the root of one chain, a
   bounded set of roots, or the workspace, on one connection.

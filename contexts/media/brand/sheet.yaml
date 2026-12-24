@@ -12,5 +12,4 @@ rows:
   - { when: "`shots/`", then: "one YAML per picture: what it shows and where it stands" }
   - { when: "`index.yaml`, `assets/`", then: "the Work record of the brand direction and its drawings, where the app keeps one" }
 held: [R437]
-code: PROJECT-BRAND-1
 paths: ["<app>/.starcistacks/brand/**"]

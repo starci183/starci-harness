@@ -1,4 +1,4 @@
-// Every non-empty set of sides (PROJECT-1) at the scaffold: a project with be scaffolds and its own check raises nothing a default
+// Every non-empty set of sides (contexts/project/shape/project.yaml) at the scaffold: a project with be scaffolds and its own check raises nothing a default
 // starter does not; the front end's codegen script and `codegen` script exist exactly when fe is declared (managedWhenSides of
 // slot app.scripts). A project without be is lawful in hfs.json but has no starter yet: the scaffold refuses it (HFS_SCAFFOLD_SIDES).
 import { test } from 'node:test';

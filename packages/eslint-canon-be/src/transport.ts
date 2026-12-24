@@ -406,7 +406,7 @@ export const restDoorNeedsAReason: RuleModule = {
         },
     },
     create(context) {
-        // A back end (or app/feature) served exclusively by contract: "rest" apps serves controllers by default: the evidence is GraphQL's door rule (BE-TRANSPORT-1).
+        // A back end (or app/feature) served exclusively by contract: "rest" apps serves controllers by default: the evidence is GraphQL's door rule (contexts/code/be/transport/files.yaml).
         if (fileServedOnlyByRestApps(context)) return {}
         const declared = operationRouteEvidence(context)
         return {

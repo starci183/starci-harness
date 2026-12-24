@@ -29,4 +29,4 @@ A Grammar `Grid` or `Cluster` is a finding when its rendered children are:
 <Cluster><SurfaceCard kind="tile" name="Mail" mark={mail} /><SurfaceCard kind="tile" name="Chat" mark={chat} /></Cluster>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

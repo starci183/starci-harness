@@ -65,7 +65,7 @@ export const AsideThenWell: Story = {
 };
 
 /*
- * LAYOUT-8, when a list is bare and when it stands in a surface: beside a pane that has a surface (the content it opens) a list column is bare. In every other pane without a
+ * contexts/ui/structure/surface/bare-or-surface.yaml, when a list is bare and when it stands in a surface: beside a pane that has a surface (the content it opens) a list column is bare. In every other pane without a
  * surface the list keeps its own at every width: on a phone nothing stands beside the column, and two panes on the ground stay on it side by side.
  */
 const SESSIONS: ReadonlyArray<G.ListBoxItem> = [

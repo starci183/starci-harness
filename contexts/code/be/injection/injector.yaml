@@ -1,4 +1,3 @@
-code: BE-INJECTION-2
 ask: How is an injector written?
 answer: "In `<owner>.decorators.ts` at the root of the owner, the only file that calls `Inject(` or an `Inject*` of a library: the token, and a
   function without arguments built with `injector<T>(token)` of `platform/composition`. Its docblock names the type of the parameter; a variant with a

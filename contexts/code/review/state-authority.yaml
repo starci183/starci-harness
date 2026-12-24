@@ -1,4 +1,3 @@
-code: CODE-REVIEW-3
 ask: What must a stateful component say about its state?
 answer: >-
   Which source is authoritative, who updates it, the identity scope it is keyed by, when it expires and how it recovers; a

@@ -1,4 +1,3 @@
-code: BE-LOGGING-1
 ask: With what does back-end code log?
 answer: "With the `Logger` of `platform/logging` (`@InjectLogger()`), a capability every back end has: `info(event, fields?)`, `warn(event, fields?)`,
   `error(event, cause, fields?)`. No `console`, no logger of the framework, no second library."

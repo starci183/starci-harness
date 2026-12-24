@@ -79,7 +79,7 @@ export function sharedServicesOf(environment: Parsed, context: { services: Set<s
 }
 
 /**
- * The secret grants of the opt-ins: each consumer gets the key from its sealed member, through `<KEY>_FILE` (BE-CONFIG-4). A source not marked required
+ * The secret grants of the opt-ins: each consumer gets the key from its sealed member, through `<KEY>_FILE` (contexts/code/be/config/secret.yaml). A source not marked required
  * carries `optional`, so the render leaves it out while its member is not sealed yet (config.mts `pendingOf`).
  */
 export const sharedServiceGrants = (optIns: readonly SharedServiceOptIn[]): SecretGrant[] =>

@@ -1,4 +1,3 @@
-code: BE-WEBHOOK-2
 ask: What does the door of a webhook do?
 answer: Its first statement verifies the delivery; then it makes exactly one call of a domain intake with the raw body and the proof headers. No
   branch, loop, `try`, parse or bus. It is one `@Controller` with one `@Post`, and at most one `@Get` for a challenge, which answers only what its

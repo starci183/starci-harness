@@ -1,4 +1,3 @@
-code: FE-ARCHITECTURE-1
 ask: What does a route file do?
 answer: >-
   It turns framework inputs (awaited `params`, `searchParams`) into atoms and mounts exactly one owner of

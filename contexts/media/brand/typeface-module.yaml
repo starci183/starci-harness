@@ -11,5 +11,4 @@ data: |
   // the root layout, and the document `global-error.tsx` draws in its place:
   // <body className={brandFontClass}>
 held: [starci-fe/next-font-owner, FE_FONT_LOAD]
-code: PROJECT-BRAND-5
 paths: ["<app>/fe/**"]

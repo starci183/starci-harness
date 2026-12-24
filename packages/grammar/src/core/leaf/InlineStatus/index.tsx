@@ -26,7 +26,7 @@ export type InlineStatusProps = NoChildren & {
     readonly label: string
     /** What trails the words: a time or a short fact ("2 phút trước"). */
     readonly meta?: ReactNode
-    /** Unresolved status (knowledge STATE-8): the glyph and the words as one short skeleton line. */
+    /** Unresolved status (contexts/ui/state/loading-and-failed.yaml): the glyph and the words as one short skeleton line. */
     readonly isLoading?: boolean
 }
 

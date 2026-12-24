@@ -72,7 +72,7 @@
     /* A field mark is a small chip, as a Badge is: the ink outline at the pill radius, ink words. */
     /* @grammar-owner: SchemaForm */
 
-    /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (SURFACE-3). */
+    /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (contexts/ui/structure/surface/face.yaml). */
     /* @grammar-owner: ConflictCard, SchemaForm */
 
     /* ---------------------------------------------------------------- a featured SurfaceCard */
@@ -208,7 +208,7 @@
 }
 
 /*
- * A list the reader presses or changes stands on the page in one sheet (LAYOUT-8): the surface in the ink outline, as tall as its rows and with no wall under it (the rows are
+ * A list the reader presses or changes stands on the page in one sheet (contexts/ui/structure/surface/bare-or-surface.yaml): the surface in the ink outline, as tall as its rows and with no wall under it (the rows are
  * pressed, never the sheet). Only read, or inside a surface, a pane beside its content, a rail or an overlay, it stays bare. A pane without a surface is the
  * page ground, so its lists stand in their sheet at every width, unless a pane with a surface stands beside it.
  */

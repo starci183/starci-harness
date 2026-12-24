@@ -1,4 +1,3 @@
-code: BE-AI-5
 ask: Where does a grounded answer get its context?
 answer: "From a `BaseRetriever` in `<name>.adapter.ts` of `integrations/ai`, built over a `retrieve(query)` function that the calling domain service
   hands in. The domain owns the knowledge, its pgvector query and the check: what it hands in already sees only what the caller may read. The

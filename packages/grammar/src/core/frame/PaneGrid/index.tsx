@@ -77,7 +77,7 @@ type PaneBandsProps = {
      */
     readonly inset?: PaneInset
     /**
-     * What the pane holds (MEASURE-8). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
+     * What the pane holds (contexts/ui/structure/width/start-edge.yaml). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
      * Default: `cards`.
      */
@@ -501,7 +501,7 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // A pane without a surface stands on the page ground, so its lists stand as a page's do (LAYOUT-8), at every width; only beside a pane that has a surface are they bare.
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do (contexts/ui/structure/surface/bare-or-surface.yaml), at every width; only beside a pane that has a surface are they bare.
             const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
             const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {

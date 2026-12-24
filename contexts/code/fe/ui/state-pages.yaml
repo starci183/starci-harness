@@ -1,4 +1,3 @@
-code: FE-STATE-PAGES
 ask: What draws the not-found, error and offline states?
 answer: >-
   One shared page component per kind: the not-found page (every `not-found.tsx`), the error page (every `error.tsx` and

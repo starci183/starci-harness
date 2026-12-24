@@ -25,7 +25,7 @@ type Report = (message: string, extra?: Record<string, unknown>) => void;
  *   - every export target, and `main`, `module`, `types` and `typings` when present, inside `./dist/`: a target into `src/`
  *     ships source that was never built.
  *
- *   - an extra entry (FE-FOLDER-5): an `exports` key `"./<name>"` that points into `./dist/entries/` is built from `src/entries/<name>.ts`,
+ *   - an extra entry (contexts/code/fe/folder/second-entry.yaml): an `exports` key `"./<name>"` that points into `./dist/entries/` is built from `src/entries/<name>.ts`,
  *     so its targets are exactly `./dist/entries/<name>.js` and `./dist/entries/<name>.d.ts` and that source file exists. A subpath that
  *     points anywhere else (a stylesheet, a font) is not an entry and is judged only by the rules above.
  *
@@ -81,7 +81,7 @@ function reportExportIssues(manifest: PackageManifest, manifestRel: string, repo
 
 const ENTRY_TARGET_FOLDER = `./dist/${ENTRIES_FOLDER}/`;
 
-/** The extra entries a package.json declares (FE-FOLDER-5): each `"./<name>"` key that points into `./dist/entries/` is built from `src/entries/<name>.ts`. */
+/** The extra entries a package.json declares (contexts/code/fe/folder/second-entry.yaml): each `"./<name>"` key that points into `./dist/entries/` is built from `src/entries/<name>.ts`. */
 function reportEntryIssues(config: ArchitectureConfig, root: string, manifest: PackageManifest, report: Report): void {
   if (manifest.exports === null || typeof manifest.exports !== 'object' || Array.isArray(manifest.exports)) return;
   for (const [key, value] of Object.entries(manifest.exports as Record<string, unknown>)) { // reason: typeof narrows to object | null; null is excluded above
@@ -89,15 +89,15 @@ function reportEntryIssues(config: ArchitectureConfig, root: string, manifest: P
     if (!targets.some(target => target.startsWith(`dist/${ENTRIES_FOLDER}/`))) continue;
     const name = entryNameOfKey(key);
     if (name === null) {
-      report(`exports key "${key}" points into ${ENTRY_TARGET_FOLDER}; an extra entry is a single kebab-case subpath "./<name>" (FE-FOLDER-5).`, { export: key });
+      report(`exports key "${key}" points into ${ENTRY_TARGET_FOLDER}; an extra entry is a single kebab-case subpath "./<name>" (contexts/code/fe/folder/second-entry.yaml).`, { export: key });
       continue;
     }
     const allowed = new Set([`${ENTRY_TARGET_FOLDER}${name}.js`, `${ENTRY_TARGET_FOLDER}${name}.d.ts`]);
     for (const { target } of targetsOf(value)) {
-      if (!allowed.has(target)) report(`exports key "${key}" targets "${target}"; the entry "${name}" is built from src/${ENTRIES_FOLDER}/${name}.ts, so its targets are ${[...allowed].join(' and ')} (FE-FOLDER-5).`, { export: key });
+      if (!allowed.has(target)) report(`exports key "${key}" targets "${target}"; the entry "${name}" is built from src/${ENTRIES_FOLDER}/${name}.ts, so its targets are ${[...allowed].join(' and ')} (contexts/code/fe/folder/second-entry.yaml).`, { export: key });
     }
     if (!fs.existsSync(path.join(config.root, ...root.split('/'), 'src', ENTRIES_FOLDER, `${name}.ts`))) {
-      report(`exports key "${key}" declares an entry but ${root}/src/${ENTRIES_FOLDER}/${name}.ts does not exist; write the entry there (FE-FOLDER-5).`, { export: key });
+      report(`exports key "${key}" declares an entry but ${root}/src/${ENTRIES_FOLDER}/${name}.ts does not exist; write the entry there (contexts/code/fe/folder/second-entry.yaml).`, { export: key });
     }
   }
 }

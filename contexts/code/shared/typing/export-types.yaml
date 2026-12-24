@@ -1,4 +1,3 @@
-code: SHARED-TYPING-5
 ask: Must an export write its type?
 answer: >-
   Yes: the return type of an exported function or method, the type of an exported variable or class property and of every

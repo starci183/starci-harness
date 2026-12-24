@@ -1,4 +1,3 @@
-code: FE-DATA-HEAD
 ask: How does a page head or preview image read data?
 answer: >-
   From `hooks/<domain>/<name>.server.ts` and nowhere else: the file starts with `import "server-only"`, holds no

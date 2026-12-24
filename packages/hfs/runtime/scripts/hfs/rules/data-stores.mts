@@ -46,7 +46,7 @@ export function dataStoreFindings(doc: Parsed, tracked: ReadonlySet<string>, sou
   const stateful = statefulComponentsOf(doc);
   if (doc.data === undefined && stateful.length === 0) return [];
   const findings: Finding[] = [];
-  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (PROJECT-STACKS-14)`, extra));
+  const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (contexts/project/data/store-adapters.yaml)`, extra));
   if (doc.data !== undefined && !plain(doc.data)) at('DATA_STORE_INVALID', '', 'the data declaration must be a mapping of stores, derived and sets');
   const data = mapping(doc.data);
   const components = declaredComponents(doc);

@@ -1,4 +1,3 @@
-code: BE-AI-2
 ask: Does a task run as a chain in code or in the agent runtime?
 rows:
   - when: "code can list its steps: classify, extract, draft, summarise to a schema, embed, even with two model calls"

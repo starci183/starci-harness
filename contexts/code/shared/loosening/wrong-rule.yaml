@@ -1,4 +1,3 @@
-code: SHARED-LOOSENING-2
 ask: What do you do when a check refuses correct code?
 answer: >-
   Change the package that refuses it, in its own task. A coding op reports it (`blocked`, naming package, rule and

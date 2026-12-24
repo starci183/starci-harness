@@ -1,4 +1,3 @@
-code: BE-ERROR-3
 ask: How does a service refuse?
 rows:
   - when: a caller in the modules must decide on the refusal

@@ -13,7 +13,7 @@ rows:
   - { when: "R251, deploy workflows are safe", then: "Declare protected environments, permissions and concurrency; pin actions by commit SHA." }
   - { when: "R252, scripts do not leak secrets", then: "Remove plaintext secret loads and xtrace from scripts and workflows." }
   - { when: "R267, a release can be restored", then: "Declare the images lock, release pointers, health assertions and a backup with a restore proof." }
-  - { when: "R269, supply chain is watched", then: "Add Dependabot schedules, the production dependency audit (its owner-approved, time-boxed exceptions are PROJECT-LINT-5) in CI, and an SBOM and provenance on release images." }
+  - { when: "R269, supply chain is watched", then: "Add Dependabot schedules, the production dependency audit (its owner-approved, time-boxed exceptions are `lane/lint/audit-exception`) in CI, and an SBOM and provenance on release images." }
   - { when: "R271, release tags", then: "Tag `v<package version>`, push images under `sha-<sha>` and retag the digest for the release name." }
   - { when: "R275, one ingress", then: "Declare one ingress component with a digest-pinned image and its hosts per Swarm environment." }
   - { when: "R276, one database, declared backing only", then: "Use the stack's `db` service; declare Redis or Qdrant in `sides.be.backing` before running one, durably, on a declared volume." }

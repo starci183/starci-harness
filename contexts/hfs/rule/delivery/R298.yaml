@@ -1,5 +1,5 @@
 ask: What does CI_DECLARATION_DRIFT require?
-answer: Every workflow secret and variable reference is declared in its matching CI class, and every non-optional declaration is consumed, except the names of a service whose gate the app's stack declaration switches off (PROJECT-LINT-4), which the render does not read.
+answer: Every workflow secret and variable reference is declared in its matching CI class, and every non-optional declaration is consumed, except the names of a service whose gate the app's stack declaration switches off (`lane/lint/gate-off`), which the render does not read.
 data:
   code: "CI_DECLARATION_DRIFT"
   failureCodes: ["CI_DECLARATION_DRIFT"]

@@ -1,6 +1,6 @@
 # The components of the shared monitoring stack of a managed VPS, read by cli/src/core/infra/monitor.ts (`starci vps up`).
 # Each component is one entry and one toggle: `default` says whether a server runs it when its file says nothing (true, false, or `alert-bots`:
-# on when an app on the server has an alert bot ready, PROJECT-MONITORING-6), and a server's file
+# on when an app on the server has an alert bot ready, contexts/machine/monitoring/bot-runtime.yaml), and a server's file
 # turns any one on or off (`monitor: {components: {tempo: true, cadvisor: false}}` in .config/vps/servers/<id>.yaml). The plan refuses a
 # component on whose `requires` are off, and prints the memory budget of exactly the components it runs (contexts/machine/monitoring/components.yaml).
 #

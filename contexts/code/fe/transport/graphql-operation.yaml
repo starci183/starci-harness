@@ -1,4 +1,3 @@
-code: FE-API-GRAPHQL
 ask: How is a GraphQL operation called?
 answer: >-
   Each operation is one file holding its typed document and one exported async function, run on a client of

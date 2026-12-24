@@ -1,5 +1,5 @@
 /**
- * Twin tests for the builder rules (R97 to R100, BE-TEST-16).
+ * Twin tests for the builder rules (R97 to R100, contexts/code/be/test/builder.yaml).
  *
  *   node --test src/builders.spec.ts
  */
@@ -18,7 +18,7 @@ const ENTITY = "import { Entity } from 'typeorm'\n@Entity()\nclass Order { id!: 
 const RUNNER = "import { QueryRunner, EntityManager } from 'typeorm'\ndeclare const runner: QueryRunner\ndeclare const em: EntityManager\ndeclare const sql: (s: TemplateStringsArray) => string\n"
 const tester = typedTester()
 
-test("BE-TEST-16: a spec never runs a raw INSERT/UPDATE/DELETE or writes through an EntityManager, DataSource or QueryRunner", () => {
+test("contexts/code/be/test/builder.yaml: a spec never runs a raw INSERT/UPDATE/DELETE or writes through an EntityManager, DataSource or QueryRunner", () => {
     tester.run("spec-no-raw-insert", specNoRawInsert, {
         valid: [
             // reads stay allowed: an e2e asserts persisted state
@@ -52,7 +52,7 @@ test("BE-TEST-16: a spec never runs a raw INSERT/UPDATE/DELETE or writes through
     })
 })
 
-test("BE-TEST-16: a spec builds the same persistence entity as an object literal at most once", () => {
+test("contexts/code/be/test/builder.yaml: a spec builds the same persistence entity as an object literal at most once", () => {
     tester.run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
         valid: [
             // one literal of an entity is fine; two different entities are fine
@@ -75,7 +75,7 @@ test("BE-TEST-16: a spec builds the same persistence entity as an object literal
     })
 })
 
-test("BE-TEST-16: a module of the test tree that creates persisted rows is a builder and lives in the builders slot", () => {
+test("contexts/code/be/test/builder.yaml: a module of the test tree that creates persisted rows is a builder and lives in the builders slot", () => {
     tester.run("persisting-builder-in-builders-slot", persistingBuilderInBuildersSlot, {
         valid: [
             // the builders slot is the home
@@ -104,7 +104,7 @@ test("BE-TEST-16: a module of the test tree that creates persisted rows is a bui
     })
 })
 
-test("BE-TEST-16: a builder arranges data only, with deterministic defaults", () => {
+test("contexts/code/be/test/builder.yaml: a builder arranges data only, with deterministic defaults", () => {
     tester.run("builder-arranges-only", builderArrangesOnly, {
         valid: [
             { filename: BUILDER, code: 'const CREATED_AT = new Date("2026-01-01T00:00:00.000Z")\nexport const commissionRow = (overrides = {}) => ({ id: "commission-1", createdAt: CREATED_AT, bps: 3000, ...overrides })' },
@@ -130,7 +130,7 @@ test("BE-TEST-16: a builder arranges data only, with deterministic defaults", ()
     })
 })
 
-test("BE-TEST-16: nothing in the test tree switches database constraints off", () => {
+test("contexts/code/be/test/builder.yaml: nothing in the test tree switches database constraints off", () => {
     tester.run("tests-keep-constraints", testsKeepConstraints, {
         valid: [
             { filename: BUILDER, code: `${RUNNER}export const ok = () => runner.query("INSERT INTO orders (id) VALUES (1)")` },

@@ -1,4 +1,3 @@
-code: FE-CSS-4
 ask: How many stylesheets does a web app load?
 answer: >-
   One, `src/app/globals.css`, imported once by the root layout (`code/fe/ui/globals-order`). A route group (`(site)`, `(console)`) has no

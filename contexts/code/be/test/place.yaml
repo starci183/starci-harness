@@ -1,4 +1,3 @@
-code: BE-TEST-1
 ask: Where does a back-end spec lie?
 rows:
   - { when: unit, then: "`<name>.<role>.spec.ts` beside its subject" }

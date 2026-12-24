@@ -1,5 +1,4 @@
 ask: Can everybody reach and read every control?
-code: A11Y-4
 answer: Every target meets `target.coarse` on touch and `target.fine` with a pointer, every required control works by keyboard, every difference survives forced colours,
   and nothing required is cut at zoom, larger text or a narrow width.
 held: ['UAT: measured render']

@@ -302,7 +302,7 @@ const checkSecret=(secret: Parsed,at: string,{envDir,root,tracked,secretNames,ad
   const member=nonempty(secret.where)?[`${secret.where}.enc.yaml`,`${secret.where}.enc`].map(name=>resolvedPath(envDir,name)).find(file=>file&&regular(file,{root:envDir})):null;
   const enc=member??(nonempty(secret.where)?resolvedPath(envDir,`${secret.where}.enc.yaml`):null);
   // A member the declaration names that is not in the tree yet, or a key its envelope does not hold yet, is STACKS_SEALED_MEMBER_MISSING: the one
-  // shape a pending cutover reports (PROJECT-STACKS-20); a file that is there but no envelope stays encrypted-ref-invalid.
+  // shape a pending cutover reports (contexts/project/cutover/cutover-pending.yaml); a file that is there but no envelope stays encrypted-ref-invalid.
   // An environment that cannot be sealed yet (R451: no rule reaches it and its recipient set is unresolved, e.g. a new app's production before its
   // server and backup keys exist) reports that once as HFS_SOPS_RECIPIENT_UNDECLARED; its absent members are not each a finding of their own.
   if(nonempty(secret.where)&&!member&&enc&&!fs.existsSync(enc)){

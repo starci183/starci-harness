@@ -194,7 +194,7 @@ export const standardFiles = (name: string, project: string, adapter: boolean, c
 export function initStandard(root: string, options: { readonly adapter: boolean; readonly force: boolean; readonly name?: string | undefined }): StandardInitData {
     // `name` names the repository when the folder does not (a repository converted in place during its rename); it is validated, never the folder.
     const name = options.name ?? basename(root)
-    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (PROJECT-STACKS-13)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
+    if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (contexts/project/data/seed-copies.yaml)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
     if (existsSync(join(root, "hfs.json"))) throw new Refusal("DATA_IN_CODE", `${root} holds hfs.json: a code project is never a copy repository (R400); init a standard in its own repository`)
     const project = name.slice(0, -"-seed-standard".length)
     const written: string[] = []

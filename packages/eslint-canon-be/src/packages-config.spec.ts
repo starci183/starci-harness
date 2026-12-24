@@ -76,7 +76,7 @@ test("the config narrows the files to the package source and knows no folder of 
         assert.ok(scoped.length >= 2, "the rule block and the Sonar way block over the source")
         const ruleBlocks = scoped.filter((block) => block.rules !== undefined && "starci-be/explicit-export-surface" in block.rules)
         assert.deepEqual(ruleBlocks.map((block) => block.files), [[...PACKAGE_SOURCE_FILES]])
-        // every .tsx file of a package source is the front-end canon's (FE-PACKAGES-2), never the back-end canon's
+        // every .tsx file of a package source is the front-end canon's (contexts/code/fe/folder/package-draws.yaml), never the back-end canon's
         assert.ok(PACKAGE_SOURCE_FILES.every((glob) => !glob.includes("tsx")))
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), [], "no front-end folder is assumed")
         const rules = ruleBlocks[0]?.rules ?? {}

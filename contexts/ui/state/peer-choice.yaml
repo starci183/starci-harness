@@ -1,5 +1,4 @@
 ask: Who holds which of several peers is chosen?
-code: STATE-6
 answer: One controlled value, without a local copy. Each tab owns its panel, and nothing outside the published owner carries the semantics of a tab.
 held: [review]
 see: [ui/pick/go/tabs.choose.role]

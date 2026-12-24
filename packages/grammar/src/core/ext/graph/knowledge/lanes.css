@@ -341,7 +341,7 @@
         border-radius: var(--grammar-radius-surface) !important;
         box-shadow: var(--grammar-shadow-popover) !important;
     }
-    /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, LAYOUT-8). */
+    /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, contexts/ui/structure/surface/bare-or-surface.yaml). */
     .starci-knowledge-lanes-detail[data-empty="true"] {
         position: static !important;
         padding-inline: 0 !important;

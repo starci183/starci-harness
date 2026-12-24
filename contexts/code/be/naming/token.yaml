@@ -1,4 +1,3 @@
-code: BE-NAMING-5
 ask: How are tokens, log events, databases and queues named?
 rows:
   - when: a token of injection

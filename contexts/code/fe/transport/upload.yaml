@@ -1,4 +1,3 @@
-code: FE-UPLOAD
 ask: How does the front end upload a file?
 answer: >-
   A mutation returns an authorized presigned request; the client PUTs the bytes with the signed headers through

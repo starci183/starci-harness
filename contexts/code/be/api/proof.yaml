@@ -1,4 +1,3 @@
-code: BE-API-3
 ask: What proves an operation?
 rows:
   - { when: every refusal and branch it can take, then: the spec of the domain service }

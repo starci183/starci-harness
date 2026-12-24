@@ -1,5 +1,4 @@
 ask: Does the Grammar have tests or screenshots?
-code: GRAMMAR-NO-TESTS
 answer: 'None: `packages/grammar` holds no spec, no snapshot, no test runner, no baseline and no picture, with no exception and no waiver. A change is proven by its code, its stories and its truths,
   read in review. A `play` function only drives the hover, the open layer or the typing its story needs and asserts nothing. `npm test` is typecheck, the static checks,
   lint and build. Every other package keeps its specs.'

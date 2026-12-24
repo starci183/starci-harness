@@ -7,4 +7,3 @@ why: "`dev` takes unfinished product work, `main` pays all of it."
 held: ["R378: HFS_BRANCH_PROFILE_INVALID, which lowers nothing"]
 paths: [<app>/.starcistacks/application-stacks.yaml]
 see: [lane/lint/profile-key, lane/lint/new-code, lane/lint/gate-off]
-code: PROJECT-LINT-2

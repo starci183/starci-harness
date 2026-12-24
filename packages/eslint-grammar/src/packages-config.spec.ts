@@ -74,7 +74,7 @@ test("a view of a package is judged by the family rules: a Fragment region witho
     const config = grammarPackagesConfig({ hfs: app.hfs })
     const view = linter.verify(text, config, { filename: join(app.root, "packages/sdk/src/views/View.tsx") })
     assert.ok(view.some((message) => message.ruleId === "starci-grammar/fragment-has-reason"), view.map((message) => message.ruleId).join(", "))
-    // every .tsx file of a package draws with the Grammar, whatever its folder (FE-PACKAGES-2)
+    // every .tsx file of a package draws with the Grammar, whatever its folder (contexts/code/fe/folder/package-draws.yaml)
     const client = linter.verify(text, config, { filename: join(app.root, "packages/sdk/src/panels/Panel.tsx") })
     assert.ok(client.some((message) => message.ruleId === "starci-grammar/fragment-has-reason"), client.map((message) => message.ruleId ?? message.message).join(", "))
     const back = linter.verify("export const node: number = 1\n", config, { filename: join(app.root, "packages/sdk/src/node/index.ts") })

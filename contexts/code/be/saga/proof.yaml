@@ -1,4 +1,3 @@
-code: BE-SAGA-4
 ask: What proves a saga?
 rows:
   - when: each compensation

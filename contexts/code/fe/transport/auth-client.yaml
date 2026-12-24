@@ -1,4 +1,3 @@
-code: FE-AUTH
 ask: What does `modules/auth` give the app?
 answer: >-
   The session issuer's client: sign-in, sign-up, sign-out and password actions, the session, the access-token getter the

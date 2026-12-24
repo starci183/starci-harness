@@ -162,7 +162,7 @@ services:
         condition: on-failure
         delay: 5s
   # One Swarm job per release of the statics image (deploy.mode replicated-job): it mirrors statics/ into the bucket through S3 once the storage
-  # service answers, adds and overwrites only, and limits public reads to the statics prefix (PROJECT-STATICS-5). An unchanged image digest runs nothing.
+  # service answers, adds and overwrites only, and limits public reads to the statics prefix (contexts/media/statics/deployed-image.yaml). An unchanged image digest runs nothing.
   storage-init:
     image: "{{project}}/static-assets:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     environment:

@@ -1,4 +1,3 @@
-code: BE-SERVICES-3
 ask: How does a service know what another offers?
 answer: From the committed contract in `be/contracts/<service>/`, never from its source.
 rows:

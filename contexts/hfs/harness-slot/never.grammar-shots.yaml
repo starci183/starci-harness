@@ -8,4 +8,4 @@ data:
   presence: forbidden
   holds: >-
     a screenshot of the Grammar, a folder of them or a script that takes them, with no exception. The proof of a Grammar change is its code and its stories, read in review
-  rule: contexts/ui/judge/grammar-no-tests.yaml GRAMMAR-NO-TESTS
+  rule: contexts/ui/judge/grammar-no-tests.yaml

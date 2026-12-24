@@ -1,4 +1,3 @@
-code: FE-I18N-1
 ask: Who writes the i18n stack of an app?
 answer: >-
   `@starci/next-i18n` owns the routing (locales, default locale, prefix mode, locale cookie), navigation, request config,

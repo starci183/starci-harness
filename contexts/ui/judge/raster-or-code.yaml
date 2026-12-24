@@ -1,5 +1,4 @@
 ask: Which part of a drawing is a picture and which is code?
-code: AUDIT-4
 rows:
 - {when: 'its identity needs texture or a kept master (a mascot, a photograph, a painted scene)', then: a raster asset}
 - {when: 'the Grammar, CSS or an SVG of the repository can draw it faithfully (layout, cards, text, controls, icons, simple shapes)', then: code}

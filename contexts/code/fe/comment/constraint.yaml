@@ -1,4 +1,3 @@
-code: FE-COMMENT-1
 ask: Which front-end fields and decisions carry a comment?
 answer: Only those whose name hides a constraint or whose decision a later reader cannot rediscover. No comment holds copy, which lives in the catalogs.
 rows:

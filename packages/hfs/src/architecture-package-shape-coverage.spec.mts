@@ -67,7 +67,7 @@ const withEntry = {
 };
 const entryFile = { 'packages/shared/src/entries/isomorphic.ts': 'export const shared = 1;\n' };
 
-test(`a declared extra entry built from src/entries/<name>.ts passes (FE-FOLDER-5)`, t => {
+test(`a declared extra entry built from src/entries/<name>.ts passes (contexts/code/fe/folder/second-entry.yaml)`, t => {
   const report = checkPackageShape(packageInput(t, withEntry, entryFile));
   assert.deepEqual(report.violations, []);
 });

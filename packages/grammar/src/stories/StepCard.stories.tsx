@@ -33,7 +33,7 @@ import '../core/ext/graph/styles.css';
  * the bottom-right (auto none, "Hỏi trước" amber, "Studio" purple, "Tự làm" grey). A control step lists its ways out as rows (8px by 12px, a 0.5px seam
  * above each, the first too), each with its hollow dot and its own port on the right edge; during a replay the taken row lights up green, the others fade.
  * The border, the run status on it and the handles are the canvas's: each story draws a plain frame and a dot where the canvas's handle goes.
- * Proof is by reading (GRAMMAR-NO-TESTS): each story names what to look at.
+ * Proof is by reading (contexts/ui/judge/grammar-no-tests.yaml): each story names what to look at.
  */
 const meta: Meta = { title: 'Graph/Step card (0.64.7)', parameters: { layout: 'padded' } };
 export default meta;

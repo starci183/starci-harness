@@ -1,4 +1,3 @@
-code: BE-REACTORS-1
 ask: When and how does a context react to a fact of another?
 answer: When it must remember it or act on it. `features/reactors/<reactor>/` holds the consumer, `<reactor>-message.module.ts` and an `application/`
   of plain CQRS; one domain service of its own context does the work in one transaction. Everything it needs from the other context comes in the

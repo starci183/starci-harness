@@ -1,6 +1,6 @@
 // shape-cli.mts - `starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
-// (contexts/media/shape/review-commands.yaml, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
+// (contexts/media/shape/review-commands.yaml). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
+// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (contexts/media/shape/review.yaml).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,7 +58,7 @@ function besideOf(cwd: string, records: readonly ShapeRecord[], { id, doc }: Sha
 function prepare(cwd: string, records: readonly ShapeRecord[], record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
   const { id, kind, file, doc } = record;
   if (doc === null) return { error: `${file} is not YAML` };
-  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (PROJECT-GALLERY-12)` };
+  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (contexts/media/shape/review.yaml)` };
   const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
   const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()), isPictured(dir));
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };
@@ -105,7 +105,7 @@ function review(argv: readonly string[], io: Io): number {
   const [id] = rest;
   if (id === undefined || rest.length !== 1 || !ID.test(id)) throw new Error(`name the thing as blocks/<Name>, pages/<Name>, layouts/<Name> or overlays/<Name>, or pass --all; ${USAGE}`);
   const record = records.find((one) => one.id === id);
-  if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (PROJECT-GALLERY-11)\n`); return 2; }
+  if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (contexts/media/shape/what-is.yaml)\n`); return 2; }
   const made = prepare(cwd, records, record, flags);
   if ('error' in made) { stderr(`starci shape: ${id}: ${made.error}\n`); return 1; }
   const out = flags.get('out');

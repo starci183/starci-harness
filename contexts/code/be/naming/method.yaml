@@ -1,4 +1,3 @@
-code: BE-NAMING-6
 ask: How is a method named?
 rows:
   - { when: of a service, then: "a verb of the business: `require`, `draft`, `confirm`, `ship`, `listPage`" }

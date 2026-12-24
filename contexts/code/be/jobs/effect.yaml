@@ -1,4 +1,3 @@
-code: BE-JOBS-3
 ask: How does a job act outside the app's database?
 answer: "Through `Effects.once(key, effect, call)` of `platform/effects`, never by a bare call on an integration port: a provider call, a mail, a paid
   model call, a write to an index. It commits an intent row before the act and settles it with the result after. The effect is declared in the job's

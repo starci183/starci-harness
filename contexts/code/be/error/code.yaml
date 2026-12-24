@@ -1,4 +1,3 @@
-code: BE-ERROR-2
 ask: How is an error code written?
 answer: "`<CAPABILITY>_<WHAT>` in UPPER_SNAKE, its enum member in PascalCase, unique in the repository and never ending in `_ERROR`."
 why: A stable code is what the transports map and the clients match on.

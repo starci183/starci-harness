@@ -135,7 +135,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectAllLabel?: string
     readonly selectRowLabel?: (row: Row) => string
     /**
-     * The first read has no data yet (knowledge STATE-8). The table is busy, the real column headers stay and the body draws one
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The table is busy, the real column headers stay and the body draws one
      * skeleton row per row it was given (the block's same-shape placeholder), or a default few when it has none. A refresh that
      * has data is not loading. Loading comes first, then `error`, then `emptyContent`.
      */
@@ -203,7 +203,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly selectedCountLabel?: (count: number) => string
 }
 
-/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (knowledge STATE-8). */
+/** The vendor row part filters aria-hidden out of its props, so the skeleton rows take it by ref (contexts/ui/state/loading-and-failed.yaml). */
 const hideFromAssistiveTechnology = (node: HTMLElement | null) => node?.setAttribute("aria-hidden", "true")
 
 const SELECTION_COLUMN = "starci-data-table-selection"
@@ -510,7 +510,7 @@ export const DataTable = <Row extends DataTableRow>({
     const isRowSelected = (id: string) => selection === "all" || selection.includes(id)
     const isLoading = useIsLoading(ownLoading)
     const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}`, source: rows[index] })) : []
-    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (STATE-8), else a line of text.
+    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (contexts/ui/state/loading-and-failed.yaml), else a line of text.
     const bone = (source: Row | undefined, column: DataTableColumn<Row>) => source === undefined || column.editor !== undefined
         ? <Skeleton shape="text" />
         : <SkeletonPlaceholder shape="block">{renderCell(source, column.id)}</SkeletonPlaceholder>

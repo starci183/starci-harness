@@ -1,4 +1,3 @@
-code: BE-INJECTION-4
 ask: Which ways to get a dependency are refused?
 answer: "`ModuleRef`, `forwardRef` and `@Inject()` on a field."
 rows:

@@ -43,7 +43,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly isPending?: boolean
     /** When the list opens: while typing (default), on focus, or only from the trigger/arrow keys. */
     readonly menuTrigger?: "input" | "focus" | "manual"
-    /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -60,7 +60,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const ComboBoxInner = ({ isLoading = false, ...props }: ComboBoxProps) => isLoading
@@ -149,7 +149,7 @@ const ComboBoxControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const ComboBox = withRegionLoading(ComboBoxInner)

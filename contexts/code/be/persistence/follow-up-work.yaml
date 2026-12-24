@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-5
 ask: How does a change start a job or an event?
 answer: "The domain service writes it in the same transaction, with its manager: the queue outbox for a job, the event outbox of `@starci/bus` for an
   event. A relay hands over what was committed, and the receiver claims it through the inbox."

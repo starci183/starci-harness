@@ -98,7 +98,7 @@ shapes:
   waiting: { title: Chờ, has: [qr], loading: true }
   closed: { title: Đóng, has: [closed], at: /orders/DH2, data: null }
 considered: [{ option: Thẻ, chosen: false, why: khó so }]
-review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings: [{ shape: waiting, law: LAYOUT-7, says: mất nút, verdict: kept, why: đủ }] }] }
+review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings: [{ shape: waiting, law: contexts/ui/structure/fold/part-place.yaml, says: mất nút, verdict: kept, why: đủ }] }] }
 `)
     write("gallery/data/checkout/order.json", JSON.stringify({ params: { code: "DH1" }, mock: { $fixture: "order" } }))
     write("gallery/data/fixtures/order.json", JSON.stringify({ Order: 1 }))

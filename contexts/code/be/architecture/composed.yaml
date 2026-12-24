@@ -1,4 +1,3 @@
-code: BE-ARCHITECTURE-5
 ask: When does new code count as part of an app?
 answer: "When an app composes it, in the same change: every feature, transport and capability module. An api feature is static: one
   `<feature>.module.ts` for its handlers and one `<feature>-<protocol>.module.ts` for each transport folder."

@@ -1,4 +1,3 @@
-code: FE-FUNCTION-1
 ask: What does a component take?
 answer: >-
   `export const X = (props: XProps) => ...`, with `XProps` declared in the file and never destructured in the signature;

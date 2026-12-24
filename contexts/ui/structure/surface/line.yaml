@@ -1,5 +1,4 @@
 ask: Which line stands between two things, or round one?
-code: [BOUNDARY-1, BOUNDARY-2, BOUNDARY-3, BOUNDARY-4, BOUNDARY-5, BOUNDARY-8]
 answer: A `separator` stands between things, a `border` round one thing.
 rows:
 - {row: boundary-1, when: two bands meet, then: 'one `Divider`, full-bleed'}

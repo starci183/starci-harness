@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-15
 ask: How does a dev object store get a public link?
 answer: >-
   Declare it (`local.services[]` with `kind: object-store`, or the `component` of a `data.stores[]` of kind `storage`) and give the app's tunnel one

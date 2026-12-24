@@ -1,4 +1,4 @@
-// `starci app stack db-upgrade` (PROJECT-STACKS-19) never invents a volume and never switches to a restore it did not prove: the pair comes from the
+// `starci app stack db-upgrade` (contexts/project/data/postgres-major.yaml) never invents a volume and never switches to a restore it did not prove: the pair comes from the
 // declaration (deploy.dbUpgrade or deploy.renamedFrom) or the verb refuses with the YAML to add; the comparison of the old and the restored cluster refuses
 // any difference of rows, sequences, objects, roles or password hashes, and lets only an extension's version change; the sealed superuser password must be
 // the version the service runs. The container choreography itself is proven against real throwaway containers (the lane report), not here.

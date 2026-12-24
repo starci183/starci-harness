@@ -5,5 +5,4 @@ answer: >-
   shots of every screen and the reason each region is drawn that way are kept and looked at. Its `package.json`, `index.html`, `README.md` and
   `vite.config.js` are managed (slot `app.gallery`; a hand edit is `HFS_MANAGED_FILE_DRIFT`); the lockfile is the app's.
 held: [HFS_APP_GALLERY_MISSING]
-code: PROJECT-GALLERY-1
 paths: ["<app>/gallery/**"]

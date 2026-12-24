@@ -67,7 +67,7 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneSha
     /** Copy inside the drop target. The words are the app's. */
     readonly prompt: ReactNode
     /**
-     * Unresolved content (knowledge STATE-8): the ready anatomy at the same props inside an inert, `aria-busy` scope, the drop
+     * Unresolved content (contexts/ui/state/loading-and-failed.yaml): the ready anatomy at the same props inside an inert, `aria-busy` scope, the drop
      * target painted as a Skeleton, the label and description kept as real text. A region that is loading (`Section`,
      * `PaneSection`, a card) tells it so; a region's flag wins only when this is not set.
      */

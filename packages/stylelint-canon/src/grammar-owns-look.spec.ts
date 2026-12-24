@@ -1,4 +1,4 @@
-/** Positive and negative cases of `starci-grammar/component-owns-look`, the Grammar's own lint rule. They stand here because the Grammar package holds no spec (GRAMMAR-NO-TESTS). */
+/** Positive and negative cases of `starci-grammar/component-owns-look`, the Grammar's own lint rule. They stand here because the Grammar package holds no spec (contexts/ui/judge/grammar-no-tests.yaml). */
 import assert from "node:assert/strict"
 import { resolve } from "node:path"
 import test from "node:test"

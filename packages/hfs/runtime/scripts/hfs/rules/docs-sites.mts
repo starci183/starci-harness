@@ -41,12 +41,12 @@ function stackFindings(repoRoot: string, site: DocsSite, tracked: ReadonlySet<st
   const names = declaredPackages(manifest);
   const findings: Finding[] = [];
   const lacking = shape.packages.filter((name) => !names.has(name));
-  if (lacking.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} is the ${site.stack} site ${site.name}, but it does not declare ${lacking.join(', ')}: a ${site.stack} site depends on ${shape.packages.join(', ')} (${RULE} PROJECT-DOCS-2)`, { site: site.name, stack: site.stack, missing: lacking }));
+  if (lacking.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} is the ${site.stack} site ${site.name}, but it does not declare ${lacking.join(', ')}: a ${site.stack} site depends on ${shape.packages.join(', ')} (${RULE} contexts/project/docs/stack-files.yaml)`, { site: site.name, stack: site.stack, missing: lacking }));
   const foreign = shape.foreign.filter((name) => names.has(name));
-  if (foreign.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} is the ${site.stack} site ${site.name}, but it declares ${foreign.join(', ')} of the other stack: a site is built with one stack; change docs.sites[].stack or drop the dependency (${RULE} PROJECT-DOCS-2)`, { site: site.name, stack: site.stack, foreign }));
+  if (foreign.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} is the ${site.stack} site ${site.name}, but it declares ${foreign.join(', ')} of the other stack: a site is built with one stack; change docs.sites[].stack or drop the dependency (${RULE} contexts/project/docs/stack-files.yaml)`, { site: site.name, stack: site.stack, foreign }));
   const scripts = ((manifest ?? {}) as { scripts?: Record<string, unknown> }).scripts ?? {};
   const noScript = DOCS_SCRIPTS.filter((name) => typeof scripts[name] !== 'string');
-  if (noScript.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} has no ${noScript.join(' or ')} script: every site runs its dev server with \`npm run dev\` and builds with \`npm run build\` from its own folder (${RULE} PROJECT-DOCS-4)`, { site: site.name, scripts: noScript }));
+  if (noScript.length > 0) findings.push(found('HFS_DOCS_SITE_STACK', file, `${file} has no ${noScript.join(' or ')} script: every site runs its dev server with \`npm run dev\` and builds with \`npm run build\` from its own folder (${RULE} contexts/project/docs/own-project.yaml)`, { site: site.name, scripts: noScript }));
   return findings;
 }
 
@@ -64,12 +64,12 @@ function fileFindings(site: DocsSite, tracked: readonly string[], trackedSet: Re
   for (const alternatives of shape.files) {
     if (alternatives.some((file) => trackedSet.has(`${root}${file}`))) continue;
     const file = `${root}${alternatives[0] as string}`;
-    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', file, `the ${site.stack} site ${site.name} does not track ${alternatives.map((name) => `${root}${name}`).join(' or ')}: add it (${RULE} PROJECT-DOCS-2)`, { site: site.name, stack: site.stack }));
+    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', file, `the ${site.stack} site ${site.name} does not track ${alternatives.map((name) => `${root}${name}`).join(' or ')}: add it (${RULE} contexts/project/docs/stack-files.yaml)`, { site: site.name, stack: site.stack }));
   }
   for (const locale of site.locales) {
     const folder = `${root}${shape.pagesOf(locale, site.defaultLocale)}`;
     if (tracked.some((file) => file.startsWith(folder))) continue;
-    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', folder, `the ${site.stack} site ${site.name} declares the locale ${locale}, whose pages live in ${folder}, but that folder tracks nothing: write the ${locale} pages there (${RULE} PROJECT-DOCS-3)`, { site: site.name, locale }));
+    findings.push(found('HFS_DOCS_SITE_FILE_MISSING', folder, `the ${site.stack} site ${site.name} declares the locale ${locale}, whose pages live in ${folder}, but that folder tracks nothing: write the ${locale} pages there (${RULE} contexts/project/docs/languages.yaml)`, { site: site.name, locale }));
   }
   return findings;
 }
@@ -84,8 +84,8 @@ function parityFindings(site: DocsSite, tracked: readonly string[]): Finding[] {
     const pages = pagesOf(site, locale, tracked);
     const folder = `${root}${shape.pagesOf(locale, site.defaultLocale)}`;
     const baseFolder = `${root}${shape.pagesOf(site.defaultLocale, site.defaultLocale)}`;
-    for (const page of [...base].filter((entry) => !pages.has(entry)).sort()) findings.push(found('HFS_DOCS_SITE_LOCALE_PARITY', `${folder}${page}`, `${baseFolder}${page} has no ${locale} counterpart: write ${folder}${page} (every page exists in every locale, ${RULE} PROJECT-DOCS-3)`, { site: site.name, locale, page }));
-    for (const page of [...pages].filter((entry) => !base.has(entry)).sort()) findings.push(found('HFS_DOCS_SITE_LOCALE_PARITY', `${folder}${page}`, `${folder}${page} has no page in the default locale ${site.defaultLocale}: write ${baseFolder}${page} or remove it (every page exists in every locale, ${RULE} PROJECT-DOCS-3)`, { site: site.name, locale, page }));
+    for (const page of [...base].filter((entry) => !pages.has(entry)).sort()) findings.push(found('HFS_DOCS_SITE_LOCALE_PARITY', `${folder}${page}`, `${baseFolder}${page} has no ${locale} counterpart: write ${folder}${page} (every page exists in every locale, ${RULE} contexts/project/docs/languages.yaml)`, { site: site.name, locale, page }));
+    for (const page of [...pages].filter((entry) => !base.has(entry)).sort()) findings.push(found('HFS_DOCS_SITE_LOCALE_PARITY', `${folder}${page}`, `${folder}${page} has no page in the default locale ${site.defaultLocale}: write ${baseFolder}${page} or remove it (every page exists in every locale, ${RULE} contexts/project/docs/languages.yaml)`, { site: site.name, locale, page }));
   }
   return findings;
 }
@@ -99,7 +99,7 @@ function forbiddenFindings(repoRoot: string, sites: readonly string[], tracked: 
     reported.add(file);
     findings.push(found('HFS_DOCS_SITE_FORBIDDEN', file, message, { site }));
   };
-  const context = (site: string, entry: string): string => `${siteFolder(site)}${entry} is a harness context inside the docs site ${site}: a site carries no CLAUDE.md, AGENTS.md or .claude/ of its own, the repository's harness context is the one context; delete it (${RULE} PROJECT-DOCS-6)`;
+  const context = (site: string, entry: string): string => `${siteFolder(site)}${entry} is a harness context inside the docs site ${site}: a site carries no CLAUDE.md, AGENTS.md or .claude/ of its own, the repository's harness context is the one context; delete it (${RULE} contexts/project/docs/no-context.yaml)`;
   for (const site of sites) {
     for (const name of DOCS_FORBIDDEN_NAMES) if (fs.existsSync(path.join(repoRoot, 'docs', site, name))) report(`${siteFolder(site)}${name}`, context(site, name), site);
   }
@@ -111,7 +111,7 @@ function forbiddenFindings(repoRoot: string, sites: readonly string[], tracked: 
     const named = segments.findIndex((segment) => (DOCS_FORBIDDEN_NAMES as readonly string[]).includes(segment));
     if (named >= 0) { report(`${siteFolder(site)}${segments.slice(0, named + 1).join('/')}`, context(site, segments.slice(0, named + 1).join('/')), site); continue; }
     const output = BUILD_OUTPUT.find((folder) => inner.startsWith(folder));
-    if (output !== undefined) report(`${siteFolder(site)}${output}`, `${siteFolder(site)}${output} is build output of the docs site ${site} and is tracked: untrack it (git rm -r --cached) and let the managed .gitignore lines ignore it (${RULE} PROJECT-DOCS-6)`, site);
+    if (output !== undefined) report(`${siteFolder(site)}${output}`, `${siteFolder(site)}${output} is build output of the docs site ${site} and is tracked: untrack it (git rm -r --cached) and let the managed .gitignore lines ignore it (${RULE} contexts/project/docs/no-context.yaml)`, site);
   }
   return findings;
 }
@@ -126,11 +126,11 @@ export function docsSitesFindings({ repoRoot, files, repo }: { repoRoot: string;
   for (const file of tracked) {
     const match = /^docs\/([^/]+)\/package\.json$/u.exec(file);
     if (match === null || names.has(match[1] as string)) continue;
-    findings.push(found('HFS_DOCS_SITE_UNDECLARED', file, `${file} makes docs/${match[1] as string}/ a docs site, but hfs.json does not declare it: add { "name": "${match[1] as string}", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" } to docs.sites, or move the folder (${RULE} PROJECT-DOCS-1)`, { site: match[1] }));
+    findings.push(found('HFS_DOCS_SITE_UNDECLARED', file, `${file} makes docs/${match[1] as string}/ a docs site, but hfs.json does not declare it: add { "name": "${match[1] as string}", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" } to docs.sites, or move the folder (${RULE} contexts/project/docs/sites.yaml)`, { site: match[1] }));
   }
   for (const site of declared) {
     if (!tracked.some((file) => file.startsWith(siteFolder(site.name)))) {
-      findings.push(found('HFS_DOCS_SITE_MISSING', siteFolder(site.name), `hfs.json declares the docs site ${site.name}, but ${siteFolder(site.name)} tracks nothing: add the ${site.stack} site there, or remove ${site.name} from docs.sites (${RULE} PROJECT-DOCS-1)`, { site: site.name }));
+      findings.push(found('HFS_DOCS_SITE_MISSING', siteFolder(site.name), `hfs.json declares the docs site ${site.name}, but ${siteFolder(site.name)} tracks nothing: add the ${site.stack} site there, or remove ${site.name} from docs.sites (${RULE} contexts/project/docs/sites.yaml)`, { site: site.name }));
       continue;
     }
     findings.push(...stackFindings(repoRoot, site, trackedSet), ...fileFindings(site, tracked, trackedSet), ...parityFindings(site, tracked));

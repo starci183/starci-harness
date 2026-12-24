@@ -1,5 +1,4 @@
 ask: How do the controls of a page stand on a phone?
-code: [PHONE-1, PHONE-2]
 answer: At their one height at 320, 360 and 390, and the label of a button or a header link stays on one line.
 held: [review]
 see: [grammar/token/size]

@@ -87,7 +87,7 @@ export const RETRY_VARIANT = "border" as const
 
 /**
  * How many placeholder rows a list draws when it was given no row to measure. The Grammar's choice; an app never passes a
- * count. A block that gives same-shape placeholder rows (FE-ERROR-1) sets both the count and the shape of the skeleton.
+ * count. A block that gives same-shape placeholder rows (contexts/code/fe/status/region.yaml) sets both the count and the shape of the skeleton.
  */
 export const LOADING_ROWS = 3
 

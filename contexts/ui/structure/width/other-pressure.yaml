@@ -1,5 +1,4 @@
 ask: What else must a layout give way to besides the width?
-code: RESPONSIVE-4
 answer: Zoom, larger text, longer translations, the virtual keyboard and safe areas. No fixed height carries text, the spec names the longest label, and the expanded
   states (errors, open panels) are decided with the resting one. Fit is checked before building and again by the audit, at every coverage viewport.
 held: [review]

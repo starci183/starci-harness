@@ -1,5 +1,4 @@
 ask: How does each piece of a page change on a tablet and on a phone?
-code: RESPONSIVE-5
 answer: Through `Page layout` and `PaneGrid`; an app writes no media query, and no type size changes.
 rows:
 - {when: key figures, then: they answer their own width}

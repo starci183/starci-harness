@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * The extra entries of a front-end package (FE-FOLDER-5): the one legal place of a second public entry next to the root `src/index.ts`.
+ * The extra entries of a front-end package (contexts/code/fe/folder/second-entry.yaml): the one legal place of a second public entry next to the root `src/index.ts`.
  *
  * A package that must hand a consumer something its root barrel cannot (a server-safe subset the root barrel's hook-using composites
  * would poison in a Server Component) declares the entry in its `package.json` `exports` map as `"./<name>"` and writes it as

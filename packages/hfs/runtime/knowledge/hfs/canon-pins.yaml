@@ -51,7 +51,7 @@ pins:
     install: registry
     side: fe
     source: packages/grammar/package.json
-    why: 'the grammar front ends read: the brand layer sets `--font-sans` and `--font-mono` and the grammar reads them; it carries the Input tel kind, the copyable and read-only Input, the IconButton disclosure props and count badge, ChatBubble, FillViewport, Textarea mentions and Enter-to-send, the leading PrimaryRailLayout rail, the plate-less Image, ListRow, the soft Alert, Progress steps, the floating primary IconButton, FlowGraph, the STATE-8 loading views and the bordered selectable TagGroup chips. The runtime source version wins for a @starci package.'
+    why: 'the grammar front ends read: the brand layer sets `--font-sans` and `--font-mono` and the grammar reads them; it carries the Input tel kind, the copyable and read-only Input, the IconButton disclosure props and count badge, ChatBubble, FillViewport, Textarea mentions and Enter-to-send, the leading PrimaryRailLayout rail, the plate-less Image, ListRow, the soft Alert, Progress steps, the floating primary IconButton, FlowGraph, the contexts/ui/state/loading-and-failed.yaml loading views and the bordered selectable TagGroup chips. The runtime source version wins for a @starci package.'
   '@starci/next-i18n':
     version: 0.1.3
     group: starci
@@ -165,7 +165,7 @@ pins:
     install: registry
     side: fe
     source: packages/gallery/package.json
-    why: 'the screenshot gallery of an app as one Vite config over the Grammar (PROJECT-GALLERY-1): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
+    why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/bus':
     version: 0.1.5
     group: starci
@@ -313,22 +313,22 @@ pins:
     version: 1.3.5
     group: framework
     side: be
-    why: 'the LangChain core of the one AI integration (BE-AI-3): prompt templates, output parsers, runnables and BaseRetriever; @langchain/openai takes it as its peer; 1.3.5 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
+    why: 'the LangChain core of the one AI integration (contexts/code/be/ai/client.yaml): prompt templates, output parsers, runnables and BaseRetriever; @langchain/openai takes it as its peer; 1.3.5 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
   '@langchain/openai':
     version: 1.8.2
     group: framework
     side: be
-    why: 'ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway with a virtual key (BE-AI-1, BE-AI-3, R327); peer @langchain/core ^1.3.1; 1.8.2 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
+    why: 'ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway with a virtual key (contexts/code/be/ai/gateway.yaml, contexts/code/be/ai/client.yaml, R327); peer @langchain/core ^1.3.1; 1.8.2 is the floor of the peer range @starci/ai-router 0.8.0 declares.'
   openai:
     version: 7.62.0
     group: framework
     side: be
-    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (BE-AI-1, R90).'
+    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/gateway.yaml, R90).'
   '@anthropic-ai/sdk':
     version: 1.12.0
     group: framework
     side: be
-    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (BE-AI-1, R90).'
+    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/gateway.yaml, R90).'
   '@nestjs/cqrs':
     version: 11.0.3
     group: framework
@@ -711,7 +711,7 @@ pins:
     version: 11.4.8
     group: framework
     side: be
-    why: 'the OpenAPI document of a rest app (BE-TRANSPORT-4): starci app emit builds contracts/<app>/openapi.json with it and main.ts serves the same document as Swagger; the 11 line, whose peers are @nestjs/common and @nestjs/core ^11.0.1 (12.x requires Nest 12).'
+    why: 'the OpenAPI document of a rest app (contexts/code/be/transport/openapi.yaml): starci app emit builds contracts/<app>/openapi.json with it and main.ts serves the same document as Swagger; the 11 line, whose peers are @nestjs/common and @nestjs/core ^11.0.1 (12.x requires Nest 12).'
   socket.io:
     version: 4.8.3
     group: framework
@@ -721,7 +721,7 @@ pins:
     version: 0.5.0
     group: framework
     side: be
-    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (contexts/code/be/realtime/hub.yaml BE-REALTIME-7); the latest registry version on 2026-10-24.'
+    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (contexts/code/be/realtime/hub.yaml); the latest registry version on 2026-10-24.'
   '@socket.io/redis-adapter':
     version: 8.3.0
     group: framework
@@ -751,12 +751,12 @@ pins:
     version: 3.19.0
     group: framework
     side: be
-    why: 'the adapter of the Logger port of platform/logging, its one owner (R90, BE-LOGGING-1): JSON lines on stdout and stderr and the Loki transport behind one winston logger; the latest registry version on 2026-11-26.'
+    why: 'the adapter of the Logger port of platform/logging, its one owner (R90, contexts/code/be/logging/port.yaml): JSON lines on stdout and stderr and the Loki transport behind one winston logger; the latest registry version on 2026-11-26.'
   winston-loki:
     version: 6.1.7
     group: framework
     side: be
-    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, R90, BE-LOGGING-1): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
+    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, R90, contexts/code/be/logging/port.yaml): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
   # --- identity (integrations/passport)
   '@nestjs/passport':
     version: 11.0.5

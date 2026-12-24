@@ -102,9 +102,9 @@ export interface DeployBlock {
   notify: NotifyBlock | null;
   ingress: IngressConfig | null;
   registry: RegistryBlock;
-  /** deploy.renamedFrom (PROJECT-STACKS-18): the old stack, its releases base and the volume map new -> old; absent unless declared. */
+  /** deploy.renamedFrom (contexts/project/data/runtime-rename.yaml): the old stack, its releases base and the volume map new -> old; absent unless declared. */
   renamedFrom?: RenamedFrom | undefined;
-  /** deploy.dbUpgrade (PROJECT-STACKS-19): the new database volume and the old one it is restored from; absent unless declared. */
+  /** deploy.dbUpgrade (contexts/project/data/postgres-major.yaml): the new database volume and the old one it is restored from; absent unless declared. */
   dbUpgrade?: DbUpgrade | undefined;
 }
 

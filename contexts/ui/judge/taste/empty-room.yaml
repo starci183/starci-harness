@@ -1,4 +1,3 @@
 ask: Does empty room on the page have a job?
-code: TASTE-2
 answer: Yes. A tint marks a real boundary, a grid row that is half full collapses, and the void does not grow on a narrow screen.
 held: [taste.voidMax]

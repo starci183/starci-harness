@@ -1,4 +1,3 @@
-code: BE-TRANSPORT-1
 ask: Which files does a door have?
 answer: One flat set for each operation, named after it.
 rows:

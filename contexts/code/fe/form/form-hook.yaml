@@ -1,4 +1,3 @@
-code: FE-FORM
 ask: How is a form written?
 answer: >-
   One hook `hooks/rhf/use<X>Form.ts`: `useForm` with `zodResolver` over a zod schema built in `useMemo` from the

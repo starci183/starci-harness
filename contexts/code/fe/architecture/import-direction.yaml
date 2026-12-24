@@ -1,4 +1,3 @@
-code: FE-ARCHITECTURE-2
 ask: Which way may a front-end import point?
 answer: >-
   Down the tiers of `hfs/slot` (`tiers.fe`), through owner entries, without cycles: route to features and modules;

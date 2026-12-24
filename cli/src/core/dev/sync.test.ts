@@ -38,7 +38,7 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(changedSides(["statics/art/a.png", "fe/y.tsx"], imageOnly), ["fe"])
 })
 
-/** A dev compose with a read-only repo bind mount (`statics/` on `storage-init`, plus a config file) and a custom built sidecar (`PROJECT-STACKS-11`). */
+/** A dev compose with a read-only repo bind mount (`statics/` on `storage-init`, plus a config file) and a custom built sidecar (contexts/project/stacks/service-images.yaml). */
 const IMAGE_STACK = "schema: starci/application-stacks\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
 const IMAGE_COMPOSE = "services:\n  storage-init:\n    image: ghcr.io/starci183/mc:1\n    volumes:\n      - ../../../../../statics:/statics:ro\n  cdc:\n    image: debezium:1\n    volumes:\n      - ./cdc.properties:/etc/cdc.properties:ro\n  sidecar:\n    build: ../../../../images/sidecar\n  cache:\n    image: redis\n"
 const IMAGE_FILES: Record<string, string> = {

@@ -1,4 +1,4 @@
-// R269 / PROJECT-LINT-5: the production audit is `starci app audit`, judged against the time-boxed, owner-approved exceptions of
+// R269 / contexts/lane/lint/audit-exception.yaml: the production audit is `starci app audit`, judged against the time-boxed, owner-approved exceptions of
 // .starcistacks/security/audit-exceptions.yaml. One case per code, and the rules of exemption (every path under via, exact advisory and package, the level).
 // proves: AUDIT_HIGH
 // proves: AUDIT_EXCEPTION_INVALID

@@ -1,4 +1,4 @@
-// The app verbs that work on one side refuse a project that does not declare it (PROJECT-1, runtime/scripts/hfs/side-gate.mts): SIDE_NOT_DECLARED,
+// The app verbs that work on one side refuse a project that does not declare it (contexts/project/shape/project.yaml, runtime/scripts/hfs/side-gate.mts): SIDE_NOT_DECLARED,
 // exit 2, before any folder is read or written. One case per family: the back-end verbs (emit, db, world, add of a back-end noun), the
 // front-end verbs (add of a front-end unit, stack build-args, a table with --fe) and `check --side`.
 import { test } from 'node:test';

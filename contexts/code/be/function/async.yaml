@@ -1,4 +1,3 @@
-code: BE-FUNCTION-9
 ask: When is a method `async`, and what does it declare?
 rows:
   - { when: it awaits, then: "`async`" }

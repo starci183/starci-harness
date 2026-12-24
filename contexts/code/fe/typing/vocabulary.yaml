@@ -1,4 +1,3 @@
-code: FE-TYPING-2
 ask: Which type holds a mode, tone or shape vocabulary?
 rows:
   - { when: "a mode or tone vocabulary of a feature or view", then: a string-literal union }

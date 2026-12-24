@@ -1,6 +1,6 @@
 # @starci/next-i18n
 
-The next-intl stack of a StarCi Next.js front end, written once (FE-I18N-1) and generic over the app's locales. The app names its locales and keeps its message catalogs; the routing, the proxy, the navigation, the request config and the locale read of the `[locale]` layout come from here. No component, no class string, no lifecycle of its own (FE-PACKAGES-2).
+The next-intl stack of a StarCi Next.js front end, written once (`contexts/code/fe/i18n/stack-owner.yaml`) and generic over the app's locales. The app names its locales and keeps its message catalogs; the routing, the proxy, the navigation, the request config and the locale read of the `[locale]` layout come from here. No component, no class string, no lifecycle of its own (`contexts/code/fe/folder/package-draws.yaml`).
 
 | entry | export | what it is for |
 |---|---|---|

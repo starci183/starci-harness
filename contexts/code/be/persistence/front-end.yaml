@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-17
 ask: May the browser reach the database?
 answer: "No: there is no data API, and the front end holds no credential of the database. Product data is reached through the back end only, which
   connects with the least privileged role."

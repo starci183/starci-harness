@@ -1,4 +1,3 @@
-code: BE-TEST-7
 ask: How is the feature tier tested?
 answer: By the spec of the service it calls, the wiring proof and the integration specs; it is never measured. A handler, resolver, controller,
   processor, step or mapper of `features/` maps and makes one call.

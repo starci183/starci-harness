@@ -139,7 +139,7 @@ function sonarGateFindings(repoRoot: string, parseYaml: ParseYaml | undefined): 
 
 /**
  * R16: a file that defines an ESLint rule or a stylelint plugin by its content. The one lawful home of a project's own lint rule is its extension
- * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (PROJECT-LINT-3, R381) and is not judged here; the
+ * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (contexts/lane/lint/own-rules.yaml, R381) and is not judged here; the
  * same file undeclared, or a rule anywhere else, is a local rule.
  */
 function ruleFileFindings(repoRoot: string, tracked: readonly string[]): ManagedFinding[] {
@@ -148,7 +148,7 @@ function ruleFileFindings(repoRoot: string, tracked: readonly string[]): Managed
   for (const file of tracked.filter(candidate => RULE_FILE.test(candidate) && !declared.has(candidate))) {
     const text = readText(repoRoot, file);
     if (text === null) continue;
-    if (RULE_META.test(text) && RULE_CREATE.test(text)) findings.push(local(file, `${file} defines an ESLint rule; a repository defines no rule outside its extension folder: the canon plugin is the generic source, and a project's own rule is a file of ext/rules/eslint/ that ext/manifest.json declares (PROJECT-LINT-3)`));
+    if (RULE_META.test(text) && RULE_CREATE.test(text)) findings.push(local(file, `${file} defines an ESLint rule; a repository defines no rule outside its extension folder: the canon plugin is the generic source, and a project's own rule is a file of ext/rules/eslint/ that ext/manifest.json declares (contexts/lane/lint/own-rules.yaml)`));
     else if (STYLELINT_CREATE_PLUGIN.test(text) && STYLELINT_IMPORT.test(text)) findings.push(local(file, `${file} defines a stylelint plugin; a repository defines no rule, @starci/stylelint-canon is the only source`));
   }
   return findings;

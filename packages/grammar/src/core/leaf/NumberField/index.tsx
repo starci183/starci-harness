@@ -28,7 +28,7 @@ export type NumberFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
     /** Hides the stepper buttons; arrow keys, Page Up/Down and Home/End still step. */
     readonly hideSteppers?: boolean
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -42,7 +42,7 @@ export type NumberFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const NumberFieldInner = ({ isLoading = false, ...props }: NumberFieldProps) => isLoading
@@ -98,7 +98,7 @@ const NumberFieldControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const NumberField = withRegionLoading(NumberFieldInner)

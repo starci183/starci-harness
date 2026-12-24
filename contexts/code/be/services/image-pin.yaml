@@ -1,4 +1,3 @@
-code: BE-SERVICES-2
 ask: How is the image of a service pinned?
 answer: By a digest or an exact version. No missing tag, `latest`, name of a branch, or tag with only a major or minor.
 rows:

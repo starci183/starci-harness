@@ -31,7 +31,7 @@ import '../core/ext/graph/styles.css';
  *   puts a small jump node there, reached by a short connector out of the source's right side. Pressing it pans nowhere here: it selects the target and
  *   flashes it (`STEP_FLASH_MS`), and the jumps into the selected step are tinted. Nothing is drawn on the target.
  * - `editable` adds the "+" on each line (pressing prints `onInsert`) and shows the port dots a person drags a new road between (`onConnect`).
- * Every word is the story's (the app's). Proof is by reading (GRAMMAR-NO-TESTS).
+ * Every word is the story's (the app's). Proof is by reading (contexts/ui/judge/grammar-no-tests.yaml).
  */
 const meta: Meta = { title: 'Graph/Step graph jumps and edit (0.64)', parameters: { layout: 'fullscreen' } };
 export default meta;

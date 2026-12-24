@@ -61,7 +61,7 @@ export interface CanonDeclarations {
   readonly projectGraph: ((input: { repoRoot: string }) => GraphSnapshot) | null;
   /**
    * The level of each rule the installed canon asks for (its `levels`, else its `recommended`): a replayed finding takes its severity from here, from the canon
-   * installed now, never from the run that recorded it (a style rule at warn, PROJECT-LINT-6). Absent for a canon that publishes no levels: its findings are errors.
+   * installed now, never from the run that recorded it (a style rule at warn, contexts/lane/lint/rule-level.yaml). Absent for a canon that publishes no levels: its findings are errors.
    */
   readonly levels?: Readonly<Record<string, 'error' | 'warn'>>;
 }

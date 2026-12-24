@@ -15,7 +15,7 @@ do:
 never:
   - "`.parent .child` for paint, edge, corner, type or shadow; placing a child (margin, flex, grid) is the parent's right"
   - one width, one mode or one family repaired and the others left unseen
-  - a picture of the Grammar committed (GRAMMAR-NO-TESTS)
+  - a picture of the Grammar committed (`ui/judge/grammar-no-tests`)
 held:
   - starci-grammar/no-literal
   - starci-grammar/spacing-scale

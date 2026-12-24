@@ -1,4 +1,3 @@
-code: PROJECT-SHARED-SERVICES-3
 ask: Who makes the key of a shared service?
 answer: >-
   The first bring-up generates 32 random bytes (or takes the harness secret `EMBEDDINGS_API_KEY` once) and seals it to the

@@ -17,7 +17,7 @@ import { isUnitId } from '../../lib/stack-units.mjs';
 
 const STACK_FILE = `${STACK_ROOT}/application-stacks.yaml`;
 const KEBAB_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
-const WHY = '(PROJECT-STATICS-2)';
+const WHY = '(contexts/media/statics/storage-condition.yaml)';
 const map = (value: unknown): Record<string, unknown> => (plain(value) ? value : {});
 
 /** The environment of a compose service as a map, whatever form it is written in (mapping or KEY=VALUE list). */

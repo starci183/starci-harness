@@ -558,7 +558,7 @@ echo "$C"`,
         ],
         notes: [
             `a new ed25519 key is made on this machine for ${user}; a grant again replaces it (rotation), and the old key stops working`,
-            `the app's .starcistacks/${environment}/secrets/${policy.grant.member}.enc.yaml receives VPS_HOST, VPS_USER, privateKey and knownHosts through \`starci app secret set\` (PROJECT-STACKS-5)`,
+            `the app's .starcistacks/${environment}/secrets/${policy.grant.member}.enc.yaml receives VPS_HOST, VPS_USER, privateKey and knownHosts through \`starci app secret set\` (contexts/project/secrets/sealed-form.yaml)`,
             ...(server.sshPort === 22 ? [] : [`the server listens on ${String(server.sshPort)}: the app's deploy target names that port`]),
         ],
     }

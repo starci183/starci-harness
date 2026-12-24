@@ -1,5 +1,4 @@
 ask: Which face does a region or a box take?
-code: [SURFACE-1, SURFACE-2, SURFACE-3, SURFACE-4, SURFACE-5, SURFACE-6]
 answer: The first row that is true; a surface and its foreground always go together.
 rows:
 - row: surface-1

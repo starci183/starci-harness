@@ -1,6 +1,6 @@
 ask: What happens to a drop whose target is still read?
 answer: >-
   A destructive migration read at HEAD or in the previous release waits as `db/pending/<kebab>.sql` (slot `app.db.pending`, never applied or judged)
-  and enters as `db/migrations/<ts14>_contract_<kebab>.sql` once neither reads it (BE-PERSISTENCE-19). Release the reset first and the contract in the
+  and enters as `db/migrations/<ts14>_contract_<kebab>.sql` once neither reads it (`code/be/migration/policy`). Release the reset first and the contract in the
   next release: the rollback target restores services on the reset database. No rule reads a pending file until it enters the chain.
 held: [review]

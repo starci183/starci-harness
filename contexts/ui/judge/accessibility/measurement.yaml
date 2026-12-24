@@ -1,4 +1,3 @@
 ask: What must a screen reader hear at a measurement?
-code: A11Y-3
 answer: Its name, its value and its bounds, equal to the fact; an unknown one is no progress bar. It fails on a bar that announces zero for unknown.
 held: ['UAT: computed tree']

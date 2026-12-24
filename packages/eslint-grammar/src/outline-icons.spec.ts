@@ -1,5 +1,5 @@
 /**
- * Twin tests for the icon law (ICONS-OUTLINE): outline icons only, never a solid icon set.
+ * Twin tests for the icon law (contexts/ui/use/card/lone-icon.yaml): outline icons only, never a solid icon set.
  *
  *   node --test src/outline-icons.spec.ts
  */
@@ -16,7 +16,7 @@ test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(recommended, { "starci-grammar/outline-icons-only": "error" })
 })
 
-test("ICONS-OUTLINE: no solid icon set is imported, anywhere", () => {
+test("contexts/ui/use/card/lone-icon.yaml: no solid icon set is imported, anywhere", () => {
   slotTester().run("outline-icons-only", outlineIconsOnly, {
     valid: [
       { filename: BLOCK, code: "import { CheckCircleIcon } from \"@heroicons/react/24/outline\"\nexport const A = CheckCircleIcon" },

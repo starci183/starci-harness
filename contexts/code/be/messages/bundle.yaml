@@ -1,4 +1,3 @@
-code: BE-MESSAGES-1
 ask: Where does text a person reads live in the back end?
 answer: "In `messages/<owner>.messages.ts` of its owner, as `<OWNER>_MESSAGES: MessageBundle`: one map for each supported locale, all with the same
   keys, `errors.<CODE>` for each error code, and `{{name}}` for a value. The app composes every bundle into `I18nModule.register({ bundles })`."

@@ -121,7 +121,7 @@ export function gallery(options: GalleryOptions): Plugin {
 }
 
 /**
- * The whole Vite config of an app's gallery: the plugin, Tailwind for the Grammar's stylesheet, and the dev server the stack expects (the IPv4 loopback, PROJECT-GALLERY-1 item 4;
+ * The whole Vite config of an app's gallery: the plugin, Tailwind for the Grammar's stylesheet, and the dev server the stack expects (the IPv4 loopback, contexts/media/gallery/app.yaml;
  * the shots are many and copied in bulk, so the PNGs are not watched: reload the page after adding some). The live server reads files off the disk, so it answers localhost only (and `/@fs/` serves the gallery folder and this package, never the app's
  * source); a public host gets the built gallery from `vite preview`, a folder of pictures.
  */

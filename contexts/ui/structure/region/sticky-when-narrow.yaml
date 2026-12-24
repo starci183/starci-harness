@@ -1,5 +1,4 @@
 ask: What becomes of a sticky, fixed, drawer or floating region on a narrow screen?
-code: LAYOUT-4
 answer: It returns to the flow below the narrow width of its composition. Only the composition changes with the width, never the order of the DOM, of reading, of
   focus or of actions.
 held: [review]

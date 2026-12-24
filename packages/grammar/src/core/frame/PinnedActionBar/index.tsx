@@ -53,12 +53,12 @@ type TotalBar = PinnedActionBarBase & {
 export type PinnedActionBarProps = SingleCommandBar | SummaryBar | TotalBar
 
 /**
- * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (UX-9 case-1):
+ * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (contexts/ui/judge/ux/thumb.yaml):
  * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammar/<family>/look.md`) behind a 1px `--separator` top hairline
- * (BOUNDARY-1), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
+ * (contexts/ui/structure/surface/line.yaml), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
  * inset. It holds one Button, or a summary (or a `total`, its amount in full ink) beside up to two Buttons (dismiss, then commit); it is not
  * navigation. Hidden at 48rem and wider unless `visibility="always"`, so the same
- * command is shown once per viewport (LAYOUT-4 case-2).
+ * command is shown once per viewport (contexts/ui/structure/region/sticky-when-narrow.yaml).
  */
 export const PinnedActionBar = (props: PinnedActionBarProps) => {
     const { label, visibility = "narrow" } = props

@@ -1,7 +1,7 @@
 ask: What test coverage does a nivoos package need?
-answer: The business bar of the coverage tiers (BE-TEST-13), in the unit run of the app.
+answer: The business bar of the coverage tiers (`code/be/test/coverage`), in the unit run of the app.
 rows:
-  - { when: "the app switches its test or coverage gate off (PROJECT-LINT-4)", then: "the specs are not judged, reported `off (declared)`" }
+  - { when: "the app switches its test or coverage gate off (`lane/lint/gate-off`)", then: "the specs are not judged, reported `off (declared)`" }
   - { when: "the package's lines as a whole", then: "the business bar (`knowledge/sonar-gate.yaml` of `@starci/hfs`, `overall.coverage.business`), held by R273" }
   - { when: "each file", then: "the per-file floor; its `src/` less barrels and type modules is measured" }
   - { when: "a cell (`<name>.cell.ts`) or a flow (`<name>.workflow.ts`)", then: "a spec beside it (`<name>.cell.spec.ts`, `<name>.flow.spec.ts`): `HFS_NIVOOS_SPEC_MISSING`" }

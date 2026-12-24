@@ -1,4 +1,3 @@
-code: FE-DATA-KEY
 ask: What does an SWR key hold?
 answer: >-
   `[NAME, ...identities]`, built by the key helpers of `@starci/next-data` (`tenantKey`, `tenantParamsKey`,

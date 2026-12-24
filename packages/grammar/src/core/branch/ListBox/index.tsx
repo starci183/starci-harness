@@ -27,7 +27,7 @@ type ListBoxItemFields = {
     readonly agentLabel?: string
     /**
      * An optional decorative glyph in the title line, inside HeroUI's `Label` before `label`.
-     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (A11Y-2) and never
+     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (contexts/ui/judge/accessibility/icon-name.yaml) and never
      * joins the name; a glyph that carries meaning belongs in `label` or `description`.
      */
     readonly labelLeading?: ReactNode
@@ -113,7 +113,7 @@ export type ListBoxProps = NoChildren & ListBoxContent & {
     readonly selectionIndicator?: "check" | "none"
     readonly emptyContent?: ReactNode
     /**
-     * The first read has no data yet (knowledge STATE-8). The list draws one skeleton option per item it was given, each with the
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton option per item it was given, each with the
      * leading mark, description lines and trailing node that item has (the block's same-shape placeholder), or a default few when
      * it has none, inside the same named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first,
      * then `error`, then `emptyContent`.

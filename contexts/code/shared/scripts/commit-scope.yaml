@@ -1,4 +1,3 @@
-code: SHARED-SCRIPTS-4
 ask: What goes into a commit?
 answer: >-
   Only the assigned change, as `every-task/` says: keep edits in the assigned checkout and scope, format them

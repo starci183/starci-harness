@@ -1,4 +1,3 @@
-code: FE-NAMING-3
 ask: How are layout class names written?
 answer: >-
   `classNames.ts` exports one constant per layout role, `<ROLE>_CLASS_NAME` built with `cn` from single utility tokens.

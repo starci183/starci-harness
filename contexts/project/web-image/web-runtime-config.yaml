@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-22
 ask: How does one web image run in staging and in prod?
 answer: >-
   A front end is built once per commit and the same digest is promoted. An image entry `deploy.images.<name>: {app, runtimePublicEnv: true, buildArgs: {values, sealed: {member, keys}}}` leaves its `NEXT_PUBLIC_*`

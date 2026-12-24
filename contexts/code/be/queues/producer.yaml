@@ -1,4 +1,3 @@
-code: BE-QUEUES-1
 ask: How is work enqueued?
 answer: Through a typed producer with one `enqueue<Job>(payload, tx)` for each job, a single `QueueOutbox.write` with the manager of the caller's
   transaction. Only a domain service calls it, inside its transaction, or a job in the transaction that finishes it. The app declares the pattern

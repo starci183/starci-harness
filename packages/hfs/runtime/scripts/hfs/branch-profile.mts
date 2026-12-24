@@ -35,7 +35,7 @@ export function judgedBranch(repoRoot: string, env: NodeJS.ProcessEnv, defaultBr
 }
 
 /**
- * The branch profile of a run at `repoRoot` under `env`, with the gates the app switches off for every branch (`gates` of the declaration, PROJECT-LINT-4: the one reader
+ * The branch profile of a run at `repoRoot` under `env`, with the gates the app switches off for every branch (`gates` of the declaration, contexts/lane/lint/gate-off.yaml: the one reader
  * of that block, so `app check`, the hooks, the release gate and the rendered CI agree). A gate declared off is off on the default branch too, and wins over any branch profile.
  */
 export function activeProfile(repoRoot: string, env: NodeJS.ProcessEnv = process.env): ActiveProfile {

@@ -23,7 +23,7 @@ export type QuoteProps = {
     /** Where and when the words were said, muted under them, e.g. "Chat, 09:41". */
     readonly byline?: string
     /**
-     * Draw the quote as inert geometry while it is unresolved (knowledge STATE-8): the tinted ground with two Skeleton text
+     * Draw the quote as inert geometry while it is unresolved (contexts/ui/state/loading-and-failed.yaml): the tinted ground with two Skeleton text
      * lines and no source or byline. The quote is `aria-hidden`; the region that loads it owns `aria-busy`.
      */
     readonly isLoading?: boolean

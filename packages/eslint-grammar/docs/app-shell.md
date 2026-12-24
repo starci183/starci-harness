@@ -16,4 +16,4 @@ client owner. Its trigger is checked; drawer bodies and footers retain their nor
 
 The rule is an error in the gathered FE canon and runs through the ordinary application gate.
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

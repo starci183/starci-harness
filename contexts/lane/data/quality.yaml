@@ -25,7 +25,7 @@ data:
   sonarNewCode:
     gate: starci-quality
     newCodePeriodDays: 30
-    # The patch bar of the coverage tiers (BE-TEST-13): new code reaches 80. The tiers, the per-file floor and the
+    # The patch bar of the coverage tiers (`code/be/test/coverage`): new code reaches 80. The tiers, the per-file floor and the
     # ratchet are @starci/hfs knowledge/sonar-gate.yaml's, which the product renders read; this is the harness's own server gate.
     coverageMinPercent: 80
     duplicationMaxPercent: 3

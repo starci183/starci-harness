@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-16
 ask: How does SQL text of the test world return changed rows?
 answer: "`WITH changed AS (UPDATE ... RETURNING ...) SELECT ... FROM changed`; a `DELETE` in the same way. An `INSERT ... RETURNING` answers its rows
   as written."

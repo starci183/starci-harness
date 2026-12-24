@@ -1,5 +1,5 @@
 // The managed sign-in entities (slot be.identity.sign-in) read the schema of the database that holds them from hfs.json `databases`
-// (BE-PERSISTENCE-27): `identity`, else `core`. The proof is the SQL TypeORM writes for the rendered entities, over a connection that names
+// (contexts/code/be/database/names.yaml): `identity`, else `core`. The proof is the SQL TypeORM writes for the rendered entities, over a connection that names
 // another schema and no search_path, so only the table name the entity states can make it pass.
 import test from 'node:test';
 import assert from 'node:assert/strict';

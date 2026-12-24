@@ -1,4 +1,3 @@
-code: BE-TEST-16
 ask: Where does test data come from?
 answer: "From `builder<T>(defaults)` of the kit: a function that answers valid, fixed defaults and takes overrides."
 data: |

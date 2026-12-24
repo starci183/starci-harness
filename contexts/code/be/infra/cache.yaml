@@ -1,4 +1,3 @@
-code: BE-INFRA-4
 ask: How does a value get cached?
 answer: 'The owner declares its key in `<owner>.cache-keys.ts` with `defineCacheKey<TValue>({ name: "<owner>.<key>", ttl, store })` and uses the port
   `Cache` through `InjectCache()`; no free string and no lifetime where it is called.'

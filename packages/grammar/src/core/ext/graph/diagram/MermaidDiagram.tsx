@@ -86,7 +86,7 @@ export type MermaidDiagramProps = NoChildren & {
     readonly errorTitle?: string
     /** Accessible name of the source code block in the error state. Default: `${label} source`. */
     readonly sourceLabel?: string
-    /** Unresolved source (STATE-8): the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
+    /** Unresolved source (contexts/ui/state/loading-and-failed.yaml): the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
     readonly isLoading?: boolean
     /**
      * The tone of a flowchart node or a state, by its id (`{ B: "danger", C: "success" }`). The source may say the same with Mermaid's own

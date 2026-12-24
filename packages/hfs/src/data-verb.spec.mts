@@ -1,4 +1,4 @@
-/** `starci app data status|verify|sync` (PROJECT-STACKS-13): over a real git copy written by the git driver of @starci/seed, sealed with a throwaway age key,
+/** `starci app data status|verify|sync` (contexts/project/data/seed-copies.yaml): over a real git copy written by the git driver of @starci/seed, sealed with a throwaway age key,
  * and fake app stores served by a tiny node script over `serveStore` (protocol starci/data-entries). Skipped, with the reason, when sops or age-keygen
  * is not on PATH. No spec prints or asserts on a secret; the key file's text must never reach an output. */
 import test from 'node:test';

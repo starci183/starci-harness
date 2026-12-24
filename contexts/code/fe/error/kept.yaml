@@ -1,4 +1,3 @@
-code: FE-ERROR-2
 ask: What may a failed call turn into?
 answer: A rejection or a typed outcome. Nothing turns a failure into `null`, `[]` or a silent default.
 rows:

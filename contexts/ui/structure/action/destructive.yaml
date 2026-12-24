@@ -1,5 +1,4 @@
 ask: How does a destructive act stand?
-code: CTA-4
 answer: As `variant="danger"`, at the entry and at the confirm. The confirm is an `AlertDialog` with no primary, and focus starts on its `border` cancel. A destructive
   verb on a `border` look is a defect.
 held: [starci-grammar/destructive-menu-entry-needs-danger-tone, review]

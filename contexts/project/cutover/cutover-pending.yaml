@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-20
 ask: How does a unit that awaits its cutover declare it?
 answer: >-
   Under its unit, `cutover: {state: pending, reason, until: YYYY-MM-DD, keep?: [<member> or <member>/<KEY>]}`. `reason` and `until` are required,

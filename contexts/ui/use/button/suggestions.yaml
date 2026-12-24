@@ -1,4 +1,3 @@
 ask: How do suggestions stand?
-code: SUGGESTION-BUTTONS
 answer: As a `Cluster gap="inline"` with a `label`, of `border` buttons. A `TagGroup`, a `Badge`, a `Chip` and a row of `Link`s are never suggestions.
 held: [review]

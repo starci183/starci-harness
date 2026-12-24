@@ -3,8 +3,8 @@ import { basename, join, relative } from "node:path"
 import { ruleIdsIn } from "../../shared/rule-paths.js"
 
 /**
- * The rules of the rule book under `root` by every name they are cited by: a truth's path from contexts/ without `.yaml` (`lane/lint/branch-profile`)
- * and its `code`, and a rule and a slot of contexts/hfs by the name of its file (`R212`, `charts.chart`). A policy exception of kind `rule` and a branch profile cite one of them.
+ * The rules of the rule book under `root` by every name they are cited by: a truth's path from contexts/ without `.yaml` (`lane/lint/branch-profile`),
+ * and a rule and a slot of contexts/hfs by the name of its file (`R212`, `charts.chart`). A policy exception of kind `rule` and a branch profile cite one of them.
  */
 export const ruleBookIds = (root: string): ReadonlySet<string> => {
     const contexts = join(root, "contexts")

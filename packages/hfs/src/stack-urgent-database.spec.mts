@@ -3,7 +3,7 @@
 //   - backs up, receipts and test-decrypts ON THE MANAGER through the deploy's ssh runner, never on the operator's machine (no database client,
 //     no route to the database, no DATABASE_URL, no SOPS_AGE_KEY_FILE needed there), and ALWAYS (the floor is never skipped);
 //   - gives the app role its sealed password on a first start, explicit (--first-start) or chosen by itself on an empty database;
-//   - runs the seed step after convergence, as every deploy does (PROJECT-STACKS-12), and its dry run names it.
+//   - runs the seed step after convergence, as every deploy does (contexts/project/data/seed-levels.yaml), and its dry run names it.
 // Collaborators are doubles; no registry, VPS or database is reached.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

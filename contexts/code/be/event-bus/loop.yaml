@@ -1,4 +1,3 @@
-code: BE-EVENT-BUS-6
 ask: Where do the relay and the consumers of the bus run?
 answer: "In the `worker`, or in a `server` that declares the message transport; they start with the app and stop cleanly with it. A consumer is registered
   once at the start with `BusConsumerRegistry.register({ name, topic, handle })`, its `name` a literal of its own and its `topic` the one of the event."

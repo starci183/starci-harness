@@ -1,4 +1,3 @@
-code: BE-ARCHITECTURE-4
 ask: What may the application layer of a feature know of its doors?
 answer: "Nothing: `application/` imports no DTO, GraphQL type, request object or protocol decorator, and no row or entity travels in a message. The
   door imports the messages, never the reverse."

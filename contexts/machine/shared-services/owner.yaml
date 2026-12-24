@@ -1,4 +1,3 @@
-code: PROJECT-SHARED-SERVICES-1
 ask: Who runs a service that the apps of one server share?
 answer: >-
   The harness: one stack per service per server, deployed by the owner (on the machine `local` too),

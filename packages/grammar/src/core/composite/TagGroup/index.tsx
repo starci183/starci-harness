@@ -94,7 +94,7 @@ export type TagGroupProps = NoChildren & TagGroupRemoval & TagGroupReorder & Tag
     readonly emptyContent?: ReactNode
     readonly size?: "sm" | "md" | "lg"
     /**
-     * Unresolved tags (knowledge STATE-8): the same tags at the same size, inert, each painted as a Skeleton with its
+     * Unresolved tags (contexts/ui/state/loading-and-failed.yaml): the same tags at the same size, inert, each painted as a Skeleton with its
      * label laid out unseen, so the group keeps its ready box (skeleton parity); the root is `aria-busy`.
      */
     readonly isLoading?: boolean

@@ -1,4 +1,3 @@
-code: FE-IMPORTS-2
 ask: Which front-end files may import the API operations?
 answer: >-
   The `hooks/swr` wrappers. Domain hooks compose those wrappers, blocks and features import hooks through their entries,

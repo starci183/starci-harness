@@ -1,5 +1,4 @@
 ask: In which order does the focus move?
-code: FOCUS-2
 answer: The visible order and the order of the task, forward and back. Arrows skip disabled peers, and a peer out of view is scrolled in. It fails on a positive tab
   index that jumps ahead.
 held: ['UAT: active element trace']

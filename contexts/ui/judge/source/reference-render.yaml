@@ -1,4 +1,3 @@
 ask: What proves that a drawn region is the component it names?
-code: ANATOMY-1
 answer: The reference render of the installed package. Where they disagree on what holds what, the render wins; without one the claim is unproven.
 held: [review]

@@ -7,4 +7,3 @@ answer: >-
 why: A check that judges only what exists lets work pass by leaving the thing out or putting it elsewhere.
 see: [lane/lint/one-check, lane/lint/lint-or-test, update]
 held: ["the gate of `contexts/`: one rule covers one condition"]
-code: PROJECT-LINT-1

@@ -28,7 +28,7 @@ export type ChatFrameProps = {
     readonly footer?: ReactNode
     /** The element that scrolls (the thread), for jump-to-message. */
     readonly scrollRef?: Ref<HTMLDivElement>
-    /** The first read of the thread has no data yet (knowledge STATE-8): the thread draws its loading structure. */
+    /** The first read of the thread has no data yet (contexts/ui/state/loading-and-failed.yaml): the thread draws its loading structure. */
     readonly isLoading?: boolean
     /** The read failed: this takes the place of the thread's messages. Loading comes first, then error. */
     readonly error?: ErrorData

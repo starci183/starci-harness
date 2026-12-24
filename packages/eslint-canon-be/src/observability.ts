@@ -244,7 +244,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
   },
 }
 
-// -- BE-ERROR-4: a refusal is answered, never logged -------------------------------------------------
+// -- contexts/code/be/error/log.yaml: a refusal is answered, never logged -------------------------------------------------
 
 /**
  * A `DomainError` is a declared refusal: the global errors filter maps it to its code and status and logs nothing, and the
@@ -256,7 +256,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
 export const noDomainErrorLogged: RuleModule = {
   meta: {
     type: "problem",
-    docs: { description: "BE-ERROR-4: a `DomainError` is answered by the errors filter, never logged as a failure." },
+    docs: { description: "contexts/code/be/error/log.yaml: a `DomainError` is answered by the errors filter, never logged as a failure." },
     schema: [],
     messages: {
       logged:

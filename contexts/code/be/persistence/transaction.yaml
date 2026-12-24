@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-10
 ask: Who opens a transaction, and how is it shared?
 answer: The domain service, with `this.entityManager.transaction(async (manager) => ...)`; inside only `manager` is used. A handler never does, and no
   service or wrapper for transactions exists.

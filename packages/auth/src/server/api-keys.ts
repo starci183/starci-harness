@@ -87,7 +87,7 @@ const storedDigest = (secretSha256: string): Buffer => {
     return Buffer.from(secretSha256, "hex")
 }
 
-/** True when the secret's SHA-256 equals the stored digest, compared with `timingSafeEqual` over 32 bytes (BE-AUTH-3). */
+/** True when the secret's SHA-256 equals the stored digest, compared with `timingSafeEqual` over 32 bytes (contexts/code/be/api-auth/secret-compare.yaml). */
 export const apiKeySecretMatches = (secret: string, secretSha256: string): boolean => timingSafeEqual(sha256(secret), storedDigest(secretSha256))
 
 const validPrefix = (prefix: string): string => {

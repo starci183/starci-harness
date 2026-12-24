@@ -4,7 +4,7 @@ title: Sign up
 route: /auth/signup
 area: auth
 summary: The sign-up door of the starter. One Grammar Page; replace the copy and the form with the
-  product's own and keep this explanation current (PROJECT-GALLERY-5).
+  product's own and keep this explanation current (contexts/media/gallery/coupling.yaml).
 form: The page is the sign-up form.
 code:
   - features/pages/AppSignupPage

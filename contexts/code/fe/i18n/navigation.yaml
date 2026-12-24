@@ -1,4 +1,3 @@
-code: FE-I18N-4
 ask: How does a link or redirect get its path?
 answer: >-
   Links, redirects, `useRouter` and `usePathname` come from the navigation the i18n entry exports

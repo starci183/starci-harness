@@ -1,4 +1,3 @@
-code: BE-CQRS-1
 ask: Which files does an operation have?
 answer: "Three in `application/`, and nothing else is there: no `*.use-case.ts`, no service that only forwards, no folder of a protocol."
 rows:

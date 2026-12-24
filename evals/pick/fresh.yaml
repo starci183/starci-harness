@@ -28,7 +28,7 @@ prompts:
   - { id: f-read-3, job: read, q: "điều khoản sử dụng, đánh số từng điều 1, 1.1, 2", parts: [{ need: numbered clauses, any: [Clause] }], from: V SiteLegalDocument }
   - { id: f-read-4, job: read, q: "xem lại bản ghi hình buổi học, có phụ đề và nhảy tới từng đoạn", parts: [{ need: a recording, any: [Video] }], from: V SiteHomeCase }
   # state
-  - { id: f-state-1, job: state, q: "không tải được danh sách đơn thì chỗ đó hiện gì, cho bấm thử lại", parts: [{ need: a failed region, any: [EmptyNotice, "Section:error"] }], never: [Alert], from: "STATE-8, owner's settled rule" }
+  - { id: f-state-1, job: state, q: "không tải được danh sách đơn thì chỗ đó hiện gì, cho bấm thử lại", parts: [{ need: a failed region, any: [EmptyNotice, "Section:error"] }], never: [Alert], from: "contexts/ui/state/loading-and-failed.yaml, owner's settled rule" }
   - { id: f-state-2, job: state, q: "trợ lý đang chạy, tạm dừng hay bị lỗi: cho thấy ngay cạnh tên nó", parts: [{ need: a live state on an item, any: [Badge, InlineStatus, StatusDot] }], from: V InstancesConsole }
   - { id: f-state-3, job: state, q: "file is uploading, 40 percent done", parts: [{ need: a measured wait, any: [Progress, Dropzone] }], from: V RoomComposer }
   - { id: f-state-4, job: state, q: "nhật ký của một khách: gọi ngày nào, nhắn ngày nào, ai làm, mới nhất ở trên", parts: [{ need: events in time, any: [Timeline] }], from: V LeadDetail }

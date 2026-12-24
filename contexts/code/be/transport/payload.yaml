@@ -1,4 +1,3 @@
-code: BE-TRANSPORT-3
 ask: What does a door answer when all is well?
 answer: "The typed payload itself: no envelope, success flag, message or interceptor that wraps it. `GraphQLJSON` is never an input or an output."
 why: An envelope repeats the error channel of GraphQL and puts text for people into the back end.

@@ -1,4 +1,4 @@
-// The gallery by shape (PROJECT-GALLERY-11): gallery/shapes/<kind>s/<Name>/shape.yaml. A shape is what a thing is made of; loading is the skeleton of a shape, never a shape.
+// The gallery by shape (contexts/media/shape/what-is.yaml): gallery/shapes/<kind>s/<Name>/shape.yaml. A shape is what a thing is made of; loading is the skeleton of a shape, never a shape.
 // The reader keeps what is well formed; the gate (hfs `gallery`) refuses the rest.
 import { SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
@@ -33,7 +33,7 @@ export interface Shape {
     readonly state: Readonly<Record<string, unknown>>
 }
 
-/** Where a part of a page stands and why (LAYOUT-7, schema 2). */
+/** Where a part of a page stands and why (contexts/ui/structure/fold/part-place.yaml, schema 2). */
 export interface ShapePart {
     readonly id: string
     readonly title: string
@@ -43,7 +43,7 @@ export interface ShapePart {
     readonly answer: string | null
 }
 
-/** One finding of a review (PROJECT-GALLERY-12). */
+/** One finding of a review (contexts/media/shape/review.yaml). */
 export interface ShapeFinding {
     readonly shape: string
     /** The rule or the component it breaks. */

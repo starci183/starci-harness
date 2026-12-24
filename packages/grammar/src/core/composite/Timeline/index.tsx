@@ -44,7 +44,7 @@ export type TimelineProps = NoChildren & {
     readonly label: string
     readonly items: ReadonlyArray<TimelineItem>
     /**
-     * The first read has no data yet (knowledge STATE-8). The list draws one skeleton entry per item it was given (a static marker,
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton entry per item it was given (a static marker,
      * a title line, and a time and a description line where that item has them), or a default few when it has none, in the same
      * named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first, then `error`.
      */

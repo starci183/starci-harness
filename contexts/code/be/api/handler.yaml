@@ -1,4 +1,3 @@
-code: BE-CQRS-3
 ask: What does a handler do?
 answer: "One thing: `process` returns one call of one domain service with the mapped params. No branch, loop, manager or second call. It extends
   `ICQRSHandler<X, R>` of `platform/cqrs`, whose `execute` it leaves alone, and injects only the Logger, for the base, and domain services."

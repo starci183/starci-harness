@@ -69,7 +69,7 @@
     /* ---------------------------------------------------------------- loading and measurement */
     /* @grammar-owner: Spinner */
 
-    /* MEASURE-5: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
+    /* contexts/ui/structure/width/region-size.yaml: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
     /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         height: 0.75rem;

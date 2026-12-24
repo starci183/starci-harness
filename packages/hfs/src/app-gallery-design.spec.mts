@@ -27,7 +27,7 @@ import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 const CODES = ['HFS_APP_GALLERY_DESIGN_MANIFEST', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE'];
 const BOARD = 'https://claude.ai/artifact/0123abcd';
 const APPROVED = '2026-11-17T09:30:00+07:00';
-const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: PROJECT-GALLERY-2\nGrammar: \`List\`\n`;
+const EXPLAIN = (area: string): string => `---\ntitle: Khách hàng\nroute: /customers\narea: ${area}\n---\nChủ shop tìm lại một khách trong 5 giây.\n\n## Danh sách\nVì sao: tìm theo tên hoặc số điện thoại.\nLuật: contexts\/media\/gallery\/explain-regions\.yaml\nGrammar: \`List\`\n`;
 const PNG = { '1440': Buffer.from('shot-1440'), '390': Buffer.from('shot-390') };
 const sha = (bytes: Buffer): string => crypto.createHash('sha256').update(bytes).digest('hex');
 const SHOTS = { '1440': sha(PNG['1440']), '390': sha(PNG['390']) };
@@ -167,7 +167,7 @@ test('the design canvas folder is a slot of its own: its files are owned, no sta
   assert.deepEqual(stacksFindings({ repoRoot: root, files: canvas, resolver: opened }), []);
 });
 
-// The critique record (PROJECT-GALLERY-7 item 3): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
+// The critique record (contexts/media/ui-change/applies-to.yaml): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
 test(`a matches page without the options section is an error from the release on, and info (not final yet) before it`, (t) => {
   const page = (extra: Record<string, unknown>) => ({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, ...extra } } });
   const critique = (root: string) => run(root).filter((finding) => finding.code === 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');

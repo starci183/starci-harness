@@ -1,7 +1,7 @@
 ask: Where does a store adapter live in a back end?
 answer: >-
   `module` names the class implementing `StoreAdapter` or the factory returning it. `@starci/seed` is imported only by
-  `be/src/modules/integrations/seed/` (BE-INFRA-1) and every adapter is registered by a module composed into an app. A platform-only one is
+  `be/src/modules/integrations/seed/` (`code/be/infra/library-owner`) and every adapter is registered by a module composed into an app. A platform-only one is
   `integrations/seed/<store>.adapter.ts` (`DataSeedModule`); one reading a domain's data lives in that capability and takes the port from
-  `@modules/integrations/seed` (BE-INFRA-3).
+  `@modules/integrations/seed` (`code/be/infra/integration`).
 held: [R426]

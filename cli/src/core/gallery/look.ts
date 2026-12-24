@@ -20,7 +20,7 @@ import { appRootAbove, appStore } from "../app/hfs.js"
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
 export const LOOK_CONFIG = "gallery/look.json"
 
-/** The widths of a look by default: the two of every gallery shot (PROJECT-GALLERY-1). */
+/** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/app.yaml). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
 
 /** The viewport height of each width; a look is a full-page shot, so the height only decides what the first paint sees. */
@@ -350,14 +350,14 @@ const shoot = async (page: Page, shot: LookShot, file: string, settle: number): 
 }
 
 /**
- * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (PROJECT-GALLERY-7 step 2b). It never
+ * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (contexts/media/ui-change/applies-to.yaml). It never
  * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
  * app's api (the password read from the app's secret custody, never printed), opens every route at every width in the installed Chrome
  * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into the lane's evidence bundle.
  */
 export const testLookVerb = defineVerb({
     path: ["test", "look"],
-    summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+    summary: "look at the running dev stack with real data (contexts/media/ui-change/applies-to.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-look",

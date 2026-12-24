@@ -88,7 +88,7 @@ export type CodeBlockProps = NoChildren & CodeBlockSource & {
     readonly copyable?: boolean
     readonly scheme?: CodeBlockScheme
     readonly labels?: Partial<CodeBlockLabels>
-    /** Unresolved code (STATE-8): the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
+    /** Unresolved code (contexts/ui/state/loading-and-failed.yaml): the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
     readonly isLoading?: boolean
 }
 

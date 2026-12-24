@@ -3,7 +3,7 @@
 The dev environment is one command: `starci app stack up --env dev/app --execute`. It checks the machine, opens the dev custody, runs the setup
 commands, starts the dependencies in Docker Linux containers (the `db` service: the digest-pinned StarCi PostgreSQL with pgvector and pgmq; the `mail` service: Mailpit, the dev mail sink; the `storage` service: MinIO, the dev object store), gives the environment its own database role, migrates, applies the seed levels `.starcistacks/seeds/` then `.starcistacks/dev/app/seeds/`, starts the api and web
 processes natively and waits for readiness. What it runs is the `local` block of `environments.dev/app` in `.starcistacks/application-stacks.yaml`
-(PROJECT-STACKS-6 in contexts/project/stacks/home.yaml); this runbook never carries a docker command, an agent never runs docker by hand.
+(`contexts/project/stacks/operations.yaml` in contexts/project/stacks/home.yaml); this runbook never carries a docker command, an agent never runs docker by hand.
 
 **A new machine.** Install what `starci app stack doctor --env dev/app` reports missing (it prints the exact winget, brew or apt step per tool; Node
 from `.nvmrc`, npm, git, Docker with Compose v2 running Linux containers, WSL2 on Windows, sops and age), then run `up`. A fresh clone needs
@@ -36,7 +36,7 @@ two apps run side by side on one machine.
 readiness probe, so `/health/ready` answers only once the database and the bucket answer; the console is the `storage` origin `up` prints.
 The service runs the digest-pinned StarCi MinIO directly. Once it is healthy, `up` runs the one-shot `storage-init` (the digest-pinned StarCi `mc`, `statics/`
 mounted read-only): it mirrors the media into the bucket through the S3 API when their digest changed, adding and overwriting only, so an object the app uploaded stays. The `statics/` prefix of the bucket, and nothing else, is publicly readable; the front end builds its URLs from
-`NEXT_PUBLIC_STATICS_URL` and a staticsKey (PROJECT-STATICS-4). The volume `storage-data` is rebuildable development data.
+`NEXT_PUBLIC_STATICS_URL` and a staticsKey (`contexts/media/statics/url-building.yaml`). The volume `storage-data` is rebuildable development data.
 
 The database volume `db-data` is rebuildable development data: `starci app db migrate` recreates its schema from `db/bootstrap.sql` and
 `db/migrations` (an absent `db/migrations` is an empty chain). A seed command that runs a migration runner with its own ledger (TypeORM)

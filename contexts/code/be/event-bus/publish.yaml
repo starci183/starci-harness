@@ -1,4 +1,3 @@
-code: BE-EVENT-BUS-3
 ask: How is an event published?
 answer: With `eventBus.publish(event, manager, correlationId)`, only in `modules/domain` and with the manager of the transaction that makes the
   change. It writes the outbox of that connection; the relay of the bus sends it after the commit. No app writes a relay of its own.

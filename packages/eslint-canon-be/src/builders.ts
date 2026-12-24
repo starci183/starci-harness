@@ -1,5 +1,5 @@
 /**
- * The rules that hold the test data builder standard (knowledge BE-TEST-16, catalog R98 to R101).
+ * The rules that hold the test data builder standard (contexts/code/be/test/builder.yaml, catalog R98 to R101).
  *
  * Builders live only in `src/tests/fixtures/builders/<area>.builder.ts` (slot `be.tests.fixtures.builders`). The slot manifest refuses the
  * file names (`*.repository.ts`, `*.fixture.ts`, `*.factory.ts`, a `*.builder.ts` elsewhere: BE_SOURCE_FORM); these rules judge what

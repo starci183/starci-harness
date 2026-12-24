@@ -1,5 +1,4 @@
 ask: What frames an app?
-code: FE-APP-SHELL-1
 answer: 'One shell: a fixed viewport, a bar that stays with one full-width separator, and an optional sidebar. Sidebar and main scroll on their own, the document
   never does. Inline navigation shows on wide viewports only; below them it is a drawer from the start edge.'
 held: [review]

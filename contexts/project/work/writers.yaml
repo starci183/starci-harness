@@ -6,4 +6,3 @@ rows:
   - { when: the harness, then: no runtime state }
 never: [touch a record the change does not concern]
 held: [review]
-code: PROJECT-WORK-5

@@ -4,7 +4,7 @@
 // The first task that exits non-zero, or runs past its timeout, fails the step and the deploy rolls back; a rollback cannot undo what a task wrote.
 // The deploy output carries the task's name, its exit and its line count only: the container holds decrypted secrets and the output reaches the
 // CI log, so stdout and stderr are never relayed (`starci app stack task <name>` is the operator verb that shows them), but a failed task prints the
-// error-only, redacted tail of its output under its line (error-tail.mts, PROJECT-STACKS-15).
+// error-only, redacted tail of its output under its line (error-tail.mts, contexts/project/ingress/object-store-route.yaml).
 import { findInOrder } from '../runtime/scripts/lib/in-order.mjs';
 import type { DeployConfig, TaskEntry } from './config.mjs';
 import { lines as splitLines, tool } from './context.mjs';

@@ -1,5 +1,4 @@
 ask: Which type role does each rank of information take?
-code: [FONT-1, FONT-2, FONT-3, FONT-4, FONT-5, FONT-6]
 rows:
 - {row: font-1, when: 'the lowest support: meta, badges, chips, counts, times', then: '`caption`, `badge`'}
 - {row: font-2, when: a full supporting line, then: '`body`, muted'}

@@ -4,8 +4,8 @@ import { ScrollShadow } from "@heroui/react"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the block axis scrolls, full stop (OVERFLOW-3).
- * `needed` is that same one axis scrolling only where the content actually overflows (OVERFLOW-4).
+ * `always` is the region standing on its own: the block axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml).
+ * `needed` is that same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml).
  */
 export type VerticalScrollRegionOverflow = "always" | "needed"
 

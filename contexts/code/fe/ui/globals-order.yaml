@@ -1,4 +1,3 @@
-code: FE-CSS-2
 ask: What does `globals.css` hold?
 answer: >-
   Only `@import` and `@source`, in this order: `tailwindcss`, `@heroui/styles/css`, the grammar's stylesheet,

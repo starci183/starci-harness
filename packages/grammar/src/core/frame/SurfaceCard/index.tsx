@@ -55,7 +55,7 @@ type Shell = {
     /** A note under the card: a small muted line, full width. */
     readonly note?: ReactNode
     /**
-     * The first read has no data yet (knowledge STATE-8): the card keeps its ready geometry, drawn from the content it was
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml): the card keeps its ready geometry, drawn from the content it was
      * given, with the label kept. A refresh that has data is not loading. A card inside a loading region follows the region.
      */
     readonly isLoading?: boolean

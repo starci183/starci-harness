@@ -1,4 +1,3 @@
-code: BE-CONFIG-3
 ask: Which settings may have a default?
 rows:
   - { when: "a value to tune: a timeout, a size, the public address of a provider", then: "yes, inside its `<c>.config.ts`" }

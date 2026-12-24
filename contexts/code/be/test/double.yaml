@@ -1,4 +1,3 @@
-code: BE-TEST-4
 ask: Which double stands for a dependency?
 answer: One of `@starci/jest-preset`; the table from token to double is `ruleParams.be.specDoubles` (`mockEntityManager`, `fakeTransaction`,
   `FakeClock`, `recordingQueueOutbox`, `fakeInbox` and others), ids come from `fakeIds()`, and `mock<T>()` stands for everything else. No cast, no

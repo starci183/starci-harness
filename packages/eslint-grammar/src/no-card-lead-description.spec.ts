@@ -1,5 +1,5 @@
 /**
- * Twin tests for the card description law (CARD-NO-DESCRIPTION): no free-standing muted line directly above a SurfaceCard.
+ * Twin tests for the card description law (contexts/ui/use/card/no-description.yaml): no free-standing muted line directly above a SurfaceCard.
  *
  *   node --test src/no-card-lead-description.spec.ts
  */
@@ -18,7 +18,7 @@ test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(recommended, { "starci-grammar/no-card-lead-description": "error" })
 })
 
-test("CARD-NO-DESCRIPTION: a muted Text directly above a SurfaceCard is refused", () => {
+test("contexts/ui/use/card/no-description.yaml: a muted Text directly above a SurfaceCard is refused", () => {
   slotTester().run("no-card-lead-description", noCardLeadDescription, {
     valid: [
       { filename: BLOCK, code: code("<Stack><Heading level={3}>General</Heading><SurfaceCard kind=\"select\" label=\"Mode\" /></Stack>") },

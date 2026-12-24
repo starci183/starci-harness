@@ -27,7 +27,7 @@ const ROW_LINK = /^\|\s*\[[^\]]+\]\((?:\.\/)?([^)\s/#]+\.md)(?:#[^)]*)?\)\s*\|/g
 export function conceptConventionsFindings({ repoRoot, files }: { repoRoot: string; files: readonly string[] }): Finding[] {
   const tracked = new Set(files);
   const findings: Finding[] = [];
-  if (!tracked.has(CONCEPT)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CONCEPT, ignoredMessage(repoRoot, CONCEPT) ?? `${CONCEPT} is not tracked; every app keeps a conventions concept (its naming, keys, foreign key names, error classes and proof), read before its code: write it under the concept headings of PROJECT-WORK-7`));
+  if (!tracked.has(CONCEPT)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CONCEPT, ignoredMessage(repoRoot, CONCEPT) ?? `${CONCEPT} is not tracked; every app keeps a conventions concept (its naming, keys, foreign key names, error classes and proof), read before its code: write it under the concept headings of contexts/project/concept/what-it-holds.yaml`));
   const catalog = tracked.has(CATALOG) ? readText(repoRoot, CATALOG) : null;
   if (catalog === null || !ROW.test(catalog)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CATALOG, (tracked.has(CATALOG) ? null : ignoredMessage(repoRoot, CATALOG)) ?? `${CATALOG} has no catalog row linking conventions.md; add \`| [conventions](conventions.md) | <the folders it governs> | <one line> |\` so every reader opens it first`));
   findings.push(...conceptCatalogFindings(tracked, catalog));
@@ -42,11 +42,11 @@ function conceptCatalogFindings(tracked: ReadonlySet<string>, catalog: string | 
   const findings: Finding[] = [];
   for (const file of concepts) {
     const name = file.slice(DIR.length);
-    if (!linked.has(name)) findings.push(found(HFS_CONCEPT_UNCATALOGUED, file, `${file} is a concept no row of ${CATALOG} links, so no reader opens it before the code: add \`| [${name.replace(/\.md$/u, '')}](${name}) | <the folders that hold the topic> | <one line> |\` (PROJECT-WORK-7: one row per concept)`, { local: true }));
+    if (!linked.has(name)) findings.push(found(HFS_CONCEPT_UNCATALOGUED, file, `${file} is a concept no row of ${CATALOG} links, so no reader opens it before the code: add \`| [${name.replace(/\.md$/u, '')}](${name}) | <the folders that hold the topic> | <one line> |\` (contexts/project/concept/what-it-holds.yaml: one row per concept)`, { local: true }));
   }
   for (const name of [...linked].sort(byCodeUnit)) {
     if (name === 'conventions.md' || tracked.has(`${DIR}${name}`)) continue;
-    findings.push(found(HFS_CONCEPT_UNCATALOGUED, CATALOG, `${CATALOG} has a row linking ${name}, which is not a tracked concept of ${DIR}: write the concept or delete the row (PROJECT-WORK-7: one row per concept)`, { local: true, concept: name }));
+    findings.push(found(HFS_CONCEPT_UNCATALOGUED, CATALOG, `${CATALOG} has a row linking ${name}, which is not a tracked concept of ${DIR}: write the concept or delete the row (contexts/project/concept/what-it-holds.yaml: one row per concept)`, { local: true, concept: name }));
   }
   return findings;
 }

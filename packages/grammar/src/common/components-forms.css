@@ -148,7 +148,7 @@
     /* @grammar-owner: Textarea */
 
     /*
-     * Loading field (knowledge STATE-8).
+     * Loading field (contexts/ui/state/loading-and-failed.yaml).
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,
      * no border, no ring, no tone. This sheet only places and sizes the shapes; their look is the vendor's.
      */
@@ -162,7 +162,7 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* The bones stand on the ready label's line and step, so the field is the same height before and after (STATE-8). */
+    /* The bones stand on the ready label's line and step, so the field is the same height before and after (contexts/ui/state/loading-and-failed.yaml). */
     .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
     .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }
@@ -434,7 +434,7 @@
     }
 
     /*
-     * ONE FOCUS RING PER FIELD (FOCUS-1). The ring is drawn once, on the field frame:
+     * ONE FOCUS RING PER FIELD (contexts/ui/judge/focus/visible.yaml). The ring is drawn once, on the field frame:
      * the group of SearchField, NumberField, ComboBox and the date fields, the trigger of Select, the control itself
      * for Input and a native control handed to Field. The inner text input of a grouped field never draws a ring,
      * outline or shadow of its own, whatever the page's global `:focus-visible` rule says, so the wrapper and the input
@@ -1286,7 +1286,7 @@
         font-size: var(--grammar-text-md) !important;
     }
 
-    /* A labelled switch is a row (SWITCH-LABEL-DESCRIPTION): label 14 and description 12 at both kinds, never a section title's size. */
+    /* A labelled switch is a row (contexts/ui/use/field/switch-description.yaml): label 14 and description 12 at both kinds, never a section title's size. */
     [data-component="Switch"] .starci-core-switch-text > [data-grammar-field-label] {
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-medium) !important;

@@ -1,4 +1,3 @@
-code: BE-TYPING-2
 ask: Which type does each layer speak?
 answer: Its own; a mapper turns one into the next (`toOrderView(row)`).
 rows:

@@ -1,5 +1,4 @@
 ask: When may text be cut short?
-code: [FLOW-4, FLOW-5]
 rows:
 - when: to one line
   then: only when the whole value is reachable elsewhere and the accessible name stays whole; never a value the reader acts on (a price, a status, an error, a deadline)

@@ -90,7 +90,7 @@ export type AvatarProps = NoChildren & {
     readonly onPress?: () => void
     /** Disables the pressable control when `onPress` is provided. */
     readonly isDisabled?: boolean
-    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (STATE-8). */
+    /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (contexts/ui/state/loading-and-failed.yaml). */
     readonly isLoading?: boolean
 }
 

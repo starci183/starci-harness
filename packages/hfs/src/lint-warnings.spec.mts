@@ -1,4 +1,4 @@
-// A lint warning is report-only (PROJECT-LINT-6): the style rules of the canon ship at `warn`, so the check cache replays a recorded finding
+// A lint warning is report-only (contexts/lane/lint/rule-level.yaml): the style rules of the canon ship at `warn`, so the check cache replays a recorded finding
 // at the level its rule has in the canon installed now, and the Sonar import, whose gate fails on any imported issue, carries the errors only.
 import test from 'node:test';
 import assert from 'node:assert/strict';

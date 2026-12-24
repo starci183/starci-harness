@@ -25,4 +25,4 @@ Console pages are the `Page` elements drawn in a page owner or layout owner (`fe
 <Page header={{ title: "Overview", breadcrumbs: "root" }}>...</Page>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

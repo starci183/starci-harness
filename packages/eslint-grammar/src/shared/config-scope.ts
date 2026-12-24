@@ -14,7 +14,7 @@ export const linterOptions: Readonly<{ noInlineConfig: true; reportUnusedDisable
 /** The product source of a front end: every app's `src/` and every workspace package's `src/` (slots fe.* and repo.packages). */
 export const SOURCE_FILES = Object.freeze(["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"])
 
-/** The front-end files of a root workspace package every app has: each `.tsx` file of the package source wherever it sits (FE-PACKAGES-2). The slots a project declares `lint: "fe"` join them (`scopeToPackages`). */
+/** The front-end files of a root workspace package every app has: each `.tsx` file of the package source wherever it sits (contexts/code/fe/folder/package-draws.yaml). The slots a project declares `lint: "fe"` join them (`scopeToPackages`). */
 export const PACKAGE_SOURCE_FILES = Object.freeze(["packages/*/src/**/*.tsx"])
 export const PACKAGE_SPEC_FILES = Object.freeze(["packages/*/src/**/*.{spec,e2e-spec}.tsx"])
 const SCRIPT = "**/*.{ts,tsx}"
@@ -43,7 +43,7 @@ export const PACKAGE_IGNORED = Object.freeze(["**/node_modules/**", "**/.next/**
 /**
  * A front-end flat config (the canon's or a Grammar family's) narrowed to the front-end files of the root workspace packages of an app: the
  * very rules of the fe side over every `.tsx` file of a package and over the slots the project declares `lint: "fe"` (`ext/manifest.json`
- * `packages`, PROJECT-LINT-3). No folder name of a package is known here: the first slot that holds a file decides, so a back-end slot
+ * `packages`, contexts/lane/lint/own-rules.yaml). No folder name of a package is known here: the first slot that holds a file decides, so a back-end slot
  * declared before a front-end slot it lies in is left to the back-end canon. The global ignore block becomes the package one. The config is
  * read, never changed.
  *

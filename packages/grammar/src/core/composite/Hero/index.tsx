@@ -57,7 +57,7 @@ export type HeroProps = NoChildren & {
     readonly supporting?: ReactNode
     /** Optional visual or product stage beside the copy. When omitted, `Hero` automatically centres its copy column. */
     readonly media?: ReactNode
-    /** The hero content is unresolved (STATE-8): keeps the ready box under a shimmer; a loading region is inherited. */
+    /** The hero content is unresolved (contexts/ui/state/loading-and-failed.yaml): keeps the ready box under a shimmer; a loading region is inherited. */
     readonly isLoading?: boolean
 }
 

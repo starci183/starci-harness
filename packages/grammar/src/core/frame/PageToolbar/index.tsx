@@ -91,7 +91,7 @@ export type PageToolbarProps = NoChildren & {
     readonly clear?: PageToolbarClear
     /** The phone collapse: without it the toolbar wraps on a phone; with it the dropdowns, chips and clear fold behind one button and its bottom sheet. */
     readonly collapse?: PageToolbarCollapse
-    /** The filter values are unresolved (STATE-8): the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
+    /** The filter values are unresolved (contexts/ui/state/loading-and-failed.yaml): the tab labels stay real, the counts, dropdowns and chips keep their boxes under a shimmer. */
     readonly isLoading?: boolean
 }
 

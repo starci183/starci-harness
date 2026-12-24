@@ -1,4 +1,3 @@
-code: BE-RESILIENCE-1
 ask: How is work that failed tried again?
 answer: "By the queue: work that may fail for a moment runs in a job, and the job is tried again on its declared ladder, so it must be safe to repeat.
   No loop catches and waits outside `platform/retry`."

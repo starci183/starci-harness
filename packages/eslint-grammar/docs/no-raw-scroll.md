@@ -25,4 +25,4 @@ The `className` (or `class`) of any element in product source is a finding when 
 <VerticalScrollRegion isScrollable aria-label="Files">{rows}</VerticalScrollRegion>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

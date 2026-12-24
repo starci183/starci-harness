@@ -1,4 +1,3 @@
-code: BE-DOMAIN-2
 ask: Does work run in the call or later?
 rows:
   - when: the work is slow, external or may be tried again (a provider, a model, a notification)

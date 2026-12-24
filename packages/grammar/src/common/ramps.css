@@ -324,7 +324,7 @@
         --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
-        /* The loading field's shapes (STATE-8 as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
+        /* The loading field's shapes (contexts/ui/state/loading-and-failed.yaml as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
         --grammar-skeleton-line-s: 5rem;
         --grammar-skeleton-line-m: 9rem;
         --grammar-skeleton-line-l: 14rem;

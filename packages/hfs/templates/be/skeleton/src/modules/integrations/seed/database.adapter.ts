@@ -7,7 +7,7 @@ const NO_ENTRIES: AsyncIterable<DataEntry> = {
 }
 
 /**
- * The relational database as a store of the data standard (PROJECT-STACKS-14). It holds no set yet: the app declares each set it
+ * The relational database as a store of the data standard (contexts/project/data/store-adapters.yaml). It holds no set yet: the app declares each set it
  * keeps and copies here, with the export and the upsert that go with it. It has no dependencies, so the DI container builds it
  * without a decorator.
  */

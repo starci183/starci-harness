@@ -1,6 +1,6 @@
 # @starci/next-data
 
-The data helpers of a StarCi Next.js front end over SWR: pure logic, two middleware and one timing hook, no component, no class string, no lifecycle of its own (FE-PACKAGES-2). Each operation's SWR hook stays in the app (FE-DATA-SWR): it reads the store, builds its key with the helpers below and calls the transport.
+The data helpers of a StarCi Next.js front end over SWR: pure logic, two middleware and one timing hook, no component, no class string, no lifecycle of its own (`contexts/code/fe/folder/package-draws.yaml`). Each operation's SWR hook stays in the app (`contexts/code/fe/data/read-hook.yaml`): it reads the store, builds its key with the helpers below and calls the transport.
 
 | export | what it is for |
 |---|---|

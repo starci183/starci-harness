@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-6
 ask: Which operations does every runbook declare?
 answer: "Seven, one row each, with the project's command and its acceptance gate."
 rows:

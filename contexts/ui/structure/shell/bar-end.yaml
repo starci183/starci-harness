@@ -1,5 +1,4 @@
 ask: What stands at the end of the app bar?
-code: FE-APP-SHELL-3
 rows:
 - when: it is a public site, with no account
   then: 'brand, links, language, sign-in, one call to action: `TopBar fit` when every entry is a plain link, `SiteHeader` when one opens a panel of links; never built

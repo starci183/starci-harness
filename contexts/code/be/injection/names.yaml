@@ -1,4 +1,3 @@
-code: BE-INJECTION-3
 ask: What is the injector of a port called?
 rows:
   - { when: the database, then: '`InjectEntityManagerOf("<db>")`, `InjectAfterCommit`' }

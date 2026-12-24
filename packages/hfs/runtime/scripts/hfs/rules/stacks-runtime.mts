@@ -103,7 +103,7 @@ function deliveryEnvironmentFindings({ doc, environments, deployments }: { doc: 
     findings.push(found(CODE, DECLARATION, `${DECLARATION}: a Swarm delivery declares backing.db with provider: postgres and component: db (its db service)`));
   for (const [environment, spec] of Object.entries<Parsed>(environments)) {
     if (!Array.isArray(spec?.composeFiles) || !spec.composeFiles.length) continue;
-    // The dev kind (PROJECT-STACKS-3): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by R372.
+    // The dev kind (contexts/project/stacks/unit-kinds.yaml): docker-compose sources under infra/compose/ with the local block `starci app stack up` runs; judged by R372.
     if (spec.runtime === 'docker-compose' && spec.local !== undefined && spec.composeFiles.every((file: string) => typeof file === 'string' && file.startsWith('infra/compose/'))) continue;
     if (spec.runtime !== 'docker-swarm' || spec.composeFiles.some((file: string) => typeof file !== 'string' || !file.startsWith('infra/swarm/')))
       findings.push(found(CODE, DECLARATION, `${DECLARATION}: environments.${environment} delivery uses runtime: docker-swarm and infra/swarm sources`));

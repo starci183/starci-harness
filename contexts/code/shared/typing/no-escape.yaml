@@ -1,4 +1,3 @@
-code: SHARED-TYPING-2
 ask: May code assert a type?
 answer: >-
   No `as T`, `<T>x`, `as unknown as T`, `x!` or `any`, specs included. The only assertion is `as const`; `satisfies`

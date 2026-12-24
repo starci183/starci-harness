@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-19
 ask: How does an app move to a new Postgres major?
 answer: >-
   It declares none: the one StarCi db image (`postgresql` of `contexts/package/stack/pins.yaml`) moves all apps together, and `stack db-upgrade` carries each

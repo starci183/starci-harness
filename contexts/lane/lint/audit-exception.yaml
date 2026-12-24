@@ -5,4 +5,3 @@ answer: >-
 held: ["the audit of the production dependencies: AUDIT_HIGH, AUDIT_EXCEPTION_EXPIRED, AUDIT_EXCEPTION_TOO_LONG, AUDIT_EXCEPTION_FIX_AVAILABLE, AUDIT_EXCEPTION_UNUSED"]
 paths: [<app>/.starcistacks/security/audit-exceptions.yaml]
 see: [lane/lint/audit-exception-fields, lane/lint/audit-fix]
-code: PROJECT-LINT-5

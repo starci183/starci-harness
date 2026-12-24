@@ -1,4 +1,3 @@
-code: BE-TEST-13
 ask: What does coverage measure, and which bar holds?
 answer: "The logic of the modules: each file with a logic role in `domain`, `integrations` and `platform` without `errors/`, `messages/` and
   `persistence/`, each file a slot lists under `logic`, and the logic of root packages. `features/` and the front end are not measured. The bars (each

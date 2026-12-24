@@ -1,5 +1,4 @@
 ask: What are the controls of the app bar like?
-code: FE-APP-SHELL-2
 answer: All of one height and one glyph size, whatever the `density` of the bar. The workspace identity is one named control; search is named and shows its shortcut.
 held: [navbar-control-size]
 see: [grammar/token/size]

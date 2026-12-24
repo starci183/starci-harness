@@ -1,4 +1,3 @@
-code: SHARED-NAMING-3
 ask: How is a module-level function declared?
 answer: "`const name = (...) => ...`, never a `function` declaration, exported or not."
 rows:

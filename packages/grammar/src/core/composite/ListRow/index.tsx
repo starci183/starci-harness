@@ -73,7 +73,7 @@ type RowDragDom = {
 export type ListRowProps = NoChildren & {
     readonly row: ListRowData
     /**
-     * Draw the row as inert geometry while its content is unresolved (knowledge STATE-8): the title becomes a Skeleton
+     * Draw the row as inert geometry while its content is unresolved (contexts/ui/state/loading-and-failed.yaml): the title becomes a Skeleton
      * text line, the description a second line, the leading mark a Skeleton circle and the action a small Skeleton
      * footprint, each only if the row carries it, so the loading row has the size of the loaded one. The `detail` is
      * drawn as the caller built it, from the same data with its own skeleton flag. The row is `aria-hidden` and

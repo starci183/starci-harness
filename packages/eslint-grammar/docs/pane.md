@@ -112,4 +112,4 @@ a finding. A grid in a `Pane` is nested and fine; a grid whose frame lives in an
 
 **Finding code:** `FE_PANE_GRID_FRAME`
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

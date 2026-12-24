@@ -1,4 +1,3 @@
-code: PROJECT-STATICS-3
 ask: May a media file be kept beside the code?
 answer: >-
   No: a tracked media file under `fe/**/public/` or `{fe,be}/**/src/` moves to `statics/<area>/` and is referenced by its staticsKey, so the store

@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-20
 ask: Which key does a table have?
 answer: "`id uuid primary key default gen_random_uuid()`."
 rows:

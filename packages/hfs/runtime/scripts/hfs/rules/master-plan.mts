@@ -20,7 +20,7 @@ export const MASTER_PLAN_FILE = '.starcistacks/master-plan.yaml';
 export const MASTER_PLAN_SCHEMA = 'starci/master-plan';
 /** The nine layers, in the order the file holds them: a later layer never contradicts an earlier one. */
 export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns', 'ui', 'data', 'testing', 'security', 'observability', 'domains'] as const);
-const RULE = '(PROJECT-MASTER-PLAN-1)';
+const RULE = '(contexts/project/plan/what-it-holds.yaml)';
 const RULE_ID = /^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/u;
 const HFS_RULE_ID = /^R\d+$/u;
 const TOP_KEYS = new Set(['schema', 'project', 'layers']);

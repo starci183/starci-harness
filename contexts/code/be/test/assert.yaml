@@ -1,4 +1,3 @@
-code: BE-TEST-9
 ask: What does a test assert?
 answer: "Behaviour in exact values: a result, a refusal code, a stored state; ids from `fakeIds()`, dates from `FakeClock`. Never only that something
   was called, never `expect.any(String)`."

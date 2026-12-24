@@ -6,4 +6,3 @@ answer: >-
 held: ["R103: HFS_REPO_LOCAL_CHECK", "R381: HFS_EXT_INVALID", "R16: HFS_TOOL_CONFIG_LOCAL"]
 paths: [<app>/ext/**]
 see: [lane/lint/own-rule-engine, lane/lint/own-rules-limits]
-code: PROJECT-LINT-3

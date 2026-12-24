@@ -1,4 +1,3 @@
-code: BE-TEST-5
 ask: Which cases does the spec of a method cover?
 answer: Every branch, every boundary (empty, zero, the maximum, a clamp), every refusal code, and for each dependency the row that fits.
 rows:

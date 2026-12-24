@@ -1,5 +1,4 @@
 ask: In which order do the parts of a page stand?
-code: HIERARCHY-3
 answer: Prerequisite, decision, consequence, support, in the DOM, when read and when focused. Help follows what it explains, an action comes before its result, and
   CSS `order` never reverses the meaning. A working page reads header, summary, what needs the reader, the collection, detail.
 held: [review]

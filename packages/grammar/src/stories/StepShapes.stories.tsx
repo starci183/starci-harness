@@ -29,7 +29,7 @@ import '../core/ext/graph/styles.css';
  * parallel a square-cornered rectangle with solid fork and join bars, a wait a pill with a clock (its timeout dashed amber), an end the end dot (a filled dark dot in a ring, its reason under it). A loop is
  * ONE compact node (its body only in the subgraph the app opens on `onLoopOpen`), and `RoundStrip` is the rounds above that subgraph.
  * The run view adds the state chip on the top edge and paints the outline in the state's tone; the setup view keeps a neutral outline and may show the
- * mode badge and a waiting line. Every word here is the story's (the app's), never the Grammar's. Proof is by reading (GRAMMAR-NO-TESTS).
+ * mode badge and a waiting line. Every word here is the story's (the app's), never the Grammar's. Proof is by reading (contexts/ui/judge/grammar-no-tests.yaml).
  */
 const meta: Meta = { title: 'Graph/Step shapes (0.64)', parameters: { layout: 'padded' } };
 export default meta;

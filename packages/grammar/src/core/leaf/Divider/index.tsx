@@ -36,8 +36,8 @@ export type DividerProps = NoChildren & (LabelledDivider | UnlabelledDivider)
 
 /**
  * A labelled alternative boundary ("or") with intrinsic separator semantics, or - without a label - the
- * one-pixel hairline between touching bands (GAP-0 case-1: joined faces of one surface, stacked bands).
- * The unlabelled rule is BOUNDARY-1: a hairline on `--separator`, full width of its container.
+ * one-pixel hairline between touching bands (contexts/ui/structure/space/space.choose.gap.yaml: joined faces of one surface, stacked bands).
+ * The unlabelled rule is contexts/ui/structure/surface/line.yaml: a hairline on `--separator`, full width of its container.
  */
 export const Divider = (props: DividerProps) => {
     useRefuseInCardActions("Divider")

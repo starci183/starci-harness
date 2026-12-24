@@ -1,4 +1,3 @@
-code: FE-BOUNDARY-3
 ask: Where do the client providers live?
 answer: >-
   `app/[locale]/providers.tsx` nests them once, and the locale layout renders it around its children: next-intl client,

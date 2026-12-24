@@ -1,4 +1,3 @@
-code: BE-INFRA-1
 ask: Who may import a raw library?
 answer: Exactly one owner; everybody else uses its port.
 rows:

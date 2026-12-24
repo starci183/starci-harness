@@ -13,7 +13,7 @@ export type BreadcrumbItem = {
     readonly href?: string
     readonly leading?: ReactNode
     /**
-     * A data-driven crumb (usually the current page) whose label is not known yet (knowledge STATE-8): it draws a short
+     * A data-driven crumb (usually the current page) whose label is not known yet (contexts/ui/state/loading-and-failed.yaml): it draws a short
      * Skeleton text line in place of `label` and `leading`, `aria-hidden`, and carries no link. The other crumbs stay real.
      */
     readonly isLoading?: true

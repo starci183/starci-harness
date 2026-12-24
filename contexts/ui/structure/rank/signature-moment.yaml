@@ -1,5 +1,4 @@
 ask: How many moments of character does a page have?
-code: DISCIPLINE-3
 answer: 'At most one, named in the spec: the brand''s art band where the brand record allows its mascot, else one declared motif, else none. It counts in the accent
   budget, and it is the focal point only where the image is the page''s job.'
 held: [ui/judge/taste/pictures, ui/judge/source/mascot]

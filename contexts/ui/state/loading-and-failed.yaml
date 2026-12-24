@@ -1,5 +1,4 @@
 ask: What does a page look like while it loads or after it failed?
-code: STATE-8
 rows:
 - when: it loads for the first time
   then: 'the same tree with the data missing: the page component drawn in skeleton mode, its known parts real (`ui/state/loading-real-parts`), the shapes from the

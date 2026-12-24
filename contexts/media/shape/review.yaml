@@ -7,4 +7,3 @@ do:
   - "A review holds for the pictures it saw: a new picture, or a shape the last round never saw, makes it stale."
 why: Code gates read that code is well formed; only an eye on the picture sees the screen is good. The owner has the last word on taste.
 held: [review]
-code: PROJECT-GALLERY-12

@@ -1,4 +1,3 @@
-code: SHARED-COMMENT-2
 ask: What does a `//` comment say and where does it stand?
 answer: >-
   On its own line above the code, the reason or consequence; never a narration of the next line. Code that needs no reason

@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-1
 ask: How is .starcistacks laid out?
 answer: >-
   `application-stacks.yaml` at its root, then `<env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}`; the exact tree is the slot

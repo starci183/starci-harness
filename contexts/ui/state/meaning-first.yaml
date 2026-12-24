@@ -1,4 +1,3 @@
 ask: What is settled before a state gets a component?
-code: STATE-1
 answer: 'Its meaning: the spec names every fact and every transition, then each fact gets one carrier. A `PresentationState` paints only what authority has settled.'
 held: [review]

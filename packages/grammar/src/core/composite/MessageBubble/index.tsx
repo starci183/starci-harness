@@ -112,7 +112,7 @@ type MessageBubbleFace =
     }
 
 /**
- * One unresolved message (knowledge STATE-8): with a `side`, the bubble face on that side with two Skeleton text lines in the
+ * One unresolved message (contexts/ui/state/loading-and-failed.yaml): with a `side`, the bubble face on that side with two Skeleton text lines in the
  * body and, only with `hasAvatar`, a Skeleton circle in its column. No author, meta, status, actions or footer are drawn, so no
  * control exists. The bubble is `aria-hidden`.
  */
@@ -124,7 +124,7 @@ type MessageBubbleSkeleton = {
 }
 
 /**
- * A conversation whose messages have not been read (knowledge STATE-8): without a `side`, one `aria-busy` thread of bubbles that
+ * A conversation whose messages have not been read (contexts/ui/state/loading-and-failed.yaml): without a `side`, one `aria-busy` thread of bubbles that
  * alternate incoming and outgoing, the way a list of `MessageBubble` reads. The Grammar chooses how many. Place it as the
  * conversation content of a `PaneGrid` (or any scroll owner). `hasAvatar` gives each incoming bubble a Skeleton circle.
  */
@@ -302,7 +302,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 const MessageBubbleInner = (props: MessageBubbleProps) => {
@@ -327,7 +327,7 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 export const MessageBubble = withRegionLoading(MessageBubbleInner)

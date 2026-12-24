@@ -1,4 +1,3 @@
-code: FE-FUNCTION-4
 ask: What does a frame, composite, branch or leaf take?
 answer: >-
   The flat fields it draws (`label`, `items`, `isLoading`, `onRetry`, and `shape` for a composite with shapes), already

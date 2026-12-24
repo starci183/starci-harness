@@ -1,5 +1,4 @@
 ask: Where do an app's own icon buttons stand in the app bar?
-code: TOPBAR-CUSTOM-BUTTONS
 answer: 'In `TopBar customButtons` (a bell, a help), before the bar''s fixed cluster, whose order never changes; never a button built beside it and never with a variant,
   as the bar draws them. `badge` is set only while work waits. On a phone the first alone stays: append what `useTopBarOverflowEntries()` returns to the account menu.'
 held: [story Surfaces/Top bar custom buttons]

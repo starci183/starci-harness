@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-13
 ask: What are the two kinds of data copy?
 rows:
   - { when: "`seed-standard`", then: "how an environment is born: curated data a person reviews and commits, pinned by commit, read once by the bring-up, never sealed, repository `<name>-seed-standard`" }

@@ -60,7 +60,7 @@ test(`${BE_FLOW_FAILURE_SWALLOWED}: refuses a flow file that swallows a failure 
     `${BE_FLOW_FAILURE_SWALLOWED} be/src/features/saga/order/compensations/reserve.compensation.ts`,
     `${BE_FLOW_FAILURE_SWALLOWED} be/src/modules/platform/queue/bullmq-queue-transport.client.ts`,
   ]);
-  assert.match(flowFailureFindings(context)[0]?.message ?? '', /\(R377, BE-RESILIENCE-2\)$/u);
+  assert.match(flowFailureFindings(context)[0]?.message ?? '', /\(R377, contexts\/code\/be\/resilience\/flow\.yaml\)$/u);
 });
 
 test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts the runner, a catch that rethrows or parks, comments, specs and other files`, (t) => {
@@ -103,7 +103,7 @@ test(`${BE_FLOW_FAILURE_SWALLOWED} is one of the codes the app check reports`, (
   assert.ok(ALL_CHECK_CODES.includes(BE_FLOW_FAILURE_SWALLOWED));
 });
 
-test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker copy and a declared option, and refuses every removeOnFail that deletes (BE-RESILIENCE-2)`, (t) => {
+test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker copy and a declared option, and refuses every removeOnFail that deletes (contexts/code/be/resilience/flow.yaml)`, (t) => {
   const source = (option: string) => `await queue.add(name, data, { jobId, attempts: 5, removeOnComplete: { age: 3600 }, ${option} })\n`;
   const accepted: Record<string, string> = {
     // The durable failure is the parked row (JobClaims.park, failed_awaiting_fix in PostgreSQL); the broker copy expires, so Redis stays bounded under noeviction.
@@ -122,5 +122,5 @@ test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker co
   };
   assert.deepEqual(codesOf(fixture(t, refused)).sort(), Object.keys(refused).map((file) => `${BE_FLOW_FAILURE_SWALLOWED} ${file}`).sort());
   const message = flowFailureFindings(fixture(t, { 'be/src/q.client.ts': source('removeOnFail: true') }))[0]?.message ?? '';
-  assert.match(message, /removeOnFail: \{ age: <seconds> \}\) \(R377, BE-RESILIENCE-2\)$/u);
+  assert.match(message, /removeOnFail: \{ age: <seconds> \}\) \(R377, contexts\/code\/be\/resilience\/flow\.yaml\)$/u);
 });

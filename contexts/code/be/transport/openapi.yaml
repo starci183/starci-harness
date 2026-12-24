@@ -1,4 +1,3 @@
-code: BE-TRANSPORT-4
 ask: How is the contract of a REST app published?
 answer: As `contracts/<app>/openapi.json`, generated and never written by hand. `@nestjs/swagger` builds it from the source of the
   controllers, without starting the app, and from the head `apps/<app>/src/openapi.ts`, which exports `OPENAPI`; `main.ts` serves the same head with

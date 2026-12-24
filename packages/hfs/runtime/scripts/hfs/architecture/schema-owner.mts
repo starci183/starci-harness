@@ -58,7 +58,7 @@ const ENTITIES_FOLDER = 'entities';
 const MIGRATIONS_FOLDER = 'migrations';
 /** Where a change of the schema is written: the text every finding about a migration under be/ ends with. */
 const SQL_MIGRATION = "write the change as the SQL file db/migrations/<connection>/<stamp>_<name>.sql of the database the table is on, and delete this file.";
-/** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (BE-PERSISTENCE-3). */
+/** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (contexts/code/be/persistence/entity.yaml). */
 const ENTITY_LIST = `${DATABASE_DIR}/entities.ts`;
 /** The name of a database's entity list: `CORE_ENTITIES`, `LICENSING_ENTITIES`. */
 const DATABASE_ENTITY_LIST = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENTITIES$/u;

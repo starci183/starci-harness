@@ -1,4 +1,3 @@
-code: CODE-REVIEW-2
 ask: When may an abstraction exist?
 answer: >-
   A wrapper, interface, base class, module or package exists for a contract, policy, lifecycle or coordination it owns. A

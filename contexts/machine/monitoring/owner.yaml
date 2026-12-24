@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-1
 ask: Who runs the monitoring of the apps on a managed server?
 answer: >-
   The harness: one stack, `starci-monitor`, per server, beside the app stacks. The harness owns the components and

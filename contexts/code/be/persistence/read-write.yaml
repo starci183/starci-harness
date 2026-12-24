@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-4
 ask: How is a table read and written?
 answer: Through its entity on the injected `EntityManager`; TypeScript holds no SQL text outside the test world, and `<name>.rows.ts` exists nowhere.
   A `.sql.ts` stands only in `platform/database` (the query tag, not a query) and in `be/src/tests/world/`, never in a `persistence/` folder. A

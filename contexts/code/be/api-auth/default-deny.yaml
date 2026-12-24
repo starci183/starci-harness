@@ -1,4 +1,3 @@
-code: BE-AUTH-1
 ask: Who may call an operation?
 answer: "Nobody, unless the global guards let them in. The api root binds four `APP_GUARD`s in this order: `RateLimitGuard` and `OriginGuard` of
   `platform/http-security`, `CredentialGuard` and `AuthGuard` of `domain/identity`."

@@ -82,7 +82,7 @@ const ringFinding = (moduleFile: string, app: string, prefix: string, ring: Prov
   const steps = ring.steps.map((step, at) => `${step.token} [${step.module}${step.file ? `, ${prefix}${step.file}` : ''}] injects ${ring.steps[(at + 1) % ring.steps.length]!.token} by ${step.via}`);
   const first = ring.steps[0]?.file;
   return { code: DI_RING_CODE, level: 'error', path: first ? `${prefix}${first}` : moduleFile, reason: RING_REASON,
-    message: `${moduleFile}: the ${app} app holds a provider ring ${ringChain(ring)} (${steps.join('; ')}); Nest refuses a ring of two and waits forever on a longer one, so the app hangs at boot. Put the port on its own provider, one whose implementation does not inject the port's consumer (BE-INJECTION-5)` };
+    message: `${moduleFile}: the ${app} app holds a provider ring ${ringChain(ring)} (${steps.join('; ')}); Nest refuses a ring of two and waits forever on a longer one, so the app hangs at boot. Put the port on its own provider, one whose implementation does not inject the port's consumer (contexts/code/be/injection/ring.yaml)` };
 };
 
 const timedOut = (file: string, budget: number): WiringFinding => ({ code: BOOT_PROOF_TIMEOUT, level: 'warning', path: file, reason: 'proof worker timed out',

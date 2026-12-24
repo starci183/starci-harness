@@ -4,7 +4,7 @@ import { FORWARDED, runHfs } from "./hfs.js"
 /** `starci test ui-audit <area>/<screen>`: prepare the next UI audit round of a gallery screen and print the auditor brief; the harness never calls a model, the auditor agent (not the builder) fills the rounds in screen.yaml; @starci/hfs runs it in the app. */
 export const testUiAuditVerb = defineVerb({
     path: ["test", "ui-audit"],
-    summary: "prepare the next UI audit round of a gallery screen (PROJECT-GALLERY-8): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
+    summary: "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/when-used.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-ui-audit",

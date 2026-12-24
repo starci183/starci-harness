@@ -1,4 +1,3 @@
-code: BE-REALTIME-7
 ask: Which hub carries the frames?
 answer: "`platform/realtime` binds the port `RealtimeHub`, chosen by `parseRealtimeConfig`."
 rows:

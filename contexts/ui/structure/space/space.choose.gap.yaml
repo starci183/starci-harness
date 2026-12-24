@@ -1,5 +1,4 @@
 ask: Which gap role stands between two siblings?
-code: [GAP-0, GAP-1, GAP-2, GAP-3, GAP-4, GAP-5, GAP-6]
 answer: Their relation decides; the first row that is true wins. A flex that holds two relations is two stacks, one inside the other.
 rows:
 - {row: gap-0, when: a separator or joined faces already divide them, then: no gap}

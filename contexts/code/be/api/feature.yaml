@@ -1,4 +1,3 @@
-code: BE-API-1
 ask: Which files does an api feature have?
 answer: "`be/src/features/api/<feature>/`; it imports only `modules/*`."
 rows:

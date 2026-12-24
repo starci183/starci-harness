@@ -32,4 +32,4 @@ In product source, a Grammar `Avatar` with no Grammar `AvatarGroup` among its JS
 
 `max` is the number of slots, "+N" included: seven providers with `max={6}` show five and "+2".
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

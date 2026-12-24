@@ -1,4 +1,3 @@
-code: BE-INFRA-2
 ask: How does the back end call something over HTTP?
 answer: Through the `HttpClient` port of `platform/http` (`@InjectHttpClient()`), only from an integration. `timeoutMs` is required and comes from the
   options of the integration; a failure of the network rejects with its `HttpError`.

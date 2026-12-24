@@ -428,7 +428,7 @@ const otherReadings = async (scope: MachineScope, id: string, model: ServedModel
     return readings
 }
 
-/** Which app on the server has no alert bot ready: its alerts are held (PROJECT-MONITORING-5); a warning, never red. */
+/** Which app on the server has no alert bot ready: its alerts are held (contexts/machine/monitoring/alert-bot.yaml); a warning, never red. */
 const alertBotsCall = (server: ManagedServer, infraDir: string): DoctorCall => {
     const alerts = serverAlerts(server.projects, registeredRoots(), serverRecipientOf(server.id, infraDir))
     const ready = alerts.bots.map((bot) => `${bot.project}/${bot.env}`)

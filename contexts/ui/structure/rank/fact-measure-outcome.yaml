@@ -1,5 +1,4 @@
 ask: How do a fact, a measurement and an outcome differ on screen?
-code: HIERARCHY-4
 rows:
 - {when: a neutral fact, then: 'plain text, never with a warning or success treatment'}
 - when: a measurement

@@ -401,7 +401,7 @@ async function launchEslint({ app, repoRoot, opts, changed, existing, run = runL
   app: RepoDeclaration; repoRoot: string; opts: { side?: string | undefined; fix?: boolean }; changed: unknown; existing: readonly string[]; run?: LinterRunner | undefined; scopes?: Readonly<Record<string, readonly string[]>>; handOutGraph?: boolean; stream?: LintStream | undefined; part?: string | undefined;
 }): Promise<EslintLaunch[]> {
   const launches: EslintLaunch[] = [];
-  // The app sides hfs.json declares (PROJECT-1); an undeclared side has no folder to lint.
+  // The app sides hfs.json declares (contexts/project/shape/project.yaml); an undeclared side has no folder to lint.
   const scopesToLint = app ? [...declaredAppSides(app), ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])].filter((candidate: string) => opts.side === undefined || opts.side === candidate) : [];
   for (const side of scopesToLint) {
     const packages = side === PACKAGES;

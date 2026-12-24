@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 
-// The root workspace packages of an app (`packages/<name>` beside `be/`, PROJECT-3) run their specs in the back end's unit project, so the
+// The root workspace packages of an app (`packages/<name>` beside `be/`, contexts/project/package/shared-code.yaml) run their specs in the back end's unit project, so the
 // test gate, the CI shards and the merged coverage proof count them: the packages option adds each package's `src/` to the unit roots, and
 // the measured files of a package come through the rendered coverage scope like any other declared logic file.
 const require = createRequire(import.meta.url);

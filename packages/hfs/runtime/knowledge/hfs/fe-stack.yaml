@@ -10,56 +10,56 @@ concerns:
     tier: core
     packages: [next, react, react-dom, typescript]
     home: [fe.route, fe.source-root-pinned]
-    pattern: FE-ROUTE
+    pattern: contexts/code/fe/architecture/no-api.yaml
     forbids: []
     why: App Router with thin routes; route handlers (except health/live and the auth callback slot) and Server Actions are refused by FE_ROUTE_HANDLER_FORBIDDEN and FE_SERVER_ACTION_FORBIDDEN.
   - id: graphql
     tier: core
     packages: ['@apollo/client', graphql]
     home: [fe.modules.api, fe.transport.client, fe.transport.outcome]
-    pattern: FE-API-GRAPHQL
+    pattern: contexts/code/fe/transport/graphql-operation.yaml
     forbids: [urql, graphql-request, '@urql/core', graphql-hooks, apollo-boost]
     why: one file per operation under modules/api/graphql/{queries,mutations,subscriptions}, run by the auth or no-auth Apollo client with the link chain.
   - id: graphql-subscriptions
     tier: opt
     packages: [graphql-ws]
     home: [fe.transport.client, fe.package.api.client]
-    pattern: FE-REALTIME
+    pattern: contexts/code/fe/realtime/push-to-cache.yaml
     forbids: []
     why: the subscription transport of a GraphQL subscription door (be.feature.realtime.graphql); only the Apollo clients folder imports it (GraphQLWsLink of @apollo/client/link/subscriptions), a subscription operation runs on that client and a useSubscribe hook of hooks/swr reads it.
   - id: codegen
     tier: core
     packages: ['@graphql-codegen/cli', '@graphql-codegen/client-preset']
     home: [fe.modules.api]
-    pattern: FE-WIRE-GENERATED
+    pattern: contexts/code/fe/transport/wire-types.yaml
     forbids: []
     why: the wire types are generated from be/contracts/<app>/schema.graphql into modules/api/graphql/__generated__, never typed by hand.
   - id: rest
     tier: core
     packages: [axios]
     home: [fe.modules.api]
-    pattern: FE-API-REST
+    pattern: contexts/code/fe/transport/rest.yaml
     forbids: [ky, superagent, node-fetch, cross-fetch, isomorphic-fetch]
     why: modules/api/rest/<area>/*.ts for uploads and presigned URLs, only; GraphQL carries every other call.
   - id: data
     tier: core
     packages: [swr, '@starci/next-data']
     home: [fe.hooks.swr]
-    pattern: FE-DATA-SWR
+    pattern: contexts/code/fe/data/read-hook.yaml
     forbids: ['@tanstack/react-query', react-query]
     why: hooks/swr/api/{graphql,rest}/{queries,mutations}/use*Swr.ts wrap one operation each; components call hooks only. The polling-restart middleware (pollingRestart), the key helpers, the viewer-keyed config and the viewer cache are @starci/next-data's; an app imports no Middleware or ScopedMutator type of swr and writes none of them.
   - id: toast
     tier: core
     packages: ['@heroui/react']
     home: [fe.modules.toast]
-    pattern: FE-TOAST
+    pattern: contexts/code/fe/form/toast.yaml
     forbids: [sonner, react-toastify, react-hot-toast, notistack]
     why: mutation outcomes are reported by modules/toast (showGraphQLToast, use*WithToast) with next-intl labels.
   - id: forms
     tier: core
     packages: [react-hook-form, '@hookform/resolvers', zod]
     home: [fe.hooks.rhf]
-    pattern: FE-FORM
+    pattern: contexts/code/fe/form/form-hook.yaml
     forbids: [formik, yup, final-form, react-final-form]
     why: hooks/rhf/use<X>Form.ts builds a zod schema with next-intl messages and submits through an SWR mutation and the toast.
   - id: state-global
@@ -80,14 +80,14 @@ concerns:
     tier: opt
     packages: [socket.io-client, eventemitter2]
     home: [fe.hooks.socketio]
-    pattern: FE-REALTIME
+    pattern: contexts/code/fe/realtime/push-to-cache.yaml
     forbids: [subscriptions-transport-ws, '@supabase/realtime-js', pusher-js, ably]
-    why: one socket.io-client singleton per namespace and one side-effect component that dispatches to redux and SWR; the gateway runs in the be api process. A one-way channel served as server-sent events is the event-stream concern below (FE-REALTIME).
+    why: one socket.io-client singleton per namespace and one side-effect component that dispatches to redux and SWR; the gateway runs in the be api process. A one-way channel served as server-sent events is the event-stream concern below (contexts/code/fe/realtime/push-to-cache.yaml).
   - id: event-stream
     tier: opt
     packages: ['@starci/event-stream']
     home: [fe.transport.stream]
-    pattern: FE-REALTIME
+    pattern: contexts/code/fe/realtime/push-to-cache.yaml
     forbids: ['@microsoft/fetch-event-source', eventsource, event-source-polyfill, eventsource-parser, reconnecting-eventsource, 'sse.js', 'fetch-sse', 'sse-ts']
     why: >-
       the one server-sent-events client: the app creates one instance in modules/api/sse/clients/event-stream.ts
@@ -98,7 +98,7 @@ concerns:
     tier: core
     packages: ['@starci/auth']
     home: [fe.modules.auth]
-    pattern: FE-AUTH
+    pattern: contexts/code/fe/transport/auth-client.yaml
     forbids: ['@supabase/supabase-js', '@supabase/ssr', '@supabase/auth-js', jose, jwt-decode, next-auth, '@auth/core', keycloak-js, oidc-client-ts]
     why: modules/auth is the session issuer's client (one @starci/auth client instance over the app's own back-end auth doors, the access token in its memory); it yields the session and the access token for the Apollo link and never reads data.
   - id: i18n
@@ -119,7 +119,7 @@ concerns:
     tier: core
     packages: ['@heroicons/react', '@starci/heroicons']
     home: [fe.components]
-    pattern: FE-ICON
+    pattern: contexts/code/fe/ui/glyphs.yaml
     forbids: ['@phosphor-icons/react', react-icons, lucide-react, '@iconify/react', '@gravity-ui/icons', '@tabler/icons-react', '@fortawesome/react-fontawesome']
     why: >-
       one application icon set, the heroicons family, on the 24/outline and 16/solid cuts. @heroicons/react
@@ -169,7 +169,7 @@ concerns:
     tier: core
     packages: [superjson]
     home: [fe.modules]
-    pattern: FE-STORAGE
+    pattern: contexts/code/fe/data/browser-storage.yaml
     forbids: [localforage, store2]
     why: modules/storage (local and session storage) serializes through modules/superjson; components never touch storage directly.
   - id: utils
@@ -224,7 +224,7 @@ concerns:
     tier: opt
     packages: [react-dropzone]
     home: [fe.components, fe.modules.api]
-    pattern: FE-UPLOAD
+    pattern: contexts/code/fe/transport/upload.yaml
     forbids: [react-dropzone-uploader, filepond, react-filepond, uppy]
     why: "every upload is the Dropzone of @starci/grammar/core/ext/dropzone and a presigned PUT through modules/api/rest; react-dropzone: an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/dropzone (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
   - id: pdf
@@ -244,7 +244,7 @@ concerns:
     tier: opt
     packages: ['@fingerprintjs/fingerprintjs']
     home: [fe.transport.client]
-    pattern: FE-API-GRAPHQL
+    pattern: contexts/code/fe/transport/graphql-operation.yaml
     forbids: []
     why: the fingerprint link of the Apollo client attaches the device id.
   - id: observability
@@ -265,14 +265,14 @@ concerns:
     tier: opt
     packages: ['@starci/eslint-grammar']
     home: [fe.source-root-pinned]
-    pattern: FE-RULE-OWNERSHIP
+    pattern: contexts/code/fe/ownership/placement.yaml
     forbids: []
     why: The selected Grammar family's lint package runs beside the universal front-end canon; the family catalog declares the package and factory.
   - id: framework-support
     tier: opt
     packages: [server-only, rxjs]
     home: [fe.source-root-pinned]
-    pattern: FE-ROUTE
+    pattern: contexts/code/fe/architecture/no-api.yaml
     forbids: []
     why: the Next server boundary marker and Apollo peer support used by canonical workspaces.
   - id: tool-support

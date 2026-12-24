@@ -141,7 +141,7 @@
         max-width: none;
     }
 
-    /* A crumb whose label is not known yet (knowledge STATE-8): a short Skeleton text line of the label's size. */
+    /* A crumb whose label is not known yet (contexts/ui/state/loading-and-failed.yaml): a short Skeleton text line of the label's size. */
     .starci-core-breadcrumb-skeleton { display: inline-block; inline-size: 6rem; }
     .starci-core-breadcrumb-skeleton > .starci-core-skeleton-group { gap: 0; }
     .starci-core-breadcrumb-skeleton .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -407,7 +407,7 @@
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-control { min-block-size: 0; }
 
-    /* Loading stepper (knowledge STATE-8): a static Skeleton circle for the mark, labels stay real. */
+    /* Loading stepper (contexts/ui/state/loading-and-failed.yaml): a static Skeleton circle for the mark, labels stay real. */
     .starci-core-step-skeleton-label { display: block; inline-size: 5rem; }
     .starci-core-step-skeleton-label > .starci-core-skeleton-group { gap: 0; }
     .starci-core-step-skeleton-label .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -795,7 +795,7 @@
         list-style: none;
     }
 
-    /* A finger needs the whole target (A11Y-4): on a phone each link is a touch-high line across its column, with no gap between two of them. */
+    /* A finger needs the whole target (contexts/ui/judge/accessibility/targets.yaml): on a phone each link is a touch-high line across its column, with no gap between two of them. */
     @media (max-width: 40rem) {
         .starci-core-footer-links { gap: 0; }
         .starci-core-footer-links > li > .starci-core-link { min-block-size: var(--grammar-touch-size); inline-size: 100%; }
@@ -930,7 +930,7 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* A loading avatar (knowledge STATE-8): the Skeleton circle at the avatar's size. */
+    /* A loading avatar (contexts/ui/state/loading-and-failed.yaml): the Skeleton circle at the avatar's size. */
     .starci-core-avatar-skeleton { display: inline-flex; }
 
     /*
@@ -2044,8 +2044,8 @@
      * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
      * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
      * 2 x 2 from 18rem (a phone), one column below. Three figures take one row from 30rem, and on a phone when their words fit, else one column. Five figures take one row
-     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (FONT-2, muted, beside an optional neutral IconTile), the
-     * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
+     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (contexts/ui/structure/type/rank.yaml, muted, beside an optional neutral IconTile), the
+     * value contexts/ui/structure/type/rank.yaml (tabular) with its unit muted on the same baseline, the meta contexts/ui/structure/type/rank.yaml muted. Loading keeps the same figures (contexts/ui/state/loading-and-failed.yaml).
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
         --_figure-pad-inline: 1.125rem;
@@ -2357,7 +2357,7 @@
         margin-inline-start: auto;
     }
 
-    /* Loading list (knowledge STATE-8): the stack of skeleton options, in the same column the real options use. */
+    /* Loading list (contexts/ui/state/loading-and-failed.yaml): the stack of skeleton options, in the same column the real options use. */
     .starci-core-list-box-skeleton {
         display: flex;
         min-width: 0;
@@ -2365,7 +2365,7 @@
         gap: 0.25rem;
     }
 
-    /* Loading options (knowledge STATE-8): a label line and a description line, at the loaded option's height. */
+    /* Loading options (contexts/ui/state/loading-and-failed.yaml): a label line and a description line, at the loaded option's height. */
     .starci-core-list-box-skeleton-option {
         display: flex;
         align-items: center;
@@ -2728,7 +2728,7 @@
         inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
     }
 
-    /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
+    /* Loading timeline (contexts/ui/state/loading-and-failed.yaml): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
     .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }

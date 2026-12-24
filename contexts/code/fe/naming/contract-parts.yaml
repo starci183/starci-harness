@@ -1,4 +1,3 @@
-code: FE-NAMING-2
 ask: What are the parts of a unit's contract called?
 rows:
   - { when: the connected input, then: "`XProps`" }

@@ -1,4 +1,3 @@
-code: BE-FOLDER-1
 ask: Which root does a back-end file belong to?
 rows:
   - { when: it composes a process, then: "`be/apps/<app>/`; a monorepo even with one app" }
