@@ -134,7 +134,8 @@ debt.
 ## House rules for editing contexts
 
 Editing `contexts/` follows one owner per fact (CONTRIB-4), present tense with no ghosts (CONTRIB-5), and every change
-rewritten where its concept lives, never appended beside it (CONTRIB-6). What is specific to contexts:
+rewritten where its concept lives, never appended beside it (CONTRIB-6). Knowledge is product-agnostic: product records
+go to the product's `.starciwork`. What is specific to contexts:
 
 1. **Cite the code owner.** A value code owns (a token, a size, a lint rule, a component) is named by its owner
    (`owner: @starci/grammar src/common/spacing.ts`), never restated. A rule cites other rules by their rule ids and never
