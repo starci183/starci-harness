@@ -1,0 +1,5 @@
+ask: What happens to alerts before the owner's chat is known?
+answer: >-
+  They wait in memory, at most 50 (`QUEUE_LIMIT`, the oldest dropped and counted), and the webhook answers 200; a restart drops them, and a firing
+  alert is sent again at its `repeat_interval`.
+held: ['cli/src/core/infra/monitor-bot']

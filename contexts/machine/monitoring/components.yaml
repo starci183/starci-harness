@@ -1,0 +1,7 @@
+ask: Which components does the monitoring stack have?
+answer: >-
+  Those of `infra/vps/monitor/components.yaml`, each with its purpose, its `default`, why it is on or off, its pinned image
+  (`contexts/stack/pins.yaml`), limits and reservations, `update_config` and `rollback_config`, retention, and the pieces it adds (`scrape`,
+  `alerts`, `datasources`, `dashboards`, `alloy`). A component that is off leaves nothing behind; the plan prints the memory budget of what runs.
+held: ['cli/src/core/infra/monitor.ts']
+paths: ['infra/vps/monitor/**']

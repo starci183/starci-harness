@@ -1,0 +1,7 @@
+code: PROJECT-SHARED-SERVICES-1
+ask: Who runs a service that the apps of one server share?
+answer: >-
+  The harness: one stack per service per server, deployed by the owner with `starci vps up <id> --service <name>` (`local` is this machine),
+  never by an app's deploy user. An app unit opts in; without the block it renders and deploys as before. The first service is the embeddings server.
+see: [machine/shared-services/opt-in, project/stacks/shared-services-opt-in]
+held: [review]

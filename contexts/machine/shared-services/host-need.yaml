@@ -1,0 +1,5 @@
+ask: How does a machine get the embedding model an environment needs?
+answer: >-
+  The environment declares it in `hostServices` (`contexts/harness/host.md`, "What an app needs"), and `starci vps up <name> --execute` deploys the
+  service on a machine whose roles turn `starci.embed` on.
+held: [review]

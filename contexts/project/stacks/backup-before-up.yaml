@@ -1,0 +1,6 @@
+ask: What counts as a backup of authoritative data?
+answer: >-
+  An encrypted, hashed copy outside the host failure domain, taken before `up` on vps; a named volume on the same host or a swarm-state archive is not
+  one, and a recovery claim needs an isolated restore. A backup writes outside the app and every worktree, to the root `.sops.yaml` recipients, no
+  plaintext left, with a receipt (target, time, archive hash, byte and row counts).
+held: [review]

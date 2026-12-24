@@ -1,0 +1,6 @@
+code: PROJECT-STACKS-21
+ask: May an app unit run its own copy of a server's shared service?
+answer: >-
+  No: a Swarm unit calling one (the embeddings server) declares `services` and the server's one stack serves it (`machine/shared-services/opt-in`).
+  Without the block it renders byte for byte as before.
+held: [HFS_STACKS_SHAPE, STACKS_DEPLOY_CONFIG_INVALID]

@@ -1,0 +1,3 @@
+ask: How is a dev stack that ran the old chain reset?
+answer: By removing its data volumes by hand before `starci app stack up` builds it again; no verb does it.
+held: [review]

@@ -1,0 +1,7 @@
+ask: What does the render do for a shared-edge route?
+answer: >-
+  It labels the routed service for Traefik: a router `<stack>-<service>` (never a bare name, the edge is shared), rule `Host(...)`, entrypoint
+  (default `websecure`), `tls.certresolver`, service port, the edge networks, and joins it to the external network. `paths` or `pathPrefixes` serve
+  only those paths of the host (give the path route an explicit `priority`); routes sharing a port and constraint form one router. A service with no
+  network of its own keeps the stack's default. DNS and TLS stay declared per host.
+held: [STACKS_INGRESS_INVALID]

@@ -1,0 +1,5 @@
+ask: May CI skip static analysis or coverage?
+answer: >-
+  No: a missing token, unreachable host or rejected upload is a red job, and the analysis row passes on the server's quality gate for that analysis,
+  never on the scanner's exit code. A shared analysis server is declared host-owned and its Compose files are never copied.
+held: [R299, R301]

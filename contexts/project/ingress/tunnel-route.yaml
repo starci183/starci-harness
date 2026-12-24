@@ -1,0 +1,10 @@
+ask: How does the public route of a dev store get made?
+do:
+  - "`starci app stack up --env <env> --execute` adds missing hosts to `~/.cloudflared/<tunnel>.yml` as text, before the catch-all (a host routed elsewhere is `STACK_LOCAL_TUNNEL_CONFLICT`; no `tunnel:` is `STACK_LOCAL_TUNNEL_CONFIG`)."
+  - "It runs `cloudflared --config <ingress file> tunnel route dns --overwrite-dns <tunnel id> <host>` over the machine's `cert.pem` (`STACK_LOCAL_TUNNEL_CERT` when absent)."
+  - "It says when the tunnel connector, which reads the file at start, must be restarted, prints each public origin and reads `/minio/health/live` once."
+  - "`stack verify` fails when that read is not 200; `stack doctor` has a row for cloudflared, the certificate and the ingress file."
+never:
+  - "Without `--config`, cloudflared reads the home's `config.yml`, and the record lands on another tunnel (`STACK_LOCAL_TUNNEL_DNS`)."
+  - "A dashboard step."
+held: [review]

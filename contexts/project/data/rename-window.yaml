@@ -1,0 +1,8 @@
+ask: In which order does a rename run?
+do:
+  - "`stack prepare --env <env> --execute` beforehand, then `stack backup` of the old declaration."
+  - "`stack standby --env <env> --renamed-from --execute`."
+  - "`stack volume copy --env <env> --verify --execute`."
+  - "`stack deploy --env <env> --adopt --image ... --sha ... --execute`."
+  - "`stack verify --env <env>`."
+held: [review]

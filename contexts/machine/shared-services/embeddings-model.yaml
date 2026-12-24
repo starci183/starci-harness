@@ -1,0 +1,7 @@
+ask: Which embedding model do apps get?
+answer: >-
+  `qwen3-embedding:4b` (Q4_K_M) at its native 2560 dimensions, no truncation: the model `starci.embed` pins in `infra/roles.yaml` for every
+  machine, the owner's PC included, with its manifest digest in `components.yaml`. An app keeps its own model and dimension settings; its vector
+  columns are `halfvec(2560)`, since pgvector cannot HNSW-index a `vector` above 2000 dimensions.
+why: Another quantization or size is another vector space, so dev and server vectors and any copied index would stop being comparable.
+held: [HOST_EMBED_MISMATCH]

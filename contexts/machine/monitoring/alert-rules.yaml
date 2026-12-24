@@ -1,0 +1,7 @@
+ask: Which alerts does the stack raise?
+answer: >-
+  The generic rules of `infra/vps/monitor/alerts.yml` and each component's `alerts`: targets and replicas, restarts, memory, host disk, memory and
+  CPU (thresholds `health.diskAlertPercent` and `memoryAlertPercent` of `infra/vps/policy.yaml`), Postgres, Redis, edge 5xx, and with blackbox
+  probes and certificates. A rule whose metric no target serves stays silent.
+held: ['infra/vps/monitor/alerts.yml']
+paths: ['infra/vps/monitor/**']

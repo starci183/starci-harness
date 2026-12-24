@@ -1,0 +1,5 @@
+ask: Where do tool caches live?
+answer: >-
+  Outside the repository (slot `app.tool-cache`). A Windows host may refuse the SWC cache under AppData: the dev runbook names another writable
+  folder outside the tree rather than letting it fall back into the checkout.
+held: [review]

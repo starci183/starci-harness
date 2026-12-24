@@ -1,0 +1,6 @@
+ask: What is a data copy repository called?
+answer: >-
+  Private `<name>-seed-standard` or `<name>-seed-backup-<label>`: `<name>` from `hfs.json` or the project's extension, `<label>` the unit's `short`
+  (lowercase kebab, at most 12, unique) else `<env>-<stack>`; `{env}` in a template becomes it. The harness never renames or shortens a name, and the
+  manifest `purpose` agrees with the suffix. A unit's backup is its own repository, readable by its identity's holders, capped per unit.
+held: [DATA_COPY_NAME]

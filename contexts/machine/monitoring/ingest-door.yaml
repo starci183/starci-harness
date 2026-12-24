@@ -1,0 +1,6 @@
+ask: How is the ingest door opened on a server?
+answer: >-
+  `ingest` (nginx) is the one public door, the edge routing the app's host to `<stack>_ingest:8080` with no guard, since the verify URL is the auth:
+  `starci vps domain add <server> <host> --to <stack>_ingest:8080 --execute`. Run it again after a `vps up` that redeployed the service, since the
+  redeploy writes the labels without the route.
+held: ['cli/src/core/infra/monitor-ingest.ts']

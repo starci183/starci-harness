@@ -1,0 +1,6 @@
+ask: How is a standard with an adapter started?
+do:
+  - "`starci data standard init --adapter [--dir <folder>] [--name <name>-seed-standard] [--force]` writes guard, `.gitattributes`, an empty manifest, `raw/README.md` and a compiling `adapter/`, and sets `core.hooksPath` to `.githooks`."
+  - "A file a person changed is kept unless `--force`; the folder is named `<name>-seed-standard` (a renamed-in-place repository passes `--name`)."
+  - "`npm install --prefix adapter` and commit `adapter/package-lock.json` (CI uses `npm ci`)."
+held: [review]

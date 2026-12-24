@@ -1,0 +1,6 @@
+code: PROJECT-MONITORING-5
+ask: Which Telegram bot carries an app's alerts?
+answer: >-
+  The app's own, set per project in `.starcistacks` (`monitoring.alerts.telegram: {member, owner}`), never the harness bot of
+  `.config.example/telegram.yaml`, which carries the owner's questions only.
+held: ['cli/src/core/infra/alerts.ts']

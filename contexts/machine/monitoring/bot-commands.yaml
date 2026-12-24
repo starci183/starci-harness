@@ -1,0 +1,5 @@
+ask: Which commands does the monitor bot take?
+answer: >-
+  `/status`, `/cpu`, `/ram`, `/disk`, `/svc`, `/logs`, `/alerts`, `/silence`, `/deploys`, `/chart` and `/help`; arguments, periods and replies are in
+  `cli/src/core/infra/monitor-bot`. Replies are HTML mode, one screen, Vietnamese copy with Vietnamese numbers (1.234,5).
+held: ['cli/src/core/infra/monitor-bot']

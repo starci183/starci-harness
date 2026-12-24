@@ -1,0 +1,5 @@
+ask: How is the served model kept the pinned one?
+answer: >-
+  The model service pulls it once into its volume and at every start compares the sha256 of its manifest with the pin; on a mismatch it refuses to
+  serve (`starci: <model> is <digest>, not the pinned <digest>; refusing to serve`). `otherModels: remove` deletes every other model at start.
+held: ['infra/vps/services/embeddings/components.yaml']

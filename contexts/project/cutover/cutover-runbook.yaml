@@ -1,0 +1,7 @@
+ask: How is a pending cutover finished?
+do:
+  - "Seal the new members."
+  - "Move the data (`project/data/runtime-rename` when runtime names change)."
+  - "Retire the kept members."
+  - "Last, delete the `cutover` block and commit; only that commit deploys."
+held: [review]

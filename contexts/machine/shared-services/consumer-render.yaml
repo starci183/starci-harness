@@ -1,0 +1,7 @@
+ask: What does the render give a consumer of the embeddings server?
+answer: >-
+  The external network `starci-embeddings` beside its own; `EMBEDDINGS_BASE_URL=http://embeddings-gate:8080/v1`; and `EMBEDDINGS_API_KEY` from the
+  member through `EMBEDDINGS_API_KEY_FILE=/run/secrets/EMBEDDINGS_API_KEY` (BE-CONFIG-4). A consumer that also declares the URL in
+  `deploy.environment` is refused, so one value has one source. The defaults are the catalog's `app` and `SHARED_SERVICES` of
+  `packages/hfs/stack/shared-services.mts`.
+held: [STACKS_DEPLOY_CONFIG_INVALID, 'rules/stacks-shared-services.mts']

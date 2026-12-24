@@ -1,0 +1,7 @@
+ask: How are the operations of a dev environment run?
+answer: >-
+  With `starci app stack prepare|doctor|up|status|logs|down|verify --env <env>`, driven by the unit's `local` block; `prepare`, `up` and `down` are
+  dry until `--execute`, the others read-only. The runbook names `starci app stack up` and carries no docker command: an agent runs no Docker by hand
+  (`contexts/harness/rules.md` hard rule 8). `down` ends the processes and stops the compose project, never a volume or image. A vps environment
+  keeps the Swarm verbs and refuses `up`, `down`, `doctor` and `logs` of these.
+held: [R372]

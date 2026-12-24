@@ -1,0 +1,5 @@
+ask: Which images have a folder under images/?
+answer: >-
+  Each service the app customises and each job image of `images.jobs`. The database and object store run their pinned StarCi images directly and have
+  none. `images/` is no environment and holds no custody.
+held: [review]

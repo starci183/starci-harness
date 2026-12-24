@@ -1,0 +1,5 @@
+ask: What does the build of a runtimePublicEnv image get?
+answer: >-
+  Every other key only (`starci app stack build-args`, `stack build`); images.yml builds it in the public `image` job with no values, GitHub
+  Environment or secret when nothing else is left, and pushes `sha-<sha>` on every pushed run.
+held: [review]

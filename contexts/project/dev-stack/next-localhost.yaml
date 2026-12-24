@@ -1,0 +1,5 @@
+ask: Which address does a Next dev server bind?
+answer: >-
+  `localhost`, its default: started with `-H 127.0.0.1` it rewrites its host to `localhost` and loops on locale redirects. `127.0.0.1` belongs to the
+  ingress in front of it.
+held: [review]

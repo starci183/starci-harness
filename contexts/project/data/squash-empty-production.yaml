@@ -1,0 +1,10 @@
+ask: How is the chain squashed for a production that starts empty?
+do:
+  - "Apply the whole active chain to a rehearsal database with `starci app db migrate`, so its history records it."
+  - "`starci app db baseline --squash --db-url-env <NAME> --stamp <ts14> --seed-tables <tables>` (`--drop-extension` beyond `pg_net,pg_cron`, `--drop-pgmq-queue` for queues moved to BullMQ); read the report, repeat with `--execute`."
+  - "It writes the one baseline, the role section of `db/bootstrap.sql` and the seed entry `reference`, archives the chain, and refuses unless the replay equals the rehearsal minus what it drops."
+  - "Production then takes `starci app db migrate` on its empty database and the seed."
+never:
+  - "Write a migration after the squash by hand."
+  - "Squash a chain whose hosted data must be restored."
+held: [review]

@@ -1,0 +1,6 @@
+ask: What must the source files of a pending reset keep?
+answer: >-
+  While pending, each active migration of the base branch is one source, equal to its committed text and in stamp order; a file the branch brought
+  may sit among them (`DB_BASELINE_SHAPE`). A dump keeps tables and loses queues, scheduled jobs, grants, RLS policies and reference rows.
+  `baseline --squash` does not serve a reset (it refuses untracked or differing sources and archives).
+held: ['R213: DB_BASELINE_SHAPE']

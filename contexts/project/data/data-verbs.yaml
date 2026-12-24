@@ -1,0 +1,9 @@
+ask: What do the app data verbs do?
+answer: >-
+  `starci app data <action> --env <env>` (roles owner, release; `--json`) reads a backup through the git driver over a checkout under the state base,
+  with the harness's one age identity, never printed.
+rows:
+  - { when: "`status [--set <id>]`", then: "read-only: per backup set, repository, newest copies (takenAt, digest, items, sealed bytes against the cap)" }
+  - { when: "`verify --set <id> [--from <commit>]`", then: "read-only full verify of one copy" }
+  - { when: "`sync --set <id> --from <commit> [--execute]`", then: "dry by default; imports the snapshot in `merge` mode and prints created, updated, unchanged, removed" }
+held: [packages/hfs/src/data-verb.spec.mts]

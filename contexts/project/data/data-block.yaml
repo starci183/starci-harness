@@ -1,0 +1,17 @@
+ask: How is the data block declared?
+data:
+  stores: "{id, kind, level, component, adapter: {module, command}}"
+  derived: "{component, from?, rebuild}"
+  sets: "{id, purpose, stores, environments, to: [{driver, repository}]}; standard: commit, force; backup: everyMinutes, maxAgeMinutes"
+example:
+  lang: yaml
+  code: |
+    data:
+      stores:
+        - {id: database, kind: database, level: logical, component: db, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [npx, shop, data, database]}}
+      derived:
+        - {component: redis, from: database, rebuild: the relay republishes the outbox}
+      sets:
+        - {id: shop-standard, purpose: seed-standard, stores: [database], environments: [dev/app], to: [{driver: git, repository: https://github.com/example/shop-seed-standard}], commit: 0123456789abcdef0123456789abcdef01234567}
+        - {id: shop-backup, purpose: seed-backup, stores: [database], environments: [dev/app], everyMinutes: 1440, maxAgeMinutes: 1440, to: [{driver: git, repository: "https://github.com/example/shop-seed-backup-{env}"}]}
+held: ['R427: DATA_SET_INVALID', 'R426: DATA_STORE_INVALID']

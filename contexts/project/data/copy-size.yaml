@@ -1,0 +1,5 @@
+ask: How large may a copy repository be?
+answer: >-
+  A file at most 4 MiB, the working snapshot at most 500 MiB (warned past 400); past it the driver refuses `DATA_GIT_CAP_EXCEEDED` and the set needs
+  the `s3` driver. Git keeps every changed sealed file whole, so a backup repository past a 2 GiB pack is re-rooted by its owner.
+held: [DATA_GIT_CAP_EXCEEDED]

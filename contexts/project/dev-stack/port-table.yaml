@@ -1,0 +1,13 @@
+ask: Which port does each dev role take?
+rows:
+  - { when: "first front end (`web`, `app`, `console`, `fe`, `frontend`)", then: base }
+  - { when: "first api (`api`, `core`, `be`, `backend`)", then: "base + 1" }
+  - { when: "first AI gateway (`gateway`, `ai-gateway`, `ai-router`)", then: "base + 2" }
+  - { when: "other native processes and second ones of a role", then: "base + 3 to 79 (base + 2 when no gateway runs)" }
+  - { when: "database (the port `local.database` names)", then: "base + 90" }
+  - { when: "`mail`, `mailui`", then: "base + 91, base + 92" }
+  - { when: "`storage`, `storage-console`", then: "base + 93, base + 94" }
+  - { when: "every other compose service", then: "a free port of base + 80 to 99" }
+  - { when: "the screenshot gallery (PROJECT-GALLERY-1)", then: "base + 50" }
+why: A role nobody plays leaves its slot empty; base and base + 1 stay reserved for front end and api.
+held: [STACKS_LOCAL_CONFIG_INVALID]

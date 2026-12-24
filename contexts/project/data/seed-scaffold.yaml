@@ -1,0 +1,5 @@
+ask: What seed levels does a new app get?
+answer: >-
+  Three, each an empty manifest with a `.gitkeep` per kind folder; `starci app db baseline --squash --seed-tables` writes its reference rows as the
+  shared entry `reference`.
+held: [packages/hfs/src/hfs-seeds-shape.spec.mts]

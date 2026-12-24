@@ -1,0 +1,7 @@
+ask: What proves an upgraded database equal to the old one?
+answer: >-
+  Both clusters inventoried alike (databases, extensions, every table's row count, sequence positions, relations, functions, roles with attributes
+  and hashes, memberships): any difference is `STACK_DB_UPGRADE_MISMATCH` and empties the new volume, only an extension version may differ. Sealed
+  passwords then log in over TCP (`_PASSWORD_DRIFT`), the old volume's digests are unchanged (`_SOURCE_CHANGED`). A declared role the source lacks
+  is recorded in `absentLogins`; the migration creating it is followed by its password step.
+held: ['packages/hfs/stack/db-upgrade-core.mts']

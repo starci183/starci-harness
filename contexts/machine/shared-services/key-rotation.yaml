@@ -1,0 +1,3 @@
+ask: How is the key of a shared service rotated?
+answer: By the owner only, who removes the key from the sealed file, runs `up` again and grants every app again.
+held: [review]

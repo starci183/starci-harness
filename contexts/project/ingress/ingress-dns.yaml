@@ -1,0 +1,4 @@
+ask: When does the ingress expose a route?
+answer: >-
+  Only after the upstream is ready. DNS is an owner-run prerequisite with its receipt; the ingress obtains and persists its certificate.
+held: [review]

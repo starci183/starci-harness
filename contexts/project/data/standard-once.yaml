@@ -1,0 +1,6 @@
+ask: When is a pinned standard applied again?
+answer: >-
+  Never by itself: after the first bring-up and its receipt, a changed pin is reported `DATA_STANDARD_CHANGED` and left. Only `force: true` on the
+  set in `application-stacks.yaml` (no flag or variable) re-seeds, once per pinned commit, so leaving it on is harmless. A re-seed upserts by natural
+  key: rows are updated in place, never deleted; what the standard no longer names is reported and left.
+held: [packages/hfs/src/standard-load.spec.mts]

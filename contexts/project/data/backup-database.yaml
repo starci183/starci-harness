@@ -1,0 +1,6 @@
+ask: With which role is the database copied?
+answer: >-
+  The environment's owner role (`@starci/seed/postgres`, data only, rows by primary key in one snapshot; schema comes from migrations), never a
+  widened app role. In dev a process lists `DATABASE_OWNER_URL` in `files` and `stack up` writes `DATABASE_OWNER_URL_FILE`; in swarm it is a sealed
+  member granted to that consumer. A secret a store keeps sealed by the app's key travels sealed, so it restores only where the key is held.
+held: [review]

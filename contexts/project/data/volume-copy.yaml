@@ -1,0 +1,6 @@
+ask: What does stack volume copy prove?
+answer: >-
+  It copies each old volume (read-only) into its empty new one with `cp -a` in a no-network container and measures files, bytes, content and
+  metadata digests on both (`STACK_VOLUME_MISMATCH`; `--verify` also measures the source first, `STACK_VOLUME_SOURCE_CHANGED`). Refused:
+  `STACK_VOLUME_IN_USE`, `STACK_VOLUME_UNDECLARED`, `STACK_VOLUME_TARGET_NOT_EMPTY`. `volume verify` only compares.
+held: ['packages/hfs/stack/volume.mts']

@@ -1,0 +1,6 @@
+ask: Whom does the bot answer?
+answer: >-
+  Only the owner chat of an environment. A write (`/silence` or the silence button) needs an admin: a user id in the member's optional
+  `ALERTS_TELEGRAM_ADMIN_IDS`, else the owner, confirmed by an admin's button within 5 minutes (kept in memory). After a restart, messages older than
+  2 minutes are skipped.
+held: ['cli/src/core/infra/monitor-bot']

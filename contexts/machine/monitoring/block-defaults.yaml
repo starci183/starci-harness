@@ -1,0 +1,8 @@
+ask: What do the fields of a monitoring block mean when left out?
+rows:
+  - { when: "`logs`", then: "true: the stdout of every service but the `logPush` ones is collected" }
+  - { when: "`probes`", then: "`https://<host>/` of every ingress host; `false` probes none; at most 10 URLs" }
+  - { when: "`traces`", then: "none; `true` is every metrics service, or a list of services" }
+  - { when: "`alerts`", then: "the environment's alerts are held" }
+  - { when: "an `exporters` entry", then: "`kind` postgres (with `user` and a sealed `password`), redis, minio, qdrant, kafka-connect or ingress; a postgres service defaults to the backing one" }
+held: [HFS_STACKS_SHAPE]

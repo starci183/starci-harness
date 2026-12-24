@@ -1,0 +1,10 @@
+ask: When is a data sync refused?
+rows:
+  - { when: "`DATA_SYNC_PURPOSE`", then: "the set is no `seed-backup`" }
+  - { when: "`DATA_SYNC_OTHER_ENVIRONMENT`", then: "the set, its repository or the snapshot belongs to another environment" }
+  - { when: "`DATA_SYNC_SNAPSHOT_MISSING` / `DATA_SYNC_COPY_UNHEALTHY`", then: "no such commit or manifest; the verify fails and nothing is read" }
+  - { when: "`DATA_SYNC_TARGET_UNPROTECTED`", then: "the target holds data and no healthy copy of this environment, other than the one synced, is younger than `maxAgeMinutes` (default 1440)" }
+  - { when: "`DATA_SYNC_UNREACHABLE`", then: "a deployed environment is reached from its own host; a developer machine syncs dev compose only" }
+  - { when: "a different sealing key held by the target", then: "a typed refusal, never a re-seal by guess" }
+why: Refusals exit 2 in a dry run too; no value, store error text or identity reaches output.
+held: [packages/hfs/src/data-verb.spec.mts]

@@ -1,0 +1,5 @@
+ask: What does a seeds.yaml entry say?
+answer: >-
+  Every file of the folders is listed as `{id, kind, path, target, mode, after?, schema?, reason?, probe?}`
+  (`packages/hfs/runtime/scripts/hfs/stack-seeds-config.mts`). Order is migrations, the shared level, then the unit's, in manifest order with `after`.
+held: ['R375: HFS_SEEDS_SHAPE']

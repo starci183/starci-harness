@@ -1,0 +1,5 @@
+ask: May an install or deploy script touch the database itself?
+answer: >-
+  No: it only delegates. Size, backup and restore are `starci app db size|dump|restore` run from the ops `cli` image, never `psql`, `pg_dump` or
+  `pg_dumpall` in the script (`contexts/project/production.md`, "An installer backs up, measures and restores through the cli image").
+held: ['R250: HFS_DEPLOY_NO_LOGIC']

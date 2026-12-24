@@ -1,0 +1,7 @@
+ask: How are the data carried into the new volume?
+do:
+  - "Copy the old volume into a work volume and start the old major there (no TCP, trust-only local hba)."
+  - "`pg_dumpall --roles-only` keeps every stored hash, so no password rotates; `pg_dump -Fc --create` each database. A dump needing a missing library names `--old-image`."
+  - "The target image initialises the new volume with the environment's superuser, database and sealed password (on stdin), no init script."
+  - "Restore roles first, then each database with `pg_restore --create --exit-on-error` (`STACK_DB_UPGRADE_EXTENSION_MISSING`)."
+held: ['packages/hfs/stack/db-upgrade-core.mts']

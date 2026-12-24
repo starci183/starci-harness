@@ -1,0 +1,6 @@
+ask: How is a quality service's connection written?
+answer: >-
+  In the product's manifest: provider, mode, project keys, public URLs. A private URL is `host.fromCredential` (a sealed URL key); username and
+  password each a credential reference with `key` and `custody: {repository, path}`, the path the actual sealed member; no plaintext twin. A missing
+  endpoint fails before the scanner starts.
+held: [review]

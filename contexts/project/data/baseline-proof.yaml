@@ -1,0 +1,6 @@
+ask: How is a concatenated baseline proven equal to the old chain?
+answer: >-
+  Apply both, after `db/bootstrap.sql`, to two scratch databases and compare object by object (tables, columns, partitions, indexes, constraints,
+  functions, triggers, grants, RLS, queues, scheduled jobs, reference rows); a difference is fixed in the baseline. The comparison is the app's own
+  script, and since the source check compares text, a source lacking its final `;` is seen only here.
+held: [review]

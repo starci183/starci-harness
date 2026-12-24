@@ -1,0 +1,5 @@
+ask: What is the GitHub Environment of a unit called?
+answer: >-
+  `<env>-<stack>` (`prod-control`), the slug used wherever a slash cannot go (a CI job, a Docker stack suffix, a variable suffix, a copy label).
+  Renaming a GitHub Environment drops its secrets: they are set again by name.
+held: [review]

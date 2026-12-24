@@ -1,0 +1,16 @@
+ask: What must renamedFrom name?
+answer: >-
+  A `stack` that is not the environment's own; each new volume one of `deploy.volumes`, each old one named once (`releasesBase` defaults to
+  `/srv/<stack>`). `stack prepare` checks that old volumes exist, new ones exist or are created, what of the old stack runs and its last accepted
+  release.
+held: [STACKS_DEPLOY_CONFIG_INVALID]
+example:
+  lang: yaml
+  code: |
+    deploy:
+      stack: shop-production
+      volumes: [shop-production-db-data]
+      renamedFrom:
+        stack: shop-old-production
+        volumes:
+          shop-production-db-data: shop-old-production-db-data

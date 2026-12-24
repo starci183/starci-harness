@@ -1,0 +1,5 @@
+ask: Where does Prometheus read the edge's metrics?
+answer: >-
+  From the edge Traefik's entrypoint `:8082`, published on no port: Prometheus joins the edge network and scrapes `tasks.<edge stack>_proxy:8082`.
+  A running edge picks the entrypoint up on its next `starci vps up`.
+held: ['cli/src/core/infra/monitor.ts']

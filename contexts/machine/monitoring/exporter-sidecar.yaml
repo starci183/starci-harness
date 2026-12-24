@@ -1,0 +1,5 @@
+ask: How does a postgres or redis exporter run?
+answer: >-
+  As a sidecar `<service>-<kind>-exporter`: a pinned image, the target's networks and placement plus the monitoring network, scrape labels, limits
+  and a rollback rollout. The postgres password is the sealed key as a Swarm secret (`DATA_SOURCE_PASS_FILE`); a redis password is not supported.
+held: [STACKS_DEPLOY_CONFIG_INVALID]

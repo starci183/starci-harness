@@ -1,0 +1,3 @@
+ask: Does a dry run check the capacity?
+answer: "A dry run on `--local` measures and judges; a dry run on a server reaches nothing, and the check runs before the first step of `--execute`."
+held: ['cli/src/core/infra/services.ts']

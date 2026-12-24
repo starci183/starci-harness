@@ -1,0 +1,5 @@
+ask: May a plain deploy run while a database upgrade is declared?
+answer: >-
+  Not while the database service still mounts the old volume's place: `STACK_DEPLOY_DB_UPGRADE_PENDING`, since it would serve an empty database.
+  `stack rollback --env <env> --data-acknowledged --execute` returns later (`STACK_ROLLBACK_UPGRADED_DATA` without it).
+held: [STACK_DEPLOY_DB_UPGRADE_PENDING]

@@ -1,0 +1,6 @@
+ask: What of a seed command's output is kept?
+answer: >-
+  The last line, `unchanged` or `restored`, else the outcome is `applied`; the rest is withheld, never printed or stored. No opened secret value
+  reaches a file, argv, log or receipt: documents go to the app command on stdin, and a failure shows only the redacted error lines
+  (`project/stacks/withheld-output`).
+held: [STACK_SEED_COMMAND, STACK_SEED_PROBE]

@@ -1,0 +1,6 @@
+ask: Which files does a standard with an adapter hold?
+rows:
+  - { when: "`raw/`", then: "authored content, plain, reviewed, 4 MiB a file, inside the 500 MiB (R400)" }
+  - { when: "`adapter/`", then: "`main.ts`, `convert.ts`, `package.json` (pins `@starci/seed`, lockfile committed), `tsconfig.json`" }
+  - { when: "`.githooks/pre-commit`, `.github/workflows/seed-standard.yml`, `.gitattributes`", then: "the guard written by `starci data standard init`" }
+held: [R434]

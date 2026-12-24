@@ -1,0 +1,5 @@
+ask: In which order does a component start?
+answer: >-
+  Materialize custody, parse and validate configuration (BE-CONFIG-1, BE-CONFIG-2), migrate under authority with a receipt (BE-PERSISTENCE-2), start
+  listeners and workers, open readiness (BE-AUTH-8), verify a named journey. Readiness never stands in for the receipt or the journey.
+held: [review]

@@ -1,0 +1,4 @@
+ask: May a code repository hold data copy documents?
+answer: >-
+  No: it tracks no data manifest or shard and never depends on a copy repository (no package, workspace, submodule or path into one).
+held: ['R400: HFS_DATA_IN_CODE']

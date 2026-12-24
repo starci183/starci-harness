@@ -1,0 +1,8 @@
+ask: Where are a unit's public hosts declared?
+answer: >-
+  Once, in `application-stacks.yaml`, never in a stack file. A hostname written in a stack file's labels, or a rendered host `routes` lacks, is
+  `STACKS_INGRESS_INVALID`, as is a malformed shared-edge block.
+rows:
+  - { when: "`ingress.kind: own` (default)", then: "the stack's own Caddy or Traefik, `ingress.component` and `ingress.hosts`" }
+  - { when: "`ingress.kind: shared-edge`", then: "`{network, certResolver, entrypoint?, routes: [{host, service, port, paths?, pathPrefixes?, priority?}]}`: no ingress is rendered and no port published" }
+held: [STACKS_INGRESS_INVALID, R275]

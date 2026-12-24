@@ -1,0 +1,7 @@
+code: PROJECT-MONITORING-4
+ask: How does the monitoring stack run on the dev machine?
+answer: >-
+  `starci vps up local --service monitor.prometheus --execute` runs the default components on this machine's swarm (`docker swarm init` first; the
+  scripts run in Git for Windows' bash). The doors are on `localPort` (Grafana `http://localhost:3300`), the `edge` network is left out,
+  Alertmanager routes everything to `held`, and the generated secrets are sealed in `.config/vps/servers/local.enc.yaml`.
+held: ['cli/src/core/infra/monitor.ts']

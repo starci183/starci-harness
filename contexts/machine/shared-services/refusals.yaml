@@ -1,0 +1,10 @@
+ask: Which code does a refused shared-service run carry?
+answer: The code names the cause.
+rows:
+  - { when: "`VPS_SERVICE_UNKNOWN`", then: "`--service` names no folder of `infra/vps/services`" }
+  - { when: "`VPS_SERVICE_COMPONENT` / `VPS_SERVICE_REQUIRES`", then: "a toggle names no component, every component is off, or one on needs one that is off" }
+  - { when: "`VPS_SERVICE_MODEL_UNKNOWN`", then: "the server file names a variant the catalog lacks, or a model for a service that serves none" }
+  - { when: "`VPS_SERVICE_KEY_SEALED` / `VPS_SERVICE_KEY_MISSING`", then: "`--key-from-host` differs from the sealed key; the host secret or sealed file is missing" }
+  - { when: "`VPS_SERVICE_GRANT_APP` / `VPS_SERVICE_GRANT_FAILED`", then: "`--app` holds no `.starcistacks`; `app secret set` refused" }
+  - { when: "`VPS_SERVICE_STATUS`", then: "the status probe failed" }
+held: ['cli/src/core/infra/services.ts']

@@ -1,0 +1,7 @@
+ask: How do two projects of one machine avoid each other's ports?
+answer: >-
+  Each owns its own hundred (3000, 3100, 3200...). `app stack up` refuses an overlap with another registered project or the reserved range
+  (`STACK_LOCAL_BASE_PORT_TAKEN`, with the next free base); `doctor` prints `base port` and `port range` rows; `app scaffold` picks a free base and
+  refuses a taken `--base-port` (`HFS_SCAFFOLD_BASE_PORT_TAKEN`). `app check --env local` only warns `STACK_BASE_PORT_OVERLAP`, since the overlap is
+  a relation of two checkouts and CI has no machine registry.
+held: ['packages/hfs/stack/local-peers.mts (the projects)']

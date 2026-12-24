@@ -1,0 +1,8 @@
+code: PROJECT-MONITORING-3
+ask: How does the owner reach Grafana?
+answer: >-
+  At `https://grafana-<id>.starci.org` (`grafana.door.subdomain` under `ingress.domain` of `infra/vps/policy.yaml`), opened once with
+  `starci vps domain add <id> grafana-<id> --to starci-monitor_grafana:3000 --execute`; an edge server's stack file already carries the labels.
+  Grafana keeps its own login (no anonymous access, sign-up or basic auth) behind a Cloudflare Access application. Consul (`consul-<id>`), Uptime
+  Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when on.
+held: [review]

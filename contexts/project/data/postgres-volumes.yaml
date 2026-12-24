@@ -1,0 +1,8 @@
+ask: Where are the volumes of a database upgrade declared?
+answer: "From the declaration, never guessed; without a mapping the verb refuses and prints the YAML (`STACK_DB_UPGRADE_UNDECLARED`)."
+rows:
+  - { when: "Swarm", then: "`deploy.dbUpgrade.volumes: {new: old}` (exactly one pair), the new one mounted as the data directory" }
+  - { when: "a renamed stack", then: "`deploy.renamedFrom.volumes`, filled by `db-upgrade` instead of `volume copy`" }
+  - { when: "dev, compose mounts the new volume", then: "`local.dbUpgrade.from`, the old volume" }
+  - { when: "dev, compose mounts the old volume", then: "`local.dbUpgrade.hold`, which keeps the old data directory" }
+held: [STACK_DB_UPGRADE_UNDECLARED, STACKS_DEPLOY_CONFIG_INVALID]

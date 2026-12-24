@@ -1,0 +1,5 @@
+ask: Can another chat take over a learned owner chat?
+answer: >-
+  No: it is pinned, since a username can change hands; only a changed `owner` in the config drops it. The chats persist in
+  `/home/node/owner-chats.json` on the volume `monitor-bot-data`.
+held: ['cli/src/core/infra/monitor-bot/owners.ts']

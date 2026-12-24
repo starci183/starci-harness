@@ -1,0 +1,5 @@
+ask: What is the refresh cookie called?
+answer: >-
+  `refresh_token`, unless the api sets `AUTH_COOKIE_NAME` (an RFC 6265 token, at most 64 characters; anything else stops the boot). Apps sharing a
+  parent cookie domain each set a distinct one, or one app's sign-in overwrites the other's.
+held: [review]

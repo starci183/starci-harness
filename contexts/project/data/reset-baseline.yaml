@@ -1,0 +1,12 @@
+ask: How is a chain with no data to keep replaced by one baseline?
+do:
+  - "The owner confirms no environment holds data to keep; in one branch declare hfs.json `db.baselineReset: {baseline, ruling, date, reason}` and put `-- starci:baseline-reset <ruling>` in exactly that file (BE-PERSISTENCE-19)."
+  - "Concatenate the active chain in stamp order, each file whole after `-- starci:baseline-source <ts14>_<name>.sql`; delete the older files and archive (`project/data/baseline-sources`)."
+  - "Prove it on two scratch databases (`project/data/baseline-proof`)."
+  - "Run `starci app db drift`, the entity list against the new chain, then `starci app check --gate db` (`project/data/baseline-gates`)."
+  - "Move a drop whose readers still exist to `db/pending/<kebab>.sql` (`project/data/pending-drop`)."
+  - "Restamp later-written migrations after the baseline (`starci app db restamp` on rebase)."
+  - "Empty the databases that ran the old chain before the next deploy (`STACK_DEPLOY_DB_FOREIGN_CHAIN`)."
+never:
+  - "Build the baseline from a schema dump."
+held: [R213, R257]

@@ -1,0 +1,6 @@
+ask: How does recurring work run in a deployed app?
+rows:
+  - { when: "a recurring queue trigger", then: "a BullMQ `QueueSchedulerDefinition` in the worker app (BE-BACKGROUND-1, BE-QUEUES-3)" }
+  - { when: "a batch or maintenance job (`migrate`, `bootstrap`, `seed`, `queues prune`, `queues resume`, `data`)", then: "a cluster-scheduled container job (k8s Job or CronJob, or a Swarm `replicated-job` started by a `role: scheduler` component) invoking the ops `cli` image (BE-CLI-1)" }
+why: The command owns completion, retry and overlap; a healthy scheduler container is no proof the job finished. Never a host crontab, systemd timer or deploy-script loop.
+held: [R250, R268]

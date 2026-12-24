@@ -1,0 +1,6 @@
+ask: What does the first release of a renamed stack prove?
+answer: >-
+  `stack deploy --adopt` (image form, never `--urgent`): the new stack has no accepted release, its volumes are filled, the old one runs nothing and
+  journals the standby and a last release (`STACK_ADOPT_*`). It records `adoptedFrom`, deploys the database alone, proves a migration history
+  (`STACK_ADOPT_NO_HISTORY`), previews, backs up and migrates as usual, then deploys, converges, seeds, verifies and accepts.
+held: ['packages/hfs/stack/adopt.mts']
