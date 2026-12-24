@@ -27,7 +27,7 @@ through this package under the `starci-grammar/` namespace with unchanged IDs, c
    root `devDependencies`; it brings the matching `@starci/eslint-grammar-common`; without it the Grammar
    component rules do not run.
 3. Compose `starciFeConfig({ hfs })` first and `offsetPopGrammarConfig({ hfs })` second (the block
-   above); the managed templates render that managed `fe/eslint.config.mjs`.
+   above); `starci app sync` renders that managed `fe/eslint.config.mjs`.
 4. Rename references to the moved rules from `starci-fe/` to `starci-grammar/`.
 
 Consuming apps migrate in their own release.

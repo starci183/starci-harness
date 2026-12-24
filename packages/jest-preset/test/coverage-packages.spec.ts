@@ -141,7 +141,7 @@ test('the root packages are a second unit project rooted at the app root, and a 
   assert.equal((units[1] as { rootDir?: string }).rootDir, '..');
   assert.equal(preset.starciJestConfig({ coverage: scope }).projects.filter((project) => project.displayName === 'unit').length, 1);
   for (const packagesOption of ['packages/sdk', { folders: ['packages/sdk'] }, { folders: [''], files: [], excludes: [] }]) {
-    assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: packagesOption }), /needs the root packages the managed templates render/);
+    assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: packagesOption }), /needs the root packages starci app sync renders/);
   }
 });
 
@@ -190,5 +190,5 @@ test('a package listed under tests runs its specs in a unit project with the ext
   assert.equal(units[0]?.resolver, undefined, 'the back end projects keep jest resolver');
   const measured = JSON.stringify(preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: ['packages/biz'] } }));
   assert.equal(measured.includes('packages/biz/src/**'), false, 'a tests-only package is no coverage subject');
-  assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages the managed templates render/);
+  assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages starci app sync renders/);
 });

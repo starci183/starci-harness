@@ -1,7 +1,7 @@
 /**
  * The one flat config of a StarCi front end.
  *
- * A repository's `eslint.config.mjs` is managed by its template (R05/R16/R17). Its template composes this universal
+ * A repository's `eslint.config.mjs` is managed by `starci app sync` (R05/R16/R17). Its template composes this universal
  * factory with the explicitly selected Grammar family's factory, passing the same HFS view to both.
  *
  * The factory owns everything else: which files are linted (the source of every app and every workspace package), typed linting on the source (`parserOptions.projectService`, so a rule asks what a node IS rather than what

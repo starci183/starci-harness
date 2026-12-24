@@ -13,7 +13,7 @@ const hfs = loadHfs(import.meta.url)
 export default [...starciFeConfig({ hfs }), ...coreGrammarConfig({ hfs })]
 ```
 
-The managed template holds the selected family's flat config. Both factories cover every
+`starci app sync` renders the selected family's managed flat config. Both factories cover every
 app and workspace package's source. Universal rules, React Hooks rules, type-aware rules and
 Sonar rules run at error; the factory sets typed parsing and refuses inline lint directives.
 Generated wire types, dependencies and build outputs follow the shared source-scope contract.

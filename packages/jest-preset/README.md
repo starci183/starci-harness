@@ -3,13 +3,13 @@
 The jest config of a Nest repository and the one shared unit-test double kit (`mock<T>()`, `mockEntityManager`, `fakeTransaction`, `fakeQueryBuilder`, `queueQueryBuilders`, `fakeCache`, `fakeLock`, `recordingEventBus`, `recordingQueueOutbox`, `fakeInbox`, `builder`, `FakeClock`, `fakeIds` and the Outcome matchers). Install it from the npm registry at the exact version in the StarCi runtime's `knowledge/stack/pins.yaml` (see [`packages/README.md`](../README.md)).
 
 ```js
-// jest.config.js (a managed file: the managed templates render it, `starci app check` compares it; do not edit)
+// jest.config.js (a managed file: `starci app sync` renders it, `starci app check` compares it; do not edit)
 module.exports = require("@starci/jest-preset").starciJestConfig({
   coverage: { roots, roles, files, excludes },
 })
 ```
 
-The only option is `coverage`: the measured scope the managed template derives once from the slot manifest
+The only option is `coverage`: the measured scope `starci app sync` derives once from the slot manifest
 (`scripts/hfs/coverage-scope.mjs`, R204 `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
 the logic files a slot declares (`logic`) and the exclusions. A repository has no other jest setting to tune.
 
@@ -47,7 +47,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   Source conditionals, including branches on the same constructor line, still count toward per-file coverage. Decorator helpers
   come from `tslib`, which the repository lists in its devDependencies (`UNIT_COMPILER_OPTIONS`). Reporters are `text-summary`,
   `text` and the bundled LCOV reporter (which gives same-named callbacks unique function identities): the run writes `coverage/lcov.info` under the repository (be/) root.
-- **Sonar and Codecov import that lcov, scoped to the same measured files.** The managed templates render `sonar.coverage.exclusions` (the complement of the measured files: SonarQube has no coverage inclusions) and the `codecov.yml`
+- **Sonar and Codecov import that lcov, scoped to the same measured files.** `starci app sync` renders `sonar.coverage.exclusions` (the complement of the measured files: SonarQube has no coverage inclusions) and the `codecov.yml`
   status paths and components from the one derivation (`scripts/hfs/coverage-scope.mjs`), so jest, Sonar and Codecov measure the same files;
   the Sonar gate holds new code at the patch bar and every measured file at the per-file floor. `sonarExclusions()` still renders `sonar.exclusions`
   (`**/*.spec.ts,**/*.e2e-spec.ts,**/dist/**,**/coverage/**`). There is no coverage exclusion list.

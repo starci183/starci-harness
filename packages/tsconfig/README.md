@@ -21,7 +21,7 @@ are written `${configDir}/src` and `${configDir}/dist`, which TypeScript (5.5 an
 extends the preset, so they never point inside `node_modules`. The package presets need TypeScript 5.8 or later
 (`erasableSyntaxOnly`); the convention they serve is the build section of [`packages/README.md`](../README.md).
 
-A back-end `tsconfig.json` is a managed file (`starci app check` compares it with the template, HFS_TS_STRICT names any flag it
+A back-end `tsconfig.json` is a managed file (`starci app sync` renders it, `starci app check` compares it, HFS_TS_STRICT names any flag it
 lowers): the preset and the three aliases, nothing else.
 
 ```jsonc
