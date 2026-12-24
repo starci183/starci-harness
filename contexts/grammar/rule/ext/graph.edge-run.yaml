@@ -1,0 +1,12 @@
+id: graph.edge-run
+ask: How does a line say how far the run went?
+scope: every grammar
+answer: The state of the step it leads into restyles the one line; nothing is drawn over it.
+rows:
+  - { when: into the running step, then: "`info`, its dashes moving; still under reduced motion" }
+  - { when: into a waiting step, then: "`warning`, solid and still" }
+  - { when: the run went this way, then: "`success`, solid" }
+  - { when: not reached yet, then: "muted, dashed" }
+  - { when: a branch not taken, then: "muted, dotted, with the app's word for it, and still seen to reach its target" }
+see: [ graph.state, graph.edge-road ]
+view: { page: contract.md, heading: Workflow graph, order: 170 }

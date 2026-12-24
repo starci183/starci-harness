@@ -1,0 +1,6 @@
+id: graph.branch-words
+ask: Where do the words of a branch stand?
+scope: every grammar
+answer: At the split, in a pill on the branch's own line, never at a bend and never two answers side by side. A decision draws every branch with its words,
+  and the taken one's are bold after a check. A sentence (a refusal's reason) goes in the step's status or its drawer, never on a line.
+view: { page: contract.md, heading: Workflow graph, order: 200 }

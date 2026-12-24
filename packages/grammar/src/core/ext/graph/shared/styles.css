@@ -101,7 +101,7 @@
     }
 
     /*
-     * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the info tone, its dashes moving towards the
+     * Flowing into the running step (graph.edge-run: one edge is one drawn line): the edge's own line in the info tone, its dashes moving towards the
      * step. No second path is drawn over or beside it.
      */
     .starci-graph .starci-graph-edge--running .react-flow__edge-path,
@@ -124,7 +124,7 @@
         stroke-dasharray: 8 5;
     }
 
-    /* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (the routing law, 6c). */
+    /* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (graph.edge-run). */
 
     .starci-graph .starci-graph-edge--skipped .react-flow__edge-path {
         stroke-dasharray: 2 5;
@@ -260,7 +260,7 @@
         }
     }
 
-    /* Where an edge meets another edge's line (the routing law, rule 6): a small dot in the line's colour; the shared stretch is drawn once. */
+    /* Where an edge meets another edge's line (graph.shared-line): a small dot in the line's colour; the shared stretch is drawn once. */
 
     /* Every edge starts at a small round dot centred on its node's border, in its road's colour, read-only or not. */
 

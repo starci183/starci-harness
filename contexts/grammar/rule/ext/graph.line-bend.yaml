@@ -1,0 +1,6 @@
+id: graph.line-bend
+ask: How many bends may a line of a graph have?
+scope: every grammar
+answer: None between two nodes on one rank line, one between nodes that stand aside, and never through a node. Only a road that must go round a node or a
+  frame bends more.
+view: { page: contract.md, heading: Workflow graph, order: 140 }

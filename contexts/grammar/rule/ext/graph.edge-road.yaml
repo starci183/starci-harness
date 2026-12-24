@@ -1,0 +1,14 @@
+id: graph.edge-road
+ask: How does a line of a `FlowGraph` say which road it is?
+scope: every grammar
+answer: By its kind, under what the run says.
+rows:
+  - { when: "the next step, a case or a parallel branch", then: "neutral, solid" }
+  - { when: the main answer of a decision, then: "`success`, solid, stronger" }
+  - { when: "the other answer, or a switch's default", then: "muted, dotted" }
+  - { when: back to an earlier step, then: "`accent`, dashed, its words after the loop mark" }
+  - { when: a wait ran out, then: "`warning`, dotted" }
+  - { when: a person or a service said no, then: "`danger`, dashed, thin" }
+  - { when: "on a step canvas (`StepWire`)", then: "one solid neutral look for every road; the road is said by its words" }
+see: [ graph.edge-run, graph.dash ]
+view: { page: contract.md, heading: Workflow graph, order: 180 }

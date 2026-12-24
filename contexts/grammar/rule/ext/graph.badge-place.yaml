@@ -1,0 +1,11 @@
+id: graph.badge-place
+ask: Where does a badge of a step stand?
+scope: every grammar
+answer: On the middle of an edge or inside the frame, never in a corner.
+rows:
+  - { when: "the run's status, or in the editor the edit tag", then: "the one slot on the middle of the top border; the status wins, then `problem`, `changed`, `new`" }
+  - { when: the number of triggers, then: on the middle of the bottom border }
+  - { when: "the mode (asks first, studio, by hand)", then: in the footer row inside the frame }
+held: [ "the plays of stories Graph/Step anatomy" ]
+see: [ step-card.edge-chip, graph.trigger ]
+view: { page: contract.md, heading: Workflow graph, order: 100 }

@@ -186,7 +186,7 @@
 
     /*
      * The status pill on the top edge (final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
-     * the look of the edge-label pills (identity-mark (A)). It stands CENTRED on the top-mid of every step:
+     * the look of the edge-label pills (`InlineStatus`). It stands CENTRED on the top-mid of every step:
      * a card, a hexagon's top edge, a diamond's vertex, a pill, a loop node; the chip and the step read as one outline, and a wire into the top ends on the
      * chip's top (`SizedNode.rise`, `STEP_CHIP_RISE`). A step the run has not reached says so in a dashed grey chip (`notRun`). A step card moves its head
      * down so the tile keeps 4px clear of it.

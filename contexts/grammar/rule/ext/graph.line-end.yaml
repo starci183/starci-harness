@@ -1,0 +1,6 @@
+id: graph.line-end
+ask: What stands at the ends of a line in a graph?
+scope: every grammar
+answer: One open arrowhead whose point touches the target's border, and a hollow dot on the border it leaves; dots a person can drag from show only on an
+  `editable` graph.
+view: { page: contract.md, heading: Workflow graph, order: 130 }

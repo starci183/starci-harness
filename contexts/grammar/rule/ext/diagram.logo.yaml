@@ -1,0 +1,6 @@
+id: diagram.logo
+ask: Which colour does a technology's logo take in a diagram?
+scope: every grammar
+answer: Its brand's own colour on a chip of its own; the chip turns to the inverse plate when the two are too close to read. A name with no logo keeps the
+  node's ink, and an icon the app gives keeps its own colours.
+view: { page: contract.md, heading: Diagram, order: 40 }

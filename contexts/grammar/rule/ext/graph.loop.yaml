@@ -1,0 +1,7 @@
+id: graph.loop
+ask: How does a step graph draw a loop?
+scope: every grammar
+answer: As one compact node with one line that says its condition, never its body and never a road back. Pressing it opens the body as a subgraph in place,
+  with its rounds in a `RoundStrip` above.
+see: [ graph.step-shape, graph.road-back ]
+view: { page: contract.md, heading: Workflow graph, order: 70 }

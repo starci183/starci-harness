@@ -549,7 +549,7 @@ const graphElements = (
             ...still,
         }
     })
-    // No two edges in one corridor (the routing law, rule 6), and none cut back to another's line: a middle run in a corridor moves aside.
+    // No two edges in one corridor (graph.shared-line), and none cut back to another's line: a middle run in a corridor moves aside.
     // The architecture layout's calls share their trunk and bar on purpose (the merge-bar rule): they are drawn as laid out.
     const merged = drawn.merged ?? new Set<string>()
     const once = dedupeRuns(
@@ -1009,7 +1009,7 @@ const keepIcons = (given: ParsedDiagram, iconNames: ReadonlySet<string>): Parsed
 /** Lays a parsed diagram out: ELK for a graph, the sequence layout for a sequence, Mermaid's SVG for any other kind. */
 const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HTMLElement, isPhone: boolean, iconNames: ReadonlySet<string>): Promise<Drawn> => {
     const known = keepIcons(given, iconNames)
-    // On a phone a flowchart or a state diagram is laid out top-down, so it fits the width (the routing law, rule 4).
+    // On a phone a flowchart or a state diagram is laid out top-down, so it fits the width (graph.phone).
     const parsed: ParsedDiagram = isPhone && (known.kind === "flowchart" || known.kind === "state") ? { ...known, direction: "TB" } : known
     if (parsed.kind === "flowchart" || parsed.kind === "state") {
         const frameWidth = anchor.getBoundingClientRect().width

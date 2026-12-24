@@ -1,0 +1,10 @@
+id: graph.first-view
+ask: How large does a graph open?
+scope: every grammar
+answer: Whole, in the middle of its frame, at 100% or less, clear of the zoom buttons. A status change never moves the view.
+rows:
+  - { when: a `FlowGraph` on its spine, then: "as wide as the frame and never under 0.75; it is panned down from its focus step" }
+  - { when: "an `ErdMap` larger than its frame", then: "at 100%, at its start or its focus" }
+  - { when: "a `KnowledgeMap`, or any graph on a phone", then: "never under 0.85; a larger one opens on its focus step and is panned" }
+see: [ graph.phone ]
+view: { page: contract.md, heading: Workflow graph, order: 220 }

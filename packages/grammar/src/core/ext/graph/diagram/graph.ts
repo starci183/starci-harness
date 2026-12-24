@@ -1,6 +1,6 @@
 /**
  * The layout of a flowchart or a state diagram on the graph canvas (pure but for ELK): each node sized for its words in its shape, the containers round
- * their nodes, then the graph ext's own ELK layout and routing law (`layoutFlow`): straight edges between aligned nodes, one bend between offset ones.
+ * their nodes, then the graph ext's own ELK layout (`layoutFlow`, graph.line-bend): straight edges between aligned nodes, one bend between offset ones.
  */
 import { STRAIGHT_SNAP, layoutFlow, type Box, type FlowLayout, type LayoutPort, type LinkEnds, type Measure, type PortSide, type Route, type SizedNode } from "../layout.js"
 import { entrySide, portAt, portSide } from "../model.js"

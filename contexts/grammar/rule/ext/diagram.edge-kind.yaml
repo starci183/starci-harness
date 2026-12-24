@@ -1,0 +1,10 @@
+id: diagram.edge-kind
+ask: What does the line of an architecture flowchart carry?
+scope: every grammar
+answer: Its stroke says it, and a legend names the kinds when two or more are drawn. A tone the author gives an edge wins.
+rows:
+  - { when: "a request (a plain link)", then: "`accent`, solid, a filled head" }
+  - { when: a message into or out of a queue, then: "`info`, dashed, an open head" }
+  - { when: "a service and its own store (a dotted link, or any link into a database or a cache)", then: "neutral, dotted, a small head, no words" }
+see: [ graph.dash ]
+view: { page: contract.md, heading: Diagram, order: 30 }

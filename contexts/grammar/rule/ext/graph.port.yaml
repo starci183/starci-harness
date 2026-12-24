@@ -1,0 +1,12 @@
+id: graph.port
+ask: Where does a line touch a node of a graph?
+scope: every grammar
+answer: At the middle of a side, never at a corner.
+rows:
+  - { when: a forward road arrives, then: "the side that faces the flow; every road into a step meets its one way in" }
+  - { when: the main road leaves, then: the opposite side }
+  - { when: "a side road leaves (a no, a timeout, a refusal)", then: the right side }
+  - { when: a plain step, then: "one way in and one way out; only a branching step has more, one line for each" }
+  - { when: a step has triggers, then: the bottom of their chip }
+see: [ graph.badge-place ]
+view: { page: contract.md, heading: Workflow graph, order: 120 }

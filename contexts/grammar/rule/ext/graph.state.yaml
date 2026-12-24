@@ -1,0 +1,13 @@
+id: graph.state
+ask: What does the state of a step draw on a run's graph?
+scope: every grammar
+answer: One of six, on the node's border, its round tile and a chip with the app's word on the top edge.
+rows:
+  - { when: done, then: "`success`" }
+  - { when: running, then: "`info`; the chip's glyph turns, the tile is still, and the edge into it flows" }
+  - { when: waiting, then: "`warning`; the edge into it is solid and still" }
+  - { when: failed, then: "`danger`" }
+  - { when: not run yet, then: "neutral, a dashed border, faded" }
+  - { when: skipped, then: "muted, a solid border, faded" }
+see: [ tone.by-ground, step-card.edge-chip, graph.edge-run ]
+view: { page: contract.md, heading: Workflow graph, order: 30 }

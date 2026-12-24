@@ -163,7 +163,7 @@ export const edgeKindOf = (edge: GraphEdge, source: FlowNode | undefined, port: 
     return plain.length >= 2 && source?.container === undefined ? "parallel" : "ok"
 }
 
-/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side (the routing law). */
+/** A diamond leaves through its vertices: the main branch straight on in the flow (the end vertex), the others turning to the side (graph.main-road). */
 const DIAMOND_SIDES: Readonly<Record<GraphDirection, readonly PortSide[]>> = {
     LR: ["EAST", "SOUTH", "NORTH"],
     TB: ["SOUTH", "EAST", "WEST"],

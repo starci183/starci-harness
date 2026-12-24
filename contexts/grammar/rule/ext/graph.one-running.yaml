@@ -1,0 +1,6 @@
+id: graph.one-running
+ask: How many steps of one path run at once?
+scope: every grammar
+answer: One; two branches may each run one. The app supplies valid states and the graph draws what it is given.
+held: [ "a development warning (findConcurrentRunning)" ]
+view: { page: contract.md, heading: Workflow graph, order: 50 }

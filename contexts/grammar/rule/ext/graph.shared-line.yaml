@@ -1,0 +1,9 @@
+id: graph.shared-line
+ask: What is drawn where several roads would run on one stretch?
+scope: every grammar
+answer: One line, in the strongest state of the roads on it (running, waiting, taken, plain, then not taken), with one arrowhead.
+rows:
+  - { when: two roads meet before a step, then: "one runs on, the other ends on it at a dot" }
+  - { when: three or more meet, then: they drop into one bar above the step }
+  - { when: "a `MermaidDiagram`", then: "never a shared stretch: every edge is its own line, since each may take a tone" }
+view: { page: contract.md, heading: Workflow graph, order: 160 }

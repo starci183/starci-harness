@@ -11,7 +11,7 @@ import { stepStateTone } from "./stateRules.js"
 /**
  * The run view's state of a step shape, a loop node or a round: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`) or a run
  * state of the subject tile (`needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle`), and the app's words for it ("Vòng 3/5 · Đang đợi"). The chip on
- * the top edge says the words after the state's glyph (identity-mark (A)); the outline takes the state's tone.
+ * the top edge says the words after the state's glyph (`InlineStatus`); the outline takes the state's tone.
  */
 export interface StepRunStatus {
     readonly state: InlineStatusState

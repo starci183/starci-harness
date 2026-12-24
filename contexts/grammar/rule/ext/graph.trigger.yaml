@@ -1,0 +1,7 @@
+id: graph.trigger
+ask: Is a trigger a step of the graph?
+scope: every grammar
+answer: No. Any step is a door a run may enter, so the automatic triggers that point at a step are counted on its chip; the manual run is never counted.
+  With none, no chip is drawn.
+see: [ graph.badge-place ]
+view: { page: contract.md, heading: Workflow graph, order: 90 }
