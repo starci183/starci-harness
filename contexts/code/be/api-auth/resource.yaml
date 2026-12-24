@@ -1,0 +1,7 @@
+code: BE-AUTH-2
+ask: Who checks that a caller may use this resource?
+answer: "The domain service, before it reads or writes: it proves membership or ownership. A tenant in a header or an argument (`@WorkspaceId()`) only
+  selects; it proves nothing."
+why: In the service the check holds for every way in, a job included.
+held: [ "review: a spec of the service holds it" ]
+see: [ code/be/api/scenario ]

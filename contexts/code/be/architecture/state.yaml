@@ -1,0 +1,5 @@
+ask: Where may a class keep state for the whole process?
+answer: "Nowhere in the class or its file: no `static` that is not `readonly`, no write to a static, no `let` at the top of a file. Keep it on an
+  instance that the root of the app makes once and hands to both sides by injection."
+why: Two apps in one process, and tests side by side, would share the one slot.
+held: [ "no-shared-mutable-state: R45", no-module-let ]

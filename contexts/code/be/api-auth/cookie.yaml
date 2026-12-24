@@ -1,0 +1,4 @@
+ask: Which attributes does a cookie carry?
+answer: "`httpOnly`, `secure`, and `sameSite` `lax` or `strict`, all three written out."
+why: A loose cookie can be read by scripts or replayed from another site.
+held: [ "response-cookie-attributes: R141" ]

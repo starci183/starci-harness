@@ -1,0 +1,2 @@
+holds: "receiving a provider's delivery: the door, the receipt, an app's own receipt store, proof"
+slots: [be.feature.webhooks, be.feature.webhooks.http, be.feature.webhooks.dto]

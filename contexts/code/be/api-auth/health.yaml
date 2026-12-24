@@ -1,0 +1,10 @@
+code: BE-AUTH-8
+ask: How does an app say that it is healthy?
+answer: "With two routes, both `@Public({ reason: PublicReason.Health })`, each dispatching a query."
+rows:
+  - { when: "`GET /health/live`", then: answers while the process serves; the HEALTHCHECK of the image calls it }
+  - when: "`GET /health/ready`"
+    then: "asks each required dependency within a time limit and answers unavailable when one fails: the primary database and every integration that adds
+      its probe to `REQUIRED_PROBES` of `platform/http-security` at boot"
+why: A living process may be unable to serve; two signals tell a restart from holding traffic back.
+held: [ "ready-real: R262", "health-signals: R262" ]

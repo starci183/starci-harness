@@ -1,0 +1,16 @@
+ask: How does an app record deliveries in a table of its own?
+answer: It declares the method that writes them in `sides.be.receiptPorts` of `hfs.json`; only that method counts as the claim, anything else in the
+  receipt transaction is processing.
+rows:
+  - when: a delivery is one thing
+    then: '`{ "class", "method", "repeat": "false" | "undefined", "reason" }`: what it answers for a repeat, as `claim` or `claimRow` does'
+  - when: a delivery carries several events with keys
+    then: '`"many": true` in place of `repeat`: it writes each event once and answers only the new ones, an empty list for a repeat'
+  - { when: the `reason`, then: says what it writes and what makes a delivery or an event a repeat }
+held:
+  [
+    webhook-inbox-key,
+    "review: a spec of the app proves that it writes once under a unique key and, for many, answers only what it wrote; the concept that declares
+      the port names that spec"
+  ]
+see: [ code/be/webhooks/own-receipt-call, code/be/webhooks/many-events ]

@@ -1,0 +1,10 @@
+code: BE-REALTIME-5
+ask: How does a stream survive a lost connection?
+answer: Each frame has an `id`, unique in its topic, and the hub keeps a bounded replay of each topic.
+rows:
+  - { when: the client reconnects with `Last-Event-ID`, then: it gets what it missed }
+  - { when: that id has expired, then: "the buffer is replayed, and the client reads its state again on open" }
+  - { when: nothing happens, then: "a heartbeat, more often than the idle timeout of the ingress" }
+  - { when: the ingress, then: neither compresses nor buffers the stream }
+why: A proxy cuts a quiet stream, and a buffered one delivers nothing.
+held: [ "realtime-shape: R184", "review: the settings of the ingress" ]

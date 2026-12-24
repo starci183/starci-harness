@@ -1,0 +1,13 @@
+ask: When may a GraphQL back end have a REST route?
+answer: Only for a reason its own method shows.
+rows:
+  - { when: "a probe, a sign-in handshake or a signed webhook", then: "`@Public({ reason })`" }
+  - { when: static files for anybody, then: "`PublicReason.PublicAsset`" }
+  - when: a server of the same install, no browser and no member session
+    then: '`PublicReason.PodBearer`; the route reads `@Headers("authorization")` and its service compares it in constant time'
+  - { when: a public API with a credential, then: "`@Credential({ kind })`" }
+  - when: bytes, a redirect, a stream (`@Sse` in a realtime channel) or a declared table of operations
+    then: the method itself shows it
+  - { when: anything else, then: "never: it is a read that belongs in the schema the client already uses" }
+held: [ "rest-door-needs-a-reason: R278", "rest-route-declared: R278" ]
+see: [ code/be/api-auth/input, code/be/realtime/channel, code/be/api/operations ]

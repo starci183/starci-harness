@@ -1,0 +1,4 @@
+ask: When may one module import another?
+answer: Only a transport module, and only the application module of its own feature. Everything else arrives through the root of the app; there is no
+  `@Global()` and no `new` of a provider.
+held: [ no-cross-owner-module-import, no-global-decorator, no-new-injectable, module-per-transport ]

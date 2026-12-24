@@ -1,0 +1,13 @@
+code: BE-AUTH-4
+ask: How is input checked and bounded?
+answer: The global validation pipe of `platform/http-security` checks every DTO and refuses an unknown field. Every property carries its bound.
+rows:
+  - { when: a string, then: "`@IsString` and `@MaxLength`, or a bounded format such as `@IsUUID`" }
+  - { when: an enum, then: "`@IsEnum` or `@IsIn`" }
+  - { when: an array, then: "`@ArrayMaxSize`" }
+  - { when: a nested object, then: "`@ValidateNested()` with `@Type`" }
+  - { when: a number, then: "`@Min` and `@Max`" }
+  - when: a JSON scalar (`@Field(()
+    then: "GraphqlJsonValue)`) => `@MaxJsonBytes(n)` of `platform/graphql`: it is one scalar on the wire, and the emitter refuses a collection bound"
+why: Input without a bound is the cheapest way to bring a service down.
+held: [ "input-bounded: R42" ]

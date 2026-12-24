@@ -1,0 +1,17 @@
+code: BE-REALTIME-8
+ask: How does a client follow the progress of jobs?
+answer: Through one door of the app for all jobs. It returns one call of the stream read service of `platform/jobs`, for the root of one chain, a
+  bounded set of roots, or the workspace, on one connection.
+rows:
+  - when: a client opens it late or again
+    then: first the current state of each job from its row, with the time of its next try, then the live frames
+  - { when: a domain method makes progress, then: "it reports through the port `JobProgress`, never to the hub" }
+why: One door means one place for isolation, membership and replay.
+held:
+  [
+    "realtime-read-only: R185",
+    "realtime-topic-scope: R186",
+    "job-progress-shape: R404",
+    "review: that the service checks membership first and reads the state before it follows the topic, which its specs prove"
+  ]
+see: [ code/be/jobs/progress, code/be/realtime/door ]

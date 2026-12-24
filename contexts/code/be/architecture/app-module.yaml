@@ -1,0 +1,18 @@
+ask: What does the root module of an app look like?
+answer: Its areas spread, its filter, and its guards in their order.
+data: |
+  static register(options: ApiOptions): DynamicModule {
+      return {
+          module: AppModule,
+          imports: [...platformModules(options), ...salesModules()],
+          providers: [
+              { provide: APP_FILTER, useClass: ErrorsFilter },
+              { provide: APP_GUARD, useClass: RateLimitGuard },
+              { provide: APP_GUARD, useClass: OriginGuard },
+              { provide: APP_GUARD, useClass: CredentialGuard },
+              { provide: APP_GUARD, useClass: AuthGuard },
+          ],
+      }
+  }
+held: [ app-module-list-inline, "default-deny-app-guard: R41" ]
+see: [ code/be/api-auth/default-deny ]

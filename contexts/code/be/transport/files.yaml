@@ -1,0 +1,11 @@
+code: BE-TRANSPORT-1
+ask: Which files does a door have?
+answer: One flat set for each operation, named after it.
+rows:
+  - when: GraphQL, code first
+    then: "`transport/graphql/<action>.resolver.ts`, one `@Resolver()` class; `dto/<name>.input.ts` (`<Name>Input`) and `dto/<name>.type.ts`
+      (`<Name>Type`)"
+  - { when: REST, then: "`transport/http/<action>.controller.ts`; its DTOs are `<Name>Request` and `<Name>Response`" }
+  - { when: both, then: "`<action>.mapper.ts` with `to<Action>Request` and `to<Name>Type`" }
+why: The operation, its input, its output and its mapper are found from the name.
+held: [ "door-lives-in-features: R88", "feature-layout: R29" ]

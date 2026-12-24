@@ -1,0 +1,6 @@
+ask: How is an access token verified?
+answer: "`domain/identity` builds the principal only after the verifier of `@starci/auth` checked it: the algorithm is pinned (EdDSA), issuer and
+  audience are those of this product, and the key is in its own public key set. No sign-in spans two products."
+rows:
+  - { when: a key is replaced, then: "one key signs, any number of retired keys stay published: nobody is signed out" }
+held: [ "jwt-alg-pinned: R260", "own-jwks-only: R329", "tier-direction: R26" ]

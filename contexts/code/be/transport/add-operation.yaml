@@ -1,0 +1,9 @@
+ask: How do I add an operation to a REST app?
+do:
+  - "`starci app add api <feature>` writes the controller, the two DTOs, the mapper and the HTTP module, composed in the api group"
+  - fill them, and the command or query behind them
+  - "`npm run contract:emit` adds the operation to the committed document"
+never:
+  - "a door that imports a wider owner because its own is full: split the feature by the noun its operations act on"
+held: [ "contract-snapshot-drift: R23" ]
+see: [ code/be/imports/full-index ]

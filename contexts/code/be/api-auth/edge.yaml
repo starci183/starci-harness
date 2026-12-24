@@ -1,0 +1,5 @@
+code: BE-AUTH-7
+ask: What does the edge of an api app trust?
+answer: "Only what `main.ts` states: an exact list of CORS origins from the typed config, the security headers of `platform/http-security`,
+  `x-powered-by` off and a fixed number of proxy hops. Never any origin, never every proxy."
+held: [ "cors-allowlist: R261", "security-headers: R261", "trust-proxy: R261" ]

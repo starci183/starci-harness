@@ -1,0 +1,22 @@
+code: BE-ARCHITECTURE-2
+ask: Which files does an app hold?
+answer: "`be/apps/<app>/src` starts and composes, nothing else; each file stays in the budget of its slot, counted without its imports."
+rows:
+  - when: "`main.ts`"
+    then: "starts: builds `EnvSource` once, calls `read<App>Env`, boots `AppModule.register(options)`, sets the edge"
+  - { when: "`<app>.env.ts`", then: the interface `<App>Options` of parsed members and `read<App>Env` }
+  - { when: "`<app>.options.ts`", then: "the maps of ports (`{ notifier: NotifierService }`) and the options type again; no parsing" }
+  - { when: "`compose/<area>.ts`", then: a typed `Array<DynamicModule>` for one area }
+  - { when: "`app.module.ts`", then: spreads the areas and provides only `APP_FILTER` and the chain of `APP_GUARD` }
+why: A thin root makes the start explicit and leaves everything else testable below it.
+held:
+  [
+    "app-composition-only: R32",
+    "entrypoint-only-in-apps: R33",
+    app-options-composition-free,
+    app-file-budget,
+    app-composition-typed,
+    app-env-required,
+    app-module-list-inline
+  ]
+see: [ code/be/background/app-kind, BE-CONFIG-1, code/be/api-auth/default-deny ]

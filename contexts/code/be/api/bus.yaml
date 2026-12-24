@@ -1,0 +1,10 @@
+code: BE-CQRS-4
+ask: How is a handler reached?
+answer: Only through `CommandBus.execute` or `QueryBus.execute`, from a door.
+rows:
+  - { when: something must follow later, then: "a job, enqueued in the transaction of the domain" }
+  - when: an `EventBus`, `@EventsHandler`, `EventEmitter`, an RxJS `Subject` used as a bus, or a class that keeps callbacks of others
+    then: never
+why: An event inside the process does not survive a crash after the commit.
+held: [ "no-event-bus: R87", "transport-is-thin: R88" ]
+see: [ code/be/domain/now-or-later ]

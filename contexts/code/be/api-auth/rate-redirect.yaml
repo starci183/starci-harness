@@ -1,0 +1,5 @@
+ask: What does a door that only redirects answer over its rate limit?
+answer: "A 303 to a page of the app: the door, such as the callback of OAuth, names it: `@RateLimit(RateTier.Strict, { redirect:
+  \"/sign-in?auth=error\" })`. The path starts with one `/` on the app's own origin; anything else is refused when the decorator is applied."
+why: A 429 in JSON would leave the browser on an error page the contract never names.
+held: [ review ]

@@ -1,0 +1,4 @@
+ask: How does a browser upload a file?
+answer: Straight to the storage, through an address the domain signs with `signedUpload` after it authorized the key. No door takes a buffered
+  multipart body.
+held: [ "no-buffered-upload: R312" ]

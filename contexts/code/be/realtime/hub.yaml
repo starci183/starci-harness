@@ -1,0 +1,12 @@
+code: BE-REALTIME-7
+ask: Which hub carries the frames?
+answer: "`platform/realtime` binds the port `RealtimeHub`, chosen by `parseRealtimeConfig`."
+rows:
+  - { when: "one process, or tests", then: memory }
+  - when: more than one api replica
+    then: Postgres (a table `realtime_events` with NOTIFY and LISTEN on a session connection, swept by a bounded job) or Redis (a capped stream for each
+      topic); no sticky session is needed
+  - when: a shared hub loses its listener
+    then: it pauses and reads each followed topic again from its last position, skipping and doubling nothing
+why: A hub in memory loses every push made on another replica.
+held: [ "infra-import-owner: R90", "stacks-swarm: R266" ]

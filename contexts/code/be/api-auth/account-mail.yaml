@@ -1,0 +1,5 @@
+ask: How does a person confirm a mailbox or reset a password?
+answer: "Through `IdentityEmailService`: a random token that works once and expires, stored only as its digest in `identity_email_tokens`. Every
+  request counts against the `SignInBudget` of the address. `integrations/mail` sends the mail through `@starci/mail`; its words stand in
+  `messages/identity-mail.messages.ts`."
+held: [ "managed-file-drift: R05" ]

@@ -1,0 +1,10 @@
+ask: How does the intake go on after it recorded several events?
+answer: The answer is bound to one `const`, and every later statement is `for (const event of <that name>) { ... }`; or the callback returns the
+  awaited answer directly.
+rows:
+  - when: the loop reads
+    then: "only its own bindings and the manager of the transaction: not the parameters of the intake, what was bound before the claim, the list itself or
+      `arguments`"
+  - { when: the loop runs over, then: "that list only: no `for await`, no copy, slice or list of the delivery" }
+  - { when: a domain or bus call in the loop, then: "processing, refused" }
+held: [ webhook-inbox-key ]

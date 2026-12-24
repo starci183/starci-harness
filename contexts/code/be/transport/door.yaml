@@ -1,0 +1,21 @@
+code: BE-TRANSPORT-2
+ask: What does a door do?
+answer: It maps the input with a pure mapper, dispatches exactly one message, and maps the result. It injects only `@InjectCommandBus()` or
+  `@InjectQueryBus()`, in REST also `RequestLocale`; no manager, domain service, branch or loop. The principal comes from `@CurrentPrincipal()`, a
+  tenant from its decorator (`@WorkspaceId()`), and an `Outcome` that refuses is thrown here with `unwrapOutcome(outcome, <C>Error)`.
+data: |
+  /** Reads an order belonging to the selected workspace. */
+  @Query(() => OrderType, { name: "order", nullable: true })
+  async order(
+      @CurrentPrincipal() principal: Principal,
+      @WorkspaceId() workspaceId: string,
+      @Args("input") input: OrderInput,
+  ): Promise<OrderType | null> {
+      const result = await this.queryBus.execute(
+          new GetOrderQuery({ request: toGetOrderRequest(workspaceId, input), principal }),
+      )
+      return toOptionalOrderType(result)
+  }
+why: A door that reaches a service or the database passes by the failure log of the handler and the authorization of the service.
+held: [ "transport-is-thin: R88", "feature-thin: R203" ]
+see: [ code/be/error/refuse, code/be/api/handler ]

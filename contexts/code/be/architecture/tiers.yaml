@@ -1,0 +1,13 @@
+code: BE-ARCHITECTURE-1
+ask: Which part of the back end may import which?
+answer: Only as this table says; an `import type`, a re-export and a dynamic import count too.
+rows:
+  - { when: an app, then: features and modules }
+  - { when: a feature, then: "modules, never another feature" }
+  - { when: a domain capability, then: "domain without a cycle, platform and integrations" }
+  - { when: an integration, then: platform only }
+  - { when: platform, then: platform only }
+why: Domain owns the invariants, platform is technical runtime, an integration translates one provider; an import upwards makes an owner impossible to
+  test or split.
+held: [ "tier-direction: R26", "package-imports-app: R26", "owner-cycle: R27", "feature-imports-feature: R28" ]
+see: [ code/be/architecture/reach-up ]
