@@ -1,6 +1,6 @@
 id: fragment.graph
 ask: Is a graph ever a Fragment?
 scope: every grammar
-answer: Never. A flow, an ERD or a knowledge map is the core's graph ext, `@starci/grammar/core/ext/graph`, drawn in the Grammar's own tokens.
+answer: Never. The Grammar draws every graph itself, in its own tokens, by its graph ext.
 held: [starci-grammar/fragment-only-library]
 view: { page: common.md, heading: Fragment, order: 83 }

@@ -330,7 +330,7 @@ Everything else is one press away, behind a trigger that already says its answer
 | --- | --- | --- |
 | Is it wrong now, or waiting on the reader? | open, at the top, with its action and everything it costs. A count or a state in a closed row does not stand in for it | `open`, `urgent: true` |
 | Is it read or used on most visits? | open, in the page | `open` |
-| Is it a value that is read often and changed rarely (a setting, an owner, a limit)? | one settings row, its value in words; "Đổi" opens the editor: a `Dialog` up to five fields, a `Drawer` for more, a page for a large form | `setting` |
+| Is it a value that is read often and changed rarely (a setting, an owner, a limit)? | one settings row, its value in words; "Đổi" opens the editor `dialog-drawer.choose.role` picks | `setting` |
 | Is it a different job, or a thing with its own life? | its own tab or page, behind a link | `page` |
 | Is it support for this same thing (history, source, configuration, technical detail)? | an `Accordion` item below the task, closed, its `summary` the answer ("5 mốc, mới nhất 10:12") | `accordion` |
 | Is it the page's title, its status, its commands or its "…" menu? | the header; a rare command goes in the menu | `frame` |

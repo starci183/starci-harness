@@ -361,7 +361,7 @@ Motion and graph toolkits. The libraries the Grammar wraps itself live in its op
 Held by `starci-grammar/fragment-only-library`.
 
 **Is a graph ever a Fragment?** ([fragment.graph](rule/fragment/fragment.graph.yaml))
-Never. A flow, an ERD or a knowledge map is the core's graph ext, `@starci/grammar/core/ext/graph`, drawn in the Grammar's own tokens.
+Never. The Grammar draws every graph itself, in its own tokens, by its graph ext.
 
 Held by `starci-grammar/fragment-only-library`.
 
@@ -573,4 +573,4 @@ Held by review.
 **Which lint judges the Grammar's own source?** ([lint.source](rule/lint/lint.source.yaml))
 `packages/grammar/scripts/lint`, run by `npm test` of the package: ESLint over the components, Stylelint over the sheets.
 
-Held by `npm test of @starci/grammar`; `R363` (a colour, a length, a utility class or a numeric style value in a component); `R26` (`children` or `className` against the tier).
+Held by `npm test of @starci/grammar`, `R363`, `R26`.
