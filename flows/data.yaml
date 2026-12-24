@@ -10,14 +10,15 @@ guideline:
 steps:
   - do: read the tables as the migrations build them today, and every reader and writer of what you change
   - do: "a schema change: `starci app db new <kebab-name>` makes the empty migration, with `--database <name>` when the app has more than one; one that drops a column or a table, or
-      changes it in place: `starci app db new --contract <kebab-name>`, a step of its own after the code stopped using it. Write the statements in it. A new table with its entity comes
-      from `starci app add table <name>`"
+      changes it in place: `starci app db new --contract <kebab-name>`, a step of its own after the code stopped using it; while something still reads the target it waits in `db/pending`
+      (`project/data/pending-drop`). A column gets another name by the steps of `code/be/migration/rename-column`. Write the statements in it. A new table with its entity comes from
+      `starci app add table <name>`"
   - do: make the entity map what the migration makes
   - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration"
   - do: "new content of a standard the app pins, or a field it does not carry yet: a stage in the repository of the standard comes first, then the pin moves in the app, by `flows/stack`
       (`project/data/pin-move`)"
-  - do: "a long chain to one: first on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --stamp
-      <ts14> --seed-tables <tables>`; read the report and repeat with `--execute`"
+  - do: "a long chain to one: the owner first confirms that no environment holds data to keep; then on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then
+      `starci app db baseline --squash --db-url-env <NAME> --stamp <ts14> --seed-tables <tables>`; read the report and repeat with `--execute`"
   - do: "a migration from another branch stands before one that is on `dev`, or shares its stamp: `starci app db restamp --map <restamp.yaml>`, dry, then with `--execute`. The map gives
       each old stamp `{ to: <new stamp>, applied: false }`, `to` after the last file of the chain; without `to` it moves by a second only, and without `applied` it is recorded as run.
       `applied: true` only where the database of `DATABASE_URL` ran it already. Then `starci app check --gate db`"

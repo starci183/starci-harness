@@ -43,6 +43,7 @@ steps:
   - do: "see it run, when the stack is yours for the task: `starci app stack up --env <dev unit> --execute`, with `--with <process>` for one that is not started every day and `--watch`
       for hot reload; `starci app stack restart --env <dev unit> --process <name> --execute` for one process; `starci app stack verify --env <dev unit>` for its journeys; `starci app
       stack down --env <dev unit> --execute` to stop it. What runs: `starci app stack status --env <dev unit>`; the log of one: `starci app stack logs --env <dev unit> --service <name>`"
+  - do: "somebody outside this computer shall reach the dev stack: a door that is not declared yet needs the owner's yes first, and is closed again after (`project/dev-stack/publish`)"
   - do: "images of a unit built by hand: `starci app stack build --env <unit>`, dry, then with `--execute`; `--builder-host <ssh destination>` builds on the remote builder, `--push`
       sends them to the registry"
   - do: name in your report what only the owner can do (a value, a name server, a server) and which unit waits for it; a unit on a server gets the change by the flow `release`

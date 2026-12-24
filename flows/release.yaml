@@ -23,6 +23,7 @@ steps:
       `deploy.dispatch`: from a machine that reaches it `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag
       <tag> --rollback-on-fail`, read, then with `--execute`"
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
+  - do: "the first release of a stack that got another name goes by the steps of `project/data/rename-window`, in their order"
   - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, keep what stands there now with `starci app db dump --passphrase-env <NAME> --out <folder>`,
       then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
   - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first

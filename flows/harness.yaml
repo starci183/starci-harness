@@ -6,8 +6,9 @@ guideline:
   - { know: "which file owns that fact or that capability today, and what each folder holds", where: harness/repository, missing: stop, cli: starci check shape }
 steps:
   - do: "search the whole tree for what you change, by every spelling: importers, specs, truths, flows, hooks, skills, workflows, templates. Search the apps too, and edit nothing there"
-  - do: "write the spec that fails, see it fail, then change the one place that owns the behaviour. Run that one spec again: in a package `starci npm exec -- node --test --import <file> <spec>`,
-      `--test` first and each `--import` its `test` script has, in `cli/` first `starci npm run build`, then the same on `dist/<file>.test.js`"
+  - do: "a row of `update/rule/owner-question` holds, as a new check, another structure of the CLI or a removal without a replacement: ask before you build it"
+  - do: "write the spec that fails, see it fail, then change the one place that owns the behaviour. Run that one spec again: in a package `starci npm exec -- node --test --import <file>
+      <spec>`, `--test` first and each `--import` its `test` script has, in `cli/` first `starci npm run build`, then the same on `dist/<file>.test.js`"
   - do: "typecheck and lint what you touched, in the folder of its `package.json`: `starci npm exec -- tsc --noEmit`, `starci npm exec -- eslint <files>`"
   - do: "a truth or a flow: change the file that answers the question; a new question gets a new file, and a job that needs it gets a line in the `guideline` of its flow"
   - do: "stand in the worktree: the checks below judge the tree you stand in, unless a line says otherwise. What you changed in the CLI itself only counts in its own build, `node
@@ -21,8 +22,8 @@ steps:
       and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
   - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a rule or a slot, or
       `contexts/code/fe/folder/framework-pinned.yaml`, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
-  - do: "a package npm does not know by name: once, before its first train, `npm stage publish --access public` in an empty folder whose `package.json` has that name and version 0.0.1. Leave it unapproved:
-      npm keeps the name with a `0.0.0-stage` of its own, and CI publishes the version in the repository"
+  - do: "a package npm does not know by name: once, before its first train, `npm stage publish --access public` in an empty folder whose `package.json` has that name and version 0.0.1.
+      Leave it unapproved: npm keeps the name with a `0.0.0-stage` of its own, and CI publishes the version in the repository"
   - do: "something was renamed or removed: search the tree for the old name again; the empty result, or why a hit stays, goes into the report"
   - do: "a key of the settings: the code lands first; `starci host config set <key> <value>` writes it once every copy of the CLI on this computer knows it"
   - do: "landing applies nothing to a machine: a file of `infra/` or the pin of an image is put there by the flow `computer` or `server`; name in the report what still has to be"

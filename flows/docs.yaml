@@ -3,8 +3,8 @@ paths: ["<app>/.starcistacks/concepts/**", "<app>/docs/**", "<app>/be/docs/**", 
 after: [data, stack, package, be, fe-logic, fe-ui]
 guideline:
   - { know: "what a concept holds, how it is laid out, and how it is changed", where: project/concept, missing: stop }
-  - { know: "which record of the product says what, and who may write it", where: project/work, missing: stop }
-  - { know: "what a documentation site holds, its languages, and what a page may cite", where: project/docs, missing: stop }
+  - { know: "only when a file of `.starcistacks/` is written: which record of the product says what, and who may write it", where: project/work, missing: stop }
+  - { know: "only when `hfs.json` declares a site under `docs.sites` and a page of it tells of what changed, or is what you write: what a site holds, its languages, and what a page may cite", where: project/docs, missing: stop }
 steps:
   - do: read what the code does now, and the concept of every folder the text speaks of
   - do: ask the owner for a business rule nobody has settled; it is never written from a guess

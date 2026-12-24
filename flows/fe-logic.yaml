@@ -3,7 +3,7 @@ paths: ["<app>/fe/**/*.ts"]
 after: [package, be]
 guideline:
   - { know: "where the data is kept, when it is read again, and how a push from the server reaches it (`code/fe/realtime`)", where: code/fe/data, missing: stop }
-  - { know: "how the server is called, and with which types; what a person enters and sends also takes `code/fe/form`", where: code/fe/transport, missing: stop }
+  - { know: "how the server is called, and with which types; what a person enters and sends, also one field added to a form that stands, takes `code/fe/form` too", where: code/fe/transport, missing: stop }
   - { know: "how a failure is kept, thrown and worded", where: code/fe/error, missing: stop }
   - { know: "which status a region gets while it waits and when it failed", where: code/fe/status, missing: stop }
   - { know: "how the languages, their routes and formats are set up, and how code asks for a text", where: code/fe/i18n, missing: stop }
@@ -14,7 +14,8 @@ steps:
   - do: "read how it works today: the route, the hook, its key, and the operation behind it"
   - do: an operation the server lacks is written first (`flows/be`), its contract with it
   - run: starci npm run codegen --kind build
-  - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
+  - do: "write the operation, then the hook that owns the read or the command, then the form or the route that uses it. A form that takes one field more and does not live in its form
+      hook yet moves there whole, in this change (`code/fe/form/form-hook`)"
   - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
   - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is
       edited in the same change, by `flows/docs`"

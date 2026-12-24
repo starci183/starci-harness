@@ -1,6 +1,8 @@
 steps:
   - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator
       names (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
+  - do: "open each file your table names once more, now that the change stands, and hold the change against it, sentence by sentence: what it asks to do, to prove, to ask or to name.
+      What is not done is done now, or the report names it with its reason"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
   - do: "the stage drew a screen: `git log --reverse --stat --format=%h origin/<branch>..` shows the canvas in a commit before the first one of that screen's code. It does not: hold the
       code against each frame now, mend what differs, and say in the report that it was coded before it was drawn"

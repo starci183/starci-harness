@@ -36,7 +36,7 @@ steps:
       `starci vps build-key add <id> --repo <owner>/<name>` (`list`, `remove`); `starci vps seal <id> --member <file> --key <KEY> --armor <file>` (a value the server made);
       `starci app secret server-key --env <env>/<stack>` (its own identity); `starci app alerts --env <env>/<stack> --owner @<name>`
       (the bot of an app: the owner gives its token, it writes at once and has no `--execute`; then the owner opens the bot and starts it)"
-  - do: "a live credential: change it at the declared member and by the grant of the one who uses it. The login of a database on a cluster:
+  - do: "a live credential: change it at the declared member and by the grant of the one who uses it; the old one is retired last, once the new one is proven (`project/secrets/rotation`). The login of a database on a cluster:
       `starci app stack rotate-login --env <env>/<stack> --role <login> --secret <name> --keys <KEY1,KEY2> --db-service <name>`.
       The key CI deploys with: `starci app stack ci-key --env <env>/<stack>` prints the steps of the owner"
   - do: "a plan of infrastructure (`machine/vps/plan-review`): show it first, and apply exactly that plan"

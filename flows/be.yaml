@@ -19,7 +19,12 @@ steps:
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
   - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them; an api, a webhook and a cli group also name the
       domain service they call, `--service <Class>=<its module>`, such as `OrdersService=@modules/domain/orders`. The files of a reactor, a saga, a projection or a realtime channel you
-      write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
+      write yourself. The first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`) and brings the integration specs the `proof` of its folder names, as
+      `code/be/queues/proof`"
+  - do: "a door open to anybody takes one reason of a closed list (`code/be/api-auth/public-reason`); none fits: ask the owner for a new one before you write the door, and never borrow another"
+  - do: "an outside provider: read its documentation as it is today before you design, and note the source and the date (`project/work/integration-research`)"
+  - do: "a field or an operation that is published goes, gets another name or becomes required: what is there stays beside the new one for one release (`code/be/transport/evolve`), and
+      the report names what the next release takes away"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
   - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is

@@ -11,9 +11,13 @@ steps:
   - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and the tokens of the canvas are made anew
       (`media/brand/canvas-tokens`). Every picture of an older version then takes the steps below, and the screens that show the brand are looked at and reviewed like changed ones
       (`media/ui-change/order`): put that stage into the plan now"
+  - do: "the typeface changed: the font module of each front end takes it (`media/brand/typeface-module`, by `flows/fe-logic`), and the proof is the page as dev serves it: the computed
+      `font-family` is the new one and the console shows no policy error (`media/brand/typeface-proof`)"
   - do: "write `.starcistacks/brand/shots/<name>.yaml`. A picture in use that is drawn anew gets a new key, and the code that shows it changes in the same stage (`media/statics/redraw-key`)"
   - run: starci app draw <name>
   - do: "read the prompt it prints: where two painters would paint two different pictures and it matters, the shot says more"
   - run: starci app draw <name> --execute    # through the Codex signed in on this computer; without one stop and say so, there is no other road
   - do: "look at the picture at full size against the list the command prints. One item fails: change the shot or the brand, then `starci app draw <name> --execute --redraw`"
+  - do: "show it to a person who may say yes: `approvedBy` in its prompt file takes the name of who looked, on their word and never yours; until then it stays `null`, a draft
+      (`media/brand/look`)"
   - do: "commit the `.webp` with its prompt file, never the large PNG beside it (`media/brand/picture-files`)"
