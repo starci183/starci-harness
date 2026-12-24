@@ -4,7 +4,7 @@ rows:
   - row: commit
     when: the command is the one main action of the page or the open layer
     use: Button
-    how: "visible, `variant=\"primary\"` (CTA-1)"
+    how: "visible, `variant=\"primary\"` (`ui/structure/action/primary-count`)"
     not: { DropdownMenu: "the next step would be hidden" }
     story: page-examples-core--list
     check: lint `starci-fe/single-commit-per-render`

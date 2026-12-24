@@ -51,7 +51,7 @@ rows:
   - row: sections
     when: parts with separate tasks, each under its own heading
     use: Grid
-    how: "`kind=\"sections\"` of `Section`s; an app's report page stacks them in one column instead, so the eye goes one way (LAYOUT-5)"
+    how: "`kind=\"sections\"` of `Section`s; an app's report page stacks them in one column instead, so the eye goes one way (`ui/structure/region/page-frame`)"
     not: { SurfaceCard: "a card promises one object, a part of the page is none" }
     story: frames-grid-relations--working-sections
     check: lint layout-two-axis

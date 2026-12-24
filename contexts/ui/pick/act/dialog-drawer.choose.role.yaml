@@ -28,7 +28,7 @@ rows:
   - row: page
     when: the task has headed sections or steps, or would open one more layer from inside a layer
     use: Page
-    how: "its own route with a `Form` (steps: `wizard.choose.role`); a page, then one layer, never a third level (LAYOUT-7)"
+    how: "its own route with a `Form` (steps: `wizard.choose.role`); a page, then one layer, never a third level (`ui/structure/fold/place-of-a-part`)"
     not: { Drawer: "a large form in a sheet scrolls inside a scroll", Dialog: "one stray press and a long form is lost" }
     see: wizard.choose.role
     story: page-examples-core--form-to-fill

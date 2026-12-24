@@ -34,4 +34,4 @@ rows:
     when: anywhere inside a working page (a section, a list, a panel)
     use: none
     how: a working page carries no art; a picture that states a fact is an Image
-    not: { Illustration: "it pushes the work down and says nothing (DISCIPLINE-3)" }
+    not: { Illustration: "it pushes the work down and says nothing (`ui/structure/rank/signature-moment`)" }

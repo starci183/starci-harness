@@ -13,7 +13,7 @@ rows:
     use: FinishScreen
     how: a job screen with no navigation, its buttons at the bottom
     not: { Dialog: "the best moment of the lesson, over a dimmed question" }
-    story: page-examples-offset-pop--lesson-finished
+    story: page-examples-offset-pop--finish
     check: "type: `ticket` and `primaryAction` required"
   - row: earned
     when: the progress of one chapter of at most six steps
