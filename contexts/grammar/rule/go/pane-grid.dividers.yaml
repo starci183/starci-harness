@@ -1,5 +1,6 @@
 id: pane-grid.dividers
 ask: What separates the panes of a grid?
 scope: every grammar
-answer: "One divider between neighbours and no gap, at the weight of every other divider: none on an outer edge."
+answer: No gap, never two lines, and no line on an outer edge. Whether one line parts two neighbours is the family's.
+see: [ core.look.ground.region-line, offset-pop.look.ground.region-line ]
 view: { page: contract.md, heading: PaneGrid, order: 10 }

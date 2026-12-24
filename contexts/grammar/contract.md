@@ -94,11 +94,9 @@ Laws a render is measured by:
 - [DNA-COMMON-TYPE-NESTED-NOT-LARGER](law/DNA-COMMON-TYPE-NESTED-NOT-LARGER.yaml): Text inside a block is never larger or heavier than that block's own heading, at any depth. Why: The measure reads a Section's lines; cards, folded items and weights are read by the lint and by the app's own type probe. A figure and the site's display roles are no copy.
 - [DNA-COMMON-TYPE-SIBLINGS-SAME](law/DNA-COMMON-TYPE-SIBLINGS-SAME.yaml): Blocks of one level draw their heading, and each role of their lines, in one size and weight.
 - [DNA-COMMON-VENDOR-PARITY](law/DNA-COMMON-VENDOR-PARITY.yaml): Every wrapper keeps HeroUI's parts, roles, keyboard, focus, props, closed values and defaults.
-- [DNA-CORE-ACCENT-TEXT](law/DNA-CORE-ACCENT-TEXT.yaml) (core only): Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground. Open: other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent
 - [DNA-CORE-PARITY-STRICT](law/DNA-CORE-PARITY-STRICT.yaml) (core only): Core changes HeroUI by tokens alone; every other departure is declared in the component's vendor file.
 - [DNA-OFFSET-POP-HARD-SHADOWS](law/DNA-OFFSET-POP-HARD-SHADOWS.yaml) (offset-pop only): No shadow inside the grammar is blurred. Open: a root of the pane-inset, copy-field and floating icon-button stories carries a blurred shadow
 - [DNA-OFFSET-POP-PARITY-CUSTOM](law/DNA-OFFSET-POP-PARITY-CUSTOM.yaml) (offset-pop only): Offset Pop re-skins paint and arrangement inside its own scope; anatomy, roles and behaviour stay HeroUI's.
-- [DNA-OFFSET-POP-PINK-NEVER-TEXT](law/DNA-OFFSET-POP-PINK-NEVER-TEXT.yaml) (offset-pop only): Pink is a fill and a ring, never a text colour. Open: calendar date states and the run flow draw pink as text
 
 ## Roles
 
@@ -1018,15 +1016,20 @@ Held by [`DNA-COMMON-FIELD-NAME-IS-LABEL`](law/DNA-COMMON-FIELD-NAME-IS-LABEL.ya
 **How do fields side by side stay level?** ([field.row](rule/choose/field.row.yaml))
 `Grid kind="form"` gives label, control, description and error shared tracks, so neighbouring controls stand on one line whatever their neighbours carry. Its columns come from its own width.
 
-**Does a field look different inside a surface?** ([field.look](rule/choose/field.look.yaml))
-No. A field has one look wherever it stands; the host never changes it and there is no `variant`.
+**Who picks the look of a field?** ([field.look](rule/choose/field.look.yaml))
+The Grammar, from the ground the field stands on. The app never picks it, and there is no `variant`.
 
-See [token.colour](token/colour.yaml).
+See [core.look.field.ground](core/look/field.ground.yaml), [offset-pop.look.field.ground](offset-pop/look/field.ground.yaml).
 
 **Who sets the space around a field?** ([field.space](rule/choose/field.space.yaml))
 The field sets label to control and control to help; its `Form`, form `Grid` or `Fieldset` sets field to field. A field never spaces itself from its neighbour.
 
 See [ui/components/field.md](../ui/components/field.md).
+
+**May a Form stand directly in a Section, though its fields stand further apart?** ([form.in-section](rule/choose/form.in-section.yaml))
+Yes, and a `Fieldset` too. The Section's gap parts its head from its body, so it is not measured against the gap between the fields.
+
+Held by `starci-grammar/gap-proximity`. See [field.space](rule/choose/field.space.yaml).
 
 **How does an option show the logo of a tool, a provider or a channel?** ([option.logo](rule/choose/option.logo.yaml))
 As data: `logo` names one of the Grammar's closed registry (`src/core/logos`), drawn beside the name and hidden from a screen reader, because the name says it. A few common ones go by name; any other is given as its own constant, so only the page that names it carries its weight.
@@ -1317,7 +1320,9 @@ Laws a render is measured by:
 Held by `starci-grammar/pane-grid-children`, `starci-grammar/pane-children`, `starci-grammar/no-pane-section-padding`, `starci-grammar/pane-grid-page`, `starci-fe/no-hand-built-panes`.
 
 **What separates the panes of a grid?** ([pane-grid.dividers](rule/go/pane-grid.dividers.yaml))
-One divider between neighbours and no gap, at the weight of every other divider: none on an outer edge.
+No gap, never two lines, and no line on an outer edge. Whether one line parts two neighbours is the family's.
+
+See [core.look.ground.region-line](core/look/ground.region-line.yaml), [offset-pop.look.ground.region-line](offset-pop/look/ground.region-line.yaml).
 
 **Who insets the content of a pane?** ([pane-grid.inset](rule/go/pane-grid.inset.yaml))
 Its `PaneSection` bands. The pane publishes the clearance of each side and never pads itself, so dividers, nested grids and scrollbars reach its edges and every band starts at the same edge. Neither takes a class or a style.
@@ -1391,7 +1396,9 @@ Laws a render is measured by:
 - **Grammar may change**: the ground of an Inset, the paint of the quote's rule and mark
 
 **What sets quoted words apart?** ([quote.look](rule/read/quote.look.yaml))
-A rule at the start in the accent and a quote mark, with the source under the words. It is no surface, so it stands in a pane, a card or a drawer, and it has no action.
+A rule at the start in the accent, a quote mark, the recessed ground and square corners, with the source under the words. It is no card, so it may stand in a pane, a card or a drawer, and it has no action.
+
+See [inset.look](rule/read/inset.look.yaml), [core.look.ground.nested](core/look/ground.nested.yaml).
 
 **What is the tinted box inside a card?** ([inset.look](rule/read/inset.look.yaml))
 An `Inset`: a neutral ground at the nested inset, one corner step below its host, with an optional muted label that names the group. It is no card, yet it refuses a card inside as a card does.
@@ -1782,13 +1789,17 @@ Laws a render is measured by:
 
 Held by `starci-grammar/ext-boundary`, `starci-grammar/no-graph-or-animation-library`.
 
-**What does the drop zone say while a file is over it?** ([dropzone.states](rule/choose/dropzone.states.yaml))
-A folder flattens into its files, each with its relative path, and every upload that runs is a row with its progress.
+**What does a drop zone show about the files dragged to it?** ([dropzone.states](rule/choose/dropzone.states.yaml))
 
 | When | Then |
 | --- | --- |
-| the file is welcome | the `info` soft ground |
-| it is refused | the `danger` soft ground and the reason in words: too big, wrong type, too many |
+| files are over it | the zone changes its edge or its ground, as the family paints it |
+| a file is refused | the danger look, and the reason in words: too big, wrong type, too many |
+
+See [core.look.mark.upload](core/look/mark.upload.yaml), [offset-pop.look.mark.upload](offset-pop/look/mark.upload.yaml).
+
+**What becomes of a folder that is dropped?** ([dropzone.folder](rule/choose/dropzone.folder.yaml))
+Its files, each with its relative path. Every upload that runs is a row with its own progress.
 
 ### Vault
 

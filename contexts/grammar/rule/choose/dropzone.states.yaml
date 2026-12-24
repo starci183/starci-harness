@@ -1,8 +1,8 @@
 id: dropzone.states
-ask: What does the drop zone say while a file is over it?
+ask: What does a drop zone show about the files dragged to it?
 scope: every grammar
-answer: A folder flattens into its files, each with its relative path, and every upload that runs is a row with its progress.
 rows:
-  - { when: the file is welcome, then: the `info` soft ground }
-  - { when: it is refused, then: "the `danger` soft ground and the reason in words: too big, wrong type, too many" }
+  - { when: files are over it, then: "the zone changes its edge or its ground, as the family paints it" }
+  - { when: a file is refused, then: "the danger look, and the reason in words: too big, wrong type, too many" }
+see: [ core.look.mark.upload, offset-pop.look.mark.upload ]
 view: { page: contract.md, heading: Upload, order: 10 }

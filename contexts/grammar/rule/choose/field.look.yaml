@@ -1,6 +1,6 @@
 id: field.look
-ask: Does a field look different inside a surface?
+ask: Who picks the look of a field?
 scope: every grammar
-answer: No. A field has one look wherever it stands; the host never changes it and there is no `variant`.
-see: [ token.colour ]
+answer: The Grammar, from the ground the field stands on. The app never picks it, and there is no `variant`.
+see: [ core.look.field.ground, offset-pop.look.field.ground ]
 view: { page: contract.md, heading: Input, order: 30 }

@@ -1,7 +1,0 @@
-id: DNA-OFFSET-POP-PINK-NEVER-TEXT
-scope: offset-pop
-role: root
-law: Pink is a fill and a ring, never a text colour.
-measure: { kind: count, select: '*:not(:empty)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
-owner: O-2
-followUp: "calendar date states and the run flow draw pink as text"

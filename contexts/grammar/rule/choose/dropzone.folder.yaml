@@ -1,0 +1,5 @@
+id: dropzone.folder
+ask: What becomes of a folder that is dropped?
+scope: every grammar
+answer: Its files, each with its relative path. Every upload that runs is a row with its own progress.
+view: { page: contract.md, heading: Upload, order: 20 }

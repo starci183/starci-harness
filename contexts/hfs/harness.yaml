@@ -759,7 +759,6 @@ slots:
         - contexts/stack/pins.yaml
         - contexts/hfs/slots.yaml
         - contexts/hfs/rules.yaml
-        - contexts/grammar/contract.yaml
         - contexts/stack/fe.yaml
       how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
     holds: generated runtime copies and generated modules a package ships

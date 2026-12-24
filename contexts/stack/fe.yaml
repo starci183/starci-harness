@@ -243,7 +243,7 @@ concerns:
     packages: ['@starci/eslint-grammar']
     home: [fe.tool-config]
     forbids: []
-    why: the selected grammar's API lint beside the universal canon (grammar/contract.yaml names the package).
+    why: the selected grammar's API lint beside the universal canon (grammar/index.yaml names the package).
   - id: framework-support
     tier: opt
     packages: [server-only, rxjs]

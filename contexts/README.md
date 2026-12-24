@@ -18,13 +18,13 @@ name). [README.md](../README.md) is the overview and says how it works.
 | [hfs/](hfs/README.md) | which file may lie where? [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
 | [code/](code/README.md) | how is this piece of code written? [fe](code/fe/README.md), [be](code/be/README.md) | an agent before coding a slot; a generator reads the front matter (`slots`, `files`) |
 | [ui/](ui/README.md) | what is on this screen, and how is it arranged? [think.md](ui/think.md) is the way in, [audit.md](ui/audit.md) how a picture is judged, [pick/](ui/pick/index.yaml) one file per choice between components | spec, drawing and implementing agents, the auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
-| [grammar/](grammar/README.md) | how does a grammar draw it? Per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; [contract.yaml](grammar/contract.yaml) as data; what HeroUI ships and a grammar must keep ([heroui.md](grammar/heroui.md), [wrappers.yaml](grammar/wrappers.yaml)) | authoring agent, grammar author; the conformance and parity gates |
+| [grammar/](grammar/README.md) | how does a grammar draw it? Per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; what every grammar provides ([contract.md](grammar/contract.md)); what HeroUI ships and a grammar must keep ([heroui.md](grammar/heroui.md)). Each truth is one yaml file, and the pages are written from them | authoring agent, grammar author; the conformance and parity gates |
 | [stack/](stack/README.md) | which library, at which version? [fe.yaml](stack/fe.yaml), [pins.yaml](stack/pins.yaml) | canon lint, pin gate, scaffolder |
 | [update/](update/README.md) | what do I read before I change the harness or the Grammar, or an app takes a new version? | whoever is about to change something |
 | [media/](media/film.md) | how is a film about a product made? | whoever films a demo |
 
 Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
-`grammar/contract.yaml`, `grammar/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
+`grammar/index.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
 `stack/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
 reasoning for an agent.
 

@@ -1,6 +1,7 @@
 id: quote.look
 ask: What sets quoted words apart?
 scope: every grammar
-answer: A rule at the start in the accent and a quote mark, with the source under the words. It is no surface, so it stands in a pane, a card or a
-  drawer, and it has no action.
+answer: A rule at the start in the accent, a quote mark, the recessed ground and square corners, with the source under the words. It is no card, so it
+  may stand in a pane, a card or a drawer, and it has no action.
+see: [ inset.look, core.look.ground.nested ]
 view: { page: contract.md, heading: Quote, order: 10 }
