@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Fixed: `starci-grammar/gap-proximity` no longer refuses a `Form` or a `Fieldset` directly in a `Section`: that is how a form stands on a page (`card.md`), and the section's 12 is its head to its body, not a gap between fields.
+
 ## 0.64.18 - 2026-12-24
 
 - Changed: one Grammar lint package. `@starci/eslint-grammar-common`, `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` are this package, `@starci/eslint-grammar`; its factories are `grammarConfig` and `grammarPackagesConfig` and take the family from the hfs view (no `family` argument). Rules, ids, levels and finding codes are unchanged. There is no re-export under the old names.

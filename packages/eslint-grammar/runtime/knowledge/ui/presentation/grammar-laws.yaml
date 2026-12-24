@@ -21,7 +21,8 @@ rules:
         when: A Grammar layout element (Stack, Cluster, PaneSection, Section, Grid, Form) sits directly inside another
         assert: |-
           The child's gap role is at least one step below its parent's (identity 4 < inline 8 < row 12 < section 24 <
-          region 32). A field stack (fields 24 apart) inside a Form or a Drawer body is the Field rule's own rhythm.
+          region 32). A field stack (fields 24 apart) inside a Form or a Drawer body is the Field rule's own rhythm. A Form or a Fieldset directly in a Section is
+          a form on a page: the section's 12 is its head to its body.
   - id: LIST-ONE-LOOK
     title: A list is one thing, flat rows on the surface, never a card
     governs: Every list of rows, on the page canvas, in a card body, a drawer, a dialog, a pane band or a rail.

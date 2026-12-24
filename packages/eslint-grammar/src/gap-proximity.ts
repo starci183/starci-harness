@@ -24,6 +24,9 @@ import type { Context, Node } from "./lib/types.ts"
  *   ComboBox, Autocomplete, CheckboxGroup, RadioGroup, Switch, DatePicker, DateField, TimeField,
  *   SearchField, Slider, CopyField, Fieldset, Field), directly inside a `Form` or a `Fieldset` (a Drawer body is
  *   a reset already). Fields stand 24 apart; that is the Field rule's own rhythm.
+ * - A `Form` or `Fieldset` directly in a `Section`: a form on a page. A Section's 12 is its head to its body, not a gap between the things
+ *   in the body, so the fields' 24 reads against the sections around it, and the heading still stands nearer its first field than a field to
+ *   the next.
  * - `Grid kind="main-rail"`: nothing in it is compared with it, and it is not compared with a region parent. It fixes
  *   its own role and region is the top of the scale, so there is nothing to step down to.
  * - The props of a Grid (`main`, `rail`, `featured`...) are not children.
@@ -169,6 +172,8 @@ export const gapProximity: Rule.RuleModule = defineRule({
         if (parent.name === 'Grid kind="main-rail"' || child.name === 'Grid kind="main-rail"') return
         // A field stack (fields 24 apart) is the Field rule's own rhythm inside a Form or a Fieldset.
         if (child.name === "Stack" && child.role === "section" && (containerName === "Form" || containerName === "Fieldset") && holdsOnlyFields(context, element)) return
+        // A form on a page is a Section and a Form (card.md): the Section's gap is head to body, the Form's is field to field.
+        if (containerName === "Section" && (child.name === "Form" || child.name === "Fieldset")) return
         const target = below(parent.role)
         const advice = target === null
           ? `\`${parent.name}\` is the narrowest role: split the parent instead of nesting inside it.`
