@@ -166,7 +166,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | `EmptyNotice`, `FileDropzone` | line to action row | 24 on every side | none | `title`, `action` |
 | `MessageBubble` | avatar to bubble inline; one sender identity, a sender change row, a day divider section (G5) | 12 inline, 8 block | none | the thread's order |
 | `Meter` | label to value inline; header to bar identity | 0 | none | `value` |
-| `Button` sm / md / lg | glyph to label inline | 8 / 12 / 24; with a glyph 12 / 16 / 16 on both sides, the vendor's measure ([button](components/button.md#icon-measures)) (h 32 / 40 / 48) | none | `size` at most |
+| `Button` sm / md / lg | glyph to label inline | 8 / 12 / 24; with a glyph 12 / 16 / 16 on both sides, the vendor's measure ([button](../grammar/contract.md#button)) (h 32 / 40 / 48) | none | `size` at most |
 | Field (every control) | label to control inline (8); control to help, error or counter identity (4); field to field section (24), set by the `Form` or field stack, never by a field; `Fieldset` legend to fields 8, fields to actions 24 | 12 (h 40) | none | `label`, `description` ([field](components/field.md)) |
 | `Chip`, `Tag` | inline in a set; inline when it wraps | vendor 8, derived block | none | the set |
 | `Badge` | dot to text identity | vendor 8, block 0 | none | `children` |

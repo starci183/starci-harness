@@ -149,7 +149,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: The model: one contract, composed implementations · Files · Who owns what · Reading order for an author · Grammar lint
 - [grammar/common.md](../grammar/common.md) · 30 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · Fragment · Idioms · Playbook shapes · Lint
-- [grammar/contract.md](../grammar/contract.md) · 86 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammar/contract.md](../grammar/contract.md) · 90 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
 - [grammar/contract.yaml](../grammar/contract.yaml) · 147 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 155 more
@@ -269,7 +269,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/button.md](../ui/components/button.md) · 21 KB — Contract: Button.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Send a link to a service (`ShareTargets`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
+  - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Send a link to a service (`ShareTargets`) · Icon and size · Rules · Icons inside Grammar are outline · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
 - [ui/components/calendar-day.md](../ui/components/calendar-day.md) · 1 KB — Name one date's region without selecting a date.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/card.md](../ui/components/card.md) · 16 KB — Contract: Card.
@@ -334,8 +334,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Leading icon · Compact · Rules
 - [ui/components/sidebar.md](../ui/components/sidebar.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · The tone of a count · The count of the "more" item · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
-- [ui/components/tabs.md](../ui/components/tabs.md) · 15 KB — Contract: Tabs.
-  - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
+- [ui/components/tabs.md](../ui/components/tabs.md) · 12 KB — Contract: Tabs.
+  - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
 - [ui/components/text.md](../ui/components/text.md) · 11 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.

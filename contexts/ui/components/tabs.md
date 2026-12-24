@@ -62,20 +62,7 @@ in view. Stories `Mobile standard 2 (0.64.65)/Tabs: *`.
 `Tabs kind="filter" shape="pill"` draws a filter strip as pills on a track. The decision: there is ONE pill look in the grammar, HeroUI's primary variant (the track and the pill) that `appearance="primary"` already draws, so the filter pill reuses that drawing and adds none; `shape` only picks which of the two looks a filter strip wears. The underline stays the default and the answer for tabs of statuses that stay in a table's `Section` filter row; the pill is for a short row of PRESETS (saved views: "All", "Mine", "Overdue") where choosing reads as picking a view. What a filter strip has stays (a `count` chip per tab, `isAttention`, the sideways scroll with the selected tab always visible, never a "+n" fold); what the pill has stays (no line under it). `appearance="primary"` is still the mode or period switch of two to four options with no count and no destination (R380); `shape="pill"` needs `kind="filter"` (a development error otherwise). Story `Navigation & Data/Filter pills (0.46.2)`.
 
 ## Size
-No size prop: the bar lands on `md` ([../scale.md](../scale.md)). Every tab is 14 with a 40 high target (the control step) and one
-selected weight, 500, plus the underline, whatever the layer: page tabs, region tabs, filter tabs and the pill alike; the one smaller step is level 2 in the
-toolbar tier (32 high, the same text), told by its position under the level-1 line (FONT-7 in
-[../presentation.md](../presentation.md#type); measure `check:type`, `packages/grammar/scripts/check-type-roles.mts`). A set is never drawn one size smaller than the set above it; the layer is
-told by position and by the separator, not by type size, so a second row never reads as a footnote of the first. The pane line rule: region tabs inside a pane (a `Tabs` strip that ends a `PaneSection`) sit on ONE full-width separator, the
-band's bottom edge through the pane inset; the strip draws no short line of its own, no padding stands under it, and the
-neighbouring pane loses its block-start border, so there is no second border 12px lower. A tab
-without a leading glyph always shows its label, at every width. Overflowing tabs scroll with edge carets (OVERFLOW-4), and the
-selected tab opens fully in view on the first render and on every change of the selection, the list or the box: clear of the carets'
-gutter and of the strip's fading edge on a side where more tabs wait, centred when it is wider than that room.
-
-A command that belongs at the end of a strip (an "Add region" button) is the strip's `end` slot, inside the strip frame
-after the tabs and centred in its height, so the strip's line (its own, or the page band's) spans the full column under it;
-a `Cluster` placed beside the strip for this is refused by review, because it cuts the line.
+No size prop. The bar, the line, the scrolling strip and the space under it are the contract's ([Tabs](../../grammar/contract.md#tabs)).
 
 ## States
 Selected is a persistent value with a non-colour cue (indicator geometry); hover and focus never carry it
@@ -93,18 +80,6 @@ controlled selection and its panel.
 - **App author decides:** the items, their labels and panels, whether page tabs reflect the URL. Tabs that reflect
   the URL are link tabs: every item carries its `href`, and a server page passes them as data with no
   `selectedKey` or `onSelect`; other tabs are controlled by `selectedKey` and `onSelect`.
-
-## The second layer
-Spacing under a tab line (`--grammar-tab-line-gap`, 16): under a `Page` header that carries row 1 alone, the body starts 16 below the band's bottom
-border (the line the page tabs stand on), not a region step. Owner: `packages/grammar/src/common/styles.css` (the page body rule beside `--grammar-tab-line-gap`).
-
-The second layer is row 2 of the tuple, drawn on the toolbar tier (owner 2026-12-02): inside the sticky band, 8 under row 1's line, its compact filter
-tabs (32 high, no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
-above the band's closing hairline; the list follows 8 below that line. `header.subTabs` is a deprecated alias of `tabs[1]`. A level-2 strip never stands loose in the
-page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a
-`Page`, `Pane` or `PaneSection` outside a header row of its own or, `kind="filter"`, a `Section`'s `filter` row ([list-table.md](list-table.md) "Filter row").
-
-A strip wider than its box scrolls to bring the selected tab into view and stops at the start of a tab: what is left of the one before is never a bare count. With the first tab selected it stands at the very start. A strip the reader scrolled stays where they put it until the selection or the window changes. A page control stands only when the tabs are wider than the room the strip has without the control's gutter.
 
 ## Rules
 STATE-6, CTA-1, ACCENT-3, HIERARCHY-3. Lint: `starci-grammar/tabs-switch-zone`, `starci-grammar/tabs-depth`, `starci-grammar/tabs-in-well`,

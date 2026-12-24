@@ -164,12 +164,14 @@ never takes both, which the types refuse, and a typed arrow in the label or an a
 by lint `button-arrow`. `EmptyNotice` `actionEndArrow` and `ItemAction.endArrow` carry the same on a notice's action and a
 row or tile's action.
 
+A Button with a start icon or an end arrow uses HeroUI v3's padding: 12 (sm) or 16 (md, lg) on both sides, gap 8, a -2px inline margin on the icon. Its icon follows its height (the icon size table, `packages/grammar/src/common/ramps.css`): 20 in a 40 (md) or 48 (lg) button at every width, 16 in a 32 (sm) one; an IconButton the same (20 at md, 16 at sm). Enforcer: story `Controls/Button icon sizes`.
+
 ### Tabs
 
 Tabs switch whole panels; each tab owns its panel. HeroUI's `primary` is a segmented pill on a soft track and its
-`secondary` is an underline bar; the contract keeps those names one to one. Page tabs, region tabs inside a surface and
-filter tabs over a collection (`kind="filter"`) take the underline, with the first label on the content edge; `primary` is
-only the switch of a mode or period of the same data, two to four options, as the `action` of the `Section` that holds that data or a row's `control`. Every label is
+`secondary` is an underline bar; the contract keeps those names one to one. Page tabs, region tabs and filter tabs
+(`kind="filter"`) take the underline, with the first label on the content edge (which look a choice takes:
+[tabs.choose.role](../ui/components/tabs.md#choose)). Every label is
 one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two tab rows, written as one tuple
 `Page header.tabs: [views] | [views, filter]` (owner 2026-12-02): row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
 with no full-width line of its own (`header.subTabs` is a deprecated alias of `tabs[1]`; a region set inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
@@ -184,6 +186,32 @@ milliseconds, with optional `isPaused`): `Tabs` cycles through enabled tabs on t
 filling progress line automatically (replacing the static selected underline), and pauses on pointer hover, focus inside
 the strip, a hidden document, `isPaused`, and `prefers-reduced-motion: reduce` (where the active tab shows a static mark).
 When an external player owns the clock, items may instead pass per-tab `progress` (`0..1`).
+
+No size prop: the bar lands on `md` ([ui/scale](../ui/scale.md)). Every tab is 14 with a 40 high target (the control step) and one
+selected weight, 500, plus the underline, whatever the layer: page tabs, region tabs, filter tabs and the pill alike; the one smaller step is level 2 in the
+toolbar tier (32 high, the same text), told by its position under the level-1 line (FONT-7 in
+[ui/presentation](../ui/presentation.md#type); measure `check:type`, `packages/grammar/scripts/check-type-roles.mts`). A set is never drawn one size smaller than the set above it; the layer is
+told by position and by the separator, not by type size, so a second row never reads as a footnote of the first. The pane line rule: region tabs inside a pane (a `Tabs` strip that ends a `PaneSection`) sit on ONE full-width separator, the
+band's bottom edge through the pane inset; the strip draws no short line of its own, no padding stands under it, and the
+neighbouring pane loses its block-start border, so there is no second border 12px lower. A tab
+without a leading glyph always shows its label, at every width. Overflowing tabs scroll with edge carets (OVERFLOW-4), and the
+selected tab opens fully in view on the first render and on every change of the selection, the list or the box: clear of the carets'
+gutter and of the strip's fading edge on a side where more tabs wait, centred when it is wider than that room.
+
+A command that belongs at the end of a strip (an "Add region" button) is the strip's `end` slot, inside the strip frame
+after the tabs and centred in its height, so the strip's line (its own, or the page band's) spans the full column under it;
+a `Cluster` placed beside the strip for this is refused by review, because it cuts the line.
+
+Spacing under a tab line (`--grammar-tab-line-gap`, 16): under a `Page` header that carries row 1 alone, the body starts 16 below the band's bottom
+border (the line the page tabs stand on), not a region step. Owner: `packages/grammar/src/common/styles.css` (the page body rule beside `--grammar-tab-line-gap`).
+
+The second layer is row 2 of the tuple, drawn on the toolbar tier: inside the sticky band, 8 under row 1's line, its compact filter
+tabs (32 high, no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
+above the band's closing hairline; the list follows 8 below that line. `header.subTabs` is a deprecated alias of `tabs[1]`. A level-2 strip never stands loose in the
+page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a
+`Page`, `Pane` or `PaneSection` outside a header row of its own or, `kind="filter"`, a `Section`'s `filter` row ([list-table](../ui/components/list-table.md) "Filter row").
+
+A strip wider than its box scrolls to bring the selected tab into view and stops at the start of a tab: what is left of the one before is never a bare count. With the first tab selected it stands at the very start. A strip the reader scrolled stays where they put it until the selection or the window changes. A page control stands only when the tabs are wider than the room the strip has without the control's gutter.
 
 ### Removable filter chips
 
