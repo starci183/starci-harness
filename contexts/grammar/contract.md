@@ -343,6 +343,17 @@ piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
   and own their look in their own stylesheet sections with no look props (`band`,
   `line`, `divided`) and no parent-to-child descendant overrides.
 
+`ScrollStage` (`core/frame/ScrollStage`, `common/components-scroll-stage.css`) sizes its scroll runway from the
+discrete `steps` count and draws its progress indicator from `48rem`; under reduced motion the runway collapses to its
+natural height, the frame unpins, the dots are hidden and `onReducedMotionChange` tells the stage content to render its
+still layout.
+
+`LayerStack` (`core/composite/LayerStack`, `common/components-layer-stack.css`) takes its layers top first and paints
+them bottom first (the DOM reverses them, so no layer carries a z-index), each placed by its share of the stack
+(`--grammar-layer-stack-position`) between the packed and the spread offsets of `ramps.css` "LAYER STACK", mixed by
+`spread`. With motion allowed the layers ease between steps in the reveal time and float gently in turn, and the
+`activeId` layer slides out (`--grammar-layer-stack-slide`, `-grow`) over an accent halo.
+
 ### Graph tile and avatar convergence
 
 Diagram logo chips (`LogoChip`) and edit chips in `core/ext/graph` compose `IconTile` directly; `MermaidDiagram`
@@ -372,6 +383,9 @@ below it, and optional `label` names the region for assistive technology. It acc
 look props, and resets surface nesting for its inner stage so real Grammar screens render cleanly inside demos and
 showcases.
 
+Source: `src/core/frame/ProductFrame`, stylesheet `src/common/components-product-frame.css`. Families inherit the
+frame through Common's root tokens.
+
 ### Editor menus (`CaretMenu` and `SelectionToolbar`)
 
 `CaretMenu` and `SelectionToolbar` are `branch`-tier floating overlays (`NoChildren`) for rich text editors.
@@ -383,6 +397,10 @@ optional viewport `anchor` coordinates to portal into the nearest `.grammar-comm
 viewport, or omit `anchor` when hosted inside an editor-managed portal, and accept no `className`, `style` or look
 props.
 
+Source: `src/core/branch/CaretMenu` and `src/core/branch/SelectionToolbar`, stylesheet
+`src/common/components-editor-menus.css`; the overlays are painted over `--overlay`, `--grammar-border-edge`,
+`--grammar-radius-surface` and `--grammar-shadow-popover`.
+
 ### Wizard
 
 `Wizard` is a `composite`-tier multi-step flow (`NoChildren`) that owns the step state machine, progress indicator,
@@ -392,6 +410,9 @@ It composes `Stepper`, `Heading`, `Text` and `Button` without re-skinning them: 
 completion state work either uncontrolled (starting at `steps[0]`) or controlled (`activeStepId`, `onStepChange`,
 `isComplete`, `onComplete`, `onRestart`). All UI copy comes from `labels`, and the component takes no `className`,
 `style` or look props.
+
+Source: `src/core/composite/Wizard`, stylesheet `src/common/components-wizard.css`. A step gates its Next with
+`isNextDisabled` and `nextDisabledReason`, and the flow has submitting and loading states and `onRestart` on the result.
 
 ### ColorSwatch
 
@@ -531,6 +552,9 @@ width at the composition's aspect ratio (`DNA-COMMON-COMPOSITION-PLAYER-FILLS-WI
 `CompositionPlayerRef`, Remotion's `PlayerRef`), and drops `autoPlay` under reduced motion so the reader sees `initialFrame` still. `@remotion/player`
 and `remotion` are optional peers; only the ext imports `@remotion/player`, and an app imports `remotion` only to write its compositions.
 
+Source: `core/ext/remotion`, stylesheet `core/ext/remotion/styles.css`. The library boundary of the ext is
+`EXT_LIBRARIES.remotion`, checked by `npm run check:libraries`.
+
 ### Illustration
 
 An illustration is decorative or generated character art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden
@@ -610,6 +634,11 @@ Fragment is Common's escape hatch, so its law is stated once in [common](common.
 ### VisuallyHidden
 
 `VisuallyHidden` is Common's accessibility leaf: it renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped to a 1px off-flow box so assistive technology reads it without affecting layout. It replaces direct `.starci-core-visually-hidden` class use in app code. For portalled app overlays that need the nearest `.grammar-common-root` host, Common exports `overlayRootOf(el)`.
+
+The class is `.starci-core-visually-hidden`; an app uses the component instead of writing it.
+`overlayRootOf(el: Element | null): HTMLElement | null` (`src/common/overlayRoot.ts`) returns the nearest
+`.grammar-common-root` around `el`, falls back to `el.ownerDocument.body` and returns `null` for `null`, so an
+app-managed portal (an editor bubble menu, a caret-anchored picker) inherits the family's tokens and CSS.
 
 ### Page
 
@@ -711,6 +740,15 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 - **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
 - **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms. In the rail of a `main-rail` layout the default `rail` outline is responsive (0.64.112): the rail side by side, the sticky contents bar (its own box and nothing behind it: no band, no line; its position line drops a `meta` that is only the section's own number) leading the column once the layout collapses (`DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`); `kind="bar"` stays for an outline that is a bar at every width.
 
+Sources: `src/core/frame/ResizableSplitPane` with `src/common/components-split-pane.css` (resize is coalesced per
+animation frame; paint and focus rings read Common tokens only), `src/core/frame/PrimaryRailLayout` (`isRailSticky` pins
+`.starci-core-rail-region` at `var(--starci-core-rail-offset, var(--starci-core-band-offset))` inside the wide container
+query, on a leading or a trailing rail) and `src/core/composite/TableOfContents` with
+`src/common/components-lesson.css`. The responsive rail outline draws its bar and its rail once and the layout's
+container query picks the form, reading `PaneHostContext` `primary-rail`: collapsed at 56rem the bar names the section
+in view, the list and footer fold under it, and the collapsed column's rail region leads and sticks for the layout's whole
+length.
+
 ### Markdown
 
 `Markdown` takes a content-kind fact prop `kind`: `"note"` (the default, for console notes, comments and
@@ -727,6 +765,12 @@ and render paragraphs with `Text role="reading.body"` so no app overrides Markdo
 - **`BentoGrid` + `BentoCell`** (frame, layout only): a 6-column container-responsive asymmetric grid where each `BentoCell` declares its relative prominence (`span: 2 | 3 | 4 | 6`) and optional `isFeatured` (communicated via `BentoContext`, which every cell publishes, so a nested `SurfaceCard` owns its featured edge in its own CSS section and a `CheckList` of more than three rows or a `Meter` owns its tile motion, still under reduced motion; `BentoCell` draws no card chrome).
 - **`TierScale`** (composite): an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), where each rung carries a marker, title, description, and semantic state (`default`, `current` with `aria-current="step"`, or `tentative` dashed edge).
 - **`MediaRow`** (frame): pairs a `media` slot beside its copy (`children`) inside cards, panes or message frames, collapsing to a vertical stack below `24rem` container width.
+
+Sources: `src/core/frame/BentoGrid` with `src/core/bentoContext.tsx` and `src/common/components-bento-scale.css`,
+`src/core/composite/TierScale`, `src/core/frame/MediaRow`. In a featured tile the `CheckList` slides through its rows
+once per `--grammar-loop-bento-track` (the track view is `--grammar-bento-track-view`) and a `Meter` fill rises to its
+reading in the reveal time, both only under `prefers-reduced-motion: no-preference`, so the static base shows every row
+and the final reading. The grid collapses to two columns on a tablet and one on a narrow container.
 
 ### Hero
 

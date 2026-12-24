@@ -91,50 +91,6 @@ navigation: it takes the app router's `navigate` and `useHref` once and mounts t
 Grammar `href` (a `Link`, a `Button`, a `Page` breadcrumb, a `ListBox` or `Menu` item, a `DataTable` row) navigates inside the app without a reload; the app mounts no router provider of its own. This is
 the only statement of these rules; grammar files and lint cite it.
 
-## ProductFrame
-
-`ProductFrame` (`src/core/frame/ProductFrame`, stylesheet `src/common/components-product-frame.css`) frames a product
-screen at its design viewport dimensions (`width`, `height`) and scales the whole stage proportionally via
-`ResizeObserver` to fit its host (never above 1:1), with Grammar's own surface border (`--grammar-border-edge`),
-surface corner radius (`--grammar-radius-surface`), elevation shadow (`--grammar-shadow-popover`) and clipping.
-Optional `title` and `actions` add a window bar over the viewport, optional `footer` adds a foot band, and optional
-`label` names the region. Its stage opens a fresh surface nesting scope so real Grammar compositions render inside
-demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
-tokens.
-
-## CompositionPlayer
-
-`CompositionPlayer` (`core/ext/remotion`, `core/ext/remotion/styles.css`, A21) is the core's one host for a Remotion composition: a labelled region whose frame
-holds the composition's aspect ratio (`--_composition-ratio` from `compositionWidth` / `compositionHeight`) at its container's full width, with Remotion's
-own player inside it at that width, no player controls (the app's `ref` drives it), and no autoplay under reduced motion. `@remotion/player` and `remotion`
-are optional peers; only that ext imports `@remotion/player` (`EXT_LIBRARIES.remotion`, `npm run check:libraries`), and an app imports `remotion` only to write its compositions.
-
-## Editor menus
-
-`CaretMenu` (`src/core/branch/CaretMenu`) and `SelectionToolbar` (`src/core/branch/SelectionToolbar`), styled by
-`src/common/components-editor-menus.css`, provide Grammar-owned floating editor overlays over `--overlay`,
-`--grammar-border-edge`, `--grammar-radius-surface` and `--grammar-shadow-popover`. `CaretMenu` composes `ListBox`
-for caret-anchored suggestions while keeping editor focus; `SelectionToolbar` composes `IconButton` and `Input` for
-selection-anchored formatting and inline URL prompts with roving arrow-key navigation. When given `anchor`
-coordinates, each portals into the nearest `.grammar-common-root` clamped inside the viewport.
-
-## ScrollStage
-
-`ScrollStage` (`core/frame/ScrollStage`, `common/components-scroll-stage.css`) is Common's pinned scroll-stage frame for stepped marketing storytelling: it sizes a vertical scroll runway from its discrete `steps` count (`--grammar-scroll-stage-step-height` and `--grammar-scroll-stage-tail-height`), pins `children` under the site header (`--grammar-scroll-stage-pin-top`), reports step transitions via `onStepChange` (or reflects a controlled `step`), and renders a vertical step-progress indicator (`role="img"`, `aria-label={label}`) on screens from `48rem` where the active dot reads `--accent` and inactive dots read `--border`. Under `prefers-reduced-motion: reduce`, the runway collapses to natural height, the frame unpins (`position: static`), progress dots are hidden, and `onReducedMotionChange` notifies callers so stage content renders its still layout.
-
-## LayerStack
-
-`LayerStack` (`core/composite/LayerStack`, `common/components-layer-stack.css`) is the stage content of a scroll story about a system's layers: the layers are given top first and painted bottom first (the DOM reverses them, so no layer carries a z-index), each placed by its share of the stack (`--grammar-layer-stack-position`) between the packed and the spread offsets of `ramps.css` "LAYER STACK", mixed by `spread`. With motion allowed the layers ease between steps in the reveal time, float gently in turn, and an `activeId` slides its layer out (`--grammar-layer-stack-slide`, `-grow`) over an accent halo while the others fade to `--grammar-opacity-faded`; spread with none singled out a beam of the accent joins them. Under reduced motion the stack is the still spread picture.
-
-## Wizard
-
-`Wizard` (`src/core/composite/Wizard`, stylesheet `src/common/components-wizard.css`) is a `composite`-tier
-multi-step flow (`NoChildren`) that composes `Stepper`, `Heading`, `Text` and `Button` to manage ordered `steps`,
-per-step validation gating (`isNextDisabled`, `nextDisabledReason`), Back/Next/Finish actions, submitting and loading
-states, and an optional completed `result` panel with `onRestart`. Sequential flows render `Stepper kind="bar"` and
-flows with `allowStepSelect` render selectable `Stepper` markers; no child component's look is overridden from
-`Wizard`'s stylesheet.
-
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element by default, only its children (like React's Fragment), where the app
@@ -182,11 +138,6 @@ same-file helper and constant exemption, `fragmentContext`) is Common's too (`@s
 leave a region alone, because Common is the base and the canon its consumer. Which modules are the Grammar and which names it owns (the family registry:
 `@starci/eslint-grammar-common/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
 [ui/components/fragment](../ui/components/fragment.md).
-
-## VisuallyHidden and overlayRootOf
-
-- **`VisuallyHidden`** (leaf, `src/core/leaf/VisuallyHidden/index.tsx`): renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped via `.starci-core-visually-hidden`. Apps use `<VisuallyHidden>` instead of writing `className="starci-core-visually-hidden"`.
-- **`overlayRootOf(el: Element | null): HTMLElement | null`** (DOM helper, `src/common/overlayRoot.ts`): finds the nearest `.grammar-common-root` ancestor around `el` (falling back to `el.ownerDocument.body`, or `null` when `el` is `null`), so app-managed portals (such as rich-text editor bubble menus or caret-anchored pickers) inherit family tokens and CSS without querying `.grammar-common-root` directly.
 
 ## Idioms
 
@@ -260,18 +211,6 @@ from all three is asked, not invented.
 | Brand theme and custom tones | `BrandTheme` (`accent`, `scope`, `mode`, `children` — runtime tenant accent only); build-time public tokens live in `fe/apps/<app>/src/app/theme.css` per [theme-contract.md](theme-contract.md) (`GRAMMAR_THEME_CONTRACT`); `ToneSlot` takes strict `var(--token)` refs only; custom tones pass WCAG AA 4.5:1 (`checkToneContrast`); `Meter` uses brand `--accent` for measure fills while notices use meaning tones (`info`, `success`, `warning`, `danger`) |
 
 A grammar file lists only the shapes it composes differently.
-
-## ResizableSplitPane, Sticky Aside and Anchor Nav
-
-- **`ResizableSplitPane`** (`src/core/frame/ResizableSplitPane/index.tsx`, `src/common/components-split-pane.css`): owns two- and three-pane drag-resized workspace splits (`leading?`, primary `children`, `trailing?`). Each resizable pane provides a focusable vertical `role="separator"` handle with pointer capture, rAF coalescing and Arrow/Home/End keyboard resizing; paint and focus rings read Common tokens only.
-- **`PrimaryRailLayout isRailSticky`** (`src/core/frame/PrimaryRailLayout/index.tsx`): pins `.starci-core-rail-region` at `var(--starci-core-rail-offset, var(--starci-core-band-offset))` inside the wide container query so sticky asides work on both leading and trailing rails without app CSS.
-- **`TableOfContents`** (`src/core/composite/TableOfContents/index.tsx`, `src/common/components-lesson.css`): accepts either flat `items` or grouped `groups` (`TableOfContentsGroup[]`), optional per-item `count` in tabular figures, and an optional `footer` slot under the outline. A `rail` outline in the rail of a `PrimaryRailLayout` (`Grid kind="main-rail"`, read from `PaneHostContext` `primary-rail`) is responsive (0.64.112): it draws its bar and its rail once, and the layout's container query picks the form. Side by side it is the rail; collapsed (56rem) the bar names the section in view, the list and footer fold under it, and PrimaryRailLayout's own section turns the collapsed column into a flex column whose rail region leads (`order: -1`) and sticks under the sticky rail offset for the layout's whole length (a grid item could stick only inside its own row).
-
-## BentoGrid, TierScale and MediaRow
-
-- **`BentoGrid` + `BentoCell`** (`src/core/frame/BentoGrid/index.tsx`, `src/core/bentoContext.tsx`, `src/common/components-bento-scale.css`): 6-column container-responsive asymmetric layout grid (`span: 2 | 3 | 4 | 6`, `isFeatured?: boolean`). `BentoCell` draws no card chrome and wraps `SurfaceCard`; every cell publishes `BentoContext` (`isFeatured`), so `SurfaceCard` owns its featured edge and a tile's moving parts own their motion: a `CheckList` of more than three rows shows the track view (`--grammar-bento-track-view`) and slides through the rest once per `--grammar-loop-bento-track`, a `Meter` fill rises to its reading in the reveal time; both only under `prefers-reduced-motion: no-preference`, so the static base shows every row and the final reading. Collapses to 2 columns on tablet and 1 column on narrow containers.
-- **`TierScale`** (`src/core/composite/TierScale/index.tsx`): ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), with semantic rung states (`default`, `current`, `tentative`).
-- **`MediaRow`** (`src/core/frame/MediaRow/index.tsx`): pairs a `media` slot beside `children` (`mediaPosition?: "start" | "end"`), collapsing below `24rem` container width so it fits inside cards and message frames.
 
 ## Lint
 
