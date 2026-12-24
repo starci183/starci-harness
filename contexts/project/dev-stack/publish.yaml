@@ -1,6 +1,6 @@
 ask: How is a running dev stack shown to a phone outside the house?
 answer: >-
-  Through the dev tunnel of the unit: `local.tunnel: {name, routes: [{name, host, port}]}` with one public host for the web, one for the api and one
+  Through the dev tunnel of the unit, in `application-stacks.yaml`: `local.tunnel: {name, routes: [{name, host, port}]}` with one public host for the web, one for the api and one
   for every other part the browser calls; bringing the unit up makes them (`project/ingress/tunnel-route`). It is a public door: anyone who has the
   link reaches it, only what the app itself guards stands in front, and it shows what the dev data holds. A door that is not declared yet is opened
   on the owner's yes only.

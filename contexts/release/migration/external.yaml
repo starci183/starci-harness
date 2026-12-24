@@ -1,2 +1,2 @@
 ask: "What differs when the database is outside the stack?"
-answer: "The unit declares `database.target: external`, and the deploy is given the name of a sealed URL; its backup is made where the deploy runs."
+answer: "The unit declares `database.target: external` in `application-stacks.yaml`, and the deploy is given the name of a sealed URL; its backup is made where the deploy runs."

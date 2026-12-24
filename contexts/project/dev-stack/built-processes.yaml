@@ -1,6 +1,6 @@
 ask: How does a native dev process run?
 answer: >-
-  Built, when it declares `serve: {build: {argv, cwd?}, argv, cwd?}`: `up` and `restart` run `build` (the governor's build class, its non-secret env)
+  Built, when its entry in `application-stacks.yaml` declares `serve: {build: {argv, cwd?}, argv, cwd?}`: `up` and `restart` run `build` (the governor's build class, its non-secret env)
   then `serve.argv` (`next start`, `node dist/...`), so code merged on dev is never hot-reloaded half written. `argv` (`next dev`, `ts-node-dev`) runs
   only with `--watch`; a process without `serve` runs `argv`, so one that should run built declares `serve`.
 held: [review]

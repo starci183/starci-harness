@@ -1,5 +1,5 @@
 ask: Where do a runtime image's public values come from at deploy?
 answer: >-
-  `stack render` and `deploy` set them as the service's environment, sealed ones opened from their member; `deploy.environment.<service>` wins for a
+  `stack render` and `deploy` set them as the service's environment, sealed ones opened from their member; `deploy.environment.<service>` of `application-stacks.yaml` wins for a
   key both name; a changed value changes the release's `configDigest`. The keys stay under `buildArgs`, so R300 still reads them.
 held: ['R300: FE_PUBLIC_BUILD_ARG_MISSING']

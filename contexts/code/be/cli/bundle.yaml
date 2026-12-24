@@ -1,6 +1,6 @@
 ask: How does a client cli ship as one file?
 do:
-  - "Declare `\"bundle\": true` beside `package` and `bin`."
+  - "Declare `\"bundle\": true` beside `package` and `bin` of its app in `hfs.json`."
   - "Keep `npm run build:<app>`; `be/apps/<app>/bundle.mts` bundles that output (esbuild over tsc's JavaScript, which keeps decorator metadata) into `dist/bundle/<bin>.cjs`."
   - "Set `bin` to that file, `files` to hold `dist/bundle`, `prepack` to `node bundle.mts`, and what the script bundles under `devDependencies`."
 never:

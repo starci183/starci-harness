@@ -1,6 +1,6 @@
 ask: "How is an image built that no service runs?"
 answer: >-
-  It is named in `images.jobs` with a Dockerfile in `.starcistacks/images/<name>/`, for a helper job that is not of the back end, such as
+  It is named in `images.jobs` of `application-stacks.yaml` with a Dockerfile in `.starcistacks/images/<name>/`, for a helper job that is not of the back end, such as
   `static-assets`. The jobs of the back end (migrate, seed, queues, data) run the `cli` image of the project.
 held: ["R294: STACKS_IMAGE_JOB_INVALID"]
 see: [project/stacks/scheduled-work]

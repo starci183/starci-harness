@@ -1,6 +1,6 @@
 ask: How is a screen that cannot be built yet marked?
 answer: >-
-  Its entry carries `"pending": { "reason": "<what it waits on>" }`, for a screen on a query state of a real route that waits on data or an API.
+  Its entry in `design.json` carries `"pending": { "reason": "<what it waits on>" }`, for a screen on a query state of a real route that waits on data or an API.
   Only `drafted` or `approved` may carry it, and `reason` is required.
 rows:
   - { when: "the local UI audit", then: "skips it" }

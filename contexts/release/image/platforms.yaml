@@ -1,2 +1,2 @@
 ask: "For which platforms is an image built?"
-answer: "`linux/amd64`, unless `deploy.platforms` names more, which it does only when an environment declares a node of another kind."
+answer: "`linux/amd64`, unless `deploy.platforms` of `application-stacks.yaml` names more, which it does only when an environment declares a node of another kind."

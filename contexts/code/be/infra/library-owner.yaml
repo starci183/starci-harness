@@ -5,7 +5,7 @@ rows:
     then: the platform capability the table `ruleParams.be.infraOwners` names; an entry `slot:<slot id>` makes every file of that slot an owner
   - { when: a model library, then: "`code/be/ai/gateway`, `code/be/ai/client`" }
   - { when: a package of the app itself (`@<project>/sdk`), then: "own source, no library; its own files are judged by this rule" }
-  - { when: "Redis, Qdrant or NATS", then: only when `sides.be.backing` declares it; without Qdrant vectors are pgvector }
+  - { when: "Redis, Qdrant or NATS", then: only when `sides.be.backing` of `hfs.json` declares it; without Qdrant vectors are pgvector }
   - when: "a pure library: values, validation, ids, decimals, `rxjs`, GraphQL helpers, yaml, semver (`PURE` of `third-party-import-owner`)"
     then: any file
   - when: a library that calls nobody (images, PDF, a parser, a sandbox)

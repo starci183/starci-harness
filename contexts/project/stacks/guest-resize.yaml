@@ -1,6 +1,6 @@
 ask: How does a changed size of a managed guest reach the VM that runs?
 answer: >-
-  Not by the declaration: the app's terraform reads its own table of guests, so `k3ses.<guest>.size` and that table change in the same commit. Whatever
+  Not by the declaration: the app's terraform reads its own table of guests, so `k3ses.<guest>.size` of `application-stacks.yaml` and that table change in the same commit. Whatever
   stops the guest is a planned stop the owner agrees to first, and both kinds of change do: for `vcpu` or `memoryGiB` the plan says `update` in place,
   yet libvirt provider 0.9.9 shuts the guest down at the apply, powers it off after 30 seconds, defines it again and starts it. For `diskGiB` the plan
   shows nothing, as terraform ignores the size of a volume that exists.

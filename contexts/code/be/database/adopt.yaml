@@ -4,5 +4,5 @@ rows:
     then: "the adoption moves them into its own ledger, for every declared database, before the first migration under the name: the bring-up of the stack does it, with a chart
       the job that migrates (`code/be/database/deploy-login`)"
   - when: its chain was applied by hand and never recorded
-    then: "declare `database.databases.<name>.adopt.appliedThrough: <stamp>`, and the chain up to that stamp is recorded as applied"
+    then: "declare `database.databases.<name>.adopt.appliedThrough: <stamp>` in `application-stacks.yaml`, and the chain up to that stamp is recorded as applied"
 held: [ "databases: R454" ]

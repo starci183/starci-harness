@@ -5,11 +5,12 @@ rows:
   - when: a constraint only gets wider, such as a check that allows one more value
     then: "an ordinary migration, in the release whose code first writes the new value: old and new code both pass it, while a `*_contract_*` one may run only after that code. One
       file drops the constraint and adds the wider one `not valid`; on a big table the next file validates it, since one file is one transaction and keeps its lock. The
-      check still counts the drop, so an entry of `db.destructiveRulings` names `<schema>.<table>.<constraint>`; its reason says that old and new code both pass"
+      check still counts the drop, so an entry of `db.destructiveRulings` in `hfs.json` (the flow `stack`), `{ migration, objects, reason, date }`,
+      names `<schema>.<table>.<constraint>`; its reason says that old and new code both pass"
   - { when: a column may be null from now on, then: "an ordinary migration, `drop not null`, without an entry" }
   - { when: a column gets another name or its values move to another column, then: "the steps of `code/be/migration/rename-column`" }
   - when: one migration must drop exact objects under another name
-    then: "an entry of `db.destructiveRulings` names them, accepted while no SQL text and no entity in `be/src` names them, now and in the release before. Code that writes a column
+    then: "an entry of `db.destructiveRulings` in `hfs.json` names them, accepted while no SQL text and no entity in `be/src` names them, now and in the release before. Code that writes a column
       under a constraint does not name the constraint; `@Check` or `@Unique` with its name and `on conflict on constraint` do, and then one release stops naming it
       before the next one replaces it"
   - { when: something still reads the target, then: the drop waits in `db/pending/<name>/<kebab>.sql` }

@@ -1,4 +1,4 @@
-ask: Who sets the status of a designed screen?
+ask: Who sets the status of a designed screen in design.json?
 rows:
   - { when: "`drafted`", then: "the lead, when drawn. A redraw of an approved screen returns here and drops `approvedAt` and `shots`" }
   - { when: "`approved` (optional)", then: "the lead, when the drawing is settled (the owner's word is welcome, never required); sets `approvedAt`, drops `shots`, adds the area once all its screens are approved. A `drafted` page may be built without it" }

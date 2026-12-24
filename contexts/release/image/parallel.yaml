@@ -1,2 +1,2 @@
 ask: "How many images are built at once?"
-answer: "At most `ci.imageMaxParallel`, 4 unless declared. Lower it when the builder's connections break while the machine is idle."
+answer: "At most `ci.imageMaxParallel` of `application-stacks.yaml`, 4 unless declared. Lower it when the builder's connections break while the machine is idle."

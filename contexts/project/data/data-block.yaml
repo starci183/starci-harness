@@ -1,4 +1,4 @@
-ask: How is the data block declared?
+ask: How is the data block of application-stacks.yaml declared?
 data:
   stores: "{id, kind, level, component, adapter: {module, command}}"
   derived: "{component, from?, rebuild}"

@@ -1,4 +1,4 @@
 ask: "How does a server pull private images?"
 rows:
   - { when: a Swarm manager, then: "with the login of the deploy job, which lives as long as the job; none is stored there" }
-  - { when: a k3s cluster, then: with the pull Secret the deploy makes from `images.registry.pullSecret` }
+  - { when: a k3s cluster, then: with the pull Secret the deploy makes from `images.registry.pullSecret` of `application-stacks.yaml` }

@@ -2,6 +2,6 @@ ask: What has to be set before runners go on a machine?
 answer: "Registering them changes the settings of the repository, so the owner does it, or says yes to it. Then:"
 do:
   - "The role `ci` is on; with its `ci.jenkins` off the runners stand alone."
-  - "`ci.gh-runners.repos` names the repositories, `<owner>/<name>`; nothing deploys while none is set. `count` and `labels` have defaults."
+  - "`ci.gh-runners.repos` in the settings of that machine (`machine/settings/files`) names the repositories, `<owner>/<name>`; nothing deploys while none is set. `count` and `labels` have defaults."
   - "They are up when GitHub lists each `<name>-<n>` online with `self-hosted, linux, x64` and the labels."
 held: [cli/src/core/infra/runner.ts]

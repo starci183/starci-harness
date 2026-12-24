@@ -1,6 +1,6 @@
 ask: How does a dev object store get a public link?
 answer: >-
-  Declare it (`local.services[]` with `kind: object-store`, or the `component` of a `data.stores[]` of kind `storage`) and give the app's tunnel one
+  Declare it in `application-stacks.yaml` (`local.services[]` with `kind: object-store`, or the `component` of a `data.stores[]` of kind `storage`) and give the app's tunnel one
   more host under `local.tunnel: {name, routes: [{name, host, port}]}`, naming the store's S3 port. No route reaches the admin console.
 rows:
   - { when: "the environment publishes something", then: "every rule of the object store applies" }

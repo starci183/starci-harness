@@ -1,6 +1,6 @@
 ask: Who may ask for runners or a remote builder?
 answer: >-
-  The request belongs to `ci.github.repository` with explicit `ci.github.visibility`. A private repository may request runners through `ci.runner`
+  The request stands in `application-stacks.yaml` and belongs to `ci.github.repository` with explicit `ci.github.visibility`. A private repository may request runners through `ci.runner`
   (`use: self-hosted` or `variable`, `vps`, a positive `count`, custom `labels`); a shared remote builder pairs `ci.imageBuilder: remote` with
   `ci.buildkit.vps`. The declaration grants no access; the app check, the release and the deploy verify the bindings.
 held: ['cli/src/core/infra/app-placement.ts: APP_PLACEMENT_INVALID']

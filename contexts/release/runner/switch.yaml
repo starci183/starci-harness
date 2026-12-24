@@ -1,4 +1,4 @@
 ask: "How do the jobs move when GitHub's minutes run out?"
 answer: >-
-  With `use: variable` declared, `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`, and back with `--body github`; no
+  With `use: variable` under `ci.runner` in `application-stacks.yaml`, `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`, and back with `--body github`; no
   commit. A run already waiting for the other runner is cancelled and started again.

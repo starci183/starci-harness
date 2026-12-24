@@ -1,6 +1,6 @@
 ask: Which role passes by row-level security?
 answer: "Only `<db>_owner`, and nobody signs in as it: only definer functions and migrations run with it. Tables enable and force row-level security
-  unless `db.forceRlsExemptions` names them, and every role that touches data stays NOBYPASSRLS."
+  unless `db.forceRlsExemptions` of `hfs.json` names them, and every role that touches data stays NOBYPASSRLS."
 rows:
   - { when: "`<db>_readonly`", then: sees no row until the migration that makes the table writes it a read policy }
 why: Under an owner without that right a definer function would see no row.
