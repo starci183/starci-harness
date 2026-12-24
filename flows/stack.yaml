@@ -1,4 +1,4 @@
-when: "you change what an app runs: a service, a port, a domain, a secret or another key its code reads from outside, an environment, a side, the image it is built into, a workflow of its CI; anything else it declares in `hfs.json`; or you start an app"
+when: "you change what an app runs: a service, a port, a domain, a secret or another key its code reads from outside, an environment, a side, the image it is built into, a workflow of its CI; anything else it declares in `hfs.json`; or you start, restart or stop an app on this computer"
 paths:
   - "<app>/hfs.json"
   - "<app>/**/.sops.yaml"
@@ -49,8 +49,8 @@ steps:
   - do: "a desktop app: `starci app desktop init --name <Product> --identifier <id> --origin <https origin>`, then `starci app desktop build`; `starci app desktop doctor` says what this
       computer lacks for it, `starci app desktop dev` runs the window while the web app runs; the updater key, `starci app desktop keygen --out <file>`, is the owner's"
   - run: starci app stack doctor --env <dev unit>
-  - do: "see it run, when the stack is yours for the task: `starci app stack up --env <dev unit> --execute`, with `--with <process>` for one that is not started every day and `--watch`
-      for hot reload; `starci app stack restart --env <dev unit> --process <name> --execute` for one process; `starci app stack verify --env <dev unit>` for its journeys; `starci app
+  - do: "see it run, when the stack is yours for the task (`lane/stack/whose`, `lane/stack/may-touch`); one others use too takes each command that starts or stops something under its lock, `starci lane lock stack -- <the command>`. `starci app stack up --env <dev unit> --execute`, with `--with <process>` for one that is not started every day and `--watch`
+      for hot reload; `starci app stack restart --env <dev unit> --process <name>,<name> --execute` for one process or several, all of them for the whole app; `starci app stack verify --env <dev unit>` for its journeys; `starci app
       stack down --env <dev unit> --execute` to stop it. What runs: `starci app stack status --env <dev unit>`; the log of one: `starci app stack logs --env <dev unit> --service <name>`"
   - do: "somebody outside this computer shall reach the dev stack: a door that is not declared yet needs the owner's yes first, and is closed again after (`project/dev-stack/publish`)"
   - do: "what moves the key of an image: in the root of the app `starci app artifact key --kind image --name <image> --file <Dockerfile>`, before the change and after it. The same key:

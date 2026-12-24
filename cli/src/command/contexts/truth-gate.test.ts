@@ -31,11 +31,11 @@ const GREEN: Files = {
     "contexts/grammar/core/look/button.kind.yaml": `${LOOK}answer: A plain fill.\n`,
     "contexts/grammar/offset-pop/look/button.kind.yaml": `${LOOK}answer: A key on a wall.\n`,
     [DEPTH]: "ask: How deep may surfaces nest?\nrows:\n  - { row: grid, when: in a grid, then: one level }\n  - { when: anywhere else, then: two }\n",
-    "contexts/ui/structure/order.yaml": "ask: In which order do the regions stand?\nfree:\n  choose: the order of the regions\n  within: [one main button]\n",
+    "contexts/ui/structure/order.yaml": "ask: In which order do the regions stand?\nanswer: By what the reader asks first.\n",
     [LAND]: "ask: How does a lane land?\nanswer: With one command.\ndo:\n  - commit the change\nnever: [push by hand]\n",
     [HARNESS]: "when: you change the harness\npaths: [\"cli/**\"]\nguideline:\n  - { know: how a lane lands, where: lane/land, missing: stop, cli: starci lane gate <lane> }\nsteps:\n  - do: write it\n",
     [HOOK]: "when: files change\nstart:\n  - do: open a worktree\nend:\n  - run: starci lane gate <lane> --push\n  - do: \"red: mend it, then `starci lane gate <lane>` again\"\nstopped: leave the worktree\ndone: it stands on dev\n",
-    [WORDING]: "ask: How may I word a text?\nchoose: the words\nwithin: [\"the order of `ui/structure/order`\"]\nnever: [a number nobody gave]\nwrite: which words, and why these\n",
+    [WORDING]: "ask: How do I write words a reader meets?\ndo: [\"take the name the app has, in the order of `ui/structure/order`\"]\nnever: [a number nobody gave]\n",
     "AGENTS.md": "Read contexts/ui/structure first.\n",
 }
 
@@ -94,9 +94,7 @@ void test("a truth asks one question", () => {
 void test("a truth answers, and in one way", () => {
     const at = "contexts/ui/state/wait.yaml"
     only({ [at]: "ask: What does a wait show?\nwhy: The reader waits.\n" }, "truth-form", at, /answers nothing/)
-    only({ [at]: "ask: What does a wait show?\nrows: [{ when: short, then: nothing }]\nfree: { choose: a, within: b }\n" }, "truth-form", at, /`rows` and `free`/)
     only({ [at]: "ask: What does a wait show?\nrows: [{ when: short, then: nothing }]\ndata: { a: 1 }\n" }, "truth-form", at, /`rows` and `data`/)
-    only({ [at]: "ask: What does a wait show?\nanswer: A bar.\nfree: { choose: a, within: b }\n" }, "truth-form", at, /`answer` beside `free`/)
     assert.deepEqual(judged({ [at]: "ask: What does a wait show?\nrows: [{ when: short, then: nothing }]\nnever: [a spinner alone]\ndata: |\n  <Skeleton />\n" }), [])
 })
 
@@ -191,17 +189,7 @@ void test("a flow or a hook sends its reader only to what is there: a folder wit
     only({ "flows/design.yaml": design, ...changed(HARNESS, "steps:", "after: [design]\nsteps:") }, "flow", "flows/design.yaml", /one of them comes first/)
 })
 
-void test("what may be chosen stands in creative/: a question, the choice, bounds that name their rule, what never goes, what the plan says of it", () => {
-    for (const field of ["choose", "within", "never", "write"]) only({ [WORDING]: (GREEN[WORDING] ?? "").replace(new RegExp(`^${field}:.*\\n`, "m"), "") }, "truth-form", WORDING, new RegExp(`^${field}: `))
-    only(changed(WORDING, "write:", "answer: Freely.\nwrite:"), "truth-form", WORDING, /answer/)
-    only(changed(WORDING, "the order of `ui/structure/order`", "good taste"), "truth-form", WORDING, /names no truth/)
-    only(changed(WORDING, "`ui/structure/order`", "`creative/wording`"), "truth-form", WORDING, /names no truth/)
-    only(changed(WORDING, "`ui/structure/order`", "`ui/structure/gone`"), "truth-see", WORDING, /names ui\/structure\/gone/)
-})
-
-void test("a flow names what it leaves to choose in `creative`, and a guideline leads to a rule", () => {
-    assert.deepEqual(judged(changed(HARNESS, "steps:", "creative: [creative/wording]\nsteps:")), [])
-    for (const one of ["creative/gone", "ui/structure/order"]) only(changed(HARNESS, "steps:", `creative: [${one}]\nsteps:`), "flow", HARNESS, /no truth of creative/)
+void test("a guideline leads to a rule, never to a guide of creative/", () => {
     only(changed(HARNESS, "where: lane/land", "where: creative"), "flow", HARNESS, /leads to a rule/)
 })
 

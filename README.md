@@ -38,10 +38,10 @@ npx starci-harness explain lane                 # lane commands and flags
 
 ## How it works
 
-An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages, and each stage has a hook that opens and closes it and the flows between:
+An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages; a stage has its flows, and a hook round them when it changes files:
 
 - [flows/](flows) say how each kind of job is done: what must be known, the steps, their commands.
-- [hooks/](hooks) say how a stage that changes files is opened and closed: a change gets a [worktree of its own](hooks/worktree.yaml) and lands on dev through one gate.
+- [hooks/](hooks) say how a stage that changes files is opened and closed: a change gets a [worktree of its own](hooks/worktree.yaml), a small one is made [in the dev checkout](hooks/small.yaml), and both are checked on their way to dev.
 - [contexts/](contexts/index/main.md) hold the rules, one question a file, and name no command.
 - [cli/](cli/README.md) holds the commands, each a small tool.
 

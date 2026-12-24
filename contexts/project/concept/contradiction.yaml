@@ -2,5 +2,5 @@ ask: "What if a request or the code contradicts a concept?"
 answer: >-
   It is put to the owner with the concept's name and both statements, and the contradicting part waits for the answer. Nobody applies it silently.
   A request of the owner that itself orders the new rule, and shows they know the old one ("raise the price to ..."), is that answer: the concept is
-  edited to it in the same change (`project/concept/change`).
+  edited to it in the same change (`project/concept/change`). Not so where a law that protects persons stands against it (`every-task/rule-conflict`).
 see: [project/concept/change]

@@ -14,13 +14,7 @@ steps:
   - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins of this computer: those go
       back to npm first, a stage with the flow `package`. `starci app auto-release` without `--execute` says what it would release; its log is `<lanes>/_land-status/_dev-ci/<sha>.log`"
   - do: "the harness: its train releases by itself after a green `ci` of `dev`: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`"
-  - do: "the watcher of `dev` cannot run the release of an app: only then by hand (`release/train/by-hand`). A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the pins,
-      and that no tag of this version exists. In it `starci npm ci`, `starci npm run codegen --kind build`, `starci npm run build:modules --kind build` (skip a script the app lacks, stop at a failure), `npx --no-install
-      starci app check --release --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`, and from outside it `starci lane remove
-      <worktree> --execute`. A refusal is mended on `dev`, and the commit is chosen again"
-  - do: "CI cannot run the train of the harness: only then by hand (`harness/publish/by-hand`). In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it
-      runs the whole check, commits the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is green. `starci release publish`
-      prints the plan: the owner says yes to those packages and versions, then with `--execute`. Last `starci release back-merge --execute`"
+  - do: "the watcher, the train or the CI of a tag cannot do its part: only then by hand, `flows/release-by-hand`; then back here for the proof"
   - do: "a k3s unit with `deploy.dispatch`: whatever changes it (deploy, rollback, rotate-login, run-command) is an operation of one workflow, and only one of its `actors` starts it: `gh workflow run k3s-deploy.yml
       --ref <tag> -f environment=<env> -f stack=<stack> -f tag=<tag> -f operation=<operation>`, for a rollback with `-f revision=<number>`, for run-command with `-f command=<name> -f args=\"<key>=<value>\"`. Your `gh`
       login is none of them: the owner starts it. What stands below as `starci app stack … --execute` is for the other units; on this one no command refuses it, and you do not run it (`release/target/k3s-who-deploys`)"
@@ -30,8 +24,6 @@ steps:
       `deploy.dispatch`: from a machine that reaches it `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read,
       then with `--execute`"
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
-  - do: "production on Swarm is down and CI cannot be waited for (a k3s unit refuses `--urgent`: it goes back to its last good release, or waits for a new tag): the owner runs `starci app stack deploy --env
-      <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by the CI of its tag or `starci app check --release --backfill <tag> --execute`"
   - do: "the first release of a Swarm stack that got another name goes by the steps of `project/data/rename-window`, in their order"
   - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, keep what stands there now with `starci app db dump --passphrase-env <NAME> --out <folder>`, then `starci app db restore
       <file> --passphrase-env <NAME>`, dry, then with `--execute`"

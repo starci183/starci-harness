@@ -175,13 +175,12 @@ const isCreative = (name: string): boolean => name.split("/")[0] === "creative"
 /** Whether a `where` leads to a truth; its domain is never left to the task. */
 const holds = (tree: TruthTree, where: string): boolean => fixedPart(where) !== "" && tree.truths.some(({ file }) => fits(where, file))
 
-/** The needs of a flow no truth can answer, the truths of creative/ it names for them or that are not there, and the flows it names that are not there. */
+/** The needs of a flow no truth can answer or that a guide of creative/ would, and the flows it names that are not there. */
 const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
     [
         ...flow.guideline
             .filter(({ where }) => isCreative(where))
-            .map(({ know, where }) => `looks for "${know}" in ${where}: what may be chosen stands in \`creative\` of the flow, and a guideline leads to a rule`),
-        ...flow.creative.filter((one) => !isCreative(one) || !tree.truths.some(({ name }) => name === one)).map((one) => `may choose by ${one}, which is no truth of creative/`),
+            .map(({ know, where }) => `looks for "${know}" in ${where}: a guideline leads to a rule, and a guide of creative/ is taken by the plan of the task`),
         ...flow.guideline
             .filter(({ where }) => !isCreative(where) && !holds(tree, where))
             .map(({ know, where }) =>

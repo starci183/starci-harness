@@ -4,10 +4,11 @@ import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
+import { sayChanges } from "../../shared/change-list.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../landing/lane-state.js"
+import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, statusFile, takeDevLock, writeStatus } from "../landing/lane-state.js"
 import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
 import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../services/machines.js"
@@ -17,7 +18,7 @@ import { cleanupLanded } from "../landing/land-cleanup.js"
 import { commitGenerated } from "../landing/lane-generated.js"
 import { removeWorktreeFolder } from "../landing/land.js"
 import type { LandCleanup } from "../landing/land-cleanup.js"
-import { LAND_PUSH_TRIES, realLandDeps, recheckMoved } from "./land-direct.js"
+import { LAND_PUSH_TRIES, changesBetween, realLandDeps, recheckMoved } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
@@ -376,7 +377,9 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
     const onDev = into === "dev"
     for (const each of group.lanes) {
         const migrations = (await gitOut(group.worktree, ["diff", "--name-only", "--diff-filter=A", `${each.merge}^1`, each.merge, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
-        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, reason: `landed by lane batch ${group.branch}` })
+        const changes = await changesBetween(group.worktree, `${each.merge}^1`, each.merge, profile)
+        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, ...(changes === null ? {} : { changes }), reason: `landed by lane batch ${group.branch}` })
+        if (changes !== null) for (const line of sayChanges(changes, statusFile(given.dir, each.lane.lane))) say(`${each.lane.lane}: ${line}`)
     }
     const names = group.lanes.map((each) => each.lane.lane)
     if (onDev) {

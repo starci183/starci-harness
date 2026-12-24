@@ -7,8 +7,8 @@ do:
     starting, `missing: leave` lets the rest go on. `cli` names the command that does or checks exactly that thing."
   - "`steps`: `do` is work, `run` is one command with the flags that decide what the step means. Take the order from the code of the command and its `--help`, never from memory."
   - "`paths`: the files that belong to the job; they choose the flow and wake the edit hook. `after`: the flows it follows when a task needs both."
-  - "A flow ends with the steps that prove its work. A proof two flows share is a truth both name, as `machine/proof`; filling `kept` and reporting stand in `every-task/report` alone."
-  - "A new hook only for work that opens something somebody has to close: `start` opens it, `end` closes it, `stopped` says what is left behind when the work stops halfway, `done` when it is through."
+  - "A flow ends with the steps that prove its work. A proof two flows share is a truth both name, as `machine/proof`; closing the plan and reporting stand in `every-task/report` alone."
+  - "A hook is one file. A new one only for work that opens something somebody has to close: `start` opens it, `end` closes it, `stopped` says what is left behind when the work stops halfway, `done` when it is through."
 never:
   - a flow that says which hook runs, a hook for work that opens nothing, a rule copied into a step, a table of flags
   - a command that changes something and that no flow or hook calls

@@ -8,7 +8,7 @@ do:
   - "The first true row wins, so a special row stands above the general one. Before you save, read each row and ask which row above would already catch it."
   - Name a neighbour by its path without `contexts/` and `.yaml`, in backticks or in `see`. What the code owns (a prop, a type, a default, a value) is named, never copied.
   - Give `paths` when somebody can break it by editing a file without having asked the question; the edit hook then names it.
-  - Say with `free` what may be chosen and within which bounds. Without `free` the answer is closed.
+  - "What may be chosen is no truth: `every-task/zone` says what opens a choice. How such a thing is made stands in `creative/`, without a permission in it."
   - "When a job cannot be done without it, name it in the `guideline` of the flow of that job (`update/harness/write-flow`)."
 never:
   - "a command of the harness, outside `harness/cli`: a step with a command belongs to a flow or a hook, the meaning of a refusal to the line the command prints"

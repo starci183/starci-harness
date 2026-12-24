@@ -54,5 +54,5 @@ steps:
       report says the contract is not emitted; a caller of a changed operation is mended in the same worktree, by its own flow"
   - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci
       test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up` (`starci
-      test world status` says whether it stands), and take it down after the last, before the stage is closed: `starci test world down`. It refuses while another run holds it: leave it up then,
+      test world status` says whether it stands), and take it down after the last, before the hook's `end`: `starci test world down`. It refuses while another run holds it: leave it up then,
       never `--force`"

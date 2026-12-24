@@ -1,5 +1,5 @@
 ask: When do I stop and ask the owner before a change?
-answer: Only when a row holds. Decide everything else yourself and say in your report what you decided.
+answer: Only when a row holds; everything else goes by `every-task/zone`.
 rows:
   - { when: the CLI's structure changes, then: ask; `harness/cli/structure-change` }
   - { when: "a new check, lint rule or finding code", then: "ask; `update/rule/new-check`. A command may refuse bad input of its own without asking" }

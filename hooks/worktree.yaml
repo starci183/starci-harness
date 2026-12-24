@@ -1,7 +1,6 @@
 when: "the stage changes files of a repository, and `hooks/small.yaml` does not hold"
 start:
-  - do: "look at your table (`contexts/every-task/needs.yaml`): a line of a flow without a row, a row that names a folder, its `about.yaml` or no result, a plan without the list of its files, or a flow in that
-      list you did not choose goes back to step 5 or 6 of `AGENTS.md` before anything here is run"
+  - do: "look at your plan (`contexts/every-task/needs.yaml`): a line of a flow without a row, a file without its flow, a choice without its opener: back to step 4 of `AGENTS.md` before anything here is run"
   - do: "`<branch>` is the one the work lands into: `dev`, unless `devSync.repos.<repo>.landInto` in `.config/settings.yaml` of the harness checkout names another (`contexts/lane/branch/integration-branch.yaml`)"
   - do: "`git fetch origin` in the repository, so that the worktree starts from the newest state"
   - run: git worktree add <lanes>/<lane> -b lane/<lane> origin/<branch>      # <lanes>: contexts/lane/worktree/lanes-folder.yaml; <lane> says the change
@@ -11,9 +10,9 @@ start:
   - do: "until that install stands `starci` is the CLI of the harness checkout; from then on an app is judged by the one its install brought (`contexts/lane/worktree/which-cli.yaml`)"
 end:
   - do: "open this file again, before the first step below: what you read at the start is long gone by now, and closing from memory leaves something open"
+  - do: "the plan is closed, each row with its `kept` and nothing new in the diff that no row opened (`contexts/every-task/report.yaml`): what is missing or made up is mended before it lands"
   - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator names
       (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
-  - do: "fill `kept` as `contexts/every-task/report.yaml` says, while what is not done yet can still be done"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
   - do: "the stage drew a screen: `git log --reverse --stat --format=%h origin/<branch>..` shows the canvas in a commit before the first one of that screen's code. It does not: hold the code against each frame now,
       mend what differs, and say in the report that it was coded before it was drawn"

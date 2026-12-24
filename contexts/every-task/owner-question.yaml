@@ -3,7 +3,9 @@ rows:
   - { when: "the answer depends on how something looks or fits together: options, a flow, an architecture, before and after", then: "a picture: the options side by side, the one you
       recommend marked, then one short question. A widget or an Artifact in Claude, an attached image or a small HTML page in Codex or ChatGPT" }
   - { when: "it is only how a drawn screen looks", then: "none: it is built, and the owner says on dev what to change (`media/canvas/owner-word`)" }
-  - { when: "the owner's own request changes a rule or a concept", then: "none: the request is the answer. The concept is edited in the same change (`project/concept/contradiction`); a rule of the harness is changed first, in a stage of its own" }
+  - { when: "the request leaves the rule to you, as `think of a way to …`", then: "it weighs, as money, a right or a promise (`every-task/zone`): two or three ways, one marked, one question, and nothing of it on `dev` before the answer. Else none: you decide and report it (`creative/business`)" }
+  - { when: "the owner's own request names the new rule, or the new sentence of a concept, and no law that protects persons stands against it (`every-task/rule-conflict`)", then: "none: the request is the answer. The concept is edited in the same change (`project/concept/contradiction`); a rule of the harness is changed first, in a stage of its own" }
+  - { when: "only whether the change is released too", then: "none: the stage of one task ends on `dev`, and what is green there is released by the role that holds it (`every-task/public-action`); what `release/train/owner-yes` names still waits. The report says which of the two happened" }
   - { when: "a yes or no, a go-ahead, a step with a credential", then: words are enough }
 why: An owner decides faster and more surely on a picture than on its description.
 held: [review]

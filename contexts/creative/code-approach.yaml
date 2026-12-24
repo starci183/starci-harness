@@ -1,0 +1,12 @@
+ask: How do I choose the way a thing is built in code?
+do:
+  - "Write in one sentence what must stay true whatever happens: two callers at once, a repeat, a stop halfway."
+  - "Take the smallest mechanism that holds it (`code/be/mechanism/choose`)."
+  - "Name the simpler one you refused, and what would have broken with it (`code/be/mechanism/record`)."
+  - "The app does it in two ways: the one a truth asks for, then the one the concept `conventions` names, then that of the file you edit; never a third."
+  - "Write the spec that is red without it first, then the code."
+never:
+  - "a mechanism, a layer or a library because it is usual"
+  - "an outside API from memory (`project/work/integration-research`)"
+held: [review]
+see: [creative/made-up, every-task/file-rules, package/stack/new-library]

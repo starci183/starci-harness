@@ -1,13 +1,16 @@
-ask: How does a stage end, whatever it made?
+ask: How do I close a stage and report it?
+answer: "With the plan itself, each row of it answered by the change. The first two steps come before the `end` of the hook, since after the landing nothing can be taken out; the others are the report. It goes to whoever gave
+  you the task, never into a file."
 do:
-  - "Fill the column `kept` of your table: open each file it names once more, and write for each act of the row where it stands in what you made, or `not done` and why (`every-task/needs`). What can still be done is
-    done first. A stage with the hook `small` does the same for the truth it went by."
-  - "Report in this order: what you made and where it is or runs; what you saw of it working; the whole table; where the work went against a truth; what you did not look at; what is open, and what only the owner can do.
-    What only the owner can choose goes last, one question each, with a picture when it is about looks (`every-task/owner-question`)."
-  - "Red is reported as red, a run that has not ended as pending, and what you could not read as missing, never as green."
-  - "The work failed or stops halfway: change, push and deploy nothing further. Do what the hook says in `stopped`; without a hook, name what you opened and left, as a worktree or a file with a value. Report the step it stopped at with what that printed, what stands or runs now, the way
-    back, `kept` as far as it goes, and whose decision is missing."
+  - "Open each file of `strict` once more and write `kept`: for each act the file and line, the command with its outcome, or the question with its answer; `not done` and why. What can still be done is done first.
+      An act of a later step, as the look on dev, gets its entry when that step is done; a `not touched` row gets `-` once the diff bears it out. Bad: `done`."
+  - "Go through the diff: ask of each thing that is new, a component, a text, a number, a setting, a field, a picture, the three questions of `creative/made-up`. What has neither its place nor a row of `zone` is taken out."
+  - "Say what you made and where it is or runs, what you saw of it working, and what nobody looked at. A run that has not ended is pending and what you could not read is missing, never green."
+  - "Say in a line each what you decided yourself; last what only the owner can choose or do, one question each, with a picture when it is about looks (`every-task/owner-question`)."
+  - "A rule was missing, untrue or against another one: `harness: <its file>, <what it should say>`."
+  - "It failed or stops halfway: change, push and deploy nothing further, and do what `stopped` of the hook says. Name the step, what it printed, what runs now and the way back, each thing you opened and left open
+      with the way to close it, and whose decision is missing."
 never:
-  - "a last report with an empty `kept`"
+  - "a last report with an empty `kept`: the work is not finished"
 held: [review]
-see: [every-task/needs, every-task/stage]
+see: [every-task/needs, creative/made-up, update/harness/mend-miss]

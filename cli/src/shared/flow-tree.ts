@@ -7,7 +7,7 @@ import { readForm, readText, wordList, words, yamlUnder } from "./yaml-form.js"
  * The one reader of `flows/` and `hooks/`: how a job is done and in which order, the only place that brings the truths of contexts/ and the
  * commands of the CLI together. They say what must be known and where that is answered, never the answer.
  *
- *   flows/<job>.yaml    one kind of work: when, paths?, after?, guideline, creative?, steps
+ *   flows/<job>.yaml    one kind of work: when, paths?, after?, guideline, steps
  *   hooks/<name>.yaml   what a stage opens and has to close, once however many flows it has: when, start, end, stopped, done
  *
  * The `when` of a hook decides that it runs. A stage that opens nothing has no hook: how its work is proven stands in the last steps of its flow.
@@ -39,8 +39,6 @@ const flow = z.strictObject({
     // the flows this one follows when a task needs both
     after: wordList.default([]),
     guideline: z.array(need).min(1),
-    // the truths of creative/ this work may choose by
-    creative: wordList.default([]),
     steps,
 })
 /** `stopped` is what is left behind when the work stops halfway, `done` what is true once the hook is through. */

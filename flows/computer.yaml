@@ -1,4 +1,4 @@
-when: "this computer is full, slow or stuck, one of its services is down, the dev stack does not follow `dev`, or it is set up"
+when: "this computer is full, slow or stuck, one of its services is down, the dev stack does not follow `dev`, or it is set up; to start or restart what an app runs is `stack`"
 paths: [".config/*.yaml"]
 guideline:
   - { know: "how heavy work shares the memory, and why a command waits or was ended", where: machine/memory, missing: stop }

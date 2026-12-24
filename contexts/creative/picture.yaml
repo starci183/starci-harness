@@ -1,0 +1,11 @@
+ask: How do I think up a picture?
+do:
+  - "Read the whole brand folder, its shots and references too, so that the new picture is their sibling (`media/brand/read-first`)."
+  - "Choose the moment: what happened a second ago or is about to. The nearest other moment is named beside it, with the fact that decided."
+  - "Say in the shot what matters, and leave out what does not (`media/brand/shot-fields`)."
+  - "Look at what was drawn as `media/brand/look` says; a failed item changes the shot, not the list. After the third failed drawing show the nearest one, with what fails."
+never:
+  - "a character, a mark, a text or a person the brand sheet does not name; a new character changes the brand, so it is the owner's"
+  - "a picture in a place that `ui/pick/recognise/illustration.choose.place` closes and the brand folder does not name"
+held: [review]
+see: [creative/made-up, ui/structure/rank/generated-picture]

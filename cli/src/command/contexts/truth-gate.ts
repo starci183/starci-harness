@@ -42,12 +42,11 @@ const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
 
 /** What is wrong with the way a truth answers. */
 const answerFault = ({ doc, kind }: Truth): string | undefined => {
-    if (kind === "choice" || kind === "creative") return undefined
+    if (kind === "choice") return undefined
     // a text in `data` is the thing itself, to copy: it stands beside the rows or steps that explain it
-    const ways = (["rows", "free", "do", "data"] as const).filter((way) => doc[way] !== undefined && !(way === "data" && typeof doc.data === "string" && (doc.rows ?? doc.do) !== undefined))
+    const ways = (["rows", "do", "data"] as const).filter((way) => doc[way] !== undefined && !(way === "data" && typeof doc.data === "string" && (doc.rows ?? doc.do) !== undefined))
     if (ways.length > 1) return `answers by ${ways.map((way) => `\`${way}\``).join(" and ")}: a truth answers one question in one way, so split it`
-    if (ways.length === 0 && doc.answer === undefined) return "answers nothing: write `answer`, `rows`, `free`, `do` or `data`"
-    return doc.answer !== undefined && ways[0] === "free" ? "has an `answer` beside `free`: the closed part is a truth of its own, or a bound in `within`" : undefined
+    return ways.length === 0 && doc.answer === undefined ? "answers nothing: write `answer`, `rows`, `do` or `data`" : undefined
 }
 
 const formFindings = (tree: TruthTree): TruthFinding[] =>
@@ -142,12 +141,6 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
         return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || ["", ".yaml"].some((end) => existsSync(join(knowledge, "..", `${name}${end}`)))
     }
 }
-
-/** The bounds of a free choice are rules: each names the truth that sets it, outside creative/. */
-const boundFindings = (tree: TruthTree): TruthFinding[] =>
-    tree.truths
-        .filter(({ kind }) => kind === "creative")
-        .flatMap(({ file, doc }) => (doc.within ?? []).filter((bound) => !namedIn(bound).some((name) => !name.startsWith("creative/"))).map((bound) => finding("truth-form", file, `has the bound "${bound}", which names no truth: a bound says in backticks which rule of contexts/ sets it, and a rule nobody wrote is written there first`)))
 
 /** `see` and the paths in a truth's words name what is there; `held` names a law or a rule only when it exists. */
 const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
@@ -250,7 +243,6 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
         ...nameFindings(tree, isThere, isRule),
-        ...boundFindings(tree),
         ...wordFindings(knowledge, tree, flows, isThere),
         ...lawFindings(tree, isThere),
         ...lookFindings(tree),

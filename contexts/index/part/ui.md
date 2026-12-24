@@ -20,7 +20,7 @@ Holds what a screen holds, how it is arranged, which component does which job, h
 - [structure/collection](ui/structure/collection.md): several of one kind of thing: rows, cards, toolbar, filters
 - [structure/fold](ui/structure/fold.md): what stands open and what is closed, and what a closed part says
 - [structure/rank](ui/structure/rank.md): what is heard first, and how many levels a page has
-- [structure/region](ui/structure/region.md): the regions of a page: which are free, where each part stands, who scrolls
+- [structure/region](ui/structure/region.md): the regions of a page: what each is made of, where each part stands, who scrolls
 - [structure/shell](ui/structure/shell.md): the frame of an app: its sidebar, bars and places on a phone
 - [structure/space](ui/structure/space.md): which gap stands between two things, and who may write one
 - [structure/surface](ui/structure/surface.md): what stands bare and what in a surface, faces, lines and corners

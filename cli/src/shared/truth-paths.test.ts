@@ -12,7 +12,7 @@ import type { Truth } from "./truth-tree.js"
 
 const truth = (name: string, doc: Readonly<Record<string, unknown>>, kind: Truth["kind"] = "rule", family?: string): Truth =>
     ({ domain: "grammar", kind, family, name, short: name.split("/").at(-1) ?? "", file: `${name}.yaml`, lines: 1, doc: { ask: `What of ${name}?`, ...doc } })
-const job = (name: string, paths: readonly string[]): Flow => ({ name, file: `flows/${name}.yaml`, when: `you do ${name}`, paths: [...paths], after: [], guideline: [], creative: [], steps: [], lines: 4 })
+const job = (name: string, paths: readonly string[]): Flow => ({ name, file: `flows/${name}.yaml`, when: `you do ${name}`, paths: [...paths], after: [], guideline: [], steps: [], lines: 4 })
 const namesFor = (truths: readonly Truth[], path: string, text = "", flows: readonly Flow[] = []): string[] => holdingsFor(flows, truths, path, text).map((one) => one.name)
 
 void test("a truth holds for the files its paths name, and for no other", () => {

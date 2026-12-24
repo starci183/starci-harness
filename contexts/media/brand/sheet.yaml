@@ -4,7 +4,7 @@ answer: >-
   picture starts from. It restates no token value and no grammar rule. `index.yaml` beside it is the Work record of the owner's decision; the
   other files point at it instead of copying it.
 rows:
-  - { when: "`brand.md`", then: "the product's name, the brand colour tokens by NAME (never a value, so a retheme leaves it true), voice and tone" }
+  - { when: "`brand.md`", then: "the product's name, the brand colour tokens by NAME (never a value, so a retheme leaves it true), voice and tone, and how the reader is addressed" }
   - { when: "`illustration.yaml`", then: "`basePrompt`, the art direction of every picture and its version" }
   - { when: "`illustration.md`", then: "what a field cannot say: why pictures look so, who the characters are, what is right about each reference; it copies no field" }
   - { when: "`media.yaml`, `media.md` (optional)", then: "named bases for other media; the starter has `social-image`, `video-broll`, `presenter`" }

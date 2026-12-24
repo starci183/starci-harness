@@ -1,3 +1,4 @@
+import type { ChangeList } from "../../shared/change-list.js"
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
@@ -33,6 +34,8 @@ export interface LaneStatus {
     readonly reason?: string
     /** Migration files the lane added, to apply once landed. */
     readonly migrations?: readonly string[]
+    /** Each changed file with its flows, and what the change adds: what whoever reviews it asks "where from?" of. */
+    readonly changes?: ChangeList
     /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (core/integration/dev-ci-watch.ts). */
     readonly ci?: DevCiVerdict
 }
@@ -78,9 +81,12 @@ const readJson = (file: string): unknown => {
     }
 }
 
+/** The file a landed lane's status stands in. */
+export const statusFile = (dir: string, lane: string): string => join(landPaths(dir).status, `${lane}.json`)
+
 /** The status a landed lane leaves. */
 export const writeStatus = (dir: string, status: Omit<LaneStatus, "at"> & { readonly at?: string }): void => {
-    writeJsonWhole(join(landPaths(dir).status, `${status.lane}.json`), { ...status, at: status.at ?? new Date().toISOString() })
+    writeJsonWhole(statusFile(dir, status.lane), { ...status, at: status.at ?? new Date().toISOString() })
 }
 
 /** Every status file, by lane. */

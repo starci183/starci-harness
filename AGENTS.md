@@ -1,31 +1,30 @@
 # StarCi harness bootstrap
 
-This checkout, the **harness**, holds how StarCi work is done. What the work is about lies in the repository you were sent to. Take these nine steps in order, for every task.
+This checkout, the **harness**, holds how StarCi work is done; what the work is about lies in the repository you were sent to. The prompt, that repository and this checkout are all you start from. Take these nine
+steps in order, for every task. Steps 2 to 6 write the five parts of your plan.
 
 1. **Read [contexts/index/main.md](contexts/index/main.md) whole.** It leads each job to its flow and each subject to its domain. It answers nothing itself.
-2. **Find the base context**: the business, the repository, the files, how it works today. Go round the repository, its `.starcistacks` and its code until it is clear
+2. **`prompt`** ([the form of the whole plan](contexts/every-task/needs.yaml)): the words as they stand, and what they ask for. A plain question, or one command on this computer or the dev stack that changes no file, no data
+   and nothing a customer reaches, needs no plan: name in your answer the truth or the flow you went by.
+3. **`context`**: the business, the repository, the files, how it works today. Go round the repository, its `.starcistacks` and its code until it is clear
    ([where, and when it is clear](contexts/every-task/base-context.yaml)).
-3. **Cut the task into stages** ([how](contexts/every-task/stage.yaml)): another repository, another goal, or something that can only begin once the change is on `dev` is another stage, as the release or the review
-   of a changed screen by another agent. Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)), the next one mends it.
-4. **Choose for each stage** the flows of `flows/` and, when it changes files, one hook of `hooks/`. Go by the files that will change (`paths`) and by `when`, not by the words of the prompt; often it is several flows. The `when` of
-   a hook tells `worktree` from `small`; a stage that changes no file of a repository has no hook. No flow fits: [flex](flows/flex.yaml).
-   Whether a flow is needed may only show in the result of another, as `design` names the operations the code lacks: note it as possible, and take steps 5 and 6 for it when that result calls for it.
-   **`small` has no flow**: skip 5, 6 and 8, but open the truth of what you change before you edit.
-5. **Settle the `guideline`** of every flow of the stage before you that is certain, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>`
-   for you to fill in ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its
-   own stands in `contexts/index/part/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut;
-   write the row, and only then take the next line. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or checks that very thing.
-6. **The table stands in your plan** ([its form](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result, and `kept`, empty until the end. Before the first edit each part
-   of the base context and every line has its row. Its place is a yaml file you opened, or its `cli` as you ran it, never a folder or `about.yaml`; the result is each act it asks of the change, or the fact by which
-   it is not touched. **The plan ends with the list of its files**, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml), as `hfs.json -> stack`. A flow you lack: step 5 for it.
-7. **Begin**: the steps under `start` of `hooks/<hook>.yaml`, once. Without a hook go on with 8.
+4. **`flows`**: cut the task into stages ([how](contexts/every-task/stage.yaml)) and list the files the first one changes, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml): go by the files, not
+   by the words of the prompt; often it is several flows. None fits: [flex](flows/flex.yaml). Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)). Files of a
+   repository change: one hook, by the `when` of `hooks/`; none do: no hook. **`small` has no flow**: what it needs of steps 5 to 9 stands in the hook.
+5. **`strict`**: settle the `guideline` of those flows, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in
+   ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its own stands in
+   `contexts/index/part/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
+   row, and only then take the next line. `cli` is the command that does or checks that very thing.
+6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the guide of `contexts/creative/` you make it by, and [the test](contexts/creative/made-up.yaml) that it is
+   created and not made up. That no rule speaks of it opens nothing.
+7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. Then begin, with the `start` of the hook.
 8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and a drawing is committed before the code of its screen. A result calls for
-   another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
-9. **End**: open the hook again and do the steps under `end`, once. Without a hook the last steps of the flows prove the work. Either way you close as [every-task/report](contexts/every-task/report.yaml) says, also when the
-   work failed or stops halfway.
+   another flow, or you touch a file of one: steps 5 and 6 for it, before you go on.
+9. **End**: [close the plan](contexts/every-task/report.yaml), each row with its `kept` and nothing new in the change that no row opened; then the `end` of the hook, and last the report. The work failed or stops halfway:
+   the hook's `stopped`, and the report all the same.
 
-- **Something missing? Look on, never guess**: for a guideline the other domains, then a text search of `contexts/`; for the base context `.starcistacks`, then the code. When no place is left, ask the owner and say
-  whether the business or the rule is missing.
+- **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the
+  report names it; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
 - **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
 - **The hard rules and what your role may do** hold all the time: [contexts/index/part/every-task.md](contexts/index/part/every-task.md).
 - **Commands** stand in `flows/` and `hooks/`, each at its place; `--help` says its flags, and the line of a refusal says what to do. None names one for your step? Change nothing with it.

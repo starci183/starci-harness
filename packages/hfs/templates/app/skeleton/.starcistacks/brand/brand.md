@@ -24,4 +24,5 @@ The owner decides them; a ruling that changes one is written here, in this file,
 
 - Voice: TODO(brand) (who speaks, to whom; one line)
 - Tone: TODO(brand) (three adjectives, and what the product never sounds like)
+- The reader is addressed as: TODO(brand) (one form for the whole app, in each language of the copy)
 - Language of the copy: TODO(brand)

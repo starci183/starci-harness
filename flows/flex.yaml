@@ -9,5 +9,5 @@ steps:
   - do: "write down what has to be known before this work can be right, one line each with the folder of `contexts/` that answers it; these lines are the guideline a flow of its own
       would have. Settle them all"
   - do: "do it in small steps, the one that can be taken back first. You read with any tool; no command of `starci` that no flow names changes anything"
-  - do: "prove it: open, run or measure what came out, and keep what you saw for the report"
+  - do: "prove it: open, run or measure what came out, and keep what you saw for the report. You were only asked to look or to judge: `every-task/finding` says how that is told"
   - do: "the same sort of task came before: propose a flow for it in the report, with the lines and steps you used"

@@ -1,11 +1,11 @@
 ask: How do I take on building something new that needs more than one job?
-answer: Split it into one piece per flow, each with its own table (`every-task/needs`).
+answer: Split it into one piece per flow, each with its own plan (`every-task/needs`).
 do:
   - "Find the whole base context first (`every-task/base-context`), of every piece."
-  - Gather every point of the business that is missing, and ask the owner all of them at once.
+  - "Settle every missing point by `every-task/zone`; what is left is asked all at once."
   - "Cut the work: one piece per flow, such as `data`, `be`, `fe-logic`, `design`, `fe-ui`, in one worktree for each repository (`every-task/stage`)."
   - "Do the pieces in the order the `after` of their flows gives. What a piece stands on is finished before it."
 never:
   - a question of the business asked in the middle of a piece that could have been asked at the start
 held: [review]
-see: [every-task/improve, every-task/owner-question]
+see: [every-task/zone, every-task/improve, every-task/owner-question]

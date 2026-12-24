@@ -1,0 +1,16 @@
+when: "CI or the watcher of `dev` cannot do a release or an urgent deploy, and it has to be done by hand"
+after: [release]
+guideline:
+  - { know: "what your role may do, and what waits for the owner", where: every-task, missing: stop }
+  - { know: "which commit may be released by hand, and what a hand never skips; for the harness `harness/publish/by-hand`", where: release/train, missing: stop }
+  - { know: "the urgent way, what it never leaves out, and what follows it", where: release/deploy, missing: stop }
+steps:
+  - do: "the watcher of `dev` cannot run the release of an app: only then by hand (`release/train/by-hand`). A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the pins,
+      and that no tag of this version exists. In it `starci npm ci`, `starci npm run codegen --kind build`, `starci npm run build:modules --kind build` (skip a script the app lacks, stop at a failure), `npx --no-install
+      starci app check --release --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`. A refusal is mended on `dev`, and the commit is chosen again"
+  - do: "CI cannot run the train of the harness: only then by hand (`harness/publish/by-hand`). In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it
+      runs the whole check, commits the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is green. `starci release publish`
+      prints the plan: the owner says yes to those packages and versions, then with `--execute`. Last `starci release back-merge --execute`"
+  - do: "production on Swarm is down and CI cannot be waited for (a k3s unit refuses `--urgent`: it goes back to its last good release, or waits for a new tag): the owner runs `starci app stack deploy --env
+      <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by the CI of its tag or `starci app check --release --backfill <tag> --execute`"
+  - do: "prove it with the last steps of `flows/release`, for a version that went out; the report also says why it was done by hand. A worktree you opened for it goes: `starci lane remove <worktree> --execute`, from outside it"

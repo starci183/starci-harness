@@ -4,7 +4,6 @@
 
 - How many regions does a page need? `contexts/ui/structure/region/count.yaml`
 - How do I pick the kind of a `Grid`? `contexts/ui/structure/region/grid-kind.yaml`
-- What of a page's structure may I design myself? `contexts/ui/structure/region/order-and-number.yaml`
 - Who owns the tracks and bounds of a region? `contexts/ui/structure/region/owner.yaml`
 - Is a page a report, a workspace or a document? `contexts/ui/structure/region/page-frame.yaml`
 - How wide is a page? `contexts/ui/structure/region/page-width.yaml`

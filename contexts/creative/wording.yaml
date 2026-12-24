@@ -1,0 +1,13 @@
+ask: How do I write words a reader meets?
+do:
+  - "Take the name the concepts and the catalog already give a thing (`project/concept/what-it-holds`), never an id (`ui/words/thing-name`); a new name only for a new thing."
+  - "Say what happened or will happen, to whom, and what to do next (`ui/words/business-first`), from the states and figures the operation returns."
+  - "Speak as `brand.md` says (`media/brand/sheet`). It does not say how the reader is addressed: as the catalog does now."
+  - "A help text is one sentence, two only when the first is not true or not safe alone."
+  - "Write the nearest other sentence too, and keep the one that answers what this reader fears or asks."
+  - "Write it for every language of the catalog as its own readers say it (`code/fe/i18n/catalog-keys`)."
+  - "Leave a sentence the task does not name, unless the change makes it untrue."
+never:
+  - "a time, a number, a cause or a promise nobody stands behind (`ui/judge/truth/claims`)"
+held: [review]
+see: [creative/made-up, ui/words/right-and-wrong, ui/words/audience]

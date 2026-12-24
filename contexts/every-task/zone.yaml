@@ -1,0 +1,15 @@
+ask: What may I decide by myself in this task?
+answer: "Only what something opened; the row of your plan names it. That no rule speaks of a thing opens nothing: you may not have found the rule."
+rows:
+  - { when: "a rule, the prompt or a concept says it already, or the app does it one way elsewhere and no rule is against it", then: "closed: it is done that way, and stands in `strict`" }
+  - { when: "it weighs: money, a right, personal data, a law, safety, what it costs to run, a promise to customers", then: "closed until the owner says yes. A prompt that hands it over opens the proposal, not the
+      landing (`creative/business`)" }
+  - { when: "the prompt hands it over, or orders a thing and leaves open how that very thing looks, reads or is built", then: "open: name the words" }
+  - { when: "a rule leaves more than one way, or a row only suggests", then: "open between those ways: name the file and the row" }
+  - { when: "a concept or another line of the project leaves it open in words", then: "open: name the line" }
+  - { when: "it is small, the task does not work without it, and the next change can take it back", then: "open: the report says what was decided" }
+  - { when: "none of these", then: "the task works without it: leave it out. It does not: ask (`every-task/owner-question`)" }
+never:
+  - a thing decided that stands in no row of `zone`
+held: [review]
+see: [creative/made-up, every-task/needs, every-task/where-to-look]

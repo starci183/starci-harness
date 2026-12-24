@@ -146,7 +146,8 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
         c: { "bad.txt": "this lane fails its gate in any batch\n" },
     })
     const gated: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const said: string[] = []
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: (line) => { said.push(line) } }, {
         gate: badFileGate(gated),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -162,8 +163,10 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
         const own = merges.find((sha) => gitIn(origin, "rev-parse", `${sha}^2`) === lane?.head)
         assert.ok(own !== undefined, `lane ${name} has its own merge commit, revertible with git revert -m 1`)
         assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
-        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string }
+        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string; changes: { files: { file: string }[] } }
         assert.deepEqual([status.state, status.sha, status.laneSha], ["landed", own, lane?.head])
+        assert.deepEqual(status.changes.files.map(({ file }) => file).filter((file) => file.endsWith(".txt")), [`${name}.txt`], "each lane's status lists what that lane changed, not the batch")
+        assert.ok(said.some((line) => line.startsWith(`${name}: `) && line.endsWith(`${name}.txt`)), "and the batch says it")
     }
     assert.equal(captureGitSync(["merge-base", "--is-ancestor", ordered[2]?.head ?? "", dev], origin).exitCode, 1, "the bad lane is not on dev")
     assert.equal(existsSync(join(landPaths(dir).status, "c.json")), false)

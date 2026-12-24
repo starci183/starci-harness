@@ -20,12 +20,13 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - What does a reply to the owner say? `contexts/every-task/owner-reply.yaml`
 - What do I put for a name in `<…>` of a flow or a hook? `contexts/every-task/placeholder.yaml`
 - Which action waits for the owner's yes? `contexts/every-task/public-action.yaml`
-- How does a stage end, whatever it made? `contexts/every-task/report.yaml`
+- How do I close a stage and report it? `contexts/every-task/report.yaml`
 - What may my role edit, commit, land, push and publish? `contexts/every-task/role.yaml`
-- What do I do when the prompt goes against a truth? `contexts/every-task/rule-conflict.yaml`
+- What do I do when the prompt goes against a truth or a law? `contexts/every-task/rule-conflict.yaml`
 - What may I do with a file that holds a secret? `contexts/every-task/secret.yaml`
 - Where do I read what a running app did? `contexts/every-task/see-running.yaml`
 - May two agents work in one checkout? `contexts/every-task/shared-checkout.yaml`
 - How is a task cut into stages? `contexts/every-task/stage.yaml`
 - A page, an operation or a function of the app is taken away: what goes with it? `contexts/every-task/take-away.yaml`
 - Where do I look for a rule before I call it missing? `contexts/every-task/where-to-look.yaml`
+- What may I decide by myself in this task? `contexts/every-task/zone.yaml`

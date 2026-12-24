@@ -103,17 +103,16 @@ const domainsOf = (tree: TruthTree): string[] => [...new Set(tree.truths.map((tr
 /** main.md is short enough to read whole, so it has no blank line. */
 const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
     const link = (domain: string): string => `[${domain}](part/${domain}.md)`
-    const jobs = flows.map(({ name, file, when, guideline, creative }) => {
+    const jobs = flows.map(({ name, file, when, guideline }) => {
         const places = [...new Set(guideline.map(({ where }) => where))]
         // a name the task fills in is said, so nobody reads every folder beside the one it picks
         const read = [...new Set(places.map(domainOf))].map((domain) => {
             const open = places.filter((where) => domainOf(where) === domain && isOpen(where))
             return `${link(domain)}${open.length === 0 ? "" : ` (${open.map((one) => `\`${one}\``).join(", ")}: one of them, not all)`}`
         })
-        const choices = creative.length === 0 ? "" : `; choose by ${creative.map((one) => `[${one}](../${one}.yaml)`).join(", ")}`
-        return `- When ${when}: [${name}](../../${file}), then ${read.join(", ")}${choices}`
+        return `- When ${when}: [${name}](../../${file}), then ${read.join(", ")}`
     })
-    const opened = hooks.map(({ name, file, when }) => `- Opens and closes a stage: [${name}](../../${file}) when ${when}`)
+    const opened = hooks.length === 0 ? [] : [`- One of them opens and closes a stage that changes files: ${hooks.map(({ name, file, when }) => `[${name}](../../${file}) when ${when}`).join("; ")}`]
     const domains = domainsOf(tree).map((domain) => {
         const said = tree.abouts.get(domain)
         return `- ${link(domain)}${about(tree, domain)}${said?.not === undefined ? "" : `. Not: ${said.not}`}`

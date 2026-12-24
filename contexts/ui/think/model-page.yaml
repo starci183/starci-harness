@@ -1,8 +1,0 @@
-ask: Which page do I start a new page from?
-free:
-  choose: one model page of the app's family, and how far to leave it
-  within:
-  - never from nothing, and from the one whose job is nearest
-  - its frame is copied, never its questions
-  - '`ui/structure/region/order-and-number`'
-see: [grammar/core/page/place, grammar/offset-pop/page/place]

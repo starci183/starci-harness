@@ -49,7 +49,7 @@ const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeI
 
 void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
-    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Opens and closes a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
+    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- One of them opens and closes a stage that changes files: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
     assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
@@ -57,12 +57,6 @@ void test("a job that leaves a name to the task reads one folder of the domain, 
     const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
     const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("where: code/be/error", "where: code/be/<concern>") }).get("index/main.md") ?? ""
     assert.match(main, /then \[code\]\(part\/code\.md\) \(`code\/be\/<concern>`: one of them, not all\), \[ui\]\(part\/ui\.md\)\n/)
-})
-
-void test("a flow that leaves a choice shows by which truths of creative/ it is made", () => {
-    const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
-    const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("steps:", "creative: [creative/wording, creative/film]\nsteps:") }).get("index/main.md") ?? ""
-    assert.match(main, /\[ui\]\(part\/ui\.md\); choose by \[creative\/wording\]\(\.\.\/creative\/wording\.yaml\), \[creative\/film\]\(\.\.\/creative\/film\.yaml\)\n/)
 })
 
 void test("a small domain lists its truths on its part, a large one its folders, and no page gives an answer", () => {
