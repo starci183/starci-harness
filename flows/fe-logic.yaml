@@ -1,5 +1,5 @@
 when: "you write front-end code nobody sees: data, forms, routes, the set-up of the languages"
-paths: ["<app>/fe/**/*.ts"]
+paths: ["<app>/fe/**/*.{ts,mts}", "<app>/fe/packages/*/scripts/**", "<app>/fe/apps/*/public/**/*.js", "<app>/fe/*.yaml"]
 after: [package, be]
 guideline:
   - { know: "where the data is kept, when it is read again, and how a push from the server reaches it (`code/fe/realtime`)", where: code/fe/data, missing: stop }

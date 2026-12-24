@@ -1,14 +1,19 @@
-when: "you change what an app runs: a service, a port, a domain, a secret, an environment, a side; or you start an app"
+when: "you change what an app runs: a service, a port, a domain, a secret, an environment, a side, the image it is built into, a workflow of its CI; or you start an app"
 paths:
   - "<app>/hfs.json"
-  - "<app>/.sops.yaml"
+  - "<app>/**/.sops.yaml"
+  - "<app>/**/Dockerfile"
+  - "<app>/.dockerignore"
+  - "<app>/.github/**"
+  - "<app>/packages/*/secrets/**"
+  - "<app>/packages/*/secrets.env.template"
   - "<app>/.starcistacks/application-stacks.yaml"
   - "<app>/.starcistacks/{dev,staging,prod}/**/{infra,runtime,secrets}/**"
   - "<app>/.starcistacks/{dev,staging,prod}/**/environment.json"
   - "<app>/.starcistacks/images/**"
   - "<app>/desktop/**"
   - "<app>/{charts,terraform}/**"
-  - "<app>/deploy/k3s/**"
+  - "<app>/deploy/**"
 guideline:
   - { know: "what an app may be made of, how a unit and a remote service are declared for each environment, and how a unit takes a shared service (`machine/shared-services`) or the monitoring (`machine/monitoring`) of its server",
       where: project/stacks, missing: stop }
@@ -17,15 +22,20 @@ guideline:
   - { know: "how hosts and routes are declared, and which of them the ingress publishes", where: project/ingress, missing: stop }
   - { know: "which port each role takes, and what the stack does on a developer's machine", where: project/dev-stack, missing: stop, cli: "starci app stack doctor --env <dev unit>" }
   - { know: "who may start the shared stack, and when", where: lane/stack, missing: stop }
+  - { know: "only when a Dockerfile or what it copies changes: how an image is built, and why it is built again", where: release/image, missing: stop }
+  - { know: "only when a workflow changes: what CI runs for which event, and what a workflow may do", where: release/ci, missing: stop }
   - { know: "where each new file may lie", where: hfs, missing: stop, cli: "starci app slot <path>" }
 steps:
   - do: "a new app: `starci app scaffold <name>`, with `--without <side>` for a side it does not have; it writes the declaration, the sides and the managed files"
   - do: read `.starcistacks/application-stacks.yaml` and the folder of each unit you change
   - do: "it needs the embedding model of a machine (`machine/host-stack/embeddings-use`): `starci host doctor --host local --json` lists the endpoints under `data.endpoints`"
   - do: declare it in `application-stacks.yaml` first, then write the infra files, the runbook and the list of keys of each unit it runs in
+  - do: "a workflow of `.github/workflows/`: a managed one, whose first line says so, is never written by hand (`release/ci/managed`). Change the declaration it is made from, then copy
+      the text the finding of `starci app check` prints. Only one of the app's own is edited itself"
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
-      <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate
-      --execute`; last the same bootstrap once more, which gives the grants that waited for a table or a function (`code/be/database/grants`)"
+      <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`, once for each `--database <name>`
+      when there is more than one; then `starci app db migrate --execute`; last the same bootstrap once more, which gives the grants that waited for a table or a function
+      (`code/be/database/grants`)"
   - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci
       app db restore <file> --passphrase-env <NAME> --execute` in the `cli` image"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext

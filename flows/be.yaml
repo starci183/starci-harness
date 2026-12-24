@@ -1,5 +1,12 @@
-when: "you write back-end code or its tests, or a package of the app that both sides use"
-paths: ["<app>/be/**/*.ts", "<app>/packages/**/*.ts"]
+when: "you write back-end code or its tests, a package of the app that both sides use, a script of the app or its browser journey"
+paths:
+  - "<app>/be/**/*.{ts,mts}"
+  - "<app>/be/{src,contracts}/**"
+  - "<app>/be/*.yaml"
+  - "<app>/packages/**/*.{ts,mts}"
+  - "<app>/packages/*/{seed,static,catalog,workbench}/**"
+  - "<app>/packages/*/src/**/*.{md,json}"
+  - "<app>/{browser,scripts}/**"
 after: [package, stack, design, data]
 guideline:
   - { know: "how an operation is declared: what is sent, what comes back, how its contract is published", where: code/be/transport, missing: stop, cli: starci app emit }

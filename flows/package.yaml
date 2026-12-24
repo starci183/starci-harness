@@ -1,5 +1,12 @@
-when: "you add or raise a library, or an app takes a new version of the harness or of a `@starci` package"
-paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
+when: "you add or raise a library, an app takes a new version of the harness or of a `@starci` package, or one of its tool settings changes (lint, types, format, git hooks)"
+paths:
+  - "<app>/**/{package,package-lock,tsconfig,nest-cli}.json"
+  - "<app>/**/tsconfig.*.json"
+  - "<app>/**/*.config.{js,mjs}"
+  - "<app>/{turbo.json,codecov.yml,sonar-project.properties}"
+  - "<app>/**/.{editorconfig,gitattributes,gitignore,nvmrc,npmrc,prettierrc,prettierignore}"
+  - "<app>/.husky/**"
+  - "<app>/.starcistacks/security/**"
 after: [harness, grammar]
 guideline:
   - { know: "which library does the job, whether a new one may come in, and its exact version", where: package/stack, missing: stop }
