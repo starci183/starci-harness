@@ -1,4 +1,4 @@
-// sops-recipients.mts - the recipient policy of every app's sealed members (owner, 2026-11-21, model B; contexts/project/stacks.md PROJECT-STACKS-5):
+// sops-recipients.mts - the recipient policy of every app's sealed members (owner, 2026-11-21, model B; contexts/project/secrets.md PROJECT-STACKS-5):
 // which public age recipients each environment's `.sops.yaml` rule and members hold, exactly. The policy is data, knowledge/hfs/sops-recipients.yaml
 // (the shipped copy of the harness repository's ops/vps/recipients.yaml): `harness` (the public half of the harness SOPS_AGE_KEY), the managed
 // servers with their server and backup recipients, the apps with their own CI recipient (one CI key per project, its private half

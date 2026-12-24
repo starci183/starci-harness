@@ -1,4 +1,4 @@
-// seeds.mts - R375, the seed data of an app (contexts/project/stacks.md PROJECT-STACKS-12). It lives in two levels of `.starcistacks/`, the
+// seeds.mts - R375, the seed data of an app (contexts/project/data.md PROJECT-STACKS-12). It lives in two levels of `.starcistacks/`, the
 // shared `seeds/` and `<env>/<stack>/seeds/` of a unit the stack declaration names, each a manifest (`seeds.yaml`, stack-seeds-config.mts) and
 // the folders `sql/`, `data/` and `files/`:
 //   HFS_SEEDS_SHAPE  the one code of R375. Its message names which of these it is:

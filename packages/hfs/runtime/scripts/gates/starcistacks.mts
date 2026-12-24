@@ -368,7 +368,7 @@ const checkTrackedCustody = ({ repo, root, add }: RootCheck): void => {
     // infra/** is tracked source, but a value file inside it (.env*, *.env, *.key, *.pem, *.tfvars)
     // is plaintext custody (inc-5360513a96b3: infra/compose/.env.generated was trackable).
     const infraValue = parts.length > 4 && parts[3] === 'infra' && isInfrastructureValueFile(base) && !base.endsWith('.enc') && !base.endsWith('.example');
-    // An app's sealed member is `<env>/<stack>/secrets/<member>.enc.yaml` (contexts/project/stacks.md PROJECT-STACKS-5, scripts/lib/sealed-member.mts);
+    // An app's sealed member is `<env>/<stack>/secrets/<member>.enc.yaml` (contexts/project/secrets.md PROJECT-STACKS-5, scripts/lib/sealed-member.mts);
     // runtime custody keeps `<name>.<fmt>.enc`.
     const appMember = parts.length === 5 && parts[3] === 'secrets' && base.endsWith('.enc.yaml');
     if ((custodyArea && !base.endsWith('.enc') && !appMember && !['KEYS.md', '.gitkeep'].includes(base)) || infraValue)

@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The Master Plan of a project (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1): `.starciwork/master-plan.yaml` at its Work
+ * The Master Plan of a project (contexts/project/work.md PROJECT-MASTER-PLAN-1): `.starciwork/master-plan.yaml` at its Work
  * root, nine layers in a fixed order, each with its decisions, its reason, its always/never rules and an optional roadmap. A brief
  * carries the layers its op names (`masterPlan` of the op front matter); `starci app master-plan` reports what enforces each rule.
  * The app check judges the same shape (R449, `@starci/hfs` rules/master-plan.mts); this reader refuses what that check refuses.
@@ -83,7 +83,7 @@ export const parseMasterPlan = (source: string, where: string): MasterPlan => {
         throw new Refusal("MASTER_PLAN_INVALID", `${where} is not YAML: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = planSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("MASTER_PLAN_INVALID", `${where} breaks ${MASTER_PLAN_SCHEMA} (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1):\n${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("MASTER_PLAN_INVALID", `${where} breaks ${MASTER_PLAN_SCHEMA} (contexts/project/work.md PROJECT-MASTER-PLAN-1):\n${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 

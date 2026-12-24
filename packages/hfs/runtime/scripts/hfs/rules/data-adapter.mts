@@ -1,5 +1,5 @@
 // data-adapter.mts - R434: a seed-standard that keeps its authored material in raw/ and an adapter/ is, byte for byte, what the adapter writes
-// from raw/ (contexts/project/stacks.md PROJECT-STACKS-13, "A standard may carry raw/ and an adapter"). One format for every project: the
+// from raw/ (contexts/project/data.md PROJECT-STACKS-13, "A standard may carry raw/ and an adapter"). One format for every project: the
 // committed output stays manifest.json, data/, blobs/ and index/; raw/ is what people author, adapter/ converts it through the git driver of
 // @starci/seed (renderStandard, runStandardAdapter). Judged in the copy repository's commit hook and CI (`starci app check --staged`,
 // sync/hygiene.mts) over what the index holds, and by the bring-up's seed step over a pinned commit (stack/standard-gate.mts):

@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- Changed: the project pages an app is pointed to are sorted by subject. `contexts/project/edition.md` is `production.md`; PROJECT-STACKS-5 and 7 are in `secrets.md`, PROJECT-STACKS-12, 13, 14, 18 and 19 and the two chain-reshaping runbooks in `data.md`, the Master Plan in `work.md`. The rule ids are unchanged; the rules, slots, schema and templates name the new pages. The one template an app renders that changes is the comment of `k3s-deploy.yml`.
 - Removed: `app sync`, `app shape migrate` and `app secret migrate`. No command converts an app to another form or writes its files from a template (HARNESS-CLI-10). `app check` shows what to edit: each managed-file finding carries `difference`, the diff from the file to its template, or the whole text of a file or block that is missing; it is printed whole, however many files differ. It now also reports a missing managed file and a deploy workflow no environment uses, which only `app sync` did. `app check --staged` compares the managed files, in the place of the hook's `app sync` line.
 - Changed: `app secret split` takes one target for every key (`--group KEY=member` for each): it renames a member, merges it with `--into-existing`, or seals it again to its environment's rule. `app secret audit` prints the command.
 - Changed: `app desktop init` creates the desktop files that do not exist and names the managed files left to edit; it writes over none.

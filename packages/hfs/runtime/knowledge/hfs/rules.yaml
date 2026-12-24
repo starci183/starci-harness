@@ -4967,7 +4967,7 @@ rules:
     enforcers:
       - {kind: hfs, id: seeds-shape, at: scripts/hfs/rules/seeds.mjs}
     docs:
-      - contexts/project/stacks.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
+      - contexts/project/data.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
     proves:
       - packages/hfs/src/hfs-seeds-shape.spec.mjs
   - id: R377
@@ -5313,7 +5313,7 @@ rules:
       - {kind: hfs, id: data-copies, at: runtime/scripts/hfs/rules/data-copies.mjs}
     templateNa: "A new app tracks no data and declares no copy repository; the rule guards the boundary once data exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-copies.spec.mjs
     witness:
@@ -5386,7 +5386,7 @@ rules:
       - {kind: hfs, id: data-stores, at: runtime/scripts/hfs/rules/data-stores.mjs}
     templateNa: "The scaffold declares no stateful component beyond its database and the rule judges the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-stores.spec.mjs
     witness:
@@ -5401,7 +5401,7 @@ rules:
       - {kind: hfs, id: data-sets, at: runtime/scripts/hfs/rules/data-sets.mjs}
     templateNa: "A new app declares no data sets; the rule guards the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-sets.spec.mjs
     witness:
@@ -5431,7 +5431,7 @@ rules:
       - {kind: hfs, id: secret-targets, at: runtime/scripts/hfs/rules/secret-targets.mjs}
     templateNa: "A new app declares no secret target; the rule guards the declaration once the project ext holds one."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/secret-ext.spec.mjs
     witness:
@@ -5509,7 +5509,7 @@ rules:
       - {kind: hfs, id: standard-gate, at: stack/standard-gate.mjs}
     templateNa: "A new app tracks no copy repository; the rule judges a seed-standard repository that carries an adapter/, which `starci data standard init --adapter` scaffolds."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-adapter.spec.mjs
     witness:
@@ -5524,7 +5524,7 @@ rules:
       - {kind: hfs, id: standard-load, at: stack/standard-load.mjs}
     templateNa: "A new app reads no seed-standard; the rule guards the one path once the app declares one in data.sets."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/standard-load.spec.mjs
     witness:
@@ -5691,7 +5691,7 @@ rules:
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starciwork/master-plan.yaml
     docs:
-      - contexts/project/master-plan-record.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
+      - contexts/project/work.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
   - id: R450
     code: "HFS_CUTOVER_EXPIRED"
     law: "An environment of `.starcistacks/application-stacks.yaml` that still runs the previous release while the branch carries the next shape may declare `cutover: { state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> | <member>/<KEY>] }` (PROJECT-STACKS-20): `starci app check` in both envs then reports, for that environment alone, the findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (`true`: any finding about the environment; `kept`: only one about a member or key `keep` names) and lists them in a section of their own, while every other finding still blocks; a block that is not that shape is HFS_CUTOVER_DECLARATION_INVALID and a declaration past its `until` is HFS_CUTOVER_EXPIRED, both blocking and neither tolerating anything; while the block is present at all, `stack deploy` in every form (image, --ci-run, --urgent, --adopt, the managed stack-deploy.yml) and `stack prepare --execute` refuse the environment with STACK_CUTOVER_PENDING, and the cutover runbook removes the block as its last step."
@@ -5721,7 +5721,7 @@ rules:
       - {kind: hfs, id: sops-identity-guard, at: scripts/hfs/secret-identity-guard.mjs}
     templateNa: "The scaffold writes the dev rule for the harness recipient and no catch-all; a deployed environment's rule waits for its server and backup keys, so the rule guards the policy afterwards."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/sops-recipients.spec.mjs
     witness:

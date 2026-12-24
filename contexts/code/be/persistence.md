@@ -12,8 +12,8 @@ PostgreSQL (the `db` service of its stack, `ruleParams.be.schemaAuthority: sql`)
 
 Every schema change is one `db/migrations/<stamp>_<name>.sql` (`npm run db:new -- <kebab-name>`), applied after the
 managed `db/bootstrap.sql` (made once by the superuser step `starci app db bootstrap`, BE-PERSISTENCE-28) by `starci app db migrate --db-url-env <NAME>`; entities only map tables a migration created. `synchronize` is the literal `false`, no
-`migrationsRun`, no DDL string outside a migration, no entity or migration glob. Seed data is never a migration: it is an entry of
-a seed level of `.starcistacks/` and holds no schema statement ([project/stacks.md](../../project/stacks.md) PROJECT-STACKS-12).
+`migrationsRun`, no DDL string outside a migration, no entity or migration glob, and no database type is generated; CI lints the migrations (slot `app.ci`). Seed data is never a migration: it is an entry of
+a seed level of `.starcistacks/` and holds no schema statement ([project/data.md](../../project/data.md) PROJECT-STACKS-12).
 
 Why: when an ORM diffs the schema at boot, the live schema is whatever the code implies that day and migrations never
 run.
