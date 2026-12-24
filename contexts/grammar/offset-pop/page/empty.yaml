@@ -8,5 +8,6 @@ pictures:
   - { 390: empty.390.webp, 1440: empty.1440.webp }
 code: [packages/grammar/src/stories/pages/offset-pop/empty.tsx]
 regions:
-  - { region: nothing yet, place: "`open`", why: "the subject's own icon, what will come here, one way to start" }
+  - { region: nothing yet, place: "`open`", why: "the whole screen is this one notice, with the one pink button that starts" }
+see: [empty-state.choose.cause]
 view: { page: offset-pop/layout.md, heading: Empty, order: 1110 }
