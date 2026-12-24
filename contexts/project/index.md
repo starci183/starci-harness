@@ -161,6 +161,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: How a place is drawn · Ground, width, density · The pages · The frame · Overview · List · Detail · Inbox · Settings · Something broken · Form · Sign in · Choose a plan and pay · Lesson · Landing page · Empty · Loading · Not read
 - [grammars/core/look.md](../grammars/core/look.md) · 21 KB — What each kind of thing looks like in `core`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion · For the auditor
+- [grammars/core/pick.md](../grammars/core/pick.md) · 8 KB — Read it whole, then open the choices your parts need: an id, its question, then what it can lead to.
+  - sections: choose: picks a value or gives one · go: moves to another view, page or step · act: makes something happen, confirms it, or works in a layer over the page · scan: looks through many things and opens one · read: reads one thing · state: learns how things stand · recognise: tells who or what it is · measure: compares amounts, times and places, or sees how parts connect · talk: writes with people or an assistant, or is told a story on a marketing page
 - [grammars/core/pick/choose/select.role.yaml](../grammars/core/pick/choose/select.role.yaml) · 1 KB — data
 - [grammars/core/pick/choose/text-field.date.yaml](../grammars/core/pick/choose/text-field.date.yaml) · 1 KB — data
 - [grammars/core/pick/go/command-palette.search.yaml](../grammars/core/pick/go/command-palette.search.yaml) · 1 KB — data
@@ -185,6 +187,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: offset-pop
 - [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 16 KB — What each kind of thing looks like in `offset-pop`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion · For the auditor
+  - ids: offset-pop
+- [grammars/offset-pop/pick.md](../grammars/offset-pop/pick.md) · 8 KB — Read it whole, then open the choices your parts need: an id, its question, then what it can lead to.
+  - sections: choose: picks a value or gives one · go: moves to another view, page or step · act: makes something happen, confirms it, or works in a layer over the page · scan: looks through many things and opens one · read: reads one thing · state: learns how things stand · recognise: tells who or what it is · measure: compares amounts, times and places, or sees how parts connect · talk: writes with people or an assistant, or is told a story on a marketing page
   - ids: offset-pop
 - [grammars/offset-pop/pick/act/button.role.yaml](../grammars/offset-pop/pick/act/button.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml](../grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml) · 2 KB — What is asked stands above its answer, on the same screen: a piece cannot be weighed without it.
@@ -223,7 +228,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [harness/presence-audit.md](../harness/presence-audit.md) · 12 KB — A law that says an app must contain something, or a round must produce something, is enforced only when a check refuses its absence as well as a wrong one.
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 7 KB
-- [harness/rules.md](../harness/rules.md) · 11 KB — These hold for every role and every task.
+- [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
 - [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
@@ -275,7 +280,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/statics.md](../project/statics.md) · 10 KB — An app's own images and videos (empty-state illustrations, hero art, a product video) are not code and not user data.
   - sections: PROJECT-STATICS-1 The statics folder · PROJECT-STATICS-2 The storage service and its condition · PROJECT-STATICS-3 Media lives in statics, never beside the code · PROJECT-STATICS-4 Serving: one base, keys only · PROJECT-STATICS-5 Deployed storage · Read with
   - ids: repo-owned
-- [project/work.md](../project/work.md) · 10 KB — `.starcistacks/` at the app root holds the product's Work beside its stacks: the concepts the owner ruled, the Master Plan, the brand, and how the app's agents write its content.
+- [project/work.md](../project/work.md) · 11 KB — `.starcistacks/` at the app root holds the product's Work beside its stacks: the concepts the owner ruled, the Master Plan, the brand, and how the app's agents write its content.
   - sections: The tree · PROJECT-WORK-4 An integration is designed from the provider's current documentation · PROJECT-WORK-5 Each writer writes only its part · PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code · Lanes · Read with
 - [stack/README.md](../stack/README.md) · 1 KB — The libraries and versions every app uses.
 - [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond ...

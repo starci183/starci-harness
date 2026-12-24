@@ -104,5 +104,4 @@ These hold for every role and every task. A rule with a gate names it; the other
 15. **An app follows a new form by editing its code; no command converts it.** The harness has no command that turns an app into a new form
    and none that brings its files in line with a template. When a rule or a form changes, the check says what is wrong and what is expected, and
    the agent edits the app's code itself. Never offer such a command as the way out, in a message, a document or a plan. Database
-   migrations are not meant: they change data, not code. `starci app sync`, which still writes managed files, is being removed. Owner 2026-12-24:
-   "K có luật migrate hay sync gì trò hiểu k? Tự sửa code thôi à. Rules vậy nhé". Held by review.
+   migrations are not meant: they change data, not code. `starci app sync`, which still writes managed files, is being removed. Held by review.
