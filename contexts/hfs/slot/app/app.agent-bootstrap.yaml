@@ -1,0 +1,11 @@
+ask: What does slot app.agent-bootstrap hold?
+data:
+  order: 25
+  profiles: [app]
+  path: AGENTS.md
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_ROOT_ENTRY_MISSING]
+see: [harness/state/app-bootstrap]

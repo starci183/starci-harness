@@ -47,9 +47,16 @@ test(`a root entry of a side that no slot names is refused, a clean side is acce
   assert.deepEqual(paths(sideRun(context, 'be', ROOT_BE), 'HFS_ROOT_ENTRY_FORBIDDEN'), []);
 });
 
-test(`Markdown at the app root other than the README is refused, docs Markdown is accepted`, (context) => {
+test(`Markdown at the app root other than the README and AGENTS.md is refused, docs Markdown is accepted`, (context) => {
   assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../NOTES.md': '# notes\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), ['NOTES.md']);
   assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, 'docs/notes.md': '# notes\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), []);
+});
+
+test(`an app without AGENTS.md is refused, one that has it is accepted`, (context) => {
+  const missing = (files: FileMap) => paths(rootRun(context, { ...ROOT_FE, ...APP_FE, ...files }), 'HFS_ROOT_ENTRY_MISSING').filter((entry) => entry === 'AGENTS.md');
+  assert.deepEqual(missing({}), ['AGENTS.md']);
+  assert.deepEqual(missing({ '../AGENTS.md': '# fixture\n' }), []);
+  assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../AGENTS.md': '# fixture\n', '../CLAUDE.md': '# fixture\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), ['CLAUDE.md']);
 });
 
 test(`a src tree at the root of the front-end side is refused, the back-end side keeps one`, (context) => {

@@ -33,7 +33,7 @@ interface Heading {
 }
 
 const RUNTIME_ROOT_MARKDOWN = new Set(['README.md', 'CONTEXT.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md']);
-const PRODUCT_ROOT_MARKDOWN = new Set(['README.md']);
+const PRODUCT_ROOT_MARKDOWN = new Set(['README.md', 'AGENTS.md']);
 const README_SECTIONS = ['Overview', 'Stack', 'Repository layout', 'Development'];
 const DEVELOPMENT_SCRIPTS = ['typecheck', 'lint', 'build', 'test'];
 const README_HEADING = new RegExp(['^## ', '(.+?)', String.raw`\s*$`].join(''), 'u');
