@@ -37,7 +37,7 @@ export interface Loaded {
     /** The stylesheet every frame shares: the canvas tokens, the look of the canvas and every fragment's own style. */
     readonly frameCss: string
     readonly frames: readonly FrameDoc[]
-    /** The things of gallery/shapes, kind by kind (contexts/media/shape/what-is.yaml). */
+    /** The things of gallery/shapes, kind by kind (contexts/media/shape/shelves.yaml). */
     readonly shapes: readonly LoadedShapes[]
 }
 

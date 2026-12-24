@@ -8,7 +8,7 @@ import type { Explain, Region } from "./explain.ts"
 export const LENSES = ["order", "layout", "actionable", "live", "words", "states", "truth"] as const
 export type Lens = (typeof LENSES)[number]
 export type Verdict = "pass" | "fixed" | "open"
-/** Where a region of the page stands (schema 2, contexts/ui/structure/fold/part-place.yaml). */
+/** Where a region of the page stands (schema 2, contexts/media/screen-record/places.yaml). */
 export const PLACES = ["frame", "open", "setting", "accordion", "dialog", "drawer", "page", "omitted"] as const
 export type Place = (typeof PLACES)[number]
 export const MIN_ROUNDS = 2

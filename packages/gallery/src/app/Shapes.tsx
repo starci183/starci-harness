@@ -1,4 +1,4 @@
-// The shapes view (contexts/media/shape/what-is.yaml). `#/shapes` is the wall: every page, block, layout and overlay as its picture with where its review stands. `#/shapes/<kind>s/<Name>` is one of
+// The shapes view (contexts/media/shape/shots.yaml). `#/shapes` is the wall: every page, block, layout and overlay as its picture with where its review stands. `#/shapes/<kind>s/<Name>` is one of
 // them: every shape at 1440 with 390 beside it, then what the review found and why it is built so. Loading is no shape, so no skeleton is here.
 import { Accordion, Alert, Badge, Button, DescriptionList, EmptyNotice, Image, MediaGrid, Page, PageToolbar, SearchField, Section, Select, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
