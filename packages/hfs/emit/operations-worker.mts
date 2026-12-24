@@ -1,8 +1,7 @@
 // The child process of `starci app emit` for the operations of one app.
-// Prints the OpenAPI 3.1 document of the app's typed operation table on stdout; exit 3 when the app has no `apps/<app>/src/operations.ts`.
+// Prints the OpenAPI 3.1 document of the app's typed operation table, `apps/<app>/src/operations.ts`, on stdout. The parent starts it only for an app that has one.
 // Loads the repository's own TypeScript and zod. Only *.schema.ts modules are evaluated; the app is never booted.
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
 import path from 'node:path';
 import type TypeScript from 'typescript';
 import { compilerOptionsOf } from './compiler.mjs';
@@ -12,7 +11,6 @@ import { openApiText, operationsPath, readOperations } from './operations.mjs';
 const [rootArgument, app] = process.argv.slice(2) as [string, string];
 const repoRoot = path.resolve(rootArgument);
 const file = path.join(repoRoot, operationsPath(app));
-if (!fs.existsSync(file)) process.exit(3);
 const ts: typeof TypeScript = createRequire(path.join(repoRoot, 'package.json'))('typescript');
 const options = compilerOptionsOf(ts, repoRoot, (message: string) => process.stderr.write(`stand-in ${message}\n`));
 const program = ts.createProgram({ rootNames: [file], options });

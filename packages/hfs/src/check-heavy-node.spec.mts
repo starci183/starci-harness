@@ -36,9 +36,30 @@ test('in turn, a child that was only measured lets the next one run and refuses 
   childrenInTurn().end();
 });
 
+/** Gives each app an operation table, whose content no spec here reads. */
+const withTables = (root: string, ...apps: readonly string[]): void => {
+  for (const app of apps) {
+    fs.mkdirSync(path.join(root, 'apps', app, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'apps', app, 'src/operations.ts'), 'export {};\n');
+  }
+};
+
+test('an app without an operation table starts no worker for it, and a worker that prints nothing says the app serves no such contract', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-none-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const asked: string[] = [];
+  const emitted = await emitContractsAsync({ repoRoot: root, declaration: { apps: [{ name: 'api', kind: 'api' }] }, execute: async request => {
+    asked.push(path.basename(request.args[0] ?? ''));
+    return { status: 0, signal: null, stderr: '', stdout: '' };
+  } });
+  assert.deepEqual(asked, ['schema-worker.mjs']);
+  assert.deepEqual([emitted.written, emitted.skipped], [[], ['api']]);
+});
+
 test('a contract worker that was only measured writes no snapshot, and the workers after it still run', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-measured-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  withTables(root, 'one', 'two');
   const asked: string[] = [];
   await assert.rejects(emitContractsAsync({ repoRoot: root, declaration: { apps: [{ name: 'one', kind: 'api' }, { name: 'two', kind: 'api' }] }, execute: async request => {
     const name = `${String(request.args[2])} ${path.basename(request.args[0] ?? '')}`;
@@ -52,6 +73,7 @@ test('a contract worker that was only measured writes no snapshot, and the worke
 test('cold contract compilation admits each native worker and the async snapshot proof preserves the synchronous judgement', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-admission-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  withTables(root, 'api');
   const requests: string[] = [];
   const emitted = await emitContractsAsync({ repoRoot: root, declaration: { apps: [{ name: 'api', kind: 'api' }] }, execute: async request => {
     assert.equal(request.kind, 'tsc');

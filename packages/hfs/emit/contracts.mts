@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emitEvents, eventServices, eventsSnapshotPath } from './events.mjs';
-import { openapiPath } from './operations.mjs';
+import { openapiPath, operationsPath } from './operations.mjs';
 import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
 import { readEnv } from '../runtime/scripts/lib/env.mjs';
@@ -80,12 +80,13 @@ interface WorkerOutput { text: string | null; lines: string[] }
 interface EmitInput { repoRoot: string; declaration: HfsDeclaration; outDir?: string }
 interface EmitResult { written: string[]; skipped: string[]; standIns: Record<string, string[]> }
 
-/** Both transports judge the same native worker status and exact text. Exit 3 means the app serves no such contract. */
+const NO_CONTRACT: WorkerOutput = { text: null, lines: [] };
+
+/** Both transports judge the same native worker status and exact text. A worker that ends well and prints nothing says the app serves no such contract. */
 function workerOutput(result: Pick<HeavyNodeResult, 'status' | 'stdout' | 'stderr'>, app: string): WorkerOutput {
-  if (result.status === 3) return { text: null, lines: [] };
   const lines = (result.stderr ?? '').split(/\r?\n/).filter(Boolean);
   if (result.status !== 0) throw new Error(`starci app emit: ${app} failed (exit ${result.status}): ${(lines.join('\n') || result.stdout).trim()}`);
-  return { text: result.stdout, lines: lines.filter((line) => line.startsWith(STAND_IN)) };
+  return { text: result.stdout === '' ? null : result.stdout, lines: lines.filter((line) => line.startsWith(STAND_IN)) };
 }
 
 /**
@@ -110,7 +111,8 @@ function* emissionProgram({ repoRoot, declaration, outDir = repoRoot }: EmitInpu
       continue;
     }
     const graphql = yield { worker: WORKER, repoRoot, app };
-    const operations = yield { worker: OPERATIONS_WORKER, repoRoot, app };
+    // No table, no worker: a compiler process would wait for its memory only to find no file.
+    const operations = fs.existsSync(path.join(repoRoot, operationsPath(app))) ? yield { worker: OPERATIONS_WORKER, repoRoot, app } : NO_CONTRACT;
     if (graphql === null || operations === null) continue;
     const emitted = { graphql: graphql.text, openapi: operations.text, standIns: [...graphql.lines, ...operations.lines] };
     if (emitted.graphql === null && emitted.openapi === null) {
