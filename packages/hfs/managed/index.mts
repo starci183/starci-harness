@@ -117,7 +117,7 @@ export interface AppSourceFacts {
   rootPackages?: readonly string[];
   /** The root packages whose `src/` holds a `*.spec.ts`, a subset of rootPackages: their specs run in the unit run, measured or not. */
   rootPackageSpecs?: readonly string[];
-  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, contexts/lane/lint/own-rules.yaml), by app-relative folder. */
+  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, contexts/lane/lint/package-slots.yaml), by app-relative folder. */
   packageScopes?: Readonly<Record<string, readonly string[]>>;
   /** The default locale the app declares in its i18n routing source (the gallery's UI language, ruleParams.gallery); absent when none is declared. */
   defaultLocale?: string | null;
@@ -177,7 +177,7 @@ export function signInAppOf(apps: readonly { name: string; kind: string; signIn?
 
 function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: string) => boolean, enabled: (slot: ManifestSlot) => boolean, declares: (side: string) => boolean, needs: (fact: string) => boolean, feApps: readonly { name: string; kind: string; signIn?: boolean }[]): Target[] {
   if (!slot.profiles.includes(scope)) return [];
-  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/project/shape/project.yaml).
+  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/project/shape/missing-side.yaml).
   if ((slot.managedWhenSides ?? []).some(side => !declares(side))) return [];
   // A slot whose managed files serve a condition (managedWhen: swarm, k3s-ci) renders them only for a project where it holds.
   if ((slot.managedWhen ?? []).some(fact => !needs(fact))) return [];
@@ -370,7 +370,7 @@ export const rootPackageFolders = (source: Partial<Pick<AppSourceFacts, 'rootPac
 
 /**
  * The root packages the back end measures and builds as libraries: the root workspace packages less the nivoos packages the project declares. A declared
- * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/project/business-repo/repository-contents.yaml): it has no unit specs, no dist and no `build`
+ * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/project/business-repo/package-gate.yaml): it has no unit specs, no dist and no `build`
  * script, so it is no jest project, Codecov path or component, Sonar source, test or tsconfig, and no `build:modules` or dev watch entry. Its source is
  * still linted (packagesLintTargets) and its seed output is kept out of the formatter (nivoosSeedIgnore).
  */
@@ -659,7 +659,7 @@ function bootCheckModules(be: { apps?: readonly { name: string; boot?: unknown }
  */
 function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefined): RenderedTarget[] {
   if (!source?.rootPackages?.length) return [];
-  // The canon of a side lints the packages' subpaths only when the project declares that side (contexts/project/shape/project.yaml): its canon is installed with it.
+  // The canon of a side lints the packages' subpaths only when the project declares that side (contexts/project/shape/missing-side.yaml): its canon is installed with it.
   const withFe = sideDeclared(app, 'fe');
   const grammar = withFe ? grammarLintFor(app.sides.fe.grammar) : null;
   const family = grammar?.package ? { name: grammar.package, factory: grammar.factory.replace(/Config$/, 'PackagesConfig') } : null;
@@ -725,7 +725,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
-    // (contexts/project/shape/project.yaml) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
+    // (contexts/project/shape/missing-side.yaml) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
     // generate nothing first.
     buildScripts: withFe ? [
       `"build:fe": ${JSON.stringify(`${modulesFirst}npm run codegen --silent && turbo run build --filter=./fe/apps/*`)},`,
@@ -825,7 +825,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
 } = {}): RenderedTarget[] {
   const app = validateHfs(hfs, manifest);
   const hasTemplate = (name: string): boolean => { try { return readTemplate(name) !== undefined; } catch { return false; } };
-  // The root and each side the app declares (contexts/project/shape/project.yaml): an undeclared side has no managed file.
+  // The root and each side the app declares (contexts/project/shape/missing-side.yaml): an undeclared side has no managed file.
   return [APP_SCOPE, ...declaredAppSides(app)].flatMap(scope => {
     const vars = variables(app, scope, presets, sonarKey, manifest, source);
     const repo = scope === APP_SCOPE ? app : app.sides[scope as 'be' | 'fe'];

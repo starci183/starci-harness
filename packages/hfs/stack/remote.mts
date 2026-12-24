@@ -108,7 +108,7 @@ function openMember<T>(slug: string, read: () => T): T {
   try { return read(); } catch (error) { throw refusal('STACK_REMOTE_SEALED', `cannot open the sealed member ${slug}: ${(error as Error).message}`); }
 }
 
-/** The optional `VPS_PORT` of the sealed ops member (contexts/project/secrets/sealed-form.yaml): a TCP port, 22 (no `-p`) when absent. */
+/** The optional `VPS_PORT` of the sealed ops member (contexts/project/secrets/deploy-transport.yaml): a TCP port, 22 (no `-p`) when absent. */
 export function sealedPort(value: unknown, slug: string): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
   const text = String(value).trim();

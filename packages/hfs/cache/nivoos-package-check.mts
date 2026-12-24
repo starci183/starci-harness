@@ -218,7 +218,7 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     const folder = `packages/${entry.name}`;
     const cli = nivoosCli(repoRoot, entry.name);
     if (cli === null) {
-      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/project/business-repo/repository-contents.yaml)` });
+      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/project/business-repo/app-check.yaml)` });
       lines.push(`  nivoos package check ${entry.name}: red, the nivoos CLI is not installed`);
       continue;
     }

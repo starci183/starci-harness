@@ -10,7 +10,7 @@
 // A block reads `useQuery<Read>Swr` of hooks/swr (`--read`, default: the block name without its `Block` suffix; `add table --fe`
 // writes that hook). A block with shapes takes its shape from the read's `status` (the placeholder's own while the read loads), so
 // the read names its shape in that field. The first block of an app also writes the app's one copy of the status owners
-// (contexts/code/fe/status/region.yaml): DataSlot and SlotLabels in modules/types, slotOfSwr/slotOfReads/mapSlot/loadingSlot in hooks/slot/slot.shared.ts (and useSlotOfReads),
+// (contexts/code/fe/status/slot-view-home.yaml): DataSlot and SlotLabels in modules/types, slotOfSwr/slotOfReads/mapSlot/loadingSlot in hooks/slot/slot.shared.ts (and useSlotOfReads),
 // useSlotLabels, the SlotView composite and the shared `status` namespace of every catalog. Nothing that exists is overwritten.
 // A frame, composite, branch or leaf, SlotView among them, is vocabulary that knows no feature: in a front end of two or more apps with
 // the shared ui package (slot fe.package.ui) it lives in that package and its barrel, DataSlot and SlotLabels are declared beside
@@ -150,7 +150,7 @@ export function exportFrom(created: string[], repoRoot: string, relative: string
   if (!created.includes(relative)) created.push(relative);
 }
 
-/** The app's one copy of the contexts/code/fe/status/region.yaml owners, written by the first block that needs them; SlotView is shared vocabulary. */
+/** The app's one copy of the contexts/code/fe/status/slot-view-home.yaml owners, written by the first block that needs them; SlotView is shared vocabulary. */
 function ensureSlotOwners(created: string[], { repoRoot, appBase, ui }: Place): void {
   const types = fill('slot/data-slot.ts.tpl', {});
   if (ui === null) {

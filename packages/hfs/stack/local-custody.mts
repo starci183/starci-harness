@@ -1,5 +1,5 @@
 // local-custody.mts - the dev custody of a dev environment: which keys the environment reads, whether they are sealed, and their host-local
-// files (contexts/project/secrets/sealed-form.yaml). Opening a member needs the owner identity; a machine without it is refused with the exact owner step, and a missing
+// files (contexts/project/secrets/plaintext-in-checkout.yaml). Opening a member needs the owner identity; a machine without it is refused with the exact owner step, and a missing
 // value is never answered by minting a replacement (only the owner-armed `starci app secret init --env <env>` creates dev values, once).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,7 +76,7 @@ export function openCustody(ctx: StackContext, local: LocalConfig): Custody {
       for (const key of needed) if (held.get(key) === name && typeof map[key] === 'string') values.set(key, map[key]);
     } catch (error) {
       const why = String((error as Error).message ?? error).split(/\r?\n/u)[0];
-      throw refusal('STACK_LOCAL_IDENTITY_MISSING', `${memberOfName(name)} (${local.env}) cannot be opened on this machine: ${why}. The owner step: put the age identity that ${local.env} is sealed to in SOPS_AGE_KEY of the harness secret.env (or .claude/secret.env of the app), obtained from the owner; a replacement is never generated for an existing sealed value (contexts/project/secrets/sealed-form.yaml)`);
+      throw refusal('STACK_LOCAL_IDENTITY_MISSING', `${memberOfName(name)} (${local.env}) cannot be opened on this machine: ${why}. The owner step: put the age identity that ${local.env} is sealed to in SOPS_AGE_KEY of the harness secret.env (or .claude/secret.env of the app), obtained from the owner; a replacement is never generated for an existing sealed value (contexts/project/secrets/missing-secret.yaml)`);
     }
   }
   const directory = materializedDirectory(local.repoRoot, local.env, ctx.env, ctx.platform);

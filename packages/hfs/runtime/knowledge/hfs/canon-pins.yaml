@@ -323,12 +323,12 @@ pins:
     version: 7.62.0
     group: framework
     side: be
-    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/gateway.yaml, R90).'
+    why: 'the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/own-key.yaml, R90).'
   '@anthropic-ai/sdk':
     version: 1.12.0
     group: framework
     side: be
-    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/gateway.yaml, R90).'
+    why: 'the official Anthropic SDK of the bring-your-own-key streaming integration integrations/ai-byok, built with a workspace''s own sealed key and nothing else (contexts/code/be/ai/own-key.yaml, R90).'
   '@nestjs/cqrs':
     version: 11.0.3
     group: framework

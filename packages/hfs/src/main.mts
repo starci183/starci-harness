@@ -48,7 +48,7 @@
 //                                            the side checks and the machine once per side, the side folder as their root; every path is app-relative.
 //   starci app scaffold <name> [--cwd <dir>] [--without <side[,side]>] [--contract graphql|rest] [--base-port <n>]  a new app <dir>/<name>/ (<dir> is the global --cwd): the root
 //                                            (hfs.json, package.json, managed files, .starcistacks) and the skeletons of the sides it declares, be and fe unless
-//                                            --without leaves one out (contexts/project/shape/project.yaml; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.
+//                                            --without leaves one out (contexts/project/shape/start-without-side.yaml; scaffold/app.mts); --contract rest makes the be api app a rest app. Accepts an empty unborn main Git root.
 //                                            The dev base port overlaps no project the machine's registries know (contexts/project/dev-stack/project-hundreds.yaml, scaffoldBase): --base-port
 //                                            names one and is refused HFS_SCAFFOLD_BASE_PORT_TAKEN with the next free base; without it the name's base, or the next free hundred.
 //   starci app slot <path> [--cwd <dir>] [--json]   which slot owns the path, its tier, allowed imports, required tests.
@@ -894,14 +894,14 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // the base is stated, so the lane gate (a merge of the lane into origin/dev) and the push gate can be compared: both judge the diff from the merge-base with origin/dev
     if (whole || level === 'dev') lines.push(`  gallery coupling: judged ${galleryChanged.length} file(s) changed since ${galleryBase === null ? 'no base (a root commit)' : galleryBase.slice(0, 10)}, ${landing.source}`);
   }
-  // An environment declared `cutover: {state: pending}` (contexts/project/cutover/cutover-pending.yaml): its declaration is judged on every run that selects hfs, uncached, since its expiry reads the clock.
+  // An environment declared `cutover: {state: pending}` (contexts/project/cutover/cutover-expiry.yaml): its declaration is judged on every run that selects hfs, uncached, since its expiry reads the clock.
   const today = todayOf();
   const cutovers = declaredCutovers(repoRoot, today);
   if (selected.has('hfs')) {
     const declared = cutoverDeclarationFindings(cutovers, today);
     if (declared.length > 0) extra.push(...withWhy(declared as Dynamic[], readWhy(skillRoot, [...new Set(declared.map((finding) => finding.code))])));
   }
-  // `--env local` also judges the LIVE dev environment (contexts/project/stacks/service-images.yaml): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
+  // `--env local` also judges the LIVE dev environment (contexts/project/dev-stack/live-checks.yaml): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
   if (env === 'local' && selected.has('hfs') && session !== undefined) {
     const live = await liveStateFindings({ ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot });
     extra.push(...withWhy(live.findings as Dynamic[], readWhy(skillRoot, [...new Set(live.findings.map((finding) => finding.code))])));
@@ -1161,7 +1161,7 @@ async function addMain(opts: Opts, { cwd: repoRoot, stdout: out, prettier }: App
 }
 
 /**
- * The sides `starci app scaffold --without <side[,side]>` leaves the new project (contexts/project/shape/project.yaml): every side but the named ones, in canonical
+ * The sides `starci app scaffold --without <side[,side]>` leaves the new project (contexts/project/shape/start-without-side.yaml): every side but the named ones, in canonical
  * order. An unknown side, a side named twice and a list that leaves no side are usage errors. Without the flag: be and fe.
  */
 export function scaffoldSides(without: string | undefined): ProjectSide[] {

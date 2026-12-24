@@ -91,7 +91,7 @@ const outputLines = (stdout: string): string[] => stdout.split(/\r?\n/u);
 export function commandDoor(command: (argv: readonly string[], input: string) => RunResult): SeedDoor {
   return (store) => {
     const argv = store.command;
-    if (argv === null) throw refusal('STACK_SEED_STORE_COMMAND', `the store ${store.id} declares no adapter.command: the app command that serves it over starci/data-entries is the seed door a standard is applied through (contexts/project/data/store-adapters.yaml)`);
+    if (argv === null) throw refusal('STACK_SEED_STORE_COMMAND', `the store ${store.id} declares no adapter.command: the app command that serves it over starci/data-entries is the seed door a standard is applied through (contexts/project/data/seed-door.yaml)`);
     const runner: CommandRunner = (args, input) => (async function* lines(): AsyncGenerator<string> {
       let stdin = '';
       if (input !== undefined) for await (const line of input) stdin += `${line}\n`;
@@ -198,7 +198,7 @@ async function loadPin(input: LoadInput, pin: StandardPin): Promise<{ line: stri
   if (input.receipts.some((row) => row.scope === STANDARD_SCOPE && row.id === appliedId(pin))) return { line: `${name}: kept (${named(pin)} applied before, once per pin)`, applied: false };
   const previous = lastApplied(input.receipts, pin.set);
   if (previous !== null && !pin.force) {
-    return { line: `${name}: DATA_STANDARD_CHANGED: pinned ${named(pin)}, applied ${short(previous)}; not re-seeded: a changed pin applies only when the set declares force: true, once per pinned commit (contexts/project/data/seed-copies.yaml)`, applied: false };
+    return { line: `${name}: DATA_STANDARD_CHANGED: pinned ${named(pin)}, applied ${short(previous)}; not re-seeded: a changed pin applies only when the set declares force: true, once per pinned commit (contexts/project/data/standard-once.yaml)`, applied: false };
   }
   const forced = previous === null ? '' : `, forced (DATA_STANDARD_CHANGED from ${short(previous)})`;
   if (!input.execute) return { line: `plan ${name}: apply ${named(pin)} through the seed doors of ${pin.stores.join(', ') || 'no store'}${forced}, an upsert by natural key`, applied: false };

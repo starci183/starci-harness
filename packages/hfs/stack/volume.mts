@@ -1,4 +1,4 @@
-// volume.mts - `starci app stack volume <copy|verify>` (contexts/project/data/runtime-rename.yaml): a cold copy of a named volume on the manager, and the proof that two volumes hold
+// volume.mts - `starci app stack volume <copy|verify>` (contexts/project/data/volume-copy.yaml): a cold copy of a named volume on the manager, and the proof that two volumes hold
 // the same tree.
 //   volume copy   --env <env> [--from <volume> --to <volume>] [--verify] [--execute]
 //   volume verify --env <env> [--from <volume> --to <volume>]

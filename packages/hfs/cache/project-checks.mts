@@ -1,4 +1,4 @@
-// project-checks.mts - the `checks` step of `starci app check` (R402, contexts/lane/lint/own-rules.yaml): the project checks the project's extension manifest declares
+// project-checks.mts - the `checks` step of `starci app check` (R402, contexts/lane/lint/own-rule-engine.yaml): the project checks the project's extension manifest declares
 // (`ext/manifest.json` `checks`, each { id, run, why } with `run` the program path), which the step runs with the Node that runs the
 // check, from the app root, through the heavy governor (a `build` child of the step's parity port), one after another in declaration order. A check
 // is green when it exits 0 and red otherwise: its finding HFS_PROJECT_CHECK_FAILED names the check, its file, its exit and the last lines it

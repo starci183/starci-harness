@@ -18,7 +18,7 @@ import type { DatabaseRoles, RoleKind } from '../runtime/scripts/hfs/db-roles.mj
 /** A password the bootstrap may carry into a statement: letters, digits, dash and underscore, at least 8 (the generated password kind). */
 export const SAFE_ROLE_PASSWORD = /^[A-Za-z0-9_-]{8,}$/u;
 const ATTRIBUTES: Readonly<Record<RoleKind, string>> = Object.freeze({
-  // The owner cannot log in and only SECURITY DEFINER functions and migrations under SET ROLE use it, so BYPASSRLS is safe: under FORCE ROW LEVEL SECURITY a definer function would otherwise see no row (contexts/code/be/database/roles.yaml).
+  // The owner cannot log in and only SECURITY DEFINER functions and migrations under SET ROLE use it, so BYPASSRLS is safe: under FORCE ROW LEVEL SECURITY a definer function would otherwise see no row (contexts/code/be/database/row-security.yaml).
   owner: 'NOLOGIN INHERIT BYPASSRLS',
   migrator: 'LOGIN INHERIT',
   app: 'LOGIN NOINHERIT',

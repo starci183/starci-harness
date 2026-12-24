@@ -524,7 +524,7 @@ function planLines(config: ReleaseConfig, facts: Facts, dir: string, recordPath:
 }
 
 /**
- * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gate-off.yaml). The rows of hfs, secrets and db gates (`db-lint`,
+ * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml). The rows of hfs, secrets and db gates (`db-lint`,
  * `db-drift`) are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
  */
 const ROW_GATE: ReadonlyMap<string, ProfileGate> = new Map<string, ProfileGate>([
@@ -676,7 +676,7 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
   fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
 } = {}): Promise<VerbResult> {
-  // The gates the app declares off (contexts/lane/lint/gate-off.yaml) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
+  // The gates the app declares off (contexts/lane/lint/gate-off-shown.yaml) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
   // The build family also owns the CI typecheck script and scratch database drift. Its absence leaves no verdict for these release rows.
   const buildOff = off.entries.some((entry) => entry.gate === 'build');

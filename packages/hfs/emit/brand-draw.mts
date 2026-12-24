@@ -89,7 +89,7 @@ const MARGIN_SAID: Readonly<Record<Exclude<Frame['kept'], null>, string>> = {
   'wide-enough': 'was there already', 'no-plain-ground': 'was NOT set: the corners differ, so the picture has no plain ground to take it from; draw again, or give this shot `margin: 0`', empty: 'was NOT set: the picture is one flat colour',
 };
 
-/** The prompt file of a drawn picture (contexts/media/brand/base-or-shot.yaml). */
+/** The prompt file of a drawn picture (contexts/media/brand/prompt-file.yaml). */
 function record(name: string, { shot, base, prompt, ratio, references }: Plan): string {
   return stringifyYaml({
     basePrompt: { name: shot.base, version: base.version }, shot: `shots/${name}.yaml`, references: references.map(({ file, sha256 }) => ({ file, sha256 })),

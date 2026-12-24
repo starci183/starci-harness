@@ -19,7 +19,7 @@ const tracked = new Set(Object.keys(SOURCES));
 const source = (file: string): string | null => SOURCES[file] ?? null;
 const codes = (findings: readonly { code: string }[]): string[] => findings.map((finding) => finding.code);
 
-/** The smallest example of contexts/project/data/store-adapters.yaml: a database and an object store, a Redis rebuilt from the outbox. */
+/** The smallest example of contexts/project/data/data-block.yaml: a database and an object store, a Redis rebuilt from the outbox. */
 const stack = (data: Json = {}): Json => ({
   schema: 'starci/application-stacks',
   components: { db: { role: 'stateful', image: 'postgres' }, minio: { role: 'stateful', image: 'minio' }, redis: { role: 'stateful', image: 'redis' }, api: { role: 'stateless', image: 'api' } },

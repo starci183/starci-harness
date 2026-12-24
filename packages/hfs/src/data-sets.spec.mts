@@ -13,7 +13,7 @@ type Json = any;
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 const codes = (findings: readonly { code: string }[]): string[] => findings.map((finding) => finding.code);
 
-/** The sets of the smallest example of contexts/project/data/store-adapters.yaml. */
+/** The sets of the smallest example of contexts/project/data/data-block.yaml. */
 const sets = (): Json[] => [
   { id: 'shop-standard', purpose: 'seed-standard', stores: ['database'], environments: ['dev/app', 'prod/app'], to: [{ driver: 'git', repository: 'https://github.com/example/shop-seed-standard' }], commit: COMMIT },
   { id: 'shop-backup', purpose: 'seed-backup', stores: ['database', 'storage'], environments: ['dev/app', 'prod/app'], everyMinutes: 1440, to: [{ driver: 'git', repository: 'https://github.com/example/shop-seed-backup-{env}' }] },

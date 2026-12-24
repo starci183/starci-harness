@@ -1,4 +1,4 @@
-// The dev verbs of `starci app stack` (contexts/project/stacks/operations.yaml) against a fake docker, fake probes and a sealed-looking custody:
+// The dev verbs of `starci app stack` (contexts/project/dev-stack/dev-verbs.yaml) against a fake docker, fake probes and a sealed-looking custody:
 // the manifest block is judged, the doctor's prerequisite table names the owner step per OS, `up` runs its steps in order and is idempotent,
 // `down` never removes a volume, and a machine without the identity or the values is refused without minting anything.
 import test from 'node:test';

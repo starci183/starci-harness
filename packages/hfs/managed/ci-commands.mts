@@ -31,7 +31,7 @@ const runsOn = (gate: 'sonar' | 'codecov'): string => `\${{ !cancelled() && (${F
 const JUDGES = `\${{ !cancelled() && ${FULL_RUN} }}`;
 
 /**
- * A run step of a gate the app declares off (`gates`, contexts/lane/lint/gate-off.yaml): one echo that says `off (declared: <reason>)`, as the double-quoted YAML scalar of its line, so the job
+ * A run step of a gate the app declares off (`gates`, contexts/lane/lint/gate-off-shown.yaml): one echo that says `off (declared: <reason>)`, as the double-quoted YAML scalar of its line, so the job
  * passes with a clear line and never counts the gate as run. The reason is single-quoted for the shell and JSON-quoted for YAML, so no character of it ends either.
  */
 export const offStep = (gate: string, reason: string): string => JSON.stringify(`echo '${gate}: off (declared: ${reason.replaceAll("'", "'\\''")})'`);
@@ -211,7 +211,7 @@ function frontendBuild(source: CiSource | undefined, app: { sides: { fe: { apps:
   const frontend = frontendOf(ordered.find(unit => frontendOf(unit).length > 0) ?? ordered[0]);
   const gates = declaration.release?.gates ?? [];
   const singleEnv = imageBuildEnv(frontend[0], gates);
-  // A project without fe (contexts/project/shape/project.yaml) builds no front end.
+  // A project without fe (contexts/project/shape/missing-side.yaml) builds no front end.
   if (app !== undefined && !sideDeclared(app, 'fe')) return { env: '', steps: '' };
   if (frontend.length <= 1) return { env: singleEnv, steps: ['      - name: build fe', frontendCommand('npm run build:fe', singleEnv, isolated), singleEnv].filter(Boolean).join('\n') };
   const steps = frontend.map(image => [
