@@ -121,9 +121,9 @@ void test("of two commands nothing measured, only one probes: the other waits in
 
 void test("under probe.minFreeMb free nothing probes; at it a probe starts past the sum, and no RAM reserve is subtracted", async () => {
     const root = repository("floor")
-    // A test run's cold weight (its parent and every worker) is far over 8 GiB: only a probe starts it on 8 GiB free.
+    // A cold weight of 12 GiB (the tsc cap here; a test run's weight would follow the cores of the machine) is over 8 GiB: only a probe starts it on 8 GiB free.
     const ran: number[] = []
-    const work = (free: number, reserve: number): Promise<void> => governed(hostOf({ free }, { ramReserveMb: reserve }), "test", `gamma test ${String(free)}`, root, {}, () => {
+    const work = (free: number, reserve: number): Promise<void> => governed(hostOf({ free }, { ramReserveMb: reserve, caps: { ...rules.caps, tsc: { capMb: 12 * GB } } }), "tsc", `gamma typecheck ${String(free)}`, root, {}, () => {
         ran.push(free)
         return Promise.resolve()
     })
