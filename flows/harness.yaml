@@ -10,10 +10,10 @@ steps:
       `--import` its `test` script has, in `cli/` first `starci npm run build`, then the same on `dist/<file>.test.js`"
   - do: "typecheck and lint what you touched, in the folder of its `package.json`: `starci npm exec -- tsc --noEmit`, `starci npm exec -- eslint <files>`"
   - do: "a truth or a flow: change the file that answers the question; a new question gets a new file, and a job that needs it gets a line in the `guideline` of its flow"
-  - do: "stand in the worktree: the checks below judge the tree you stand in. What you changed in the CLI itself only counts in its own build, `node <worktree>/cli/dist/main.js` after
-      `starci npm run build` in `cli/`"
+  - do: "stand in the worktree: the checks below judge the tree you stand in, unless a line says otherwise. What you changed in the CLI itself only counts in its own build, `node
+      <worktree>/cli/dist/main.js` after `starci npm run build` in `cli/`"
   - run: starci contexts anatomy --execute    # judges contexts/, flows/ and hooks/, and writes contexts/index/
-  - run: starci contexts anchor
+  - run: starci contexts anchor --cwd <worktree>      # without --cwd it judges the checkout of the CLI, not yours
   - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message
       says which codes turn red and how often"
   - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
