@@ -11,9 +11,8 @@ steps:
   - do: list the routes and states to look at, and read nothing yet of why they look as they do
   - do: take their pictures on the running dev stack
   - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
-  - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci gallery shoot --port <web port> -- node
-      gallery/node_modules/@starci/gallery/dist/shooter/cli.js --shapes <kind>s/<Name> --local-web {url}`, of a gallery without shapes with `starci gallery shoot --port <web port> --screens
-      <area>/<screen>`"
+  - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci gallery shoot --port <web port> --shapes
+      <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci gallery shoot --port <web port> --screens <area>/<screen>`"
   - do: "open the round, and hand its brief to an agent that did not build the screen, and nothing else.
       After the fourth round of a screen, `starci audit cycle <area>/<screen> --reason <why>` comes first"
   - do: "a journey only a walk proves: `starci uat run <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
