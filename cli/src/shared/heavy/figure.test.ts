@@ -56,7 +56,7 @@ void test("a new command is estimated from its measured family, and light neighb
     assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 9600)]), 11520, "the folder's build took more than the cap: a new command of the folder may too")
     const elsewhere = ["a", "b", "c"].map((name) => row(`build.packages/${name}.no-cache.0123456789ab`, "aaaa", 500))
     assert.equal(at(elsewhere.slice(0, 2)), 4096)
-    assert.equal(at(elsewhere), 1200)
+    assert.equal(at(elsewhere), 600, "its siblings speak for it, without a margin on the highest of them")
     assert.equal(at([...elsewhere, row("build.packages/d.no-cache.0123456789ab", "aaaa", 9000)]), 4096)
     assert.equal(at([row("build.packages/hfs.cache.0123456789ab", "aaaa", 100)]), 4096, "a warm run never lowers a cold one")
     assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { mode: "cache" }), 1200)
@@ -65,6 +65,18 @@ void test("a new command is estimated from its measured family, and light neighb
     assert.equal(familyOf("npm run build @starci/hfs"), familyOf("npm run build packages/grammar"))
     assert.notEqual(familyOf("npm pack @starci/hfs"), familyOf("npm run build @starci/hfs"))
     assert.equal(familyOf("app check distribution terraform validate terraform/app"), "app check distribution terraform validate")
+})
+
+void test("the first type check of a package books what its sibling packages take, not what the root of the repository does", () => {
+    // Every figure a type check of a package of nivoos has in this host's history (2026-12-24), and those of its root. Before, such a command booked 8,192.
+    const packages = [474, 437, 449, 483, 810, 515, 612, 457, 695, 605, 596, 414, 461, 468, 478, 448, 666, 604, 599, 717, 475, 484, 556]
+    const row = (scope: string, mb: number, partial = 0): Record<string, unknown> => ({ job: `tsc.${scope}.no-cache.0123456789ab`, family: "aaaa", peaks: partial === 1 ? "[]" : JSON.stringify([Math.floor(mb / 1.2)]), mb, partial })
+    const rows = [...packages.map((mb, index) => row(`packages/p${String(index)}`, mb)), row("root", 7400), row("fe/apps/app", 5200)]
+    const at = (scope: string, given = rows): number => coldEstimate(given, { tool: "tsc", scope, mode: "no-cache", pool: "", family: "aaaa" }, 8192, cold)
+    assert.equal(at("packages/new"), 717)
+    assert.equal(at("packages/new", [...rows, row("packages/stopped", 9000, 1)]), 717, "a stopped reading is no evidence")
+    assert.equal(at("be"), 5200, "the top of the project has no siblings: all its folders speak, and one in twenty is above it")
+    assert.equal(at("packages/p4"), 1620, "one measurement in the folder itself is nearer than any sibling, and has the margin")
 })
 
 void test("through the history, a command never measured takes its family's figure and says where it comes from", () => {
@@ -199,4 +211,17 @@ void test("a command nothing measured starts at what 95 of 100 measured jobs of 
     const first = figureOf(root, "install", "npm ci", 3072)
     assert.deepEqual([first.estimateMb, first.source], [500, "kind"])
     assert.deepEqual([figureOf(root, "install", "helm x", 1024, { own: true }).source, figureOf(root, "test", "jest", 5120).source], ["cap", "cap"])
+})
+
+void test("a docker build nobody can read books what the app builds of this host take", () => {
+    const root = repository("image")
+    const image = (): Demand => figureOf(root, "appBuild", "docker build", 12_288, { program: "docker-build" })
+    assert.deepEqual([image().estimateMb, image().source], [12_288, "cap"])
+    // The twenty largest cold app builds of this host's history (2026-12-24).
+    for (const [index, mb] of [9947, 8737, 7072, 6121, 5388, 5334, 3083, 3075, 2855, 2668, 2579, 2522, 1632, 1589, 1489, 1475, 1141, 1137, 1130, 1127].entries()) learn(figureOf(root, "appBuild", `npm run build:${String.fromCodePoint(97 + index)}`, 12_288), mb)
+    const builds = withCore((db) => db.prepare("SELECT job, mb, partial FROM heavy_history WHERE job LIKE 'appBuild.%'").all())
+    const known = must(kindFigure(builds, { tool: "appBuild", mode: "no-cache" }, 12_288, cold))
+    assert.ok(known < 12_288)
+    assert.deepEqual([image().estimateMb, image().source], [known, "kind"])
+    assert.equal(figureOf(root, "appBuild", "docker compose up", 12_288, { program: "docker-compose-up" }).source, "cap", "what containers take is read from them")
 })

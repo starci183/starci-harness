@@ -148,20 +148,25 @@ books nothing and never waits. Where the store cannot be written (a deployment's
 heap (`ownMb` in `main.ts`), because it still judges inside its own process.
 
 **The figure.** Best evidence first: the average of the command's last `historySize` successful peaks times `safetyFactor`; what the app declares in
-`heavyMemoryMiB` of .starcistacks/application-stacks.yaml; its family's highest peak in the same folder, or in `cold.peers` other folders, times `cold.factor`; else what
-95 of 100 jobs of its kind on this host stay under, once `cold.jobs` were measured; else its kind's cap. The heap limit stays the cap in every case. A test run nothing measured is
+`heavyMemoryMiB` of .starcistacks/application-stacks.yaml; what 95 of 100 commands of its family stay under, in the same folder, else in the
+folders beside it, else in any, once `cold.peers` were measured there (in the same folder fewer do too: their highest peak times `cold.factor`); else what 95 of 100 jobs of its kind on
+this host stay under, once `cold.jobs` were measured; else its kind's cap. The heap limit stays the cap in every case. A test run nothing measured is
 planned from its workers, and `tools` gives the weight of a program that takes no heap cap (helm, terraform). The family of a command is the words of its label up to the first operand.
 Cache and no-cache runs have separate figures, and so have worker counts; a warm reading never lowers a cold start. A run that ends within `shortRun.maxMs`,
 before three samples, is recorded as at most `shortRun.mb`. A failed run teaches nothing; one that ran out of heap raises the figure. The peak is that of the process tree. A
-docker client only asks its daemon, so its own tree is never its figure: a container's peak is read from its cgroup, and without one nothing is recorded.
+docker client only asks its daemon, so its own tree is never its figure: a container's peak is read from its cgroup, and without one nothing is recorded. A `docker build` cannot be read apart from
+the builds of others in the daemon, so it books what 95 of 100 app builds of this host stay under, unless the app declares `docker-build`.
+Containers that go on after `docker up` hold no booking: the pool sees them in the free memory it reads, but not under a `ramLimitMb` lower than the machine, and not what they grow by later.
 An editable local app check on a lane publishes the learned figures into `heavyMemoryMiB`, where another host starts from them; CI, staged, prod and release checks do not.
 
 **The smoke.** A command neither its own readings, its declaration nor its family speak for is smoked: it starts at once, ahead of the queue and past the sum, while the host has `smoke.minFreeMb` free (a
 quarter of a machine smaller than four times that), the floors hold and no other smoke runs. If it ends by itself it is a finished run like any other. At
 `smoke.maxSeconds`, or when the free commit falls under `commitFloorMb`, its process tree is killed and it runs again for real, as a new row, booked at its peak so far
 times `smoke.margin`. That figure is a first estimate only: no sample, no evidence for another command, never published, and the first complete run replaces it. A smoke may
-use the page file: low free RAM never stops it. Only the kinds of `smoke.kinds` are smoked (tsc, eslint, test and build at most), never a server, what runs in a daemon, or a
-command whose call says that a stop would leave work behind (`restartable: false`). Nothing is smoked on CI. A run with `smokeOnly` only measures: it ends `measured`, never passed.
+use the page file: low free RAM never stops it. Only the kinds of `smoke.kinds` are smoked (tsc, eslint, test and build at most).
+What a stop would leave half done (an install, an app's build, a uat run, a call with `restartable: false`) starts the same way, one such or one smoke at a time, and is measured whole: no
+limit stops it, and its complete run is its first figure. When the free commit falls under `commitFloorMb` it goes on and its log says so; nothing else starts until it ends or the commit
+recovers. A server and what runs in a daemon take their turn. Nothing is smoked on CI. A run with `smokeOnly` only measures: it ends `measured`, never passed.
 
 **The pool.** All heavy work of the host shares `ramLimitMb` of RAM (absent: all the machine has) and `pageLimitMb` of page file, never more than the machine, or the
 cgroup of a pod or a job, has. No RAM is kept in reserve. A command starts when its figure fits in what the bookings leave, in the free memory with the unbooked page file, and in the
@@ -185,7 +190,8 @@ What a running command gives back is what its tree takes now (`taken_mb`, writte
 **Older copies in the same queue.** The apps move one by one, so copies from 1.0.12 on share the pool with this one: each counts what the others' rows hold. Their queues stay apart, because each would judge
 the other's turn by its own sums and settings, and two that wait for each other never start. An older copy starts a row only while no row whose `state` is `waiting` is ahead of it, so a row of this copy waits as
 `waits`, which it lists and does not queue behind. This copy waits for no older row either, except that room which the end of a running command would give is kept for the first of them every other
-`backfillSeconds`. `mixed-queue.test.ts` holds this with the admission the older copies shipped (`older-queue-fixture.ts`), in every order of rows and with settings that differ.
+`backfillSeconds`. `mixed-queue.test.ts` holds this with the admission the older copies shipped (`older-queue-fixture.ts`), in every order of rows and with settings that differ. One limit stays while older
+copies are in use: a large row of theirs can keep room from the others until its command ends.
 
 **A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure
 it was admitted with. From `server.upSeconds` on it books what its tree takes times `server.margin`, read again every `server.measureSeconds`. One that used less than
@@ -321,7 +327,7 @@ the data stays inside them, since a caller can forget it: the memory pool, the r
 
 - **Kind.** `build`, `test`, `lint` and `typecheck`, and the programs tsc, eslint, stylelint, jest, vitest, `next build` and `vite build`, say what they are; docker is `appBuild`.
   Anything else needs `--kind` (`RUN_KIND_REQUIRED` lists them). Only a command that says its own kind, writes no source (`--fix`, `-u`, a generator, read through the scripts it calls) and starts no test world
-  may be stopped part way to be measured; any other unmeasured command books its kind's cap. `--smoke` is the caller's own word that it may be stopped.
+  may be stopped part way to be measured; the first run of any other is measured whole. `--smoke` is the caller's own word that it may be stopped.
 - **An install changes no other checkout.** `npm ci` and `npm install` hold an npm slot. A `node_modules` that is a link, or was made from a cache, is set aside before npm runs, so npm never
   writes through it; it is deleted when the install succeeds and put back, with the manifest and lockfile, when it fails (`command/npm/detach.ts`). A `node_modules` another worktree links to is refused (`NPM_INSTALL_SHARED`).
 - **No data is deleted.** `docker` takes a closed list of options. One that deletes volumes or images, in any spelling, is `DOCKER_DELETES_DATA`; one it does not know is a usage error (`command/docker/words.ts`).

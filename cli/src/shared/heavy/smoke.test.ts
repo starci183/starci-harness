@@ -10,7 +10,7 @@ import { withCore } from "../state/store.js"
 import { demandFor, memorySamples } from "./figure.js"
 import { runOn } from "./index.js"
 import type { RunRequest, RunResult } from "./index.js"
-import { smokeBar, smokeBookingMb, wantsSmoke } from "./smoke.js"
+import { firstRun, smokeBar, smokeBookingMb } from "./smoke.js"
 import { doorOn, ownStore, readAs, rulesOf, steadyMachine } from "./virtual-host-fixture.js"
 
 const store = ownStore("starci-smoke-")
@@ -92,7 +92,7 @@ void test("a smoke that ends before its limit is a finished run: its answer kept
     assert.deepEqual(must(historyOf(root, "tsc", request.label)).peaks, [peak])
     const demand = demandFor({ cwd: root, kind: "tsc", label: request.label, fallback: 8192 }, rulesOf().cold)
     assert.equal(must(demand).source, "history")
-    assert.equal(wantsSmoke(request, rulesOf(), demand), false)
+    assert.equal(firstRun(request, rulesOf(), demand), undefined)
 })
 
 void test("a run a loaded host read too seldom leaves a first figure with the smoke's margin, and is not smoked for ever", async () => {
@@ -174,6 +174,54 @@ void test("on CI nothing is smoked: an unmeasured command books its cap and runs
     assert.equal(ran.state, "passed")
     assert.deepEqual(runsOf("ci typecheck").map((row) => [row.mode, row.reserved_mb]), [["real", 8192]])
     await assert.rejects(runOn(door, { kind: "tsc", label: "ci only", cwd: root, argv: [process.execPath, "-e", ""], smokeOnly: true }), /RUN_SMOKE_REFUSED|cannot be smoked/u)
+})
+
+void test("the first run of an app's build starts ahead of the queue, is stopped by nothing, and its peak is its figure", async () => {
+    // miamia, 2026-12-24: `types build app-api` booked the 12,288 MiB of its kind, waited eight minutes, ran for three seconds and took 355.
+    const root = repository("whole")
+    const free = 10_240
+    const machine = steadyMachine({ smoke: { ...smoke, maxSeconds: 0.2 }, pollSeconds: 0.05 }, { totalMb: 65_536, freeMb: () => free })
+    const door = doorOn(machine, undefined, readAs({ peak: 355, samples: 9 }))
+    const label = "app check types build app-api"
+    const build = (): Promise<RunResult> => runOn(door, { kind: "appBuild", label, cwd: root, argv: [process.execPath, "-e", "setTimeout(() => {}, 700)"] })
+    const ran = await build()
+    assert.deepEqual([ran.state, ran.peakMb], ["passed", 355], "past the limit of a smoke")
+    assert.deepEqual(must(historyOf(root, "appBuild", label)).peaks, [355])
+    await build()
+    assert.deepEqual(runsOf(label).map((row) => [row.mode, row.figure_source, row.reserved_mb]), [["real", "cap", 12_288], ["real", "history", 426]])
+    const install = await runOn(door, { kind: "install", label: "npm ci", cwd: root, argv: [process.execPath, "-e", ""] })
+    assert.equal(install.state, "passed")
+})
+
+void test("a first run measured whole goes on under the commit floor and says so, and nothing else starts until the commit recovers", async () => {
+    const root = repository("floor")
+    let commit = 40_960
+    const machine = steadyMachine({ smoke, commitFloorMb: 8192, pollSeconds: 0.05 }, { commitMb: () => commit, watchCommitMb: () => Promise.resolve(commit) })
+    const said: string[] = []
+    const door = doorOn(machine, undefined, readAs({ peak: 500, samples: 9 }))
+    const loud = { ...door, log: (...given: Parameters<typeof door.log>) => { const log = door.log(...given); return { ...log, event: (...line: Parameters<typeof log.event>) => { said.push(line[1]); log.event(...line) } } } }
+    const order: string[] = []
+    const first = runOn(loud, { kind: "install", label: "npm ci", cwd: root, argv: [process.execPath, "-e", 'const ask = setInterval(() => { if (require("node:fs").existsSync("go")) clearInterval(ask) }, 50)'], onSpawn: () => { commit = 4096 } }).then((ran) => { order.push("install"); return ran })
+    while (!said.some((line) => line.includes("under commitFloorMb"))) await setTimeout(20)
+    const other = runOn(door, { kind: "build", label: "other build", cwd: root, argv: [process.execPath, "-e", ""], onStart: () => { order.push("other") } })
+    await setTimeout(500)
+    assert.deepEqual(order, [], "it is held, and the install lives")
+    writeFileSync(join(root, "go"), "")
+    assert.equal((await first).state, "passed")
+    commit = 40_960
+    await other
+    assert.deepEqual(order, ["install", "other"])
+})
+
+void test("a command nothing measured is smoked, or measured whole where a stop would leave work half done; a server and a daemon's client take their turn", () => {
+    const rules = rulesOf()
+    const argv = ["node", "x.js"]
+    const of = (request: Partial<RunRequest>, source: "cap" | "kind" | "family" = "cap"): unknown => firstRun({ kind: "tsc", label: "x", cwd: ".", argv, ...request }, rules, { project: "p", key: "k", estimateMb: 1, source, heapMb: 0, family: "f" })
+    assert.deepEqual([of({}), of({}, "kind"), of({}, "family")], ["smoke", "smoke", undefined])
+    for (const kind of ["install", "appBuild", "uat"] as const) assert.equal(of({ kind }), "whole")
+    assert.equal(of({ restartable: false }), "whole")
+    assert.equal(of({ kind: "build", server: true }), undefined)
+    assert.equal(of({ kind: "appBuild", argv: ["docker", "compose", "up"] }), undefined)
 })
 
 void test("an install, an app's build, a container, a server, what cannot be restarted and a kind left out of the rules are never smoked", () => {

@@ -93,9 +93,9 @@ export const familyOf = (label: string): string => {
 
 /** How a command with no measurement of its own is estimated (`cold` of .config/heavy.yaml). */
 export interface ColdRules {
-    /** The margin over the highest measured peak of the commands it is estimated from. */
+    /** The margin over the highest peak of its family in the same folder, while fewer than `peers` were measured there. */
     readonly factor: number
-    /** How many measured commands of its family in other folders an estimate needs. */
+    /** How many measured commands of its family an estimate needs that rests on them alone. */
     readonly peers: number
     /** How many measured jobs of its kind on this host a figure of the kind needs (`kindFigure`). */
     readonly jobs: number
@@ -106,32 +106,37 @@ const COLD_FLOOR_MB = 256
 
 const JOB = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.(?:(w\d+)\.?)?([a-f0-9]{12})?)?$/u
 
+/** What 95 of 100 of `figures` stay under: all of fewer than twenty. */
+const mostOf = (figures: readonly number[]): number => figures.toSorted((left, right) => left - right)[Math.ceil(figures.length * 0.95) - 1] ?? 0
+
+/** The folder a scope lies in, undefined for one at the top of the project: `packages/a` and `packages/b` are siblings, `be` and `fe` are not. */
+const parentOf = (scope: string): string | undefined => (scope.includes("/") ? scope.slice(0, scope.lastIndexOf("/")) : undefined)
+
 /**
  * The first estimate of a command never measured, and whether any measurement stands behind it. Its own family is the evidence, never the kind alone: in one
- * folder a light check and the build that needs ten times its kind's cap are both a `build`. The same family measured in the same folder gives its highest
- * peak with the margin; the same family measured in `peers` other folders does too, but never above the cold default. Without either the cold default
- * stands, raised to the most any command of the kind took in this folder (never the weight of a program of its `own`: what the app's build took says nothing of a
- * chart lint beside it), and `evidence` is false. A warm measurement is never evidence for a cold run, and
- * the figure of a stopped smoke (`recordPartial`) is no evidence for another command: it is a lower bound, so it may only raise the cold default.
+ * folder a light check and the build that needs ten times its kind's cap are both a `build`. The nearest evidence speaks: the family in the same folder, in the
+ * folders beside it, in any folder; what 95 of 100 of its commands stay under, once `peers` were measured. In the same folder fewer do too, at their highest
+ * peak with the margin `factor`. None goes above the cold default, which stands without evidence, raised to the most any command of the kind took in this
+ * folder (never the weight of a program of its `own`: what the app's build took says nothing of a chart lint beside it), and `evidence` is false. A warm
+ * measurement is never evidence for a cold run, and the figure of a stopped smoke (`recordPartial`) is no evidence for another command: it is a lower bound,
+ * so it may only raise the cold default.
  */
 export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly scope: string; readonly mode: string; readonly pool: string; readonly family: string; readonly own?: boolean }, fallback: number, cold: ColdRules): { readonly mb: number; readonly evidence: boolean } => {
     const measured = rows.flatMap((row) => {
         const match = JOB.exec(String(row.job))
         if (match?.[1] !== wanted.tool || (match[4] ?? "") !== wanted.pool || (match[3] === "cache" && wanted.mode !== "cache")) return []
         const peak = Math.max(Number(row.mb), ...(JSON.parse(String(row.peaks)) as number[]))
-        return [{ near: match[2] === wanted.scope, family: row.family === wanted.family && !isPartial(row), peak }]
+        return [{ scope: match[2], near: match[2] === wanted.scope, family: row.family === wanted.family && !isPartial(row), peak }]
     })
-    const most = (list: readonly { readonly peak: number }[]): number => Math.max(0, ...list.map((row) => row.peak))
-    const near = most(measured.filter((row) => row.near && row.family))
-    const known = wanted.own === true ? fallback : Math.max(fallback, most(measured.filter((row) => row.near)))
-    if (near > 0) return { mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(near * cold.factor))), evidence: true }
+    const known = wanted.own === true ? fallback : Math.max(fallback, ...measured.filter((row) => row.near).map((row) => row.peak))
+    const judged = (mb: number): { readonly mb: number; readonly evidence: boolean } => ({ mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(mb))), evidence: true })
     const family = measured.filter((row) => row.family)
-    if (family.length >= cold.peers) return { mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(most(family) * cold.factor))), evidence: true }
+    const near = family.filter((row) => row.near).map((row) => row.peak)
+    const beside = family.filter((row) => parentOf(wanted.scope) !== undefined && parentOf(row.scope ?? "") === parentOf(wanted.scope)).map((row) => row.peak)
+    if (near.length > 0 && near.length < cold.peers) return judged(Math.max(...near) * cold.factor)
+    for (const peaks of [near, beside, family.map((row) => row.peak)]) if (peaks.length >= cold.peers) return judged(mostOf(peaks))
     return { mb: known, evidence: false }
 }
-
-/** The share of the measured jobs of a kind a first figure covers. */
-const KIND_SHARE = 0.95
 
 /**
  * The first figure of a command whose family nothing measured: what 95 of 100 jobs of its kind on this host stay under, each at its own figure, never more than
@@ -139,14 +144,11 @@ const KIND_SHARE = 0.95
  * its own reading speaks for it from then on. A warm run is no evidence for a cold one, nor is the figure of a stopped smoke.
  */
 export const kindFigure = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly mode: string }, cap: number, cold: ColdRules): number | undefined => {
-    const measured = rows
-        .flatMap((row) => {
-            const match = JOB.exec(String(row.job))
-            return match?.[1] !== wanted.tool || (match[3] === "cache" && wanted.mode !== "cache") || isPartial(row) ? [] : [Number(row.mb)]
-        })
-        .toSorted((left, right) => left - right)
-    if (measured.length < cold.jobs) return undefined
-    return Math.min(cap, Math.max(COLD_FLOOR_MB, measured[Math.ceil(measured.length * KIND_SHARE) - 1] ?? cap))
+    const measured = rows.flatMap((row) => {
+        const match = JOB.exec(String(row.job))
+        return match?.[1] !== wanted.tool || (match[3] === "cache" && wanted.mode !== "cache") || isPartial(row) ? [] : [Number(row.mb)]
+    })
+    return measured.length < cold.jobs ? undefined : Math.min(cap, Math.max(COLD_FLOOR_MB, mostOf(measured)))
 }
 
 /** The first estimate of a command never measured (`coldJudgement`). */
@@ -200,10 +202,15 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
         if (row) return { ...base, estimateMb: Number(row.mb), heapMb: Number(row.heap), source: isPartial(row) ? "partial" : "history" }
         const node = existsSync(file) ? declaration(file)?.node : undefined
         const budget = (value: unknown): number | undefined => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : undefined)
+        const ofKind = (of: string, as: string): number | undefined => kindFigure(db.prepare("SELECT job, mb, partial FROM heavy_history WHERE job LIKE ?").all(`${of}.%`), { tool: of, mode: as }, fallback, cold)
         if (daemon) {
             // Its key is the program's own name, which a person can write: no reading of the client could ever fill it in.
             const mb = budget(node?.get(program))
-            return { ...base, estimateMb: mb ?? fallback, source: mb === undefined ? "cap" : "declared" }
+            if (mb !== undefined) return { ...base, estimateMb: mb, source: "declared" }
+            // What a build takes inside the daemon stands beside the builds of others, so nobody can read it. An image runs the app's own build in it, and what the
+            // app builds of this host take, cold, is known.
+            const built = program === "docker-build" ? ofKind("appBuild", "no-cache") : undefined
+            return { ...base, estimateMb: built ?? fallback, source: built === undefined ? "cap" : "kind" }
         }
         const declared = budget(node?.getIn(path)) ?? budget(node?.getIn([...path, PLAIN]))
         if (declared !== undefined) return { ...base, estimateMb: declared, source: "declared" }
@@ -213,7 +220,7 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
         const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family, own: wanted.own === true }, fallback, cold)
         if (judged.evidence) return { ...base, estimateMb: judged.mb, source: "family" }
         // A test run is planned from its workers and a program of its own from `tools`: what others of the kind take says nothing better.
-        const host = kind === "test" || wanted.own === true ? undefined : kindFigure(db.prepare("SELECT job, mb, partial FROM heavy_history WHERE job LIKE ?").all(`${tool}.%`), { tool, mode }, fallback, cold)
+        const host = kind === "test" || wanted.own === true ? undefined : ofKind(tool, mode)
         return host === undefined ? { ...base, estimateMb: judged.mb, source: "cap" } : { ...base, estimateMb: host, source: "kind" }
     })
 }

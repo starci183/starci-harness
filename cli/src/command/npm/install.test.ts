@@ -80,7 +80,7 @@ void test("install refuses a range npm left in the manifest and puts the manifes
 void test("install takes registry packages by name, never an option, a path, a URL or an alias", async (t) => {
     const { app } = world(t)
     const { ports, asked } = npm()
-    for (const spec of ["--ignore-scripts=false", "-g", "../other", "./x", "file:../x", "git+https://example.invalid/x", "https://example.invalid/x.tgz", "a/b", "x@npm:evil@1", "x@file:../y", ""]) {
+    for (const spec of ["--ignore-scripts=false", "-g", "../../other", "./x", "file:../x", "git+https://example.invalid/x", "https://example.invalid/x.tgz", "a/b", "x@npm:evil@1", "x@file:../y", ""]) {
         await assert.rejects(installPackages({ dir: app, packages: [spec], dev: false }, ports), refusal("CLI_USAGE"), spec)
     }
     assert.equal(asked.length, 0)

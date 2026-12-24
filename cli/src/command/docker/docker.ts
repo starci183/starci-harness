@@ -48,7 +48,7 @@ const reader = (cwd: string, ports: DockerPorts): DockerRead => async (args) => 
     }
 }
 
-/** `docker build`, in the pool. Its peak stays unmeasured: BuildKit does the work in the daemon or in a builder container, where the builds of others run too. */
+/** `docker build`, in the pool. Its peak stays unmeasured: BuildKit does the work in the daemon or in a builder container, where the builds of others run too. It books what the app builds of this host take (`demandFor`). */
 export const dockerBuild = (words: DockerWords, call: DockerCall, ports: DockerPorts): Promise<RunResult> =>
     ports.run({ kind: "appBuild", label: "docker build", ...call, argv: dockerArgv(words), restartable: false, containerPeakMb: () => Promise.resolve(null) })
 

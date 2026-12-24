@@ -284,7 +284,7 @@ void test("a harness hotfix rebuilds the CLI copy, publishes the dev line and sy
     assert.deepEqual(seen.restarts, [{ checkout: "D:/app-one", since: undefined, light: false }, { checkout: "D:/app-two", since: undefined, light: false }])
     assert.deepEqual(done.published, ["@starci/hfs"])
     assert.equal(done.cliCopy?.state, "built")
-    assert.ok(lines.some((line) => line.includes("syncing every app dev checkout of devSync.repos now, no debounce")))
+    assert.ok(lines.some((line) => line.includes("updating every app dev checkout of devSync.repos now, no debounce")))
     assert.equal(gitIn(world.checkout, "ls-files", "stray.txt"), "", "an untracked file that is not named is never swept in")
     assert.equal(existsSync(landPaths(world.dir, "harness").devLock), false, "the harness lock scope is released")
 })
