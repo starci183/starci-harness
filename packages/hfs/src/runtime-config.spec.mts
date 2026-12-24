@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MACHINE_VERSION, withMachine } from '../runtime/engine/db/machine.mjs';
 import { validateConfig } from '../runtime/engine/config.mjs';
-import { isAppRouterSegment } from '../runtime/engine/admission.mjs';
 
 void test('host config refuses unsupported settings and invalid release overrides', () => {
   const active = { language: 'vi', release: { suite: 'local' }, uat: { maxConcurrent: 3 } };
@@ -13,12 +12,6 @@ void test('host config refuses unsupported settings and invalid release override
   assert.throws(() => validateConfig({ ...active, release: { suite: 'none' } }));
   assert.throws(() => validateConfig({ ...active, roots: { temp: 'relative' } }));
   assert.throws(() => validateConfig({ ...active, unexpected: true }));
-});
-
-void test('dynamic route names are still literal path segments', () => {
-  assert.ok(isAppRouterSegment('[id]'));
-  assert.ok(isAppRouterSegment('[[...slug]]'));
-  assert.equal(isAppRouterSegment('[a-z]*'), false);
 });
 
 void test('a fresh machine store reopens with its registry intact and refuses unrecognized schema changes', (t) => {

@@ -215,12 +215,9 @@ applies changed and newly added bounds automatically; required fields, types and
 bounds across services and undecidable backend bounds refuse generation; snapshot checks detect changed limits.
 Emit contracts with matching HFS and CLI versions before codegen; unsupported bounds metadata refuses generation.
 
-A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-world` declaration under `be/src/tests/world/`
-(the dev stack's Postgres per connection, the api apps, the cli app's migration runner as the migrate step), an integration spec of
-readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
-be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs.
+A new app has the contract spec of the be skeleton and no test world: `npm run test:integration` and `test:e2e`, run on request only (R12), run the specs the app writes, over the `@starci/test-world` declaration it writes under `be/src/tests/world/` (slot `be.tests.world`).
 
-The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
+The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, rendered by nothing after it) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 
 ## Creating a service
 
@@ -338,7 +335,7 @@ Each finding is reported once: the managed ESLint and stylelint factory configs 
 The root and both sides are rendered by the one mechanism. The root: the `scripts` block of `app.package-manifest` (`dev:be`, `dev:fe`, `build:be`, `build:fe`, `start:<app>`, `lint`, `lint:fix`, `test`, `test:integration`, `test:e2e`, `test:contract`, `test:world`, `codegen`, `contract:emit`, `migrate`, `typecheck`, ...; a be script runs from `be/`, where its tsconfig and jest configuration are), `app.format-config`, `app.hooks`, the CI slots (`app.ci`, `app.ci-e2e`, `app.ci-images`), `app.quality-config` and the managed block of `app.git-meta`. A side: its `be.tool-config` or `fe.tool-config` slot — the side's tsconfig (resolving `@starci/tsconfig` from the root `node_modules`) and its managed ESLint factory config, the back end's build tsconfig, tests tsconfig and jest configuration, the front end's stylelint configuration. `lint` is `starci app check --gate lint`: ESLint over each side with its canon and stylelint over fe; `lint:fix` is the same with `--fix`. The front end has no test script, no test configuration and no e2e or coverage file: it has no tests, and `FE_NO_TESTS` (R97) refuses any spec, e2e file, test tool or test script under `fe/`. `turbo.json` stays the app's own
 (slot `app.task-graph`): it carries the task graph, which no preset can render.
 
-The architecture machine (`scripts/hfs/architecture.mts` of the runtime, the same code bundled here): tiers and import
+The architecture machine (`scripts/hfs/architecture/` of the runtime, the same code bundled here): tiers and import
 direction, owner public API, cycles, module registration and composition, clones, dead exports, required files,
 the source-shape, contract-form and front-end rules, and the repository-tree rules. Each violation and each error is one
 finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A
@@ -451,7 +448,7 @@ The upload authenticates with GitHub's OIDC token: the managed `ci.yml` job has 
 ## Maintaining the bundle
 
 `runtime/` holds the slot loader files, the pins, the import closure of `scripts/hfs/check.mts` and
-`scripts/hfs/architecture.mts`, and the catalog slice of every code `starci app check` can emit. It is committed source of
+`scripts/hfs/architecture/index.mts`, and the catalog slice of every code `starci app check` can emit. It is committed source of
 this package, edited in place ([packages/README.md](../README.md) says how the bundled copies move together). Bump
 `version` here and in the pin when the behaviour changes.
 

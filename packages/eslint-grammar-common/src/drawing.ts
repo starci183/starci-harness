@@ -56,7 +56,7 @@ export const slotStatusThroughSlotView: Rule.RuleModule = defineRule({
 /** The family status recipe retains its published rule ID. */
 export const rules: Record<string, Rule.RuleModule> = { "slot-status-through-slotview": slotStatusThroughSlotView }
 
-defineFamilyRules(rules, "knowledge/grammars/core/playbook.yaml#state-recipes")
+defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R92")
 
 /** Every family composition rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

@@ -4,7 +4,6 @@
 //   scripts/gates/sonar-local.mjs      judges a slice's changed lines (issues, duplication, hotspots) and the coverage of
 //                                       every service it touched (`judgeCoverage`), judges a project's dashboard
 //                                       (`judgeDashboard`), and makes the server gate `gate.name` carry `serverConditions(gate)`
-//   scripts/gates/starcistacks.mts  refuses a declaration whose services.sonar.qualityGate is not `gate.name`
 //   scripts/kernel/sonar-settle.mjs     `judgeSummary` reads the sonar.json an op attached and says whether the
 //                                       op may settle done (`enforcedOps`)
 import fs from 'node:fs';
