@@ -4,4 +4,4 @@ answer: >-
   release or lane starts them, and an app has no `e2e.yml`. The proof CI keeps that the app starts is `app check --gate wiring`.
 why: "They need the test world, its services and its time."
 held: ["R12: HFS_E2E_IN_AUTOMATIC_GATE", R301, R272]
-see: [BE-TEST-17, lane/worktree/suites]
+see: [code/be/test/slots, lane/worktree/suites]

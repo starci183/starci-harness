@@ -9,5 +9,5 @@ why: >-
   A guard found in the source does not prove that it runs, and a client that shows the right message for a 403 does not prove that the server
   refuses.
 held: [review]
-see: [code/shared/test/tested-side, BE-TEST-1]
+see: [code/shared/test/tested-side, code/be/test/place]
 code: PROJECT-LINT-8
