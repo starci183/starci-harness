@@ -4,6 +4,7 @@ answer: "One table in your plan, settled before the first edit: a row for each p
 rows:
   - { when: "it is the business, the repository, a file or how it works today", then: "clear: name the place in the repository (`every-task/base-context`)" }
   - { when: "a truth you opened answers it", then: "a rule: the place is its yaml file, the result what it says for this task: the value, the component, the choice" }
+  - { when: "the `cli` of the line answers it, as where a file lies", then: "a rule too: the command as you ran it, and what it printed" }
   - { when: "a truth says so in `free`", then: "free: name that file, and choose within its bounds, asking nobody" }
   - { when: "the change neither adds nor alters what the line asks about, and the task shows it", then: "not touched: the result is that fact, and lines with the same fact share one row. Good: `space, width, type,
       state: one sentence of a help text changes, no gap, width, colour or state`. Bad: `state: the button does that itself`" }
@@ -14,7 +15,7 @@ rows:
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 never:
   - a line of a chosen flow that stands in no row
-  - "a folder as the place, or a file you did not open: a row is no proof of a reading, what the file says is"
+  - "a folder as the place, its `about.yaml`, which only names what the folder holds and has no `ask`, or a file you did not open: a row is no proof of a reading, what the file says is"
   - "`not touched` because you know it already or because a component takes care of it"
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
 held: [review]

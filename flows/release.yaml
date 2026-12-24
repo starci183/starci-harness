@@ -1,14 +1,13 @@
 when: "you release, deploy or roll back an app or the harness, restore its data, run a one-off job on it, bring an integration branch to `dev`, or a pipeline is red"
 guideline:
   - { know: "what your role may do, and what waits for the owner", where: every-task, missing: stop }
-  - { know: "which commit and version may go out, what has to be green, and which release waits for a person", where: release/train, missing: stop }
+  - { know: "which commit and version may go out, what has to be green, and which release waits for a person; how the harness and its packages reach npm stands in `harness/publish`", where: release/train, missing: stop }
   - { know: "how `dev`, `main` and an integration branch stand to each other", where: lane/branch, missing: stop }
   - { know: "when a migration runs, what it may do to the data, and the way back", where: release/migration, missing: stop }
   - { know: "how the target is declared, and who deploys to it", where: release/target, missing: stop }
   - { know: "the order of a deploy, who may stop it, the urgent way, and what proves it", where: release/deploy, missing: stop }
   - { know: "how the secrets of an environment are declared, who may open them, and when a renamed one is made", where: project/secrets, missing: stop }
   - { know: "what CI runs for which event, and how a red run is read", where: release/ci, missing: stop }
-  - { know: "how the harness and its packages reach npm", where: harness/publish, missing: leave }
 steps:
   - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at
       that tag"

@@ -3,9 +3,10 @@ answer: "A stage is one hook with its flows between its start and its end. What 
 rows:
   - { when: "another repository, or another goal in the same one", then: a stage of its own with its own worktree }
   - { when: "something can only begin once the change is on dev, as a release", then: the stage after that one }
+  - { when: "a reader sees something else afterwards: a new or redrawn screen, a colour of the brand", then: "after the stage that builds it one with the flow `review`, by an agent that did not build it, once the owner has said yes on dev (`media/ui-change/order`); it stands in the plan from the start" }
   - { when: "no file of a repository changes: judging a screen, mending a server, a release", then: "a stage whose hook has only an end" }
   - { when: "something is wrong and nobody knows where it comes from", then: "first a stage that only finds the cause (the flow `cause`, the end `report`), then one that mends it with the flow of that place" }
   - { when: "you are the coordinator and the change is small (`lane/hotfix/what`)", then: "the hook `small` and no flow; every rule still holds. It grows, or needs thinking: the edit moves into a worktree (`lane/worktree/move-edit`)" }
-  - { when: a file belongs to a flow the stage did not choose, then: "the same stage, with that flow and its guideline added" }
+  - { when: a file belongs to a flow the stage did not choose, then: "the same stage, with that flow and its guideline added; so also the concept of the app that the change makes untrue (`flows/docs`)" }
 held: [review]
 see: [every-task/improve, every-task/build-new, lane/worktree/lane]

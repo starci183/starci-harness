@@ -10,20 +10,19 @@ guideline:
   - { know: "how a failure is named, thrown and shown to the caller", where: code/be/error, missing: stop }
   - { know: "what code does for a failure, a second run and two at once, and for work that runs later, on a clock, or is pushed to a client; its rows name the folder that says how (`queues`, `jobs`, `event-bus`, `realtime`), and that is opened too",
       where: code/be/mechanism, missing: stop }
-  - { know: "which file each part lies in", where: hfs, missing: stop, cli: "starci app slot <path>" }
+  - { know: "which file each part lies in. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
+      where: hfs, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
-  - { know: "for a folder of `packages/`: what may lie there, and how it is built, linted and tested. Any other file: skip this line", where: project/package, missing: stop }
-  - { know: "for a package `hfs.json` names under `sides.nivoos`: how it is laid out, written and checked. Any other file: skip this line", where: project/business-repo, missing: stop }
-  - { know: "what proves it", where: code/be/test, missing: stop, cli: starci app check }
-  - { know: "when a spec with real containers is run, and what gives it its world", where: code/be/test, missing: leave, cli: starci test world status }
+  - { know: "what proves it, and when a spec with real containers is run", where: code/be/test, missing: stop, cli: starci app check }
 steps:
   - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
-  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them;
-      an api, a webhook and a cli group also name the domain service they call, `--service <Class>=<its module>`, such as `OrdersService=@modules/domain/orders`. The files of a reactor, a saga, a projection or a
-      realtime channel you write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
+  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them; an api, a webhook and a cli group also name the
+      domain service they call, `--service <Class>=<its module>`, such as `OrdersService=@modules/domain/orders`. The files of a reactor, a saga, a projection or a realtime channel you
+      write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
+  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word: it is edited in the same change, by `flows/docs`"
   - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`: `starci npm exec -- jest --selectProjects
       unit --findRelatedTests <files>`"
   - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm
@@ -34,5 +33,6 @@ steps:
   - run: starci app emit
   - do: "the contract files it wrote belong to the change; a caller of a changed operation is mended in the same worktree, by its own flow"
   - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci
-      test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up`, and take
-      it down after the last, before the end hook: `starci test world down`. It refuses while another run holds it: leave it up then, never `--force`"
+      test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up` (`starci
+      test world status` says whether it stands), and take it down after the last, before the end hook: `starci test world down`. It refuses while another run holds it: leave it up then,
+      never `--force`"
