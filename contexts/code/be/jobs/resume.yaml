@@ -1,0 +1,9 @@
+ask: How does code resume a parked job?
+rows:
+  - when: in an `api` or a `cli` process
+    then: "`ParkedJobResumeRequestsService.request(jobId)`: it writes the request through the outbox, for the worker"
+  - when: in the `worker`
+    then: "`ParkedJobResumerService.resume({ jobId })`: it answers how many went back, 0 when the job was not parked"
+  - { when: as an operator, then: "`cli queues resume [--job <id>]`" }
+held: [ "flow-failure: R377" ]
+see: [ code/be/background/compose ]

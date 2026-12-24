@@ -1,0 +1,7 @@
+code: BE-RESILIENCE-1
+ask: How is work that failed tried again?
+answer: "By the queue: work that may fail for a moment runs in a job, and the job is tried again on its declared ladder, so it must be safe to repeat.
+  No loop catches and waits outside `platform/retry`."
+why: A loop written by hand has no visible bound, no jitter and no way to stop it, and holds the request open while it sleeps.
+held: [ "no-hand-rolled-retry: R81", "flow-failure: R377", "review: a count of tries, or a wait with a timer outside a loop" ]
+see: [ code/be/resilience/ladder, code/be/jobs/effect ]

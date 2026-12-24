@@ -1,0 +1,19 @@
+code: BE-QUEUES-3
+ask: How does work run on a schedule?
+answer: It fires once for the whole deployment. Never an in-process timer, a cron library or decorator, `setInterval`, or a host crontab.
+rows:
+  - when: a queue is triggered again and again
+    then: a `QueueSchedulerDefinition` in the worker with `queue`, `job`, a literal `id`, and a literal positive `everyMs` or a literal `cron`
+  - when: the schedule belongs to a row, such as the next run of one agent
+    then: a BullMQ job scheduler keyed by that row, written and removed with it
+  - when: it is batch or maintenance work, the retention of jobs included
+    then: a container job of the cluster (a k8s `CronJob`, a Swarm `replicated-job`) that calls `be/apps/cli`
+why: A timer in a process fires once in every replica.
+held:
+  [
+    "stacks-release: R268, reads literal schedulers in the source; one it cannot read is a finding, and `jobs.<id>` entries are only for an external
+      cron command",
+    "deploy-scan: R250",
+    "infra-import-owner: R90"
+  ]
+see: [ BE-CLI-1, code/be/jobs/dead-letter ]

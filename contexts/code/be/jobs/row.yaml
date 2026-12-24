@@ -1,0 +1,6 @@
+code: BE-JOBS-1
+ask: Who writes the row of a job?
+answer: Only `platform/jobs` of the app, through `JobClaims` and its `jobs.sql.ts`; the table is a migration of the app under `db/migrations/`. An app
+  that has jobs declares the pattern `fenced-job` and Redis.
+why: A second writer defeats the fence.
+held: [ "job-write-owner: R157", "sql-owner: R86" ]

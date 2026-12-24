@@ -1,0 +1,13 @@
+code: BE-JOBS-9
+ask: Where is a job declared?
+answer: Once, with `defineJob` of `platform/jobs`, in `modules/queues/<queue>/<queue>.jobs.ts`; the producer and the processor both read it.
+rows:
+  - { when: "`name`, `queue`, `ladder`", then: "what it is called, where it waits, how it is tried again" }
+  - { when: the guard of its payload, then: a refused payload is a dead letter at once }
+  - { when: its once key, then: "the dedupe key of the outbox, made of ids only, so the same request is one job" }
+  - { when: "`next`", then: the names of the jobs it may enqueue; empty at the end of a chain }
+  - { when: "`effects`", then: "what it does outside, each with how an unknown outcome is settled" }
+  - { when: "`progress`", then: only when somebody may watch it }
+why: A reader and a checker find in one place what a job is, what follows it and what it does outside.
+held: [ "job-next-declared: R403", "queue-producer-shape: R154" ]
+see: [ code/be/resilience/ladder, code/be/jobs/unknown-outcome, code/be/jobs/progress ]

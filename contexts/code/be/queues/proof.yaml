@@ -1,0 +1,7 @@
+code: BE-QUEUES-4
+ask: What proves a queue?
+answer: "Integration specs titled `queue/<scenario>: ...` on the local database and Redis, for each scenario of `ruleParams.be.patternScenarios`: the
+  enqueue is atomic with the transaction, the job id is the outbox id, a scheduler fires once."
+why: These are facts of the running parts, not of the code.
+held: [ "proof-lane: R155" ]
+see: [ BE-TEST-9 ]

@@ -1,0 +1,13 @@
+code: BE-BACKGROUND-2
+ask: Who calls a background method?
+answer: Every processor, step, scheduler or sweep, and every method it reaches, has a runner that an app composes. A sweep nothing calls is a finding,
+  even with a test; a name such as `retry*` or `replay*` does not make a method background.
+rows:
+  - when: it recurs on a queue
+    then: "a `QueueSchedulerDefinition` in the `worker` (or a `server` with `jobs`), a job whose step calls it, and its queue module in the jobs group of
+      that app: one change"
+  - when: it is batch maintenance from time to time
+    then: "a sub-command of `be/apps/cli` and its schedule in the cluster: one change"
+why: A tested sweep that nothing schedules looks like a recovery that is not there.
+held: [ "background-unowned: R46" ]
+see: [ code/be/queues/schedule ]

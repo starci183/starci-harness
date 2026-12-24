@@ -1,0 +1,7 @@
+ask: Where do the limits of a queue stand?
+rows:
+  - { when: how often a job is tried, then: "its ladder: `code/be/resilience/ladder`" }
+  - when: the ceiling of the broker above every ladder, and the limits of a workspace
+    then: "`queue.policy.ts` of `platform/queue`"
+  - { when: how long finished jobs stay, then: "`retention.policy.ts`: `code/be/queues/retention`" }
+held: [ review ]

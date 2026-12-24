@@ -1,0 +1,17 @@
+code: BE-JOBS-3
+ask: How does a job act outside the app's database?
+answer: "Through `Effects.once(key, effect, call)` of `platform/effects`, never by a bare call on an integration port: a provider call, a mail, a paid
+  model call, a write to an index. It commits an intent row before the act and settles it with the result after. The effect is declared in the job's
+  `defineJob`."
+rows:
+  - { when: the key, then: "`<jobId>:<effect>[:<part>]`, the same on every retry and resume, never with the fencing token" }
+  - { when: the key has a kept result, then: it is answered without acting }
+  - { when: the act throws, then: "the intent is released, unless the failure says its outcome is unknown" }
+  - { when: "the act only creates what may be there already, such as a collection", then: "still an act, `repeatable`" }
+why: The fence of a local row does not fence a remote act; the row written before it turns "did it happen?" into an answer.
+held:
+  [
+    "job-effect-piece: R159, reads job steps and functions that take a `ClaimedJob`",
+    "review: an outside call of a domain method that no `ClaimedJob` reaches"
+  ]
+see: [ code/be/jobs/unknown-outcome, code/be/jobs/outside-read, code/be/jobs/declaration ]

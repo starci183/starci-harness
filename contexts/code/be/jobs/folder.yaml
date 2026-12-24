@@ -1,0 +1,12 @@
+code: BE-JOBS-4
+ask: Which files does a job feature have?
+answer: "`features/jobs/<job>/` with `index.ts` (it exports `<Job>QueueModule`) and:"
+rows:
+  - { when: the step, then: "`steps/<step>.step.ts`, a class that implements `JobStep`" }
+  - { when: the module of the steps, then: "`<job>.module.ts`" }
+  - when: the processor
+    then: "`transport/queue/<job>.processor.ts`, a class that extends `FencedProcessor` and sets `queue`, `job` and `definition`"
+  - when: the module of the processor
+    then: "`transport/queue/<job>-queue.module.ts`; it imports the job module and registers the processor with `JobProcessorRegistry` on init"
+why: With one base class no job can skip the claim and the fence.
+held: [ "job-shape: R160", "kind-isolation: R156" ]

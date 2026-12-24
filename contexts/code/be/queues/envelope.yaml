@@ -1,0 +1,4 @@
+ask: What does a message on the queue contain?
+answer: 'An envelope with `schema: "starci/queue"`, the `correlationId` and the business `payload`. A missing or wrong marker is refused before
+  delivery; every field of the business, a `schema` of its own included, stays inside `payload`.'
+held: [ "review: `platform/queue` builds and checks it" ]

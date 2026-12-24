@@ -1,0 +1,10 @@
+ask: What happens to a job after it failed?
+rows:
+  - { when: the failure is transient and starts are left, then: it goes back to the queue and runs again on its ladder }
+  - { when: "any other failure, or no start left", then: a dead letter }
+  - { when: "an event consumer, transient", then: the event is delivered again }
+  - { when: "an event consumer, any other failure", then: "its dead letter at once, under its class, until a person requeues it" }
+  - { when: a step that only informs, then: "recorded and raised, and the run goes on; it is never parked" }
+  - { when: a run a customer waits for, then: it is on the ladder `waited` and tells the customer when it parks }
+held: [ "flow-failure: R377" ]
+see: [ code/be/jobs/dead-letter, BE-EVENT-BUS-4, BE-EVENT-BUS-6, BE-SAGA-5, BE-SAGA-6, BE-SAGA-7 ]

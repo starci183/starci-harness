@@ -1,0 +1,2 @@
+holds: which app runs work that no request triggers
+slots: [be.app.worker, be.transport.message, be.feature.jobs]

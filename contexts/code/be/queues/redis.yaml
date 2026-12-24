@@ -1,0 +1,4 @@
+ask: How is the Redis of the queue run?
+answer: With append-only persistence on a named volume.
+held: [ review ]
+see: [ BE-INFRA-4 ]

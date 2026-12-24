@@ -1,0 +1,7 @@
+ask: What happens to an effect whose outcome nobody knows?
+answer: An intent without a result is settled as the effect declares.
+rows:
+  - { when: acting again does no harm, then: "`repeatable`: act again under the same key" }
+  - { when: a read can tell, then: "`confirm`: a declared read says whether the act happened" }
+  - { when: neither, then: "`person`: a dead letter; only a person decides to act again" }
+held: [ "job-effect-piece: R159" ]

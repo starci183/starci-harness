@@ -1,0 +1,4 @@
+ask: Which parts of the jobs platform does the app write itself?
+answer: "`defineJob`, the ladders, `platform/effects`, the episodes and the progress view, as long as no template carries them; the rules that read
+  those types judge only where the types exist. The templates of `platform/jobs` give the claim, the fence, the sweep and the resumer."
+held: [ review ]

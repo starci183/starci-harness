@@ -1,0 +1,4 @@
+ask: When may code use a mechanism that needs a pattern?
+answer: "Only when `sides.be.patterns` of `hfs.json` declares the pattern. No task writes that file: the harness declares it for the slots the paths
+  of a workflow task lie in."
+held: [ "proof-lane: R155", review ]

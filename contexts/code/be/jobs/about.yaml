@@ -1,0 +1,2 @@
+holds: the row of a job and its fence, effects outside, dead letters, declaration, chain, progress
+slots: [be.feature.jobs, be.feature.jobs.steps, be.feature.jobs.queue, be.platform.jobs, be.domain.messages]

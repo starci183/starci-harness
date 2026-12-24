@@ -1,0 +1,12 @@
+code: BE-JOBS-8
+ask: Who builds the page where a person sees stopped work?
+answer: The app, as an ordinary feature behind its own authorization; the harness knows no owner of an app. Its service is the only caller of two ports.
+rows:
+  - { when: the list, then: "`JobClaims.awaitingFix()`, one item for each `ParkedJob`, with its class and its reason" }
+  - when: the action "resume now"
+    then: "`ParkedJobResumeRequestsService.request(jobId)`; `false` or 0 means it was no longer parked: say so and refresh"
+  - when: the one item of an episode
+    then: "`FlowAlerts`, bound to the app's notification of the same person, leads to this page"
+why: The harness would only guess who may resume what.
+held: [ review ]
+see: [ code/be/jobs/resume, code/be/jobs/person-item, BE-AUTH-1 ]
