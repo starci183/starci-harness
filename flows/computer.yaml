@@ -10,8 +10,8 @@ guideline:
 steps:
   - do: "measure before you change anything: free memory and disk by the tools of the system, and what runs, waits and holds a lock from the store of the harness (`lane/lock/see`)"
   - run: starci host doctor    # what runs of the services of this computer
-  - do: "a service is down: `starci host up <id>`, or all of them with `--stack starci`; the monitor is `monitor`; to stop one, `starci host down <id>`. The services its roles turn on: `starci vps up local`, dry, then with `--execute`; other
-      roles first, the whole list: `starci host config set settings.machines.local.roles '[\"<role>\",\"<role>\"]'`. Their schedules: `starci host install --execute` once, `starci host uninstall` takes them away"
+  - do: "a service is down: `starci host up <id>`, or all of them with `--stack starci`; the monitor is `monitor`; to stop one, `starci host down <id>`. The services its roles turn on: `starci vps up local`, dry, then with `--execute`; a role
+      more, or less, first: `starci host config set settings.machines.local.roles +<role>`, or `-- -<role>`. Their schedules: `starci host install --execute` once, `starci host uninstall` takes them away"
   - do: "a drive is nearly full: `starci lane prune-installs`, `starci lane gc` and `starci lane reap --temp`, each dry, read what would go, then with `--execute`; `starci lane remove <worktree> --execute` for a
       landed lane of your own. The disk of Docker shrinks only by the owner's hand (`machine/computer/docker-disk`)"
   - do: "a run nobody owns any more holds memory or a lock: `starci lane reap`, dry, then with `--execute`. One that must be ended, as the last resort: `starci lane kill <id>` shows what it is, then with `--execute`"
@@ -19,10 +19,10 @@ steps:
   - do: "the dev stack does not follow `dev`: `starci lane pull-runner --status --dir <checkout>` names the reason; settle it, then the same with `--request`. `starci lane pull --dir <checkout>` says what it would do"
   - do: "a compose file of your own: `starci docker up`, afterwards `starci docker down`; an image: `starci docker build`"
   - do: >-
-      backup copies: read the entry `local` in `.config/settings.yaml` and set its roles again with `backup` in the list, as above; where from:
-      `starci host config set 'settings.machines.local.settings["backup.pull"].from' '["<app>"]'`; where to:
-      `starci host config set 'settings.machines.local.settings["backup.pull"].to' <folder>`. The owner runs
+      backup copies: `starci host config set settings.machines.local.roles +backup`; where from:
+      `starci host config set settings.machines.local.settings.backup.pull.from <app>`; where to:
+      `starci host config set settings.machines.local.settings.backup.pull.to <folder>`. The owner runs
       `starci host backup login --app <app> --execute`; then `starci vps up local --execute` and `starci host backup run --execute`. `starci host backup` shows the last good copy of each app.
-      To take the job off: the roles without `backup`, then `starci vps up local --execute`
-  - do: "a new installation: `starci config init`, dry, then with `--execute`; the owner fills `.config/secret.env` from its example; `starci host config set lanes.root <dir>`; its servers by the flow `server`; `starci host telegram` for the alerts"
+      To take the job off: `starci host config set settings.machines.local.roles -- -backup`, then `starci vps up local --execute`
+  - do: "a new installation: `starci host config set lanes.root <dir>`; the first `starci host config set` of a machine writes `.config/settings.yaml`, whose keys `.config.example/settings.example.yaml` shows; the owner copies `.config.example/secret.env.example` to `.config/secret.env` and fills it; its servers by the flow `server`; `starci host telegram` for the alerts"
   - do: "no command does a step: write it as a script and run `starci host exec --script <file>`; with `--execute` only on the owner's yes"
