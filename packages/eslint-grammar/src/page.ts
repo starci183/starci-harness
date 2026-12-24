@@ -187,8 +187,8 @@ export const routePageIsOnePage: Rule.RuleModule = defineRule({
 const tabsRules: Record<string, Rule.RuleModule> = { "page-tabs-in-header": pageTabsInHeader }
 const rootRules: Record<string, Rule.RuleModule> = { "route-page-is-one-page": routePageIsOnePage }
 
-defineFamilyRules(tabsRules, "contexts/hfs/rule#R324")
-defineFamilyRules(rootRules, "contexts/hfs/rule#R325")
+defineFamilyRules(tabsRules, "contexts/hfs/rule/fe-ui/R324.yaml")
+defineFamilyRules(rootRules, "contexts/hfs/rule/fe-ui/R325.yaml")
 
 /** The rules these laws contribute to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = { ...tabsRules, ...rootRules }

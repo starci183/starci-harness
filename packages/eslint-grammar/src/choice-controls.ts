@@ -148,7 +148,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-primary-tabs-misuse": noPrimaryTabsMisuse,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule#R380")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R380.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

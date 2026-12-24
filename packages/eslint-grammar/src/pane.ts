@@ -160,7 +160,7 @@ const leavesOf = (context: Context, parent: TSESTree.JSXElement | TSESTree.JSXFr
 export const paneGridChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R345: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "contexts/hfs/rule#R345" },
+    docs: { description: "R345: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "contexts/hfs/rule/fe-ui/R345.yaml" },
     schema: [],
     messages: {
       notPane:
@@ -207,7 +207,7 @@ const paneElements = (context: Context, parent: TSESTree.JSXElement | TSESTree.J
 export const paneChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R346: a Pane holds PaneSection elements (or one PaneGrid, or one ChatFrame), never a raw element or another Grammar component.", url: "contexts/hfs/rule#R346" },
+    docs: { description: "R346: a Pane holds PaneSection elements (or one PaneGrid, or one ChatFrame), never a raw element or another Grammar component.", url: "contexts/hfs/rule/fe-ui/R346.yaml" },
     schema: [],
     messages: {
       notSection:
@@ -329,7 +329,7 @@ const outermost = (context: Context, leaves: readonly Leaf[], depth: number, see
 export const noPaneSectionPadding: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R347: the outermost elements a PaneSection renders carry no padding or margin utility; the section applies the pane inset.", url: "contexts/hfs/rule#R347" },
+    docs: { description: "R347: the outermost elements a PaneSection renders carry no padding or margin utility; the section applies the pane inset.", url: "contexts/hfs/rule/fe-ui/R347.yaml" },
     schema: [],
     messages: {
       padding:
@@ -413,7 +413,7 @@ const panesChildProblem = (page: TSESTree.JSXElement): string | null => {
 export const paneGridPage: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R348: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome.", url: "contexts/hfs/rule#R348" },
+    docs: { description: "R348: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome.", url: "contexts/hfs/rule/fe-ui/R348.yaml" },
     schema: [],
     messages: {
       frame:
@@ -448,7 +448,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "pane-grid-page": paneGridPage,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule#R345")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R345.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
