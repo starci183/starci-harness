@@ -145,9 +145,11 @@ const argsOf = (call: string): string[] => ["-NoProfile", "-NonInteractive", "-E
 /** What the helper is asked: the table, the table with each process's own facts, or those and the working folders. */
 export type Question = "table" | "list" | "folders"
 
-/** How long an answer may take before the helper counts as gone: on a host short of memory even its start takes seconds. */
+/** How long one who asks waits for the answer: on a host short of memory even the start of the helper takes seconds. */
 const ANSWER_MS = 30_000
-/** How long no helper is started again after one that failed. */
+/** How long a helper may owe an answer before it counts as dead. A late one is kept: another start would load the host just when it is loaded. */
+const DEAD_MS = 600_000
+/** How long no helper is started again after one that died. */
 const REST_MS = 60_000
 
 type Helper = ChildProcessByStdio<Writable, Readable, null>
@@ -157,26 +159,34 @@ export type StartHelper = () => Helper
 
 const startShell: StartHelper = () => spawn(shell(), argsOf("[StarciHost]::Serve()"), { stdio: ["pipe", "pipe", "ignore"], windowsHide: true })
 
-/** Asks one helper, one question after the other; undefined when it could not be asked. */
+/** The times of a helper, in ms: how long one who asks waits, how long it may owe an answer, and the rest after its death. */
+export interface HelperTimes {
+    readonly answerMs?: number
+    readonly deadMs?: number
+    readonly restMs?: number
+}
+
+/** Asks one helper, one question after the other; undefined when it could not be asked or its answer is late. */
 export type Ask = (question: Question) => Promise<string | undefined>
 
 /**
  * The line that answers each question, from one helper that is started at the first and then kept. It never holds the process: its handles count only while an
- * answer is awaited, and a helper whose pipes close ends itself.
+ * answer is awaited, and a helper whose pipes close ends itself. An answer that comes late is dropped, and the same helper serves the next question; only
+ * one that ended, or owes an answer for DEAD_MS, is replaced.
  */
-export const helperOn = (start: StartHelper = startShell, answerMs = ANSWER_MS): Ask => {
+export const helperOn = (start: StartHelper = startShell, { answerMs = ANSWER_MS, deadMs = DEAD_MS, restMs = REST_MS }: HelperTimes = {}): Ask => {
     let helper: Helper | undefined
     let restUntil = 0
-    const waiting: ((line: string | undefined) => void)[] = []
+    const waiting: { readonly askedMs: number; awaited: boolean; readonly tell: (line: string | undefined) => void }[] = []
     const handles = (one: Helper): { readonly ref?: () => void; readonly unref?: () => void }[] => [one, one.stdin as unknown as { ref?: () => void }, one.stdout as unknown as { ref?: () => void }]
     const hold = (one: Helper): void => { for (const handle of handles(one)) handle.ref?.() }
     const letGo = (one: Helper): void => { for (const handle of handles(one)) handle.unref?.() }
     const lost = (one: Helper): void => {
         if (helper !== one) return
         helper = undefined
-        restUntil = Date.now() + REST_MS
+        restUntil = Date.now() + restMs
         one.kill()
-        for (const tell of waiting.splice(0)) tell(undefined)
+        for (const { tell } of waiting.splice(0)) tell(undefined)
     }
     const started = (): Helper => {
         const one = start()
@@ -185,8 +195,8 @@ export const helperOn = (start: StartHelper = startShell, answerMs = ANSWER_MS):
         one.stdout.on("data", (chunk: string) => {
             const lines = (pending + chunk).split("\n")
             pending = lines.pop() ?? ""
-            for (const line of lines) waiting.shift()?.(line.trim())
-            if (waiting.length === 0) letGo(one)
+            for (const line of lines) waiting.shift()?.tell(line.trim())
+            if (!waiting.some((each) => each.awaited)) letGo(one)
         })
         one.on("error", () => { lost(one) })
         one.on("exit", () => { lost(one) })
@@ -194,6 +204,7 @@ export const helperOn = (start: StartHelper = startShell, answerMs = ANSWER_MS):
         return one
     }
     return (question) => {
+        if (helper !== undefined && Date.now() - (waiting[0]?.askedMs ?? Infinity) >= deadMs) lost(helper)
         if (helper === undefined) {
             if (Date.now() < restUntil) return Promise.resolve(undefined)
             helper = started()
@@ -201,11 +212,20 @@ export const helperOn = (start: StartHelper = startShell, answerMs = ANSWER_MS):
         const one = helper
         hold(one)
         return new Promise((resolve) => {
-            const late = setTimeout(() => { lost(one) }, answerMs)
-            waiting.push((line) => {
-                clearTimeout(late)
-                resolve(line === "" ? undefined : line)
-            })
+            const asked = {
+                askedMs: Date.now(),
+                awaited: true,
+                tell: (line: string | undefined): void => {
+                    clearTimeout(late)
+                    asked.awaited = false
+                    resolve(line === "" ? undefined : line)
+                },
+            }
+            const late = setTimeout(() => {
+                asked.tell(undefined)
+                if (!waiting.some((each) => each.awaited)) letGo(one)
+            }, answerMs)
+            waiting.push(asked)
             one.stdin.write(`${question}\n`)
         })
     }
@@ -250,6 +270,9 @@ const ask: Ask = (question) => {
     return helper(question)
 }
 
+/** Whether this process has asked its helper: from then on nothing else is started to read the host. */
+export const helperAsked = (): boolean => helper !== undefined
+
 /** The last reading of this process, whatever its age. */
 export const lastReading = (): HostReading | undefined => last
 
@@ -275,5 +298,5 @@ export const listHost = async (folders: boolean): Promise<ListedRow[] | undefine
     return line === undefined ? undefined : listedOf(line)
 }
 
-/** The free commit for a caller that cannot wait: a start of its own, so only for a process that has taken no reading. */
+/** The free commit for a caller that cannot wait: a start of its own, so only for a process that has not asked its helper. */
 export const commitNow = (): CommitReading | undefined => commitOf(captureToolSync(shell(), argsOf("[Console]::Out.Write([StarciHost]::Commit())"), process.cwd(), 15_000).stdout)

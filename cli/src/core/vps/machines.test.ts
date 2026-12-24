@@ -4,6 +4,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { readMachines } from "../services/machines.js"
+import { hostConfigSetVerb } from "../config/set.js"
+import type { VerbContext } from "../../shared/verb.js"
 import { setMachineValue } from "./machines.js"
 
 /** settings.yaml with one server, in a configuration folder of its own; `use` gets the file. */
@@ -74,5 +76,25 @@ void test("a refused value leaves settings.yaml as it was", () => {
         refused("box-1.adopted", "x", "CONFIG_KEY_UNKNOWN")
         refused("local.host", "203.0.113.9", "HOST_MACHINE_LOCAL")
         assert.equal(readFileSync(file, "utf8"), before)
+    })
+})
+
+void test("a machine is the owner's to change: Debug is refused, told who may, and the file stays as it was", () => {
+    withMachine((file) => {
+        const before = readFileSync(file, "utf8")
+        const saved = process.env.STARCI_ROLE
+        const set = (role: string): unknown => {
+            process.env.STARCI_ROLE = role
+            return hostConfigSetVerb.run({} as VerbContext, { key: "settings.machines.box-1.host", value: "203.0.113.8" })
+        }
+        try {
+            assert.throws(() => set("debug"), { code: "ROLE_REFUSED", message: /settings\.machines\.box-1\.host is for owner to change; STARCI_ROLE says this caller is debug/u })
+            assert.equal(readFileSync(file, "utf8"), before)
+            set("owner")
+            assert.equal(box()?.host, "203.0.113.8")
+        } finally {
+            if (saved === undefined) delete process.env.STARCI_ROLE
+            else process.env.STARCI_ROLE = saved
+        }
     })
 })

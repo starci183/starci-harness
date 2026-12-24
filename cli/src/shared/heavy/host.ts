@@ -3,7 +3,7 @@ import { availableParallelism, freemem, totalmem } from "node:os"
 import { posix } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
-import { commitNow, lastReading, readHost } from "../host-reader.js"
+import { commitNow, helperAsked, lastReading, readHost } from "../host-reader.js"
 import type { CommitReading } from "../host-reader.js"
 import { bootMs, selfStartMs } from "../process-start.js"
 import { processStarts } from "../process-table.js"
@@ -38,6 +38,8 @@ const commitOfHost = (): CommitReading | undefined => {
     if (process.platform !== "win32") return undefined
     const read = commitRead()
     if (read !== undefined) return read
+    // The helper is late or gone: the last reading stands. A start of another PowerShell would load the host just when it is loaded.
+    if (helperAsked()) return lastReading()?.commit
     if (alone === undefined || Date.now() - alone.atMs >= servesMs()) alone = { atMs: Date.now(), commit: commitNow() }
     return alone.commit
 }
