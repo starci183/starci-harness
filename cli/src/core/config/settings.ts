@@ -9,7 +9,7 @@ import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
 import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
-import { loadOps, locateOps } from "./ops.js"
+import { locateOps } from "./ops.js"
 import { locateChecks, locateContexts } from "./policy.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { loadTelegram } from "../integration/telegram.js"
@@ -24,7 +24,6 @@ import { loadHotfixRules } from "../hotfix/rules.js"
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
     retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
-    checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: (dir) => loadTelegram(dir),

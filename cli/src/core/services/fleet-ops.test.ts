@@ -7,10 +7,9 @@ import { join } from "node:path"
 import test from "node:test"
 import { locateFleetOps } from "../infra/policy.js"
 
-/** An ops/ folder as locateFleetOps accepts it: checks.yaml, the ops README and vps.yaml. */
+/** An ops/ folder as locateFleetOps accepts it: the ops README and vps.yaml. */
 const opsAt = (dir: string): string => {
     mkdirSync(join(dir, "ops"), { recursive: true })
-    writeFileSync(join(dir, "ops", "checks.yaml"), "schema: fixture\n")
     writeFileSync(join(dir, "ops", "README.md"), "# fixture\n")
     writeFileSync(join(dir, "ops", "vps.yaml"), "schema: fixture\n")
     return join(dir, "ops")

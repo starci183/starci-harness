@@ -4609,7 +4609,7 @@ HFS_MASTER_PLAN_INVALID:
   meaning_vi: "`.starciwork/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
   causes_vi:
     - "Vi phạm R449: sửa Master Plan bằng tay mà sai khóa, đổi thứ tự tầng, hoặc gán `enforcedBy` cho một mã luật không tồn tại."
-  nextStep_vi: "Sửa tệp theo PROJECT-MASTER-PLAN-1: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`. Chạy `starci app master-plan` để xem luật nào đã có cổng giữ."
+  nextStep_vi: "Sửa tệp theo PROJECT-MASTER-PLAN-1: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`."
   kind: check-finding
 
 HFS_MASTER_PLAN_MISSING:

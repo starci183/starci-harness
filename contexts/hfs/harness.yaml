@@ -107,7 +107,7 @@ slots:
           [
             add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
             emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
-            master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
+            push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
             skew.ts, slot.ts, stack.ts, stacks.ts, ui-audit.ts, world.ts
           ]
       - path: cli/src/core/check/
@@ -320,7 +320,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            a08-enforcement.test.ts, dna.test.ts, dna.ts, master-plan.ts, rule-book.ts
+            a08-enforcement.test.ts, dna.test.ts, dna.ts, rule-book.ts
           ]
       - path: cli/src/core/release/
         until: "2027-01-31"
@@ -629,10 +629,9 @@ slots:
     path: "ops/*.yaml"
     presence: required
     requires:
-      - ops/checks.yaml
       - ops/host.yaml
       - ops/telegram.yaml
-    holds: check presets, routes, lanes, the host and the Telegram channel, as data the CLI validates
+    holds: routes, lanes, the host and the Telegram channel, as data the CLI validates
     rule: CONTRIB-9 data is data
   - id: ops.host-services
     path: "ops/host/**"

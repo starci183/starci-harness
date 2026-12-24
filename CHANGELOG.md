@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Changed: the check data lives in `contexts/checks/` (with `uat.yaml`) and the hotfix limits in `contexts/authority/hotfix.yaml`; `contexts/checks/README.md` owns the three tiers and the gates. `STARCI_POLICY_DIR` and the per-project `policy/` overlay are gone. The Playwright image is pinned by digest in `contexts/stack/pins.yaml`.
+- Removed: `ops/checks.yaml` and `starci app master-plan`. A Master Plan rule is held by an hfs rule id or `review`.
 - Fixed: the CLI knows the harness checkout by what stays in it (`cli/package.json`, `contexts/README.md`, `packages/`), one test for the state folder, the app secrets, the machine store and `contexts anatomy`; no longer by `ops/checks.yaml` or `policy/quality.yaml`. A CLI that is not in a checkout and is about to start an empty state folder says so (`STATE_FOLDER_NEW`).
   App follow-up: raise the CLI pin, before the harness checkout loses `ops/` or `policy/`; an older copy then finds neither the state nor an app's secrets.
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.

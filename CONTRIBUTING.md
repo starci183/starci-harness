@@ -50,7 +50,7 @@ A second copy is a defect even while both agree.
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
 | other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
-| check presets and the uat image | `ops/checks.yaml`, `contexts/checks/uat.yaml` |
+| the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
 | lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
 | shared operational declarations | [ops/README.md](ops/README.md) |
 | gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |

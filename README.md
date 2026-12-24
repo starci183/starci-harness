@@ -72,7 +72,7 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | folder | holds |
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
-| [ops/](ops/README.md) | check presets, host services, release alerts and UAT |
+| [ops/](ops/README.md) | host services, the managed VPS and release alerts |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
 | [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |

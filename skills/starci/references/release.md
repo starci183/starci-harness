@@ -41,7 +41,7 @@ starci check ci --ref origin/main
 ```
 
 `check ci` prints the verdict (green, red, pending, none) with the runs (`--json` for machines) and exits 0 only on
-green, for a script or a deliver contract (preset `ci-green`). A red CI becomes a scoped `code` task for the red checks; it never
+green, for a script or a deliver contract. A red CI becomes a scoped `code` task for the red checks; it never
 blocks the next push.
 
 ## 4. Cut

@@ -17,7 +17,7 @@ export const locateFleetOps = (cwd: string = process.cwd()): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
     const home = harnessHomeOf(cwd)
     const candidates = [process.env.STARCI_OPS_DIR, home === undefined ? undefined : join(home, "ops"), join(packageRoot, "..", "ops")].filter((path): path is string => path !== undefined && path !== "")
-    const found = candidates.find((path) => existsSync(join(path, "checks.yaml")) && existsSync(join(path, "README.md")) && existsSync(join(path, "vps.yaml")))
+    const found = candidates.find((path) => existsSync(join(path, "README.md")) && existsSync(join(path, "vps.yaml")))
     if (found === undefined) throw new Refusal("OPS_FLEET_NOT_FOUND", `no harness ops/ folder holds the fleet (looked in ${candidates.join(", ")}): run from the harness checkout (or below the folder whose .claude is one) or set STARCI_OPS_DIR; the copy a published CLI carries has no inventory`)
     return found
 }
