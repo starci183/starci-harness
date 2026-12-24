@@ -2,7 +2,7 @@ ask: How is every shape reviewed on its picture?
 do:
   - "Every shape of every block, page, layout and overlay is reviewed, by an agent that did not build it, given the brief and nothing of the builder's account."
   - "The reviewer opens every picture at full size and writes what it saw before reading a reason."
-  - "Lint first, eyes after: look for what types and lint cannot see (wrong order, hidden choice, a dull whole). What to ask, weigh and pass is in `contexts/ui/audit.md`."
+  - "Lint first, eyes after: look for what types and lint cannot see (wrong order, hidden choice, a dull whole). What to ask, weigh and pass is in `ui/judge/about`."
   - "The builder answers every finding `fixed`, or `kept` with why; the reviewer looks again and never fixes."
   - "A review holds for the pictures it saw: a new picture, or a shape the last round never saw, makes it stale."
 why: Code gates read that code is well formed; only an eye on the picture sees the screen is good. The owner has the last word on taste.

@@ -9,6 +9,6 @@ rows:
   - { when: "`empty_space`", then: "the part kept calm for words the page lays over it" }
   - { when: "`negative`", then: "what this subject invites and must not have" }
   - { when: "`ratio`", then: "`\"3:2\"`; the `ratio` of `illustration.yaml` when left out" }
-  - { when: "`place`", then: "`key` (staticsKey without extension, default `illustrations/<name>`), `at`, `sizes`; where a picture may stand: `contexts/ui/pick/recognise/illustration.place.yaml`" }
+  - { when: "`place`", then: "`key` (staticsKey without extension, default `illustrations/<name>`), `at`, `sizes`; where a picture may stand: `ui/pick/recognise/illustration.choose.place`" }
   - { when: "`base`", then: "a base of `media.yaml`; `illustration` when left out" }
 paths: ["<app>/.starcistacks/brand/shots/*.yaml"]

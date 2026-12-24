@@ -3,4 +3,4 @@ answer: >-
   A path names its owner, so a lint rule can judge an import by where its two ends live. A back end is apps that compose, features that receive a
   trigger, and modules (domain, platform, integrations, events, queues, projections) used by features, in the direction of the tier matrix
   (`tiers` of `contexts/hfs/slots.yaml`; BE-ARCHITECTURE-1). A front end is a Next app whose `src/` splits routes, features, components, hooks and
-  modules (`contexts/code/fe/README.md`).
+  modules (`code/fe/ownership/placement`).

@@ -9,5 +9,5 @@ rows:
   - { when: "states", then: "empty, loading, error and no-permission at 1440 and 390" }
   - { when: "truth", then: "the data is real or marked `cần API`" }
   - { when: "business", then: "which owner question each region answers; no run counts, trigger kinds, provider keys, raw codes or step chains on a summary" }
-  - { when: "hand-composed", then: "a known situation (`contexts/ui/pick/index.yaml`) built from primitives instead of its Grammar component" }
-  - { when: "tech-leak", then: "the audience rule of `contexts/ui/content.md`: no raw code, engine text, internal id or jargon outside a collapsed Chi tiết kỹ thuật" }
+  - { when: "hand-composed", then: "a known situation (`ui/pick/about`) built from primitives instead of its Grammar component" }
+  - { when: "tech-leak", then: "the audience rule of `ui/words/audience`: no raw code, engine text, internal id or jargon outside a collapsed Chi tiết kỹ thuật" }
