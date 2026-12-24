@@ -437,7 +437,7 @@ The five group hues `--group-1` to `--group-5`, the same in every family and nev
 
 Why: No six hues keep every pair apart, also for a colour-blind reader, and apart from the state tones, in light and in dark.
 
-Held by `story `Navigation & Data/Group colours``.
+Held by `story Navigation & Data/Group colours`.
 
 **What does each kind of item look like on a `KnowledgeMap`?** ([knowledge-map.mark](rule/ext/knowledge-map.mark.yaml))
 One mark for each of a closed set of kinds, in the hue of its group, and the legend shows it in small.
@@ -701,7 +701,7 @@ Its box and its source: a diagram is one named image in a frame that keeps its h
 **What may split a flowchart?** ([diagram.decision](rule/ext/diagram.decision.yaml))
 Only a decision, a `{…?}` node whose words ask the condition, with one labelled edge for each answer. An ordinary box with two labelled edges out is not a branch: when both are taken their words belong in the nodes.
 
-Held by `a development warning (`branchesWithoutDecision`)`.
+Held by `a development warning (branchesWithoutDecision)`.
 
 **What does the line of an architecture flowchart carry?** ([diagram.edge-kind](rule/ext/diagram.edge-kind.yaml))
 Its stroke says it, and a legend names the kinds when two or more are drawn. A tone the author gives an edge wins.
@@ -1968,7 +1968,7 @@ See [graph.state](rule/ext/graph.state.yaml).
 **How many steps of one path run at once?** ([graph.one-running](rule/ext/graph.one-running.yaml))
 One; two branches may each run one. The app supplies valid states and the graph draws what it is given.
 
-Held by `a development warning (`findConcurrentRunning`)`.
+Held by `a development warning (findConcurrentRunning)`.
 
 **Which outline does a step of a workflow take?** ([graph.step-shape](rule/ext/graph.step-shape.yaml))
 Its kind decides, on the spine layout and on a step canvas; every outline keeps its ports at the middles of its sides.
@@ -2008,7 +2008,7 @@ On the middle of an edge or inside the frame, never in a corner.
 | the number of triggers | on the middle of the bottom border |
 | the mode (asks first, studio, by hand) | in the footer row inside the frame |
 
-Held by `the plays of stories `Graph/Step anatomy``. See [step-card.edge-chip](rule/ext/step-card.edge-chip.yaml), [graph.trigger](rule/ext/graph.trigger.yaml).
+Held by `the plays of stories Graph/Step anatomy`. See [step-card.edge-chip](rule/ext/step-card.edge-chip.yaml), [graph.trigger](rule/ext/graph.trigger.yaml).
 
 **What happens to a step's words that do not fit?** ([graph.step-words](rule/ext/graph.step-words.yaml))
 The step grows. A name and a description each wrap to two lines, then an ellipsis with the whole words in the tooltip; no word leaves its outline and no line stands empty.
