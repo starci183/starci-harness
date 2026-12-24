@@ -5,6 +5,7 @@ import { openCore } from "../../shared/state/ledger.js"
 import { isUnitId, unitSlug } from "../../shared/stack-units.js"
 import { recipientPolicyFile } from "./policy.js"
 import { shellQuote } from "./ssh.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /**
  * The alerts of a server go to the bot of each app it runs, never the harness bot (.config.example/telegram.yaml). An app environment names its bot with
@@ -170,7 +171,7 @@ export const routableAlerts = (alerts: ServerAlerts, monitorBot: boolean): Serve
         ? alerts
         : {
               bots: [],
-              lacking: [...alerts.lacking, ...alerts.bots.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner} is connected by the monitor bot, which is off on this server (turn monitor.bot on: starci vps set <name> --roles +monitor.bot)`)],
+              lacking: [...alerts.lacking, ...alerts.bots.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner} is connected by the monitor bot, which is off on this server (turn monitor.bot on: ${machineSettingCall("<name>", "roles", "+monitor.bot")})`)],
           }
 
 /** The receiver name of a bot. */

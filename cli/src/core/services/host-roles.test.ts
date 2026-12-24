@@ -171,7 +171,7 @@ void test("a toggle settings.yaml holds for a service the catalog no longer has 
     writeMachine(read.file, "box-1", { ...box, services: { "monitor.jenkins": true } })
     const stale = readMachines().doc.machines["box-1"]
     assert.ok(stale !== undefined, "settings.yaml still reads")
-    assert.throws(() => machineScope("box-1", infraDir), (caught: { code?: string; message?: string }) => caught.code === "HOST_SERVICE_UNKNOWN" && (caught.message ?? "").includes("the machine toggles monitor.jenkins, which is no service") && (caught.message ?? "").includes("starci vps set box-1 --roles -monitor.jenkins"))
+    assert.throws(() => machineScope("box-1", infraDir), (caught: { code?: string; message?: string }) => caught.code === "HOST_SERVICE_UNKNOWN" && (caught.message ?? "").includes("the machine toggles monitor.jenkins, which is no service") && (caught.message ?? "").includes("starci host config set settings.machines.box-1.roles -monitor.jenkins"))
     const moved = applyRoles(catalog, stale, "+ci,-monitor.jenkins")
     assert.deepEqual(moved, { roles: ["monitor", "ci"], services: {} })
     assert.ok(machineServices(catalog, moved).includes("ci.jenkins"))

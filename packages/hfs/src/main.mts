@@ -67,7 +67,7 @@
 //                                            (service, spec and image take only what is written here: an option another noun takes is refused, as --inject is on every other noun)
 //   starci app desktop init | doctor | build [--target <os>] [--debug] [--bundles <list>] | dev | keygen --out <file>   the desktop app of a project that declares sides.desktop (desktop/cli.mts,
 //                                            contexts/project/desktop/declare.yaml): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
-//   starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]   the local test world (the installed @starci/test-world cli), on request
+//   starci test world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]   the local test world (the installed @starci/test-world cli), on request
 //   starci app stack <action> --env <env> [--execute]
 //                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value; see docs/application-stacks.md).
 //   starci app secret init | set --env <env> <slug> <KEY> [--generate <bytes>] | get --env <env> <slug> [KEY] --to-file [--reveal]
@@ -308,7 +308,7 @@ const DATABASE_USAGE: [string, string, FlagTable][] = [['new', '<kebab-name>', D
 const VERB_USAGE: Record<string, string[]> = {
   ...Object.fromEntries(Object.entries(PARSED).map(([verb, spec]) => [verb, spec.forms.map((form: UsageForm) => line(`starci app ${verb}`, form.operands,
     specUsage(form.only ?? (form.flags === undefined ? spec : { value: form.flags }))))])),
-  world: ['starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]'],
+  world: ['starci test world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]'],
   desktop: [...DESKTOP_USAGE],
   stack: [
     ...STACK_ACTIONS.map((action) => line(`starci app stack ${action}`, STACK_OPERANDS[action], STACK_READ_ONLY.includes(action) ? flagUsage('--env', { value: true }) : '--env <env>',
@@ -332,8 +332,8 @@ const VERB_USAGE: Record<string, string[]> = {
   coverage: COVERAGE_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
-  uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>'],
-  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]'],
+  uiaudit: ['starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci test ui-audit-close <area>/<screen> --reason <why>'],
+  shape: ['starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci test ui-review --all --out <folder> [--builder <model>] [--reviewer <model>]'],
   draw: ['starci app draw <shot> [--execute] [--redraw] [--json]'],
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain).
@@ -552,7 +552,7 @@ async function installedStackMain(cwd: string): Promise<(argv: string[], io: { c
   const require = createRequire(path.join(cwd, 'package.json'));
   let entry: string;
   try { entry = require.resolve('@starci/test-world/cli'); } catch {
-    throw new Error('starci app world needs @starci/test-world installed in the app; run npm install --save-dev @starci/test-world');
+    throw new Error('starci test world needs @starci/test-world installed in the app; run npm install --save-dev @starci/test-world');
   }
   const loaded: Dynamic = await import(pathToFileURL(entry).href); // reason: the app's own @starci/test-world/cli, imported at run time
   const candidate = loaded.main ?? loaded.default?.main;
@@ -1208,13 +1208,13 @@ async function stackAppMain(argv: string[], { cwd, stdout: out, stderr: err, env
   return deployStackMain(argv, { ...stackIo, cwd, stdout: out, stderr: err, env, hostIdentity, harness, ...(sops ? { sops } : {}) });
 }
 
-/** The actions of `starci app world`: the test-world infrastructure, run by the app's installed @starci/test-world cli on request. */
+/** The actions of `starci test world`: the test-world infrastructure, run by the app's installed @starci/test-world cli on request. */
 const WORLD_ACTIONS = ['up', 'down', 'status'];
 
-/** `starci app world <up|down|status>`: the local test world. */
+/** `starci test world <up|down|status>`: the local test world. */
 async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stderr: err }: AppIo): Promise<number> {
-  if (!WORLD_ACTIONS.includes(argv[0] as string)) throw new UsageError(`starci app world takes ${WORLD_ACTIONS.join(', ')}`);
-  requireSides(cwd, ['be'], `starci app world ${argv[0] as string}`);
+  if (!WORLD_ACTIONS.includes(argv[0] as string)) throw new UsageError(`starci test world takes ${WORLD_ACTIONS.join(', ')}`);
+  requireSides(cwd, ['be'], `starci test world ${argv[0] as string}`);
   const run = stackMain ?? await installedStackMain(cwd);
   return run(argv, { cwd, out, err }) as Promise<number>;
 }

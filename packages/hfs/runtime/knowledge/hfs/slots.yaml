@@ -860,7 +860,7 @@ slots:
     since: 6.17.12
     profiles: [app]
     # How the running stack is looked at (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b): the app's own declaration of each environment's web and api
-    # origin and the seed owner `starci app look` signs in as, the password a custody reference, never a value. Written by the app, read by the look verb.
+    # origin and the seed owner `starci test look` signs in as, the password a custody reference, never a value. Written by the app, read by the look verb.
     path: gallery/look.json
     presence: optional
     tracked: tracked
@@ -870,7 +870,7 @@ slots:
   - id: app.gallery-shoot
     since: 6.17.86
     profiles: [app]
-    # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter` and `starci gallery shoot`.
+    # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter` and `starci test shoot`.
     path: "gallery/{shoot.json,fixtures/**,screens/**/*.state.json}"
     presence: optional
     tracked: tracked

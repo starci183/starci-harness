@@ -7,7 +7,7 @@ import { machineScope, planUp, removeStep, runUpPlan } from "../../core/services
 import type { MachineScope, ServiceState, UpHooks, UpOutcome, UpStep } from "../../core/services/host-machine.js"
 import { canonicalService, loadHostRoles, placementOf, roleService, serviceIds } from "../../core/services/host-roles.js"
 import type { HostRoles, Placement, Site } from "../../core/services/host-roles.js"
-import { LOCAL, siteOf } from "../../core/services/machines.js"
+import { LOCAL, machineSettingCall, siteOf } from "../../core/services/machines.js"
 import { ensureWslReclaim } from "../../core/services/wsl-config.js"
 import { EXECUTE, OWNER } from "../../core/vps/shared.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
@@ -199,7 +199,7 @@ const forcingFlags = (flags: UpFlags): string | undefined => {
 
 /** The service a run names, refused when no role turns it on for a server. */
 const namedOf = (scope: MachineScope, id: string, flags: UpFlags): Named => {
-    if (!scope.services.includes(id) && flags.id !== LOCAL) throw new Refusal("HOST_SERVICE_NOT_ENABLED", `${id} is not turned on for ${flags.id} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with starci vps set ${flags.id} --roles +${id}`)
+    if (!scope.services.includes(id) && flags.id !== LOCAL) throw new Refusal("HOST_SERVICE_NOT_ENABLED", `${id} is not turned on for ${flags.id} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with ${machineSettingCall(flags.id, "roles", `+${id}`)}`)
     return { id, force: forcingFlags(flags) }
 }
 

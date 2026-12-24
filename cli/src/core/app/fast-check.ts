@@ -68,7 +68,7 @@ export interface FastPorts {
     readonly say: (line: string) => void
     readonly json: boolean
     /**
-     * The line naming the standing hotfix pass that covers this push (core/hotfix/pass.ts: `starci hotfix land` writes it for its one commit to dev, alive only
+     * The line naming the standing hotfix pass that covers this push (core/hotfix/pass.ts: `starci lane hotfix` writes it for its one commit to dev, alive only
      * with that process), else undefined. A covered push is the one push of the sanctioned hotfix path and is not judged (contexts/lane/hotfix/what.yaml).
      */
     readonly hotfix?: (pushRefs: string | undefined) => string | undefined

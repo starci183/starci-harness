@@ -1,8 +1,8 @@
 // screen-yaml.mts - the one structured file of a gallery screen (contexts/media/screen-record/fields.yaml): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
 // and `audit.json`. It holds the screen's identity (title, route, area, summary, code), the shot hashes, the sections (what each region shows and why), the options weighed
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
-// audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci app uiaudit run`, the new cycle of
-// `starci app uiaudit cycle`.
+// audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci test ui-audit`, the new cycle of
+// `starci test ui-audit-close`.
 // The first pass is the baseline, later drift is evidence: a touched
 // screen is judged until its audit first passes (2+ rounds, no lens open in the last, by an auditor who is not the builder); from then on its audit records `baseline` and nothing
 // about it blocks or warns: shots or code drifted since, later cycles and their open lenses are the reference a later fix compares against.
@@ -25,7 +25,7 @@ export type Place = (typeof PLACES)[number];
 export const MAX_OPEN = 4;
 /**
  * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/business-first.yaml): a round has all ten. A round written before the content lenses
- * existed carries the seven alone and stays valid; a round with any content lens carries all three. `starci audit run` writes all ten.
+ * existed carries the seven alone and stays valid; a round with any content lens carries all three. `starci test ui-audit` writes all ten.
  */
 export const CORE_LENSES = ['order', 'layout', 'actionable', 'live', 'words', 'states', 'truth'] as const;
 export const CONTENT_LENSES = ['business', 'hand-composed', 'tech-leak'] as const;
@@ -79,7 +79,7 @@ export function isoInstant(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** A copy of the screen value whose audit timestamps (each round's `at`, `baseline.at`) are in the ISO form: what `starci audit run` and `cycle` write back. */
+/** A copy of the screen value whose audit timestamps (each round's `at`, `baseline.at`) are in the ISO form: what `starci test ui-audit` and `cycle` write back. */
 export function withIsoTimes(value: Record<string, unknown>): Record<string, unknown> {
   const next = structuredClone(value);
   const audit = next['audit'];
@@ -153,7 +153,7 @@ export function auditProblems(audit: unknown): string[] {
   });
   if (audit['escalate'] !== null && audit['escalate'] !== undefined && !text(audit['escalate'])) problems.push('audit.escalate is neither null nor a text');
   const baseline = audit['baseline'];
-  if (baseline !== undefined && (!plain(baseline) || isoInstant(baseline['at']) === null || typeof baseline['rounds'] !== 'number')) problems.push('audit.baseline is { at: <ISO timestamp with its zone>, rounds: <n> }, written by `starci audit run` when the audit first passes');
+  if (baseline !== undefined && (!plain(baseline) || isoInstant(baseline['at']) === null || typeof baseline['rounds'] !== 'number')) problems.push('audit.baseline is { at: <ISO timestamp with its zone>, rounds: <n> }, written by `starci test ui-audit` when the audit first passes');
   return problems;
 }
 
@@ -336,7 +336,7 @@ export function hasBaseline(audit: Audit): boolean {
 export function judgeAudit(facts: AuditFacts): AuditFinding[] {
   const { id, value } = facts;
   const folder = `the screen ${id}`;
-  if (value === null || value['audit'] === null || value['audit'] === undefined) return [{ code: AUDIT_CODES.missing, message: `${folder} changed (its code, its screen.yaml or its shots) and has no audit: run \`starci audit run ${id}\`, let an auditor agent other than the builder fill the rounds until they pass: the pass is its baseline (PROJECT-GALLERY-8)` }];
+  if (value === null || value['audit'] === null || value['audit'] === undefined) return [{ code: AUDIT_CODES.missing, message: `${folder} changed (its code, its screen.yaml or its shots) and has no audit: run \`starci test ui-audit ${id}\`, let an auditor agent other than the builder fill the rounds until they pass: the pass is its baseline (PROJECT-GALLERY-8)` }];
   if (auditProblems(value['audit']).length > 0) return [];
   const audit = value['audit'] as unknown as Audit;
   // passed once: from now on its screen.yaml is the reference a later fix compares against, never a finding
@@ -345,17 +345,17 @@ export function judgeAudit(facts: AuditFacts): AuditFinding[] {
   const shots = (plain(value['shots']) ? value['shots'] : {}) as Record<string, ShotRecord | undefined>;
   for (const width of SHOT_WIDTHS) {
     const recorded = shots[width]?.sha256 ?? null;
-    if (recorded === null) findings.push({ code: AUDIT_CODES.stale, message: `${folder} records no sha256 for its ${width} shot: shoot it and run \`starci audit run ${id}\` to record it (PROJECT-GALLERY-8)` });
-    else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci audit run ${id}\` for a round on the new shot (PROJECT-GALLERY-8)` });
+    if (recorded === null) findings.push({ code: AUDIT_CODES.stale, message: `${folder} records no sha256 for its ${width} shot: shoot it and run \`starci test ui-audit ${id}\` to record it (PROJECT-GALLERY-8)` });
+    else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci test ui-audit ${id}\` for a round on the new shot (PROJECT-GALLERY-8)` });
   }
-  if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci audit run ${id}\` (PROJECT-GALLERY-8)` });
+  if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci test ui-audit ${id}\` (PROJECT-GALLERY-8)` });
   if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (PROJECT-GALLERY-8)` });
   if (audit.rounds.length < MIN_ROUNDS) findings.push({ code: AUDIT_CODES.few, message: `${folder} has ${audit.rounds.length} audit round${audit.rounds.length === 1 ? '' : 's'}, at least ${MIN_ROUNDS}: round 1 finds, the fixes land, round 2 checks (PROJECT-GALLERY-8)` });
   const last = audit.rounds.at(-1);
   const open = last === undefined ? [] : lensesOf(last.lenses).filter((lens) => last.lenses[lens].verdict === 'open');
   if (open.length > 0) {
     findings.push(audit.rounds.length >= MAX_ROUNDS
-      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci audit cycle ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (PROJECT-GALLERY-8)` }
+      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (PROJECT-GALLERY-8)` }
       : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (PROJECT-GALLERY-8)` });
   }
   const considered = Array.isArray(value['considered']) ? value['considered'] : [];
@@ -401,7 +401,7 @@ export function screenSource(folder: string, read: (rel: string) => string | nul
   return { kind: 'md', file: `${folder}/explain.md`, explanation: parseExplain(md), hasOptions: hasOptionsSection(md), value: null };
 }
 
-// ---- the skeleton and the brief of `starci app uiaudit run`
+// ---- the skeleton and the brief of `starci test ui-audit`
 
 const emptyLenses = (): Record<Lens, LensVerdict> => Object.fromEntries(LENSES.map((lens) => [lens, { verdict: 'open', notes: 'auditor: fill this lens (pass, fixed or open) with what you found' }])) as Record<Lens, LensVerdict>;
 
@@ -410,8 +410,8 @@ export function nextRound(value: Record<string, unknown>, { disk, builder, audit
   const done = plain(value['audit']) && Array.isArray(value['audit']['rounds']) ? (value['audit']['rounds'] as Round[]) : [];
   const lastDone = done.at(-1);
   const waiting = lastDone !== undefined && plain(lastDone.lenses) && LENSES.some((lens) => lastDone.lenses[lens]?.notes?.startsWith('auditor: fill this lens'));
-  // a closed cycle keeps the shots its last round judged: a reshoot after it opens a new cycle (`starci audit cycle`), never inherits round 4's verdicts
-  if (done.length >= MAX_ROUNDS && !waiting) return { value, note: `round ${MAX_ROUNDS} closed this cycle: nothing recorded; for a new look at the screen run \`starci audit cycle <area>/<screen> --reason <why>\`` };
+  // a closed cycle keeps the shots its last round judged: a reshoot after it opens a new cycle (`starci test ui-audit-close`), never inherits round 4's verdicts
+  if (done.length >= MAX_ROUNDS && !waiting) return { value, note: `round ${MAX_ROUNDS} closed this cycle: nothing recorded; for a new look at the screen run \`starci test ui-audit-close <area>/<screen> --reason <why>\`` };
   // the rewrite normalises the timestamps it read: a PyYAML-written `2026-11-21 03:20:37.425000+00:00` goes back as `2026-11-21T03:20:37.425Z`
   const next = withIsoTimes(value);
   const shots = (plain(next['shots']) ? next['shots'] : {}) as Record<string, ShotRecord>;
@@ -432,17 +432,17 @@ export function nextRound(value: Record<string, unknown>, { disk, builder, audit
 }
 
 /**
- * The screen value with its audit closed into the record and a new cycle opened (`starci audit cycle`): the closed cycle becomes one `considered` entry (chosen, with the
+ * The screen value with its audit closed into the record and a new cycle opened (`starci test ui-audit-close`): the closed cycle becomes one `considered` entry (chosen, with the
  * reason, its rounds, their dates, the last verdict of each lens, builder and auditor; the rounds themselves stay in git history) and `audit` starts empty again, so the next
- * `starci audit run` prepares round 1. A screen with no audit has no cycle to close.
+ * `starci test ui-audit` prepares round 1. A screen with no audit has no cycle to close.
  */
 export function nextCycle(read: Record<string, unknown>, { reason }: { reason: string }): { value: Record<string, unknown>; note: string } | { error: string } {
   // the cycle rewrites the file too: its kept baseline and the closed rounds it names carry the ISO form
   const value = withIsoTimes(read);
-  if (!plain(value['audit'])) return { error: 'has no audit to close: run `starci audit run` for its first round' };
+  if (!plain(value['audit'])) return { error: 'has no audit to close: run `starci test ui-audit` for its first round' };
   const audit = value['audit'] as unknown as Audit;
   const rounds = Array.isArray(audit.rounds) ? audit.rounds : [];
-  if (rounds.length === 0) return { error: 'has an audit with no round: run `starci audit run` instead' };
+  if (rounds.length === 0) return { error: 'has an audit with no round: run `starci test ui-audit` instead' };
   const last = rounds.at(-1) as Round;
   const verdicts = lensesOf(last.lenses).map((lens) => `${lens} ${last.lenses?.[lens]?.verdict ?? '?'}`).join(', ');
   const next = structuredClone(value);
@@ -455,7 +455,7 @@ export function nextCycle(read: Record<string, unknown>, { reason }: { reason: s
   next['considered'] = considered;
   const baseline = plain(audit.baseline) ? audit.baseline : auditPasses(audit) ? { at: last.at, rounds: rounds.length } : undefined;
   next['audit'] = { builder: { agent: audit.builder?.agent ?? '' }, auditor: { agent: audit.auditor?.agent ?? '' }, rounds: [], escalate: null, ...(baseline === undefined ? {} : { baseline }) };
-  return { value: next, note: `cycle of ${rounds.length} round${rounds.length === 1 ? '' : 's'} closed into considered; run \`starci audit run\` for round 1 of the new cycle` };
+  return { value: next, note: `cycle of ${rounds.length} round${rounds.length === 1 ? '' : 's'} closed into considered; run \`starci test ui-audit\` for round 1 of the new cycle` };
 }
 
 /** One line per region with its place, for the layout lens; a schema 1 screen has none to read. */
@@ -492,7 +492,7 @@ export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws 
     ...placeLines(value),
     '',
     '## The loop',
-    `Round 1 finds; the builder fixes what is open and shoots again; run \`starci audit run ${id}\` for the next round. At least ${MIN_ROUNDS} rounds, at most ${MAX_ROUNDS} a cycle, until no lens is open. Still open after round ${MAX_ROUNDS}: set audit.escalate to "needs owner: <why>". The first pass is the screen's baseline; after it the rounds are evidence for the next fix, never a finding.`,
+    `Round 1 finds; the builder fixes what is open and shoots again; run \`starci test ui-audit ${id}\` for the next round. At least ${MIN_ROUNDS} rounds, at most ${MAX_ROUNDS} a cycle, until no lens is open. Still open after round ${MAX_ROUNDS}: set audit.escalate to "needs owner: <why>". The first pass is the screen's baseline; after it the rounds are evidence for the next fix, never a finding.`,
     'A lens you changed code for is "fixed" (notes: what changed), one that held is "pass", one still wrong is "open" (notes: what is wrong). Then fill audit.auditor.agent with your own id and `considered` with each option weighed and why it was chosen or rejected.',
     '',
     '## The laws to hold the screen to',

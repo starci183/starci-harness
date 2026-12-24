@@ -1,4 +1,4 @@
-// A dev sync restarts the processes the app declares (not `api` and `web` assumed), stops only the strays of the checkout (never a recorded process,
+// A lane pull restarts the processes the app declares (not `api` and `web` assumed), stops only the strays of the checkout (never a recorded process,
 // its children or a web's edge; a copy listening on a declared port is one), and runs npm ci again when an antivirus held a file. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"

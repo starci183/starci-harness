@@ -69,13 +69,15 @@ const addFlag = (command: Command, flag: string, spec: FlagSpec): void => {
  * subcommand's flag of the same name (`--base`) stays the subcommand's.
  */
 export const register = (program: Command, verb: AnyVerb, verbs: readonly AnyVerb[], act: (line: CommandLine) => void | Promise<void>): void => {
-    const [first, second] = verb.path
-    const group = program.commands.find((command) => command.name() === first)
-    let command: Command
-    if (second === undefined) command = (group ?? program.command(first)).description(verb.summary)
-    else command = (group ?? program.command(first).description(`${first} verbs`)).command(second).description(verb.summary)
+    const [first] = verb.path
+    let command = program
+    for (const [at, word] of verb.path.entries()) {
+        const group = command.commands.find((one) => one.name() === word)
+        command = group ?? command.command(word).description(`${verb.path.slice(0, at + 1).join(" ")} verbs`)
+    }
+    command.description(verb.summary)
     const self = verbs.find((candidate) => candidate.path.length === 1 && candidate.path[0] === first)
-    if (self !== undefined && verbs.some((candidate) => candidate.path[0] === first && candidate.path.length === 2)) program.commands.find((each) => each.name() === first)?.enablePositionalOptions()
+    if (self !== undefined && verbs.some((candidate) => candidate.path[0] === first && candidate.path.length > 1)) program.commands.find((each) => each.name() === first)?.enablePositionalOptions()
     for (const [flag, spec] of Object.entries(verb.flags)) addFlag(command, flag, spec)
     if (verb.forward === true) command.addHelpText("after", ["", `Every argument is @starci/hfs's: starci ${spellingOf(verb)} --help prints its flags.`].join("\n"))
     command.action(async (...received: unknown[]) => {
@@ -111,7 +113,7 @@ export const splitGlobals = (argv: readonly string[]): { readonly options: Globa
  */
 export const forwardedOf = (argv: readonly string[], verbs: readonly AnyVerb[]): { readonly verb: AnyVerb; readonly options: GlobalOptions; readonly args: readonly string[] } | undefined => {
     const { options, rest } = splitGlobals(argv)
-    const verb = verbs.find((candidate) => candidate.forward === true && candidate.path[0] === rest[0] && candidate.path[1] === rest[1])
+    const verb = verbs.find((candidate) => candidate.forward === true && candidate.path.every((word, at) => word === rest[at]))
     return verb === undefined ? undefined : { verb, options, args: rest.slice(verb.path.length) }
 }
 

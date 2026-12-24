@@ -79,14 +79,14 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
     if (options.command.length > 0) return options.command.map(fill)
     if (!existsSync(join(root, "gallery", "shoot.json"))) {
         throw new Refusal(
-            "GALLERY_SHOOT_NO_COMMAND",
+            "TEST_SHOOT_NO_COMMAND",
             "no capture command passed after -- and no gallery/shoot.json found: pass -- <capture command...> or declare gallery/shoot.json",
         )
     }
     const cliPath = resolveShooterCli(root)
     if (cliPath === null) {
         throw new Refusal(
-            "GALLERY_SHOOT_NO_CLI",
+            "TEST_SHOOT_NO_CLI",
             "gallery/shoot.json exists, but @starci/gallery/shooter-cli was not found in gallery/node_modules or node_modules (install @starci/gallery >= 0.1.30)",
         )
     }
@@ -100,17 +100,17 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
 }
 
 /**
- * `starci gallery shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
+ * `starci test shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
  * web server, the shared dev stack's (contexts/lane/stack/servers.yaml): a lane never starts a web or api server of its own to shoot or look.
  * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
  * `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
  */
-export const galleryShootVerb = defineVerb({
-    path: ["gallery", "shoot"],
+export const testShootVerb = defineVerb({
+    path: ["test", "shoot"],
     summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/gallery-shoot",
+    schema: "starci/test-shoot",
     flags: {
         command: { kind: "rest", summary: "the app's capture command and its arguments, after -- ({port} and {url} are replaced); optional when gallery/shoot.json exists" },
         screens: { kind: "string", summary: "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)" },
@@ -121,7 +121,7 @@ export const galleryShootVerb = defineVerb({
         port: { kind: "string", summary: "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)" },
         "ready-url": { kind: "string", summary: "a URL that must answer 200 before anything is shot (the api the screens read)" },
         timeout: { kind: "string", summary: "seconds --ready-url has to answer (default 180)" },
-        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
+        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
         const say = context.progress
@@ -139,12 +139,12 @@ export const galleryShootVerb = defineVerb({
         })
         if (flags["ready-url"] !== undefined) {
             say(`waiting for ${flags["ready-url"]}`)
-            if (!(await waitFor(() => answers(flags["ready-url"] ?? ""), timeout))) throw new Refusal("GALLERY_SHOOT_NOT_READY", `${flags["ready-url"]} did not answer 200 within ${String(timeout)} s: the shoot needs the shared dev stack up and never starts it`)
+            if (!(await waitFor(() => answers(flags["ready-url"] ?? ""), timeout))) throw new Refusal("TEST_SHOOT_NOT_READY", `${flags["ready-url"]} did not answer 200 within ${String(timeout)} s: the shoot needs the shared dev stack up and never starts it`)
         }
-        if (port !== undefined && !(await listening(port))) throw new Refusal("GALLERY_SHOOT_NO_SERVER", `nothing listens on ${String(port)}: a shoot targets the app's one running web server, the shared dev stack's (land, then starci dev sync); a lane never starts its own`)
+        if (port !== undefined && !(await listening(port))) throw new Refusal("TEST_SHOOT_NO_SERVER", `nothing listens on ${String(port)}: a shoot targets the app's one running web server, the shared dev stack's (land, then starci lane pull); a lane never starts its own`)
         const lane = await laneIfAny(root)
-        const recorded = await registerRun(lanesRoot(flags.dir), "gallery shoot", root)
-        const run = await runArgv(capture, root, "gallery shoot").finally(recorded.done)
+        const recorded = await registerRun(lanesRoot(flags.dir), "test shoot", root)
+        const run = await runArgv(capture, root, "test shoot").finally(recorded.done)
         for (const text of [run.stdout, run.stderr]) if (text !== "") say(text)
         return {
             data: { lane: lane ?? null, capture, exitCode: run.exitCode, stdout: run.stdout.slice(-4000), stderr: run.stderr.slice(-4000) },

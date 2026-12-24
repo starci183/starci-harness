@@ -17,7 +17,7 @@
 // The UI Audit gate (cache/uiaudit-family.mts, rules/screen-yaml.mts; contexts/media/screen-record/when-used.yaml, train 188): a screen the diff touches carries a
 // screen.yaml audit whose first cycle passes (2 to 4 rounds of the ten lenses by an auditor who is not the builder, on the shots it records, with the options considered); that pass is its
 // baseline, and after it nothing about the audit (drift, later cycles) is a finding. A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID for every screen. An unchanged screen is
-// grandfathered; `audit run` prepares the next round and records the baseline; `audit cycle` opens the next cycle.
+// grandfathered; `test ui-audit` prepares the next round and records the baseline; `test ui-audit-close` opens the next cycle.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -237,7 +237,7 @@ test(`audit run records nothing after a cycle's round 4; audit cycle closes it i
   const capped = io(root);
   assert.equal(uiauditMain(['run', 'customers/list'], capped.io), 0, capped.err.join(''));
   assert.equal(fs.readFileSync(file, 'utf8'), before, 'a closed cycle keeps the shots its last round judged');
-  assert.match(capped.err.join(''), /starci audit cycle/);
+  assert.match(capped.err.join(''), /starci test ui-audit-close/);
   const usage = io(root);
   assert.equal(uiauditMain(['cycle', 'customers/list'], usage.io), 2, 'cycle needs a reason');
   const cycled = io(root);

@@ -1,4 +1,4 @@
-// The debounced dev sync of a checkout: a landing only marks it; one runner waits out the window, syncs once to the newest dev, writes its status (a
+// The debounced lane pull of a checkout: a landing only marks it; one runner waits out the window, syncs once to the newest dev, writes its status (a
 // failure with its reason) and syncs again only for a landing that marked it meanwhile; a second runner never runs beside it; only stray dev servers of the
 // checkout are stopped. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -10,7 +10,7 @@ import { captureGitSync } from "../../shared/git.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
 import type { HostProcess } from "../../shared/process-table.js"
-import { DEV_SYNC_STALLED, readRunnerStatus, readWanted, reasonLine, requestDevSync, runDevSyncRunner, runnerPaths, settingsForCheckout, strayDevServers, watchedSync } from "./sync-runner.js"
+import { LANE_PULL_STALLED, readRunnerStatus, readWanted, reasonLine, requestDevSync, runDevSyncRunner, runnerPaths, settingsForCheckout, strayDevServers, watchedSync } from "./sync-runner.js"
 import type { RunnerDeps } from "./sync-runner.js"
 
 const repo = (t: { after: (fn: () => void) => void }): string => {
@@ -39,7 +39,7 @@ const fakeDeps = (log: string[], options: { readonly start: number; readonly fai
         sync: () => {
             log.push("sync")
             options.during?.()
-            if (options.fail === true) return Promise.reject(Object.assign(new Error("npm ci failed: ENOTEMPTY, rmdir node_modules/ajv"), { code: "DEV_SYNC_INSTALL" }))
+            if (options.fail === true) return Promise.reject(Object.assign(new Error("npm ci failed: ENOTEMPTY, rmdir node_modules/ajv"), { code: "LANE_PULL_INSTALL" }))
             return Promise.resolve({ data: { to: "0123456789abcdef", restart: "done" } })
         },
         settings: () => SETTINGS,
@@ -81,7 +81,7 @@ void test("a landing that marks the checkout during the sync gets a sync of its 
     const written = await runDevSyncRunner(checkout, paths, deps)
     assert.deepEqual(log, ["sync", "sync"], "the second landing is synced too, once its window passed")
     assert.deepEqual(written.map((status) => status.state), ["failed", "failed"])
-    assert.match(written[0]?.reason ?? "", /lane-a landed; dev sync refused: DEV_SYNC_INSTALL: npm ci failed: ENOTEMPTY/u)
+    assert.match(written[0]?.reason ?? "", /lane-a landed; lane pull refused: LANE_PULL_INSTALL: npm ci failed: ENOTEMPTY/u)
     assert.match(readRunnerStatus(paths)?.reason ?? "", /lane-b landed/u)
 })
 
@@ -131,7 +131,7 @@ void test("a refused swap is retried once after a pause, with the same mark; a s
         calls += 1
         if (calls === 1) {
             log.push("sync")
-            return Promise.reject(Object.assign(new Error("rename ENOENT"), { code: "DEV_SYNC_SWAP" }))
+            return Promise.reject(Object.assign(new Error("rename ENOENT"), { code: "LANE_PULL_SWAP" }))
         }
         return base.sync(...args)
     } }
@@ -145,7 +145,7 @@ void test("a refused swap is retried once after a pause, with the same mark; a s
     const twice: string[] = []
     const always: RunnerDeps = { ...fakeDeps(twice, { start: marked + 300_000 }), sync: () => {
         twice.push("sync")
-        return Promise.reject(Object.assign(new Error("rename ENOENT"), { code: "DEV_SYNC_SWAP" }))
+        return Promise.reject(Object.assign(new Error("rename ENOENT"), { code: "LANE_PULL_SWAP" }))
     } }
     await runDevSyncRunner(checkout, paths, always)
     assert.deepEqual(twice, ["sync", "sleep 20s", "sync"])
@@ -174,8 +174,8 @@ void test("after a failed sync every declared process is checked and brought up;
 })
 
 void test("a refusal whose first line only opens its reason keeps the reason in the status, and the log keeps every line", async (t) => {
-    assert.equal(reasonLine("dev sync: npm ci in D:/app failed:\n\nnpm error code ENOSPC\nmore"), "dev sync: npm ci in D:/app failed: npm error code ENOSPC")
-    assert.equal(reasonLine("dev sync: npm ci in D:/app exited 124: killed past its time budget\ntail"), "dev sync: npm ci in D:/app exited 124: killed past its time budget")
+    assert.equal(reasonLine("lane pull: npm ci in D:/app failed:\n\nnpm error code ENOSPC\nmore"), "lane pull: npm ci in D:/app failed: npm error code ENOSPC")
+    assert.equal(reasonLine("lane pull: npm ci in D:/app exited 124: killed past its time budget\ntail"), "lane pull: npm ci in D:/app exited 124: killed past its time budget")
     assert.equal(reasonLine("x".repeat(700)).length, 600)
     const checkout = repo(t)
     const paths = await runnerPaths(checkout)
@@ -184,15 +184,15 @@ void test("a refusal whose first line only opens its reason keeps the reason in 
     writeFileSync(paths.wanted, JSON.stringify({ at: new Date(marked).toISOString(), reason: "lane-a landed" }))
     const deps: RunnerDeps = {
         ...fakeDeps([], { start: marked + 300_000 }),
-        sync: () => Promise.reject(Object.assign(new Error("dev sync: npm ci in D:/app failed:\nnpm error code ENOSPC\nnpm error syscall write"), { code: "DEPS_INSTALL_FAILED" })),
+        sync: () => Promise.reject(Object.assign(new Error("lane pull: npm ci in D:/app failed:\nnpm error code ENOSPC\nnpm error syscall write"), { code: "DEPS_INSTALL_FAILED" })),
     }
     const said: string[] = []
     const written = await runDevSyncRunner(checkout, paths, deps, (line) => said.push(line))
-    assert.match(written[0]?.reason ?? "", /dev sync refused: DEPS_INSTALL_FAILED: dev sync: npm ci in D:\/app failed: npm error code ENOSPC$/u)
+    assert.match(written[0]?.reason ?? "", /lane pull refused: DEPS_INSTALL_FAILED: lane pull: npm ci in D:\/app failed: npm error code ENOSPC$/u)
     assert.ok(said.includes("  npm error syscall write"), said.join("\n"))
 })
 
-void test("the watchdog judges only the window with stack processes stopped: a long quiet wait before the stop passes, a quiet stop past stallMs ends as DEV_SYNC_STALLED", async () => {
+void test("the watchdog judges only the window with stack processes stopped: a long quiet wait before the stop passes, a quiet stop past stallMs ends as LANE_PULL_STALLED", async () => {
     let clock = 0
     const quietBeforeStop = await watchedSync(async (watch) => {
         clock += 60 * 60_000
@@ -210,7 +210,7 @@ void test("the watchdog judges only the window with stack processes stopped: a l
             clock += 21 * 60_000
             return new Promise<string>(() => undefined)
         }, () => clock, 20 * 60_000, 5),
-        (error: { code?: string; message?: string }) => error.code === DEV_SYNC_STALLED && (error.message ?? "").includes("fast-forwarded the checkout"),
+        (error: { code?: string; message?: string }) => error.code === LANE_PULL_STALLED && (error.message ?? "").includes("fast-forwarded the checkout"),
     )
 })
 
@@ -244,6 +244,6 @@ void test("a stalled sync is written failed with its reason, the stack is brough
     const written = await runDevSyncRunner(checkout, paths, deps)
     assert.deepEqual(log, ["ensureUp", "markWhole", "exit 1"])
     assert.equal(written[0]?.state, "failed")
-    assert.match(String(written.at(0)?.reason), /DEV_SYNC_STALLED/u)
+    assert.match(String(written.at(0)?.reason), /LANE_PULL_STALLED/u)
     assert.equal(existsSync(paths.lock), false)
 })

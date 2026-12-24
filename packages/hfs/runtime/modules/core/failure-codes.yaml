@@ -3210,7 +3210,7 @@ HFS_APP_GALLERY_SHAPE_MISSING:
   causes_vi:
     - "Vi phạm R395 (PROJECT-GALLERY-11): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
-  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng gallery-shooter --shapes."
+  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng `starci test shoot`."
   kind: check-finding
   localOnly: true
 
@@ -3222,7 +3222,7 @@ HFS_APP_GALLERY_SCREEN_INVALID:
     - "Vi phạm PROJECT-GALLERY-8: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
     - "Bản schema 2 sai chỗ đứng của vùng (LAYOUT-7): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
     - "Khối audit sai khuôn: mỗi vòng đủ mười lens (bảy lens lõi order, layout, actionable, live, words, states, truth và ba lens nội dung business, hand-composed, tech-leak; vòng ghi trước khi có lens nội dung chỉ cần bảy lens lõi), verdict pass, fixed hoặc open, fixed/open có notes, n liên tiếp, at là ISO có múi giờ, baseline (nếu có) là { at, rounds }."
-  nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci audit run <màn>` ghi lại khung chuẩn, `starci audit cycle <màn> --reason <lý do>` mở chu kỳ mới."
+  nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci test ui-audit <màn>` ghi lại khung chuẩn, `starci test ui-audit-close <màn> --reason <lý do>` mở chu kỳ mới."
   kind: check-finding
 
 HFS_APP_GALLERY_REGION_LOST:
@@ -3240,7 +3240,7 @@ UI_AUDIT_MISSING:
   meaning_vi: "màn hình có mã đổi nhưng chưa có audit."
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: màn hình đổi mã (hoặc đang sửa audit) so với nhánh gốc mà screen.yaml có audit: null hoặc chưa có."
-  nextStep_vi: "Chạy `starci audit run <màn>`, giao brief cho một auditor khác người dựng, sửa theo vòng, chụp lại."
+  nextStep_vi: "Chạy `starci test ui-audit <màn>`, giao brief cho một auditor khác người dựng, sửa theo vòng, chụp lại."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3251,7 +3251,7 @@ UI_AUDIT_STALE:
   meaning_vi: "audit không còn khớp màn hình (ảnh khác sha, hoặc mã đổi mà screen.yaml không đổi) trong khi chu kỳ audit đầu tiên chưa pass. Màn đã pass một lần (baseline) thì không còn bị xét."
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: sha256 ảnh trong screen.yaml khác ảnh hiện có, chưa ghi sha, hoặc mã màn hình đổi sau lần audit."
-  nextStep_vi: "Chụp lại 1440 và 390, chạy `starci audit run <màn>` để ghi sha mới và mở vòng kế tiếp."
+  nextStep_vi: "Chụp lại 1440 và 390, chạy `starci test ui-audit <màn>` để ghi sha mới và mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3273,7 +3273,7 @@ UI_AUDIT_ROUNDS_FEW:
   meaning_vi: "audit chưa đủ 2 vòng."
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: ít nhất 2 vòng: vòng 1 tìm lỗi, sửa, vòng 2 kiểm lại."
-  nextStep_vi: "Chạy `starci audit run <màn>` để mở vòng kế tiếp."
+  nextStep_vi: "Chạy `starci test ui-audit <màn>` để mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3284,7 +3284,7 @@ UI_AUDIT_OPEN:
   meaning_vi: "vòng audit cuối còn lens open."
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: chu kỳ audit đầu tiên phải pass: vòng cuối không còn lens nào open. Sau khi pass một lần (baseline), các vòng và chu kỳ sau là bằng chứng, không bị xét."
-  nextStep_vi: "Sửa màn hình, chụp lại, chạy `starci audit run <màn>` cho vòng kế tiếp."
+  nextStep_vi: "Sửa màn hình, chụp lại, chạy `starci test ui-audit <màn>` cho vòng kế tiếp."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3328,7 +3328,7 @@ UI_REVIEW_DUE:
   meaning_vi: "block, trang, layout hoặc overlay có mã hoặc shape.yaml đổi so với nhánh gốc, còn review của nó chưa có, đang chờ người duyệt, còn lỗi open, hoặc duyệt ảnh cũ."
   causes_vi:
     - "PROJECT-GALLERY-12: sau khi viết mã và chụp, một agent không phải người làm mở từng ảnh, so với parts và mã, rồi ghi lỗi vào review của shape.yaml."
-  nextStep_vi: "Chụp lại, chạy `starci shape review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
+  nextStep_vi: "Chụp lại, chạy `starci test ui-review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -5851,8 +5851,8 @@ HFS_DATA_ADAPTER_DRIFT:
     - "Vi phạm R434: data/ bị sửa tay trong kho có adapter, hoặc raw/ được commit mà không chạy lại adapter (PROJECT-STACKS-13)."
     - "Adapter dùng đồng hồ, id ngẫu nhiên hoặc thứ tự hệ thống tệp nên mỗi lần chạy ra kết quả khác."
     - "Chưa cài phụ thuộc của adapter (npm ci --prefix adapter)."
-    - "Vi phạm R434: kho được dựng tay, thiếu phần mà starci data standard init --adapter viết (PROJECT-STACKS-13)."
-  nextStep_vi: "Đầu ra: sửa raw/ (hoặc adapter/), chạy lại node adapter/main.ts từ gốc kho rồi stage cả đầu ra; không sửa tay data/. Adapter phải tất định: không đồng hồ, không id ngẫu nhiên. Lớp bảo vệ: chạy starci data standard init --adapter trong kho để viết các tệp còn thiếu, rồi commit chúng."
+    - "Vi phạm R434: kho được dựng tay, thiếu phần mà starci app data-standard init --adapter viết (PROJECT-STACKS-13)."
+  nextStep_vi: "Đầu ra: sửa raw/ (hoặc adapter/), chạy lại node adapter/main.ts từ gốc kho rồi stage cả đầu ra; không sửa tay data/. Adapter phải tất định: không đồng hồ, không id ngẫu nhiên. Lớp bảo vệ: chạy starci app data-standard init --adapter trong kho để viết các tệp còn thiếu, rồi commit chúng."
   kind: check-finding
 
 STACK_SEED_ADAPTER_DRIFT:

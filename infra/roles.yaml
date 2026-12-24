@@ -15,7 +15,7 @@
 # This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in settings.yaml.
 #
 # Per service (`<role>.<service>`, e.g. starci.embed):
-#   default     on when the role is on, unless the machine toggles it (`starci vps set <name> --roles +starci.sonar,-starci.embed`).
+#   default     on when the role is on, unless the machine toggles it (`starci host config set settings.machines.<name>.roles +starci.sonar,-starci.embed`).
 #   model       a pinned model it serves (by manifest digest), and its native dimensions.
 #   on.local    how it runs on the machine `local` (this harness host); on.remote how it runs on a managed server. A service with no
 #               placement for a machine is HOST_SERVICE_UNSUPPORTED there.
@@ -42,7 +42,7 @@
 #   network     the network a caller reaches it on.
 #   endpoint    the URL a caller uses (the embed endpoints the apps' router lists).
 #   settings    the service's own settings and their defaults; a machine overrides one in its settings.yaml entry (`settings.<role>.<service>`,
-#               `starci vps set <name> --setting <role>.<service>.<key>=<value>`), a value of the default's type.
+#               `starci host config set settings.machines.<name>.settings.<role>.<service>.<key> <value>`), a value of the default's type.
 #   probe       the real call `host doctor` makes: http (from a throwaway container on `network` on a server), embed (one fixed text,
 #               the model's dimensions), hook (a registered ping of the deployer, buildkit), host (the infra/host/services.yaml checks of `ids`),
 #               replicas (every Swarm service of the stack runs its desired replicas); the hook gh-runners reads GitHub's runner list.

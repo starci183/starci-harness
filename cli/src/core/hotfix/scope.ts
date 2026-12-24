@@ -67,7 +67,7 @@ export interface Changes {
     readonly foreign: string[]
     /** Untracked files the hotfix does not take (a new file is named with `only`; a stray file is never swept in). */
     readonly untracked: string[]
-    /** The files dev sync's local overlay rewrote (overlayFiles), not named by `only`: sync-owned state, neither the hotfix nor foreign work, never committed. */
+    /** The files lane pull's local overlay rewrote (overlayFiles), not named by `only`: sync-owned state, neither the hotfix nor foreign work, never committed. */
     readonly overlay: string[]
 }
 
@@ -81,7 +81,7 @@ export const isNamed = (path: string, only: readonly string[]): boolean =>
 /**
  * The changes of the working tree at `root` against HEAD, split into the hotfix, the foreign tracked changes and the untracked files left alone. Without `only` every
  * tracked change is the hotfix and no untracked file is; with `only` the hotfix is exactly the named paths (tracked or new), and a tracked change outside them is
- * foreign. The check-cache records a gate writes under `.starcistacks/cache/` are none of these, nor are the `overlay` files dev sync's local overlay rewrote
+ * foreign. The check-cache records a gate writes under `.starcistacks/cache/` are none of these, nor are the `overlay` files lane pull's local overlay rewrote
  * (the manifests and lockfiles of overlayFiles) unless `only` names one. Reads git only.
  */
 export const readChanges = async (root: string, only: readonly string[] = [], overlay: readonly string[] = []): Promise<Changes> => {
@@ -118,8 +118,8 @@ export const readChanges = async (root: string, only: readonly string[] = [], ov
 }
 
 /**
- * The files dev sync's local overlay manages in a checkout: each manifest whose pins `starci npm install-local` replaced (its record, `install-local.json` in the
- * checkout's tool cache) and the lockfile of each one's install unit. `dev sync --local` rewrites them to local-registry dev pins and puts them back itself,
+ * The files lane pull's local overlay manages in a checkout: each manifest whose pins `starci npm install-local` replaced (its record, `install-local.json` in the
+ * checkout's tool cache) and the lockfile of each one's install unit. `lane pull --local` rewrites them to local-registry dev pins and puts them back itself,
  * so a hotfix neither commits them nor refuses them as foreign (it once refused HOTFIX_FOREIGN on fe/apps/web/package.json and package-lock.json). Reads files only.
  */
 export const overlayFiles = (root: string): string[] => {

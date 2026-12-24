@@ -44,8 +44,8 @@ void test("a command a page of contexts/update names exists", () => {
     const groups = new Set(ALL_VERBS.map((verb) => verb.path[0]))
     const spellings = ALL_VERBS.map(spellingOf)
     const missing = filesUnder(UPDATE, /\.(?:md|yaml)$/).flatMap((page) =>
-        [...readFileSync(page, "utf8").matchAll(/`starci ([a-z][a-z-]*)((?: [a-z][a-z-]*)?)/g)]
-            .filter(([, group = "", action = ""]) => !(groups.has(group) && (spellings.includes(`${group}${action}`) || spellings.includes(group) || action === "")))
+        [...readFileSync(page, "utf8").matchAll(/`starci ([a-z][a-z-]*)((?: [a-z][a-z-]*)?)((?: [a-z][a-z-]*)?)/g)]
+            .filter(([, group = "", action = "", third = ""]) => !(groups.has(group) && (spellings.includes(`${group}${action}`) || spellings.includes(`${group}${action}${third}`) || spellings.includes(group) || action === "")))
             .map(([, group = "", action = ""]) => `${relative(ROOT, page).replaceAll("\\", "/")}: starci ${group}${action}`))
     assert.deepEqual(missing, [], "word the page with the command as it is today")
 })

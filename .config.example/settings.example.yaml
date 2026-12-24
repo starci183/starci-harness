@@ -1,6 +1,6 @@
 # The settings of one harness installation, by example: tracked at .config.example/settings.example.yaml. The real file is
 # .config/settings.yaml at the harness root (git-ignored with the whole .config/, because this repository is public), created once by
-# `starci config init --execute` (which writes the `schema` line alone) and edited by `starci vps add`, `dev sync --local` and the owner.
+# `starci config init --execute` (which writes the `schema` line alone) and edited by `starci vps add`, `starci host config set`, `starci lane pull --local` and the owner.
 # It holds no secret: credentials go in .config/secret.env (.config.example/secret.env.example names every key). Fields and defaults are
 # in contexts/machine/settings/files.yaml and cli/src/core/services/machines.ts; every value below is a placeholder.
 schema: starci/machines
@@ -13,7 +13,7 @@ host:
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
 # `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of infra/roles.yaml `roles`.
-# `starci vps set local --roles ... --setting ...` writes an entry `local` for this host itself, once its roles or settings differ from the default:
+# `starci host config set settings.machines.local.roles ...` writes an entry `local` for this host itself, once its roles or settings differ from the default:
 #   local:
 #     roles: [starci, dev, backup]
 #     settings:

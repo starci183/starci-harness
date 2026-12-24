@@ -23,7 +23,7 @@ export const laneLockVerb = defineVerb({
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for the lock before LOCK_BUSY (default: until it is free)" },
         out: { kind: "string", summary: "also write the command's whole output to this file" },
-        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
+        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
         if (!LOCKS.includes(flags.name)) throw new UsageError(`no lock "${flags.name}" to hold by hand: ${LOCKS.join(", ")}`)

@@ -169,7 +169,7 @@ void test("app push of a landing on dev runs no check of its own (its hook runs 
 
 void test("a standing hotfix pass skips the fast level for its one push: no deps gate, no hfs, no memo", async () => {
     const w = world()
-    const covered: FastPorts = { ...w.ports, hotfix: (refs) => (refs === undefined ? undefined : "hotfix: abc is the one commit of the running starci hotfix land") }
+    const covered: FastPorts = { ...w.ports, hotfix: (refs) => (refs === undefined ? undefined : "hotfix: abc is the one commit of the running starci lane hotfix") }
     const run = await runFastCheck(["--env", "prod", "--level", "dev", "--push-refs", line("refs/heads/dev")], covered)
     assert.equal(run.exitCode, 0)
     assert.equal(w.forwarded.length, 0)

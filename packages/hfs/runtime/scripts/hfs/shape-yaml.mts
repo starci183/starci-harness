@@ -321,7 +321,7 @@ const EMPTY_THINK: Think = Object.freeze({ saw: null, job: null, beauty: null, b
 /** The record with its next review round prepared: the pictures taken now, and its lines `null` for the reviewer to write. */
 export function nextReview(doc: Record<string, unknown>, { disk, builder, reviewer, now }: { disk: Readonly<Record<string, string>>; builder?: string | undefined; reviewer?: string | undefined; now: string }): { value: Record<string, unknown>; note: string } | { error: string } {
   const missing = shotKeys(doc).filter((key) => disk[key] === undefined);
-  if (missing.length > 0) return { error: `has no picture ${missing.slice(0, 6).map((key) => `${key}.png`).join(', ')}${missing.length > 6 ? ` and ${String(missing.length - 6)} more` : ''}: shoot it with gallery-shooter first` };
+  if (missing.length > 0) return { error: `has no picture ${missing.slice(0, 6).map((key) => `${key}.png`).join(', ')}${missing.length > 6 ? ` and ${String(missing.length - 6)} more` : ''}: shoot it with \`starci test shoot\` first` };
   const value = structuredClone(doc);
   const review = (plain(value['review']) ? value['review'] : { builder: '', reviewer: '', rounds: [] }) as unknown as Review;
   if (builder !== undefined) review.builder = builder;

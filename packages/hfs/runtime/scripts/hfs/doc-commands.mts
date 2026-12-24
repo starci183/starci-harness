@@ -243,6 +243,9 @@ function resolveCall(occurrence: CommandOccurrence, catalog: CommandCatalog, str
   if (group.self && groupAlts.length === 1 && !namesVerb && !strayWord) return { groupAlts, verbAlts: groupAlts, group: { verbs: { [groupAlts[0] as string]: group.self } }, rest: tokens.slice(i + 1), globals, bounded };
   const verbToken = tokens[i + 1];
   if (!verbToken || verbToken.text.startsWith('-') || isOpaque(verbToken.text)) return { stop: [] };
+  // a verb of three words (`starci host config set`) stands in the catalog under both words after its group
+  const twoWords = `${verbToken.text} ${tokens[i + 2]?.text ?? ''}`;
+  if (Object.hasOwn(group.verbs, twoWords)) return { groupAlts, verbAlts: [twoWords], group, rest: tokens.slice(i + 3), globals, bounded };
   const verbAlts = alternatives(verbToken.text);
   const unknownVerbs = verbAlts.filter((v) => !group.verbs[v]);
   if (lenient && unknownVerbs.length === verbAlts.length) return { stop: [] };

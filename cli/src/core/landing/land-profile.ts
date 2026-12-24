@@ -27,7 +27,7 @@ export interface LandProfile {
     readonly gateLabel: string
 }
 
-/** The folder of an app's database migrations (the one its stack's migrate step applies and receipts): a landed lane is told the files it added there, and `dev sync` migrates when it moved. */
+/** The folder of an app's database migrations (the one its stack's migrate step applies and receipts): a landed lane is told the files it added there, and `lane pull` migrates when it moved. */
 export const MIGRATIONS_FOLDER = "db/migrations/"
 
 /** The app's own pinned CLI: an app is judged with the harness it pins. */

@@ -1,12 +1,12 @@
-// The entrypoint of the uat container, never imported by the CLI: `starci uat run` copies the built file into the uat
+// The entrypoint of the uat container, never imported by the CLI: `starci test uat` copies the built file into the uat
 // image. It opens each forwarded port on the container's own loopback (127.0.0.1, and ::1 where the kernel has it) and
 // pipes every connection to the same port on the host, so the browser sees the app on 127.0.0.1 exactly as the host
 // does: secure-context cookies, CSRF origins and OIDC redirect URIs hold. Then it imports the worker's script, with
-// process.argv[1] set to the script, so the script reads its arguments (after `--` on starci uat run) as if run directly. Every
+// process.argv[1] set to the script, so the script reads its arguments (after `--` on starci test uat) as if run directly. Every
 // listener and socket is unref'd, so the process ends when the script's own work ends, with the script's exit code.
 // The relay reads the HTTP/1.x framing it pipes (never altering a byte) and tallies the pages the walk opened: each response to
 // a request the browser made for a document (Sec-Fetch-Dest: document), redirects aside, and how many of them answered 5xx. At
-// exit it prints the tally as one `starci-uat-pages {...}` line on stderr, which `starci uat run` keeps in the run's receipt.
+// exit it prints the tally as one `starci-uat-pages {...}` line on stderr, which `starci test uat` keeps in the run's receipt.
 import { readFileSync, writeSync } from "node:fs"
 import { createConnection, createServer } from "node:net"
 import type { Server, Socket } from "node:net"

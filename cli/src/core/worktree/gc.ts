@@ -4,12 +4,12 @@ import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 
 /** Collect retired project checkouts, or exclusively the paths selected for review. */
-export const worktreeGcVerb = defineVerb({
-    path: ["worktree", "gc"],
+export const laneGcVerb = defineVerb({
+    path: ["lane", "gc"],
     summary: "collect retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
     effect: "local-write",
     roles: ["owner", "debug", "agent"],
-    schema: "starci/worktree-gc",
+    schema: "starci/lane-gc",
     flags: {
         execute: { kind: "boolean", summary: "remove what is due (default: a dry run that judges every harness worktree and changes nothing)" },
         now: { kind: "boolean", summary: "retry a folder left busy now instead of after its backoff, and take a folder git no longer lists however recently it changed" },

@@ -1,4 +1,4 @@
-// `starci dev sync`: the side a change restarts, the overlay line, a real fast-forward of a dev checkout from
+// `starci lane pull`: the side a change restarts, the overlay line, a real fast-forward of a dev checkout from
 // its origin (a bare repository in a scratch folder), the refusals. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs"
@@ -131,7 +131,7 @@ void test("a dry run fetches and plans the fast-forward and the side to restart;
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), target)
     assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "contexts/harness/cli/app-code.yaml: every tracked file is the commit's")
     assert.equal(done.data.restart, "skipped")
-    assert.match(summaryLine(done.data), /^dev sync: moved [0-9a-f]{9} -> [0-9a-f]{9}; restart skipped; local overlay: none/u)
+    assert.match(summaryLine(done.data), /^lane pull: moved [0-9a-f]{9} -> [0-9a-f]{9}; restart skipped; local overlay: none/u)
 })
 
 void test("a plain sync drops a recorded overlay: the committed pins come back and the record goes", async (t) => {
@@ -150,10 +150,10 @@ void test("a plain sync drops a recorded overlay: the committed pins come back a
 void test("a tracked change that is no overlay's, and a checkout off dev, are refused before anything moves", async (t) => {
     const { checkout } = scratch(t)
     writeFileSync(join(checkout, "package.json"), "{}\n")
-    await assert.rejects(devSync(request(checkout)), (error: unknown) => error instanceof Error && "code" in error && error.code === "DEV_SYNC_DIRTY")
+    await assert.rejects(devSync(request(checkout)), (error: unknown) => error instanceof Error && "code" in error && error.code === "LANE_PULL_DIRTY")
     gitIn(checkout, "checkout", "--", "package.json")
     gitIn(checkout, "switch", "-q", "-c", "feature")
-    await assert.rejects(devSync(request(checkout)), (error: unknown) => error instanceof Error && "code" in error && error.code === "DEV_SYNC_NOT_DEV")
+    await assert.rejects(devSync(request(checkout)), (error: unknown) => error instanceof Error && "code" in error && error.code === "LANE_PULL_NOT_DEV")
 })
 
 void test("a checkout detached at origin/dev, where a landing leaves it, syncs and ends on dev tracking origin/dev", async (t) => {
@@ -191,12 +191,12 @@ void test("a checkout detached on a commit origin/dev does not hold is refused, 
     gitIn(checkout, "add", ".")
     gitIn(checkout, "commit", "-q", "-m", "unrelated")
     const head = gitIn(checkout, "rev-parse", "HEAD")
-    await assert.rejects(devSync(request(checkout, { execute: true })), (error: unknown) => error instanceof Error && "code" in error && error.code === "DEV_SYNC_NOT_DEV" && error.message.includes("detached HEAD"))
+    await assert.rejects(devSync(request(checkout, { execute: true })), (error: unknown) => error instanceof Error && "code" in error && error.code === "LANE_PULL_NOT_DEV" && error.message.includes("detached HEAD"))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), head)
     assert.equal(gitIn(checkout, "branch", "--show-current"), "")
 })
 
-void test("the dev sync after a landing is off by default and debounced over 120 s", () => {
+void test("the lane pull after a landing is off by default and debounced over 120 s", () => {
     const settings = loadDevSettings(join(tmpdir(), "no-such-starci-settings.yaml")).devSync
     assert.equal(settings.afterLand, false)
     assert.equal(settings.debounceSeconds, 120)
@@ -327,7 +327,7 @@ void test("a failed npm ci puts the previous node_modules back whole, removes wh
     assert.deepEqual(log, ["status", "stop api,web", "rename aside", "npm ci fails halfway", "rename back", "restart api,web"])
 })
 
-void test("a node_modules still held after the stop gets one retry, then refuses DEV_SYNC_BUSY with nothing installed or deleted", async (t) => {
+void test("a node_modules still held after the stop gets one retry, then refuses LANE_PULL_BUSY with nothing installed or deleted", async (t) => {
     const { checkout, pusher } = scratch(t)
     lockfileMoved(pusher, checkout)
     const once: string[] = []
@@ -336,20 +336,20 @@ void test("a node_modules still held after the stop gets one retry, then refuses
     const { checkout: held, pusher: other } = scratch(t)
     lockfileMoved(other, held)
     const log: string[] = []
-    await assert.rejects(devSync(request(held, { execute: true }), fakeDeps(log, { refuseRenames: 2 })), refused("DEV_SYNC_BUSY", "Nothing was installed or deleted"))
+    await assert.rejects(devSync(request(held, { execute: true }), fakeDeps(log, { refuseRenames: 2 })), refused("LANE_PULL_BUSY", "Nothing was installed or deleted"))
     assert.equal(log.some((line) => line.startsWith("npm ci")), false)
     assert.ok(existsSync(join(held, "node_modules", "old")))
 })
 
-void test("a dev stack that cannot be stopped, or read, refuses DEV_SYNC_STOP before the checkout moves or anything installs", async (t) => {
+void test("a dev stack that cannot be stopped, or read, refuses LANE_PULL_STOP before the checkout moves or anything installs", async (t) => {
     const { checkout, pusher } = scratch(t)
     lockfileMoved(pusher, checkout)
     const start = gitIn(checkout, "rev-parse", "HEAD")
     const log: string[] = []
     const stuck = fakeDeps(log, { stop: () => Promise.resolve({ stopped: ["api"], alive: ["web (pid 102)"] }) })
-    await assert.rejects(devSync(request(checkout, { execute: true }), stuck), refused("DEV_SYNC_STOP", "web (pid 102)"))
+    await assert.rejects(devSync(request(checkout, { execute: true }), stuck), refused("LANE_PULL_STOP", "web (pid 102)"))
     const unread = fakeDeps(log, { stackProcesses: () => Promise.resolve("STACK_USAGE: no such env") })
-    await assert.rejects(devSync(request(checkout, { execute: true }), unread), refused("DEV_SYNC_STOP", "STACK_USAGE"))
+    await assert.rejects(devSync(request(checkout, { execute: true }), unread), refused("LANE_PULL_STOP", "STACK_USAGE"))
     assert.equal(log.some((line) => line.startsWith("npm ci") || line.startsWith("rename")), false)
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start)
 })
@@ -405,7 +405,7 @@ void test("a new workspace package is built (the app's codegen and build:modules
     assert.deepEqual(code, ["prepare", "restart api,web"], "a package's source moved without the lockfile: no install, still built before the restart")
 })
 
-void test("a build of the workspace packages that fails restarts the stopped processes and refuses DEV_SYNC_BUILD with its output", async (t) => {
+void test("a build of the workspace packages that fails restarts the stopped processes and refuses LANE_PULL_BUILD with its output", async (t) => {
     const { checkout, pusher } = scratch(t)
     lockfileMoved(pusher, checkout)
     const log: string[] = []
@@ -415,13 +415,13 @@ void test("a build of the workspace packages that fails restarts the stopped pro
             return Promise.resolve({ command: "npm run build:modules", exitCode: 2, output: "packages/nivo-icons: error TS2307: Cannot find module './glyphs'" })
         },
     })
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), failing), refused("DEV_SYNC_BUILD", "npm run build:modules exited 2"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), failing), refused("LANE_PULL_BUILD", "npm run build:modules exited 2"))
     assert.deepEqual(log, ["status", "stop api,web", "rename aside", "npm ci (node_modules moved aside)", "rename trash", "prepare fails", "restart api,web"], "the processes stopped for the install come back")
     assert.ok(existsSync(join(checkout, "node_modules", "new")), "the install itself stands: only the build failed")
     // The checkout no longer moves, yet the next sync builds again and restarts both sides once the build passes.
     const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
     assert.match(dry.message, /the last sync could not build the workspace packages/u)
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps([], { prepare: failing.prepare })), refused("DEV_SYNC_BUILD", "Cannot find module './glyphs'"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps([], { prepare: failing.prepare })), refused("LANE_PULL_BUILD", "Cannot find module './glyphs'"))
     const fixed: string[] = []
     const done = await devSync(request(checkout, { execute: true, restart: true }), fakeDeps(fixed))
     assert.deepEqual(fixed, ["prepare", "restart api,web"])
@@ -505,18 +505,18 @@ void test("new statics mounted by storage-init bring the stack up and restart no
     gitIn(pusher, "commit", "-q", "-m", "a third")
     gitIn(pusher, "push", "-q", "origin", "dev")
     const failed: string[] = []
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(failed, { now: true })), refused("DEV_SYNC_MIGRATE", "the image of storage-init is not rebuilt"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(failed, { now: true })), refused("LANE_PULL_MIGRATE", "the image of storage-init is not rebuilt"))
     const again: string[] = []
     await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(again, { now: false }))
     assert.deepEqual(again, ["prepare", "up", "restart api,web"], "the mark brings the stack up again")
 })
 
-void test("a failed migration refuses DEV_SYNC_MIGRATE, restarts nothing new, and the next sync migrates again though nothing moved", async (t) => {
+void test("a failed migration refuses LANE_PULL_MIGRATE, restarts nothing new, and the next sync migrates again though nothing moved", async (t) => {
     const { checkout, pusher } = scratch(t)
     migrationPushed(pusher, "20261122130000_card_figures.sql")
     const failUp = { now: true }
     const log: string[] = []
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, failUp)), refused("DEV_SYNC_MIGRATE", "column card_figures already exists"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, failUp)), refused("LANE_PULL_MIGRATE", "column card_figures already exists"))
     assert.deepEqual(log, ["prepare", "up fails"], "no process restarts on code whose migration failed")
     const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
     assert.match(dry.message, /the last sync's stack up failed/u)
@@ -622,7 +622,7 @@ void test("with the staging seam the new tree is installed and built before the 
     gitIn(pusher, "push", "-q", "origin", "dev")
     const failed: string[] = []
     const before = gitIn(checkout, "rev-parse", "HEAD")
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(failed, { stage, prepare: () => Promise.resolve({ command: "npm run codegen", exitCode: 1, output: "boom" }) })), refused("DEV_SYNC_BUILD", "nothing was stopped"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(failed, { stage, prepare: () => Promise.resolve({ command: "npm run codegen", exitCode: 1, output: "boom" }) })), refused("LANE_PULL_BUILD", "nothing was stopped"))
     assert.equal(failed.some((line) => line.startsWith("stop") || line === "swap"), false)
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), before)
 })
@@ -646,11 +646,11 @@ void test("a swap that fails keeps the previous commit with the install put back
             log.push("swap")
             if (!refuse) return Promise.resolve({ moved: ["node_modules"], copied: [], relinked: 0, aside: [] })
             refuse = false
-            return Promise.reject(new Refusal("DEV_SYNC_SWAP", "the staged build could not be moved: ENOENT"))
+            return Promise.reject(new Refusal("LANE_PULL_SWAP", "the staged build could not be moved: ENOENT"))
         },
     }
     const target = gitIn(pusher, "rev-parse", "HEAD")
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(log, { stage })), (error: { code?: string; message?: string }) => error.code === "DEV_SYNC_SWAP" && (error.message ?? "").includes(`stays on ${start.slice(0, 9)}`))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(log, { stage })), (error: { code?: string; message?: string }) => error.code === "LANE_PULL_SWAP" && (error.message ?? "").includes(`stays on ${start.slice(0, 9)}`))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start, "the checkout keeps its previous commit, the one its put-back install belongs to")
     assert.equal(log.at(-1), "restart api,web", "the stopped processes come back on the previous code")
     const mark = gitIn(checkout, "rev-parse", "--path-format=absolute", "--git-path", "starci-dev-sync-unswapped")
@@ -678,9 +678,9 @@ void test("a swap refused under a recorded overlay puts the overlay's pins and r
         },
         outputs: () => Promise.resolve(["node_modules"]),
         tracked: () => Promise.resolve([]),
-        swap: () => Promise.reject(new Refusal("DEV_SYNC_SWAP", "the staged build could not be moved: EBUSY")),
+        swap: () => Promise.reject(new Refusal("LANE_PULL_SWAP", "the staged build could not be moved: EBUSY")),
     }
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps([], { stage })), refused("DEV_SYNC_SWAP", "and its overlay @starci/grammar@0.52.4-local.1"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps([], { stage })), refused("LANE_PULL_SWAP", "and its overlay @starci/grammar@0.52.4-local.1"))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start)
     assert.match(readFileSync(join(checkout, "package.json"), "utf8"), /0\.52\.4-local\.1/u, "the overlay pin is back with the overlay install")
     const dry = await devSync(request(checkout))
@@ -743,7 +743,7 @@ void test("a staged install that does not resolve is refused before anything sto
     }
     const log: string[] = []
     const miss: NonNullable<DevSyncDeps["smoke"]> = () => [{ from: "node_modules/next/node_modules/postcss", name: "picocolors", reason: "a dependency of postcss that is not found in any node_modules up the chain" }]
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(log, { stage, smoke: miss })), refused("DEV_SYNC_SMOKE", "nothing was stopped and nothing moved"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), fakeDeps(log, { stage, smoke: miss })), refused("LANE_PULL_SMOKE", "nothing was stopped and nothing moved"))
     assert.equal(log.some((line) => line.startsWith("stop")), false)
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start)
     const gap: NonNullable<DevSyncDeps["smoke"]> = () => [{ from: "node_modules/@react-spectrum/color", name: "@adobe/react-spectrum", reason: "a dependency of @react-spectrum/color that is not found in any node_modules up the chain, and package-lock.json installs none there either", gap: true }]

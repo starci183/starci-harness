@@ -42,7 +42,7 @@ export const prePushTarget = (text: string): PushTarget => ({
 
 /**
  * True when the push lands on dev: at least one ref, and every ref is dev, a lane branch (which lands on dev) or one of `integration`, the repository's
- * integration branch a lane lands into instead (`refs/heads/dev2`, `integrationRefs`), whose content reaches dev by `starci dev promote`. Main, a release
+ * integration branch a lane lands into instead (`refs/heads/dev2`, `integrationRefs`), whose content reaches dev by `starci lane promote`. Main, a release
  * branch or a tag in the same push disqualify it.
  */
 export const landsOnDev = (target: PushTarget | undefined, integration: readonly string[] = []): boolean =>

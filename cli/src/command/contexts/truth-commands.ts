@@ -23,14 +23,16 @@ interface Call {
 
 const callsOf = ({ file, doc }: Truth): Call[] => [...JSON.stringify(doc).matchAll(CALL)].map((match) => ({ file, said: `starci ${match[1] ?? ""}`, words: (match[1] ?? "").split(/\s+/) }))
 
-/** The commands a call names: `lane into`, each of `vps up|down`; a group alone (`npm`) names none and is there when a command is of it. */
+/** The commands a call names: `lane into`, `host config set`, each of `vps up|down`; a group alone (`npm`) names none and is there when a command is of it. */
 const namedBy = ({ words }: Call, verbs: ReadonlyMap<string, AnyVerb>): { readonly found: readonly AnyVerb[]; readonly lost: boolean } => {
-    const [first = "", second = ""] = words
+    const [first = "", second = "", third = ""] = words
     const alone = verbs.get(first)
     if (PLACEHOLDER.test(first)) return { found: [], lost: false }
     if (second === "" || second.startsWith("-") || PLACEHOLDER.test(second)) {
         return { found: alone === undefined ? [] : [alone], lost: alone === undefined && ![...verbs.keys()].some((name) => name.startsWith(`${first} `)) }
     }
+    const three = verbs.get(`${first} ${second} ${third}`)
+    if (three !== undefined) return { found: [three], lost: false }
     const pairs = second.split("|").map((one) => verbs.get(`${first} ${one}`))
     const found = pairs.filter((one) => one !== undefined)
     if (found.length === pairs.length) return { found, lost: false }

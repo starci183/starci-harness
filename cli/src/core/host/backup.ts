@@ -9,7 +9,7 @@ import type { MachineScope } from "../services/host-machine.js"
 import { placementOf, serviceSettings } from "../services/host-roles.js"
 import { jobState } from "../services/host-schedule.js"
 import type { JobState } from "../services/host-schedule.js"
-import { LOCAL, machineSealedFile } from "../services/machines.js"
+import { LOCAL, machineSealedFile, machineSettingCall } from "../services/machines.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -153,7 +153,7 @@ export const hostBackupVerb = defineVerb({
         const action = flags.action ?? "status"
         if (!["status", "run", "login"].includes(action)) throw new UsageError(`host backup takes status, run or login, not ${action}`)
         const scope = machineScope(LOCAL)
-        if (!scope.services.includes(BACKUP_SERVICE)) throw new Refusal("BACKUP_ROLE_OFF", `this machine does not hold the role backup: starci vps set local --roles +backup`)
+        if (!scope.services.includes(BACKUP_SERVICE)) throw new Refusal("BACKUP_ROLE_OFF", `this machine does not hold the role backup: ${machineSettingCall(LOCAL, "roles", "+backup")}`)
         const all = backupSettingsOf(scope)
         const apps = flags.app === undefined ? all.apps : all.apps.filter((app) => app.name === flags.app)
         if (apps.length === 0) throw new Refusal("BACKUP_APP_UNKNOWN", `${flags.app ?? ""} is not in ${BACKUP_SERVICE}.from (${all.apps.map((app) => app.name).join(", ")})`)

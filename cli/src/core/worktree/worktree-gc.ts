@@ -157,7 +157,7 @@ const quarantineSelected = async (root: string, found: { readonly entry: GcEntry
     const { entry, selection } = found
     const custody = await quarantineRemnant(root, entry.path, async () => {
         const fresh = (await selectedPaths(root, await listWorktrees(root), { paths: [entry.path], caller: selection.caller ?? process.cwd() }))[0]
-        if (fresh === undefined || fresh.blocked === true || !fresh.due) throw new Refusal("WORKTREE_GC_BLOCKED", fresh?.reason ?? "selected remnant scope cannot be proved; nothing moved")
+        if (fresh === undefined || fresh.blocked === true || !fresh.due) throw new Refusal("LANE_GC_BLOCKED", fresh?.reason ?? "selected remnant scope cannot be proved; nothing moved")
     })
     const result = { ...entry, preserved: custody.directory, removed: custody.removed, quarantine: custody.quarantine, detail: custody.detail }
     const db = openExistingLedger(root)

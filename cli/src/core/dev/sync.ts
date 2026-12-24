@@ -97,7 +97,7 @@ export const overlayFiles = (record: InstallRecord | undefined, unitOf: (file: s
 /** The lockfile of an install unit: the root's, or the one of a subfolder package with its own lockfile (an app's gallery/). Pure. */
 const unitLockfile = (folder: string): string => (folder === "" ? LOCKFILE : `${folder}/${LOCKFILE}`)
 
-/** What one `dev sync` did or would do. */
+/** What one `lane pull` did or would do. */
 export interface DevSyncData {
     readonly checkout: string
     readonly dryRun: boolean
@@ -197,8 +197,8 @@ export interface DevSyncDeps {
 export const realDevSyncDeps: DevSyncDeps = {
     stackProcesses: readStackProcesses,
     stop: stopStackProcesses,
-    npmCi: (root) => npmCiRetried(root, (at) => appNpm(at, ["ci", "--no-audit", "--no-fund"], "dev sync: npm ci")),
-    prepare: async (root) => (await prepareTree(root, "dev sync")).failure,
+    npmCi: (root) => npmCiRetried(root, (at) => appNpm(at, ["ci", "--no-audit", "--no-fund"], "lane pull: npm ci")),
+    prepare: async (root) => (await prepareTree(root, "lane pull")).failure,
     fs: realInstallFs,
     pause: (ms) => new Promise((done) => setTimeout(done, ms)),
     appRun: (root, args) => captureTool(process.execPath, [appCli(root), ...args], root),
@@ -222,14 +222,14 @@ export const overlayLine = (overlay: readonly string[]): string =>
     overlay.length === 0 ? "local overlay: none (every @starci package resolves from npm)" : `local overlay in effect: ${overlay.join(", ")} from the local registry (kept while devSync.local names it; clear the setting to restore the registry versions)`
 
 /**
- * One `dev sync` of an app's dev checkout: refuse any tracked change but a recorded overlay's; put a recorded overlay back to the committed
+ * One `lane pull` of an app's dev checkout: refuse any tracked change but a recorded overlay's; put a recorded overlay back to the committed
  * pins (the overlay never survives a sync that does not name it again); fast-forward the checkout to origin/dev; npm ci; install the `local`
  * packages from the local registry (starci npm install-local); prepare the tree (core/dependencies/prepare-tree.ts: the app's codegen and build:modules, the build of
- * its workspace packages; a failure refuses DEV_SYNC_BUILD); bring the stack up when files under db/migrations/ or files an image of the dev compose is
- * built from arrived (`app stack up`: the stack's migrate step and its receipt, and compose up --build; a failure refuses DEV_SYNC_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
+ * its workspace packages; a failure refuses LANE_PULL_BUILD); bring the stack up when files under db/migrations/ or files an image of the dev compose is
+ * built from arrived (`app stack up`: the stack's migrate step and its receipt, and compose up --build; a failure refuses LANE_PULL_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
  * builds and serves the built artifact). Before anything writes node_modules, the dev stack processes the checkout's local state records
  * are ended and seen gone (a process that loaded a file of node_modules makes npm fail halfway on Windows); a stop that fails refuses
- * DEV_SYNC_STOP before anything moved. The install runs with the old node_modules moved aside and put back on failure (safe-install.ts), and a
+ * LANE_PULL_STOP before anything moved. The install runs with the old node_modules moved aside and put back on failure (safe-install.ts), and a
  * failed install (or a refused swap) keeps the checkout on its previous commit with its previous overlay, so the pins always name what node_modules holds,
  * and the stopped processes are restarted after it with the changed ones, or alone when the install or the build failed. Dry until `execute`: the dry run fetches and prints the plan.
  */
@@ -268,18 +268,18 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     const overlayBefore = overlayOf(record)
     const ownFiles = overlayFiles(record, (file) => installUnitOf(root, file))
     const dirty = (await trackedChanges(root)).filter((file) => !ownFiles.includes(file))
-    if (dirty.length > 0) throw new Refusal("DEV_SYNC_DIRTY", `${root} has tracked changes that are not a local overlay's: ${dirty.slice(0, 5).join(", ")}; the dev checkout only follows origin/dev, commit them on a lane instead`)
+    if (dirty.length > 0) throw new Refusal("LANE_PULL_DIRTY", `${root} has tracked changes that are not a local overlay's: ${dirty.slice(0, 5).join(", ")}; the dev checkout only follows origin/dev, commit them on a lane instead`)
     const branch = await currentBranch(root)
     // A detached HEAD at origin/dev is a valid main checkout: it is accepted once it is origin/dev or behind it.
     const detached = branch === undefined
-    if (!detached && branch !== "dev") throw new Refusal("DEV_SYNC_NOT_DEV", `${root} is on ${branch}, not dev: dev sync moves the app's main dev checkout only (git switch dev there first)`)
+    if (!detached && branch !== "dev") throw new Refusal("LANE_PULL_NOT_DEV", `${root} is on ${branch}, not dev: lane pull moves the app's main dev checkout only (git switch dev there first)`)
     const fetched = await gitOk(root, ["fetch", "--quiet", "origin", "dev"])
-    if (!fetched.ok) throw new Refusal("DEV_SYNC_FETCH", `git fetch origin dev in ${root}: ${fetched.err}`)
+    if (!fetched.ok) throw new Refusal("LANE_PULL_FETCH", `git fetch origin dev in ${root}: ${fetched.err}`)
     const from = request.since === undefined ? await resolveSha(root, "HEAD") : await resolveSha(root, request.since)
     const to = await resolveSha(root, "origin/dev")
     if (!(await gitOk(root, ["merge-base", "--is-ancestor", from, to])).ok) {
-        if (detached) throw new Refusal("DEV_SYNC_NOT_DEV", `${root} is on a detached HEAD (${from.slice(0, 9)}) that is not origin/dev (${to.slice(0, 9)}) or behind it, not dev: dev sync moves the app's main dev checkout only (git switch dev there first)`)
-        throw new Refusal("DEV_SYNC_DIVERGED", `${root} dev (${from.slice(0, 9)}) is not behind origin/dev (${to.slice(0, 9)}): the dev checkout holds commits dev does not; land them through a lane`)
+        if (detached) throw new Refusal("LANE_PULL_NOT_DEV", `${root} is on a detached HEAD (${from.slice(0, 9)}) that is not origin/dev (${to.slice(0, 9)}) or behind it, not dev: lane pull moves the app's main dev checkout only (git switch dev there first)`)
+        throw new Refusal("LANE_PULL_DIVERGED", `${root} dev (${from.slice(0, 9)}) is not behind origin/dev (${to.slice(0, 9)}): the dev checkout holds commits dev does not; land them through a lane`)
     }
     const commits = Number((await gitOk(root, ["rev-list", "--count", `${from}..${to}`])).out) || 0
     const files = from === to ? [] : (await git(root, ["diff", "--name-only", from, to])).split("\n").filter((file) => file !== "")
@@ -356,13 +356,13 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
             say(`(staged) ${installed.message.split("\n")[0] ?? "installed the local packages"}`)
         }
         const failed = await deps.prepare(staging)
-        if (failed !== undefined) throw new Refusal("DEV_SYNC_BUILD", `${failed.command} exited ${String(failed.exitCode)} in the staged tree of ${to.slice(0, 9)} (${staging}): nothing was stopped and nothing moved, the stack keeps serving the previous build; fix it on a lane and sync again:\n${failed.output}`)
+        if (failed !== undefined) throw new Refusal("LANE_PULL_BUILD", `${failed.command} exited ${String(failed.exitCode)} in the staged tree of ${to.slice(0, 9)} (${staging}): nothing was stopped and nothing moved, the stack keeps serving the previous build; fix it on a lane and sync again:\n${failed.output}`)
         // The staged install is smoke-checked where it was made, before anything stops: a miss npm ci can repair is not swapped in. A miss the lockfile itself
         // makes (a gap) is the same in every install of that lockfile, staged or in place, so it is said once and judged no install's fault.
         const stagedSmoke = deps.smoke?.(staging) ?? []
         sayGaps(lockfileGaps(stagedSmoke), say)
         const stagedMiss = repairable(stagedSmoke)
-        if (stagedMiss.length > 0) throw new Refusal("DEV_SYNC_SMOKE", `the staged install of ${to.slice(0, 9)} does not resolve (${smokeLine(stagedMiss)}) in ${staging}: nothing was stopped and nothing moved, the stack keeps serving the previous build on ${from.slice(0, 9)}; the next sync stages it again from a clean npm ci`)
+        if (stagedMiss.length > 0) throw new Refusal("LANE_PULL_SMOKE", `the staged install of ${to.slice(0, 9)} does not resolve (${smokeLine(stagedMiss)}) in ${staging}: nothing was stopped and nothing moved, the stack keeps serving the previous build on ${from.slice(0, 9)}; the next sync stages it again from a clean npm ci`)
         // The manifests and lockfiles swapped in are the staging tree's: every one its install changed and every one the previous overlay had changed, so the
         // checkout's pins and lockfiles name exactly what the swapped node_modules holds, with the overlay or without it.
         const tracked = await stage.tracked(staging)
@@ -380,18 +380,18 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     if (keepsOverlay) say(`the local overlay is already installed (${overlayBefore.join(", ")}): nothing restored, reinstalled or restarted for it`)
     else if (record !== undefined) {
         const restored = await gitOk(root, ["checkout", "--", ...ownFiles])
-        if (!restored.ok) throw new Refusal("DEV_SYNC_RESTORE", `git checkout -- ${ownFiles.join(" ")} in ${root}: ${restored.err}`)
+        if (!restored.ok) throw new Refusal("LANE_PULL_RESTORE", `git checkout -- ${ownFiles.join(" ")} in ${root}: ${restored.err}`)
         rmSync(installRecordFile(root), { force: true })
         say(`restored the committed pins of ${ownFiles.join(", ")}: the overlay ${overlayBefore.join(", ")} is gone`)
     }
     if (detached) {
         // HEAD is origin/dev or an ancestor of it, so this only moves forward: the checkout ends on a local dev tracking origin/dev.
         const switched = await gitOk(root, ["checkout", "--quiet", "-B", "dev", "--track", "origin/dev"])
-        if (!switched.ok) throw new Refusal("DEV_SYNC_DIVERGED", `git checkout -B dev origin/dev in ${root}: ${switched.err}`)
+        if (!switched.ok) throw new Refusal("LANE_PULL_DIVERGED", `git checkout -B dev origin/dev in ${root}: ${switched.err}`)
         say(`put ${root} back on dev at origin/dev ${to.slice(0, 9)} (was detached at ${from.slice(0, 9)})`)
     } else {
         const merged = await gitOk(root, ["merge", "--ff-only", "--quiet", to])
-        if (!merged.ok) throw new Refusal("DEV_SYNC_DIVERGED", `git merge --ff-only origin/dev in ${root}: ${merged.err}`)
+        if (!merged.ok) throw new Refusal("LANE_PULL_DIVERGED", `git merge --ff-only origin/dev in ${root}: ${merged.err}`)
     }
     say(from === to ? `${root} is at origin/dev ${to.slice(0, 9)}` : `fast-forwarded ${root} dev ${from.slice(0, 9)} -> ${to.slice(0, 9)} (${String(commits)} commit(s))`)
     const restartNames = async (names: readonly string[], why: string): Promise<boolean> => {
@@ -406,7 +406,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
      * runs new code on an old install. Returns the refusal to throw; when the checkout cannot go back, it marks the checkout so the next sync installs whole.
      */
     const keepPrevious = async (error: unknown): Promise<Refusal> => {
-        const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "DEV_SYNC_INSTALL"
+        const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "LANE_PULL_INSTALL"
         const text = error instanceof Error ? error.message : String(error)
         const head = await resolveSha(root, "HEAD")
         const back = head === from ? { ok: true, err: "" } : await gitOk(root, detached ? ["checkout", "--quiet", "--detach", from] : ["reset", "--quiet", "--keep", from])
@@ -467,7 +467,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
                 const failed = await deps.prepare(root)
                 if (failed !== undefined) {
                     writeFileSync(join(root, UNPREPARED), `${to}\n`)
-                    throw new Refusal("DEV_SYNC_BUILD", `${failed.command} exited ${String(failed.exitCode)} in ${root} after the clean install of ${to.slice(0, 9)}: the workspace packages are not built; fix it on a lane and sync again`)
+                    throw new Refusal("LANE_PULL_BUILD", `${failed.command} exited ${String(failed.exitCode)} in ${root} after the clean install of ${to.slice(0, 9)}: the workspace packages are not built; fix it on a lane and sync again`)
                 }
                 const still = repairable(deps.smoke?.(root) ?? [])
                 say(still.length === 0 ? "the clean install resolves" : `the clean install still lacks ${smokeLine(still)}: continuing on what npm ci made`)
@@ -480,8 +480,8 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
             try {
                 await installWithCopyAside(root, () => deps.npmCi(root), say, deps.fs, deps.pause)
             } catch (error) {
-                // A copy that could not be moved back (DEV_SYNC_INSTALL) leaves no whole install to go back to; any other failure put the previous one back.
-                if (typeof error === "object" && error !== null && "code" in error && error.code === "DEV_SYNC_INSTALL") throw error
+                // A copy that could not be moved back (LANE_PULL_INSTALL) leaves no whole install to go back to; any other failure put the previous one back.
+                if (typeof error === "object" && error !== null && "code" in error && error.code === "LANE_PULL_INSTALL") throw error
                 throw await keepPrevious(error)
             }
             say("npm ci: done")
@@ -494,7 +494,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
             const failed = await deps.prepare(root)
             if (failed !== undefined) {
                 writeFileSync(join(root, UNPREPARED), `${to}\n`)
-                throw new Refusal("DEV_SYNC_BUILD", `${failed.command} exited ${String(failed.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: the workspace packages are not built, so the changed side was not rebuilt (only the processes stopped for the install come back); fix it on a lane (lane gate runs the same script) and sync again:\n${failed.output}`)
+                throw new Refusal("LANE_PULL_BUILD", `${failed.command} exited ${String(failed.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: the workspace packages are not built, so the changed side was not rebuilt (only the processes stopped for the install come back); fix it on a lane (lane gate runs the same script) and sync again:\n${failed.output}`)
             }
             rmSync(join(root, UNPREPARED), { force: true })
             say(`prepared the tree: ${PREPARE_SCRIPTS.join(", ")} (each the app declares)`)
@@ -506,7 +506,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
             for (const line of `${up.stdout}\n${up.stderr}`.split("\n").map((one) => one.trimEnd()).filter((one) => one !== "")) say(`  ${line}`)
             if (up.exitCode !== 0) {
                 if (unmigratedMark !== "") writeFileSync(unmigratedMark, `${to}\n`)
-                throw new Refusal("DEV_SYNC_MIGRATE", `starci app stack up --env ${request.env} --execute exited ${String(up.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: ${migrates ? "the database is not migrated" : `the image of ${images.join(", ")} is not rebuilt`}, so no process restarts on the new code (only the processes stopped for the install come back); fix it on a lane and sync again (the next sync brings the stack up again):\n${tail(up.stdout, up.stderr)}`)
+                throw new Refusal("LANE_PULL_MIGRATE", `starci app stack up --env ${request.env} --execute exited ${String(up.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: ${migrates ? "the database is not migrated" : `the image of ${images.join(", ")} is not rebuilt`}, so no process restarts on the new code (only the processes stopped for the install come back); fix it on a lane and sync again (the next sync brings the stack up again):\n${tail(up.stdout, up.stderr)}`)
             }
             if (unmigrated) rmSync(unmigratedMark, { force: true })
         }
@@ -547,7 +547,7 @@ const sayGaps = (gaps: readonly SmokeFailure[], say: (line: string) => void): vo
 /**
  * Ends the dev stack processes the environment records before node_modules is written, and says which; the names it ended. No pinned
  * CLI to read them from (no install, or a half-wiped one) ends nothing: the install's move aside then fails fast while a process still
- * holds a file. A record that cannot be read, or a process still alive after the stop, refuses DEV_SYNC_STOP before anything moved.
+ * holds a file. A record that cannot be read, or a process still alive after the stop, refuses LANE_PULL_STOP before anything moved.
  */
 const stopBeforeInstall = async (root: string, env: string, deps: DevSyncDeps, say: (line: string) => void): Promise<readonly string[]> => {
     const processes = await deps.stackProcesses(root, env)
@@ -555,10 +555,10 @@ const stopBeforeInstall = async (root: string, env: string, deps: DevSyncDeps, s
         say(`no pinned CLI in ${root} to read the ${env} stack's processes from: nothing stopped; the install moves node_modules aside first, which fails while a process still holds a file in it`)
         return []
     }
-    if (typeof processes === "string") throw new Refusal("DEV_SYNC_STOP", `the processes of the ${env} dev stack could not be read (starci app stack status --env ${env}: ${processes}): nothing was installed and nothing moved`)
+    if (typeof processes === "string") throw new Refusal("LANE_PULL_STOP", `the processes of the ${env} dev stack could not be read (starci app stack status --env ${env}: ${processes}): nothing was installed and nothing moved`)
     const stop = await deps.stop(processes)
     if (stop.alive.length > 0) {
-        throw new Refusal("DEV_SYNC_STOP", `the ${env} dev stack could not be stopped before the install: still running ${stop.alive.join(", ")}${stop.stopped.length > 0 ? ` (ended ${stop.stopped.join(", ")})` : ""}. Nothing was installed and nothing moved; end them (starci app stack down --env ${env} --execute) and sync again`)
+        throw new Refusal("LANE_PULL_STOP", `the ${env} dev stack could not be stopped before the install: still running ${stop.alive.join(", ")}${stop.stopped.length > 0 ? ` (ended ${stop.stopped.join(", ")})` : ""}. Nothing was installed and nothing moved; end them (starci app stack down --env ${env} --execute) and sync again`)
     }
     say(stop.stopped.length === 0 ? `the ${env} dev stack runs no recorded process: nothing to stop before the install` : `stopped ${stop.stopped.join(", ")} of the ${env} dev stack before the install (restarted after it)`)
     return stop.stopped
@@ -568,19 +568,19 @@ const stopBeforeInstall = async (root: string, env: string, deps: DevSyncDeps, s
 export const summaryLine = (data: DevSyncData): string => {
     const moved = data.from === data.to ? `at origin/dev ${data.to.slice(0, 9)}` : `${data.dryRun ? "would move" : "moved"} ${data.from.slice(0, 9)} -> ${data.to.slice(0, 9)}`
     const restart = { done: `restarted ${data.restarted.join(", ")}`, skipped: "restart skipped", failed: "restart FAILED", planned: "restart planned", none: "nothing to restart" }[data.restart]
-    return `dev sync${data.dryRun ? " (dry run; add --execute)" : ""}: ${moved}; ${restart}; ${overlayLine(data.overlay)}`
+    return `lane pull${data.dryRun ? " (dry run; add --execute)" : ""}: ${moved}; ${restart}; ${overlayLine(data.overlay)}`
 }
 
 /**
- * `starci dev sync`: brings an app's main dev checkout to the current origin/dev and its running dev stack onto that code, so the owner tests
+ * `starci lane pull`: brings an app's main dev checkout to the current origin/dev and its running dev stack onto that code, so the owner tests
  * dev the moment a lane lands (contexts/release/train/dev-and-prod.yaml). It never moves prod and never waits for it.
  */
-export const devSyncVerb = defineVerb({
-    path: ["dev", "sync"],
+export const lanePullVerb = defineVerb({
+    path: ["lane", "pull"],
     summary: "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/dev-sync",
+    schema: "starci/lane-pull",
     flags: {
         local: { kind: "list", summary: "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm" },
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },
@@ -592,7 +592,7 @@ export const devSyncVerb = defineVerb({
         const settings = loadDevSettings().devSync
         const named = flags.local.flatMap((one) => one.split(",")).map((one) => one.trim()).filter((one) => one !== "")
         const result = await devSync({
-            // With no --local, the sync keeps this machine's standing overlay (devSync.local), as the dev sync after a landing does: dev keeps running the
+            // With no --local, the sync keeps this machine's standing overlay (devSync.local), as the lane pull after a landing does: dev keeps running the
             // local harness builds until the setting is cleared, instead of losing them on every plain sync.
             checkout: flags.dir ?? context.cwd, local: syncLocal(named, settings),
             env: flags.env ?? settings.env, execute: flags.execute, restart: !flags["no-restart"], processes: settings.processes, say: context.progress,

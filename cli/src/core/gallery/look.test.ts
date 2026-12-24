@@ -1,7 +1,7 @@
-// starci app look (PROJECT-GALLERY-7 step 2b): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
+// starci test look (PROJECT-GALLERY-7 step 2b): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { appLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
+import { testLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
 
 const declared = {
     schema: "starci/app-look",
@@ -15,10 +15,10 @@ const declared = {
     },
 }
 
-void test("the verb is starci app look with the flags its usage names", () => {
-    assert.deepEqual(appLookVerb.path, ["app", "look"])
-    for (const flag of ["app", "env", "paths", "workspace", "widths", "out"]) assert.ok(flag in appLookVerb.flags, flag)
-    assert.equal(appLookVerb.flags.paths.required, true)
+void test("the verb is starci test look with the flags its usage names", () => {
+    assert.deepEqual(testLookVerb.path, ["test", "look"])
+    for (const flag of ["app", "env", "paths", "workspace", "widths", "out"]) assert.ok(flag in testLookVerb.flags, flag)
+    assert.equal(testLookVerb.flags.paths.required, true)
 })
 
 void test("an environment is read from gallery/look.json; a missing file, environment or field is refused by code", () => {

@@ -1,4 +1,4 @@
-// The build-first half of `dev sync`: the staging worktree of a checkout at the new commit, the outputs its build produced, and the swap that moves them
+// The build-first half of `lane pull`: the staging worktree of a checkout at the new commit, the outputs its build produced, and the swap that moves them
 // into the checkout, re-points the workspace links npm made into the staging tree, and puts every move back when one fails. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
@@ -82,7 +82,7 @@ void test("the swap moves the staged build in, re-points the workspace links int
     assert.equal(existsSync(join(checkout, `node_modules${OLD}`)), false)
 })
 
-void test("a move that fails puts every earlier move back and refuses DEV_SYNC_SWAP: the checkout keeps its running install", async (t) => {
+void test("a move that fails puts every earlier move back and refuses LANE_PULL_SWAP: the checkout keeps its running install", async (t) => {
     const { checkout } = scratch(t)
     const staging = await stageTree(checkout, gitIn(checkout, "rev-parse", "HEAD"))
     mkdirSync(join(staging, "node_modules"))
@@ -94,7 +94,7 @@ void test("a move that fails puts every earlier move back and refuses DEV_SYNC_S
         if (from.endsWith("dist") && from.startsWith(staging)) throw Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" })
         renameSync(from, to)
     } }
-    await assert.rejects(swapStaged(staging, checkout, ["node_modules", "packages/ui/dist"], [], held, () => Promise.resolve()), (error: { code?: string }) => error.code === "DEV_SYNC_SWAP")
+    await assert.rejects(swapStaged(staging, checkout, ["node_modules", "packages/ui/dist"], [], held, () => Promise.resolve()), (error: { code?: string }) => error.code === "LANE_PULL_SWAP")
     assert.equal(readFileSync(join(checkout, "node_modules", "dep.js"), "utf8"), "old\n")
     assert.equal(readFileSync(join(staging, "node_modules", "dep.js"), "utf8"), "new\n")
     assert.equal(existsSync(join(checkout, `node_modules${OLD}`)), false)

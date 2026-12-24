@@ -4,7 +4,7 @@ import { defineVerb } from "../../shared/verb.js"
 import type { Role } from "../../shared/verb.js"
 import { lanesDir } from "../landing/lane-state.js"
 import { profileNameFor } from "../landing/land-profile.js"
-import { assertDevCheckout, hotfixAbort, hotfixLand } from "./land.js"
+import { hotfixLand } from "./land.js"
 import { loadHotfixRules } from "./rules.js"
 
 /** A hotfix is the coordinator's: subagents and workers land through lanes. */
@@ -17,13 +17,13 @@ const COMMON = {
     profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
 } as const
 
-/** `starci hotfix land`: lands the dev checkout's uncommitted edit as one `Hotfix:` commit on dev and restarts dev at once, judging only its size. */
-export const hotfixLandVerb = defineVerb({
-    path: ["hotfix", "land"],
-    summary: "the coordinator's hotfix (contexts/lane/hotfix/make.yaml): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/lane/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+/** `starci lane hotfix`: lands the dev checkout's uncommitted edit as one `Hotfix:` commit on dev and restarts dev at once, judging only its size. */
+export const laneHotfixVerb = defineVerb({
+    path: ["lane", "hotfix"],
+    summary: "the coordinator's hotfix (contexts/lane/hotfix/make.yaml): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/lane/data/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a lane pull of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through lane pull (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
     effect: "remote",
     roles: COORDINATOR,
-    schema: "starci/hotfix-land",
+    schema: "starci/lane-hotfix",
     flags: {
         message: { kind: "string", summary: "what the hotfix fixes: the subject of its commit", required: true },
         "health-url": { kind: "string", summary: "after the restart, wait until this url answers 200 (contexts/lane/data/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands" },
@@ -53,22 +53,5 @@ export const hotfixLandVerb = defineVerb({
             "CI watch started: its verdict is in `gh run list` for the commit",
         ]
         return { data: landed, message: lines.join("\n"), ...(failed.length > 0 || unhealthy ? { exitCode: 1 } : {}) }
-    },
-})
-
-/** `starci hotfix abort`: gives the dev checkout back its HEAD. */
-export const hotfixAbortVerb = defineVerb({
-    path: ["hotfix", "abort"],
-    summary: "abandon the uncommitted hotfix of the dev checkout: restore every touched tracked file from HEAD and delete the files the edit added (the check-cache records are left); dry until --execute, and it touches nothing committed",
-    effect: "local-write",
-    roles: COORDINATOR,
-    schema: "starci/hotfix-abort",
-    flags: { ...ONLY, execute: { kind: "boolean", summary: "restore and delete (default: a dry run that lists them)" } },
-    run: async (context, flags) => {
-        const root = await repositoryRoot(context.cwd)
-        await assertDevCheckout(root)
-        const plan = await hotfixAbort({ root, execute: flags.execute, only: flags.only })
-        const lines = [...plan.restore.map((file) => `${flags.execute ? "restored" : "would restore"} ${file} from HEAD`), ...plan.remove.map((file) => `${flags.execute ? "deleted" : "would delete"} ${file} (new file)`)]
-        return { data: { dryRun: !flags.execute, ...plan }, message: [...(lines.length === 0 ? ["no uncommitted edit"] : lines), ...(flags.execute ? [] : ["dry run: nothing changed; pass --execute"])].join("\n") }
     },
 })

@@ -115,7 +115,7 @@ void test("a landing starts the watch detached with the sha and its lanes, and a
     assert.match(said[3] ?? "", /did not start \(relay down\)/u)
 })
 
-void test("the watcher runs the machine CLI copy, never the install of the app checkout a dev sync swaps", () => {
+void test("the watcher runs the machine CLI copy, never the install of the app checkout a lane pull swaps", () => {
     const running = join("app", "node_modules", "starci-harness", "dist", "main.js")
     const machine = join("lanes", "_cli-current", "cli", "dist", "main.js")
     assert.deepEqual(watcherScript("lanes", running, (file) => file === machine), { script: machine, note: undefined }, "the copy under the lanes folder wins")
