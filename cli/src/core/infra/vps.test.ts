@@ -311,7 +311,7 @@ void test("Traefik serves an address it binds, or every address; the doctor flag
     ])
     const wrongAddress = judgeEdge(onHost, ["203.0.113.20"], new Map())
     assert.equal(wrongAddress.find((finding) => finding.check === "edge.address")?.status, "red")
-    assert.match(wrongAddress[0]?.detail ?? "", /not on the edge address 203\.0\.113\.10 \(the host; no ingress\.edgeAddress\): `starci vps edge address example/)
+    assert.match(wrongAddress[0]?.detail ?? "", /not on the edge address 203\.0\.113\.10 \(the host; no ingress\.edgeAddress\): `starci vps up example --service edge\.traefik --ip/)
     const judged = judgeEdge(bound, ["203.0.113.20"], records)
     assert.equal(judged.find((finding) => finding.check === "edge.address")?.status, "ok")
     const names = judged.find((finding) => finding.check === "edge.names")

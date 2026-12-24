@@ -112,7 +112,7 @@ command -v systemctl >/dev/null || { echo "no systemd" >&2; exit 3; }
 ${coexistFacts(policy)}
 if [ -z "$PANELS$LISTEN" ] && [ "$FW" = none ]; then echo unchanged; exit 0; fi
 N="unchanged: beside panel \${PANELS:-none}, firewall $FW, ${policy.bootstrap.coexist.ports.join("/")} held by \${LISTEN:-nothing else}"
-${edge ? `if [ -n "$LISTEN" ]; then N="$N; the edge needs an address nothing else holds: starci vps edge address ${server.id} <secondary ip> --execute"; fi\n` : ""}echo "$N"`,
+${edge ? `if [ -n "$LISTEN" ]; then N="$N; the edge needs an address nothing else holds: starci vps up ${server.id} --service edge.traefik --ip <secondary ip> --execute"; fi\n` : ""}echo "$N"`,
     )
 }
 
@@ -423,17 +423,17 @@ export const bootstrapPlan = (policy: VpsPolicy, server: ManagedServer, pins: Vp
         "every step reads what else runs on the box first and adapts: a control panel keeps its users' password and SFTP logins, an active firewall is adopted (never replaced, CSF never restarted under Docker), an existing Docker engine is kept",
         ...(server.panel.kind === "none" ? [] : [`the server file names a ${server.panel.kind} panel: bootstrap works beside it and changes none of its files, ports or logins`]),
         ...(server.ingressMode === "edge"
-            ? [server.ingress?.edgeAddress === undefined ? `an edge server whose 80/443 another web server holds needs a secondary address for Traefik: \`starci vps edge address ${server.id} <ip> --execute\`` : `the edge answers on ${server.ingress.edgeAddress} (ingress.edgeAddress), beside whatever holds 80/443 on the box's other addresses`]
+            ? [server.ingress?.edgeAddress === undefined ? `an edge server whose 80/443 another web server holds needs a secondary address for Traefik: \`starci vps up ${server.id} --service edge.traefik --ip <ip> --execute\`` : `the edge answers on ${server.ingress.edgeAddress} (ingress.edgeAddress), beside whatever holds 80/443 on the box's other addresses`]
             : []),
     ],
 })
 
-/** `vps swarm init <id>`: a one-manager swarm advertised on the server's address, and the shared overlay network. */
+/** `vps up <id>`: a one-manager swarm advertised on the server's address, and the shared overlay network. */
 export const swarmInitPlan = (policy: VpsPolicy, server: ManagedServer): VpsPlan => {
     if (server.swarm.role !== "manager") throw new Refusal("VPS_SWARM_ROLE", `${server.id} is a swarm ${server.swarm.role}; only a manager inits a swarm (a worker joins one, a design of its own)`)
     const network = shellQuote(policy.swarm.network)
     return {
-        verb: "swarm init",
+        verb: "swarm",
         server: server.id,
         steps: [
             step(
@@ -456,7 +456,7 @@ echo changed`,
 /** The Swarm UI stack file: Portainer CE on the shared network, its agent global, no port published. */
 export const uiStackFile = (policy: VpsPolicy, pins: VpsPins): string =>
     [
-        "# Written by `starci vps ui up`: no port is published; the server's tunnel or proxy is the only door.",
+        "# Written by `starci vps up`: no port is published; the server's tunnel or proxy is the only door.",
         'version: "3.8"',
         "services:",
         "  agent:",
@@ -496,22 +496,22 @@ export const fqdnOf = (policy: VpsPolicy, label: string): string => `${label}.${
 /** The UI's public name for a server. */
 export const uiHost = (policy: VpsPolicy, server: Pick<ManagedServer, "id">): string => fqdnOf(policy, forServer(policy.ui.subdomain, server.id))
 
-/** Where `vps ui up` writes the Portainer stack file on a server. */
+/** Where `vps up` writes the Portainer stack file on a server. */
 export const UI_STACK_FILE = "/opt/starci/ui/stack.yml"
 
-/** The files `vps ui up` writes before it redeploys, for the read-only config drift of `host up|status|doctor --host` (drift.ts). */
+/** The files `vps up` writes before it redeploys, for the read-only config drift of `vps up` and `host status|doctor --host` (drift.ts). */
 export const uiDesiredFiles = (policy: VpsPolicy, pins: VpsPins): DesiredFile[] => [{ path: UI_STACK_FILE, label: "ui/stack.yml", content: uiStackFile(policy, pins) }]
 
-/** `vps ui up <id>`: the Portainer stack, deployed (again) only when its file changed. */
+/** `vps up <id>`: the Portainer stack, deployed (again) only when its file changed. */
 export const uiUpPlan = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins): VpsPlan => ({
-    verb: "ui up",
+    verb: "ui",
     server: server.id,
     steps: [
         step(
             "ui-stack",
             `the ${policy.ui.stack} stack: ${pins.uiServer} and ${pins.uiAgent} (global)`,
             `
-[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps swarm init first" >&2; exit 7; }
+[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps up first" >&2; exit 7; }
 install -d -m 700 /opt/starci/ui
 ${writeIfChanged(UI_STACK_FILE, uiStackFile(policy, pins), "600", `docker stack deploy --quiet -c ${UI_STACK_FILE} ${shellQuote(policy.ui.stack)} >/dev/null;`)}`,
         ),
@@ -585,7 +585,7 @@ export const connectorStep = (policy: VpsPolicy, pins: VpsPins, tunnelId: string
         "tunnel-connector",
         `the ${names.service} service (${pins.connector}) runs the server's tunnel, its token the swarm secret ${names.secret}`,
         `
-[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps swarm init first" >&2; exit 7; }
+[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps up first" >&2; exit 7; }
 C=unchanged
 if ! docker secret inspect ${names.secret} >/dev/null 2>&1; then printf '%s' "$TUNNEL_TOKEN" | docker secret create ${names.secret} - >/dev/null; C=changed; fi
 GW=$(docker network inspect docker_gwbridge --format '{{(index .IPAM.Config 0).Gateway}}')
@@ -642,7 +642,7 @@ export const edgeStackFile = (policy: VpsPolicy, pins: VpsPins): string => {
         "--metrics.prometheus.entryPoint=metrics",
     ]
     return [
-        "# Written by `starci vps edge up`: Traefik on 80 and 443 of the box, routing to labelled swarm services.",
+        "# Written by `starci vps up`: Traefik on 80 and 443 of the box, routing to labelled swarm services.",
         'version: "3.8"',
         "services:",
         "  proxy:",
@@ -672,26 +672,26 @@ export const edgeStackFile = (policy: VpsPolicy, pins: VpsPins): string => {
     ].join("\n")
 }
 
-/** Where `vps edge up` writes the Traefik stack file on a server. */
+/** Where `vps up` writes the Traefik stack file on a server. */
 export const EDGE_STACK_FILE = "/opt/starci/edge/stack.yml"
 
-/** The files `vps edge up` writes before it redeploys, for the read-only config drift of `host up|status|doctor --host` (drift.ts). */
+/** The files `vps up` writes before it redeploys, for the read-only config drift of `vps up` and `host status|doctor --host` (drift.ts). */
 export const edgeDesiredFiles = (policy: VpsPolicy, pins: VpsPins): DesiredFile[] => [{ path: EDGE_STACK_FILE, label: "edge/stack.yml", content: edgeStackFile(policy, pins) }]
 
-/** `vps edge up <id>`: the Cloudflare token as a swarm secret named by its hash, and the Traefik stack, deployed again only on a change. */
+/** `vps up <id>`: the Cloudflare token as a swarm secret named by its hash, and the Traefik stack, deployed again only on a change. */
 export const edgeUpPlan = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins): VpsPlan => {
     const marker = "STARCI_EOF"
     const stack = shellQuote(policy.edge.stack)
     return {
-        verb: "edge up",
+        verb: "edge",
         server: server.id,
         steps: [
             step(
                 "edge-stack",
                 `the ${policy.edge.stack} stack: ${pins.edge} on 80 and 443 (host mode), certificates by DNS-01 through Cloudflare (resolver ${policy.edge.resolver})`,
                 `
-[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps swarm init first" >&2; exit 7; }
-docker network inspect ${shellQuote(policy.swarm.network)} >/dev/null 2>&1 || { echo "no ${policy.swarm.network} network: run starci vps swarm init first" >&2; exit 7; }
+[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run starci vps up first" >&2; exit 7; }
+docker network inspect ${shellQuote(policy.swarm.network)} >/dev/null 2>&1 || { echo "no ${policy.swarm.network} network: run starci vps up first" >&2; exit 7; }
 C=unchanged
 export STARCI_CF_SECRET="starci_cf_dns_$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-12)"
 if ! docker secret inspect "$STARCI_CF_SECRET" >/dev/null 2>&1; then printf '%s' "$CLOUDFLARE_API_TOKEN" | docker secret create "$STARCI_CF_SECRET" - >/dev/null; C=changed; fi
@@ -757,7 +757,7 @@ export const edgeListScript = (): string =>
 
 /**
  * The script that prints the addresses Traefik answers 443 on, as `edge.binds=<a>,<b>`: the host address of every 443 binding of each
- * running container whose name or image says traefik (the `vps edge up` stack binds every address, 0.0.0.0; an adopted proxy may bind one).
+ * running container whose name or image says traefik (the `vps up` stack binds every address, 0.0.0.0; an adopted proxy may bind one).
  */
 export const edgeBindScript = (): string =>
     `echo "edge.binds=$(for C in $(docker ps -q); do docker inspect "$C" --format '{{.Name}} {{.Config.Image}} {{range $p, $b := .NetworkSettings.Ports}}{{if eq $p "443/tcp"}}{{range $b}}{{if .HostIp}}{{.HostIp}}{{else}}0.0.0.0{{end}} {{end}}{{end}}{{end}}'; done | awk 'tolower($1 " " $2) ~ /traefik/ {for (i = 3; i <= NF; i++) print $i}' | sort -u | paste -sd, -)"`

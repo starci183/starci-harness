@@ -1,4 +1,4 @@
-// The config drift of `host up --host` without a server: the files a deployer would write now are compared with the server's by one sha256 each
+// The config drift of `vps up` without a server: the files a deployer would write now are compared with the server's by one sha256 each
 // (the same digest the read-only script prints, checked in a real bash when one is here); an owned running service whose rendered config differs
 // (the monitor stack of sv-hk-1 before its dns_search fix) or whose pinned images moved is planned `update`, an identical one `keep`, an adopted
 // one with drift stays `adopt` (reported only); and `--execute` hands exactly the update and deploy steps to their deployer, the monitor stack once.
@@ -61,7 +61,7 @@ const judged = (scope: MachineScope): ServiceState[] => {
     return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set()))
 }
 
-/** The monitor files `vps monitor up` renders for the default components (the files its `cmp -s` compares before it redeploys). */
+/** The monitor files `vps up` renders for the default components (the files its `cmp -s` compares before it redeploys). */
 const monitorFiles = (): DesiredFile[] => {
     const components = loadMonitorComponents(policy, infraDir)
     const selected = selectComponents(components)
@@ -149,7 +149,7 @@ void test("--execute hands exactly the update and deploy steps to their deployer
         },
     }
     const outcomes = await runUpPlan(scope, plan, hooks, { rollback: true })
-    assert.deepEqual(calls, ["update monitor.prometheus via vps-monitor"], "the five monitor services are one stack: one vps monitor up; traefik and portainer are adopted, never deployed")
+    assert.deepEqual(calls, ["update monitor.prometheus via vps-monitor"], "the five monitor services are one stack: one vps up; traefik and portainer are adopted, never deployed")
     const outcome = Object.fromEntries(outcomes.map((one) => [one.id, one.outcome]))
     for (const id of ["monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters"]) assert.equal(outcome[id], "updated")
     assert.equal(outcome["edge.traefik"], "adopted")

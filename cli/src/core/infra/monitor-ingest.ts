@@ -96,7 +96,7 @@ export interface IngestRender {
 /** The gateway's nginx.conf: one server per app on its host, a 404 for any other name, the verify subrequests cached. */
 export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelines: { readonly metrics: boolean; readonly logs: boolean }): string => {
     const lines = [
-        "# Written by `starci vps monitor up`: the ingest gateway.",
+        "# Written by `starci vps up`: the ingest gateway.",
         "worker_processes 1;",
         "pid /tmp/nginx.pid;",
         "events { worker_connections 1024; }",
@@ -205,7 +205,7 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
 /** The logs pipeline: the gateway's Loki pushes, one pipeline per app (its tenant made its label, its lines capped and scrubbed), to Loki. */
 export const logsPipeline = (apps: readonly IngestApp[], stack: string): string => {
     const lines = [
-        "// Written by `starci vps monitor up`: the logs of the",
+        "// Written by `starci vps up`: the logs of the",
         "// installs, pushed through the ingest gateway with X-Scope-OrgID <app>.<instance>, one pipeline per app, to the stack's Loki.",
         'loki.source.api "ingest" {',
         "  http {",

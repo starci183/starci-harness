@@ -1031,7 +1031,7 @@ $defs:
       services:
         description: >-
           Optional, docker-swarm only: the shared services of the server this environment calls (contexts/project/shared-services.md), each deployed
-          once per server by `starci vps service up <id> --service <name>`. Absent, the stack renders exactly as without it. Present, `starci app stack
+          once per server by `starci vps up <id> --service <name>`. Absent, the stack renders exactly as without it. Present, `starci app stack
           render` joins each consumer to the service's external network, sets its URL variable, and grants it the sealed key the service's gate checks
           (`<KEY>_FILE`). A key whose member is not sealed yet renders without it and is reported (STACKS_SEALED_MEMBER_PENDING) unless `required: true`.
         type: object
@@ -1044,7 +1044,7 @@ $defs:
             required: [member]
             properties:
               member:
-                description: "The sealed member of this environment that holds the gate's key (`starci vps service grant <id> --service embeddings --app . --env <env> --member <member> --execute` seals it)."
+                description: "The sealed member of this environment that holds the gate's key (`starci vps grant <id> --service embeddings --app . --env <env> --member <member> --execute` seals it)."
                 type: string
                 pattern: '^[a-z][a-z0-9-]*$'
               key: {description: "The key of the member (default EMBEDDINGS_API_KEY); the consumers read it through <KEY>_FILE.", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}

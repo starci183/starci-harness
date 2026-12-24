@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: the Prometheus datasource; each component adds its own (components.yaml datasources) when it runs.
+# Written by `starci vps up`: the Prometheus datasource; each component adds its own (components.yaml datasources) when it runs.
 apiVersion: 1
 datasources:
   - name: Prometheus

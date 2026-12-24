@@ -177,7 +177,7 @@ environments:
       storage: {replicas: 1, port: 9000}
       ingress: {replicas: 1, port: 443, httpPort: 80}
     runbook: README.md
-    # Opt in to the server's shared monitoring stack (`starci vps monitor up`, contexts/project/monitoring.md); absent, nothing changes.
+    # Opt in to the server's shared monitoring stack (`starci vps up`, contexts/project/monitoring.md); absent, nothing changes.
     # monitoring:
     #   metrics:
     #     - {service: api, port: 3001, path: /metrics}
@@ -194,7 +194,7 @@ environments:
     #   reason: Waits for the owner to seal the new members and move the data.
     #   until: 2026-12-31
     #   keep: [identity-provider]
-    # Call the server's shared services (`starci vps service up`, contexts/project/shared-services.md); absent, nothing changes.
+    # Call the server's shared services (`starci vps up`, contexts/project/shared-services.md); absent, nothing changes.
     # services:
     #   embeddings: {member: ai, key: EMBEDDINGS_API_KEY, consumers: [api]}
     ingress:

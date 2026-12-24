@@ -239,7 +239,7 @@ const PREFLIGHT_SUFFIX = `
 if [ -n "$B" ]; then echo "BuildKit cannot run rootless on this kernel: $B. Changing that is a host security setting, an owner decision; nothing was changed and there is no privileged fallback" >&2; exit 9; fi
 echo unchanged`
 
-/** The files the `files` step writes before `docker compose up -d`, for the read-only config drift of `host up --host` (drift.ts). */
+/** The files the `files` step writes before `docker compose up -d`, for the read-only config drift of `vps up` (drift.ts). */
 export const buildkitDesiredFiles = (service: BuildkitService, render: BuildkitRender): DesiredFile[] => [
     { path: `${service.dir}/compose.yaml`, label: `${service.project}/compose.yaml`, content: render.compose },
     { path: `${service.dir}/buildkitd.toml`, label: `${service.project}/buildkitd.toml`, content: render.toml },

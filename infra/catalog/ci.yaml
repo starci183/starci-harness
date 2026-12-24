@@ -14,9 +14,9 @@ entries:
     idle: "the active CI"
   jenkins:
     title: Jenkins (adopted)
-    why: "the shared Jenkins of the server's CI stack, kept for the jobs that still run there; `starci vps ci up` owns it"
+    why: "the shared Jenkins of the server's CI stack, kept for the jobs that still run there; `starci vps up` owns it"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps ci up", stack: starci-ci, service: jenkins, image: {image: jenkins/jenkins, pin: jenkins}, toggle: "ci.components.jenkins"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-ci, service: jenkins, image: {image: jenkins/jenkins, pin: jenkins}, toggle: "ci.components.jenkins"}
     ui: {service: jenkins, port: 8080, auth: app}
     sso: {mode: oidc, callback: /securityRealm/finishLogin}
     health: {path: /login, note: "starci-ci_jenkins 1/1"}

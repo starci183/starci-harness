@@ -1,5 +1,5 @@
 // shared-services.mts - the optional shared-service opt-in of a Swarm environment (`environments.<env>/<stack>.services` of .starcistacks/application-stacks.yaml,
-// contexts/project/shared-services.md): which of the server's shared services (`starci vps service up <id> --service <name>`, infra/vps/services/<name>/)
+// contexts/project/shared-services.md): which of the server's shared services (`starci vps up <id> --service <name>`, infra/vps/services/<name>/)
 // this stack calls. Absent, nothing here runs and the render is byte for byte what it was. Present, the render (render.mts) joins each consumer to the
 // service's external network, sets its endpoint URL, and grants the sealed key the service's gate checks. Generic: a service is a name, a network, a URL
 // and a key; the harness catalog (infra/vps/services/<name>/components.yaml `app`) holds the same defaults the table below does.
@@ -65,7 +65,7 @@ export function sharedServicesOf(environment: Parsed, context: { services: Set<s
     if (!KEY.test(key)) problems.push(`${name}.key ${key} is no KEY name`);
     if (entry.required !== undefined && typeof entry.required !== 'boolean') problems.push(`${name}.required is true or false`);
     const required = entry.required === true;
-    if (required && MEMBER.test(member) && !members.has(member)) problems.push(`${name}: the sealed member ${member} has no .starcistacks/${env}/secrets/${member}.enc.yaml and required is true; seal it (starci vps service grant) or drop required to land the opt-in first`);
+    if (required && MEMBER.test(member) && !members.has(member)) problems.push(`${name}: the sealed member ${member} has no .starcistacks/${env}/secrets/${member}.enc.yaml and required is true; seal it (starci vps grant --service) or drop required to land the opt-in first`);
     const network = String(entry.network ?? defaults.network);
     const url = String(entry.url ?? defaults.url);
     const urlEnv = String(entry.urlEnv ?? defaults.urlEnv);

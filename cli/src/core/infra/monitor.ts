@@ -16,13 +16,13 @@ import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The shared monitoring stack of a managed VPS (`starci vps monitor up`, contexts/project/monitoring.md). Every component is one entry of
+ * The shared monitoring stack of a managed VPS (`starci vps up`, contexts/project/monitoring.md). Every component is one entry of
  * infra/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
  * and the config files of exactly the components that run (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
  * Nothing here reaches a server; a secret's value reaches it only on the step's stdin (ssh.ts), never in the plan.
  *
- * The CI stack of a server (`starci vps ci up`, infra/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
+ * The CI stack of a server (`starci vps up`, infra/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
  * built by this same machinery: every function takes the stack it works on (`StackName`, the monitoring stack unless said), and reads that
  * stack's name, network and components file from its block of infra/vps/policy.yaml.
  */
@@ -335,7 +335,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         }
     }
     const files: Record<string, string> = {}
-    const header = `# Written by \`starci vps ${kind} up\`; a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps up\`; a later edit is overwritten.\n`
     // The ingest of customer installs (monitor-ingest.ts): its gateway's and pipelines' files, its instance dashboards and alert rules.
     const ingest = kind === "monitor" ? renderIngest(dir, self.stack, on) : { files: {}, dashboards: [], alerts: [], apps: [] }
     Object.assign(files, ingest.files)
@@ -477,15 +477,15 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
               }
             : {}),
     }
-    files["stack.yml"] = `# Written by \`starci vps ${kind} up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
+    files["stack.yml"] = `# Written by \`starci vps up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
     return { files, secrets: [...secrets], doors, alertBots: on(tokenHolder) ? facts.alertBots : [], filled }
 }
 
-/** The files `vps monitor up` (or `vps ci up`) writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
+/** The files a run of the stack writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `vps up`. */
 export const monitorDesiredFiles = (render: MonitorRender, base: string, kind: StackName = "monitor"): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `${kind}/${rel}`, content }))
 
 /**
- * `vps monitor up <id>` (or `--local`): the monitoring network, the secrets named by the hash of their values, the files and the stack,
+ * The run of a stack on a server or on this machine's swarm: the monitoring network, the secrets named by the hash of their values, the files and the stack,
  * deployed again only when a file or a secret changed. `base` is where the files go (/opt/starci/monitor on a server).
  */
 export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: MonitorRender, budget: ReturnType<typeof monitorBudget>, base: string, kind: StackName = "monitor"): VpsPlan => {
@@ -508,7 +508,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
     })
     const name = target.kind === "local" ? "local" : target.server.id
     return {
-        verb: `${kind} up`,
+        verb: `${kind} stack`,
         server: name,
         steps: [
             {
@@ -516,7 +516,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
                 summary: kind === "ci" ? `the attachable overlay network ${self.network} of the CI stack, which a build agent on the same swarm joins` : `the attachable overlay network ${self.network} the opted-in app services join to be scraped`,
                 root: true,
                 secrets: [],
-                script: `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps swarm init"} first" >&2; exit 7; }\ndocker network inspect ${network} >/dev/null 2>&1 && { echo unchanged; exit 0; }\ndocker network create --driver overlay --attachable ${network} >/dev/null\necho changed`,
+                script: `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps up"} first" >&2; exit 7; }\ndocker network inspect ${network} >/dev/null 2>&1 && { echo unchanged; exit 0; }\ndocker network create --driver overlay --attachable ${network} >/dev/null\necho changed`,
             },
             {
                 id: `${kind}-stack`,

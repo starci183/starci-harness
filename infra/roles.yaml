@@ -1,4 +1,4 @@
-# The host roles: what a machine can host, read by cli/src/core/services/host-roles.ts (`starci host up|status|doctor --host <name>`,
+# The host roles: what a machine can host, read by cli/src/core/services/host-roles.ts (`starci vps up` and `host status|doctor --host <name>`,
 # `starci vps add|set ... --roles`; contexts/harness/host.md "Roles").
 #
 # A machine lists one or more roles in its entry of the LOCAL settings.yaml (never this repository, which is shared), and `host up` brings
@@ -24,10 +24,10 @@
 #               its own, found by their unit state, not by a container of the host's Docker) or host-schedule (a job of this machine's scheduler).
 #   via         the deployer `host up --execute` hands a missing service to (the one that existed before the roles):
 #                 host-stack    the services `ids` of infra/host/services.yaml (`starci host up` of this machine, compose up --no-recreate)
-#                 vps-service   infra/vps/services/<name>/components.yaml (`starci vps service up`)
-#                 vps-monitor   the components of infra/vps/monitor/components.yaml (`starci vps monitor up`)
-#                 vps-ci        the components of infra/vps/ci/components.yaml (`starci vps ci up`)
-#                 vps-ui        infra/vps/policy.yaml `ui` (`starci vps ui up`); vps-edge: infra/vps/policy.yaml `edge` (`starci vps edge up`)
+#                 vps-service   infra/vps/services/<name>/components.yaml (`starci vps up`)
+#                 vps-monitor   the components of infra/vps/monitor/components.yaml (`starci vps up`)
+#                 vps-ci        the components of infra/vps/ci/components.yaml (`starci vps up`)
+#                 vps-ui        infra/vps/policy.yaml `ui` (`starci vps up`); vps-edge: infra/vps/policy.yaml `edge` (`starci vps up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (ops/<dir>/compose.yaml), with
 #                               its adapter registered in cli/src/core/services/host-compose.ts (BuildKit: lane t190-buildkit)
 #                 gh-runners    the GitHub Actions runners of infra/vps/policy.yaml `runner` (cli/src/core/infra/runner.ts): a user, its disk image,
@@ -231,7 +231,7 @@ roles:
             probe: {kind: replicas}
       bot:
         summary: the two-way Telegram monitor bot of each app (its own alert bot), commands and alerts with buttons (contexts/project/monitoring.md PROJECT-MONITORING-6)
-        # Off here: `vps monitor up` runs it by itself when an app on the server has an alert bot ready (components.yaml `default: alert-bots`);
+        # Off here: `vps up` runs it by itself when an app on the server has an alert bot ready (components.yaml `default: alert-bots`);
         # +monitor.bot makes host doctor judge it on a machine.
         default: false
         on:

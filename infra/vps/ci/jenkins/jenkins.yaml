@@ -1,7 +1,7 @@
 # The configuration of the jenkins component of the CI stack (the CI stack's components file, entry jenkins), read by the
 # configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI.
 jenkins:
-  systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps ci up; a setting changed here is overwritten at the next start."
+  systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps up; a setting changed here is overwritten at the next start."
   # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/harness/managed-vps.md "The CI stack").
   numExecutors: 1
   mode: NORMAL

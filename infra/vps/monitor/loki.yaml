@@ -1,4 +1,4 @@
-# Written by `starci vps monitor up`: Loki as one process, chunks and index on its volume, the compactor
+# Written by `starci vps up`: Loki as one process, chunks and index on its volume, the compactor
 # deleting what is older than the retention (components.yaml loki.retention.hours).
 auth_enabled: false
 server:

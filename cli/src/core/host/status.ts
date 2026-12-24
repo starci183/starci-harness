@@ -18,9 +18,9 @@ export const describeMachine = (status: MachineStatus): string => {
         `machine ${status.machine} (${status.site}), roles ${status.roles.join(", ")}${status.reached ? "" : `: NOT REACHED (${status.error ?? "no answer"})`}`,
         ...(status.engine === null ? [] : [`  ${status.engine}`]),
         ...lines,
-        status.gaps.length === 0 ? "  no gap" : `  gaps: ${status.gaps.join(", ")} (starci host up --host ${status.machine} --execute brings up what is missing)`,
-        ...(status.findings.length === 0 ? [] : [`  findings: ${status.findings.join("; ")} (starci host up --host ${status.machine} --execute updates an owned service; an adopted one is reported only)`]),
-        ...(status.leftovers.length === 0 ? [] : [`  leftovers: ${status.leftovers.join(", ")}: no role turns it on, its job is still registered (starci host up --host ${status.machine} --execute removes it)`]),
+        status.gaps.length === 0 ? "  no gap" : `  gaps: ${status.gaps.join(", ")} (starci vps up ${status.machine} --execute brings up what is missing)`,
+        ...(status.findings.length === 0 ? [] : [`  findings: ${status.findings.join("; ")} (starci vps up ${status.machine} --execute updates an owned service; an adopted one is reported only)`]),
+        ...(status.leftovers.length === 0 ? [] : [`  leftovers: ${status.leftovers.join(", ")}: no role turns it on, its job is still registered (starci vps up ${status.machine} --execute removes it)`]),
         ...endpoints,
     ].join("\n")
 }

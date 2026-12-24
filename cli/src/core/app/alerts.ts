@@ -237,7 +237,7 @@ export const appAlertsVerb = defineVerb({
         if (flags.action !== "discover-chat") throw new UsageError(`starci app alerts takes setup or discover-chat; ${flags.action} is not it`)
         const root = appRootOf(context.cwd)
         const found = await discoverAlertChat(root, unitOf(root, flags.env), flags.chat, { ...(await appStore(root)), fetcher: fetch, config: loadTelegram() })
-        return { data: { file: found.file, chat: { id: found.chat, name: found.name } }, message: `alerts: the chat ${found.name} is sealed as ${ALERT_BOT_KEYS.chat} in ${found.file}; the next vps monitor up routes ${unitOf(root, flags.env)}'s alerts to it` }
+        return { data: { file: found.file, chat: { id: found.chat, name: found.name } }, message: `alerts: the chat ${found.name} is sealed as ${ALERT_BOT_KEYS.chat} in ${found.file}; the next vps up routes ${unitOf(root, flags.env)}'s alerts to it` }
     },
 })
 
@@ -264,6 +264,6 @@ const runSetup = async (context: VerbContext, flags: { readonly env: string; rea
     ]
     return {
         data: { env: unit, member: setup.member, owner: setup.owner, bot: setup.bot, tokenSealed: setup.tokenSealed, configChanged: setup.configChanged },
-        message: `alerts: ${done.join("; ")}.\n${start}\nThe next vps monitor up routes ${unit}'s alerts to the server's monitor bot, which connects the chat when ${setup.owner} writes to the bot and posts the alerts that waited.`,
+        message: `alerts: ${done.join("; ")}.\n${start}\nThe next vps up routes ${unit}'s alerts to the server's monitor bot, which connects the chat when ${setup.owner} writes to the bot and posts the alerts that waited.`,
     }
 }

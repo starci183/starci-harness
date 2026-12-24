@@ -7,7 +7,7 @@ entries:
     title: Loki
     why: "the log store of the monitoring stack"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: loki, image: {image: grafana/loki, pin: loki}, toggle: "monitor.components.loki"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: loki, image: {image: grafana/loki, pin: loki}, toggle: "monitor.components.loki"}
     ui: {service: loki, port: 3100, auth: basic}
     sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_loki 1/1"}
@@ -18,7 +18,7 @@ entries:
     title: Alloy
     why: "the collector: logs of every stack, the OTLP receiver once Tempo is on; on k3s the agents (monitor-agent) run it as a DaemonSet"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: alloy, image: {image: grafana/alloy, pin: alloy}, toggle: "monitor.components.alloy"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: alloy, image: {image: grafana/alloy, pin: alloy}, toggle: "monitor.components.alloy"}
     health: {note: "starci-monitor_alloy 1/1"}
     backup: []
     monitor: {dashboard: logs, alerts: [TargetDown]}
@@ -27,7 +27,7 @@ entries:
     title: Tempo
     why: "the trace store; Alloy and the otel collector forward OTLP to it"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: tempo, image: {image: grafana/tempo, pin: tempo}, toggle: "monitor.components.tempo"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: tempo, image: {image: grafana/tempo, pin: tempo}, toggle: "monitor.components.tempo"}
     ui: {service: tempo, port: 3200, auth: basic}
     sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_tempo 1/1"}
@@ -38,7 +38,7 @@ entries:
     title: Pyroscope
     why: "continuous profiling of the services that push their profiles"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: pyroscope, image: {image: grafana/pyroscope, pin: pyroscope}, toggle: "monitor.components.pyroscope"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: pyroscope, image: {image: grafana/pyroscope, pin: pyroscope}, toggle: "monitor.components.pyroscope"}
     ui: {service: pyroscope, port: 4040, auth: basic}
     sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_pyroscope 1/1"}
@@ -49,7 +49,7 @@ entries:
     title: GlitchTip
     why: "Sentry-compatible error tracking of the apps, with its own postgres and redis inside the monitoring stack"
     platforms: [swarm]
-    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: glitchtip, image: {image: glitchtip/glitchtip, pin: glitchtip}, toggle: "monitor.components.glitchtip (and glitchtip-worker, glitchtip-postgres, glitchtip-redis)"}
+    install: {by: owner-verb, verb: "starci vps up", stack: starci-monitor, service: glitchtip, image: {image: glitchtip/glitchtip, pin: glitchtip}, toggle: "monitor.components.glitchtip (and glitchtip-worker, glitchtip-postgres, glitchtip-redis)"}
     ui: {service: glitchtip, port: 8000, auth: app}
     sso: {mode: oidc, callback: /accounts/oidc/keycloak/login/callback/}
     health: {path: /_health/, note: "starci-monitor_glitchtip and its worker 1/1; mail needs the owner's SMTP (EMAIL_URL) sealed in the server file"}

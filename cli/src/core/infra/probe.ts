@@ -142,7 +142,7 @@ export type EdgeRecords = ReadonlyMap<string, readonly string[]> | string
  */
 export const judgeEdge = (server: Pick<ManagedServer, "id" | "host" | "ingress">, binds: readonly string[], records: EdgeRecords): DoctorFinding[] => {
     const address = edgeAddressOf(server)
-    const fix = `\`starci vps edge address ${server.id} <address Traefik binds> --execute\``
+    const fix = `\`starci vps up ${server.id} --service edge.traefik --ip <address Traefik binds> --execute\``
     const served = traefikServes(binds, address)
     const addressFinding: DoctorFinding =
         binds.length === 0

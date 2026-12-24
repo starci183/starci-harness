@@ -16,7 +16,7 @@ import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 
 /**
- * `starci host backup status|run|login` and what `host up --host local` needs of the service `backup.pull` (contexts/harness/managed-vps.md
+ * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/harness/managed-vps.md
  * "Backup copies"). The registry password of each app is sealed to the owner key in this machine's sealed file and opened in memory only.
  */
 
@@ -139,7 +139,7 @@ const login = async (settings: BackupSettings, execute: boolean): BackupResult =
 /** `starci host backup status|run|login`: the encrypted database copies this machine keeps under its role `backup`. */
 export const hostBackupVerb = defineVerb({
     path: ["host", "backup"],
-    summary: "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `host up --host local --execute`",
+    summary: "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `vps up local --execute`",
     effect: "host",
     roles: ["owner"],
     schema: "starci/host-backup",

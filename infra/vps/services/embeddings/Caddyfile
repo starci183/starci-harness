@@ -1,4 +1,4 @@
-# The gate of the shared embeddings server of a managed VPS (`starci vps service up <id> --service embeddings`),
+# The gate of the shared embeddings server of a managed VPS (`starci vps up <id> --service embeddings`),
 # the only way in from the network {{network}} the opted-in app services join. The host's gate with
 # its upstream moved from the host's Ollama to the `model` service of this stack. It serves three routes and nothing else:
 #   POST /v1/embeddings   the OpenAI-compatible embeddings call

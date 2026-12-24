@@ -1,5 +1,5 @@
 /**
- * The config of the monitor bot (`/app/config.json`, a swarm config `vps monitor up` writes and the server fills): the stack's addresses and
+ * The config of the monitor bot (`/app/config.json`, a swarm config `vps up` writes and the server fills): the stack's addresses and
  * one entry per app bot. A bot's token is a swarm secret read by file; its admins (and, for a legacy member, its owner chat) are filled on
  * the server from the app's sealed alert member (ALERTS_TELEGRAM_ADMIN_IDS, ALERTS_TELEGRAM_CHAT_ID). An entry names its owner by the plain
  * Telegram username of `monitoring.alerts.telegram.owner` instead: the bot learns that user's chat when he writes to it (owners.ts). Read and

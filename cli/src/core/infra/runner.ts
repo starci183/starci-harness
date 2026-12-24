@@ -9,7 +9,7 @@ import { megabytes } from "./services.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci host up --host <name>`
+ * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci vps up <name>`
  * (contexts/harness/managed-vps.md "GitHub Actions runners"). The runners share a box with any other role because their user is never in the
  * host's docker group: each job talks to a rootless Docker of that user alone, every process of the user runs in its systemd slice under the caps
  * of infra/vps/policy.yaml `runner.capacity`, and its home is a loop-mounted disk image of its own. This module holds the pure half: the settings, the

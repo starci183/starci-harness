@@ -42,7 +42,7 @@ void test("the CI stack renders Jenkins alone: its service, config as code, pinn
     const rendered = renderCi(target)
     assert.deepEqual(Object.keys(rendered.files).sort((left, right) => left.localeCompare(right)), ["jenkins/jenkins.yaml", "jenkins/plugins.txt", "stack.yml"], "no Prometheus, Grafana or Alertmanager file")
     for (const [rel, text] of Object.entries(rendered.files)) assert.doesNotMatch(text, /\{\{[A-Za-z0-9_.-]+\}\}/, `${rel} holds an unfilled token`)
-    assert.match(rendered.files["stack.yml"] ?? "", /^# Written by `starci vps ci up`: /)
+    assert.match(rendered.files["stack.yml"] ?? "", /^# Written by `starci vps up`: /)
     assert.doesNotMatch(rendered.files["stack.yml"] ?? "", /starci-monitor|starci_monitor|STARCI_MON_/, "the stack file names nothing of the monitoring stack")
     const door = rendered.doors.find((one) => one.component === "jenkins")
     const host = (door?.url ?? "").replace("https://", "")
@@ -96,11 +96,11 @@ void test("the CI stack renders Jenkins alone: its service, config as code, pinn
     assert.equal((parse(local.files["jenkins/jenkins.yaml"] ?? "") as typeof casc).unclassified.location.url, "http://localhost:3304/")
 })
 
-void test("vps ci up plans its own network and stack under /opt/starci/ci, the password on the step's stdin, and names the door to open", () => {
+void test("vps up plans its own network and stack under /opt/starci/ci, the password on the step's stdin, and names the door to open", () => {
     const target = { kind: "server", server } as const
     const rendered = renderCi(target)
     const plan = monitorUpPlan(policy, target, rendered, monitorBudget(components, selected), "/opt/starci/ci", "ci")
-    assert.equal(plan.verb, "ci up")
+    assert.equal(plan.verb, "ci stack")
     assert.deepEqual(plan.steps.map((step) => step.id), ["ci-network", "ci-stack"])
     const [network, stack] = plan.steps
     assert.ok(network !== undefined && stack !== undefined)
@@ -118,7 +118,7 @@ void test("vps ci up plans its own network and stack under /opt/starci/ci, the p
     const monitor = loadMonitorComponents(policy, infraDir)
     const defaults = selectComponents(monitor)
     const monitorPlan = monitorUpPlan(policy, target, renderMonitor(policy, monitorDir(policy, infraDir), monitor, defaults, monitorImages(monitor, defaults, infraDir), { target, alertBots: [] }), monitorBudget(monitor, defaults), "/opt/starci/monitor")
-    assert.deepEqual([monitorPlan.verb, ...monitorPlan.steps.map((step) => step.id)], ["monitor up", "monitor-network", "monitor-stack"])
+    assert.deepEqual([monitorPlan.verb, ...monitorPlan.steps.map((step) => step.id)], ["monitor stack", "monitor-network", "monitor-stack"])
     assert.match(monitorPlan.steps[1]?.script ?? "", /export STARCI_MON_GRAFANA="starci_monitor_grafana_\$\(printf '%s' "\$MONITOR_GRAFANA_PASSWORD"/)
     assert.match(monitorPlan.steps[1]?.script ?? "", /--label starci\.monitor=secret/)
     assert.doesNotMatch(monitorPlan.steps[1]?.script ?? "", /jenkins/i)

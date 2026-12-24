@@ -1,7 +1,7 @@
 # The shared embeddings server of a managed VPS: ONE per server, CPU only, shared by every app environment that opts in.
-# Read by cli/src/core/infra/services.ts (`starci vps service up|status|down|grant <id> --service embeddings`); contexts/project/shared-services.md.
-# It is the on.remote placement of `starci.embed` in infra/roles.yaml: `starci host up --host <name> --execute` deploys it on a machine whose
-# roles turn starci.embed on, through `vps service up`.
+# Read by cli/src/core/infra/services.ts (`starci vps up|down|doctor|grant <id> --service embeddings`); contexts/project/shared-services.md.
+# It is the on.remote placement of `starci.embed` in infra/roles.yaml: `starci vps up <name> --execute` deploys it on a machine whose
+# roles turn starci.embed on, through `vps up`.
 #
 # The model is pinned: ollama `qwen3-embedding:4b` at its native 2560 dimensions, manifest digest df5bd2e3c74c..., the exact model every machine
 # serving starci.embed runs (infra/roles.yaml). A different
