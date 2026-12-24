@@ -1,4 +1,4 @@
-when: "you add or raise a library, an app takes a new version of the harness or of a `@starci` package, or one of its tool settings changes (lint, types, format, git hooks)"
+when: "you add or raise a library, an app takes a new version of the harness or of a `@starci` package, or one of its tool settings changes (lint, types, format, git hooks). The app's own `version`, raised alone, is none of these: it is the request for a release (`release/train/app-release`)"
 paths:
   - "<app>/**/{package,package-lock,tsconfig,nest-cli}.json"
   - "<app>/**/tsconfig.*.json"

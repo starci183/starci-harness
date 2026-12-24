@@ -12,7 +12,7 @@ steps:
   - run: starci host doctor    # what runs of the services of this computer
   - do: "a service is down: `starci host up <id>`, or all of them with `--stack starci`; the monitor is `monitor`; to stop one, `starci host down <id>`. The services its roles turn on:
       `starci vps up local`, dry, then with `--execute`; a role more, or less, first: `starci host config set settings.machines.local.roles +<role>`, or `-- -<role>`. Their schedules:
-      `starci host install --execute` once, `starci host uninstall` takes them away"
+      `starci host install --execute` once, `starci host uninstall --execute` takes them away"
   - do: "a drive is nearly full: `starci lane prune-installs`, `starci lane gc` and `starci lane reap --temp`, each dry, read what would go, then with `--execute`; `starci lane remove
       <worktree> --execute` for a landed lane of your own. The disk of Docker shrinks only by the owner's hand (`machine/computer/docker-disk`)"
   - do: "a run nobody owns any more holds memory or a lock: `starci lane reap`, dry, then with `--execute`. One that must be ended, as the last resort: `starci lane kill <id>` shows what

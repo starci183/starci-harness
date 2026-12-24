@@ -13,7 +13,7 @@ steps:
       and go on. More than one fits: ask which, naming them. None fits: it is not registered"
   - do: "its file `.config/vps/<id>.yaml` is missing: copy it there from the folder that has it, or write it by `machine/vps/install-file`; `starci vps plan <id>` then checks it without reaching the server"
   - do: "the server is not registered: the owner adds it, `starci vps add <id> --host <address> --user <login> --roles <r1,r2>`; one that only takes a password is added without roles,
-      `starci vps add <id> --host <address> --os <os> --provider <name> --generate-key`, and the owner pastes the printed key into its
+      `starci vps add <id> --host <address> --os <os> --provider <name> --generate-key`, dry, then with `--execute`, and the owner pastes the printed key into its
       `authorized_keys` through the provider's console or the panel. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
   - do: >-
       it is registered and its entry has to change: `starci host config set <key> <value>`, one key a call, each key below `settings.machines.<id>`. Roles:
@@ -30,7 +30,7 @@ steps:
       `starci vps bootstrap <id>` (users, ssh, firewall, Docker);
       `starci vps up <id>`, with `--service <name>` for one alone (what its roles turn on, monitoring, runners and shared services too), and on a box with several addresses `--service edge.traefik --ip <ip>`;
       `starci vps restart <id> --service <name>`; `starci vps down <id> --service <name>`;
-      `starci vps domain add <id> <name> --to <target>` (`list`, `remove`), after the owner's `starci vps cloudflare set-token --account <account id>`;
+      `starci vps domain add <id> <name> --to <target>` (`list`, `remove`), after the owner's `starci vps cloudflare set-token --account <account id> --execute`, which asks for the token;
       `starci vps grant <id> --app <path> --env <env>/<stack>` and `starci vps revoke <id> --app <path> --env <env>/<stack>` (access of a project, or with `--service` the key of a shared service);
       `starci vps deploy-key rotate <id> --member <file>`, after a green deploy `retire` with `--fingerprint <old>`;
       `starci vps build-key add <id> --repo <owner>/<name>` (`list`, `remove`); `starci vps seal <id> --member <file> --key <KEY> --armor <file>` (a value the server made);
