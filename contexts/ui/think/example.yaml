@@ -4,8 +4,12 @@ answer: 'The request was "opening hours: the week, the special days, the notice,
 data:
   lang: yaml
   code: |
+    schema: 2
     kind: page
     title: Opening hours
+    area: branch
+    source: apps/web/src/app/branch/hours
+    at: /branch/hours
     purpose: The branch manager, phone in hand between two customers, twice a month when a holiday is near
     questions: ["Are we open now, and until when?", "Is the next holiday right?"]
     parts:
@@ -37,4 +41,5 @@ data:
       holiday-near: { title: A day has no hours, has: [holiday, now, week], leads: holiday }
     considered:
       - { option: A table of seven days, chosen: false, why: Nobody compares days }
+    review: null
 see: [ui/think/noun-or-question, ui/think/leads]
