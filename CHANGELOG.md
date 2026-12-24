@@ -5,7 +5,6 @@ Earlier history is in git.
 ## Unreleased
 
 - Fixed: a landing no longer says that dev CI is watched when no run exists. It looks for the run of the landed commit and prints its id, starts `ci.yml` itself where a push of the branch starts none and the workflow has `workflow_dispatch`, and otherwise says there is none; the watcher then ends red after three minutes instead of waiting. A commit a newer push replaced is `superseded` at once.
-- Changed: the CLI and hfs lints refuse `Math.random` (Sonar S2245); the lock jitter and the preflight pod suffix come from node:crypto.
 - Changed: what is put on a machine moved from `ops/` to `infra/` (`roles.yaml`, `catalog/`, `host/`, `vps/`); `telegram.yaml` and the example server file are in `.config.example/`, and the SOPS recipients are the one file `@starci/hfs` ships. `STARCI_OPS_DIR` is `STARCI_INFRA_DIR`. The files put on a server no longer name their repository path, so `vps monitor|ci|service up` and the drift reports show one change per server. A machine running the host stack removes its containers before it takes this version (`ops/host/stack` is mounted by three of them).
 
 - Changed: the check data lives in `contexts/checks/` (with `uat.yaml`) and the hotfix limits in `contexts/authority/hotfix.yaml`; `contexts/checks/README.md` owns the three tiers and the gates. `STARCI_POLICY_DIR` and the per-project `policy/` overlay are gone. The Playwright image is pinned by digest in `contexts/stack/pins.yaml`.
@@ -45,6 +44,10 @@ Earlier history is in git.
 - Added: `starci app draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
 - Added: the choices between components are files, `contexts/ui/pick/` one per choice, from what a screen needs to its component; each family's generated `pick.md` lists them, and an agent reads them as they are.
 - Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
+
+## 1.0.28 - 2026-12-24
+
+- Changed: the worktree lock retry draws its jitter from node:crypto (Sonar S2245), and the CLI lint refuses Math.random outside specs, so Sonar's new-code security gate on main is held before it.
 
 ## 1.0.27 - 2026-12-24
 

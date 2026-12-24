@@ -61,6 +61,10 @@ Versioned history starts at beta; earlier history is in git.
 - The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
 - Pins Grammar 0.64.127 and gallery 0.1.72; the `@dicebear` pins are gone, because Grammar no longer ships it.
 
+## 6.18.79 - 2026-12-24
+
+- Changed: the k3s preflight names its probe pod with a suffix from node:crypto (Sonar S2245), not Math.random.
+
 ## 6.18.78 - 2026-12-24
 
 - Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
