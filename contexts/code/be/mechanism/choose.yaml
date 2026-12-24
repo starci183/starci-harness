@@ -29,7 +29,8 @@ rows:
   - when: events and read models change apart
     then: "event classes with a version that only add: `code/be/event-bus/event-class`"
   - when: old and new code run side by side
-    then: "contracts that only add, migrations that expand before they contract: `code/be/migration/apply`, `code/be/services/evolve`"
+    then: "contracts that only add, migrations that expand before they contract: `code/be/migration/apply`, `code/be/transport/evolve`,
+      `code/be/services/evolve`"
 why: A mechanism taken for its name costs state and failure modes and guarantees nothing; a missing one is a race no serial test shows.
 held: [ "review: the pattern and the shape of each are held by the rules of its own file" ]
 see: [ code/be/mechanism/pattern, code/be/mechanism/more, code/be/mechanism/record ]

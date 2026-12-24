@@ -9,4 +9,4 @@ never:
   - rename the column in place
 why: During a rollout the old build writes only the old column and the new build only the new one; the database alone sees both.
 held: [ "db-migration-destructive: R259", "review: a spec that applies the chain proves the trigger, which `code/be/persistence/drift` does not compare" ]
-see: [ code/be/migration/drop, code/be/persistence/drift ]
+see: [ code/be/transport/evolve, code/be/migration/drop, code/be/persistence/drift ]

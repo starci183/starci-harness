@@ -1,0 +1,15 @@
+ask: How does a published operation or field change without breaking the web that is still open?
+answer: It only adds. What goes away goes one release after the last front end that uses it.
+rows:
+  - when: a field or an operation gets another name
+    then: "the new one is added beside it and both answer the same for one release, the old one with a `deprecationReason` that names the new; the front end
+      moves in the change that adds it, and the next release takes the old one away"
+  - when: an input field gets another name
+    then: "for one release both are accepted, both optional, and the new one wins"
+  - when: an input becomes required, or a new one is
+    then: "for one release it is optional and the operation does without it as before; the front end sends it at once; the next release requires it"
+  - { when: a field changes its type or its meaning, then: "it is a new field with another name" }
+  - { when: the contract is REST and pinned, then: "the same, or a new major: `code/be/transport/openapi`" }
+why: A tab opened before the release goes on sending the old documents to the new back end.
+held: [ "rest-contract-breaking: R177", "review: a GraphQL schema has no pin to compare with" ]
+see: [ code/be/migration/rename-column, code/be/services/evolve, code/fe/transport/wire-types ]

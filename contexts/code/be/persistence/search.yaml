@@ -1,0 +1,12 @@
+ask: How does a search find a name or a text people wrote?
+answer: "With or without its accents and in any case: `bay` finds `Bảy`, and `dat` finds `Đạt`. The database folds both sides by one
+  function of the app (`code/be/migration/fold-text`): the query compares the folded column with the folded term."
+rows:
+  - when: a short text (a name, a title), found by any part of it
+    then: "`LIKE` between two `%`, the wildcards of the term escaped; a trigram index (`pg_trgm`) on the same expression where the tenant alone leaves many rows"
+  - when: a long text, found by its words
+    then: "`to_tsvector('simple', app_fold(text)) @@ to_tsquery('simple', ...)`, with a GIN index on the same expression"
+  - { when: "a code, a phone number or an e-mail address", then: "its own normal form, compared as that; nothing to fold" }
+why: People type names without accents, and `ILIKE` ignores the case only.
+held: [ review, "query-needs-limit: R69", "db-config-ext: R259" ]
+see: [ code/be/migration/fold-text, code/be/persistence/read-write, code/fe/data/search ]

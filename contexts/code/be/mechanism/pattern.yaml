@@ -2,6 +2,7 @@ ask: When may code use a mechanism that needs a pattern?
 answer: When `sides.be.patterns` of `hfs.json` names the pattern. An app that does not name it yet may still have it; it only is the first to need it.
 rows:
   - when: the pattern is not named yet
-    then: "the change that needs it names it and lays its platform folder down, in the same lane; it takes no lesser mechanism instead"
+    then: "the change that needs it names it and lays its platform folder down, in the same lane, by the command `flows/be` names or, where it names none, by hand from the truths of
+      that pattern; it takes no lesser mechanism instead"
   - { when: a trigger kind is used for the first time, then: "its pattern and the kind itself: `code/be/folder/feature`" }
 held: [ "slot-undeclared: R01", "kind-declaration: R179", "proof-lane: R155" ]

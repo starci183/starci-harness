@@ -9,6 +9,9 @@ rows:
   - { when: "`<db>_readonly`", then: "LOGIN; `select` only, for reports, support and a replica" }
   - { when: "`<db>_cdc`, only when `databases.<name>.cdc` declares its tables", then: LOGIN and REPLICATION; reads exactly those }
   - { when: the superuser `postgres`, then: bootstrap and backup only; no app and no deploy step connects as it }
+  - when: a migration, a grant or a policy names a role
+    then: "the name `hfs.json` declares for it (`databases.<name>.roles`, such as `app`), where it does; the names here are only the default:
+      `code/be/database/role-names`"
 why: A bug or an injection can do only what its role can.
 held: [ "db-app-role: R255", "db-public-schema: R458" ]
 see: [ code/be/database/role-names, code/be/database/cdc, code/be/database/row-security ]

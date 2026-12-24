@@ -1,6 +1,11 @@
 ask: How is a long chain of migrations made one?
-answer: Once, by a reset the app declares in `db.baselineReset` of `hfs.json`, `{ baseline, ruling, date, reason }`, while the new file is not on the
-  base yet. The file starts with `-- starci:baseline-reset <ruling>`, is the old chain joined source by source, and replaces that chain and its
-  archive; no older file stays. On the base the declaration is spent. Otherwise an archived chain keeps one baseline and is never edited.
+rows:
+  - when: no environment holds data to keep, and the owner rules that the history goes too
+    then: "a reset (`project/data/reset-baseline`): `db.baselineReset` of `hfs.json`, `{ baseline, ruling, date, reason }`, declares it while the new file is
+      not on the base yet. The file starts with `-- starci:baseline-reset <ruling>`, is the old chain joined source by source, and replaces that chain and
+      its archive. On the base the declaration is spent"
+  - when: only production starts empty, and the history stays
+    then: "a squash (`project/data/squash-empty-production`): the chain goes to the archive, which keeps one active baseline and is never edited"
+  - { when: a database holds data to keep, then: "it is not: the chain stays, and new migrations follow it" }
 held: [ "db-baseline-shape: R257", "db-migration-shape: R213", "db-key-shape: R431" ]
-see: [ project/data/reset-baseline ]
+see: [ project/data/reset-baseline, project/data/squash-empty-production ]

@@ -1,0 +1,11 @@
+ask: Where does the search of a list run?
+rows:
+  - when: "the list loads by pages, or may grow past one"
+    then: "in the database (`code/be/persistence/search`): the term is an argument of the read and stands in its key, so the list starts at its first page again"
+  - when: "the list is short and wholly loaded"
+    then: "it may run in the browser, by the same rule: both sides through one pure function of the app that lowers the case, takes the accents off (`normalize(\"NFD\")`
+      without `\\p{M}`) and reads `đ` as `d`"
+never: [a search over the one page that is loaded, "a comparison with `toLowerCase()` alone", a second folding function]
+why: A search over a loaded page answers "nothing" for a row that lies on the next one.
+held: [review]
+see: [code/be/persistence/search, code/fe/data/load-more, code/fe/data/cache-key]

@@ -1,6 +1,14 @@
 ask: How does a list answer page by page?
-answer: "With an opaque cursor: it takes `PageRequest { first, after }`, `first` at most `MAX_PAGE_SIZE` of `platform/pagination`, and answers
-  `Connection<T> { nodes, pageInfo { endCursor, hasNextPage } }`. The service reads `first + 1` rows after the key in a total order (`created_at DESC,
-  id DESC`) through `readConnection`, which refuses a foreign cursor. No `skip`, `offset` or page number."
+answer: "With an opaque cursor: it takes `PageArgs { first, after }`, `first` bounded, and answers `<X>Connection { nodes, pageInfo { endCursor, hasNextPage } }`.
+  The service reads `first + 1` rows after the cursor in the order of the list, made total by `id` as its last key. No `skip`, `offset` or page number, nor an
+  `after` that counts rows."
+rows:
+  - { when: the list has no order of its own, then: "`created_at DESC, id DESC`" }
+  - when: the business gives it an order (the most urgent, a position, a name)
+    then: "each key of that order is a column or an expression the database compares and an index covers, and the cursor holds the value of every key"
+  - { when: the screen shows how many there are, then: "a `total` beside `nodes`, counted under the same filter" }
+  - { when: a cursor is not one of this list, then: "it is refused as invalid input" }
+  - { when: the app has no code for cursors yet, then: "it stands once, in `platform/pagination`, written with the first list that pages" }
 why: Pages by offset shift while others write and cost more the deeper they go.
-held: [ "no-offset-pagination: R42", "query-needs-limit: R69" ]
+held: [ "no-offset-pagination: R42, reads `find*` options and DTO names; review: `.offset()` of a query builder", "query-needs-limit: R69" ]
+see: [ code/fe/data/load-more, code/fe/data/board, code/be/transport/openapi-operation ]

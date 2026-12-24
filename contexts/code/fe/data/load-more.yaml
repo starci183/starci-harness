@@ -8,4 +8,4 @@ rows:
   - { when: the next page fails, then: "the rows that are there stay" }
 why: A list that raises its `limit` reads every row again at each step and stops at the ceiling of the server.
 held: ["swr-only-in-family: R285", "review: a list that raises its `limit`, in a change that touches it"]
-see: [code/be/api-auth/page, code/fe/data/cache-key, ui/use/list-table/next-page]
+see: [code/be/api-auth/page, code/fe/data/board, code/fe/data/cache-key, ui/use/list-table/next-page]
