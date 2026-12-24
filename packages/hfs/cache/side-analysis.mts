@@ -20,7 +20,10 @@ export interface SideAnalysisJob { readonly analysis: SideAnalysis; readonly ans
 export type SideAnalysisAnswer = { readonly value: unknown } | { readonly error: string };
 
 /** The answers of the prepared analyses. `of` throws what the analysis threw. */
-export interface SideAnswers { of(step: SideAnalysis['step'], side: string): unknown }
+export interface SideAnswers { readonly entries: readonly SideAnswerEntry[]; of(step: SideAnalysis['step'], side: string): unknown }
+
+/** One answer under the name of its analysis, `<step> <side>`: plain data, so the answers can be handed to another process. */
+export type SideAnswerEntry = readonly [string, SideAnalysisAnswer];
 
 const WORKER = fileURLToPath(new URL('./side-analysis-worker.mjs', import.meta.url));
 
@@ -40,8 +43,14 @@ async function analyse(execute: HeavyNodeRun | undefined, repoRoot: string, anal
 /** Runs every analysis of the list, each in a child of its own, all handed over at once. */
 export async function analyseSides(execute: HeavyNodeRun | undefined, repoRoot: string, analyses: readonly SideAnalysis[]): Promise<SideAnswers> {
   const answers = await allChildren(analyses.map((analysis) => () => analyse(execute, repoRoot, analysis)));
-  const bySide = new Map(analyses.map((analysis, at) => [`${analysis.step} ${analysis.side}`, answers[at] as SideAnalysisAnswer]));
+  return sideAnswers(analyses.map((analysis, at) => [`${analysis.step} ${analysis.side}`, answers[at] as SideAnalysisAnswer]));
+}
+
+/** The answers of `entries` as the rules read them. */
+export function sideAnswers(entries: readonly SideAnswerEntry[]): SideAnswers {
+  const bySide = new Map(entries);
   return {
+    entries,
     of(step, side) {
       const answer = bySide.get(`${step} ${side}`);
       if (answer === undefined) throw new Error(`the ${step} analysis of ${side}/ was not prepared`);

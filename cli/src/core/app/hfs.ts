@@ -1,12 +1,12 @@
 import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
-import { dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
 import { hfsLimitsEnv } from "../../shared/heavy/child.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
 import { run as runHeavy, TIMED_OUT, type RunResult, type State } from "../../shared/heavy/index.js"
-import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
+import { orchestrate } from "../../shared/orchestrate/index.js"
+import type { Orchestrate } from "@starci/hfs/runtime/scripts/api/node/plan.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
 import { loadPolicy } from "../config/policy.js"
 import { hostAgeIdentity } from "../config/secret-env.js"
@@ -91,14 +91,6 @@ const parsed = (text: string): unknown => {
     }
 }
 
-/** What the CLI reads of a node child request beyond the shape of the installed @starci/hfs. */
-type NodeRequest = HeavyNodeRequest & {
-    readonly cacheMode?: "cache" | "no-cache" | undefined
-    readonly workers?: number | undefined
-    /** False for a child that rewrites sources (`--fix`): stopped part way it would leave one half written, so it is never smoked. */
-    readonly restartable?: boolean | undefined
-}
-
 /** A run of the one door as @starci/hfs reads a child: the spawn's shape, how the run ended, when it ran (epoch ms) and what it took. */
 interface ChildResult {
     readonly status: number | null
@@ -113,13 +105,13 @@ interface ChildResult {
     readonly workers?: number
 }
 
-/** A run that did not exit by itself names why: its deadline as ETIMEDOUT, a capture that was not whole as CLI_TOOL_INCOMPLETE. */
+/** A run that did not exit by itself names why: its deadline as ETIMEDOUT, which is a verdict and no interruption, a capture that was not whole as CLI_TOOL_INCOMPLETE. */
 export const childResult = (ran: RunResult): ChildResult => ({
     status: ran.exitCode,
     signal: null,
     stdout: ran.stdout,
     stderr: ran.stderr,
-    state: ran.state,
+    state: ran.reason === TIMED_OUT ? "failed" : ran.state,
     endedAt: Date.parse(ran.endedAt),
     ...(ran.startedAt === null ? {} : { startedAt: Date.parse(ran.startedAt) }),
     ...(ran.peakMb === null ? {} : { peakMb: ran.peakMb }),
@@ -129,30 +121,11 @@ export const childResult = (ran: RunResult): ChildResult => ({
         : {}),
 })
 
-/** The HFS child execution port: each Node tool of a check goes through the one door (shared/heavy) with its kind, on its own; `app check` reserves its coordinator separately. */
-export const hfsNodeRunner = (door = runHeavy): HeavyNodeRun => async (request: NodeRequest) => {
-    const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
-    const project = flag < 0 ? undefined : request.args[flag + 1]
-    // The packages lint uses the root ESLint config, but it does not lint the app sides again.
-    const packages = request.kind === "eslint" && request.args.at(-1) === "packages" && request.args.includes("--max-warnings=0")
-    return childResult(
-        await door({
-            kind: request.kind,
-            label: request.label,
-            cwd: request.cwd,
-            argv: [process.execPath, ...request.args],
-            baseEnv: request.env ?? process.env,
-            env: { NODE_OPTIONS: request.env?.NODE_OPTIONS ?? (request.env === undefined ? process.env.NODE_OPTIONS ?? "" : "") },
-            cacheMode: request.cacheMode ?? "unknown",
-            maxOutputBytes: request.maxBuffer,
-            timeoutMs: request.timeoutMs,
-            workers: request.workers,
-            restartable: request.restartable,
-            ...(packages ? { workloadDir: resolve(request.cwd, "packages") } : {}),
-            ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
-        }),
-    )
-}
+/**
+ * Runs the plan a verb of @starci/hfs hands over (`app check`, `app emit`): every step is a command of this CLI or a judge of that package, under one row of the ledger. The package
+ * names what must run and judges what comes back; it starts nothing itself.
+ */
+const planOrchestrator = (context: VerbContext, verb: HfsVerb): Orchestrate => (steps) => orchestrate(steps, { call: context.call, label: `app ${verb}`, cwd: context.cwd, kind: "check" })
 
 /** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
 export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } => {
@@ -173,7 +146,7 @@ export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (te
 }
 
 /**
- * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up), of an app check's CI-parity steps and Sonar scan and of the
+ * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up) and of the
  * rows `starci app release gate` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
  * (`appBuild`, the heaviest), never the package build the CLI's own `build` kind is. These are the app's commands: what a stop part way leaves the harness cannot
  * vouch for, so none is smoked.
@@ -230,11 +203,10 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     applyHfsEnv(context)
     const { hostIdentity = hostAgeIdentity(context.cwd), ...more } = extra
     const harness = { version: packageVersion(), ...more }
-    const runHeavyNode = hfsNodeRunner()
     const stackIo = { heavy: hfsCommandRunner() }
     const io = context.json
-        ? { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
-        : { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
+        ? { cwd: context.cwd, harness, stdin, hostIdentity, orchestrate: planOrchestrator(context, verb), stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
+        : { cwd: context.cwd, harness, stdin, hostIdentity, orchestrate: planOrchestrator(context, verb), stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
     const { main } = await import("@starci/hfs")
     const exitCode = await main([verb, ...full], io)
     const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr, ...(skew === null ? {} : { skew }) }

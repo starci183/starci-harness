@@ -1,13 +1,13 @@
-// The ESLint child of `starci app check` runs on the heap the starci CLI hands it (STARCI_ESLINT_HEAP_MB, from the eslint cap
-// of .config/heavy.yaml): a typed lint of a large back end outgrew node's default 4 GB heap. Unset, ESLint runs on node's default.
+// The ESLint child of `starci app check` is `node <file>` with nothing before the file: its heap is the CLI's to set, and what node preloads for a bound run comes in NODE_OPTIONS.
 import test from 'node:test';
 import { nativeTestNode } from './fixtures/heavy-node.mts';
+import type { HeavyNodeRequest } from '../runtime/scripts/api/node/run-node.mjs';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
-import { ESLINT_HEAP_ENV, eslintHeapArgs, runLinter } from '../lint/run.mjs';
+import { runLinter } from '../lint/run.mjs';
 
 /** A side folder whose installed `eslint` is a stand-in reporting the node flags it was started with. */
 function side(t: TestContext) {
@@ -21,30 +21,16 @@ function side(t: TestContext) {
   return root;
 }
 
-const withHeap = (t: TestContext, value: string | undefined) => {
-  const previous = process.env[ESLINT_HEAP_ENV];
-  if (value === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = value;
-  t.after(() => { if (previous === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = previous; });
-};
-
-test('the ESLint child runs on the heap the CLI sets', async (t) => {
-  withHeap(t, '8192');
-  const linted = await runLinter({ cwd: side(t), pkg: 'eslint', bin: 'eslint', args: ['--format', 'json', '.'] }, nativeTestNode);
-  assert.match(linted.results![0].messages[0].message, /--max-old-space-size=8192/u);
+test('the child is named by its file: no heap of the check, and the preload of a bound run in its environment', async (t) => {
+  const asked: HeavyNodeRequest[] = [];
+  const cwd = side(t);
+  const linted = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', bound: cwd, args: ['--format', 'json', '.'] }, async (request) => { asked.push(request); return nativeTestNode(request); });
+  const [request] = asked;
+  assert.ok(path.isAbsolute(request?.args[0] ?? ''), 'the first word is the file node runs');
+  assert.equal(linted.results?.[0].messages[0].message, '', 'the child was started with no flag of its own');
+  assert.match(String(request?.env?.['NODE_OPTIONS']), /--require "[^"\\]+bound-sys\.cjs"$/u);
+  assert.equal(request?.env?.['STARCI_LINT_BOUND'], cwd);
 });
-
-test('without the CLI the ESLint child keeps node\'s default heap', async (t) => {
-  withHeap(t, undefined);
-  const linted = await runLinter({ cwd: side(t), pkg: 'eslint', bin: 'eslint', args: ['--format', 'json', '.'] }, nativeTestNode);
-  assert.doesNotMatch(linted.results![0].messages[0].message, /max-old-space-size/u);
-});
-
-test('a heap that is not a whole positive number of MiB is ignored', () => {
-  assert.deepEqual(eslintHeapArgs({ [ESLINT_HEAP_ENV]: 'lots' }), []);
-  assert.deepEqual(eslintHeapArgs({ [ESLINT_HEAP_ENV]: '0' }), []);
-  assert.deepEqual(eslintHeapArgs({ [ESLINT_HEAP_ENV]: '8192' }), ['--max-old-space-size=8192']);
-});
-
 
 test('valid-looking partial linter json is never a completed measurement after timeout or signal', async t => {
   const cwd = side(t);

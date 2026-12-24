@@ -11,6 +11,15 @@ Versioned history starts at beta; earlier history is in git.
 - Removed: `lint/chunk.mts`, which nothing used.
 - Changed: the architecture machine and the unused-symbol rule run in node children of kind `tsc`, one per analysis and side, all handed to the runner at once. They built the TypeScript programs of both sides inside the check's own process.
 - Changed: the architecture machine no longer needs what lint judged. Its record holds every violation of the side, and those the blocking lint of the run already reports are left out when it is read, so a run with lint and one without share the record.
+- Changed: `app check` hands the CLI a plan and starts no process. Each step judges, and every command it needs is a command of the CLI (`npm exec`, `npm run`, `npm ci`) run by the CLI's one orchestrator. `main` takes the port `orchestrate` instead of `runHeavyNode` and `parityRunner`, and the check's own graph runner is gone.
+- Changed: steps that do not wait for each other run together. The generated code and the built packages are made first, by the step `prepare`, so lint and the unit run read them too: in a fresh worktree they used to judge a tree without them.
+- Changed: the rules of the structure step run in a node child of their own. They held close to 1 GB on a large app inside the check's own process, most of it outside the V8 heap.
+- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory and cores nothing booked.
+- Fixed: hashing a file reads it through one fixed buffer, and the last write of a run hashes each file once, not once per record. On a large app the check's own process grew by some 700 MB while it wrote its records.
+- Changed: the steps table shows `took` and `waited`, so a step whose children stood in the queue no longer reads as a slow one.
+- Changed: an ESLint child is `node <file>` with its heap set by the CLI alone; the preload of a bound run is in `NODE_OPTIONS`.
+- Fixed: a child that reached the deadline its step set (the boot proof) is that step's finding. It was reported as an interrupted run, and the check ended without a verdict.
+- Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
 - Removed: the CPU lanes of a check. They bounded one check only; the pool of the host books cores beside memory for all of them.
 
 ## 6.18.77 - 2026-12-23

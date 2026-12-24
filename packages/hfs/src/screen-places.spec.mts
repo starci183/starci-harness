@@ -18,7 +18,7 @@ import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, s
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
 import { bundledPresets } from '../sync/index.mjs';
-import { nativeTestNode } from './fixtures/heavy-node.mts';
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import { main } from './main.mjs';
 
 type Region = Record<string, unknown>;
@@ -226,7 +226,7 @@ test('`starci app check` refuses a lost region in both environments, on the lane
   for (const env of ['prod', 'local']) {
     let stdout = '';
     let stderr = '';
-    const code = await main(['check', '--gate', 'hfs', '--json', '--env', env], { cwd: root, presets: bundledPresets(), runHeavyNode: nativeTestNode, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: (text: string) => { stderr += text; } });
+    const code = await main(['check', '--gate', 'hfs', '--json', '--env', env], { cwd: root, presets: bundledPresets(), orchestrate: nativeOrchestrate, env: { PATH: process.env.PATH }, stdout: (text: string) => { stdout += text; }, stderr: (text: string) => { stderr += text; } });
     assert.equal(code, 1, stderr);
     const findings = (JSON.parse(stdout) as { findings: { code: string; level: string; report?: boolean }[] }).findings.filter((finding) => finding.code === 'HFS_APP_GALLERY_REGION_LOST');
     assert.deepEqual(findings.map((finding) => [finding.level, finding.report ?? false]), [['error', false]], env);

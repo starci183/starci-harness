@@ -8,7 +8,7 @@ import type { TestContext } from 'node:test';
 import { git } from '../cache/git.mjs';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
-import { HFS_FOLDER, runStructurePass, SECRETS_FOLDER, type PassResult } from '../cache/hfs-family.mjs';
+import { analyseStructure, HFS_FOLDER, judgeStructure, SECRETS_FOLDER, type PassResult } from '../cache/hfs-family.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
@@ -71,9 +71,12 @@ export function machineDouble(during?: (side: string) => void): { machine: Machi
   return { machine, calls };
 }
 
-/** The transport of a structure pass in a spec: the analyses of a side run in their real child, whatever else the pass starts is answered by `other` (an empty emit). */
+/** Both halves of the structure pass, one after the other. */
+export const structurePass = async (session: Parameters<typeof judgeStructure>[0], input: Parameters<typeof judgeStructure>[1]): Promise<PassResult> => judgeStructure(session, input, await analyseStructure(session, input));
+
+/** The transport of a structure pass in a spec: the analyses of a side and the rules run in their real child, whatever else the pass starts is answered by `other` (an empty emit). */
 export const analysisNode = (other: HeavyNodeRun = async () => ({ status: 0, signal: null, stdout: '', stderr: '' })): HeavyNodeRun => async (request) => {
-  if (request.args[0]?.endsWith('side-analysis-worker.mjs') !== true) return other(request);
+  if (!/(?:side-analysis|structure-judge)-worker\.mjs$/u.test(request.args[0] ?? '')) return other(request);
   const run = runNode(request.args, { cwd: request.cwd, env: request.env ?? process.env, maxBuffer: request.maxBuffer });
   return { status: run.status, signal: run.signal, stdout: run.stdout, stderr: run.stderr, error: run.error };
 };
@@ -94,7 +97,7 @@ export async function runPass(root: string, options: RunOptions = {}): Promise<{
   const tracked = options.tracked ?? trackedFiles(root);
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
   const { machine, calls } = machineDouble(options.during);
-  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine: options.machine ?? machine, execute: options.execute ?? analysisNode(), harness: { version: '0.0.0' } });
+  const pass = await structurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine: options.machine ?? machine, execute: options.execute ?? analysisNode(), harness: { version: '0.0.0' } });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   // What the run left on disk, read back by a fresh session: a record the flush refused (an edit during the run) is not there.

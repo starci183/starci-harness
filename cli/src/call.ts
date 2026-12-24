@@ -3,7 +3,6 @@ import { readCommandLine } from "./command-line.js"
 import { UsageError } from "./shared/errors.js"
 import { coordinate } from "./shared/heavy/index.js"
 import type { CoordinatorKind } from "./shared/heavy/index.js"
-import { heavyRules } from "./shared/heavy/host.js"
 import { STEP_FACTS } from "./shared/orchestrate/index.js"
 import type { CallCommand, Called, CommandStep, StepFacts } from "./shared/orchestrate/index.js"
 import { locateTree } from "./shared/tree.js"
@@ -21,7 +20,7 @@ export const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind 
     if (["hotfix land", "dev promote"].includes(key)) return "land"
     // Refused by name (core/slot/run.ts), so it opens no row.
     if (key === "slot run" && flags.kind === "npm") return undefined
-    if (verb.path[0] === "check" || ["app check", "app emit", "dna check", "contract check"].includes(key)) return "check"
+    if (verb.path[0] === "check" || ["dna check", "contract check"].includes(key)) return "check"
     if (["test", "release", "pkg"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
     // Each of these is one command, which judges its words and then queues for itself (shared/heavy), so a refused one opens no row.
@@ -60,9 +59,7 @@ export const callerOf = (from: { readonly cwd: string; readonly verbs: readonly 
             }
             const perform = (): Promise<VerbResult<unknown>> => verb.run(context, flags)
             const profile = profileOf(verb, flags)
-            // `app check` still judges inside its own process, so it books that, as it does when typed (main.ts).
-            const ownMb = step.command === "app check" ? heavyRules().checkMb : undefined
-            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd, ownMb }, perform)))
+            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd }, perform)))
         }
     }
     return call

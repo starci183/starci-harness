@@ -1,17 +1,11 @@
-// format-worker.mts - a worker thread of sync/format.mts: loads the repository's own prettier once and checks the batches it is sent.
-import { parentPort } from 'node:worker_threads';
-import { checkBatch, loadPrettier, type Prettier } from './format.mjs';
+// The child process of one part of the format check (format.mts): reads its job, checks its files with the repository's own prettier and writes the answer as JSON.
+import fs from 'node:fs';
+import { checkBatch, loadPrettier, type FormatAnswer, type FormatJob } from './format.mjs';
 
-let loaded: { repoRoot: string; prettier: Prettier } | undefined;
-
-parentPort?.on('message', (message: { repoRoot: string; files: string[] }) => {
-  void (async () => {
-    try {
-      if (loaded?.repoRoot !== message.repoRoot) loaded = { repoRoot: message.repoRoot, prettier: loadPrettier(message.repoRoot) };
-      const findings = await checkBatch({ repoRoot: message.repoRoot, files: message.files, prettier: loaded.prettier });
-      parentPort?.postMessage({ findings, count: message.files.length });
-    } catch (error) {
-      parentPort?.postMessage({ error: String((error as Error).message ?? error), code: (error as { code?: string }).code });
-    }
-  })();
-});
+const { repoRoot, files, answer } = JSON.parse(fs.readFileSync(process.argv[2] as string, 'utf8')) as FormatJob;
+let result: FormatAnswer;
+try { result = { findings: await checkBatch({ repoRoot, files, prettier: loadPrettier(repoRoot) }) }; } catch (error) {
+  const { message, code } = (error ?? {}) as { message?: unknown; code?: unknown };
+  result = { error: String(message ?? error), ...(typeof code === 'string' ? { code } : {}) };
+}
+fs.writeFileSync(answer, JSON.stringify(result));

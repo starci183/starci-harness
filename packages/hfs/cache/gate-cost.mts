@@ -34,8 +34,10 @@ export const FAMILY_COST: Readonly<Record<FamilyId, CostEntry>> = Object.freeze(
 /** The heavy families the fast level still runs, scoped to the lane: a red one breaks dev for everyone at once. */
 export const LANE_FAMILIES: readonly FamilyId[] = Object.freeze(['types', 'lint', 'test']);
 
-/** The steps of the check graph that belong to no family, with their cost: they run only where every family they read runs. */
+/** The steps of the check graph that belong to no family, with their cost. `prepare` and `analyses` run wherever a family that reads them does, at the fast level too; the others only where every family they read runs. */
 export const STEP_COST: Readonly<Partial<Record<StepId, CostEntry>>> = Object.freeze({
+  prepare: { cost: 'heavy', why: 'generates the code of the app and builds its workspace packages, when their stamps no longer hold' },
+  analyses: { cost: 'heavy', why: 'the parts of the hfs family below: at the fast level it only reads their records' },
   checks: { cost: 'heavy', why: 'the project checks of ext/manifest.json, the nivoos package checks, the boot entries and the distribution tools run commands' },
   coverage: { cost: 'heavy', why: 'reads the merged lcov of the whole suite' },
   ratchet: { cost: 'heavy', why: 'lints every file the branch touched' },

@@ -42,7 +42,7 @@ export interface LinterRun { results?: Dynamic[]; error?: string; graph?: GraphS
  * which the time budget of the child scales with (`eslintBudgetMinutes`, counted from its start): the typed program and the project graph of a side are built whole for a named list
  * too, so a list run of a side whose scope is known names the side's count; without `files` a list names its own count.
  */
-export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; cwd: string; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined }
+export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; cwd: string; /** The folder whose source sizes the run, when it is not `cwd`. */ workloadDir?: string | undefined; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined }
 /**
  * A journal file an ESLint list run appends its results to as it goes (cache/journal.mts): the list runner judges `batch` files at a time and appends one
  * `{ key, messages }` line per file after each batch, so a run killed part way keeps what it had judged.
@@ -72,16 +72,13 @@ const CODE_PREFIX = /^\[([A-Z][A-Z0-9_]+)\] /;
 const posix = (file: unknown): string => String(file).replace(/\\/g, '/').replace(/^\.\//, '');
 /** The typed ESLint run reads nothing above the app root: its TypeScript `sys` is bound by this preload (3.3, bound-sys.cjs). */
 const BOUND_ENV = 'STARCI_LINT_BOUND';
-const linterBoundArgs = () => ['--require', fileURLToPath(new URL('./bound-sys.cjs', import.meta.url))];
+/** The environment of a bound run: what node preloads goes in NODE_OPTIONS (slashes and quotes as it reads them), since a child is named as `node <file>`. */
+const boundEnv = (bound: string): NodeJS.ProcessEnv => ({ ...process.env, [BOUND_ENV]: bound, NODE_OPTIONS: `${process.env['NODE_OPTIONS'] ?? ''} --require "${posix(fileURLToPath(new URL('./bound-sys.cjs', import.meta.url)))}"`.trim() });
 /**
- * The heap of the ESLint child in MiB: the starci CLI sets it from its one owner, the eslint cap of .config/heavy.yaml (a typed whole-side
- * lint of a large app outgrows node's default heap). Unset, ESLint runs on node's default.
+ * The heap the CLI gives an ESLint child, in MiB, from its one owner, the eslint cap of .config/heavy.yaml. The CLI sets it on the child; here it only bounds how many files one
+ * child takes (`eslintChildFiles`).
  */
 export const ESLINT_HEAP_ENV = 'STARCI_ESLINT_HEAP_MB';
-export function eslintHeapArgs(env: NodeJS.ProcessEnv = process.env): string[] {
-  const mb = Number(env[ESLINT_HEAP_ENV]);
-  return Number.isInteger(mb) && mb > 0 ? [`--max-old-space-size=${mb}`] : [];
-}
 
 /** The ESLint list runner (eslint-list.cts, built beside this file). */
 const LIST_RUNNER = fileURLToPath(new URL('./eslint-list.cjs', import.meta.url));
@@ -105,7 +102,7 @@ class EslintHeapFailure extends Error {
 }
 
 /** A linter's json results through the app's own install, run from `cwd` (a side folder): `{ results }` or `{ error }`. The child runs while the caller goes on. */
-export async function runLinter({ cacheMode, cwd, pkg, bin, args, bound = null, list, files, graph, texts, stream, part }: LinterSpec, execute?: HeavyNodeRun): Promise<LinterRun> {
+export async function runLinter({ cacheMode, cwd, workloadDir, pkg, bin, args, bound = null, list, files, graph, texts, stream, part }: LinterSpec, execute?: HeavyNodeRun): Promise<LinterRun> {
   let entry: string;
   try {
     const manifest = createRequire(path.join(cwd, 'package.json')).resolve(`${pkg}/package.json`);
@@ -114,7 +111,6 @@ export async function runLinter({ cacheMode, cwd, pkg, bin, args, bound = null, 
   } catch {
     return { error: `${pkg} is not installed for ${cwd}` };
   }
-  const heap = pkg === 'eslint' ? eslintHeapArgs() : [];
   // A named list, or a run that hands its project graph out, goes through the list runner: the job is a file it reads (ESLint lints all of it in one
   // process, no command line holds a path), the whole side is the list `.`, and the graph snapshots come back in a file beside the job.
   const listed = pkg === 'eslint' && (list !== undefined || graph !== undefined || texts !== undefined) ? makeTempDir('starci-eslint-') : null;
@@ -130,11 +126,11 @@ export async function runLinter({ cacheMode, cwd, pkg, bin, args, bound = null, 
   let run: HeavyNodeResult;
   let handed: GraphSnapshotParts | undefined;
   try {
-    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(args.includes('--fix') ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: Math.round(budget * 60_000) }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
+    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: childArgs, cwd, workloadDir, maxBuffer: 64 * 1024 * 1024, ...(args.includes('--fix') ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: Math.round(budget * 60_000) }), ...(bound ? { env: boundEnv(bound) } : {}) });
     // Windows exits an aborted node with a code; elsewhere it is a signal, which the CLI answers as an incomplete run with what the child wrote.
     const aborted = child.error === undefined ? child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2) : child.error.code === 'CLI_TOOL_INCOMPLETE';
     if (pkg === 'eslint' && aborted && V8_HEAP.test(child.stderr)) {
-      throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`);
+      throw new EslintHeapFailure('ESLint exhausted its V8 heap');
     }
     run = completedNode(child, `${pkg} in ${path.basename(cwd)}/ (${texts === undefined ? `${String(count ?? 'all')} file(s)` : `the lint ratchet, ${String(texts.length)} text(s)`})`);
     handed = snapshotFile === null ? undefined : readGraphSnapshots(snapshotFile);
@@ -425,7 +421,7 @@ async function launchEslint({ app, repoRoot, opts, changed, existing, run = runL
     // child would build the whole TypeScript program again); the whole side is a single directory argument. Either child builds the typed program
     // and the project graph of the whole side, so its liveness budget scales with the side's scope when the caller knows it, never with the diff alone.
     const programFiles = known?.length ?? expected.length;
-    const named = part === undefined ? {} : { part };
+    const named = { ...(part === undefined ? {} : { part }), ...(packages ? { workloadDir: path.join(repoRoot, PACKAGES) } : {}) };
     const launch = Promise.resolve().then(() => run(changed ? { cwd, pkg: 'eslint', bin: 'eslint', args: head, list: sources, files: programFiles, bound: repoRoot, ...named, ...(graph === undefined ? {} : { graph }), ...(stream === undefined ? {} : { stream }) } : { cwd, pkg: 'eslint', bin: 'eslint', args: [...head, packages ? PACKAGES : '.'], files: programFiles, bound: repoRoot, ...named, ...(graph === undefined ? {} : { graph }) }));
     launches.push({ side, cwd, expected, run: launch.catch(spawnFailure) });
   }

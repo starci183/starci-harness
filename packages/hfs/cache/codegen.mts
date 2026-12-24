@@ -1,6 +1,6 @@
 // codegen.mts - the app's code generation that type programs read (contexts/project/check-cache.md, "Which step reuses what", the `types` step). The convention is the one
 // every app command already uses (`npm run codegen`, as the dev and build scripts and the CI build steps run it): a root `package.json` script named `codegen`. Its outputs are
-// untracked (a gitignored `__generated__` folder), so a fresh tree has none and tsc would report every import of them. The types step runs it before the first program, skipping
+// untracked (a gitignored `__generated__` folder), so a fresh tree has none and tsc would report every import of them. The `prepare` step runs it before any program is read (prepare.mts), skipping
 // it while its stamp (the tracked files it can read: `package.json`, the lockfile, `*.graphql`/`*.gql`, anything under a folder named `graphql`, `contracts`, `scripts`
 // or `codegen`, and any `codegen*` file) is unchanged and every output it produced is present. The stamp is host state in the untracked tool cache. A program's key holds the
 // hash of each generated file under its folder (generatedInputs), so a change in the inputs that changes the output re-keys the programs that read it.
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { combineHashes } from './hash.mjs';
 import { git } from './git.mjs';
-import { shellArgv, type ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 import type { CheckSession, ContentIndex } from './types.mjs';
 
 /** The failure code of a code generation that fails. */
@@ -59,8 +59,8 @@ export interface CodegenResult {
 
 const tailOf = (text: string): string => text.split('\n').map((line) => line.trim()).filter(Boolean).slice(-5).join(' | ').slice(0, 600);
 
-/** Runs `npm run codegen` from the app root through the governor's command port unless its stamp is unchanged and its outputs are all present. */
-export async function runCodegen(options: { readonly session: CheckSession; readonly repoRoot: string; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: ParityRun }): Promise<CodegenResult> {
+/** Runs `npm run codegen` from the app root as a step of the check's plan unless its stamp is unchanged and its outputs are all present. */
+export async function runCodegen(options: { readonly session: CheckSession; readonly repoRoot: string; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<CodegenResult> {
   const { session, repoRoot, toolCacheDir, env, run } = options;
   if (codegenScript(repoRoot) === undefined) return { state: 'none' };
   const key = codegenInputKey(session.index);
@@ -69,7 +69,7 @@ export async function runCodegen(options: { readonly session: CheckSession; read
   try { held = JSON.parse(fs.readFileSync(stamp, 'utf8')) as typeof held; } catch { /* no stamp */ }
   const outputs = Array.isArray(held.outputs) ? held.outputs.filter((file): file is string => typeof file === 'string') : [];
   if (held.key === key && outputs.every((file) => fs.existsSync(path.join(repoRoot, file)))) return { state: 'skipped' };
-  const result = await run({ kind: 'build', label: 'app check types codegen', cwd: repoRoot, argv: shellArgv('npm run codegen --silent', process.platform, env), env });
+  const result = await run({ kind: 'build', label: 'app check types codegen', cwd: repoRoot, argv: ['npm', 'run', 'codegen'], env });
   if (result.status !== 0 || result.error !== undefined) return { state: 'failed', message: `\`npm run codegen\` failed (exit ${String(result.status)}): ${result.error?.message ?? tailOf(`${result.stdout}\n${result.stderr}`)}` };
   fs.mkdirSync(path.dirname(stamp), { recursive: true });
   fs.writeFileSync(stamp, `${JSON.stringify({ key, outputs: generatedFiles(repoRoot) })}\n`);

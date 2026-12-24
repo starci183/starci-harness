@@ -195,7 +195,14 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
     return out;
   };
   /** A file edited while the run read it gets no record: the records that still match the tree. */
-  const settledRecords = (records: readonly CacheRecord[]): CacheRecord[] => records.filter((record) => index.hashOf(record.path) === undefined || hashFile(path.join(root, record.path)) === index.hashOf(record.path));
+  const settledRecords = (records: readonly CacheRecord[]): CacheRecord[] => {
+    const settled = new Map<string, boolean>();
+    return records.filter(({ path: file }) => {
+      let same = settled.get(file);
+      if (same === undefined) settled.set(file, same = index.hashOf(file) === undefined || hashFile(path.join(root, file)) === index.hashOf(file));
+      return same;
+    });
+  };
   /** Journals the whole record set of a folder the moment its family has judged it, atomically: a run killed afterwards still has it. */
   const checkpoint = (folder: string, records: readonly CacheRecord[]): void => {
     const family = familyOfFolder(folder);

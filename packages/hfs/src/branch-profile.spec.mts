@@ -5,6 +5,7 @@
 // Branch profiles (.starcistacks/application-stacks.yaml `branches`): a profile branch reports or turns off only the polish gates (lint, sonar, codecov), the
 // default branch is never declared or lowered, the safety gates block everywhere, the profile is chosen from the branch the run judges (a pull request into
 // main runs the full gate), and where lint reports the lint ratchet refuses a commit that adds lint findings to a file it touches.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -135,7 +136,7 @@ const cleanCheck = (root: string, findings: Record<string, unknown>[] = []) => (
 
 async function check(app: App, argv: string[], { env = {}, findings = [], run = counting() }: { env?: NodeJS.ProcessEnv; findings?: Record<string, unknown>[]; run?: LinterRunner } = {}) {
   let stdout = '';
-  const exit = await main(['check', ...argv], { cwd: app.root, env: { PATH: process.env.PATH, ...env }, checkApp: ({ repoRoot }: { repoRoot: string }) => cleanCheck(repoRoot, findings), runLinter: run, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
+  const exit = await main(['check', ...argv], { orchestrate: nativeOrchestrate, cwd: app.root, env: { PATH: process.env.PATH, ...env }, checkApp: ({ repoRoot }: { repoRoot: string }) => cleanCheck(repoRoot, findings), runLinter: run, stdout: (text: string) => { stdout += text; }, stderr: () => undefined });
   return { exit, stdout, report: argv.includes('--json') ? JSON.parse(stdout) as Doc : null };
 }
 

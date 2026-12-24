@@ -19,9 +19,8 @@ import { revisionSha, VerdictBook, verdictKey, type VerdictKey } from './check-v
 import { hashFile } from './hash.mjs';
 import { buildPackages, builtPackagesOf } from './built-packages.mjs';
 import { toolCacheDir } from './run-log.mjs';
-import { launch } from '../stack/local-host.mjs';
 import type { CheckSession } from './types.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 
 /** The finding of a nivoos package whose check failed or could not run. */
 export const NIVOOS_PACKAGE_CHECK = 'HFS_NIVOOS_PACKAGE_CHECK';
@@ -128,30 +127,43 @@ export function workbenchFolders(repoRoot: string, name: string): string[] {
   } catch { return []; }
 }
 
-/** True when the app at `folder` has its dependencies installed and not older than its lockfile (the stamp `npm ci` leaves is node_modules/.package-lock.json). */
-export function workbenchInstalled(repoRoot: string, folder: string): boolean {
+interface Locked { readonly version?: string; readonly integrity?: string; readonly optional?: boolean; readonly devOptional?: boolean }
+
+/** The places of a lockfile, or of the record npm keeps of an install (node_modules/.package-lock.json), below node_modules; undefined when there is no such file. */
+function lockedPlaces(file: string): ReadonlyMap<string, Locked> | undefined {
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, folder, 'package.json'), 'utf8')) as { dependencies?: object; devDependencies?: object };
+    const { packages = {} } = JSON.parse(fs.readFileSync(file, 'utf8')) as { packages?: Record<string, Locked> };
+    return new Map(Object.entries(packages).filter(([place]) => place.startsWith('node_modules/')));
+  } catch { return undefined; }
+}
+
+/** True when the app at `folder` has the dependencies its lockfile names installed: npm's own record of the install holds each at that version. Only an optional one may be absent. */
+export function workbenchInstalled(repoRoot: string, folder: string): boolean {
+  const at = path.join(repoRoot, folder);
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(at, 'package.json'), 'utf8')) as { dependencies?: object; devDependencies?: object };
     if (Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }).length === 0) return true; // nothing to install
   } catch { return false; }
-  try {
-    const stamp = fs.statSync(path.join(repoRoot, folder, 'node_modules', '.package-lock.json')).mtimeMs;
-    const lock = path.join(repoRoot, folder, 'package-lock.json');
-    return !fs.existsSync(lock) || stamp >= fs.statSync(lock).mtimeMs;
-  } catch { return false; }
+  const wanted = lockedPlaces(path.join(at, 'package-lock.json'));
+  const held = lockedPlaces(path.join(at, 'node_modules', '.package-lock.json'));
+  if (wanted === undefined || held === undefined) return false;
+  return [...wanted].every(([place, lock]) => {
+    const found = held.get(place);
+    return found === undefined ? lock.optional === true || lock.devOptional === true : found.version === lock.version && found.integrity === lock.integrity;
+  });
 }
 
 /**
- * Installs the dependencies of every workbench app of a package that lacks them (a fresh worktree has none), with `npm ci --ignore-scripts` through the heavy governor, before the package is judged:
+ * Installs the dependencies of every workbench app of a package that lacks them (a fresh worktree has none), with `npm ci` and no install script, before the package is judged:
  * the CLI builds the workbench, so a missing install would be a false red. The folders still not installed afterwards (an install that failed), one message each.
  */
-export async function ensureWorkbenchInstalls({ repoRoot, name, run, env }: { repoRoot: string; name: string; run: ParityRun; env: NodeJS.ProcessEnv }): Promise<{ folder: string; message: string }[]> {
+export async function ensureWorkbenchInstalls({ repoRoot, name, run, env }: { repoRoot: string; name: string; run: CommandRun; env: NodeJS.ProcessEnv }): Promise<{ folder: string; message: string }[]> {
   const failed: { folder: string; message: string }[] = [];
   for (const folder of workbenchFolders(repoRoot, name)) {
     if (workbenchInstalled(repoRoot, folder)) continue;
-    const lock = fs.existsSync(path.join(repoRoot, folder, 'package-lock.json'));
-    const [file, args] = launch(process.platform, 'npm', [lock ? 'ci' : 'install', '--ignore-scripts', '--no-audit', '--no-fund']);
-    const result = await run({ kind: 'install', label: `app check workbench install ${folder}`, cwd: path.join(repoRoot, folder), argv: [file, ...args], env });
+    if (!fs.existsSync(path.join(repoRoot, folder, 'package-lock.json'))) { failed.push({ folder, message: `${folder} has no package-lock.json, so what would be installed is not settled: commit one` }); continue; }
+    // The install scripts of a workbench's packages stay off: npm reads the setting from its environment.
+    const result = await run({ kind: 'install', label: `app check workbench install ${folder}`, cwd: path.join(repoRoot, folder), argv: ['npm', 'ci'], env: { ...env, npm_config_ignore_scripts: 'true' } });
     if (result.error !== undefined || result.status !== 0 || !workbenchInstalled(repoRoot, folder)) failed.push({ folder, message: result.error?.message ?? `npm exit ${String(result.status)}${tailOf(`${result.stdout}
 ${result.stderr}`) === '' ? '' : `
 ${tailOf(`${result.stdout}
@@ -179,7 +191,7 @@ export function nivoosPackageKey(session: CheckSession, repoRoot: string, entry:
  * Builds the workspace packages the nivoos CLI of the declared packages runs from (the CLI and the SDK it loads: `dist/` is untracked and stale after a source change), by the same
  * stamped build the types step uses (built-packages.mts): a package whose tracked sources are unchanged is not built again. The failures, one message per package that could not be built.
  */
-export async function buildNivoosTools({ session, repoRoot, run, env, packages }: { session: CheckSession; repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; packages: readonly NivoosPackage[] }): Promise<{ pkg: string; message: string }[]> {
+export async function buildNivoosTools({ session, repoRoot, run, env, packages }: { session: CheckSession; repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; packages: readonly NivoosPackage[] }): Promise<{ pkg: string; message: string }[]> {
   const closure = new Set(packages.flatMap((entry) => workspaceClosure(repoRoot, `packages/${entry.name}`, NIVOOS_CLI_PACKAGES)));
   const built = builtPackagesOf(repoRoot, session.index.paths).filter((pkg) => closure.has(pkg.dir));
   if (built.length === 0) return [];
@@ -188,7 +200,7 @@ export async function buildNivoosTools({ session, repoRoot, run, env, packages }
 }
 
 /** Runs the check of every declared nivoos package: its findings (one per red package) and one line per package, `nivoos package check <name>: green|red (exit n)`. */
-export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
+export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
   const declared = declaredNivoosPackages(repoRoot);

@@ -140,12 +140,12 @@ its files: `[12:04:31 +3m07s 41%] lint fe 312/1840 (17%) reused 1528 checked 312
 overall percentage across the selected families (weighted by each step's file count, a whole-program step counting as
 the files of its side), the family and its step, its files done of its total and its cache hits against the files it judged.
 Every line names its family, and so does every line the CLI
-prints for a child (its label is `app check <family> ...`); the steps run one after another ([Orchestration](#orchestration)). On a terminal the running line updates in place while one step is
+prints for a child (its label is `app check <family> ...`); steps that wait for nothing run together ([Orchestration](#orchestration)). On a terminal the running line updates in place while one step is
 open; with several open, and anywhere else (CI, a run redirected to a file), only whole lines are written, never a carriage
 return or spinner. `--quiet` suppresses progress and keeps the diagnosis. A family that resumes from what an
 interrupted run journaled ([The journal](#the-journal)) says so in its reason, and counts the results it took from the journal among the ones it judged.
 
-The report ends its overview with the steps table: per step, its wall time, the RAM peak its heavy children measured together (each child's process tree
+The report ends its overview with the steps table: per step, how long it took, the part of that its children only waited for the host (`waited`), the RAM peak its heavy children measured together (each child's process tree
 reports its own peak resident set, `cli/src/shared/peak-rss.ts`, summed over the children that ran at once; a test run is its parent and its workers at the
 largest worker's peak), its parallelism (a test run's workers, else the children it ran at once, or `in-process`), its family's reused and checked counts, and where
 its results live; a step that failed says so, and `--json` carries the same rows as `steps`. Each run also writes its timings, per family and step (duration,
@@ -635,40 +635,43 @@ never restate them; what each reuses is [Which step reuses what](#which-step-reu
 
 ## Orchestration
 
-`app check` is a set of steps, one per family plus the parts that read the results of others, run by the scheduler of `packages/hfs/cache/schedule.mts`, which
-declares them once (`CHECK_GRAPH`: what each step needs and its priority). **The steps run one after another, never two at once.** The next step is the one of the highest
-priority among those whose needs have ended, so the sequence is: the unit run (`test`), `lint`, the structure pass (`hfs`), `types`, `wiring`, then the rest as their needs
-allow:
+`app check` starts no process. `@starci/hfs` answers a plan (`packages/hfs/cache/schedule.mts`, `CHECK_GRAPH`) and the CLI runs it with the orchestrator every such verb uses
+(`cli/src/shared/orchestrate`). A step of the plan is a judge: it reads what earlier steps came to, asks for the commands it needs and judges what they answer. Each of those is a
+command of the CLI with its arguments, as a person would type it (`npm exec --kind tsc -- node <tsc> -p <config>`, `npm run codegen`, `npm ci`), so its queueing, its heap, its row in the
+ledger and its retry after a measured run are that command's and are written once. What npm does not hold (a line of the app's CI, `helm`, `terraform`) runs through one small node file.
 
-- `coverage` (CI's coverage step) and `sonar` (the baselines) read the coverage the `test` family merged, so they come after `test`;
-- the lint ratchet reads the lint records of the run, so it comes after `lint`;
-- `checks` runs the project checks hfs.json declares (PROJECT-LINT-3) whenever the structure family runs, each a `build` child, and reads no other
-  step's result;
-- `types` builds the workspace packages its programs resolve through a build output before its first `tsc` ([Which step reuses what](#which-step-reuses-what)),
-  so it needs no other step for them;
-- `build` runs CI's typecheck script (build:modules, then codegen, then tsc), `build:be` and each `build fe` in CI's order: its codegen and build:modules rewrite
-  the generated code that `lint`, `test` and `wiring` read, so it comes after those, and after `types`, which has already built what its programs read;
-- the Sonar scan uploads the findings and the lint report of every other step but the ratchet and runs only when they are green, so it comes last.
+**Steps that do not wait for each other run together.** A step names what it is `after`: the steps whose answer it reads, and those whose files it would change under them.
 
-`app check` itself holds no heavy-command slot: it is the orchestrator. Every heavy child a step starts (each tsc program, each ESLint chunk, the jest run, each
-CI build step, the boot proof, the contract compiler, the Sonar scanner) is handed to the CLI's runner with its kind, and the one pool every heavy command of the host
-shares decides how many run together. The check reads no memory and asks for no room. Work is split by a fixed measure alone (the files and source size of an ESLint
-chunk, one program per `tsc`), so the same tree makes the same children on every host. A step hands over all the chunks of a side, or all its programs, at once; one that
-waits is a list of paths, and its answer is folded in list order whatever order they end in. The pool books cores beside memory (a test run its
-workers, any other child one, one core fewer than the host has in all), so the check has no bound of its own. A step that reuses all its work from the cache
-ends with no child and costs about no time. A step
-starts when the one before it has ended, whatever its verdict: a red or failed family never stops another, and one run reports every finding. A step that throws (a
-child the host held, `HOST_HELD` or `HEAVY_DEFERRED`, a refused or incomplete execution, a crash) reached no measurement: once every other step has ended, the run ends
-with its error (a hold of the host first), as a run of that step alone would.
+| Step | After | Why |
+| --- | --- | --- |
+| `prepare` | nothing | generates the app's code and builds the workspace packages its programs resolve through a build output; nothing when their stamps hold |
+| `test`, `types`, `lint`, `wiring`, `analyses` | `prepare` | each reads the generated code and the built packages |
+| `hfs` | `prepare`, `lint`, `analyses` | the rules read the analyses of both sides and leave out what the lint of this run reports itself |
+| `coverage`, `sonar` | `test` | CI's coverage step and the baselines read the coverage the unit run merged |
+| `ratchet` | `prepare`, `lint` | reads the lint records of the run |
+| `build` | every step that reads the tree's programs | CI's typecheck script and builds generate and build again, in place |
+| `checks` | those and `build` | the project checks, the nivoos packages and the distribution build in place and keep their verdicts beside those of `build` |
+| `sonar-scan` | every step but the ratchet | uploads their findings, and runs only when they are green |
+
+`format`, `db`, `audit` and `uiaudit` wait for nothing. No step is after another for want of room: the one pool of the host decides what runs, by memory and cores, and a step's
+priority only orders what waits in its queue. The check reads no memory. Work is split by a fixed measure alone (the files and source size of an ESLint chunk, one program per `tsc`),
+so the same tree makes the same children on every host. A step asks for all the chunks of a side, or all its programs, at once; one that waits is a list of paths, and its answer is
+folded in list order whatever order they end in. Findings, report lines and family reports are folded in graph and family order, so the report is the same whatever ended first.
+
+What takes much memory has a process of its own: each program of a side, each part of a long list Prettier formats, and the rules of `hfs`, which hold the text and the trees of every file they judge. The check's process keeps the
+cache: it decides what is reused, hands the rules their input as plain data and writes the records of their answer.
+
+A red step says so in the ledger (`ok: false`, with its findings) and stops no other: `after` waits for a step to end, not to pass, and one run reports every finding. A step that throws (a
+child the host held, `HOST_HELD` or `HEAVY_DEFERRED`, a refused or incomplete execution, a crash) reached no verdict: once every other step has ended, the run ends with its error (a hold of
+the host first), as a run of that step alone would.
 
 A child whose run was only `measured` (a smoke run that took the command's memory figure and was stopped or let end) is neither a pass nor a fail, whatever it printed. The
 step goes on to its next child and what the others proved stands, but the measured child leaves no record and no journal, nothing that would read its output runs (the
 programs of a package whose build was measured), and the step ends as one that threw, with `HEAVY_MEASURED`: the check cannot be green. Any other error is reported before it.
-A child that `stopped` or was `lost` did not complete (`HFS_NODE_INCOMPLETE`).
+A child that `stopped` or was `lost` did not complete (`HFS_NODE_INCOMPLETE`); one that reached the deadline its step set is a verdict of that step.
 
 Each step writes only its family's own records and journal files ([The journal](#the-journal); the parallel ESLint chunks of a side each their own file); the
-fingerprint is taken once when the session opens, before the steps, and the session is flushed once, after every step ended, followed by the cache verdict. Findings,
-report lines and family reports are folded in graph and family order.
+fingerprint is taken once when the session opens, before the steps, and the session is flushed once, after every step ended, followed by the cache verdict.
 
 ## The memory plan
 
