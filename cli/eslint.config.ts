@@ -26,6 +26,13 @@ export default defineConfig(
             "no-console": "error",
             // Sonar's reliability gate (S2871) refuses a sort without a compare function; catch it here, before CI.
             "@typescript-eslint/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
+            // Sonar's security gate (S2245) refuses Math.random in new code; node:crypto randomInt or randomBytes take its place.
+            "no-restricted-properties": ["error", { object: "Math", property: "random", message: "use randomInt or randomBytes of node:crypto (Sonar S2245)" }],
         },
+    },
+    {
+        // A spec's random input judges nothing a user relies on.
+        files: ["**/*.test.ts"],
+        rules: { "no-restricted-properties": "off" },
     },
 )

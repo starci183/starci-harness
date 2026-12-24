@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.28 - 2026-12-24
+
+- Changed: the worktree lock retry draws its jitter from node:crypto (Sonar S2245), and the CLI lint refuses Math.random outside specs, so Sonar's new-code security gate on main is held before it.
+
 ## 1.0.27 - 2026-12-24
 
 - New: the heavy governor probes a command nothing measured (`probe` of resources.yaml: tsc, eslint and test). It starts at once while the free RAM, nothing subtracted, is at least `probe.minFreeMb` (8192) and no other probe runs; at `probe.maxSeconds` (180) only its own process trees are stopped and it queues again booked at its peak times `probe.margin` (1.5), a partial figure the first complete run replaces. The commit floor is its only other stop. Installs, app builds, compose up, servers, world suites, publish, pack, prepare and fixing lints are never probed; a package build is left out of the default kinds (a stopped build leaves a dist that counts as built).
