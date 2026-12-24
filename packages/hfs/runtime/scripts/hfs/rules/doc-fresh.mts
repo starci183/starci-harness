@@ -65,6 +65,18 @@ const INLINE_LINK = /\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+['"][^)]*)?\)/.source;
 const REFERENCE_LINK = /^\s*\[[^\]]+\]:\s*(?:<([^>]+)>|(\S+))/.source;
 const MARKDOWN_LINK = new RegExp(`${INLINE_LINK}|${REFERENCE_LINK}`, 'g');
 
+/** A path of running text without the sentence around it: closing punctuation goes, and so does a bracket the path itself never opened (`app/(shop)` keeps its own). */
+function withoutSentence(raw: string): string {
+  let target = raw;
+  for (;;) {
+    const last = target.at(-1) ?? '';
+    const open = last === ')' ? '(' : last === ']' ? '[' : null;
+    const unopened = open !== null && target.split(open).length < target.split(last).length;
+    if (last === '' || (!unopened && !'.,;:'.includes(last))) return target;
+    target = target.slice(0, -1);
+  }
+}
+
 function pathReferences(line: string) {
   const refs = [];
   // Markdown inline and reference links, including image links. URLs and anchors are excluded later.
@@ -79,7 +91,7 @@ function pathReferences(line: string) {
   // Unquoted prose paths need a slash; dotted words and API routes are not file citations.
   const prose = masked.replace(/`[^`]*`|\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '');
   for (const match of prose.matchAll(/(?<![\w@./:-])((?:\.\.?\/)?[\w@.-]+\/(?:[\w@.()[\]-]+\/)*[\w@.()[\]-]*)(?![\w/])/g)) {
-    refs.push({ target: match[1]!.replace(/[.,;:]$/, ''), link: false });
+    refs.push({ target: withoutSentence(match[1]!), link: false });
   }
   return refs;
 }

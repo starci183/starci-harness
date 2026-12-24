@@ -106,6 +106,15 @@ test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, 
   assert.deepEqual(own.map((finding) => finding.reference), ['contexts/project/dev-stack/dev-verbs.yaml']);
 });
 
+test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote, comma or full stop; brackets of its own stay`, (t) => {
+  const kept = { ...manifests, 'docs/guide.md': '# Guide', 'fe/app/(shop)/[id]/page.tsx': 'x' };
+  const around = ['(docs/guide.md)', '(see docs/guide.md).', '[docs/guide.md]', '"docs/guide.md"', "'docs/guide.md',", 'docs/guide.md, then', 'docs/guide.md.', 'fe/app/(shop)/[id]/page.tsx.', '(fe/app/(shop)/[id])', '(fe/app/(shop))'];
+  for (const text of around) assert.deepEqual(docFreshFindings(fixture(t, { ...kept, 'README.md': text })), [], text);
+  for (const text of ['(docs/gone.md)', '[docs/gone.md].', '"docs/gone.md"', 'docs/gone.md,', 'docs/gone.md.']) {
+    assert.deepEqual(docFreshFindings(fixture(t, { ...kept, 'README.md': text })).map((finding) => finding.reference), ['docs/gone.md'], text);
+  }
+});
+
 test(`HFS_DOC_PATH_MISSING@environment API expressions pass while file citations remain checked`, (t) => {
   const context = fixture(t, { ...manifests,
     'README.md': 'Read values through `process.env` or `import.meta.env`. Load `missing.env` and [file](process.env).',
