@@ -19,7 +19,7 @@ steps:
       `starci host config set 'settings.machines.<id>.services["ci.jenkins"]' false`. A setting of a service:
       `starci host config set 'settings.machines.<id>.settings["ci.gh-runners"].repos' '["<owner>/<name>"]'`. The login:
       `starci host config set settings.machines.<id>.sshKey <path>`, and so `host`, `user` and `port`
-  - do: "it does not answer, or lets nobody in: ask once, `starci host doctor --host <id>`, and read the words of ssh; look from outside whether its names resolve (`nslookup <name>`) and answer
+  - do: "it does not answer, or lets nobody in: ask once, `starci vps scan <id>`, whose refusal carries the words of ssh; look from outside whether its names resolve (`nslookup <name>`) and answer
       (`curl -I https://<name>`), and compare `host`, `port` and `user` of its entry. `machine/vps/no-answer` says what that means. What this computer has wrong you mend in the entry; the rest is the
       owner's, in the provider's console: tell them what you saw and the one thing to look at or do there, and stop until it answers"
   - run: starci vps plan <id> --app <checkout>    # offline, one --app for each app on it

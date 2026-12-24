@@ -12,6 +12,6 @@ rows:
 never:
   - try again and again; failed logins make the guard shut this address out
   - turn the check of the host key off, or ask for a password
-held: ["HOST_UNREACHABLE carries the words of ssh; the rest: review"]
+held: ["VPS_SCAN_FAILED, HOST_UNREACHABLE: both carry the words of ssh", review]
 see: [machine/vps/login, machine/vps/host-key, machine/vps/keys-only, machine/doors/path]
 paths: ['infra/vps/policy.yaml']
