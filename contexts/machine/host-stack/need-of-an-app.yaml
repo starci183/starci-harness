@@ -2,8 +2,8 @@ ask: How does an app say which host service it needs?
 answer: "`hostServices` of its unit in `.starcistacks/application-stacks.yaml`: `machine`, by default the server it deploys to, and `needs`, each service with the machines that may serve it, first one first;
   an empty list is the landing machine alone."
 rows:
+  - { when: "a CI runner, without `settings.yaml`", then: it says that it did not judge }
   - { when: "`HOST_SERVICE_MISSING`", then: "no machine of the list hosts it: `starci vps set` and `starci vps up` on one that shall" }
   - { when: "`HOST_ROLE_MISSING`", then: "the server it lands on lacks `app-host`" }
   - { when: "`HOST_MACHINE_UNKNOWN`", then: "`settings.yaml` does not know that machine" }
-  - { when: "a CI runner, without `settings.yaml`", then: it says that it did not judge }
 held: ["starci app check --env prod", starci app stack deploy]

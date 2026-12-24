@@ -1,13 +1,14 @@
 ask: Which primitive does a scan fact call for?
 rows:
+  - { when: "server file `tunnel` but `edge.traefik: true`, or `cgroup v1` with `ci.gh-runners`", then: "stop and ask the owner (the runners need cgroup v2)" }
+  - { when: "bare box with `sshd: keep`", then: "ask the owner before any bootstrap, since it would turn password login off" }
   - { when: "`docker none`", then: "`starci vps bootstrap <id>`" }
   - { when: "active firewall lacking the ssh port, or 80/443 with `edge` on (`firewall: append` or `own`)", then: "`vps bootstrap` (adds ports, no reload)" }
   - { when: "`firewall none`", then: "bare box: `vps bootstrap`; beside a panel or web server with `append`: nothing" }
-  - { when: "bare box with `sshd: harden`", then: "`vps bootstrap`; with `keep`, ask the owner, since bootstrap would turn password login off" }
+  - { when: "bare box with `sshd: harden`", then: "`vps bootstrap`" }
   - { when: "`docker` off the pin, `docker: adopt`", then: nothing }
   - { when: "`swarm inactive` (or `none`) or missing stacks", then: "`starci vps up <id>` (makes the one-manager swarm, deploys missing services, adopts running ones)" }
   - { when: "`k3s present`, or Traefik answering 443 with `edge.traefik`", then: nothing }
   - { when: "no Traefik and 80/443 free", then: "`vps up <id> --service edge.traefik`; held by another, `machine/vps/occupied-web-ports`" }
-  - { when: "server file `tunnel` but `edge.traefik: true`, or `cgroup v1` with `ci.gh-runners`", then: "stop and ask the owner (the runners need cgroup v2)" }
   - { when: "`build keys` lacks a repository of `buildKeys`", then: "`starci vps build-key add <id> --repo <owner>/<name>`" }
 held: [review]
