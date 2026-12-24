@@ -325,7 +325,7 @@ Laws:
 
 Who enforces them: `starci-grammar/type-nesting` (`FE_TYPE_NESTING`) refuses what one file states (a reading role inside a headed
 block, a nested block whose `headingLevel` is not deeper); the drawn sizes, which cross files, are the DNA laws above, and an app's
-lesson pages are measured whole by its lesson type probe (starci-next `scripts/integration/lesson-type-probe.mjs`).
+lesson pages are measured whole by a type probe the app keeps.
 
 ### The site group
 

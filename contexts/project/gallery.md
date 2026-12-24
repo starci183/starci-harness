@@ -161,7 +161,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
 
 The design pass ([`/design`](../../skills/design/SKILL.md) holds its steps) is
 the gallery drawn before code: it takes the business of an existing or planned page and draws its best UX on the app's Grammar, for the owner
-for the page to be coded from. No owner approval gates the build: an agent drafts, builds, and the owner fixes later if needed; the same holds for NIVO and StarCi Next. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
+for the page to be coded from. No owner approval gates the build: an agent drafts, builds, and the owner fixes later if needed, in every app. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
 the gate judges.
 
 1. **The canvas lives in the app.** `.starcistacks/canvas/` at the app root (slot `app.starcistacks.canvas`; a reserved folder,
@@ -298,8 +298,8 @@ same order until it adopts a board. In a gallery of shapes the record is written
    draws; a section's `planned` mark goes once its route is coded. In an app with a canvas the same commit records the page's build in `design.json` (`built`).
 2b. **Look on dev with real data.** Green gates and gallery shots from clean demo data prove nothing about the page the owner opens next, and
    the gallery (3) and review (4) wait for the owner's OK on dev (PROJECT-GALLERY-10), so this is the look between land and the owner. After the
-   lane lands and the app's dev sync has run, open every screen the change reaches on the app's dev workspace with its real data (NIVO: the demo
-   workspace Hiền Mai Spa; StarCi Next: real lesson content), at 1440 and 390, in every state the data can reach:
+   lane lands and the app's dev sync has run, open every screen the change reaches on the app's dev workspace with its real data (a demo
+   workspace as full as a customer's, or the app's real content), at 1440 and 390, in every state the data can reach:
    `starci app look --env dev --paths <route,…>` (it signs in as the app's seed owner as `gallery/look.json` declares, shoots the running dev
    stack and never starts a server). Judge each shot with the existing lenses **tech-leak**, **truth** and **business** of PROJECT-GALLERY-8
    item 2, plus three checks: the rows of a list or card share one left edge; buttons are 40 (md) or 32 (sm), as

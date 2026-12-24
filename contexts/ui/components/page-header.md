@@ -80,7 +80,7 @@ The rhythm, held by `src/common/styles.css` (`.starci-core-page-header*`, `.star
 | no tabs | top 16, the title and description, 16, the band's closing hairline, 16, the content |
 
 Above the tabs there is only the header's own rhythm, never a section gap or a page-body margin. Tabs written in the page body instead of the header
-leave a dead band above them (NIVO `/threads` rendered `data-grammar-page-header-tabs="false"` with its filter tabs in the body); the fix is
+leave a dead band above them (the header then renders `data-grammar-page-header-tabs="false"`); the fix is
 `header.toolbar` (or row 2 when the page has views). Tabs of one section stand in that `Section`'s head ([tabs.md](tabs.md)
 `tabs.choose.placement:section`); split panes give each pane its own head with the same tuple ([pane-grid.md](pane-grid.md) "Pane head slot").
 Stories `Compositions/Page header tiers`, `Compositions/Page sub tabs`.

@@ -63,10 +63,10 @@ A brand package may publish tokens of its own beyond HeroUI's and the grammar's,
 prefix in its own `package.json`, the manifest key the canon already uses for a package's declarations:
 
 ```json
-{ "name": "@nivoos/brand", "starci": { "brand": { "prefix": "--nivo-" } } }
+{ "name": "@shop/brand", "starci": { "brand": { "prefix": "--shop-" } } }
 ```
 
-- **The prefix** is a lowercase kebab custom-property prefix that ends in `-` (`--nivo-`) and swallows no name HeroUI or the grammar publishes (`--accent-`,
+- **The prefix** is a lowercase kebab custom-property prefix that ends in `-` (`--shop-`) and swallows no name HeroUI or the grammar publishes (`--accent-`,
   `--info-`, `--grammar-`, `--font-` are refused, and `theme-layer-shape` reports the declaration on the brand file). A package with no `starci.brand` has no palette.
 - **One owner.** Only the declaring package's `modules/brand/brand.css` defines tokens under the prefix (`theme-layer-shape`), in its light and dark blocks (`:root`,
   `.light`, `.dark`, `[data-theme]`, or the dark media query). `palette-owner` refuses the same custom property, or an `@property` of it, in every other stylesheet,
@@ -74,7 +74,7 @@ prefix in its own `package.json`, the manifest key the canon already uses for a 
 - **Colour values.** A palette token holds one colour: a hex, a colour function (`oklch()`, `rgb()`, `hsl()`, `color-mix()`...), a named colour, `transparent`,
   `currentcolor`, or a single `var()` of one HeroUI or palette token with no fallback. A length, a number, a keyword or two values together is refused.
 - **Reading is free.** Any stylesheet may `var()` a palette token: `loadAppTokens` lists the names the declaring brand.css defines, so `token-only` and `no-apply-raw`
-  resolve them and still refuse a mistyped one. TypeScript reads them as `var(--nivo-...)` strings (the eslint canon judges a colour literal, never a token name).
+  resolve them and still refuse a mistyped one. TypeScript reads them as `var(--shop-...)` strings (the eslint canon judges a colour literal, never a token name).
 - **HeroUI and the grammar are unchanged.** Their tokens are set in brand.css on HeroUI's names and refused in every other stylesheet (`no-token-redefinition`); a
   palette never reuses one of them, and no rule here judges a palette's colours, contrast or light and dark pairing.
 

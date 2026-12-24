@@ -15,8 +15,8 @@ never run or workflow counts.
 
 ## CONTENT-2 The app declares its audience
 
-Each front-end app says who reads it, `audience` in `hfs.json` (`sides.fe.apps[]`): `business` (a shop owner and their staff: NIVO) or
-`technical` (a developer or an operator: StarCi Next). It is the concept the content is written to and the audit judges against; no check
+Each front-end app says who reads it, `audience` in `hfs.json` (`sides.fe.apps[]`): `business` (a shop owner and their staff) or
+`technical` (a developer or an operator). It is the concept the content is written to and the audit judges against; no check
 reads the copy.
 
 - **business**: business concepts only (CONTENT-1, CONTENT-3).

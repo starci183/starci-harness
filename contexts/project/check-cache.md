@@ -303,7 +303,7 @@ the local build writes records that stay valid after `starci npm install-local -
 ([Trust](#trust)), reruns nothing for them; a different source yields different keys.
 
 **A pure-data file that only always-run rules read is a part of its own.** The source digest covers every tracked file of the package, so a Grammar-only release that
-moved `runtime/knowledge/hfs/canon-pins.yaml` (a pin the release itself bumps) made the `hfs` part differ and re-ran every hfs-run family: NIVO's full gate after such a bump
+moved `runtime/knowledge/hfs/canon-pins.yaml` (a pin the release itself bumps) made the `hfs` part differ and re-ran every hfs-run family: the full gate of a large app after such a bump
 logged `hfs structure 9508/9508 reused 0 checked 12868` and took 8m25s for a data file no cached record depends on. The packed manifest therefore carries the digest in parts
 (`starciSourceParts`, beside the unchanged `starciSource`: `core`, the digest of every file but the split ones, and one digest per split file;
 `cli/src/core/deps/pack-stamped.ts` `SOURCE_SPLITS`), and the fingerprint names them (`SPLIT_PARTS`, `packages/hfs/cache/fingerprint.mts`): the `hfs` and `pkg:@starci/hfs` parts

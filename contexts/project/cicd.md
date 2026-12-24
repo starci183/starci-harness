@@ -115,7 +115,7 @@ brings the stack up as after any failed sync, marks the checkout to sync whole (
 the next sync, which `--request` or the next landing starts. A wait outside that window (the heavy queue while the stack still serves) is never judged.
 
 **Warming the cache after a pin move (a design, not built).** A pin or lockfile move that changes a part of the check cache fingerprint
-([check-cache.md](check-cache.md) "The fingerprint") leaves the committed records cold, and the next gate pays for the full run (NIVO's: `hfs structure reused 0 checked 12868`,
+([check-cache.md](check-cache.md) "The fingerprint") leaves the committed records cold, and the next gate pays for the full run (a large app's: `hfs structure reused 0 checked 12868`,
 8m25s). The one data file such a move touched without cause, `canon-pins.yaml`, is now a part of its own and costs nothing. For the moves that do invalidate (an hfs rule change,
 a lint package, Jest, TypeScript), the sync-runner could warm the cache once, and lanes.md permits only this shape of it:
 1. **Never in the dev checkout.** It is sync-owned, and its overlay (`devSync.local`) installs local dev builds, whose fingerprint is unportable
@@ -160,10 +160,10 @@ schema: starci/machines
 devSync:
   afterLand: true
   repos:
-    D:/Repositories/nivoos-lite:
-      checkout: D:/Repositories/nivoos-lite
-    D:/Repositories/starci-next-app:
-      checkout: D:/starci-lanes/_next/devstack
+    D:/Repositories/shop:
+      checkout: D:/Repositories/shop
+    D:/Repositories/school:
+      checkout: D:/starci-lanes/_school/devstack
 ```
 
 `devSync.local` is this machine's standing overlay and the default way dev runs harness builds: the builds that dev keeps running from the

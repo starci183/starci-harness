@@ -76,8 +76,7 @@ It is a fact of the row, not a status: the badge and the meta keep the words ("2
 
 A row that names an AI agent (a member in a members list) takes `isAgent` (`ListRowData`; `ListBox` items too): the title is followed by the AI Chip, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 
-Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`: `GRAMMAR-GAPS.md:11` (G3: an unread mark on a list row, dot plus strong weight; `ListBox` has `emphasis: "unread"`, `ListRow` has none);
-`pages/05-notifications-panel.html:57` and `pages/06-notifications-list.html:42` (the notification panel and the full list, each asking for the mark on `ListRow`). Story `Surfaces/Unread row (0.46.0)`.
+Story `Surfaces/Unread row (0.46.0)`.
 
 The state and the command of a list row stand at the row's end, whatever the row carries. From 30rem of the list's width every part has a place on one line, in one order: the copy, a `value`, the state (`meta`, `badges`), the command, and a chevron last; the copy keeps at least 12rem, and in a reading column a control and a command beside a state stand one over the other at the end. Under 30rem the copy takes the first line beside its leading mark, one short command or control and the "..." stay at the end of that line, and every other end part stands under the copy on the title's edge ("Rows at 390"). A string `description` and a `meta` take two lines before they are cut. A row's "..." menu never takes a line of its own: in a narrow list it stays at the end of the first line. In a list where some rows carry a "..." beside their command and some do not, the commands stand in one column: the menu's place is kept. Story `Status marks/NarrowRowsAndPinkChip`.
 

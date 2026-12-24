@@ -5,11 +5,6 @@ Contract: [shell](../../grammar/contract.md#shell). Vendor: [Drawer, ListBox](..
 ## Job
 Put the few places a person uses every day under the thumb at the compact width, with the rest one press away in a bottom sheet.
 
-Evidence (Rule 1: the need is a drawn page, not a guess). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`:
-- `pages/01-shell-app.html:248-251`: "Thanh dưới 390", five places (Office with a count, Overview, Work flow, Duties with a count, More) drawn as the compact navigation; `:343` the sheet of the rest ("Thêm"); `:385` the offline strip over the same bar.
-- `pages/01-shell-app.html:214` and `briefs/01-shell-app.md:7`: the lane asks for `WorkspaceShell` `compactNavigation` and records the conflict with FE-APP-SHELL-4 on purpose ("vẽ theo canvas chủ đã duyệt").
-- `GRAMMAR-GAPS.md:29`: the sheet itself is `Drawer placement="bottom"`; the bar had no component.
-
 ## Choose
 
 Which component: [pick/go/bottom-nav.compact](../pick/go/bottom-nav.compact.yaml) `bottom-nav.choose.compact`.

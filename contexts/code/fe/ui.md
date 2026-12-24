@@ -70,7 +70,7 @@ holds a `px` length, declares a grammar token, uses a class selector, `!importan
 Why: one file keeps the brand reviewable, the site and the app cannot drift apart, and the grammar's token layer keeps dark mode and contrast its
 responsibility.
 
-- A brand package may publish an app palette: tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--nivo-" } }`), defined as colours in the brand file's light and dark blocks and nowhere else, read by every other stylesheet and component with `var()` (stylelint `theme-layer-shape`, `palette-owner`). HeroUI's and the Grammar's tokens are still never redefined (`no-token-redefinition`).
+- A brand package may publish an app palette: tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--shop-" } }`), defined as colours in the brand file's light and dark blocks and nowhere else, read by every other stylesheet and component with `var()` (stylelint `theme-layer-shape`, `palette-owner`). HeroUI's and the Grammar's tokens are still never redefined (`no-token-redefinition`).
 - When a colour you need has no token → add the token to the brand file (and, if the Grammar lacks the role, mark "cần Grammar"); never write the value where it is used.
 - After a brand change → run `canvas-tokens.mjs` and commit `tokens.css`.
 

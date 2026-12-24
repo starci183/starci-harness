@@ -5,12 +5,7 @@ Contract: [dialog](../../grammar/contract.md#dialog). Vendor: [Modal, ListBox, S
 ## Job
 Take one query from anywhere in the app and list what matches, grouped, to go to or to run.
 
-Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`:
-- `GRAMMAR-GAPS.md:9` (G1): global search as a command palette, grouped results, keyboard navigation, `Ctrl K`; the closest elements today (`SearchField`, `ComboBox`, `ListBox sections`) are each one part of it.
-- `pages/01-shell-app.html:202` (the bar's search with the `Ctrl K` hint), `:224` (typing "giảm giá" opens a grouped result panel: Việc 2, Khách hàng 1, Second Brain 1, each row with a supporting line; the foot says up and down choose, Enter opens, Escape closes; at 390 the results fill the screen), `:226` (the page's ask: "cần Grammar: ô tìm chung dạng command palette có nhóm kết quả và phím Ctrl K (G1)").
-- `briefs/01-shell-app.md:7`: the lane lists it as a needed Grammar element.
-
-The need is not one product's: a CRM, an issue tracker and an editor each have a global search that groups its results and a keyboard that runs commands.
+A CRM, an issue tracker and an editor each have a global search that groups its results and a keyboard that runs commands.
 
 ## Choose
 

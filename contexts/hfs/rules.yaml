@@ -679,7 +679,7 @@ rules:
     covers: repo/fe-i18n-catalog
   - id: R61
     code: FE_STYLE_TOKEN_ONLY
-    law: Application CSS uses the selected Grammar tokens and the declared brand owner, which sets HeroUI's tokens and may publish its own app palette, and every declaration resolves. A brand package declares the palette's prefix (`starci.brand.prefix` of its package.json, such as `--nivo-`); only its own `modules/brand/brand.css` defines tokens under that prefix, as colour values in the theme blocks (`:root`, `.light`, `.dark`, `[data-theme]`), every other stylesheet reads them with `var()` (stylelint `theme-layer-shape`, `palette-owner`), and a HeroUI or Grammar token is never redefined (`no-token-redefinition`).
+    law: Application CSS uses the selected Grammar tokens and the declared brand owner, which sets HeroUI's tokens and may publish its own app palette, and every declaration resolves. A brand package declares the palette's prefix (`starci.brand.prefix` of its package.json, such as `--shop-`); only its own `modules/brand/brand.css` defines tokens under that prefix, as colour values in the theme blocks (`:root`, `.light`, `.dark`, `[data-theme]`), every other stylesheet reads them with `var()` (stylelint `theme-layer-shape`, `palette-owner`), and a HeroUI or Grammar token is never redefined (`no-token-redefinition`).
     failureCodes:
       - FE_STYLE_TOKEN_ONLY
       - FE_STYLE_SOURCE_UNRESOLVED

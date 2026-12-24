@@ -14,7 +14,7 @@ type Plan = ReturnType<typeof planVpsPlacement>
 /** Import only validated declarations. Credentials, execution state and other hosts stay outside this operation. */
 export const vpsImportVerb = defineVerb({
     path: ["vps", "import"],
-    summary: "validate one private host file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
+    summary: "validate one private server file from <from>/vps/<id>.yaml. With --execute create a private .config/vps/<id>.yaml without overwriting an existing file or reaching any server",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-import",

@@ -243,7 +243,7 @@ does not undo the landing: it is reported and the exit is red.
 
 **What follows the push depends on the repository kind** (`--profile`, by default `harness` in the harness checkout, else `app`):
 
-| | an app repo (NIVO, StarCi Next, ...) | the harness (`D:/.claude`, `--profile harness`) |
+| | an app repo | the harness (`D:/.claude`, `--profile harness`) |
 |---|---|---|
 | the checkout | the app's main dev checkout, on `dev` | `D:/.claude` on `dev`; the commit is rebased onto `origin/dev` first |
 | after the push | an immediate `dev sync` of the checkout, light or the full steps | nothing is a dev server, so: (1) the CLI copy is rebuilt |

@@ -43,10 +43,10 @@ One class per cell, step, event kind, brain document, agent, workflow and worksp
 {
   "hfs": 3,
   "kind": "app",
-  "project": "nivo-web-lite",
+  "project": "shop-web",
   "sides": {
     "be": { "apps": [{ "name": "api", "kind": "api", "contract": "rest" }], "kinds": ["api"] },
-    "nivoos": { "packages": [{ "name": "nivo-web" }] }
+    "nivoos": { "packages": [{ "name": "shop" }] }
   }
 }
 ```
@@ -88,6 +88,6 @@ There is no scaffold flag for a package yet: `starci app scaffold <name>` writes
 4. Write the package against the SDK; run `npm run seed` to write `seed/<name>@<version>.json` and commit it; `starci app check` proves it.
 5. Seed data goes in the business's seed standard, never in this repository (PROJECT-STACKS-13); the package's seed document is the package's own build output, not business data.
 
-To move a package in from another repository (the way `nivo-web` came from the platform checkout): copy it to `packages/<name>/` with its history, declare it as above, set its seed script to the raw build, rebuild the seed once and fix the findings the profile leaves.
+To move a package in from another repository: copy it to `packages/<name>/` with its history, declare it as above, set its seed script to the raw build, rebuild the seed once and fix the findings the profile leaves.
 
 Known gap: while the SDK and CLI are not published, a package links them with `file:` dependencies on a sibling checkout (lane `sdk-external`), which `npm ci` at the root cannot resolve in CI, and the root `workspaces` entry `packages/*` includes the package. Until they are published a business installs the package on its own and keeps CI's install out of it; no harness rule judges that yet.
