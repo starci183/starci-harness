@@ -4,8 +4,8 @@ answer: >-
   one-off commands exist on a server only (`project/stacks/one-off-commands`).
 do:
   - "Bring the stack up: that leaves the built `be/dist`, and the connection of the app's own role in host-local custody. A stack brought up with `--watch` builds nothing: build the back end first."
-  - "Set in the shell what `be/apps/cli/src/cli.env.ts` reads, with the values the `api` process has in the `local` block: in a new app `CORE_DB_SCHEMA`, and `CORE_DB_URL_FILE`, the path of the file."
-  - "That file is `<secrets root>/<project>/<env>/<stack>/CORE_DB_URL`, or `CORE_DB_URL.api` when the `api` declares a `database` of its own. The secrets root is `StarCi/secrets` in `%LOCALAPPDATA%` on Windows and in `~/.local/share` on Linux. Name its path; never print what it holds."
+  - "Set in the shell what `be/apps/cli/src/cli.env.ts` reads, with the values of the `local` block: for each database it requires, `<NAME>_DB_SCHEMA` as the processes on that database have it, and `<NAME>_DB_URL_FILE`, the path of a file. A new app reads the core one only; a cli that reads several needs each."
+  - "The files lie in `<secrets root>/<project>/<env>/<stack>/`: `<NAME>_DB_URL` for the database the `local.database` block names, and `<NAME>_DB_URL.<process>` for a process that declares a `database` of its own, so take that of a process on the database wanted. The secrets root is `StarCi/secrets` in `%LOCALAPPDATA%` on Windows and in `~/.local/share` on Linux. Name the path; never print what a file holds."
   - "At the root of the app run `node be/dist/apps/cli/src/main.js <group> <command>`, such as `queues resume --job <id>`, or without `--job` for every parked job."
 never:
   - "declare it in the `local` block to have it run: a `seed` runs it at each new set of volumes or at every bring-up, a process makes the status and the proof of the stack red once it has ended, and the sync of `dev` starts it again"

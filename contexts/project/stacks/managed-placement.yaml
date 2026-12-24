@@ -4,3 +4,4 @@ answer: >-
   least one staging or prod k3s unit, and each such unit names it with `deploy.remote.host`, its `deploy.k3s.namespace` and `deploy.k3s.chart`; a
   pending cutover stays pending.
 held: [APP_PLACEMENT_INVALID]
+see: [project/stacks/guest-resize]

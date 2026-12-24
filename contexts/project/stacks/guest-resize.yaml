@@ -1,0 +1,16 @@
+ask: How does a changed size of a managed guest reach the VM that runs?
+answer: >-
+  Not by the declaration: the app's terraform reads its own table of guests, so `k3ses.<guest>.size` and that table change in the same commit. Whatever
+  stops the guest is a planned stop the owner agrees to first, and both kinds of change do: for `vcpu` or `memoryGiB` the plan says `update` in place,
+  yet libvirt provider 0.9.9 shuts the guest down at the apply, powers it off after 30 seconds, defines it again and starts it. For `diskGiB` the plan
+  shows nothing, as terraform ignores the size of a volume that exists.
+do:
+  - "Get the owner's yes to the stop, with its time: every unit on the guest is down while it lasts."
+  - "Plan into a file and read it: a plan that destroys or replaces a VM or a volume is never applied. Apply that file, not a new plan."
+  - "A larger disk is grown by hand on the host (`virsh vol-resize`) with the guest stopped, then the table; a smaller one is not asked of it."
+  - "Prove that the guest runs and has the new size: a VM that fails to start after the update is only a warning of the apply."
+  - "Who applies: the app's own terraform workflow where it has one, else by hand on the host as the README of the terraform folder says. On a unit with `deploy.dispatch` one of its `actors` does it; your login is none of them: hand it to the owner."
+why: "`update` in a plan reads as harmless, and a guard that lets updates pass lets the stop pass with it."
+held: [review]
+paths: [<app>/terraform/**]
+see: [project/stacks/managed-placement]
