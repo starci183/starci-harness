@@ -29,6 +29,7 @@
 - May a decrypted value be written into the checkout? `contexts/project/secrets/plaintext-in-checkout.yaml`
 - Do recipient findings block? `contexts/project/secrets/recipient-enforcement.yaml`
 - To whom is a member sealed? `contexts/project/secrets/recipients.yaml`
+- In which release is a renamed secret made, and when does the old one go? `contexts/project/secrets/rename-key.yaml`
 - Whom does a rewritten member seal to? `contexts/project/secrets/rewrite-recipients.yaml`
 - Must a value once sealed to a dev-side key be rotated? `contexts/project/secrets/rotate-on-move.yaml`
 - How is a secret rotated? `contexts/project/secrets/rotation.yaml`
