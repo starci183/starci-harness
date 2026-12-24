@@ -17,8 +17,8 @@ wrappers:
       - { kind: style, target: "Label.Root:margin", reason: "field label stands on Grammar spacing scale above the control" }
       - kind: style
         target: "Description.Root:font"
-        reason: "field description uses Grammar 12px caption type role (check:type)"
-      - { kind: style, target: "FieldError.Root:font", reason: "field error uses Grammar 12px caption type role (check:type)" }
+        reason: "the help of a field is caption (type.role)"
+      - { kind: style, target: "FieldError.Root:font", reason: "the error of a field is caption (type.role)" }
       - kind: style
         target: "FieldError.Root:margin"
         reason: "field error stands on Grammar spacing scale below the control"

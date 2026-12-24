@@ -15,7 +15,7 @@ wrappers:
     overrides:
       - kind: style
         target: "AlertDialog.Heading:font"
-        reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens"
+        reason: "the title of a dialog or a drawer is title.section (type.role)"
       - kind: style
         target: "AlertDialog.Container:padding"
         reason: "the backdrop holds the page gutter; the container adds no off-scale inset (components-spacing.css)"

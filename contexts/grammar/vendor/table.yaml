@@ -24,16 +24,16 @@ wrappers:
         reason: "a header cell takes the container inset inline and the nested step in the block axis, on the spacing scale"
       - kind: style
         target: "Table.Column:font"
-        reason: "column header uses Grammar 12px small-name type role (check:type)"
+        reason: "the head of a column is label.field (type.role)"
       - kind: style
         target: "Table.Cell:padding"
-        reason: "a cell takes the container inset inline and the nested step in the block axis, a 40px row"
-      - { kind: style, target: "Table.Cell:font", reason: "table cell uses Grammar 14px UI body type role (check:type)" }
+        reason: "a cell takes the container inset inline and the nested step in the block axis (space.inset)"
+      - { kind: style, target: "Table.Cell:font", reason: "a cell is body (type.role)" }
       - { kind: style, target: "Table.Cell:color", reason: "table cell uses Grammar --foreground primary ink" }
       - kind: style
         target: "Table.Cell:background"
         reason: "flat table cell inherits its host surface with no zebra fill (check:type)"
-      - { kind: style, target: "Table.Cell:border", reason: "flat table rows separate by a 1px --border hairline" }
+      - { kind: style, target: "Table.Cell:border", reason: "flat rows are parted by a --border hairline" }
       - kind: style
         target: "Table.ColumnResizer:content"
         reason: "column resizer pseudo-element draws the resize hairline"

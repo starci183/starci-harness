@@ -138,7 +138,7 @@ See [token.corner](token/corner.yaml), [theme.owner](rule/theme/theme.owner.yaml
 
 Why: Which box takes which role is RADIUS-1 to RADIUS-9 of contexts/ui/presentation.md; every corner of a component is one of them.
 
-See `RADIUS-1`.
+See [ui/presentation.md#radius](../ui/presentation.md#radius).
 
 **Which tokens time and measure the marketing motion?** ([token.motion](token/motion.yaml))
 

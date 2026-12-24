@@ -15,7 +15,7 @@ wrappers:
     overrides:
       - kind: style
         target: "Drawer.Heading:font"
-        reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens"
+        reason: "the title of a dialog or a drawer is title.section (type.role)"
       - { kind: slot, target: ".drawer__dialog", reason: "drawer surface binds Grammar overlay inset and scroll ownership" }
       - { kind: slot, target: "drawer-handle-bar", reason: "bottom drawer drag handle bar uses Grammar muted token" }
       - kind: style
@@ -32,7 +32,7 @@ wrappers:
         reason: "the body keeps the identity step inline as focus clearance (components-spacing.css)"
       - kind: style
         target: "Drawer.Body:padding"
-        reason: "the body keeps the identity step as focus clearance instead of an off-scale 3px offset"
+        reason: "the body keeps the identity step as focus clearance instead of an offset off the scale"
       - kind: style
         target: "Drawer.Body:block-size"
         reason: "drawer body is the single vertical scroll owner inside the sheet"

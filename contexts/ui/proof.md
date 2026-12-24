@@ -37,7 +37,7 @@ An id below that no row holds by machine is the owner's eye or a UAT run: it say
 baseline, and no screenshot: no shoot script, no `shots/` folder, no picture committed as evidence. A Grammar lane takes no
 pictures of the Grammar and links none. A Grammar change is proven by what it writes, read in review: the component's code, its
 stories (the state each story draws is the proof that the component draws it), its truths in
-`contexts/grammar` (`role/`, `law/`, `rule/`, `vendor/`, the family's folders); [prove-and-review](../update/grammar/prove-and-review.md)
+`contexts/grammar` (`role/`, `law/`, `rule/`, `vendor/`, the family's folders); [prove-and-review](../update/grammar/prove-and-review.yaml)
 says what a lane changes. A story's `play` function holds no assertion (`expect`, `waitFor` as a check, a
 hand-written `throw` on a measured value): it exists only to drive the hover, open or typing the story needs. No theme proof,
 render proof, play runner or shot judges the Grammar. Its `npm test` is typecheck, the static checks (`check:loading`,

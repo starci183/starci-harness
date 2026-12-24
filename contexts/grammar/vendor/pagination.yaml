@@ -15,5 +15,5 @@ wrappers:
       - { kind: style, target: "Pagination.Link:color", reason: "the current page paints its exclusive mark" }
       - kind: style
         target: "Pagination.Summary:font"
-        reason: "table-footer pagination summary uses Grammar 12px caption type role"
+        reason: "the summary of a pager is caption (type.role)"
 view: { page: heroui.md, heading: Table, order: 320 }

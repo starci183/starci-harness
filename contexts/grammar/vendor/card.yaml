@@ -14,5 +14,5 @@ wrappers:
     overrides:
       - kind: slot
         target: ".card"
-        reason: "Grammar SurfaceCard draws a 1px --border edge with no shadow (BOUNDARY-6, check:type)"
+        reason: "Grammar SurfaceCard draws a --border edge with no shadow (BOUNDARY-6, check:type)"
 view: { page: heroui.md, heading: Card, order: 270 }

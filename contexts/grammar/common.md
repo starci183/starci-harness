@@ -15,6 +15,13 @@ Held by review.
 
 ## Anatomy: wrap HeroUI once, never redraw it
 
+**What does a component stamp in `data-contract`?** ([base.stamp](rule/base/base.stamp.yaml))
+The ids of the UI rules it realises. Each grammar accounts for every id, as inherited from Common or as its own with evidence.
+
+Why: A rule of contexts/ui is then traceable from the rendered page to the component that keeps it.
+
+Held by `types`. See [contract.departure](rule/contract/contract.departure.yaml).
+
 **How does the Grammar draw a component that HeroUI ships?** ([base.wrap](rule/base/base.wrap.yaml))
 It wraps HeroUI's component once and keeps its parts, roles, keyboard and focus. It never redraws one, and no sheet of a component reaches into a child component.
 
@@ -182,7 +189,7 @@ Held by review. See [space.inset](rule/space/space.inset.yaml).
 
 | When | Then |
 | --- | --- |
-| they are panes that touch | a divider and no gap |
+| they are panes that touch | no gap; whether a line stands between them is the family's |
 | they are cards | the gap of their `Grid` kind and no divider |
 
 Why: Mixed, the reader cannot tell a pane from an object.
@@ -283,10 +290,17 @@ Held by review.
 
 ## Icons
 
-**Which glyphs does the Grammar draw itself?** ([icon.set](rule/icon/icon.set.yaml))
-Outline glyphs through `Icon`: Tabler (`src/core/leaf/Icon/tabler.tsx`), and Heroicons (`heroicons.tsx`) for the mark of a state, such as a check, a cross or a warning. Where neither has one, the part is designed again; a typed character is never a glyph.
+**Where do icons come from?** ([icon.set](rule/icon/icon.set.yaml))
 
-Held by review, `starci-grammar/no-typed-arrow`, `starci-grammar/outline-icons-only`.
+| When | Then |
+| --- | --- |
+| Heroicons has the glyph | `@heroicons/react`, outline, drawn through `Icon` |
+| it has none for the meaning | a cut of `@starci/heroicons`, drawn in the same style |
+| neither has one | the part is designed again; a typed character is never a glyph |
+
+Why: One set for the Grammar and for apps, a status mark included, so every line on a screen has one hand.
+
+Held by `starci-grammar/heroicons-is-the-glyph-vendor`, `starci-grammar/outline-icons-only`, `starci-grammar/no-typed-arrow`.
 
 **How large is an icon?** ([icon.size](rule/icon/icon.size.yaml))
 
@@ -559,4 +573,4 @@ Held by review.
 **Which lint judges the Grammar's own source?** ([lint.source](rule/lint/lint.source.yaml))
 `packages/grammar/scripts/lint`, run by `npm test` of the package: ESLint over the components, Stylelint over the sheets.
 
-Held by `npm test of @starci/grammar`.
+Held by `npm test of @starci/grammar`; `R363` (a colour, a length, a utility class or a numeric style value in a component); `R26` (`children` or `className` against the tier).

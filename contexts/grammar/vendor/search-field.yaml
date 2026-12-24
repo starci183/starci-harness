@@ -16,11 +16,11 @@ wrappers:
       - kind: slot
         target: ".search-field__group"
         rule: starci-grammar/one-control-size
-        reason: "search field group holds Grammar 40px control height and field corner role"
+        reason: "one control height (token.size) and the field corner (RADIUS-9)"
       - kind: style
         target: "SearchField.Group:block-size"
         rule: starci-grammar/one-control-size
-        reason: "search field stands at the 40px control height"
+        reason: "one control height (token.size)"
       - kind: style
         target: "SearchField.Group:radius"
         reason: "search field takes Grammar --grammar-radius-item corner role"

@@ -21,15 +21,15 @@ wrappers:
       - kind: slot
         target: ".input-group"
         rule: starci-grammar/one-control-size
-        reason: "input group holds the 40px single-line field box and field corner role"
+        reason: "one control height (token.size) and the field corner (RADIUS-9)"
       - kind: slot
         target: ".input"
         rule: starci-grammar/one-control-size
-        reason: "bare input holds the 40px single-line field box and field corner role"
+        reason: "one control height (token.size) and the field corner (RADIUS-9)"
       - kind: style
         target: "InputGroup.Root:block-size"
         rule: starci-grammar/one-control-size
-        reason: "single-line field group stands at the 40px control height"
+        reason: "one control height (token.size)"
       - kind: style
         target: "InputGroup.Root:radius"
         reason: "field frame takes Grammar --grammar-radius-item corner role"

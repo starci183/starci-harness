@@ -39,7 +39,7 @@ See [LAYOUT-7](../../ui/composition.md#layout-7-show-the-decision-fold-the-rest)
 | --- | --- |
 | `'../../../common/index.js'` | `'@starci/grammar/<family>'` |
 | `'../../../<path>/index.js'` | `'@starci/grammar/<path>'` |
-| `TablerX as IconX from '../../../core/leaf/Icon/tabler.js'` | `IconX from '@tabler/icons-react'` |
+| a glyph from `'../../../core/leaf/Icon/'` | the glyph of that meaning from `'@heroicons/react/24/outline'` ([`icon.set`](../rule/icon/icon.set.yaml)) |
 | a page beside it, `'./overview.js'` | that file is copied too |
 
 Why: The model pages live in the package's own stories, so they import its files and stay compiled with it.

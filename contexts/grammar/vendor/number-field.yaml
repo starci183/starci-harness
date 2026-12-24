@@ -13,11 +13,11 @@ wrappers:
       - kind: slot
         target: ".number-field__group"
         rule: starci-grammar/one-control-size
-        reason: "number field group holds Grammar 40px control height and field corner role"
+        reason: "one control height (token.size) and the field corner (RADIUS-9)"
       - kind: style
         target: "NumberField.Group:block-size"
         rule: starci-grammar/one-control-size
-        reason: "number field stands at the 40px control height"
+        reason: "one control height (token.size)"
       - kind: style
         target: "NumberField.Group:radius"
         reason: "number field takes Grammar --grammar-radius-item corner role"

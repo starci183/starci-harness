@@ -4,7 +4,7 @@ scope: every grammar
 rows:
   - { when: "`'../../../common/index.js'`", then: "`'@starci/grammar/<family>'`" }
   - { when: "`'../../../<path>/index.js'`", then: "`'@starci/grammar/<path>'`" }
-  - { when: "`TablerX as IconX from '../../../core/leaf/Icon/tabler.js'`", then: "`IconX from '@tabler/icons-react'`" }
+  - { when: "a glyph from `'../../../core/leaf/Icon/'`", then: "the glyph of that meaning from `'@heroicons/react/24/outline'` (`icon.set`)" }
   - { when: "a page beside it, `'./overview.js'`", then: "that file is copied too" }
 why: The model pages live in the package's own stories, so they import its files and stay compiled with it.
 held: ["check:examples"]

@@ -13,5 +13,5 @@ wrappers:
       - kind: slot
         target: ".date-input-group"
         rule: starci-grammar/one-control-size
-        reason: "date field group aligns to Grammar 40px control height and field corner role"
+        reason: "one control height (token.size) and the field corner (RADIUS-9)"
 view: { page: heroui.md, heading: Input, order: 215 }

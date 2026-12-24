@@ -30,8 +30,8 @@ wrappers:
       - { kind: style, target: "Alert.Indicator:block-size", reason: "alert icon aligns to the first text line height" }
       - { kind: style, target: "Alert.Indicator:padding", reason: "alert icon clears vendor inset" }
       - { kind: style, target: "Alert.Title:color", reason: "the title is painted by tone.by-ground" }
-      - { kind: style, target: "Alert.Title:font", reason: "alert title uses Grammar 14px medium UI type role" }
+      - { kind: style, target: "Alert.Title:font", reason: "the title of a notice takes its type role (type.role)" }
       - { kind: style, target: "Alert.Description:color", reason: "the description is painted by tone.by-ground" }
-      - { kind: style, target: "Alert.Description:font", reason: "alert description uses Grammar 14px body UI type role" }
+      - { kind: style, target: "Alert.Description:font", reason: "the words of a notice are body (type.role)" }
       - { kind: style, target: "Alert.Content:block-size", reason: "alert content aligns cleanly beside its icon" }
 view: { page: heroui.md, heading: Alert, order: 330 }

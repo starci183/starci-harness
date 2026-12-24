@@ -21,7 +21,7 @@ wrappers:
       - kind: slot
         target: ".select__trigger"
         rule: starci-grammar/one-control-size
-        reason: "select trigger aligns to Grammar 40px control height"
+        reason: "one control height (token.size)"
       - { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" }
       - kind: slot
         target: ".select__popover"

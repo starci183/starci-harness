@@ -20,6 +20,6 @@ wrappers:
       - kind: slot
         target: ".dropdown__popover"
         reason: "dropdown popover binds Grammar overlay corner role and surface elevation"
-      - { kind: slot, target: ".menu-item", reason: "menu item aligns with Grammar 40px control row geometry" }
+      - { kind: slot, target: ".menu-item", reason: "a menu item is as tall as a control (token.size)" }
       - { kind: slot, target: "submenu-indicator", reason: "submenu indicator aligns at the end of the menu row" }
 view: { page: heroui.md, heading: Dropdown, order: 310 }

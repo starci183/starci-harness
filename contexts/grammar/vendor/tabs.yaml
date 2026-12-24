@@ -16,7 +16,7 @@ wrappers:
     overrides:
       - kind: slot
         target: ".tabs__list"
-        reason: "underline tab row aligns to Grammar 14px tab scale and content edge (check:type)"
-      - { kind: slot, target: ".tabs__tab", reason: "every tab uses Grammar 14px UI text and row-step padding (check:type)" }
+        reason: "a row of underlined tabs starts at the content edge (space.edge)"
+      - { kind: slot, target: ".tabs__tab", reason: "a tab has the size of body copy and the row step as padding" }
       - { kind: slot, target: ".tabs__indicator", reason: "underline tab indicator lies flush on the separator hairline" }
 view: { page: heroui.md, heading: Tabs, order: 160 }

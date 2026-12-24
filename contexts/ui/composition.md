@@ -293,8 +293,8 @@ pair, and a featured focus is not a primary task beside a rail. The type owns it
 ### LAYOUT-1 Which regions exist
 One task with no support is one region. Support the reader consults alongside the task is a rail with a named
 role. Every further region names its task role. A list, detail and info screen is one `PaneGrid` of `Pane`s, mounted as
-`Page chrome="panes"` on a tabbed app page; panes touch, one divider stands between neighbours, and a pane that
-disappears takes its divider with it. Each pane's content is `PaneSection` bands at the pane's content inset. Options that apply to a whole batch
+`Page chrome="panes"` on a tabbed app page; panes touch, and what parts them is the family's
+([core](../grammar/core/look.md#ground-and-surfaces), [offset-pop](../grammar/offset-pop/look.md#ground-and-surfaces)). Each pane's content is `PaneSection` bands at the pane's content inset. Options that apply to a whole batch
 and rarely change sit closed in one disclosure (a `Section` with an `Accordion`) below the main task, its summary saying in words who the result
 is for. In a panel offering several sources, each source sits with its own kind (a cloud picker a secondary button under
 the drop zone, links a list of inputs with an "add" command), with no separate staging step.

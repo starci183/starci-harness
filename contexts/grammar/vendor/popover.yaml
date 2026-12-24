@@ -13,7 +13,7 @@ wrappers:
     overrides:
       - kind: style
         target: "Popover.Heading:font"
-        reason: "shares the title class; Core's 16px heading rule selects only a dialog or drawer, a popover title keeps 14px"
+        reason: "a popover shares the title class and keeps the size of its body"
       - { kind: slot, target: ".popover", reason: "popover surface binds Grammar overlay corner role and surface elevation" }
       - kind: style
         target: "Popover.Dialog:padding"

@@ -2,7 +2,7 @@ id: space.panes
 ask: What separates two regions that stand side by side?
 scope: every grammar
 rows:
-  - { when: "they are panes that touch", then: "a divider and no gap" }
+  - { when: "they are panes that touch", then: "no gap; whether a line stands between them is the family's" }
   - { when: "they are cards", then: "the gap of their `Grid` kind and no divider" }
 why: Mixed, the reader cannot tell a pane from an object.
 held: [review]
