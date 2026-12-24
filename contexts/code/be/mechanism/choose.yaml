@@ -8,7 +8,11 @@ rows:
     then: "commands and queries on the bus over one database: `code/be/api/application`"
   - { when: concurrent writes can break an invariant, then: "a constraint or a conditional statement: `code/be/function/race`" }
   - { when: a caller can repeat a change, then: "a stable identity of the operation: `code/be/idempotency/client-command`" }
-  - { when: a commit must lead to a job, then: "the outbox row in the same transaction: `code/be/queues/producer`" }
+  - when: work is slow, external or may be tried again
+    then: "a job (`code/be/jobs/declaration`), enqueued by an outbox row in the transaction of the change: `code/be/queues/producer`"
+  - { when: a clock starts the work, then: "a schedule: `code/be/queues/schedule`" }
+  - when: "a person waits before the screen for a change (`code/fe/data/refresh`)"
+    then: "a realtime channel: `code/be/realtime/channel`, `code/be/realtime/publish`"
   - when: a delivery can arrive twice
     then: "the inbox claim in the receiver's transaction, never less: `code/be/idempotency/claim`"
   - when: work crosses transactions
@@ -28,4 +32,4 @@ rows:
     then: "contracts that only add, migrations that expand before they contract: `code/be/migration/apply`, `code/be/services/evolve`"
 why: A mechanism taken for its name costs state and failure modes and guarantees nothing; a missing one is a race no serial test shows.
 held: [ "review: the pattern and the shape of each are held by the rules of its own file" ]
-see: [ code/be/mechanism/more, code/be/mechanism/record ]
+see: [ code/be/mechanism/pattern, code/be/mechanism/more, code/be/mechanism/record ]
