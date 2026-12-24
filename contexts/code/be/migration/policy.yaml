@@ -1,6 +1,12 @@
 ask: What must a row-level policy prove?
-answer: For every role but the trusted application role it compares the row with the caller.
+answer: For every role but the application role and the readonly role it compares the row with the caller.
 rows:
+  - when: "the application role, `<db>_app`"
+    then: "`for all to <db>_app using (current_user = '<db>_app') with check (current_user = '<db>_app')`. It is trusted, so no caller is compared; `true` in place of the
+      comparison is refused for this role too"
+  - when: "the readonly role, `<db>_readonly`"
+    then: "`for select to <db>_readonly using (current_user = '<db>_readonly')`, written by the migration that makes the table; any other policy of it is judged like
+      the rest"
   - when: the caller
     then: "`auth.uid()`, `auth.jwt()`, the claims of the request, or a transaction setting declared in `db.scopeSettings`, read with `current_setting` or
       a SQL function that reads it"
@@ -8,9 +14,6 @@ rows:
     then: only in a policy whose roles are all declared in `db.scopeRoles` (`{ role, reason }`, made NOLOGIN, NOINHERIT and NOBYPASSRLS by a migration and
       granted only to the application role), and only as `<owning column> = <setting>`, a column of `db.scopeColumns` (`workspace_id` by default)
   - { when: "a constant, `IS NOT NULL`, `OR true`, a comparison with itself, a setting nobody declared", then: refused }
-  - when: the readonly role
-    then: "`for select to <db>_readonly using (true)` is allowed, written by the migration that makes the table; any other policy of it is judged like the
-      rest"
 why: Forced row-level security keeps a forgotten `WHERE` from reading the rows of somebody else.
 held: [ "db-policy-hardening: R256", "db-rls: R214", "db-app-role: R255" ]
 see: [ code/be/database/row-security ]

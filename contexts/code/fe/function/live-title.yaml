@@ -1,0 +1,11 @@
+ask: Who may change the title of the tab after the page is rendered?
+answer: One hook of the app, the only file that writes `document.title`. Every other title is the metadata of `code/fe/function/route-metadata`.
+rows:
+  - when: the name is known only once the browser has read the data
+    then: "the screen gives its name to that hook, and nothing until it has one: the rendered title stands until then. A name the server can know is metadata"
+  - when: "a live number, such as unread messages"
+    then: "the layout of the app's shell gives it to the same hook, never a screen. The hook puts `(3)` before the title that stands, does so again after each change of
+      page, and takes it away at zero and at sign-out"
+why: Two writers overwrite each other, and the last one leaves the number of one page on the next.
+held: [review]
+see: [code/fe/data/refresh]

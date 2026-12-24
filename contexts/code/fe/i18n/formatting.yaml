@@ -1,6 +1,10 @@
 ask: Who computes and who shows a date, a time or money?
 rows:
   - { when: date and time, then: "computed by the one dayjs instance of `modules/dayjs` in the product time zone; shown with `useFormatter` / `getFormatter`" }
+  - when: "the app keeps a time zone for each workspace, and the time belongs to a workspace"
+    then: "in the workspace's zone, for every reader: the session gives it, and it goes as `timeZone` into the formatter and into what decides which day it is. Where a
+      reader in another zone could take it for their own time (an appointment, a deadline, a schedule), the zone stands beside it. Account pages and public pages stay in
+      the product's"
   - { when: "live relative time or countdown", then: "nothing in the app computes it; the grammar's time component shows an ISO instant and owns the clock" }
   - { when: "money and decimals", then: "decimal.js in `modules/utils`, never float math; shown with the next-intl formatter with the currency" }
 never: [a display clock of a unit, "`toLocaleString`, `Intl.*` or `toFixed` to show a value"]

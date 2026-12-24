@@ -1,6 +1,12 @@
 ask: How is a table or a column dropped or changed in place?
-answer: In a migration named `*_contract_*`, after no code uses it any more; so also a rename, a changed type and a replaced constraint.
+answer: In a migration named `*_contract_*`, after no code uses it any more; so also a rename, a changed type and a constraint that gets
+  narrower.
 rows:
+  - when: a constraint only gets wider, such as a check that allows one more value
+    then: "an ordinary migration, in the release whose code first writes the new value: old and new code both pass it, while a `*_contract_*` one may run only after that code. One
+      file drops the constraint and adds the wider one `not valid`; on a big table the next file validates it, since one file is one transaction and keeps its lock. The
+      check still counts the drop, so an entry of `db.destructiveRulings` names `<schema>.<table>.<constraint>` and says that it only gets wider"
+  - { when: a column may be null from now on, then: "an ordinary migration, `drop not null`, without an entry" }
   - { when: a column gets another name or its values move to another column, then: "the steps of `code/be/migration/rename-column`" }
   - when: one migration must drop exact objects under another name
     then: an entry of `db.destructiveRulings` names them, accepted only while the same proof finds nobody using them
