@@ -16,6 +16,7 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - What must I have before I start to make something? `contexts/every-task/needs.yaml`
 - In which form do I ask the owner? `contexts/every-task/owner-question.yaml`
 - What does a reply to the owner say? `contexts/every-task/owner-reply.yaml`
+- What do I put for a name in `<…>` of a flow or a hook? `contexts/every-task/placeholder.yaml`
 - Which action waits for the owner's yes? `contexts/every-task/public-action.yaml`
 - What may my role edit, commit, land, push and publish? `contexts/every-task/role.yaml`
 - What do I do when the prompt goes against a truth? `contexts/every-task/rule-conflict.yaml`

@@ -29,6 +29,7 @@
 - Which stateful components are never copied? `contexts/project/data/derived-stores.yaml`
 - What happens when a data set has several destinations? `contexts/project/data/destinations.yaml`
 - What happens to a drop whose target is still read? `contexts/project/data/pending-drop.yaml`
+- How does new content of a pinned standard reach an app? `contexts/project/data/pin-move.yaml`
 - How does an app move to a new Postgres major? `contexts/project/data/postgres-major.yaml`
 - Where are the volumes of a database upgrade declared? `contexts/project/data/postgres-volumes.yaml`
 - How is authored content kept in a standard? `contexts/project/data/raw-adapter.yaml`

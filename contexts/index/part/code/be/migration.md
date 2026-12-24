@@ -7,6 +7,7 @@
 - May code write a statement that changes the schema? `contexts/code/be/migration/ddl-renderer.yaml`
 - How is a view or a definer function kept safe? `contexts/code/be/migration/definer.yaml`
 - How is a table or a column dropped or changed in place? `contexts/code/be/migration/drop.yaml`
+- How is the function that takes accents and case off a text written? `contexts/code/be/migration/fold-text.yaml`
 - How is a foreign key named and indexed? `contexts/code/be/migration/foreign-key.yaml`
 - Is an old migration judged by the rules of keys? `contexts/code/be/migration/old-files.yaml`
 - How is a long chain of migrations made one? `contexts/code/be/migration/one-baseline.yaml`

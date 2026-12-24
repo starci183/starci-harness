@@ -5,6 +5,6 @@
 - What does a service do first with a delivery that may come twice? `contexts/code/be/idempotency/claim.yaml`
 - How may a client repeat a command that has an effect? `contexts/code/be/idempotency/client-command.yaml`
 - Who owns the table of claims? `contexts/code/be/idempotency/inbox.yaml`
-- Who writes the inbox and the client receipts of an app? `contexts/code/be/idempotency/lay-down.yaml`
+- Where do the inbox and the client receipts of an app come from? `contexts/code/be/idempotency/lay-down.yaml`
 - How is the receipt of a provider's delivery stored? `contexts/code/be/idempotency/provider-receipt.yaml`
 - What does a repeated idempotency key answer? `contexts/code/be/idempotency/repeated-key.yaml`

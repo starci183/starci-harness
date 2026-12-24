@@ -15,7 +15,7 @@
 - How does an app ask for a VM on a managed host? `contexts/project/stacks/managed-placement.yaml`
 - What does application-stacks.yaml declare? `contexts/project/stacks/manifest.yaml`
 - May an app unit run its own Prometheus or Grafana? `contexts/project/stacks/monitoring-opt-in.yaml`
-- Which one-off commands does an app declare for its units on a server? `contexts/project/stacks/one-off-commands.yaml`
+- Which one-off commands does an app declare for its units? `contexts/project/stacks/one-off-commands.yaml`
 - May a side of an app carry its own .starcistacks? `contexts/project/stacks/one-root.yaml`
 - Which operations does every runbook declare? `contexts/project/stacks/operations.yaml`
 - Which server steps are not the app's? `contexts/project/stacks/owner-steps.yaml`

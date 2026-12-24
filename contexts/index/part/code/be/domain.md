@@ -7,3 +7,4 @@
 - Which files does a domain capability have? `contexts/code/be/domain/files.yaml`
 - How is a domain capability named, and when does it split? `contexts/code/be/domain/name.yaml`
 - Does work run in the call or later? `contexts/code/be/domain/now-or-later.yaml`
+- How does a capability ask for something of another it may not import? `contexts/code/be/domain/port.yaml`

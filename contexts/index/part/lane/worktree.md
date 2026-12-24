@@ -8,6 +8,7 @@
 - How does a fresh lane get its `node_modules`? `contexts/lane/worktree/install.yaml`
 - What is a lane? `contexts/lane/worktree/lane.yaml`
 - Where do the landing status, the dev lock and the run records of the lanes lie? `contexts/lane/worktree/lanes-folder.yaml`
+- How does an edit I have not committed leave a checkout others use too? `contexts/lane/worktree/move-edit.yaml`
 - From where does a verb know which lane it serves? `contexts/lane/worktree/name.yaml`
 - What does a lane never do? `contexts/lane/worktree/never.yaml`
 - When are the app's own packages built in a worktree? `contexts/lane/worktree/own-packages.yaml`

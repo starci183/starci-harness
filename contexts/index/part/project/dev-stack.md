@@ -16,6 +16,7 @@
 - How is a new machine readied for a dev stack? `contexts/project/dev-stack/new-machine.yaml`
 - Which address does a Next dev server bind? `contexts/project/dev-stack/next-localhost.yaml`
 - What happens to an earlier dev process of the same command? `contexts/project/dev-stack/old-processes.yaml`
+- How does a command of the ops `cli` run against a dev stack? `contexts/project/dev-stack/ops-command.yaml`
 - Which port does each dev role take? `contexts/project/dev-stack/port-table.yaml`
 - How do two projects of one machine avoid each other's ports? `contexts/project/dev-stack/project-hundreds.yaml`
 - Which host ports may no app take? `contexts/project/dev-stack/reserved-ports.yaml`

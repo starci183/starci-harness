@@ -16,4 +16,4 @@
 - On which shelf is a shape kept? `contexts/media/shape/shelves.yaml`
 - How are the pictures of a shape taken? `contexts/media/shape/shots.yaml`
 - What makes two screens one shape or two? `contexts/media/shape/what-is.yaml`
-- When is a shape record written? `contexts/media/shape/when-written.yaml`
+- Which record of a screen or a part is written when? `contexts/media/shape/when-written.yaml`

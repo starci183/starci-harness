@@ -21,6 +21,7 @@
 - How is a table read and written? `contexts/code/be/persistence/read-write.yaml`
 - How does a database learn its entities? `contexts/code/be/persistence/registry.yaml`
 - How are the rows of a changing statement read? `contexts/code/be/persistence/returning.yaml`
+- How does a search find a name or a text people wrote? `contexts/code/be/persistence/search.yaml`
 - Who opens a transaction, and how is it shared? `contexts/code/be/persistence/transaction.yaml`
 - How does SQL text of the test world return changed rows? `contexts/code/be/persistence/world-returning.yaml`
 - When may the test world hold SQL text? `contexts/code/be/persistence/world-sql.yaml`

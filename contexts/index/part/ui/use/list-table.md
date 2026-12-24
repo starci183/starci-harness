@@ -5,6 +5,7 @@
 - Which drag words of a board are not the app's? `contexts/ui/use/list-table/board-drag-words.yaml`
 - How does a board stage answer a dragged card? `contexts/ui/use/list-table/board-drop.yaml`
 - What holds a card that leaves the stages? `contexts/ui/use/list-table/board-end.yaml`
+- How does the reader reach the items of a Board column that are not loaded? `contexts/ui/use/list-table/board-more.yaml`
 - Where does the text explaining a list stand? `contexts/ui/use/list-table/caption.yaml`
 - How does a table row show its detail? `contexts/ui/use/list-table/expandable-row.yaml`
 - How is the filter row of a section filled? `contexts/ui/use/list-table/filter-row.yaml`

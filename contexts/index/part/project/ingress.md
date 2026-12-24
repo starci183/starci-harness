@@ -11,7 +11,9 @@
 - Who publishes a port in a unit? `contexts/project/ingress/ingress.yaml`
 - What does an object store declaration look like in a dev unit? `contexts/project/ingress/object-store-declaration.yaml`
 - How does a dev object store get a public link? `contexts/project/ingress/object-store-route.yaml`
+- How is a staging or production bucket on k3s opened for a presigned PUT? `contexts/project/ingress/object-store-upload.yaml`
 - What does the render do for a shared-edge route? `contexts/project/ingress/shared-edge.yaml`
 - Which storage URL does an app build a link on? `contexts/project/ingress/storage-values.yaml`
 - What is stored to point at a file? `contexts/project/ingress/stored-file-reference.yaml`
+- May an app load a third party's script that watches its visitors? `contexts/project/ingress/third-party-script.yaml`
 - How does the public route of a dev store get made? `contexts/project/ingress/tunnel-route.yaml`
