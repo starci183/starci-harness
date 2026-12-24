@@ -32,7 +32,7 @@ wrappers:
         reason: "every control has one height (token.size)"
       - kind: style
         target: "Button.Root:radius"
-        reason: "Decision 3: every Button is a pill via --grammar-radius-pill independent of brand --radius"
+        reason: "a Button is a pill, --grammar-radius-pill, whatever the brand's --radius"
       - kind: style
         target: "Button.Root:background"
         reason: "Button ground/tone/link variants, BackToTop, ScheduleGrid bars and MessageActions active trigger paint from Grammar tokens"
@@ -58,7 +58,7 @@ wrappers:
         reason: "a link drawn as a button is held at the control height at every breakpoint"
       - kind: style
         target: "Link.Root:radius"
-        reason: "Decision 3: a link drawn as a button matches the Button pill radius"
+        reason: "a link drawn as a button has the button's pill"
       - { kind: style, target: "Link.Root:font", reason: "a link drawn as a button takes the button's type" }
       - kind: style
         target: "Link.Root:cursor"

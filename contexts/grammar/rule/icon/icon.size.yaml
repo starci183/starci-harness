@@ -2,7 +2,7 @@ id: icon.size
 ask: How large is an icon?
 scope: every grammar
 rows:
-  - { when: "it stands beside the words of a row, a label, a menu entry, a chip or a labelled button", then: "the `control` size" }
+  - { when: "it stands beside the words of a row, a label, a menu entry, a chip or a labelled button", then: "the `control` size; an `Icon usage=\"control\"` written before the words of a `Text` is laid out as one pair with them" }
   - { when: "it is alone in an icon button", then: "what `IconButton` draws; the \"...\" of a row is smaller" }
   - { when: "it is in the round tile that leads a row", then: "the `row` size" }
   - { when: "it is in the round tile beside a page title or in an empty state", then: "the `head` size" }

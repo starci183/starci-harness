@@ -189,7 +189,7 @@ Held by review. See [space.inset](rule/space/space.inset.yaml).
 
 | When | Then |
 | --- | --- |
-| they are panes that touch | no gap; whether a line stands between them is the family's |
+| they are panes that touch | no gap; whether a line stands between them is the family's, and such a line leaves with its pane |
 | they are cards | the gap of their `Grid` kind and no divider |
 
 Why: Mixed, the reader cannot tell a pane from an object.
@@ -241,7 +241,7 @@ Why: They step up with the width inside the tokens, so an app writes the role an
 Held by `check:type`, `starci-grammar/site-type-role`.
 
 **Which type roles does long prose take?** ([type.reading](rule/type/type.reading.yaml))
-`reading.title` and `reading.body`, for a lesson or an article that somebody reads through; `Markdown kind="article"` draws both. Never the console's own copy.
+`reading.title` and `reading.body`, for a lesson or an article that somebody reads through; `Markdown kind="article"` draws both. Never the console's own copy. An article whose parts have titles is one piece of reading: its text keeps the reading size in every part, and the heading of a part is one step above it.
 
 Held by [`DNA-COMMON-TYPE-LEAD-PAGE-ONLY`](law/DNA-COMMON-TYPE-LEAD-PAGE-ONLY.yaml), [`DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE`](law/DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE.yaml).
 
@@ -306,7 +306,7 @@ Held by `starci-grammar/heroicons-is-the-glyph-vendor`, `starci-grammar/outline-
 
 | When | Then |
 | --- | --- |
-| it stands beside the words of a row, a label, a menu entry, a chip or a labelled button | the `control` size |
+| it stands beside the words of a row, a label, a menu entry, a chip or a labelled button | the `control` size; an `Icon usage="control"` written before the words of a `Text` is laid out as one pair with them |
 | it is alone in an icon button | what `IconButton` draws; the "..." of a row is smaller |
 | it is in the round tile that leads a row | the `row` size |
 | it is in the round tile beside a page title or in an empty state | the `head` size |
@@ -534,7 +534,7 @@ One `Form` with a `Fieldset` for each named group and one commit after the last.
 Held by review.
 
 **How is a screen with one question composed?** ([shape.question](rule/shape/shape.question.yaml))
-Progress from a real count, the prompt as the heading, each choice a full-width row of a radio or checkbox group, and one commit at the bottom that stays disabled until a choice exists. The outcome is an Alert above it; a wrong answer is an outcome, never a field error.
+Progress from a real count, the prompt as the heading, each choice a full-width row of a radio or checkbox group, and one commit at the bottom that stays disabled until a choice exists. The outcome is an Alert above it; a wrong answer is an outcome, never a field error. A longer explanation opens in a drawer at the bottom.
 
 Held by review.
 

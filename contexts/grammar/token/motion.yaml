@@ -1,6 +1,6 @@
 id: motion
 ask: Which tokens time and measure the marketing motion?
-setBy: family
+setBy: common
 tokens:
   - --grammar-motion-ease-out
   - --grammar-motion-ease-in-out
@@ -21,6 +21,5 @@ tokens:
   - --grammar-scroll-stage-dot-size
   - --grammar-loop-bento-track
   - --grammar-bento-track-view
-why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. They are Common's ramps; a family overrides a step on
-  its own root.
+why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. A family overrides a step on its own root.
 view: { page: theme-contract.md, heading: Public tokens, order: 61 }

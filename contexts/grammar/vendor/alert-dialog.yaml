@@ -30,7 +30,7 @@ wrappers:
         reason: "overlay surface uses Grammar --grammar-radius-overlay corner role"
       - kind: style
         target: "AlertDialog.Dialog:border"
-        reason: "Decision 7 baseline lock mirrors overlay --border token in @layer starci-grammar-lock"
+        reason: "the edge of an overlay is the --border token, held in @layer starci-grammar-lock"
       - kind: style
         target: "AlertDialog.Dialog:margin"
         reason: "command-palette dialog aligns cleanly near the top of the viewport"

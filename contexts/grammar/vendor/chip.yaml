@@ -20,8 +20,8 @@ wrappers:
         reason: "Grammar Badge uses --grammar-radius-pill and sentence-case caption scale (check:type)"
       - kind: style
         target: "Chip.Root:background"
-        reason: "EdgeSlotContext Badge straddling a graph node border paints opaque --surface mask (A14-02 / Q03)"
+        reason: "EdgeSlotContext Badge straddling a graph node border paints an opaque --surface mask, so the wire does not show through"
       - kind: style
         target: "Chip.Root:radius"
-        reason: "EdgeSlotContext Badge straddling a graph node border uses --grammar-radius-pill (A14-02 / Q03)"
+        reason: "EdgeSlotContext Badge straddling a graph node border is a pill, --grammar-radius-pill"
 view: { page: heroui.md, heading: Chip, order: 165 }

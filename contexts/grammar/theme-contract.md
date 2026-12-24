@@ -142,6 +142,6 @@ See [ui/presentation.md#radius](../ui/presentation.md#radius).
 
 **Which tokens time and measure the marketing motion?** ([token.motion](token/motion.yaml))
 
-`--grammar-motion-ease-out`, `--grammar-motion-ease-in-out`, `--grammar-motion-duration-base`, `--grammar-motion-duration-reveal`, `--grammar-motion-duration-count`, `--grammar-motion-stagger`, `--grammar-motion-distance-reveal`, `--grammar-motion-distance-step`, `--grammar-loop-marquee`, `--grammar-loop-marquee-compact`, `--grammar-story-pin-top`, `--grammar-story-height`, `--grammar-scroll-stage-pin-top`, `--grammar-scroll-stage-viewport`, `--grammar-scroll-stage-step-height`, `--grammar-scroll-stage-tail-height`, `--grammar-scroll-stage-dot-size`, `--grammar-loop-bento-track`, `--grammar-bento-track-view`. Set by the family.
+`--grammar-motion-ease-out`, `--grammar-motion-ease-in-out`, `--grammar-motion-duration-base`, `--grammar-motion-duration-reveal`, `--grammar-motion-duration-count`, `--grammar-motion-stagger`, `--grammar-motion-distance-reveal`, `--grammar-motion-distance-step`, `--grammar-loop-marquee`, `--grammar-loop-marquee-compact`, `--grammar-story-pin-top`, `--grammar-story-height`, `--grammar-scroll-stage-pin-top`, `--grammar-scroll-stage-viewport`, `--grammar-scroll-stage-step-height`, `--grammar-scroll-stage-tail-height`, `--grammar-scroll-stage-dot-size`, `--grammar-loop-bento-track`, `--grammar-bento-track-view`. Set by Common, never by a grammar or an app.
 
-Why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. They are Common's ramps; a family overrides a step on its own root.
+Why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. A family overrides a step on its own root.
