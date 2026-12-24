@@ -5,4 +5,7 @@ rows:
   - { when: both, then: every green tag one of these logins pushed }
   - { when: neither, then: "someone by hand, `starci app stack deploy --tag v<version> --execute`" }
   - { when: no `deploy.remote`, then: "only on the server itself: the verbs refuse `STACK_K3S_NO_REMOTE`" }
+why: >-
+  CI deploys a cluster only from inside a GitHub Environment, so `deploy.auto` also needs `deploy.remote` and custody `environment`, never
+  `ci-key`.
 held: [R294, R251]
