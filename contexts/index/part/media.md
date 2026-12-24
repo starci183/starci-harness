@@ -4,6 +4,8 @@
 
 Holds pictures of an app and of the harness: brand, canvas, gallery, screen records and shapes, statics, film. Not here: what a good screen is (ui), how a component looks (grammar).
 
+- When may a finished picture or film be used? `contexts/media/ready.yaml`
+
 - [brand](media/brand.md): the brand sheet, its pictures, colours and typeface
 - [canvas](media/canvas.md): the design canvas: the brief, the markup of a page and its note, the states, the manifest and the lifecycle
 - [film](media/film.md): filming a product demo: tools, scenes, what is never shown, the order

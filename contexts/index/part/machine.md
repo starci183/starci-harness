@@ -4,6 +4,7 @@
 
 Holds servers, shared services, monitoring, this computer and its RAM. Not here: getting an app out (release).
 
+- What proves that a machine is well after a change? `contexts/machine/proof.yaml`
 - What must never happen while a server is installed or repaired? `contexts/machine/server.yaml`
 
 - [backup](machine/backup.md): the copies of apps' encrypted database dumps this computer keeps
