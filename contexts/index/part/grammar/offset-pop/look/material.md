@@ -21,7 +21,6 @@
 - How does a section of a public page arrive? `contexts/grammar/offset-pop/look/material/motion.reveal.yaml`
 - How long does a change take? `contexts/grammar/offset-pop/look/material/motion.time.yaml`
 - Which corner does each thing take? `contexts/grammar/offset-pop/look/material/radius.role.yaml`
-- How do the lines of a display heading stand? `contexts/grammar/offset-pop/look/material/type.display.yaml`
 - Which typeface does the family stand in? `contexts/grammar/offset-pop/look/material/type.face.yaml`
 - How does a link look? `contexts/grammar/offset-pop/look/material/type.link.yaml`
 - Which words leave the size or weight that Common gives them? `contexts/grammar/offset-pop/look/material/type.role.yaml`
