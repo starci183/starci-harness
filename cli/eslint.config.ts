@@ -8,8 +8,8 @@ import { structureLint } from "./src/command/check/structure-lint.js"
 /**
  * Sonar judges cli/src on main alone, so a bug it finds there costs a whole release. These are the rules of its default profile typed BUG that neither the
  * compiler nor the typed level above holds, less those for React, Vue and HTML; the plugins are the ones the app canons run (eslint-canon-be, sonar-way.mjs).
- * One is left out: S7727 (unicorn/no-array-callback-reference). Sonar raises it only for a function that takes the index as well, the eslint rule for each
- * function passed by name.
+ * S7727 is `structure/array-callback`: Sonar raises it only for a function that takes the index as well, unicorn/no-array-callback-reference for each one
+ * passed by name.
  */
 const SONAR_BUGS = [
     "anchor-precedence", "bitwise-operators", "comma-or-logical-or-case", "constructor-for-side-effects", "empty-string-repetition",
@@ -68,6 +68,7 @@ export default defineConfig(
         rules: {
             "structure/imports": "error",
             "structure/orchestrator": "error",
+            "structure/array-callback": "error", // S7727
         },
     },
     {

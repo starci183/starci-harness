@@ -11,10 +11,13 @@ import { ESLint, Linter } from "eslint"
 const CLI = fileURLToPath(new URL("../../../", import.meta.url))
 const eslint = new ESLint({ cwd: CLI })
 
+/** The one rule that reads types; it has a program of its own below. */
+const ARRAY_CALLBACK = "structure/array-callback"
+
 /** The messages of the structure rules on `text` as the file `file` of cli/src, under `root` when neighbours must be on disk. */
 const lint = async (file: string, text: string, root = CLI): Promise<string[]> => {
     const config = (await eslint.calculateConfigForFile(join(CLI, "src", file))) as unknown as Linter.Config
-    const rules = Object.fromEntries(Object.entries(config.rules ?? {}).filter(([name]) => name.startsWith("structure/") || name === "no-restricted-syntax"))
+    const rules = Object.fromEntries(Object.entries(config.rules ?? {}).filter(([name]) => (name.startsWith("structure/") && name !== ARRAY_CALLBACK) || name === "no-restricted-syntax"))
     const parser = config.languageOptions?.parser
     assert.ok(parser !== undefined && Object.keys(rules).length >= 2, `cli/eslint.config.ts runs the structure rules on ${file}`)
     // The type-aware rules need the whole program; these read one file, so the parser runs alone.
@@ -132,4 +135,71 @@ void test("contexts/harness/cli/tool-or-orchestrator.yaml: a tool may spawn and 
 void test("contexts/harness/cli/one-name.yaml: main.ts gives no command a second name", async () => {
     await one("main.ts", 'program.command("check").alias("gate")', /^contexts\/harness\/cli\/one-name\.yaml: a command has one name/)
     assert.deepEqual(await lint("main.ts", 'program.command("check").description("alias")'), [])
+})
+
+/** What contexts/harness/cli/array-callback.yaml finds in each line of `lines`, typed as cli/src is: the text it reports, or nothing. */
+const callbacks = async (declared: readonly string[], lines: readonly string[]): Promise<Record<string, string[]>> => {
+    const root = mkdtempSync(join(tmpdir(), "structure-types-"))
+    try {
+        const file = join(root, "src", "shared", "probe.ts")
+        mkdirSync(dirname(file), { recursive: true })
+        const text = [...declared, ...lines].join(";\n")
+        writeFileSync(file, text)
+        writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2024", lib: ["ES2024"], types: [], module: "NodeNext", strict: true, noEmit: true }, include: ["src"] }))
+        const config = (await eslint.calculateConfigForFile(join(CLI, "src/shared/probe.ts"))) as unknown as Linter.Config
+        const parser = config.languageOptions?.parser
+        const level = config.rules?.[ARRAY_CALLBACK]
+        assert.ok(parser !== undefined && level !== undefined, "cli/eslint.config.ts runs structure/array-callback on shared/")
+        const messages = new Linter({ cwd: root }).verify(text, [{ files: ["**/*.ts"], languageOptions: { parser, parserOptions: { projectService: true, tsconfigRootDir: root } }, plugins: { structure: config.plugins?.structure ?? {} }, rules: { [ARRAY_CALLBACK]: level } }], file)
+        for (const { fatal, message } of messages) assert.ok(fatal !== true, message)
+        return Object.fromEntries(lines.map((line, index) => [line, messages.filter((message) => message.line === declared.length + index + 1).map(({ message }) => message)]))
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+}
+
+const DECLARED = [
+    "interface Step { readonly dir: string }",
+    "declare const steps: readonly Step[]; declare const reused: readonly boolean[]; declare const maybe: Step[] | undefined; declare const tree: { find(by: (step: Step, deep: number) => boolean): Step }",
+    "declare const pair: [Step, Step]; declare const known: Map<string, Step>; declare const flag: boolean",
+    "const comes = (step: Step, index: number): boolean => step.dir !== '' && reused[index] !== true",
+    "const plain = (step: Step): boolean => step.dir !== ''",
+    "const short = (step: Step, length = 3): string => step.dir.slice(0, length)",
+    "const every = (...all: readonly unknown[]): boolean => all.length > 0",
+    "function text(step: Step): string; function text(step: Step, tail: string): string; function text(step: Step, tail = ''): string { return step.dir + tail }",
+    "const add = (sum: number, step: Step): number => sum + step.dir.length",
+    "const tools = { comes, plain }",
+    "class Named { constructor(readonly step: Step) {} }",
+]
+
+void test("contexts/harness/cli/array-callback.yaml: a function that takes more than the value is not passed to an array method by its name", async () => {
+    const found = await callbacks(DECLARED, [
+        "steps.filter(comes)",
+        "steps.map(short)",
+        "steps.some(every)",
+        "steps.map(text)",
+        "steps.filter(tools.comes)",
+        "maybe?.filter(comes)",
+        "pair.find(comes)",
+        "steps.filter(flag ? comes : plain)",
+        "steps.reduce(add, 0)",
+        "['1', '2'].map(parseInt)",
+        "steps.map(Named)",
+    ])
+    for (const [line, messages] of Object.entries(found)) assert.equal(messages.length, 1, line)
+    assert.match(found["steps.filter(comes)"]?.[0] ?? "", /^contexts\/harness\/cli\/array-callback\.yaml: filter hands comes the index and the array as well.*\.filter\(\(one\) => comes\(one\)\)$/)
+})
+
+void test("contexts/harness/cli/array-callback.yaml: a function that takes the value alone passes by its name, and so does one written in the call", async () => {
+    const found = await callbacks(DECLARED, [
+        "steps.filter(plain)",
+        "steps.filter(tools.plain)",
+        "steps.map((step) => step.dir).filter(Boolean)",
+        "steps.map((step) => step.dir).map(String)",
+        "steps.filter((step, index) => comes(step, index))",
+        "steps.reduce((sum, step) => add(sum, step), 0)",
+        "tree.find(comes)",
+        "known.forEach(comes as never)",
+    ])
+    for (const [line, messages] of Object.entries(found)) assert.deepEqual(messages, [], line)
 })
