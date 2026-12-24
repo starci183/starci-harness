@@ -225,5 +225,5 @@ A direction's regions trace to reality: `direction = real render (anatomy) + bra
 | ANATOMY-4 | each direction asset records the reference renders and brand revision that produced it; a grammar release marks dependent directions stale |
 | ANATOMY-5 | a direction prompt spells containment literally, names the part models get wrong, and grants freedom as two explicit lists (may, may not) |
 | BRAND-1 | the commit's fill and the danger colour match the brand record's tokens in that theme; the brand's primary appears; no record means unproven |
-| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, drawn anew by `starci app brand draw` with the masters as its references, never the masters' bytes |
+| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, drawn anew by `starci app draw` with the masters as its references, never the masters' bytes |
 | BRAND-3 | every material saturated colour is a HeroUI token the app set or the family's default, never a literal (`starci-fe/no-raw-brand-value`, stylelint `raw-brand-value`); the colours themselves are the app's and are judged by no gate |

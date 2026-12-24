@@ -6087,9 +6087,9 @@ HFS_BRAND_PROMPT_INVALID:
   causes_vi:
     - "Vi phạm R437 (PROJECT-BRAND-1, PROJECT-BRAND-2): ảnh AI phải được prompt từ basePrompt của thư mục brand, nếu không mỗi ảnh một phong cách; app có từ trước khi có thư mục brand, hoặc thư mục bị xoá."
     - "basePrompt đã đổi (version tăng) sau khi ảnh được tạo, nên ảnh mang phong cách cũ; hoặc tệp prompt viết tay, quên ghi basePrompt.version."
-    - "Prompt phải là khối của base rồi đến cảnh (shot), do `starci app brand draw` ghép, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
+    - "Prompt phải là khối của base rồi đến cảnh (shot), do `starci app draw` ghép, không viết từ trí nhớ; gõ sai tên base, hoặc base chưa được thêm vào media.yaml."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi vẽ lại các ảnh. Cũ hoặc thiếu phần: viết .starcistacks/brand/shots/<tên>.yaml cho ảnh đó rồi chạy `starci app brand draw <tên> --execute`; lệnh ghi đủ version, subject và prompt, và một người xem ảnh rồi ghi tên vào approvedBy. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
+  nextStep_vi: "Thiếu tờ: tạo .starcistacks/brand/ từ bản khởi tạo của starci app scaffold (templates/app/skeleton*/.starcistacks/brand/), điền thương hiệu rồi vẽ lại các ảnh. Cũ hoặc thiếu phần: viết .starcistacks/brand/shots/<tên>.yaml cho ảnh đó rồi chạy `starci app draw <tên> --execute`; lệnh ghi đủ version, subject và prompt, và một người xem ảnh rồi ghi tên vào approvedBy. Base lạ: sửa basePrompt.name thành một base có trong tờ thương hiệu, hoặc thêm base đó vào .starcistacks/brand/media.yaml (bases: { <tên>: { version: 1, text: ... } }). `--env local` chỉ liệt kê, `--env prod` chặn."
   kind: check-finding
   localOnly: true
 

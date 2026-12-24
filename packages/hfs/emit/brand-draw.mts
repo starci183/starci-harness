@@ -1,4 +1,4 @@
-// brand-draw.mts - `starci app brand draw <shot> [--execute] [--redraw] [--json]` (contexts/project/brand.md PROJECT-BRAND-6): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
+// brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/project/brand.md PROJECT-BRAND-6): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
 // order (runtime/scripts/hfs/brand-prompt.mts) and prints the prompt. With --execute the Codex CLI of this machine draws it (codex.mts); the picture and its `<name>.prompt.yaml` are written under statics/.
 // Exit 0 done, 1 the sheets or Codex gave no picture (nothing is written), 2 bad usage.
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { STATICS_MEDIA, STATICS_WARN_BYTES } from '../runtime/scripts/hfs/rules/
 import { sharpOf, webpUnder, withMargin, type Frame } from './picture-frame.mjs';
 import { CodexRefusal, drawPicture, type CodexHost } from './codex.mjs';
 
-export const USAGE = 'usage: starci app brand draw <shot> [--execute] [--redraw] [--json]';
+export const USAGE = 'usage: starci app draw <shot> [--execute] [--redraw] [--json]';
 const FLAGS: readonly string[] = ['--execute', '--redraw', '--json'];
 const SHOT_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const MODEL = 'codex image_gen';
@@ -97,12 +97,12 @@ function record(name: string, { shot, base, prompt, ratio, references }: Plan): 
   });
 }
 
-/** `starci app brand draw`; `host` is the machine Codex runs on. */
+/** One shot, printed or drawn. */
 async function draw(argv: readonly string[], { cwd, stdout, stderr }: Io, host: CodexHost): Promise<number> {
   const names = argv.filter((arg) => !arg.startsWith('--'));
   const strange = argv.find((arg) => arg.startsWith('--') && !FLAGS.includes(arg));
   const [name] = names;
-  if (strange !== undefined || names.length !== 1 || name === undefined || !SHOT_NAME.test(name)) { stderr(`starci app brand: ${strange === undefined ? 'name one shot, the file name in .starcistacks/brand/shots/ without .yaml' : `unknown flag ${strange}`}; ${USAGE}\n`); return 2; }
+  if (strange !== undefined || names.length !== 1 || name === undefined || !SHOT_NAME.test(name)) { stderr(`starci app draw: ${strange === undefined ? 'name one shot, the file name in .starcistacks/brand/shots/ without .yaml' : `unknown flag ${strange}`}; ${USAGE}\n`); return 2; }
   const [execute, redraw, json] = FLAGS.map((flag) => argv.includes(flag));
   const plan = planOf(cwd, name);
   const { shot, base, prompt, key, margin, references, checklist } = plan;
@@ -110,14 +110,14 @@ async function draw(argv: readonly string[], { cwd, stdout, stderr }: Io, host: 
   if (!execute) {
     if (json) stdout(`${JSON.stringify({ executed: false, ...said, key })}\n`);
     else stdout(`${prompt}\n`);
-    stderr(`starci app brand: nothing drawn; --execute hands this prompt and ${String(references.length)} reference(s) to Codex and writes ${STATICS_DIR}/${key}\n`);
+    stderr(`starci app draw: nothing drawn; --execute hands this prompt and ${String(references.length)} reference(s) to Codex and writes ${STATICS_DIR}/${key}\n`);
     return 0;
   }
   if (prompt.includes('TODO(')) throw new SheetRefusal('the prompt still holds a TODO( of the starter: write the brand first, or the model draws the placeholder');
   const replaced = assertFree(cwd, plan, redraw === true);
   const sharp = sharpOf(cwd);
   if (sharp === null) throw new SheetRefusal('the app installs no `sharp`, which sets the margin and writes the .webp: npm install --save-dev sharp in its root folder, then draw');
-  stderr(`starci app brand: Codex draws ${name}; this takes a minute or more\n`);
+  stderr(`starci app draw: Codex draws ${name}; this takes a minute or more\n`);
   const picture = await drawPicture(prompt, references.map(({ file, bytes }) => ({ bytes, extension: path.extname(file) })), host);
   const framed = margin === null || margin === 0 ? null : await withMargin(sharp, picture.bytes, picture.extension, margin);
   const bytes = framed?.bytes ?? picture.bytes;
@@ -135,20 +135,18 @@ async function draw(argv: readonly string[], { cwd, stdout, stderr }: Io, host: 
     stdout(`${image}\n${original === null ? '' : `${original}\n`}`);
     if (checklist.length > 0) stdout(`Open it and look for each of these; Codex has no field that forbids them:\n${checklist.map((item) => `  [ ] ${item}`).join('\n')}\n`);
   }
-  if (framed !== null) stderr(`starci app brand: the margin of ${String(margin)} % ${framed.frame.kept === null ? 'was set: the subject stood closer to an edge, so it was made to fit and moved to the middle' : MARGIN_SAID[framed.frame.kept]}\n`);
-  if (original !== null) stderr(`starci app brand: commit the .webp and its prompt file; ${original} is the large original, for your eyes\n`);
-  if (small.length > STATICS_WARN_BYTES) stderr(`starci app brand: ${image} is still over 2 MiB: give the shot its \`place.sizes\`\n`);
-  stderr('starci app brand: a draft until a person writes their name in approvedBy\n');
+  if (framed !== null) stderr(`starci app draw: the margin of ${String(margin)} % ${framed.frame.kept === null ? 'was set: the subject stood closer to an edge, so it was made to fit and moved to the middle' : MARGIN_SAID[framed.frame.kept]}\n`);
+  if (original !== null) stderr(`starci app draw: commit the .webp and its prompt file; ${original} is the large original, for your eyes\n`);
+  if (small.length > STATICS_WARN_BYTES) stderr(`starci app draw: ${image} is still over 2 MiB: give the shot its \`place.sizes\`\n`);
+  stderr('starci app draw: a draft until a person writes their name in approvedBy\n');
   return 0;
 }
 
-/** `starci app brand <action>`. */
-export async function brandMain(argv: readonly string[], io: Io, host: CodexHost = { env: process.env, platform: process.platform }): Promise<number> {
-  const [action, ...rest] = argv;
-  if (action !== 'draw') { io.stderr(`${USAGE}\n`); return 2; }
-  try { return await draw(rest, io, host); } catch (error) {
+/** `starci app draw <shot>`; `host` is the machine Codex runs on. */
+export async function drawMain(argv: readonly string[], io: Io, host: CodexHost = { env: process.env, platform: process.platform }): Promise<number> {
+  try { return await draw(argv, io, host); } catch (error) {
     if (!(error instanceof SheetRefusal || error instanceof CodexRefusal)) throw error;
-    io.stderr(`starci app brand: ${error.message}\n`);
+    io.stderr(`starci app draw: ${error.message}\n`);
     return 1;
   }
 }

@@ -1,4 +1,4 @@
-// `starci app brand draw` (emit/brand-draw.mts, emit/codex.mts; contexts/project/brand.md PROJECT-BRAND-6): the prompt joined from the brand and a shot, and a drawing through a stand-in Codex that is a real
+// `starci app draw` (emit/brand-draw.mts, emit/codex.mts; contexts/project/brand.md PROJECT-BRAND-6): the prompt joined from the brand and a shot, and a drawing through a stand-in Codex that is a real
 // child process laid out as npm installs it on Windows. No spec reaches the real Codex, a key or the network.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { brandMain } from '../emit/brand-draw.mjs';
+import { drawMain } from '../emit/brand-draw.mjs';
 import { frameOf, webpUnder, withMargin } from '../emit/picture-frame.mjs';
 import { codexCommand } from '../emit/codex.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
@@ -83,9 +83,9 @@ function codex(t: TestContext, act: string = DRAWS): { host: { env: NodeJS.Proce
   });
   return { host: { env: { SystemRoot: process.env['SystemRoot'], Path: bin, CODEX_HOME: home, OPENAI_API_KEY: 'x', CODEX_API_KEY: 'x' }, platform: 'win32', timeoutMs: 60_000 }, seen: () => JSON.parse(fs.readFileSync(path.join(home, 'seen.json'), 'utf8')) };
 }
-async function draw(cwd: string, args: string[], host: Parameters<typeof brandMain>[2]): Promise<{ code: number; out: string; err: string }> {
+async function draw(cwd: string, args: string[], host: Parameters<typeof drawMain>[2]): Promise<{ code: number; out: string; err: string }> {
   let [out, err] = ['', ''];
-  const code = await brandMain(['draw', ...args], { cwd, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } }, host);
+  const code = await drawMain(args, { cwd, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } }, host);
   return { code, out, err };
 }
 const NOWHERE = { env: { PATH: '' }, platform: 'win32' as const };
@@ -148,12 +148,12 @@ test('an approved or unrecorded picture is never drawn over; a draft is, with --
 
 test('no Codex, no picture, a red exit or an endless run: exit 1 in plain words, and nothing is written', async (t) => {
   const root = app(t);
-  const cases: [Parameters<typeof brandMain>[2], RegExp][] = [
+  const cases: [Parameters<typeof drawMain>[2], RegExp][] = [
     [NOWHERE, /not on PATH.*npm install -g @openai\/codex.*codex login/u],
     [codex(t, "console.log('no image tool here');").host, /without a picture.*no image tool here/u],
     [codex(t, "console.error('not signed in'); process.exitCode = 1;").host, /exit 1.*not signed in/u],
     // The deadline ends the tree the way the host does it, so this case runs under the platform it is on.
-    ...(process.platform === 'win32' ? [[{ ...codex(t, 'setInterval(() => {}, 1000);').host, timeoutMs: 3000 }, /drew nothing in 3 seconds/u] as [Parameters<typeof brandMain>[2], RegExp]] : []),
+    ...(process.platform === 'win32' ? [[{ ...codex(t, 'setInterval(() => {}, 1000);').host, timeoutMs: 3000 }, /drew nothing in 3 seconds/u] as [Parameters<typeof drawMain>[2], RegExp]] : []),
   ];
   for (const [host, words] of cases) {
     const { code, err } = await draw(root, ['fox', '--execute'], host);

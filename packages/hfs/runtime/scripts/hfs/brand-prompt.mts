@@ -1,5 +1,5 @@
 // brand-prompt.mts - a picture's prompt from its two sheets (contexts/project/brand.md PROJECT-BRAND-2): a base of the brand folder, then one shot. The base is `{ version, text }`, a block written
-// by hand, or `{ version, medium, line, colour, ... }`, the art direction field by field, rendered here to its block in one fixed order. R437 (rules/brand.mts) and `starci app brand draw`
+// by hand, or `{ version, medium, line, colour, ... }`, the art direction field by field, rendered here to its block in one fixed order. R437 (rules/brand.mts) and `starci app draw`
 // (emit/brand-draw.mts) read this one module, so the prompt a picture is drawn from and the prompt the check expects never differ. Pure: no disk, no process.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 
@@ -26,7 +26,7 @@ const RATIO = /^[1-9]\d*:[1-9]\d*$/u;
 /** Whitespace folded, so a wrapped YAML block and a one-line prompt compare and read the same. */
 export const folded = (text: string): string => text.replace(/\s+/gu, ' ').trim();
 const isText = (value: unknown): value is string => typeof value === 'string' && folded(value) !== '';
-/** A margin in percent of the shorter side, 0 to 40; undefined when it is left out, null when it is anything else. No prompt says it: `starci app brand draw` measures it in the picture. */
+/** A margin in percent of the shorter side, 0 to 40; undefined when it is left out, null when it is anything else. No prompt says it: `starci app draw` measures it in the picture. */
 const marginOf = (value: unknown): number | null | undefined => (value === undefined ? undefined : typeof value === 'number' && value >= 0 && value <= 40 ? value : null);
 const NO_MARGIN = 'has a `margin` that is not a number from 0 to 40, the percent of the shorter side left empty on each side';
 const unknownOf = (fields: Fields, known: readonly string[]): string[] => Object.keys(fields).filter((key) => !known.includes(key));

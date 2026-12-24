@@ -4,7 +4,7 @@ How an app looks and sounds, and how each of its pictures is made: one folder, `
 It restates no token value and no grammar rule: the colours are the app's own token names, the components are the app's Grammar.
 The Work record beside it (`index.yaml`, [work.md](work.md) PROJECT-WORK) is the owner's decision; the other files are the sheet an agent works from, and they point at that record instead of copying it.
 
-**To make a picture:** write `shots/<name>.yaml` (PROJECT-BRAND-2), read the prompt with `starci app brand draw <name>`, draw it with `--execute`, then look (PROJECT-BRAND-6).
+**To make a picture:** write `shots/<name>.yaml` (PROJECT-BRAND-2), read the prompt with `starci app draw <name>`, draw it with `--execute`, then look (PROJECT-BRAND-6).
 
 ## PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app
 
@@ -67,7 +67,7 @@ A model reads no token, so this is the one sheet that holds colour values; `bran
 the model gets wrong (extra limbs, a mark on the wrong side), and what the subject invites (a classroom: words on the board). What no picture may have goes in the brand, the rest in the shot.
 When a drawing goes wrong, add what you saw to the list before you draw again.
 
-**Quotes.** ` #` starts a comment in YAML, and a comma inside `{ }` or `[ ]` starts the next entry. A text that holds a colour, or a comma inside braces, stands in quotes. `starci app brand draw` refuses a sheet that lost
+**Quotes.** ` #` starts a comment in YAML, and a comma inside `{ }` or `[ ]` starts the next entry. A text that holds a colour, or a comma inside braces, stands in quotes. `starci app draw` refuses a sheet that lost
 a colour that way.
 
 **A base in one text.** `{ version, text }` in place of the fields is a base too: the text as it is, a blank line, then the shot. With the fields, the command writes the block itself, in the order of the table above.
@@ -153,13 +153,13 @@ Enforced by R464 (`FE_FONT_LOAD`, `packages/hfs/runtime/scripts/hfs/rules/font-l
 `starci-fe/next-font-owner` (`next/font` imported outside `brand/font` and the root layout), `starci-fe/no-raw-font` (a family in a class, a style or an SVG attribute) and stylelint
 `starci/token-only` (a family in a stylesheet). A Grammar `<Fragment reason>` region and its `*.fragment.css` keep their own face.
 
-## PROJECT-BRAND-6 Every picture of a project is drawn by `starci app brand draw`
+## PROJECT-BRAND-6 Every picture of a project is drawn by `starci app draw`
 
 One road: a brand, a shot, this command. No picture of a project comes from another image tool, a design connector, a website, an API key, or a prompt typed into a chat, because then nobody can
 draw it again and no two look alike. A product feature that makes pictures for its customers is the product's code, not a picture of the project. A moving clip has no command yet; its prompt file names its base all the same.
 
-1. **Write the shot**, then `starci app brand draw <name>`. It draws nothing and prints the prompt. Read it as the painter will: could two people paint two different pictures from it where it matters?
-2. **`starci app brand draw <name> --execute`** hands the prompt and the reference pictures to the Codex CLI of this machine (`codex`, signed in with `codex login`), which draws on the person's own plan. The harness reads no
+1. **Write the shot**, then `starci app draw <name>`. It draws nothing and prints the prompt. Read it as the painter will: could two people paint two different pictures from it where it matters?
+2. **`starci app draw <name> --execute`** hands the prompt and the reference pictures to the Codex CLI of this machine (`codex`, signed in with `codex login`), which draws on the person's own plan. The harness reads no
    key and no sign-in file. When Codex is missing, stops or gives no picture, the command says so and writes nothing; there is no second road.
 3. **Look.** Codex has no field for what must not be there: the negative list is only words in the prompt, and a model overlooks words. So the command prints the list, and you open the picture at full size and look for each item, then:
    - at the size of its `place`: does the subject still read?

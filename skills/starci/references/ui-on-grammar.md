@@ -29,7 +29,7 @@ capability the package lacks is a gap to record (`COMMON_CAPABILITY_MISSING`), n
 
 ## Read in this order
 
-0. The app's `.starcistacks/brand/` first, before any design ([PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)). A picture the screen needs is a shot there, drawn by `starci app brand draw` and by nothing else ([PROJECT-BRAND-6](../../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-brand-draw)).
+0. The app's `.starcistacks/brand/` first, before any design ([PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)). A picture the screen needs is a shot there, drawn by `starci app draw` and by nothing else ([PROJECT-BRAND-6](../../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-draw)).
 1. The three steps above.
 2. The README and look page of the app's own grammar ([core](../../../contexts/grammars/core/README.md) or [offset-pop](../../../contexts/grammars/offset-pop/README.md)), never the other family's.
 3. When a row or a question names it, and only that section: [composition.md](../../../contexts/ui/composition.md),
