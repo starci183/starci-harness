@@ -8,7 +8,7 @@ rows:
   - { when: the languages, then: "stated once with `defineI18n`, in `modules/i18n` (one app) or in the shared i18n workspace package that composes the factories" }
   - { when: the proxy, then: "`createProxy(i18n)` from `./proxy`, which keeps the navigation runtime out" }
   - { when: each app, then: "its `modules/i18n/request.ts` only names its catalogs" }
-example: |
+data: |
   // modules/i18n/routing.ts
   export const i18n = defineI18n({ locales: ["vi", "en"], defaultLocale: "vi", timeZone: "Asia/Ho_Chi_Minh" })
   // modules/i18n/request.ts

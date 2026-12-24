@@ -5,7 +5,7 @@ answer: >-
 rows:
   - { when: a map of roles, then: "`<ROLE>_CLASS_NAMES` (`as const`)" }
   - { when: a call-time variant, then: "`<role>ClassNameOf(...)`" }
-example: |
+data: |
   import { cn } from "@heroui/react"
   /** The thread column, capped to its reading measure. */
   export const THREAD_CLASS_NAME = cn("min-w-0", "max-w-4xl")

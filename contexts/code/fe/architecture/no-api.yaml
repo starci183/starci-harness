@@ -7,7 +7,7 @@ answer: >-
   `modules/routes` and `modules/auth`, and does nothing else.
 rows:
   - { when: "a webhook, a cron job or a public API", then: a back-end feature }
-example: |
+data: |
   const origin = requestOrigin(request)
   const next = callbackNext(request.nextUrl.searchParams.get("next"), origin) ?? AUTH_ROUTES.home
   const code = request.nextUrl.searchParams.get("code")

@@ -6,7 +6,7 @@ answer: >-
 rows:
   - { when: the link chain, then: "`links/`: retry, error, timeout, refresh on unauthenticated, access token, tenant header if the app has one, locale, then http with the caller's signal" }
   - { when: the cache, then: "`fetchPolicy: \"no-cache\"`, so SWR is the only cache" }
-example: |
+data: |
   const mutation1: Document = gql`
       mutation UpdateProfile($input: UpdateProfileInput!) { updateProfile(input: $input) }
   `

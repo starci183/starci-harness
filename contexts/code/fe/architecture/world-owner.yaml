@@ -10,4 +10,4 @@ rows:
 why: Each region reads its own data and fails alone, and every pure half can be drawn from a fixture.
 held: ["use-client-only-at-boundary: R55", "connected-block-has-presentational-twin: R92", "presentational-purity: R92",
   "component-purity: R92", "no-copy-resolution-below-block: R58", "unit-hook-budget: R65"]
-see: [code/fe/function/split-unit, ui/pick/read/page-header.head]
+see: [code/fe/function/split-unit, ui/pick/read/page-header.choose.head]

@@ -4,7 +4,7 @@ answer: >-
   server's statuses `prepared`, `sent`, `returned`, each its own arrangement. The connected half takes `shape` from the
   handoff (from the placeholder while it loads); the pure half switches on it and each region draws through `SlotView`.
   Its stories are the three shapes and the skeleton.
-example: |
+data: |
   const HandoffOrder = (props: HandoffBlockBaseProps) => (
       <SlotView slot={props.props.order} placeholder={ORDER_PLACEHOLDER} labels={props.props.labels.orderSlot}
           onRetry={props.on.retryOrder} render={(order, isLoading) => (

@@ -6,7 +6,7 @@ rows:
   - { when: "every `loading.tsx`", then: "one `*LoadingPage` that draws that segment's page in skeleton mode, the only page-level loading view (`code/fe/status/region`)" }
   - { when: "every `not-found.tsx`", then: "one `*NotFoundPage`" }
   - { when: a `Suspense`, then: it always has a visible fallback }
-example: |
+data: |
   "use client"
   type ErrorProps = { readonly reset: () => void }
   /** Catches a render failure below the locale layout and offers to render the segment again. */

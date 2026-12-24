@@ -6,7 +6,7 @@ answer: >-
   configuration keyed by the viewer, the toast region and the app-wide side effects (`features/layouts/SideEffectsLayout`).
 rows:
   - { when: the SWR configuration, then: "`viewerCacheKey` and `viewerSwrConfig` of `@starci/next-data`" }
-example: |
+data: |
   <NextIntlClientProvider locale={props.locale} messages={props.messages} timeZone={props.timeZone}>
       <ReduxProvider>
           <GrammarProviders>

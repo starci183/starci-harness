@@ -4,7 +4,7 @@ answer: >-
   It extends a preset of `@starci/tsconfig` (`be.json` back end, `next.json` front-end app or package, the `build.json`
   and `e2e.json` overlays after the repository config) and sets only `paths`, `include`, `exclude`, `outDir`. It lowers
   no flag and restates none.
-example:
+data:
   lang: jsonc
   code: |
     // be/tsconfig.json

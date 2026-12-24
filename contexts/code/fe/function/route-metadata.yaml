@@ -4,7 +4,7 @@ answer: >-
   `page.tsx` declares `const Page` (async only when it awaits `params`), passes atoms to one page owner and re-exports
   that owner's `<x>Metadata` as `generateMetadata`; the owner reads the title with `getTranslations` and calls
   `notFound()` for a resource that does not exist.
-example: |
+data: |
   /** The document title of this page. */
   export { leadPageMetadata as generateMetadata } from "@/features/pages/LeadPage"
   type PageProps = { readonly params: Promise<{ readonly id: string }> }

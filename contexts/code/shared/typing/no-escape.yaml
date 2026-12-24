@@ -4,7 +4,7 @@ answer: >-
   No `as T`, `<T>x`, `as unknown as T`, `x!` or `any`, specs included. The only assertion is `as const`; `satisfies`
   checks a literal without widening it. A value whose shape is not proven (a caught error, a parsed payload, a provider
   answer) is `unknown`, narrowed by a guard, `in`, a discriminant or the side's parser.
-example: |
+data: |
   const isMissingTable = (error: unknown): boolean => {
       if (typeof error !== "object" || error === null) return false
       if ("code" in error && error.code === "42P01") return true

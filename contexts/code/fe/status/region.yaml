@@ -11,7 +11,7 @@ rows:
   - { when: the page cannot stand without this read, then: '`scope="page"`: its failure or refusal is the whole page''s state under the page header' }
   - { when: the viewer is signed out, then: "never reaches a region: the proxy and the session gate send them to sign-in" }
   - { when: the resource behind a route is missing, then: "`notFound()` in the page owner, never a region status" }
-example: |
+data: |
   <SlotView slot={props.props.leads} placeholder={LEADS_PLACEHOLDER} labels={props.props.slotLabels} onRetry={props.on.retry}>
       {(leads, isLoading) => <LeadRows rows={leads} isLoading={isLoading} />}
   </SlotView>
