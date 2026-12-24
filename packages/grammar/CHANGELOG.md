@@ -2,6 +2,20 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.127 - 2026-12-24
+
+- Enter in a dialog's one field presses the dialog's primary command.
+- A `Board` stage states its fact on a line of its own under the name, and the first cards of every stage stand level.
+- `PinnedActionBar` `total` draws the amount large in full ink beside its word.
+- A `RadioGroup` tile with a price keeps the option's `description`.
+- `DescriptionList`: a mark and its term are one cell, so the value keeps its column.
+- A wrapped title (headings, `PageHeader`, display type) never leaves one word alone on its last line, and a time never parts from its date in list rows, alerts and facts.
+- `Sidebar`: folded, a group wears the glyph of the open page.
+- `DateField` names its empty segments in Vietnamese.
+- A locked item of a list box or a menu fades and its reason does not; one that is locked on keeps its ink.
+- `StepSequence` facts read one way in every card, `SpecimenCard` centres its artwork in a stretched card, and a `Footer`'s links are touch high on a phone.
+- An `Image` with both a width and a measure obeys the smaller, and an avatar's logo with no plate behind it takes the page's ink.
+
 ## 0.64.126 - 2026-12-23
 
 - Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.

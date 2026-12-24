@@ -208,7 +208,9 @@ const RadioGroupControl = ({
                     const isSelected = current === option.value
                     const verdict = result === undefined ? undefined : radioVerdictOf(option.value, current ?? null, result.answer)
                     const isOff = option.isDisabled === true || option.disabledReason != null
-                    const line = keepUnit(option.disabledReason ?? (look === "amounts" ? option.detail : option.description))
+                    const line = keepUnit(option.disabledReason ?? (look === "amounts" ? option.detail ?? option.description : option.description))
+                    // a tile with a price says both: the price, then what the choice gives
+                    const extra = look === "amounts" && option.disabledReason == null && option.detail != null ? option.description : undefined
                     const label = keepUnit(option.label)
                     return (
                         <div
@@ -238,6 +240,7 @@ const RadioGroupControl = ({
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
+                                {extra == null ? null : <FieldDescription>{isDataLoading ? <SkeletonPlaceholder>{extra}</SkeletonPlaceholder> : extra}</FieldDescription>}
                             </HeroRadio>
                             {isSelected && option.reveal != null && isTextLook && !isDataLoading ? (
                                 <div className="starci-core-choice-reveal" data-grammar-choice-reveal="true" onKeyDown={keepRevealKeys}>

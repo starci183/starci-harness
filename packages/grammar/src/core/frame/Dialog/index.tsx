@@ -3,6 +3,7 @@
 import { LoadingScope } from "../../regionScope.js"
 import { Modal as HeroModal } from "@heroui/react"
 import { useId, type CSSProperties, type ReactNode } from "react"
+import { commitOnEnter } from "../../enterCommit.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -67,6 +68,7 @@ const clampProgress = (value: number): number => {
  * outside press dismiss it (each can be turned off), page scroll is locked, everything outside is
  * hidden from assistive tech, and focus returns to the trigger on close. The portal lands inside the
  * nearest `.grammar-common-root` (see `useOverlayContainer`), so the family scope still applies.
+ * Enter in the dialog's only typed field presses the footer's one primary button, unless it is locked or busy; a `Form` in the body submits itself.
  * Contract: surface FOCUS-3 (modal trap/return) LAYOUT-4 (portalled) BOUNDARY-6 (shadow); container MOTION-2.
  */
 export const Dialog = ({
@@ -170,7 +172,7 @@ export const Dialog = ({
                                 {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={close} />}
                             </HeroModal.Header>
                             {children === undefined ? null : (
-                                <HeroModal.Body className="starci-core-overlay-body" {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></HeroModal.Body>
+                                <HeroModal.Body className="starci-core-overlay-body" onKeyDown={commitOnEnter} {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></HeroModal.Body>
                             )}
                             {footer === undefined ? null : (
                                 <HeroModal.Footer className="starci-core-overlay-footer">

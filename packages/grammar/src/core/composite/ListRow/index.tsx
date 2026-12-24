@@ -1,6 +1,6 @@
 "use client"
 
-import { textLength } from "../../textMeasure.js"
+import { keepUnit, textLength } from "../../textMeasure.js"
 import { useBoardCardRole } from "../../boardCardContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefObject } from "react"
@@ -335,7 +335,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         />
                         {row.emphasis === "unread" ? <span className="starci-core-list-row-unread" data-grammar-unread-dot="true" aria-hidden="true" /> : null}
                     </span>
-                    {row.description === undefined ? null : <span className="starci-core-list-row-description" data-contract="TONE-2 FONT-2" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{row.description}</span>}
+                    {row.description === undefined ? null : <span className="starci-core-list-row-description" data-contract="TONE-2 FONT-2" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{keepUnit(row.description)}</span>}
                     {row.diff !== "changed" || row.change === undefined ? null : <span className="starci-core-list-row-change" data-grammar-diff-change="true">{row.change.from} <Icon source={glyphSource("arrow-end")} usage="control" /> {row.change.to}</span>}
                 </span>
                 {row.value == null ? null : <span className="starci-core-list-row-value" data-grammar-row-value="true">{row.value}</span>}

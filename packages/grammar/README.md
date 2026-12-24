@@ -288,6 +288,9 @@ A family paints only inside its root. Each family stylesheet is scoped to
 imports a sibling family's sheet. So two families can share a page, each inside its own root, and
 nested roots resolve to the innermost one.
 
+Enter in the only typed field of a `Dialog` presses its footer's one primary button (story `Overlays/Dialog enter`): not while that button is locked or
+busy, not from a `Textarea`, not with a second typed field, and not where the body is a `Form`, which submits itself.
+
 Overlays follow the same rule. `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `DropdownMenu`, and
 the list and calendar popovers of `Select`, `ComboBox`, `DatePicker` and `DateRangePicker` portal
 into the **nearest** `.grammar-common-root`, not into `document.body`
@@ -461,7 +464,7 @@ It is at least as tall as a touch target so the heads of a grid row share a heig
 </Pane>
 ```
 
-**Data views.** `Board` (`label`, `columns` of `{ id, title, count, items, empty }`), `ScheduleGrid` (`label`, `columns`, `rows`,
+**Data views.** `Board` (`label`, `columns` of `{ id, title, count, fact, items, empty }`, `fact` being what the stage comes to, on its own line under the name), `ScheduleGrid` (`label`, `columns`, `rows`,
 `items` placed by `row` and `column`, `cellLabels`, `empty`) each take `isLoading` and `error`. Charts are the ext's: `BarChart`,
 `LineChart`, `AreaChart` (activity over time, `series` and `stacked`), `DonutChart` (parts of a whole: `centerFigure`, `centerCaption`,
 a legend of value and share, past six parts folded into `otherLabel`, default "Other") and `Sparkline` of `@starci/grammar/core/ext/recharts`.
@@ -611,6 +614,14 @@ The package requires Node 22 or newer.
 <Avatar name="Thao Van Mkt" seed="agent-1" kind="agent" />
 <AvatarGroup label="Team" items={members.map(user => ({ id: user.id, name: user.name, seed: user.id }))}
   overflowLabel={count => `${count} more members`} />
+```
+
+A bottom bar that ends in a payment takes the amount as data: `PinnedActionBar total={{ label, amount }}` (instead of `summary`) draws the word small
+and the amount large in full ink, so an app never picks a type for it. A `RadioGroup` tile with a price (`detail`) draws its `description` under
+the price. Stories: `Catalog/Picture audit repairs`.
+
+```tsx
+<PinnedActionBar label="Place the order" total={{ label: "Total", amount: "15.833.232 ₫" }} commit={<Button variant="primary">Place order</Button>} />
 ```
 
 **Surfaces (12).** EmptyNotice, HorizontalScrollRegion, Markdown, MarkdownArticle,
