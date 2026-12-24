@@ -53,7 +53,7 @@ const MAX_JSON_BYTES = 8 * 1024 * 1024;
 
 const parse = (text: string | null): Parsed => {
   if (text === null) return undefined;
-  try { return JSON.parse(text.replace(/^﻿/u, '')); } catch { return undefined; }
+  try { return JSON.parse(text.replace(/^\uFEFF/u, '')); } catch { return undefined; }
 };
 
 /** The manifest object when `doc` is a copy manifest (schema starci/data-manifest), else null. */

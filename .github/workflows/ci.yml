@@ -266,7 +266,7 @@ jobs:
       # The CLI's own tests (node --test over the built tests): a red one keeps publish.yml from publishing the CLI.
       - name: Test the CLI
         working-directory: cli
-        run: node --test --test-concurrency=2 "dist/**/*.test.js"
+        run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
 
   # Once per pull request into main and push to main (the FULL level; dev skips it): the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build.

@@ -75,9 +75,12 @@ export const realCiRunDeps: CiRunDeps = {
 }
 
 /** What became of the search: a run (its ids said), a newer commit that took the branch, or no run and why. */
-export type CiRunFound = { readonly state: "run" | "superseded" | "none"; readonly said: string }
+export interface CiRunFound {
+    readonly state: "run" | "superseded" | "none"
+    readonly said: string
+}
 
-const POLL = { everyMs: 3_000, tries: 6 } as const
+const POLL: { readonly everyMs: number; readonly tries: number } = { everyMs: 3_000, tries: 6 }
 
 const waitForRun = async (root: string, sha: string, deps: CiRunDeps): Promise<DevCiRun[]> => {
     for (let left = POLL.tries; ; left -= 1) {

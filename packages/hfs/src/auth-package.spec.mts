@@ -44,7 +44,7 @@ test('the starter depends on @starci/auth at its pin and on none of the identity
     assert.equal(manifest.dependencies?.[library], undefined, library);
     assert.equal(manifest.devDependencies?.[library], undefined, library);
   }
-  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'web', 'package.json'), 'utf8').replace(/^﻿/, ''));
+  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', 'web', 'package.json'), 'utf8').replace(/^\uFEFF/, ''));
   assert.equal(web.dependencies['@starci/auth'], pin.version);
 });
 

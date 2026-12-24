@@ -11,7 +11,7 @@ The smallest change in the place that owns the behaviour, with its spec and its 
 
 1. Work in a harness lane of your own ([authority/packages.md](../../authority/packages.md), [authority/lanes.md](../../authority/lanes.md)).
 2. Change the function that owns the behaviour, not the caller that shows the symptom (CONTRIB-6). Code of the CLI goes where [harness/cli.md](../../harness/cli.md) says; what a second, unrelated app could use is a package (CONTRIB-22).
-3. Write the spec that fails without the change, beside the code (CONTRIB-1, CONTRIB-2). The Grammar has none.
+3. Write the spec that fails without the change, beside the code (CONTRIB-1, CONTRIB-2). The Grammar has none. A spec leaves no temporary folder: the package's `test` script loads `.github/scripts/spec-temp.mts` with `--import`, which gives the run one folder and removes it, green or red.
 4. Ask who reads what you change: importers, the hooks and workflows that read an exit code or a json field, and older copies on this host ([change-shared-state](change-shared-state.md)). If an app can turn red, read [change-rule](change-rule.md) as well.
 5. Raise each package you changed in the lane's last commit: `package.json`, its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:`, and its rows in [stack/pins.yaml](../../stack/pins.yaml) and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`.
 6. A file of `infra/` or an image pin describes running machines. Landing it applies nothing: say in your report what still has to be applied, with `starci host up` on this machine or `starci vps up <id>` on a server. A chart follows [charts/README.md](../../../charts/README.md), an image [images/README.md](../../../images/README.md).

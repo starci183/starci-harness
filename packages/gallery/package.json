@@ -61,7 +61,7 @@
     "build": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\" && tsc -p tsconfig.build.json && node scripts/finish-build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "npm run typecheck && npm run lint && node --test \"src/**/*.spec.ts\"",
+    "test": "npm run typecheck && npm run lint && node --import ../../.github/scripts/spec-temp.mts --test \"src/**/*.spec.ts\"",
     "prepack": "npm run build",
     "prepublishOnly": "npm test && npm run build"
   },

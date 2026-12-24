@@ -172,7 +172,7 @@ export const runStep: StepRunner = async (root, step) => {
         }
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: "release gate: the CLI's tests", cwd: folder, argv: [process.execPath, "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
+            const run = asToolRun(await runHeavy({ kind: "test", label: "release gate: the CLI's tests", cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") return await npmStep(root, step.dir, "test", "test")

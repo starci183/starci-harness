@@ -218,7 +218,7 @@ const inspectInjectorExport = (file: GraphFile, node: Node, state: WalkState): v
   const exportedName = exportedInjectorName(ts, kit, node);
   if (!exportedName || !INJECTOR_NAME.test(exportedName)) return;
   if (exportedName !== INJECTOR || file.rel !== DECORATORS_FILE) {
-    report(file.rel, `${exportedName} is exported here, but the only injector of an entity manager is ${INJECTOR}(\"<database>\") in ${DECORATORS_FILE}; a capability-specific injector or an alias is a second door to the same database.`, kit.at(file.rel, file.sourceFile, node));
+    report(file.rel, `${exportedName} is exported here, but the only injector of an entity manager is ${INJECTOR}("<database>") in ${DECORATORS_FILE}; a capability-specific injector or an alias is a second door to the same database.`, kit.at(file.rel, file.sourceFile, node));
   }
 };
 

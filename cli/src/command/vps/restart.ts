@@ -75,8 +75,8 @@ export const lineDiff = (current: string, desired: string): string[] => {
 
 /** The memory limits a rendered compose file sets for its service (`mem_limit`, `memswap_limit`), as the file writes them, or undefined. */
 export const composeLimits = (compose: string): { readonly memLimit: string | undefined; readonly memswapLimit: string | undefined } => ({
-    memLimit: /^\s*mem_limit:\s*"?([0-9.]+[MG])"?\s*$/m.exec(compose)?.[1],
-    memswapLimit: /^\s*memswap_limit:\s*"?([0-9.]+[MG])"?\s*$/m.exec(compose)?.[1],
+    memLimit: /^ *mem_limit: *"?([\d.]+[MG])"?\r?$/m.exec(compose)?.[1],
+    memswapLimit: /^ *memswap_limit: *"?([\d.]+[MG])"?\r?$/m.exec(compose)?.[1],
 })
 
 /** A byte count as Docker's limit reads: 0 is no limit, else whole GiB or MiB (`8G`, `512M`), else the bytes. */

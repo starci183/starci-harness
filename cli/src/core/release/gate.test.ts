@@ -209,7 +209,7 @@ void test("long failing names never push the last lines out: the names line and 
     assert.equal(findingLines({ code: "HARNESS_GATE_TEST", path: step.dir, message }).length, 16)
 })
 
-test("a family's context counts as the proof of its component's change", () => {
+void test("a family's context counts as the proof of its component's change", () => {
     const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
     const read = () => "Ticket"
     assert.equal(grammarProofNotices(changed, read).length, 1)

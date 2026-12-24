@@ -168,7 +168,7 @@ function admitWorkspace(root: string, directories: Set<string>, queue: string[],
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
-    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`);
+    if (strict) throw new Error(message.startsWith(label) ? message : `${label} must resolve to a regular package.json inside the repository.`, { cause: error });
     return;
   }
   const relative = slash(path.relative(root, absolute));

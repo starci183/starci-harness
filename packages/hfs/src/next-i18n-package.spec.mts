@@ -23,7 +23,7 @@ const lockedOk = (root: string): LockResult => {
 const starter = (t: Parameters<typeof mkdtemp>[0]) =>
   scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-i18n-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 
-const read = (root: string, ...parts: string[]): string => fs.readFileSync(path.join(root, ...parts), 'utf8').replace(/^﻿/, '');
+const read = (root: string, ...parts: string[]): string => fs.readFileSync(path.join(root, ...parts), 'utf8').replace(/^\uFEFF/, '');
 
 const manifest = (root: string, ...parts: string[]) => JSON.parse(read(root, ...parts));
 

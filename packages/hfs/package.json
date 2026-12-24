@@ -37,6 +37,7 @@
     "smol-toml": "1.9.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@graphql-codegen/cli": "7.4.6",
     "@graphql-codegen/client-preset": "6.2.3",
     "@nestjs/common": "11.2.5",
@@ -102,7 +103,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "prepack": "npm run build",
-    "test": "npm run typecheck && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
+    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
   }
 }

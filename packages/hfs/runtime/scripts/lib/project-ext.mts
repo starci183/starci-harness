@@ -242,7 +242,7 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
 /** A path a check reads: app-relative posix, no leading slash, no `..`, no glob. */
 const READ_PATH = /^(?!\/)(?!(?:.*\/)?\.\.(?:\/|$))[^*?\\\u0000]+$/u;
 /** A revision a check compares with: `<ref>:<path>`. */
-const REVISION = /^[A-Za-z0-9._\/-]+:[^*?\\\u0000]+$/u;
+const REVISION = /^[A-Za-z0-9._/-]+:[^*?\\\u0000]+$/u;
 /** True when `value` is absent or a non-empty list of unique strings that all match `pattern`. */
 const optionalList = (value: unknown, pattern: RegExp): boolean => value === undefined || (Array.isArray(value) && value.length > 0 && new Set(value).size === value.length && value.every((item) => typeof item === 'string' && pattern.test(item)));
 

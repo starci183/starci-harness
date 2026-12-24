@@ -22,7 +22,7 @@ const treeOf = (file: string): { readonly root: string; readonly runtime: boolea
 }
 
 const harnessPages = (path: string): readonly string[] => {
-    if (/^(?:packages\/(?:grammar|eslint-grammar[^/]*)|contexts\/grammars)\//.test(path)) return [GRAMMAR]
+    if (/^(?:packages\/(?:grammar|eslint-grammar)|contexts\/grammar)\//.test(path)) return [GRAMMAR]
     return /^(?:cli|contexts)\//.test(path) ? [TABLE] : []
 }
 

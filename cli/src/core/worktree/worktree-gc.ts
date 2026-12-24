@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs"
 import { join, relative, resolve, sep } from "node:path"
-import { git, gitCommonDir, isAncestor, mainCheckout, samePath } from "../../shared/git.js"
+import { git, gitCommonDir, mainCheckout, samePath } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
 import { removeWorktreeFolder } from "../landing/land.js"
 import { openExistingLedger, openCore, projectDir } from "../../shared/state/ledger.js"

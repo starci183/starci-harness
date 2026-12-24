@@ -35,7 +35,7 @@ const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index
 const NAMED_TOOL = /^\w+\(\s*(?:"(?!docker")[\w.-]+"|(?:"docker"|dockerBin\(\)),\s*\[\s*"[\w-]+")/u
 
 /** Another process of this CLI, or of an app's own: it queues its heavy work itself, so what starts it takes nothing. */
-const STARCI = /^\w+\(\s*\[?\s*process\.execPath,\s*\[?\s*(?:\.{0,3}appCli\(|MAIN\b|mainScript\(\)|process\.argv\[1\]|join\([^)]*"main\.js"\))/u
+const STARCI = /^\w+\(\s*(?:\[\s*)?process\.execPath,\s*(?:\[\s*)?(?:\.{0,3}appCli\(|MAIN\b|mainScript\(\)|process\.argv\[1\]|join\([^)]*"main\.js"\))/u
 
 /** The starts whose tool or arguments their text does not name, each judged by hand: `file tool` to why it is no heavy work. */
 const LIGHT: Readonly<Record<string, string>> = {

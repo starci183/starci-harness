@@ -169,7 +169,7 @@ const exportsOf = (entry: string, seen = new Set<string>()): Set<string> => {
     const component = (name: string): boolean => /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/.test(name)
     for (const match of text.matchAll(/export\s+\{([^}]*)\}/g))
         for (const item of (match[1] ?? "").split(",").map((one) => one.trim()).filter((one) => !one.startsWith("type "))) {
-            const name = item.split(/\s+as\s+/).at(-1) ?? ""
+            const name = item.split(" as ").at(-1)?.trim() ?? ""
             if (component(name)) names.add(name)
         }
     for (const match of text.matchAll(/export\s+(?:const|function|class)\s+(\w+)/g)) if (component(match[1] ?? "")) names.add(match[1] ?? "")

@@ -167,7 +167,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    that publishes is never cancelled.
 
 **Enforced by** the harness profile of `starci lane gate` (`cli/src/core/landing/land-profile.ts`, proven by
-`land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `check-verb.test.ts`), `starci npm publish-dev`
+`land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `cli/src/command/check/check-verb.test.ts`), `starci npm publish-dev`
 (`cli/src/command/npm/publish-dev.ts`, `publish-dev.test.ts`), `starci release promote` (`cli/src/core/release/promote.ts`, `promote.test.ts`, which also
 holds promote.yml's trigger and concurrency), `starci release back-merge` (`back-merge.test.ts`), ci.yml, promote.yml and publish.yml. That `main` moves
 only by a train is held by review and by the ruleset of `main` (no force push, no deletion): the harness has no pre-push hook.

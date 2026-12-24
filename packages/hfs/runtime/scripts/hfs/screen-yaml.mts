@@ -2,7 +2,7 @@
 // and `audit.json`. It holds the screen's identity (title, route, area, summary, code), the shot hashes, the sections (what each region shows and why), the options weighed
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
 // audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci app uiaudit run`, the new cycle of
-// `starci app uiaudit cycle`, and the converter from an explain.md.
+// `starci app uiaudit cycle`.
 // The first pass is the baseline, later drift is evidence: a touched
 // screen is judged until its audit first passes (2+ rounds, no lens open in the last, by an auditor who is not the builder); from then on its audit records `baseline` and nothing
 // about it blocks or warns: shots or code drifted since, later cycles and their open lenses are the reference a later fix compares against.

@@ -8,6 +8,7 @@
 // Nothing may hang the run: `--test-timeout` fails a test that outlives STARCI_TEST_TIMEOUT_MS (default 10 minutes, the longest legitimate spec is a
 // real Jest run) and `--test-force-exit` ends a spec process whose tests are done but whose event loop is held open (a child, a socket, a timer left
 // running). Without them `node --test` waits for such a process for ever: managed-prettier.spec.mts held a gate for 50 minutes until its worker was killed.
+// The run has one temporary folder of its own, removed when it ends (.github/scripts/spec-temp.mts).
 import { spawnSync } from 'node:child_process';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 
@@ -19,5 +20,5 @@ const env = heapMb > 0 ? { ...base, NODE_OPTIONS: `${inherited.replaceAll(/--max
 const concurrency = Number.isInteger(workers) && workers > 0 ? [`--test-concurrency=${String(workers)}`] : [];
 const timeoutMs = Number(process.env.STARCI_TEST_TIMEOUT_MS);
 const timeout = Number.isInteger(timeoutMs) && timeoutMs > 0 ? timeoutMs : 600_000;
-const run = spawnSync(process.execPath, ['--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...process.argv.slice(2)], { stdio: 'inherit', env });
+const run = spawnSync(process.execPath, ['--import', new URL('../../../.github/scripts/spec-temp.mts', import.meta.url).href, '--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...process.argv.slice(2)], { stdio: 'inherit', env });
 process.exit(run.status ?? 1);

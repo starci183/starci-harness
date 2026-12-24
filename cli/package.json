@@ -57,7 +57,7 @@
     "build": "tsc -p tsconfig.build.json && npm run --silent prune:dist && node dist/core/contexts/search-build.js",
     "prune:dist": "node -e \"const fs = require('node:fs'); for (const file of fs.globSync('dist/**/*.js')) if (!fs.existsSync(file.replace(/^dist/, 'src').replace(/js$/, 'ts'))) for (const gone of [file, file + '.map']) fs.rmSync(gone, {force: true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test \"dist/**/*.test.js\"",
+    "test": "npm run build && node --import ../.github/scripts/spec-temp.mts --test \"dist/**/*.test.js\"",
     "lint": "eslint .",
     "start": "node dist/main.js",
     "prepare": "node -e \"if (require('node:fs').existsSync('src') && !['pack', 'publish'].includes(process.env.npm_command)) require('node:child_process').execSync('npm run build', {stdio: 'inherit'})\"",

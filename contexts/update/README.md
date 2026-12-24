@@ -26,7 +26,7 @@ They hold for every change and have names. Numbered laws are the Grammar's: "Gra
 - **Add only what is missing.** CONTRIB-21.
 - **No old form.** It goes in the same change: no alias, no second form, no reader of the old one, no period in which both work.
 - **The harness first, the apps after.** An app pins exact versions, so nothing breaks in it until it takes the new one, by hand, in a lane of its own. No harness lane edits an app, and no command does it for them: [harness/rules.md](../harness/rules.md) rule 15.
-- **Beside the older versions.** Several versions of the CLI run on one host at once and share its settings, its database, its queue and its worktrees.
+- **Beside the older versions.** Several versions of the CLI run on one host at once and share its settings and its worktrees; two whose database has another shape each open a file of their own.
 - **Repair the rule, not the app.** A wrong rule is mended here and never excepted in an app, which keeps its version until the repair is out.
 
 Held by review, except where a page names a gate.

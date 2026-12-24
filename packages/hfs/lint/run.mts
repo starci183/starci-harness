@@ -437,7 +437,7 @@ export async function eslintRepository({ repoRoot, app = readRepoDeclaration(loa
   const engine: { sides: Record<string, { files: number; skipped?: string }> } = { sides: {} };
   if (!app.sides) throw new Error('ESLint runs at the app root, the folder of hfs.json');
   const launches = await launchEslint({ app, repoRoot, opts, changed, existing, run, ...(scopes === undefined ? {} : { scopes }), ...(handOutGraph === true ? { handOutGraph } : {}), ...(stream === undefined ? {} : { stream }), ...(part === undefined ? {} : { part }) });
-  const settled = await Promise.allSettled(launches.map(launch => launch.run ?? null));
+  const settled = await Promise.allSettled(launches.map(launch => Promise.resolve(launch.run ?? null)));
   const rejected = settled.filter((run): run is PromiseRejectedResult => run.status === 'rejected');
   const failed = rejected.find(run => isHostHeld(run.reason)) ?? rejected[0];
   if (failed !== undefined) throw failed.reason;

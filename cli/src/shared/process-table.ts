@@ -144,7 +144,7 @@ export const processStarts = (pids: readonly number[]): ReadonlyMap<number, numb
     const run = captureToolSync("ps", ["-o", "pid=,lstart=", "-p", list], process.cwd(), 15_000)
     // ps exits 1 with no output when none of them runs, and says why on stderr when it could not look.
     if (run.exitCode !== 0 && (run.stdout !== "" || run.stderr !== "")) return undefined
-    return new Map([...run.stdout.matchAll(/^\s*(\d+)\s+(\S.*)$/gmu)].map((line): [number, number] => [Number(line[1]), Date.parse(line[2] ?? "")]).filter(([, ms]) => Number.isFinite(ms)))
+    return new Map([...run.stdout.matchAll(/^ *(\d+) +(\S.*)$/gmu)].map((line): [number, number] => [Number(line[1]), Date.parse(line[2] ?? "")]).filter(([, ms]) => Number.isFinite(ms)))
 }
 
 /** Every process of the host (`HostProcess`); `withCwd` reads each one's working folder too. A host without the tool answers why not. */

@@ -328,7 +328,7 @@ const sealedPackageYaml = (keys: string[], recipients: string[] = [PKG_RECIPIENT
   `\nsops:\n  age:\n${recipients.map(AGE_ENTRY).join("")}` +
   `  lastmodified: "2026-01-01T00:00:00Z"\n  mac: ${ENC}\n  version: 3.13.2\n`;
 const packageSops = (recipients: string = PKG_RECIPIENT) =>
-  `creation_rules:\n  - path_regex: secrets/.*\.sops.yaml$\n    age: ${recipients}\n`;
+  `creation_rules:\n  - path_regex: secrets/.*.sops.yaml$\n    age: ${recipients}\n`;
 
 test(`sealed package secrets: a valid sops file matching the package recipients passes`, (t) => {
   const { root } = app(t);

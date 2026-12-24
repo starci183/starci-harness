@@ -492,7 +492,7 @@ export function installedSpecMerge(appRoot: string, from?: string): MergeSpecRec
     try {
       load = createRequire(from ?? path.join(appRoot, 'package.json'))('@starci/jest-preset/spec-coverage') as typeof load;
     } catch (error) {
-      throw new Error(`@starci/jest-preset/spec-coverage is not installed under ${appRoot} (${(error as { code?: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`);
+      throw new Error(`@starci/jest-preset/spec-coverage is not installed under ${appRoot} (${(error as { code?: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`, { cause: error });
     }
     // A preset without `mergeSourceCoverage` takes the records as they come (it holds them all).
     const merged = load.mergeSourceCoverage === undefined ? records : [unionOfRecords(records, load.mergeSourceCoverage)];

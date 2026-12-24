@@ -505,7 +505,7 @@ slots:
   - id: github.scripts
     path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
     presence: optional
-    holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green), typechecked by their own tsconfig
+    holds: scripts a CI job runs (the publish gate that picks the packages whose own jobs are green) and the preload of every spec run (spec-temp.mts), typechecked by their own tsconfig
     rule: CONTRIB-20
   - id: github.actions
     path: ".github/actions/*/action.yml"

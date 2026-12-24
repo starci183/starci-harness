@@ -50,7 +50,7 @@ const sopsTree = (doc: any): boolean => !!doc && typeof doc === 'object' && !Arr
  * The sops metadata must carry its mac. A key kept plaintext through `unencrypted_suffix` does not pass.
  */
 export function isSopsEnvelope(text: unknown): boolean {
-  const src = String(text ?? '').replace(/^﻿/, '');
+  const src = String(text ?? '').replace(/^\uFEFF/, '');
   if (!src.trim()) return false;
   try { return sopsTree(JSON.parse(src)); } catch { /* not JSON */ }
   const lines = src.split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l));

@@ -44,7 +44,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && node --test \"*.spec.ts\""
+    "test": "npm run typecheck && node --import ../../.github/scripts/spec-temp.mts --test \"*.spec.ts\""
   },
   "devDependencies": {
     "@types/node": "24.19.2",

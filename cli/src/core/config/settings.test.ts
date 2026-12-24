@@ -9,6 +9,7 @@ import { setSetting } from "./settings.js"
 import { readHeavyRules } from "./runtime-config.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { locateInfra } from "./infra.js"
+import { loadTelegram } from "../integration/telegram.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
 
 void test("config reads shipped settings, writes sparse private overrides and rejects invalid changes atomically", () => {
@@ -47,19 +48,19 @@ void test("the tracked example of heavy.yaml says every default, and nothing els
     assert.deepEqual(parse(readFileSync(example, "utf8")), heavyDefaults)
 })
 
-void test("a setting of a file of the tree or of telegram.yaml is read from the file that owns it", () => {
+void test("a setting of a file of the tree or of telegram.yaml goes to the file that owns it", () => {
     const root = mkdtempSync(join(tmpdir(), "tree-settings-"))
     const saved = process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_LOCAL_ROOT = root
     try {
         const tree = dirname(locateInfra())
-        const files = listSettings(["host", "vps", "uat", "hotfix", "telegram"], tree).map((row) => row.file.replaceAll("\\", "/"))
-        for (const owner of ["infra/host/services.yaml", "infra/vps/policy.yaml", "contexts/checks/uat.yaml", "contexts/authority/hotfix.yaml", ".config/telegram.yaml"]) assert.ok(files.some((file) => file.endsWith(owner)), owner)
-        assert.equal(getSetting("telegram.pollSeconds", tree).source, "core")
+        for (const [name, owner] of [["host", "infra/host/services.yaml"], ["vps", "infra/vps/policy.yaml"], ["uat", "contexts/checks/uat.yaml"], ["hotfix", "contexts/authority/hotfix.yaml"]] as const) {
+            assert.throws(() => setSetting(`${name}.nowhere.key`, 1, tree), (error: Error) => error.message.replaceAll("\\", "/").includes(`${owner} holds no setting`), owner)
+        }
         const written = setSetting("telegram.pollSeconds", 7, tree)
-        assert.ok(written.file.startsWith(root))
-        assert.equal(getSetting("telegram.pollSeconds", tree).source, "override")
-        assert.equal(getSetting("telegram.pollSeconds", tree).value, 7)
+        assert.equal(written.file, join(root, ".config", "telegram.yaml"))
+        assert.equal(loadTelegram().pollSeconds, 7)
+        assert.notEqual(written.previous, 7)
     } finally {
         if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT
         else process.env.STARCI_LOCAL_ROOT = saved

@@ -213,7 +213,7 @@ export const secretPatternHits = (file: string | null | undefined, text: string)
 /** A SCREAMING_SNAKE name (two segments at least): a public code in source, a key name in the stack declaration. */
 const KEY_NAME_VALUE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/;
 /** The stack declaration names secrets (GitHub secret names, sealed keys) and never holds one: its values sit in sealed members and GitHub. */
-const STACK_DECLARATION_FILE = /(?:^|[\/])\.starcistacks[\/]application-stacks\.yaml$/;
+const STACK_DECLARATION_FILE = /(?:^|[/])\.starcistacks[/]application-stacks\.yaml$/;
 
 /**
  * The source judgement also admits public SCREAMING_SNAKE codes, and the stack declaration the key names it assigns (`pushSecret: {password: REGISTRY_TOKEN}`);
