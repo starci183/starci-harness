@@ -20,7 +20,7 @@ function failWith(stderr: string): Error {
 test('a failed psql reports the ERROR line, not the NOTICE before it', () => {
   const error = failWith(`${NOTICE}\n${ERROR}\nLINE 1: create table public.queue (\n${CARET}\n`);
   assert.match(error.message, /DB_CLI_FAILED|psql failed/u);
-  assert.match(error.message, /ERROR:  permission denied for schema public/u);
+  assert.match(error.message, /ERROR: {2}permission denied for schema public/u);
   assert.match(error.message, /LINE 1: create table public\.queue/u);
   assert.doesNotMatch(error.message, /NOTICE/u);
   assert.doesNotMatch(error.message, /s3cret/u);

@@ -34,11 +34,6 @@ function liteApp(t: TestContext) {
   return root;
 }
 
-const listFiles = (root: string, dir = root): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  if (['.git', 'node_modules', '.claude'].includes(entry.name)) return [];
-  const full = path.join(dir, entry.name);
-  return entry.isDirectory() ? listFiles(root, full) : [path.relative(root, full).split(path.sep).join('/')];
-});
 const read = (root: string, file: string) => fs.readFileSync(path.join(root, ...file.split('/')), 'utf8');
 const yamlOf = (root: string, file: string) => parseYaml(read(root, file));
 

@@ -24,7 +24,7 @@ export default defineConfig(
       'no-control-regex': 'off',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
       '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
       '@typescript-eslint/no-floating-promises': ['error', { allowForKnownSafeCalls: [{ from: 'package', package: 'node:test', name: ['test', 'describe', 'suite', 'it'] }] }],
       '@typescript-eslint/no-misused-promises': 'error',
@@ -36,5 +36,10 @@ export default defineConfig(
       // Sonar's security gate (S2245) refuses Math.random; node:crypto randomInt or randomBytes take its place.
       'no-restricted-properties': ['error', { object: 'Math', property: 'random', message: 'use randomInt or randomBytes of node:crypto (Sonar S2245)' }],
     },
+  },
+  {
+    // A spec sorts what it compares with a written list; the order only has to be the same on both sides.
+    files: ['**/*.spec.mts'],
+    rules: { '@typescript-eslint/require-array-sort-compare': 'off' },
   },
 );

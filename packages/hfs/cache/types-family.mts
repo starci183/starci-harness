@@ -18,6 +18,7 @@ import { combineHashes, hashFile } from './hash.mjs';
 import { recordLine, sortFindings } from './jsonl.mjs';
 import { keyWithReads, readsContext, readsJson, readsOfData, readsOfPaths, sessionReadsContext } from './package-closure.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding } from './types.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 /** The folder of the session that holds the records of this family. */
 export const TYPES_FOLDER = 'check/types';
@@ -222,7 +223,7 @@ const TSC_LAUNCH = fileURLToPath(new URL('./tsc-launch.mjs', import.meta.url));
 export function programArtifacts(typescriptModule: string, tsconfig: string): string[] {
   try {
     const ts = createRequire(import.meta.url)(typescriptModule) as typeof TypeScript;
-    const read = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    const read = ts.readConfigFile(slash(tsconfig), ts.sys.readFile);
     if (read.error !== undefined) return [];
     const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, path.dirname(tsconfig), undefined, tsconfig);
     return [...buildArtifacts(path.dirname(tsconfig), parsed.fileNames)].sort();

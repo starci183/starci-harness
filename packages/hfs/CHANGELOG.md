@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## Unreleased
 
 - Fixed: rethrown errors carry their cause: an unreadable `@starci/jest-preset`, a manifest outside the repository, a schema rollback that failed. The package lints its own source (`npm run lint`, in `npm test`).
+- Fixed: on Windows a `tsconfig.json` that is no valid JSON no longer ends `starci app check` with TypeScript's "Debug Failure"; the check goes on and names the file.
 - Removed: the design board (`gallery/board`, slot `app.gallery-board`, `HFS_APP_GALLERY_BOARD_*`). The canvas (`.starcistacks/canvas`) is the one drawing. App follow-up: none, no app kept a board.
 - Changed: in a gallery of shapes a built page of `design.json` is judged by its record: `HFS_APP_GALLERY_DESIGN_PAGE_MISSING`, `_SHOT_MISSING` and `_CRITIQUE_MISSING` are not raised there.
 - Changed: the project pages an app is pointed to are sorted by subject. `contexts/project/edition.md` is `production.md`; PROJECT-STACKS-5 and 7 are in `secrets.md`, PROJECT-STACKS-12, 13, 14, 18 and 19 and the two chain-reshaping runbooks in `data.md`, the Master Plan in `work.md`. The rule ids are unchanged; the rules, slots, schema and templates name the new pages. The one template an app renders that changes is the comment of `k3s-deploy.yml`.

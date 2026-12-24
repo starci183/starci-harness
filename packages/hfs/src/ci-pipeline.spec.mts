@@ -323,10 +323,10 @@ test(`a ci-key environment dispatches by choice, binds no Environment for its na
   const unguardedImages = workflows['images']!.replaceAll('          [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1\n', '');
   assert.notEqual(unguardedImages, workflows['images']);
   assert.match(judge({ ...workflows, images: unguardedImages }).join('\n'), /images\.yml: job image-sealed leaves prod\/app without an environment .*its first steps must be the release-tag guard/u);
-  const withoutInherit = workflows['ci']!.replace(/(  deploy-staging-app:\n(?:    .*\n)*?    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n)    secrets: inherit\n/u, '$1');
+  const withoutInherit = workflows['ci']!.replace(/( {2}deploy-staging-app:\n(?: {4}.*\n)*? {4}uses: \.\/\.github\/workflows\/stack-deploy\.yml\n) {4}secrets: inherit\n/u, '$1');
   assert.notEqual(withoutInherit, workflows['ci']);
   assert.match(judge({ ...workflows, ci: withoutInherit }).join('\n'), /ci\.yml: job deploy-staging-app calls stack-deploy\.yml without `secrets: inherit`/u, 'every stack-deploy caller inherits');
-  const inheritsElsewhere = workflows['ci']!.replace(/(  deploy-staging-app:\n(?:    .*\n)*?)    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
+  const inheritsElsewhere = workflows['ci']!.replace(/( {2}deploy-staging-app:\n(?: {4}.*\n)*?) {4}uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
   assert.notEqual(inheritsElsewhere, workflows['ci']);
   assert.match(judge({ ...workflows, ci: inheritsElsewhere }).join('\n'), /ci\.yml: inherited secrets are forbidden/u, 'only a stack-deploy.yml call inherits');
   assert.match(judge({ ...workflows, 'api-deploy': text }).join('\n'), /api-deploy\.yml: job deploy leaves prod-app without an environment .*only stack-deploy\.yml may leave a name unbound/u);

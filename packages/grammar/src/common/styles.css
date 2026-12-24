@@ -2751,13 +2751,11 @@
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
     /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
     :is(.starci-core-list-row-control, .starci-core-list-row-control > .starci-core-skeleton-placeholder) > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
-    /* The box and the corner of the 40 button it stands for. */
+    /* The width of the 40 button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
     /* A command whose words are known loads as its own button, laid out unseen: the same width, so the row wraps as the loaded one does. */
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-command] { display: inline-flex; inline-size: auto; block-size: auto; max-inline-size: 100%; }
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-more] { inline-size: var(--starci-core-control-min-size); }
-    :is(.starci-core-list-row-control, .starci-core-list-row-skeleton-action) > .starci-core-skeleton-placeholder:has(> .starci-core-button:only-child) { border-radius: var(--grammar-radius-pill) !important; }
-    .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-pill) !important; }
 
     .starci-core-list-row-detail {
         display: flex;
@@ -8473,9 +8471,14 @@
         opacity: 1 !important;
     }
 
-    [data-grammar-menu-item][data-disabled="true"]:has([data-grammar-item-description]):not([data-grammar-menu-static="true"]) :is([data-slot="label"], .starci-core-icon, [data-slot="submenu-indicator"]){
+    [data-grammar-menu-item][data-disabled="true"]:has([data-grammar-item-description]):not([data-grammar-menu-static="true"]) :is([data-slot="label"], [data-slot="submenu-indicator"]){
         opacity: var(--disabled-opacity) !important;
     }
+    /* @grammar-owner: Icon */
+    [data-grammar-menu-item][data-disabled="true"]:has([data-grammar-item-description]):not([data-grammar-menu-static="true"]) .starci-core-icon{
+        opacity: var(--disabled-opacity) !important;
+    }
+    /* @grammar-owner: ListRow */
 
     /* A line a menu only says (who is signed in): it is no unavailable command, so its words keep their ink. */
     [data-grammar-menu-item][data-grammar-menu-static="true"]{

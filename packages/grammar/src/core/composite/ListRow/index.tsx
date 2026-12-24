@@ -179,9 +179,9 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
             {/* A control loads in its own slot, laid out unseen, so it stands where the loaded one does at every width; so does a button whose words are known, and one without takes the button's bone. */}
             {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2"><SkeletonPlaceholder shape="block">{row.control}</SkeletonPlaceholder></span>}
             {isMenuOnly || (row.control != null && row.action === undefined) ? null
-                : row.action === undefined || row.action.label.trim() === "" ? <span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span>
+                : row.action === undefined || row.action.label.trim() === "" ? <span className="starci-core-list-row-skeleton-action"><Skeleton shape="button" width="100%" /></span>
                 : <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-command="true"><SkeletonPlaceholder shape="block"><RowAction action={row.action} /></SkeletonPlaceholder></span>}
-            {isRowMenu ? <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-more="true"><Skeleton shape="rect" /></span> : null}
+            {isRowMenu ? <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-more="true"><Skeleton shape="button" width="100%" /></span> : null}
         </span>
     )
     const actions = (

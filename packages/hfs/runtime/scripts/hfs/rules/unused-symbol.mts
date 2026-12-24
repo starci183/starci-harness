@@ -47,7 +47,7 @@ function projectOptions(ts: Ts, repoRoot: string, files: string[]) {
     const text = readText(repoRoot, file);
     if (text === null) continue;
     const absolute = path.resolve(repoRoot, file);
-    const config = ts.parseConfigFileTextToJson(absolute, text);
+    const config = ts.parseConfigFileTextToJson(slash(absolute), text);
     if (config.error) continue;
     const host = { ...ts.sys, readFile: (target: Parsed) => {
       const rel = slash(path.relative(repoRoot, target));

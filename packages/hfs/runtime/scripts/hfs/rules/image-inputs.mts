@@ -28,6 +28,7 @@ import { commandsOf } from './docker.mjs';
 import { DEP_SECTIONS, packageOf } from './monorepo.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
+import { slash } from '../../lib/path-key.mjs';
 
 const IMAGE_INPUT_MISSING = 'HFS_IMAGE_INPUT_MISSING';
 /** The canon root inputs of an image that builds a workspace (R187): the repository root marker and the shared brand, when the repository holds them. */
@@ -333,7 +334,7 @@ function aliasesFor(facts: RepoFacts, dir: string): Alias[] {
 /** The `paths` of the tsconfig `config` (repository-relative), each target made repository-relative; a host that lists no folder keeps it cheap. */
 function readAliases(ts: Ts, repoRoot: string, config: string): Alias[] {
   const absolute = path.join(repoRoot, config);
-  const read = ts.readConfigFile(absolute, ts.sys.readFile);
+  const read = ts.readConfigFile(slash(absolute), ts.sys.readFile);
   if (read.error !== undefined) return [];
   const host = { useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames, readDirectory: (): string[] => [], fileExists: ts.sys.fileExists, readFile: ts.sys.readFile };
   const parsed = ts.parseJsonConfigFileContent(read.config, host, path.dirname(absolute));

@@ -205,7 +205,7 @@ test('no age and no passwordless sudo: age is installed into the user\'s own fol
   for (const call of calls) assert.equal(/\bsudo\b/u.test(`${call.command}\n${call.input ?? ''}`), false, `no sudo is asked for: ${call.command}`);
   assert.deepEqual(calls.map((call) => call.input === userAgeInstallScript() ? 'install' : call.command.endsWith('command -v age >/dev/null 2>&1') ? 'probe' : call.command), ['probe', 'install', 'probe', 'bash -s']);
   const install = userAgeInstallScript();
-  assert.match(install, /7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50  \$tmp\/age\.tgz" \| sha256sum -c -/);
+  assert.match(install, /7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50 {2}\$tmp\/age\.tgz" \| sha256sum -c -/);
   assert.match(install, /age\/releases\/download\/v1\.2\.1\/age-v1\.2\.1-linux-amd64\.tar\.gz/);
 });
 

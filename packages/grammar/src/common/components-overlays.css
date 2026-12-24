@@ -1448,6 +1448,9 @@
     }
     .starci-core-skeleton-placeholder[data-shape="circle"] { border-radius: var(--grammar-radius-round) !important;
     }
+    /* A placeholder over one button has the button's corner. */
+    .starci-core-skeleton-placeholder[data-shape="block"]:has(> .starci-core-button:only-child) { border-radius: var(--grammar-radius-pill) !important;
+    }
     .starci-core-skeleton[data-shape="circle"] { border-radius: var(--grammar-radius-round) !important;
     }
     .starci-core-skeleton:is([data-shape="box"], [data-shape="field"], [data-shape="button"], [data-shape="switch"]) {

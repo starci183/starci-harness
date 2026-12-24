@@ -261,7 +261,7 @@ test('the script: a missing key or a value that is no URL with a login changes n
 test('the script: a failing ALTER ROLE leaves the Secret alone and prints no password, even when psql echoes the statement', { skip: !bashFound }, () => {
   const { ran, psql, patch } = realRun({ LAUNCH_DB_URL: 'postgres://launch:old@h:5432/launch' }, { PSQL_FAIL: '1' });
   assert.notEqual(ran.status, 0);
-  assert.match(ran.stderr, /ERROR:  role "launch" does not exist/);
+  assert.match(ran.stderr, /ERROR: {2}role "launch" does not exist/);
   assert.match(ran.stderr, /ALTER ROLE launch failed: nothing was changed/);
   assert.equal(PASSWORD_SHAPE.test(`${ran.stdout}${ran.stderr}`), false);
   assert.ok(psql !== null);

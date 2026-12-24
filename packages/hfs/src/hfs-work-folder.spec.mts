@@ -73,6 +73,6 @@ test(`HFS_STACKS_SHAPE: the Work in .starcistacks/ holds what its slots list and
   assert.deepEqual([...new Set(named([...legal, ...refused, ...folders]))].sort(), [...refused, at('features'), at('evidence')].sort());
 });
 
-test('brand, concepts, writing, canvas, images, hosts and seeds can never be an environment', () => {
-  for (const name of ['brand', 'concepts', 'writing', 'canvas', 'images', 'hosts', 'seeds']) assert.ok(RESERVED_STACK_FOLDERS.has(name), name);
+test('brand, concepts, writing, canvas, images and seeds can never be an environment', () => {
+  for (const name of ['brand', 'concepts', 'writing', 'canvas', 'images', 'seeds']) assert.ok(RESERVED_STACK_FOLDERS.has(name), name);
 });

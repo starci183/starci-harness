@@ -3,7 +3,7 @@
  * and styles itself; the counts only go down, and nothing is added here.
  */
 export const KNOWN_REACHES = {
-    "common/styles.css": { "ListRow>Skeleton": 1, "Section>ListRow": 1 },
+    "common/styles.css": { "Section>ListRow": 1 },
     "core/look-choices.css": { "FileDropzone>Button": 1, "FileDropzone>Text": 1 },
     "core/look-controls.css": { "AlertDialog>Avatar": 1, "MessageBubble>Button": 2 },
     "core/look-conversation.css": { "MessageBubble>Badge": 1, "MessageBubble>CardKeyboard": 2, "MessageBubble>Quote": 1, "MessageBubble>ReplyStrip": 1, "MessageBubble>Skeleton": 1, "Page>ChatFrame": 1, "Pane>ListRow": 1, "Pane>PaneSection": 2 },

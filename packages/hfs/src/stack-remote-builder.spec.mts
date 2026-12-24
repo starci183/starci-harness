@@ -230,10 +230,11 @@ test('the rendered remote-builder steps never write or delete a shared ~/.ssh fi
 test('two jobs on one HOME: the setup and cleanup of one leave the credentials and the builder of the other intact (shell-level simulation)', (t) => {
   const has = (tool: string): boolean => { const probe = spawnSync('bash', ['-c', `command -v ${tool}`], { encoding: 'utf8', windowsHide: true }); return !probe.error && probe.status === 0; };
   if (!has('bash') || !has('ssh-agent') || !has('ssh-add') || !has('ssh-keygen')) return t.skip('bash with ssh-agent is not installed here');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-two-jobs-'));
+  // Short names: ssh-agent puts its socket under HOME, and a Unix socket's path holds about 100 characters.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'two-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const posix = (file: string): string => file.replace(/\\/gu, '/');
-  const home = path.join(root, 'home');
+  const home = path.join(root, 'h');
   const stub = path.join(root, 'stub');
   const state = path.join(root, 'builders');
   for (const dir of [home, stub, state]) fs.mkdirSync(dir, { recursive: true });

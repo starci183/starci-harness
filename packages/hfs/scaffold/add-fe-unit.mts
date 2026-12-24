@@ -89,7 +89,7 @@ export function declarationOf(repoRoot: string): FeDeclaration {
 }
 
 /** The one product app the unit belongs to: `--app`, else the only product Next app of hfs.json. */
-export function appOf(declaration: FeDeclaration, requested?: string | undefined): string {
+export function appOf(declaration: FeDeclaration, requested?: string  ): string {
   const apps = coreFeApps(declaration.sides?.fe?.apps ?? []);
   if (requested !== undefined) {
     if (!apps.some((entry: { name: string }) => entry.name === requested)) throw new ScaffoldError('HFS_ADD_NO_FRONT_END', `${requested} is not a product Next app of hfs.json`);

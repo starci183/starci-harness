@@ -14,6 +14,7 @@
 // Where a command is declared and that every command has its unit spec beside it are eslint-be's (cli-command-shape, and
 // unit-test-colocated over ruleParams.be.unitRoles); what a client cli may import is eslint-be's cli-client-boundary (R398).
 // Paths are app-relative; the cli apps and the cli feature roots are read from the slot manifest through the resolver.
+import { byCodeUnit } from '../../lib/list.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo, Resolver } from './rule-types.mjs';
 
@@ -98,7 +99,7 @@ function clientRootFindings({ clients, onBe, beResolver }: { clients: Parsed[]; 
   for (const app of clients) {
     if (!roots.has(app.name)) findings.push(found(CLI_CLIENT, `be/src/features/${CLIENT_KIND}/${app.name}/`, `the client cli ${app.name} has no feature root: its commands live in be/src/features/${CLIENT_KIND}/${app.name}/ (index.ts exporting its module, <group>/<group>.cli.ts, <group>/subs/<name>.cli.ts), never in the ops root be/src/features/cli/.`, { app: app.name }));
   }
-  for (const root of [...roots].filter((name) => !declared.has(name)).sort()) findings.push(found(CLI_CLIENT, `be/src/features/${CLIENT_KIND}/${root}/`, `be/src/features/${CLIENT_KIND}/${root}/ belongs to no declared client cli; a folder there is named after an app of kind ${CLIENT_KIND} of hfs.json sides.be.apps (${[...declared].sort().join(', ') || 'none declared'}).`, { root }));
+  for (const root of [...roots].filter((name) => !declared.has(name)).map(String).sort(byCodeUnit)) findings.push(found(CLI_CLIENT, `be/src/features/${CLIENT_KIND}/${root}/`, `be/src/features/${CLIENT_KIND}/${root}/ belongs to no declared client cli; a folder there is named after an app of kind ${CLIENT_KIND} of hfs.json sides.be.apps (${[...declared].map(String).sort(byCodeUnit).join(', ') || 'none declared'}).`, { root }));
   return findings;
 }
 

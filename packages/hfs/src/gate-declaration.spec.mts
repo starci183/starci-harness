@@ -120,7 +120,7 @@ test('app check --profile lists an off gate as off (declared: <reason>); one --g
   assert.equal(await run(['--profile', '--gate', 'hfs']), 'blocking\n');
   const listing = await run(['--profile']);
   assert.match(listing, new RegExp(`  lint off \\(declared: ${REASON}\\)\\n`, 'u'));
-  assert.match(listing, /  hfs blocking\n/u);
+  assert.match(listing, / {2}hfs blocking\n/u);
   assert.equal(await run(['--profile', '--gate', 'nope']).catch(() => 'refused'), '', 'an unknown gate is a usage error');
 });
 

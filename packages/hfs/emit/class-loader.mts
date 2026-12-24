@@ -13,6 +13,7 @@ import { aliasTarget, aliasesOf, type PathAlias } from './contracts.mjs';
 import { compilerOptionsOf } from './compiler.mjs';
 import { createGraphReader } from './static-graph.mjs';
 import type { ClassRef } from './static-graph.mjs';
+import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 /** The app under emission: its root, its own require, TypeScript and path aliases, and the graph reader over its source. */
 export interface AppSource {
@@ -27,7 +28,7 @@ export interface AppSource {
 export function appSource(repoRoot: string): AppSource {
   const require = createRequire(path.join(repoRoot, 'package.json'));
   const ts: typeof TypeScript = require('typescript');
-  const config = ts.readConfigFile(path.join(repoRoot, 'tsconfig.json'), ts.sys.readFile).config ?? {};
+  const config = ts.readConfigFile(slash(path.join(repoRoot, 'tsconfig.json')), ts.sys.readFile).config ?? {};
   const aliases = aliasesOf(config.compilerOptions?.paths, repoRoot);
   const isFile = (candidate: string) => fs.existsSync(candidate) && fs.statSync(candidate).isFile();
   const host = {

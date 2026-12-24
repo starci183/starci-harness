@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.127 - 2026-12-24
 
+- A loading `SkeletonPlaceholder` over one button has the button's corner everywhere, as it had in a `ListRow`.
 - Enter in a dialog's one field presses the dialog's primary command.
 - A `Board` stage states its fact on a line of its own under the name, and the first cards of every stage stand level.
 - `PinnedActionBar` `total` draws the amount large in full ink beside its word.

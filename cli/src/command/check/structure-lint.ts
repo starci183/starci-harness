@@ -45,7 +45,11 @@ const resolved = (from: string, specifier: string): string | undefined => {
 }
 
 /** The command group of a path of cli/src: the folder under command/, or the file of a command of one word. */
-const groupOf = (path: string): string | undefined => (path.startsWith("command/") ? path.split("/")[1]?.replace(/\.[a-z.]+$/, "") || undefined : undefined)
+const groupOf = (path: string): string | undefined => {
+    if (!path.startsWith("command/")) return undefined
+    const name = path.split("/")[1]?.replace(/\.[a-z.]+$/, "")
+    return name === "" ? undefined : name
+}
 
 /** Why `from` may not name `to`, or undefined when it may. core/ is the old place: closed to new files, and no import in or into it is judged until it is empty. */
 const importProblem = (from: string, to: string): string | undefined => {

@@ -277,7 +277,7 @@ test('a helm failure prints the failed Jobs\' last log lines and the warning eve
   assert.match(text, /ECONNREFUSED/);
   assert.match(text, /postgres:\/\/\*\*\*:\*\*\*@control-db/);
   assert.doesNotMatch(text, /s3cret/);
-  assert.match(text, /BackOff  Back-off restarting failed container/);
+  assert.match(text, /BackOff {2}Back-off restarting failed container/);
   assert.equal(calls.filter(({ command }) => command.includes('kubectl logs')).length, 1);
   assert.match(calls.find(({ command }) => command.includes('kubectl logs'))?.command ?? '', /job\/nivo-control-migrate/);
 });

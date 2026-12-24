@@ -58,7 +58,7 @@ create table if not exists starci_migrations."core" (version text primary key, s
 insert into starci_migrations."core" (version, name) values ('${STAMP}', 'init');
 `;
 
-const docker = (args: string[], input?: string | undefined) => spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 1 << 28 });
+const docker = (args: string[], input?: string  ) => spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 1 << 28 });
 const psql = (container: string, database: string, sql: string) => {
   const result = docker(['exec', '-i', container, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database, '-At', '-f', '-'], sql);
   assert.equal(result.status, 0, result.stderr);
