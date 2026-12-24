@@ -1,3 +1,6 @@
 ask: How does a button stand on a band that is not the page's ground?
-answer: With `ground="accent"` or `"inverse"`, which keeps its rank there without a class; never together with `tone`.
+answer: With `ground`, which keeps its rank there without a class; never together with `tone`.
+rows:
+- {when: the band is in the brand colour, then: '`ground="accent"`'}
+- {when: the band has the foreground as its ground, then: '`ground="inverse"`'}
 held: [types]

@@ -4,6 +4,6 @@ rows:
 - {when: it is only different from the others, then: 'a group hue, `group-1` to `group-5`; a further area without a tone takes the next one'}
 - {when: it is the one chart its screen is about, then: 'the default, `accent`'}
 - when: the screen already has its accent mark (a chosen bar, a primary button)
-  then: '`quiet`: the series the reader follows in the foreground and the rest muted; `SegmentBar` and `FunnelChart` take it too'
+  then: '`quiet`, which marks the series the reader follows and spends no accent; `SegmentBar` and `FunnelChart` take it too'
 held: [review]
 see: [grammar/rule/ext/graph.group-hue, ui/structure/accent/fill]

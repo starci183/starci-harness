@@ -10,7 +10,7 @@ rows:
   then: '`primary`; none when the region has no clear main act'
 - row: link
   when: 'it stands in a tight spot: repeated down the rows or cells of a list, in a narrow frame head, inside another control (attach, a mic), one of several icon
-    actions side by side'
+    actions of the same kind side by side'
   then: '`link`, which `RowMore` and `SidePanel` draw themselves; never in a page header, a dialog or form footer, an empty state, nor for the one row action a person
     must take now'
 - row: border

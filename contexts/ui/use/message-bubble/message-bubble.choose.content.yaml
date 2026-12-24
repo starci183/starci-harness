@@ -5,5 +5,5 @@ rows:
 - row: card
   when: a structured message (a new lead, an overdue contact, a booking made)
   then: '`content="card"` composing `Text`, `Badge`, `StatusDot`, `DescriptionList` in `body`, answers in `keyboard` and `replyKeyboard`; a waiting card says so in
-    chip and words, never an edge'
+    chip and words, never an edge; no `SurfaceCard` stands in a bubble'
 held: [story Navigation & Data/Chat parts/MessageCards]
