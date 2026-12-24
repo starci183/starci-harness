@@ -12,7 +12,7 @@
 - How many layers lie under a control? `contexts/ui/structure/surface/layers.yaml`
 - Which line stands between two things, or round one? `contexts/ui/structure/surface/line.yaml`
 - Does a list look different in a card, a drawer or on the page? `contexts/ui/structure/surface/list-look.yaml`
-- What if some rows can be changed and others only read? `contexts/ui/structure/surface/mixed-group.yaml`
+- What if some rows of a group can be opened or changed and others not? `contexts/ui/structure/surface/mixed-group.yaml`
 - Does a page of one column need a pane grid? `contexts/ui/structure/surface/one-column.yaml`
 - Does a list inside an open accordion row get a surface? `contexts/ui/structure/surface/open-fold.yaml`
 - What stands under a pane that is shorter than the window? `contexts/ui/structure/surface/pane-foot.yaml`
