@@ -26,7 +26,7 @@ steps:
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
       <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate
       --execute`"
-  - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME>` and `starci app db restore
+  - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci app db restore
       <file> --passphrase-env <NAME> --execute` in the `cli` image"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext
       <target>` for a file outside the stack; `starci app secret init --env <dev unit> --execute` for the values dev makes up; `starci app ci secret set <NAME> --from-custody --execute`
