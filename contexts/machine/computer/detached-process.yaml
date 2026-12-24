@@ -6,4 +6,4 @@ rows:
   - { when: Windows, then: "`schtasks /Create /SC ONCE ... /F`, then `schtasks /Run /TN <name>`" }
   - { when: another system, then: "`systemd-run --user` or `nohup setsid`" }
 why: "A process started in the shell of a desktop agent app is a child of that app and dies with its update, without a message. It then looks like a crash of the stack."
-held: [review]
+held: [review, "review: the stack row is not measured across an update of the desktop app"]

@@ -1,6 +1,6 @@
 ask: What are the two kinds of data copy?
 rows:
-  - { when: "`seed-standard`", then: "how an environment is born: curated data a person reviews and commits, pinned by commit, read once by the bring-up, never sealed, repository `<name>-seed-standard`" }
+  - { when: "`seed-standard`", then: "how an environment is born: curated data, changed on a lane branch and landed after a person reviews it, pinned by commit, read once by the bring-up, never sealed, repository `<name>-seed-standard`" }
   - { when: "`seed-backup`", then: "what one environment has become: written only by its scheduled job, sealed to its recipients, read only into the same environment, repository `<name>-seed-backup-<label>`" }
 why: One model lets the harness prove sealing, size, pins and receipts alike, while a standard stays readable and a backup unreadable to other environments.
 held: [R427]
