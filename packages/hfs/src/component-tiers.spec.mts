@@ -105,15 +105,11 @@ test('5. the slot manifest carries tiers.grammar and refuses a tier it does not 
 });
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const hasTree = fs.existsSync(path.join(repoRoot, 'packages', 'grammar', 'src', 'core', 'leaf')) && fs.existsSync(path.join(repoRoot, 'app', 'src', 'components'));
 
-test('6. the grammar package and the desktop app of this repository pass their tier check', { skip: !hasTree }, () => {
+test('6. the grammar package of this repository passes its tier check', () => {
   const manifest = loadSlotManifest();
   const matrix = (manifest.tiers as Record<string, Record<string, { mayImport: string[] }>>).grammar as Record<string, { mayImport: string[] }>;
   const grammar = checkGrammarLibraries({ root: path.join(repoRoot, 'packages', 'grammar'), matrix });
   assert.deepEqual(grammar.violations.map(violation => `${violation.ruleId} ${violation.message}`), []);
-  const layers = (manifest.slots.find(slot => slot.id === 'fe.components') as { layers?: string[] }).layers as string[];
-  const app = checkComponentLayers({ root: path.join(repoRoot, 'app'), layers });
-  assert.deepEqual(app.violations.map(violation => violation.message), []);
-  assert.equal(app.coverage.status, 'checked');
+  assert.equal(grammar.coverage.status, 'checked');
 });

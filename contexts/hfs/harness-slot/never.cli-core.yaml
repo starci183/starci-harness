@@ -25,7 +25,7 @@ data:
       until: "2027-01-31"
       owner: the move of cli/src/core
       why: moves to its place after nivoos v0.0.47, in one lane
-      files: [defaults.ts, host-settings.ts, infra.ts, init.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts, secret-env.ts, set.ts, settings.test.ts, settings.ts]
+      files: [defaults.ts, host-settings.ts, infra.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts, secret-env.ts, set.ts, settings.test.ts, settings.ts]
     - path: cli/src/core/connect/
       until: "2027-01-31"
       owner: the move of cli/src/core
@@ -105,7 +105,7 @@ data:
       until: "2027-01-31"
       owner: the move of cli/src/core
       why: moves to its place after nivoos v0.0.47, in one lane
-      files: [batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, holder.ts, hooks.ts, into.ts, land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, run-argv.test.ts, run-argv.ts, version-gate.test.ts, version-gate.ts]
+      files: [batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, holder.ts, hooks.ts, land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, run-argv.test.ts, run-argv.ts, version-gate.test.ts, version-gate.ts]
     - path: cli/src/core/ops/
       until: "2027-01-31"
       owner: the move of cli/src/core
@@ -160,7 +160,7 @@ data:
       until: "2027-01-31"
       owner: the move of cli/src/core
       why: moves to its place after nivoos v0.0.47, in one lane
-      files: [access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts, seal.test.ts, seal.ts, shared.ts]
+      files: [access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, machines.ts, placement.ts, read.ts, seal.test.ts, seal.ts, shared.ts]
     - path: cli/src/core/worktree/
       until: "2027-01-31"
       owner: the move of cli/src/core

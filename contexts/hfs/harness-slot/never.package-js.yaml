@@ -11,6 +11,8 @@ data:
     - "packages/*/templates/**"
     # the vendored yaml bundle
     - "packages/*/runtime/engine/yaml.mjs"
+    # the reader of the hfs truths, which the CLI loads from a checkout before any package is built
+    - "packages/hfs/runtime/engine/hfs-source.mjs"
     # generated modules
     - "packages/**/*.generated.*"
     # the runtime files the two app canons own (the slot packages.lint-runtime lists each file)
