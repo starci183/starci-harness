@@ -104,6 +104,13 @@ export interface RegisterInput extends LoginFlags {
     readonly os?: string | undefined
 }
 
+/** Refuses a remote machine without an address or a login user: settings.yaml never keeps one. */
+const assertRemoteLogin = (name: string, login: Partial<Machine>, importFile: string | undefined): void => {
+    if (login.host === undefined) throw new UsageError(`starci vps add ${name} takes --host <addr> (or --import <.config/vps/servers/<id>.yaml>)`)
+    const where = importFile === undefined ? "" : ` or set user: in ${importFile}`
+    if (login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${name} cannot tell the login user: give --user <user>${where}; settings.yaml never keeps a remote machine without one`)
+}
+
 /**
  * Registers a machine in settings.yaml: its login from the flags, or from a .config/vps/servers/<id>.yaml it imports (`--import <file>`, or the
  * inventory file of the same name when it exists and no --host is given), and its roles. A name settings.yaml holds is refused (`vps set`
@@ -120,8 +127,7 @@ export const registerMachine = (input: RegisterInput, infraDir: string = locateF
     const importFile = input.import ?? (input.host === undefined && existsSync(inventoryFile) ? inventoryFile : undefined)
     const imported = importFile === undefined ? {} : importedFields(parse(readFileSync(importFile, "utf8")), importFile)
     const login = { ...imported, ...loginOf(input), ...(input.os === undefined ? {} : { os: input.os }) }
-    if (input.name !== LOCAL && login.host === undefined) throw new UsageError(`starci vps add ${input.name} takes --host <addr> (or --import <.config/vps/servers/<id>.yaml>)`)
-    if (input.name !== LOCAL && login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${input.name} cannot tell the login user: give --user <user>${importFile === undefined ? "" : ` or set user: in ${importFile}`}; settings.yaml never keeps a remote machine without one`)
+    if (input.name !== LOCAL) assertRemoteLogin(input.name, login, importFile)
     if (input.roles === undefined) throw new UsageError(`starci vps add ${input.name} takes --roles <r1,r2> (roles: ${Object.keys(catalog.roles).join(", ")})`)
     const choice = applyRoles(catalog, input.name === LOCAL ? catalog.local : undefined, input.roles)
     const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, settings: {}, adopted: {} }
@@ -149,6 +155,13 @@ export const vpsRemoveVerb = defineVerb({
         return Promise.resolve({ data: { removed: flags.name, file: read.file }, message: `removed ${flags.name} from ${read.file}; the server and its sealed files are untouched` })
     },
 })
+
+/** The next step when a change of roles turns the job of the database copies on or off. */
+const copyJobLines = (had: boolean, has: boolean): string[] => {
+    if (had && !has) return ["  next: starci vps up local --execute removes the copy job; the copies stay"]
+    if (!had && has) return ["  next: starci host backup login --app <name> --execute, then starci vps up local --execute installs the copy job"]
+    return []
+}
 
 /** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of settings.yaml. */
 export const vpsSetVerb = defineVerb({
@@ -180,7 +193,7 @@ export const vpsSetVerb = defineVerb({
         const view = machineView(catalog, flags.name, machine)
         // The job of the database copies follows the role at the next `host up`, which this verb never runs.
         const had = flags.name === LOCAL && machineServices(catalog, current).includes(BACKUP_SERVICE)
-        const next = had && view.backups === null ? ["  next: starci vps up local --execute removes the copy job; the copies stay"] : !had && view.backups !== null ? ["  next: starci host backup login --app <name> --execute, then starci vps up local --execute installs the copy job"] : []
+        const next = copyJobLines(had, view.backups !== null)
         return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view), ...next].join("\n") })
     },
 })

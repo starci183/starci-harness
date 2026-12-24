@@ -74,10 +74,14 @@ export const lineDiff = (current: string, desired: string): string[] => {
 }
 
 /** The memory limits a rendered compose file sets for its service (`mem_limit`, `memswap_limit`), as the file writes them, or undefined. */
-export const composeLimits = (compose: string): { readonly memLimit: string | undefined; readonly memswapLimit: string | undefined } => ({
-    memLimit: /^ *mem_limit: *"?([\d.]+[MG])"?\r?$/m.exec(compose)?.[1],
-    memswapLimit: /^ *memswap_limit: *"?([\d.]+[MG])"?\r?$/m.exec(compose)?.[1],
-})
+export const composeLimits = (compose: string): { readonly memLimit: string | undefined; readonly memswapLimit: string | undefined } => {
+    const limitOf = (key: string): string | undefined => {
+        const line = compose.split("\n").map((one) => one.trim()).find((one) => one.startsWith(`${key}:`))
+        const value = line?.slice(key.length + 1).trim().replaceAll('"', "")
+        return value !== undefined && /^[\d.]+[MG]$/.test(value) ? value : undefined
+    }
+    return { memLimit: limitOf("mem_limit"), memswapLimit: limitOf("memswap_limit") }
+}
 
 /** A byte count as Docker's limit reads: 0 is no limit, else whole GiB or MiB (`8G`, `512M`), else the bytes. */
 export const bytesLabel = (bytes: number): string => {
@@ -99,8 +103,10 @@ export interface RunningContainer {
 }
 
 /** The script that reads the project's containers: one `ctr <name> <memory> <memory+swap> <status>` line each (read-only). */
-export const containersScript = (project: string): string =>
-    `for C in $(docker ps -a --filter ${shellQuote(`label=com.docker.compose.project=${project}`)} --format '{{.Names}}'); do docker inspect --format 'ctr {{.Name}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.State.Status}}' "$C"; done`
+export const containersScript = (project: string): string => {
+    const label = shellQuote(`label=com.docker.compose.project=${project}`)
+    return `for C in $(docker ps -a --filter ${label} --format '{{.Names}}'); do docker inspect --format 'ctr {{.Name}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.State.Status}}' "$C"; done`
+}
 
 /** Reads the containers script's lines. */
 export const readContainers = (stdout: string): RunningContainer[] =>

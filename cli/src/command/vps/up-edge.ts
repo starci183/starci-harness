@@ -29,7 +29,10 @@ const traefikBinds = async (scope: VpsScope, store: SealedStore): Promise<string
     const session = await sessionFor(scope.policy, scope.server, store)
     try {
         const run = await session.run({ script: edgeBindScript(), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
-        if (run.exitCode !== 0) throw new Refusal("VPS_EDGE_PROBE_FAILED", `reading Traefik's bindings failed on ${scope.server.id}: ${headline(run.stderr) || `exit ${String(run.exitCode)}`}`)
+        if (run.exitCode !== 0) {
+            const why = headline(run.stderr) || `exit ${String(run.exitCode)}`
+            throw new Refusal("VPS_EDGE_PROBE_FAILED", `reading Traefik's bindings failed on ${scope.server.id}: ${why}`)
+        }
         return (probeValues(run.stdout).get("edge.binds") ?? "").split(",").filter((bind) => bind !== "")
     } finally {
         session.close()
@@ -57,7 +60,8 @@ export const setEdgeAddress = async (id: string, address: string, execute: boole
     if (!traefikServes(binds, address)) throw new Refusal("VPS_EDGE_ADDRESS_UNBOUND", `${shown}, not on ${address}; the edge names would answer through whatever else holds 80/443 there`)
     const file = join(inventoryDir(scope.policy), `${server.id}.yaml`)
     if (!existsSync(file)) throw new Refusal("VPS_EDGE_ADDRESS_FILE", `${server.id} has no inventory file (${file}); the edge address lives in it`)
-    const head = `${server.id}: the edge address ${current === address ? "stays" : `${current} ->`} ${address} (${shown})`
+    const change = current === address ? "stays" : `${current} ->`
+    const head = `${server.id}: the edge address ${change} ${address} (${shown})`
     if (!execute) return { data: { server: server.id, edgeAddress: address, binds, execute: false }, message: `${head}\n  dry run (add --execute): ${file} ingress.edgeAddress = ${address}` }
     const doc = parseDocument(readFileSync(file, "utf8"))
     if (!doc.hasIn(["ingress", "mode"])) doc.setIn(["ingress", "mode"], server.ingressMode)

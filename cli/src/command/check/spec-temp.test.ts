@@ -16,7 +16,7 @@ const UNREAD = /(?:^|[\\/])(?:node_modules|dist|fixtures|templates)(?:[\\/]|$)/
 const testRunOf = (folder: string): string => {
     const line = (JSON.parse(readFileSync(join(folder, "package.json"), "utf8")) as { scripts?: Record<string, string> }).scripts?.test ?? ""
     const runner = /node (scripts\/[\w-]+)\.mjs/.exec(line)?.[1]
-    return runner === undefined ? line : `${line}\n${readFileSync(join(folder, `${runner}.mts`), "utf8")}`
+    return runner === undefined ? line : [line, readFileSync(join(folder, `${runner}.mts`), "utf8")].join("\n")
 }
 
 const specsOf = (folder: string): string[] =>

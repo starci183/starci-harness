@@ -28,7 +28,8 @@ export const renderPickIndex = (tree: PickTree, family: string): string => {
     const groups = [...new Set(choices.map((choice) => choice.job))].flatMap((job) => {
         // the examples after the colon stay in the pick index.yaml: the lines under the heading say them again
         const reader = tree.jobs.find((one) => one.job === job)?.reader.split(":")[0]
-        return [`## ${job}${reader === undefined ? "" : `: ${reader}`}`, "", ...choices.filter((choice) => choice.job === job).map(line), ""]
+        const title = [job, ...(reader === undefined ? [] : [reader])].join(": ")
+        return [`## ${title}`, "", ...choices.filter((choice) => choice.job === job).map(line), ""]
     })
     return [
         `# Choices of ${family}`,

@@ -91,12 +91,16 @@ ${runnerObserveScript(reach.policy)}`)
     return { ...readObserved(answer.stdout), runner: readRunnerObservation(answer.stdout) }
 }
 
+/** What the database copies hold when their job is installed, else what keeps it from being installed. */
+const copyNotes = async (scope: MachineScope, installed: boolean): Promise<readonly string[]> => (installed ? backupSummary(scope).lines : (await backupBlockers(scope)).map((one) => `first: ${one}`))
+
 /** Judges a job of this machine: its place in the scheduler, and for the database copies what they hold or what keeps the job from being installed. */
 const judgeJob = async (scope: MachineScope, id: string, summary: string, placement: SchedulePlacement, cwd: string): Promise<ServiceState> => {
     const job = await jobState(id, placement, cwd)
     const there = job.state === "installed" || job.state === "differs"
-    const notes = id !== BACKUP_SERVICE ? [] : there ? backupSummary(scope).lines : (await backupBlockers(scope)).map((one) => `first: ${one}`)
-    return { id, summary, state: there ? "running" : job.state === "unreadable" ? "unobserved" : "missing", evidence: [job.evidence, ...notes].join("; "), kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: job.state === "differs" ? [job.evidence] : [], images: [], endpoint: null }
+    const notes = id === BACKUP_SERVICE ? await copyNotes(scope, there) : []
+    const missing = job.state === "unreadable" ? "unobserved" : "missing"
+    return { id, summary, state: there ? "running" : missing, evidence: [job.evidence, ...notes].join("; "), kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: job.state === "differs" ? [job.evidence] : [], images: [], endpoint: null }
 }
 
 /** The jobs still registered on this machine whose service no role turns on any more. */
@@ -112,50 +116,55 @@ const leftoverJobs = async (scope: MachineScope, cwd: string): Promise<string[]>
     return left
 }
 
+/** What every service of one machine is judged against, read once. */
+interface JudgeFacts {
+    readonly observed: Observed | null
+    /** The infra/host/services.yaml services of the local placements, checked. */
+    readonly local: Awaited<ReturnType<typeof hostStatus>>["services"]
+    readonly registry: ReturnType<typeof hostComposeProjects>
+    readonly cwd: string
+}
+
+/** What a judged service always says of its placement. */
+const placed = (id: string, summary: string, placement: Placement, images: ServiceState["images"]): Pick<ServiceState, "id" | "summary" | "kind" | "via" | "found" | "drift" | "configDrift" | "images" | "endpoint"> => ({ id, summary, kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: [], images, endpoint: placement.endpoint ?? null })
+
+/** Judges a service of this machine: a job by the scheduler, a stack by the checks of its services. */
+const judgeLocal = async (scope: MachineScope, id: string, placement: Placement, facts: JudgeFacts): Promise<ServiceState> => {
+    const summary = roleService(scope.catalog, id).summary
+    if (placement.via === "host-schedule") return judgeJob(scope, id, summary, placement, facts.cwd)
+    if (placement.via !== "host-stack") return unsupported(scope.catalog, id, scope.site)
+    const mine = facts.local.filter((service) => placement.ids.includes(service.id))
+    const down = mine.filter((service) => service.state !== "up" && service.state !== "other platform")
+    const evidence = mine.map((service) => `${service.id} ${service.state}`).join(", ")
+    const why = down.map((service) => `${service.id}: ${service.evidence}`).join("; ")
+    return { ...placed(id, summary, placement, imagesOf(placement, scope.infraDir)), state: down.length === 0 ? "running" : "missing", evidence: down.length === 0 ? evidence : `${evidence}; ${why}` }
+}
+
+/** Judges a service of a server from what its Docker answered; a server that was not reached leaves it unobserved. */
+const judgeServer = (scope: MachineScope, id: string, placement: Placement, facts: JudgeFacts): ServiceState => {
+    const summary = roleService(scope.catalog, id).summary
+    const images = imagesOf(placement, scope.infraDir)
+    if (facts.observed === null) return { ...placed(id, summary, placement, images), state: "unobserved", evidence: "the server was not reached" }
+    if (placement.via !== "gh-runners") return judgeRemote(id, summary, placement, images, facts.observed, facts.registry)
+    const policy = loadVpsPolicy(scope.infraDir)
+    const settings = settingsOf(policy, scope.catalog, scope.machine)
+    return judgeRunners(summary, placement, settings, runnerSlots(policy.runner, scope.name, settings), facts.observed.runner ?? { rootless: "", runners: [] }, scope.name)
+}
+
 /** Judges every service of the machine: a server from its Docker, `local` from the infra/host/services.yaml checks of each placement's services. */
 export const judgeAll = async (scope: MachineScope, observed: Observed | null, host: HostConfig, cwd: string): Promise<ServiceState[]> => {
-    const registry = hostComposeProjects()
-    const states: ServiceState[] = []
     // One read of the infra/host/services.yaml checks for every local placement (the scheduler is listed once).
     const localIds = scope.site === "local" ? [...new Set(scope.services.flatMap((id) => {
         const placement = placementOf(scope.catalog, id, "local")
         return placement?.via === "host-stack" ? placement.ids : []
     }))] : []
     const local = localIds.length === 0 ? [] : (await hostStatus(host, selectServices(host, localIds), cwd)).services
+    const facts: JudgeFacts = { observed, local, registry: hostComposeProjects(), cwd }
+    const states: ServiceState[] = []
     for (const id of scope.services) {
         const placement = placementOf(scope.catalog, id, scope.site)
-        const summary = roleService(scope.catalog, id).summary
-        if (placement === undefined) {
-            states.push(unsupported(scope.catalog, id, scope.site))
-            continue
-        }
-        const images = imagesOf(placement, scope.infraDir)
-        if (scope.site === "local") {
-            if (placement.via === "host-schedule") {
-                states.push(await judgeJob(scope, id, summary, placement, cwd))
-                continue
-            }
-            if (placement.via !== "host-stack") {
-                states.push(unsupported(scope.catalog, id, scope.site))
-                continue
-            }
-            const mine = local.filter((service) => placement.ids.includes(service.id))
-            const down = mine.filter((service) => service.state !== "up" && service.state !== "other platform")
-            const evidence = mine.map((service) => `${service.id} ${service.state}`).join(", ")
-            states.push({ id, summary, state: down.length === 0 ? "running" : "missing", evidence: down.length === 0 ? evidence : `${evidence}; ${down.map((service) => `${service.id}: ${service.evidence}`).join("; ")}`, kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: [], images, endpoint: placement.endpoint ?? null })
-            continue
-        }
-        if (observed === null) {
-            states.push({ id, summary, state: "unobserved", evidence: "the server was not reached", kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: [], images, endpoint: placement.endpoint ?? null })
-            continue
-        }
-        if (placement.via === "gh-runners") {
-            const policy = loadVpsPolicy(scope.infraDir)
-            const settings = settingsOf(policy, scope.catalog, scope.machine)
-            states.push(judgeRunners(summary, placement, settings, runnerSlots(policy.runner, scope.name, settings), observed.runner ?? { rootless: "", runners: [] }, scope.name))
-            continue
-        }
-        states.push(judgeRemote(id, summary, placement, images, observed, registry))
+        if (placement === undefined) states.push(unsupported(scope.catalog, id, scope.site))
+        else states.push(scope.site === "local" ? await judgeLocal(scope, id, placement, facts) : judgeServer(scope, id, placement, facts))
     }
     return states
 }

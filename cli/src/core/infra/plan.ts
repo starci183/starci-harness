@@ -102,6 +102,7 @@ export const cleanScript = (policy: VpsPolicy): string => [coexistFacts(policy),
  */
 const preflight = (policy: VpsPolicy, server: ManagedServer): PlanStep => {
     const edge = server.ingressMode === "edge" && server.ingress?.edgeAddress === undefined
+    const edgeNote = edge ? `if [ -n "$LISTEN" ]; then N="$N; the edge needs an address nothing else holds: starci vps up ${server.id} --service edge.traefik --ip <secondary ip> --execute"; fi\n` : ""
     return step(
         "preflight",
         `the server runs ${server.os} (its file's os) and systemd; reports what else runs there (a panel, a listener on ${policy.bootstrap.coexist.ports.join("/")}, an active firewall) for the steps after it to adapt to`,
@@ -112,7 +113,7 @@ command -v systemctl >/dev/null || { echo "no systemd" >&2; exit 3; }
 ${coexistFacts(policy)}
 if [ -z "$PANELS$LISTEN" ] && [ "$FW" = none ]; then echo unchanged; exit 0; fi
 N="unchanged: beside panel \${PANELS:-none}, firewall $FW, ${policy.bootstrap.coexist.ports.join("/")} held by \${LISTEN:-nothing else}"
-${edge ? `if [ -n "$LISTEN" ]; then N="$N; the edge needs an address nothing else holds: starci vps up ${server.id} --service edge.traefik --ip <secondary ip> --execute"; fi\n` : ""}echo "$N"`,
+${edgeNote}echo "$N"`,
     )
 }
 

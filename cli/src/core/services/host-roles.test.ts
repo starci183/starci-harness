@@ -92,7 +92,7 @@ void test("starci.embed pins qwen3-embedding:4b at its native 2560 dimensions by
 })
 
 void test("the catalog's pins and limits are the deployers' own: the host stack compose files, the VPS embeddings components, the monitoring components", () => {
-    const composeImages = ["embeddings.yaml", "sonar.yaml", "registry.yaml", "tunnel.yaml"].flatMap((file) => [...readFileSync(join(infraDir, "host", "stack", file), "utf8").matchAll(/^\s+image: (\S+)$/gmu)].map((match) => match[1] ?? ""))
+    const composeImages = ["embeddings.yaml", "sonar.yaml", "registry.yaml", "tunnel.yaml"].flatMap((file) => [...readFileSync(join(infraDir, "host", "stack", file), "utf8").matchAll(/^ +image: (\S+)$/gmu)].map((match) => match[1] ?? ""))
     for (const id of ["starci.embed", "starci.sonar", "starci.registry"]) for (const image of placementImages(local(id), infraDir)) assert.ok(composeImages.includes(image), `${id}: ${image} is what infra/host/stack runs`)
     const policy = loadVpsPolicy(infraDir)
     const embeddings = loadService(policy, infraDir, "embeddings")

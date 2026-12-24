@@ -178,7 +178,9 @@ export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<
     const unknown = choice.roles.filter((role) => catalog.roles[role] === undefined)
     if (unknown.length > 0) throw new Refusal("HOST_ROLE_UNKNOWN", `${unknown.join(", ")} is no role of infra/roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
     const gone = Object.keys(choice.services).filter((id) => serviceOf(catalog.roles, id) === undefined)
-    if (gone.length > 0) throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of infra/roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${gone.map((id) => `-${id}`).join(",")}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
+    if (gone.length === 0) return
+    const drop = gone.map((id) => `-${id}`).join(",")
+    throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of infra/roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${drop}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
 }
 
 /** The services a machine hosts: each default-on service of its roles, plus the ones it turns on, minus the ones it turns off; in catalog order. */

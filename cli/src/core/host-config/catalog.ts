@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
@@ -159,6 +159,21 @@ export interface Catalog {
 /** The catalog folder of an infra folder. */
 export const catalogDir = (infraDir: string = locateInfra()): string => join(infraDir, "catalog")
 
+/** Why an entry of the category file at `path` cannot stand, beyond its form: a chart without limits, or a UI without its single sign-on. */
+const entryFault = (id: string, raw: z.infer<typeof entry>): string | undefined => {
+    if ((raw.install.by === "helm" || raw.install.by === "manifest") && raw.limits === undefined) return `${id} installs by ${raw.install.by} and declares no limits { cpus, memory } for the budget`
+    if (raw.ui !== undefined && raw.ui.auth !== "public" && raw.sso === undefined) return `${id} has a UI (auth: ${raw.ui.auth}) and declares no sso { mode: oidc | proxy | own | self }`
+    return undefined
+}
+
+/** Reads one category file in its form, its name the category it declares. */
+const readCategory = (path: string): z.infer<typeof file> => {
+    const parsed = file.safeParse(parse(readFileSync(path, "utf8")))
+    if (!parsed.success) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${z.prettifyError(parsed.error)}`)
+    if (basename(path) !== `${parsed.data.category}.yaml`) throw new Refusal("HOST_CATALOG_INVALID", `${path} declares category ${parsed.data.category}; a category file is <category>.yaml`)
+    return parsed.data
+}
+
 /** Reads and checks every category file; refuses `HOST_CATALOG_INVALID` naming the file and the problem, or an id that two files declare. */
 export const loadCatalog = (infraDir?: string): Catalog => {
     const dir = catalogDir(infraDir)
@@ -167,15 +182,13 @@ export const loadCatalog = (infraDir?: string): Catalog => {
     const categories = {} as Record<Category, { title: string; zone: string }>
     for (const name of readdirSync(dir).filter((item) => item.endsWith(".yaml")).sort((a, b) => a.localeCompare(b))) {
         const path = join(dir, name)
-        const parsed = file.safeParse(parse(readFileSync(path, "utf8")))
-        if (!parsed.success) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${z.prettifyError(parsed.error)}`)
-        if (name !== `${parsed.data.category}.yaml`) throw new Refusal("HOST_CATALOG_INVALID", `${path} declares category ${parsed.data.category}; a category file is <category>.yaml`)
-        categories[parsed.data.category] = { title: parsed.data.title, zone: parsed.data.zone }
-        for (const [id, raw] of Object.entries(parsed.data.entries)) {
-            if ((raw.install.by === "helm" || raw.install.by === "manifest") && raw.limits === undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} installs by ${raw.install.by} and declares no limits { cpus, memory } for the budget`)
-            if (raw.ui !== undefined && raw.ui.auth !== "public" && raw.sso === undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} has a UI (auth: ${raw.ui.auth}) and declares no sso { mode: oidc | proxy | own | self }`)
+        const held = readCategory(path)
+        categories[held.category] = { title: held.title, zone: held.zone }
+        for (const [id, raw] of Object.entries(held.entries)) {
+            const fault = entryFault(id, raw)
+            if (fault !== undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${fault}`)
             if (entries[id] !== undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} is declared by ${entries[id].category}.yaml too; an id is one tool`)
-            entries[id] = { ...raw, id, category: parsed.data.category }
+            entries[id] = { ...raw, id, category: held.category }
         }
     }
     const missing = CATEGORIES.filter((category) => !(category in categories))

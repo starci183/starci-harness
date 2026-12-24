@@ -96,6 +96,17 @@ const componentOf = (components: Readonly<Record<string, MonitorComponent>>, nam
 /** The folder of a stack's files: infra/vps/monitor (or infra/vps/ci) beside its components file. */
 export const monitorDir = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): string => join(infraDir, posix.dirname(policy[kind].components))
 
+/** Why the components of a stack cannot run together: a network of the other stack, a requirement or an appended command that names no component; undefined when they can. */
+const componentsFault = (components: Readonly<Record<string, MonitorComponent>>, kind: StackName): string | undefined => {
+    // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
+    const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
+    return Object.entries(components).flatMap(([name, component]) => [
+        ...(component.networks.includes(foreign) ? [`${name} joins the network ${foreign}, which is the ${foreign} stack's own`] : []),
+        ...(component.requires ?? []).filter((needed) => components[needed] === undefined).map((needed) => `${name} requires ${needed}, which is no component`),
+        ...Object.keys(component.appendCommand ?? {}).filter((other) => !Array.isArray(components[other]?.service?.command)).map((other) => `${name} appends to the command of ${other}, which is no component with a service command`),
+    ])[0]
+}
+
 /** Loads and validates the components file of a stack: infra/vps/monitor/components.yaml, or infra/vps/ci/components.yaml. */
 export const loadMonitorComponents = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
     const file = join(infraDir, policy[kind].components)
@@ -108,14 +119,8 @@ export const loadMonitorComponents = (policy: VpsPolicy, infraDir: string, kind:
     const parsed = fileSchema.safeParse(raw)
     if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("INFRA_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
-    // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
-    const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
-    for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("INFRA_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
-    for (const [name, component] of Object.entries(parsed.data.components))
-        for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("INFRA_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
-    for (const [name, component] of Object.entries(parsed.data.components))
-        for (const other of Object.keys(component.appendCommand ?? {}))
-            if (!Array.isArray(parsed.data.components[other]?.service?.command)) throw new Refusal("INFRA_INVALID", `${file}: ${name} appends to the command of ${other}, which is no component with a service command`)
+    const fault = componentsFault(parsed.data.components, kind)
+    if (fault !== undefined) throw new Refusal("INFRA_INVALID", `${file}: ${fault}`)
     return parsed.data.components
 }
 

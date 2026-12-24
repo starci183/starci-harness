@@ -93,6 +93,9 @@ const remoteName = (catalog: HostRoles, id: string): string | undefined => {
     return remote?.via === "vps-service" ? remote.name : undefined
 }
 
+/** What `--service` must name for a flag of one deployer. */
+const NEEDED_SERVICE: Partial<Record<Placement["via"], string>> = { "vps-service": "a shared service (embed)", "vps-monitor": "a monitoring service (monitor.prometheus)", "vps-edge": "the edge (edge.traefik)" }
+
 /** The flags that reach one deployer only, refused when `--service` names another. */
 export const checkFlags = (flags: { readonly service: string | undefined; readonly "acknowledge-reindex": boolean; readonly "key-from-host": string | undefined; readonly app: readonly string[]; readonly ip: string | undefined }, via: Placement["via"] | undefined): void => {
     const given: readonly [boolean, string, Placement["via"]][] = [
@@ -102,7 +105,7 @@ export const checkFlags = (flags: { readonly service: string | undefined; readon
         [flags.ip !== undefined, "--ip", "vps-edge"],
     ]
     for (const [used, flag, needs] of given) {
-        if (used && via !== needs) throw new UsageError(`${flag} belongs to --service naming ${needs === "vps-service" ? "a shared service (embed)" : needs === "vps-monitor" ? "a monitoring service (monitor.prometheus)" : "the edge (edge.traefik)"}`)
+        if (used && via !== needs) throw new UsageError(`${flag} belongs to --service naming ${NEEDED_SERVICE[needs] ?? needs}`)
     }
 }
 
@@ -154,15 +157,19 @@ export const machineUp = async (name: string, context: VerbContext, options: { r
     }
 }
 
+/** One step of the report: what it is, how to roll it back in a dry run, and how it ended when it ran. */
+const describeStep = (step: UpStep, outcome: UpOutcome | undefined): string => {
+    const line = `  ${step.id}: ${step.action} (${step.detail})`
+    if (outcome === undefined) return step.rollback === null ? line : `${line}\n      rollback: ${step.rollback}`
+    const detail = outcome.detail === step.detail ? "" : `: ${outcome.detail}`
+    return `${line} -> ${outcome.outcome}${detail}`
+}
+
 const describeUp = (up: MachineUp): string => {
     const head = `vps up ${up.machine} (${up.status.roles.join(", ")})${up.execute ? "" : ": dry run (add --execute to apply)"}`
     const engine = up.status.engine === null ? [] : [`  ${up.status.engine}`]
     const unreached = up.status.reached ? [] : [`  NOT REACHED: ${up.status.error ?? "no answer"}`]
-    const lines = up.plan.map((step, index) => {
-        const outcome = up.outcomes[index]
-        const done = up.execute && outcome !== undefined ? ` -> ${outcome.outcome}${outcome.detail === step.detail ? "" : `: ${outcome.detail}`}` : ""
-        return `  ${step.id}: ${step.action} (${step.detail})${step.rollback === null || up.execute ? "" : `\n      rollback: ${step.rollback}`}${done}`
-    })
+    const lines = up.plan.map((step, index) => describeStep(step, up.execute ? up.outcomes[index] : undefined))
     return [head, ...engine, ...unreached, ...lines].join("\n")
 }
 
@@ -173,6 +180,53 @@ const localStack = async (stack: LocalStack, extras: DeployExtras, execute: bool
     if (stack.kind === "ci") return upCi(infraDir, undefined, execute, progress)
     return stackUp(monitorRunFor(infraDir, undefined, { with: [], without: [], apps: [] }, "monitor"), "monitor", execute, progress)
 }
+
+/** The flags of one `vps up` run that its steps read. */
+interface UpFlags {
+    readonly id: string
+    readonly execute: boolean
+    readonly "acknowledge-reindex": boolean
+    readonly "key-from-host": string | undefined
+    readonly app: readonly string[]
+    readonly ip: string | undefined
+}
+
+/** The deployer flags given, which force the named service's deployer to run again; undefined when none is. */
+const forcingFlags = (flags: UpFlags): string | undefined => {
+    const forcing = [...(flags["acknowledge-reindex"] ? ["--acknowledge-reindex"] : []), ...(flags["key-from-host"] === undefined ? [] : ["--key-from-host"]), ...(flags.app.length === 0 ? [] : ["--app"])]
+    return forcing.length === 0 ? undefined : forcing.join(" ")
+}
+
+/** The service a run names, refused when no role turns it on for a server. */
+const namedOf = (scope: MachineScope, id: string, flags: UpFlags): Named => {
+    if (!scope.services.includes(id) && flags.id !== LOCAL) throw new Refusal("HOST_SERVICE_NOT_ENABLED", `${id} is not turned on for ${flags.id} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with starci vps set ${flags.id} --roles +${id}`)
+    return { id, force: forcingFlags(flags) }
+}
+
+/** What the named service's own deployer says in a dry run that it would write: its steps, budget and notes; none for a machine without a session. */
+const previewLines = async (scope: MachineScope, placement: Placement, context: VerbContext, extras: DeployExtras): Promise<string[]> => {
+    const reach = await openReach(scope)
+    if (reach === null) return []
+    try {
+        const preview = await serverDeploy(scope, reach, placement, context, extras, false)
+        return preview === undefined ? [] : [preview.message]
+    } finally {
+        reach.session.close()
+    }
+}
+
+/** Sets (or in a dry run judges) the edge address `ip`. Traefik answers nowhere before it runs: the address of an edge still to be deployed (`pending`) is checked by the run that sets it. */
+const edgeAddress = async (id: string, ip: string, execute: boolean, pending: boolean): Promise<{ readonly line: string; readonly red: boolean }> => {
+    if (!execute && pending) return { line: `  then: the edge address becomes ${ip}, refused unless Traefik answers there (now ${edgeAddressOf(checkEdgeAddress(id, ip).server)})`, red: false }
+    const address = await setEdgeAddress(id, ip, execute)
+    return { line: address.message, red: address.exitCode !== undefined }
+}
+
+/** Whether a run failed: a step that failed or was rolled back, or a machine that was not reached. */
+const failedUp = (up: MachineUp): boolean => up.outcomes.some((outcome) => outcome.outcome === "failed" || outcome.outcome === "rolled back") || (up.execute && !up.status.reached)
+
+/** The deployer a server-only stack goes through, as `checkFlags` names it. */
+const STACK_VIA: Record<LocalStack["kind"], Placement["via"] | undefined> = { service: "vps-service", ci: "vps-ci", monitor: undefined }
 
 export const vpsUpVerb = defineVerb({
     path: ["vps", "up"],
@@ -197,41 +251,23 @@ export const vpsUpVerb = defineVerb({
         const target = flags.service === undefined ? undefined : targetOf(catalog, serviceNames(loadVpsPolicy(infraDir), infraDir), site, flags.service)
         const extras: DeployExtras = { ...NO_EXTRAS, acknowledgeReindex: flags["acknowledge-reindex"], keyFromHost: flags["key-from-host"], apps: flags.app }
         if (target !== undefined && "stack" in target) {
-            checkFlags(flags, target.stack.kind === "service" ? "vps-service" : target.stack.kind === "ci" ? "vps-ci" : undefined)
+            checkFlags(flags, STACK_VIA[target.stack.kind])
             return localStack(target.stack, extras, flags.execute, context.progress)
         }
         const placement = target === undefined ? undefined : placementOf(catalog, target.id, site)
         checkFlags(flags, placement?.via)
-        let named: Named | undefined
         const scope = machineScope(flags.id)
-        if (target !== undefined) {
-            if (!scope.services.includes(target.id) && flags.id !== LOCAL) throw new Refusal("HOST_SERVICE_NOT_ENABLED", `${target.id} is not turned on for ${flags.id} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with starci vps set ${flags.id} --roles +${target.id}`)
-            const forcing = [...(flags["acknowledge-reindex"] ? ["--acknowledge-reindex"] : []), ...(flags["key-from-host"] === undefined ? [] : ["--key-from-host"]), ...(flags.app.length === 0 ? [] : ["--app"])]
-            named = { id: target.id, force: forcing.length === 0 ? undefined : forcing.join(" ") }
-        }
+        const named = target === undefined ? undefined : namedOf(scope, target.id, flags)
         if (flags.ip !== undefined) checkEdgeAddress(flags.id, flags.ip)
         const up = await machineUp(flags.id, context, { execute: flags.execute, rollback: !flags["no-rollback"], named, extras })
-        let red = up.outcomes.some((outcome) => outcome.outcome === "failed" || outcome.outcome === "rolled back") || (up.execute && !up.status.reached)
+        let red = failedUp(up)
         const lines = [describeUp(up)]
         const changes = up.plan.find((step) => step.id === named?.id && (step.action === "deploy" || step.action === "update"))
-        // The named service's own deployer says in a dry run what it would write: its steps, budget and notes.
-        if (!flags.execute && changes !== undefined && placement !== undefined) {
-            const reach = await openReach(scope)
-            try {
-                const preview = reach === null ? undefined : serverDeploy(scope, reach, placement, context, extras, false)
-                if (preview !== undefined) lines.push((await preview).message)
-            } finally {
-                reach?.session.close()
-            }
-        }
+        if (!flags.execute && changes !== undefined && placement !== undefined) lines.push(...(await previewLines(scope, placement, context, extras)))
         if (flags.ip !== undefined && !red) {
-            // Traefik answers nowhere before it runs: the address of an edge still to be deployed is checked by the run that sets it.
-            if (!flags.execute && changes !== undefined) lines.push(`  then: the edge address becomes ${flags.ip}, refused unless Traefik answers there (now ${edgeAddressOf(checkEdgeAddress(flags.id, flags.ip).server)})`)
-            else {
-                const address = await setEdgeAddress(flags.id, flags.ip, flags.execute)
-                lines.push(address.message)
-                red = address.exitCode !== undefined
-            }
+            const address = await edgeAddress(flags.id, flags.ip, flags.execute, changes !== undefined)
+            lines.push(address.line)
+            red = address.red
         }
         // This machine's WSL gives its page cache back (core/services/wsl-config.ts); it applies after the next WSL restart, which the owner runs.
         const wsl = flags.id === LOCAL ? ensureWslReclaim(flags.execute) : undefined

@@ -19,6 +19,10 @@ import { cloudflareFile, edgeAddressOf, inventoryDir, loadServer, loadVpsPolicy,
 import type { ManagedServer } from "./policy.js"
 import { doctorScript, judgeDoctor, judgeEdge } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
+import { posixShOnPath } from "../../shared/posix-sh.js"
+
+/** The bash of this machine by its path (Git for Windows' `sh` is bash). */
+const BASH = (process.platform === "win32" ? posixShOnPath() : undefined) ?? "/bin/bash"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const policy = loadVpsPolicy(infraDir)
@@ -164,7 +168,7 @@ void test("the doctor counts the failed SSH logins of the policy's window and wa
     const { failedLoginsHours, failedLoginsAlert } = policy.health
     const script = doctorScript(policy, example)
     assert.ok(script.includes(`--since "-${String(failedLoginsHours)} hours" -t sshd`))
-    assert.equal(spawnSync("bash", ["-n"], { input: script, encoding: "utf8" }).status, 0)
+    assert.equal(spawnSync(BASH, ["-n"], { input: script, encoding: "utf8" }).status, 0)
     const judged = (stdout: string): { readonly status: string; readonly detail: string } | undefined => judgeDoctor(policy, example, pins, stdout).find((finding) => finding.check === "sshd.failed")
     assert.equal(judged(`ssh.failed=${String(failedLoginsAlert - 1)}`)?.status, "ok")
     assert.equal(judged(`ssh.failed=${String(failedLoginsAlert)}`)?.status, "warn")
@@ -229,14 +233,14 @@ void test("bootstrap on a DirectAdmin + CSF + nginx-on-80 box plans every step w
 })
 
 void test("every bootstrap step is valid bash on every kind of box", (t) => {
-    const bash = spawnSync("bash", ["--version"], { encoding: "utf8" })
+    const bash = spawnSync(BASH, ["--version"], { encoding: "utf8" })
     if (bash.status !== 0) {
         t.skip("no bash on this machine")
         return
     }
     for (const server of [example, panelBox(), variant({ os: "rocky" }), variant({ firewall: "csf" })]) {
         for (const step of bootstrapPlan(policy, server, pins).steps) {
-            const check = spawnSync("bash", ["-n"], { input: `set -euo pipefail\n${step.script}\n`, encoding: "utf8" })
+            const check = spawnSync(BASH, ["-n"], { input: `set -euo pipefail\n${step.script}\n`, encoding: "utf8" })
             assert.equal(check.status, 0, `${server.id}/${server.os} ${step.id}: ${check.stderr}`)
         }
     }

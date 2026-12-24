@@ -109,7 +109,7 @@ export const rollbackUpdate = async (reach: Reach | null, placement: Placement, 
     if (reach === null || placement.kind === "host-compose" || placement.kind === "host-units") return `nothing rolled back: ${placement.stack} keeps no previous version; it stays for inspection`
     const services = (state?.found ?? []).map((item) => item.as)
     if (services.length === 0) return "nothing rolled back: no Swarm service was found"
-    const script = [...services.map((service) => `docker service rollback --quiet ${shellQuote(service)} >/dev/null || echo ${shellQuote(`failed ${service}`)}`), "echo changed"].join("\n")
+    const script = [...services.map((service) => ["docker service rollback --quiet", shellQuote(service), ">/dev/null || echo", shellQuote(`failed ${service}`)].join(" ")), "echo changed"].join("\n")
     const answer = await run(reach, script)
     return `docker service rollback ${services.join(", ")}: ${answer.exitCode === 0 ? answer.stdout.trim().split("\n").join(", ") : headline(answer.stderr)}`
 }

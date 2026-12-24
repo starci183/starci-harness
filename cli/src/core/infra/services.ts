@@ -93,6 +93,13 @@ export const serviceNames = (policy: VpsPolicy, infraDir: string): string[] => {
     return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && NAME.test(entry.name) && existsSync(join(dir, entry.name, "components.yaml"))).map((entry) => entry.name).sort((left, right) => left.localeCompare(right))
 }
 
+/** Why a service's model block cannot stand: its default names no variant, or one that forces a reindex. */
+const modelFault = (model: NonNullable<z.infer<typeof fileSchema>["model"]>): string | undefined => {
+    const fallback = model.variants[model.default]
+    if (fallback === undefined) return `model.default ${model.default} is no variant`
+    return fallback.reindex === false ? undefined : "the default model variant cannot be one that forces a reindex"
+}
+
 /** Loads and validates infra/vps/services/<name>/components.yaml; a name the catalog lacks is refused naming the catalog. */
 export const loadService = (policy: VpsPolicy, infraDir: string, name: string): SharedService => {
     const names = serviceNames(policy, infraDir)
@@ -110,11 +117,8 @@ export const loadService = (policy: VpsPolicy, infraDir: string, name: string): 
     const service = parsed.data
     for (const [component, entry] of Object.entries(service.components))
         for (const needed of entry.requires ?? []) if (service.components[needed] === undefined) throw new Refusal("INFRA_INVALID", `${file}: ${component} requires ${needed}, which is no component`)
-    if (service.model !== undefined) {
-        const fallback = service.model.variants[service.model.default]
-        if (fallback === undefined) throw new Refusal("INFRA_INVALID", `${file}: model.default ${service.model.default} is no variant`)
-        if (fallback.reindex !== false) throw new Refusal("INFRA_INVALID", `${file}: the default model variant cannot be one that forces a reindex`)
-    }
+    const fault = service.model === undefined ? undefined : modelFault(service.model)
+    if (fault !== undefined) throw new Refusal("INFRA_INVALID", `${file}: ${fault}`)
     return { ...service, name, dir }
 }
 
