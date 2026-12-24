@@ -16,11 +16,11 @@ test(`R34 keeps schema changes in migrations`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-runtime-schema", noRuntimeSchema, {
           valid: [
               { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: false })` },
-              { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE orders (id uuid primary key)')" },
               { filename: CLI, code: `${TYPEORM}await dataSource.runMigrations()` },
               { filename: SERVICE, code: "const sql = 'SELECT id FROM orders'" },
           ],
           invalid: [
+              { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE orders (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
               { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: true })`, errors: [{ messageId: "synchronize" }] },
               { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
               { filename: SERVICE, code: `${TYPEORM}await dataSource.synchronize()`, errors: [{ messageId: "synchronizeCall" }] },

@@ -46,7 +46,7 @@ test("a TypeScript file is owned by exactly one slot of the repository", (t) => 
     })
 })
 
-test("a source file name is index.ts, main.ts, a migration or <kebab-name>.<suffix>.ts of the closed suffix list", (t) => {
+test("a source file name is index.ts, main.ts or <kebab-name>.<suffix>.ts of the closed suffix list", (t) => {
     const s = scene(t, [
         "src/features/api/orders/application/cancel-order.command.ts",
         "src/features/api/orders/application/cancel-order.query.ts",
@@ -92,7 +92,6 @@ test("a source file name is index.ts, main.ts, a migration or <kebab-name>.<suff
             s.good("src/features/api/orders/application/cancel-order.query.ts"),
             s.good("src/features/api/orders/application/cancel-order.handler.spec.ts"),
             s.good("src/modules/domain/stock/index.ts"),
-            s.good("src/modules/domain/stock/persistence/migrations/20260101000000-create-stock.ts"),
             s.good("src/tests/world/kit/poll.ts"),
             s.good("src/tests/world/kit/free-ports.ts"),
             // the fake server of a provider: be.tests.world allows the literal fakes/<provider>/server.ts
@@ -122,6 +121,8 @@ test("a source file name is index.ts, main.ts, a migration or <kebab-name>.<suff
             "src/tests/fixtures/order.repository.ts",
             "src/tests/fixtures/order.builder.ts",
             "src/tests/fixtures/builders/order.fixture.ts",
+            // a migrations/ folder of the back end lends no name: the schema changes by the SQL files of db/migrations
+            "src/modules/domain/stock/persistence/migrations/20260101000000-create-stock.ts",
         ].map((rel) => s.bad(rel)),
     })
 })

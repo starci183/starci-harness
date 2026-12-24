@@ -37,14 +37,14 @@ const ds = mock<DataSource>({ manager: undefined })` },
             // a write outside a lifecycle hook is a handler's business, and a save on a value that is not typeorm's manager is not a row write
             { filename: SERVICE, code: `${TYPEORM}${EM}export class Svc { constructor(private readonly manager: EntityManager) {} async place(): Promise<void> { await this.manager.save({}) } }` },
             { filename: SERVICE, code: `export class Store { save(): void {} }\nexport class Boot { constructor(private readonly store: Store) {} onModuleInit(): void { this.store.save() } }` },
-            // DDL is written in migrations, whatever the case of the keywords
-            { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE plan (id uuid primary key)')" },
-            { filename: MIGRATION, code: "await queryRunner.query(`ALTER TABLE plan ADD COLUMN x int`)" },
-            { filename: MIGRATION, code: "await queryRunner.query('create index plan_x on plan (x)')" },
             // reads and prose are not DDL
             { filename: SERVICE, code: "const sql = 'SELECT 1'\nconst note = 'create a table of contents'" },
         ],
         invalid: [
+            // DDL is written in db/migrations/<connection>/*.sql, never in a file of the back end, whatever the case of the keywords
+            { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE plan (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
+            { filename: MIGRATION, code: "await queryRunner.query(`ALTER TABLE plan ADD COLUMN x int`)", errors: [{ messageId: "ddl" }] },
+            { filename: MIGRATION, code: "await queryRunner.query('create index plan_x on plan (x)')", errors: [{ messageId: "ddl" }] },
             // literal false is required in every options object
             { filename: SERVICE, code: `${TYPEORM}const ds = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
             { filename: SERVICE, code: `${TYPEORM}const module = TypeOrmModule.forRoot({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },

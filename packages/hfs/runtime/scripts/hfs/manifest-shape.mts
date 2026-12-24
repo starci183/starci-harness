@@ -180,8 +180,8 @@ const CONTEXT_ISOLATIONS = Object.freeze(["database", "schema"]);
 const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker", "server"]);
 /** The database engine a connection runs on. */
 const CONNECTION_PROVIDERS = Object.freeze(["postgres"]);
-/** What decides where schema changes live (ruleParams.<side>.schemaAuthority): TypeORM migrations under persistence/, or the SQL migration tree db/migrations. */
-export const SCHEMA_AUTHORITIES = Object.freeze(["typeorm", "sql"]);
+/** What decides where schema changes live (ruleParams.<side>.schemaAuthority): the SQL migration tree db/migrations. */
+export const SCHEMA_AUTHORITIES = Object.freeze(["sql"]);
 /**
  * The shape problems of the `connections` of one side: a list of {name, envPrefix, owner, isolation}, the owner an api or worker app
  * of the same side (a connection is a bounded context and one service owns it), isolation `database` or `schema`.

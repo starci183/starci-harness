@@ -46,10 +46,10 @@ test("R68: a substitution in the sql tag is a SqlIdent; a .query string is never
             { filename: HANDLER, code: code("await manager.query(FIND_ORDERS, [owner])") },
             // a template that is not a database call
             { filename: HANDLER, code: "declare const queue: { query(text: string): void }\ndeclare const name: string\nqueue.query(`hello ${name}`)" },
-            // a migration is hand-written DDL run once
-            { filename: MIGRATION, code: code("await runner.query(`ALTER TABLE ${owner} ADD COLUMN x int`)") },
         ],
         invalid: [
+            // a migrations/ folder of the back end is no exception
+            { filename: MIGRATION, code: code("await runner.query(`ALTER TABLE ${owner} ADD COLUMN x int`)"), errors: [{ messageId: "built" }] },
             { filename: SQL_FILE, code: code("export const A = sql`SELECT id FROM orders WHERE owner = '${owner}'`"), errors: [{ messageId: "substitution" }] },
             { filename: SQL_FILE, code: code("const name: string = 'id'\nexport const C = sql`SELECT ${name} FROM orders`"), errors: [{ messageId: "substitution" }] },
             { filename: SQL_FILE, code: code("declare const size: number\nexport const D = sql`SELECT id FROM orders LIMIT ${size}`"), errors: [{ messageId: "substitution" }] },
