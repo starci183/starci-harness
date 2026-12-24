@@ -5,7 +5,6 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { LANE_CHECK_ARGS } from "../lane/gate.js"
 import type { PushTarget } from "../deps/dev-local.js"
 import { fastTarget, levelOfCheck, levelOfTarget, pushRefsOf, pushTargetOfArgs, runFastCheck, runFullCheck } from "./fast-check.js"
 import type { FastPorts } from "./fast-check.js"
@@ -41,8 +40,7 @@ void test("a push with no --level is judged at the level of its refs; a push jud
     assert.equal(levelOfCheck("full", line("refs/heads/dev"), [], false), "full")
 })
 
-void test("the lane push uses the fast level; the full push path uses the full level", () => {
-    assert.deepEqual(LANE_CHECK_ARGS, ["app", "check", "--env", "prod", "--level", "dev", "--json"])
+void test("the full push path uses the full level", () => {
     assert.deepEqual(FULL_CHECK_ARGS, ["app", "check", "--env", "prod", "--level", "full", "--json"])
 })
 

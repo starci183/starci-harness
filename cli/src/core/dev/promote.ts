@@ -11,7 +11,7 @@ import type { LandedLane } from "../landing/lane-state.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../services/machines.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
-import { publishDev } from "../../shared/packages/dev-publish.js"
+import { publishDev } from "../../shared/release/dev-publish.js"
 import { requestDevSync } from "./sync-runner.js"
 import { inAppWorktree } from "../../shared/lane/app-worktree.js"
 

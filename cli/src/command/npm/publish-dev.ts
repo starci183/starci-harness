@@ -5,10 +5,8 @@ import { repositoryRoot } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb } from "../../shared/verb.js"
 import { PORT, registryUrl } from "../../core/deps/local-registry.js"
-import { publishDev } from "../../shared/packages/dev-publish.js"
-import type { DevPublishData } from "../../shared/packages/dev-publish.js"
-
-export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
+import { publishDev } from "../../shared/release/dev-publish.js"
+import type { DevPublishData } from "../../shared/release/dev-publish.js"
 
 /** The report of a dev publish. Pure. */
 export const devPublishMessage = (data: DevPublishData): string => {

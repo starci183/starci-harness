@@ -1,10 +1,14 @@
 // A merge git stops on uncommitted files is a dirty-tree refusal with the files, not a generic merge abort; a real conflict still names its files.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { gateLines, mergeFailure, redStep } from "./gate.js"
+import { gateLines, LANE_CHECK_ARGS, mergeFailure, redStep } from "./gate.js"
 import type { LaneGate } from "./gate.js"
 
 const OVERWRITE = "error: Your local changes to the following files would be overwritten by merge:\n\t.cache/check/test/packages-a.jsonl\n\t.cache/check/types/packages-a.jsonl\nPlease commit your changes or stash them before you merge.\nAborting"
+
+void test("a gate without --push checks the lane at the fast level", () => {
+    assert.deepEqual(LANE_CHECK_ARGS, ["app", "check", "--env", "prod", "--level", "dev", "--json"])
+})
 
 void test("local changes the merge would overwrite are LANE_GATE_DIRTY and name the files", () => {
     const refusal = mergeFailure("origin/dev", [], OVERWRITE)
