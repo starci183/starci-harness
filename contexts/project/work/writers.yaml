@@ -4,5 +4,6 @@ rows:
   - { when: a designer, then: the drawings and images the brand record cites }
   - { when: the owner, then: decisions and taste }
   - { when: the harness, then: no runtime state }
+never: [touch a record the change does not concern]
 held: [review]
 code: PROJECT-WORK-5
