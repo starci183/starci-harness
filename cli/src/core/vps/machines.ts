@@ -200,11 +200,3 @@ export const vpsSetVerb = defineVerb({
         return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view), ...next].join("\n") })
     },
 })
-
-/** The machines of settings.yaml as `vps list` shows them, `local` first. */
-export const machineRows = (): { readonly views: MachineView[]; readonly lines: string[]; readonly file: string; readonly exists: boolean } => {
-    const catalog = loadHostRoles()
-    const read = readMachines()
-    const views = Object.entries(allMachines(read, catalog.local)).map(([name, machine]) => machineView(catalog, name, machine))
-    return { views, lines: views.flatMap(viewLines), file: read.file, exists: read.exists }
-}

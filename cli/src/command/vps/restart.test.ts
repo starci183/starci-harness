@@ -1,4 +1,4 @@
-// `vps service restart`: the pure half, without a server. The one service a restart names must be turned on for the machine; an adopted, a missing
+// `vps restart`: the pure half, without a server. The one service a restart names must be turned on for the machine; an adopted, a missing
 // and a non-compose service are refused with their own code; a running compose project whose rendered files drifted is the one `update` step, one that
 // runs as rendered has none; and the dry run's diff and memory lines read the 8G -> 32G change of the BuildKit compose file the way the owner will see it.
 import assert from "node:assert/strict"

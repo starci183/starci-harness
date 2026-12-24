@@ -174,7 +174,7 @@ export const routableAlerts = (alerts: ServerAlerts, monitorBot: boolean): Serve
     const unroutable = alerts.bots.filter((bot) => !bot.chat)
     return {
         bots: alerts.bots.filter((bot) => bot.chat),
-        lacking: [...alerts.lacking, ...unroutable.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner ?? "?"} is connected by the monitor bot, which is off on this server (--with monitor-bot)`)],
+        lacking: [...alerts.lacking, ...unroutable.map((bot) => `${bot.project}/${bot.env}: its owner @${bot.owner ?? "?"} is connected by the monitor bot, which is off on this server (turn monitor.bot on: starci vps set <name> --roles +monitor.bot)`)],
     }
 }
 

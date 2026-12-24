@@ -57,7 +57,6 @@ exceptions:
       - lane status
       - shape status
       - slot list
-      - vps list
       - vps show
   - rule: HARNESS-CLI-6
     why: only reads, but who still calls it decides whether it goes

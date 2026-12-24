@@ -390,7 +390,7 @@ step, on the harness host where `gh` is signed in:
 
 1. Once per server: `starci vps bootstrap <name> --execute` (Docker's repository and pin) and `starci vps set <name> --roles +ci`.
 2. `starci vps set <name> --setting ci.gh-runners.repos=<owner>/<repo>` (and `ci.gh-runners.count=<n>`, `ci.gh-runners.labels=<labels>` when the
-   defaults, 6 runners and `[starci]`, do not fit), then `starci host up --host <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
+   defaults, 6 runners and `[starci]`, do not fit), then `starci vps up <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
    registration token read at that moment and handed over ssh on stdin, never printed or stored, and starts each as a user unit.
 3. `starci host doctor --host <name>`: GitHub lists every runner online with `self-hosted`, `linux`, `x64` and the labels.
 4. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`; back with `--body github`. A job that asks

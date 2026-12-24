@@ -1277,27 +1277,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "up": {
-          "summary": "start the host services of infra/host/services.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (infra/roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
+          "summary": "start the host services of infra/host/services.yaml that are down, each after what it requires; one already up is left alone. The services a machine's roles turn on are `vps up <id>`'s (`vps up local` for this one)",
           "flags": [
             {
               "name": "stack",
               "type": "string",
               "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
-            },
-            {
-              "name": "host",
-              "type": "string",
-              "summary": "a machine of settings.yaml (local, or one `starci vps add` registered): bring up the services its roles turn on"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "with --host: apply the plan (default: a dry run that observes the machine and prints the plan)"
-            },
-            {
-              "name": "no-rollback",
-              "type": "boolean",
-              "summary": "with --host --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back"
             }
           ],
           "positional": [
@@ -1386,7 +1371,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "backup": {
-          "summary": "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `host up --host local --execute`",
+          "summary": "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `vps up local --execute`",
           "flags": [
             {
               "name": "app",
@@ -1454,20 +1439,8 @@ export const CATALOG = {
     },
     "vps": {
       "verbs": {
-        "list": {
-          "summary": "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of .config/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
-          "flags": [
-            {
-              "name": "offline",
-              "type": "boolean",
-              "summary": "only the inventory, no ssh (no owner key needed)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
         "doctor": {
-          "summary": "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
+          "summary": "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records); then each shared service of infra/vps/services: its stack, tasks, model line and network",
           "flags": [],
           "positional": [
             {
@@ -1661,28 +1634,62 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "install": {
-          "summary": "`install <component> <id>`: install one component on a managed server through the verbs that already deploy it: docker (vps bootstrap, which adopts an engine already there), k3s (declared, not built: refused), edge [--ip <addr>] (vps edge up, then edge address), monitor (vps monitor up), buildkit [--repo <r>...] (starci.buildkit on in settings.yaml, host up --host, vps build-key add), runners --repo <r>... [--count <n>] [--label <l>...] (ci.gh-runners on with its settings, host up --host); a dry run until --execute, stopping at the first command that fails",
+        "up": {
+          "summary": "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, a monitoring or CI service) runs it on this machine's swarm. A dry run until --execute",
           "flags": [
+            {
+              "name": "service",
+              "type": "string",
+              "summary": "only this service of the machine's roles: <role>.<service>, a bare name (buildkit) or a shared service (embeddings)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
+            },
+            {
+              "name": "no-rollback",
+              "type": "boolean",
+              "summary": "with --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back"
+            },
+            {
+              "name": "acknowledge-reindex",
+              "type": "boolean",
+              "summary": "with --service <shared service>: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index"
+            },
+            {
+              "name": "key-from-host",
+              "type": "string",
+              "summary": "with --service <shared service>: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced"
+            },
+            {
+              "name": "app",
+              "type": "list",
+              "summary": "with --service <monitoring service>: an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) the server's Alertmanager reads, beside the checkouts registered with this harness (repeat)"
+            },
             {
               "name": "ip",
               "type": "string",
-              "summary": "edge: the address Traefik answers on beside another web server (ingress.edgeAddress)"
-            },
+              "summary": "with --service edge.traefik: the address Traefik answers 80/443 on, written as ingress.edgeAddress of the server's file; refused when Traefik does not answer there"
+            }
+          ],
+          "positional": [
             {
-              "name": "repo",
-              "type": "list",
-              "summary": "buildkit: a repository that builds through it (a build key each); runners: a repository the runners register to; repeatable"
-            },
+              "name": "id",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "down": {
+          "summary": "remove one shared service (infra/vps/services) from a server, or with the id local from this machine's swarm: its stack goes, its model volume, its network and its key's secrets stay, so `vps up` serves again at once; no other stack is removed; a dry run until --execute",
+          "flags": [
             {
-              "name": "count",
+              "name": "service",
               "type": "string",
-              "summary": "runners: runners per repository"
-            },
-            {
-              "name": "label",
-              "type": "list",
-              "summary": "runners: a custom label beside self-hosted, linux and x64; repeatable"
+              "summary": "the shared service (embeddings, or the role service that runs it: starci.embed)",
+              "required": true
             },
             {
               "name": "execute",
@@ -1692,10 +1699,29 @@ export const CATALOG = {
           ],
           "positional": [
             {
-              "name": "component",
+              "name": "id",
               "required": true,
               "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "restart": {
+          "summary": "restart exactly ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone and refuses one that is not enabled, adopted, not running or not a compose project of its own; a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host) and either runs its deployer for a drifted service (`compose up -d --wait`, rolled back when never healthy) or restarts the containers of one that runs as rendered; a build in flight is killed, the cache volume stays, no other service is touched",
+          "flags": [
+            {
+              "name": "service",
+              "type": "string",
+              "summary": "the service of the machine's roles (buildkit or starci.buildkit)",
+              "required": true
             },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
+            }
+          ],
+          "positional": [
             {
               "name": "id",
               "required": true,
@@ -1815,54 +1841,8 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
-        "swarm": {
-          "summary": "`swarm init <id>`: make a managed server a one-manager Docker swarm advertised on its address, with the shared overlay network of infra/vps/policy.yaml; a dry run until --execute, idempotent",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "ui": {
-          "summary": "`ui up <id>`: deploy the Swarm UI (Portainer CE and its agent, digests pinned in contexts/stack/pins.yaml) on a managed server, published on no port; `vps domain add <id> <sub> --to ui` opens it through the tunnel; a dry run until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
         "grant": {
-          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
+          "summary": "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
           "flags": [
             {
               "name": "app",
@@ -1875,6 +1855,21 @@ export const CATALOG = {
               "type": "string",
               "summary": "the app's unit the access is for, <env>/<stack> (its .starcistacks/<env>/<stack>)",
               "required": true
+            },
+            {
+              "name": "service",
+              "type": "string",
+              "summary": "instead of deploy access: the shared service (embeddings) whose key the app environment gets; the id local reads this machine's swarm"
+            },
+            {
+              "name": "member",
+              "type": "string",
+              "summary": "with --service: the sealed member that holds the key (default the catalog's app.member, ai)"
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "summary": "with --service: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)"
             },
             {
               "name": "execute",
@@ -1916,179 +1911,6 @@ export const CATALOG = {
             {
               "name": "id",
               "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "edge": {
-          "summary": "`edge up <id>`: deploy Traefik as the swarm stack of infra/vps/policy.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "address",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "monitor": {
-          "summary": "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (infra/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
-          "flags": [
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost, no alert sent"
-            },
-            {
-              "name": "with",
-              "type": "list",
-              "summary": "a component to turn on for this run, beside the server file's monitor.components (repeat)"
-            },
-            {
-              "name": "without",
-              "type": "list",
-              "summary": "a component to turn off for this run (repeat)"
-            },
-            {
-              "name": "app",
-              "type": "list",
-              "summary": "an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) this server's Alertmanager reads, beside the checkouts registered with this harness (repeat)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "ci": {
-          "summary": "`ci up <id>` (or `up --local`): deploy the CI stack of a managed server that hosts the role ci (infra/vps/ci/components.yaml: a shared Jenkins controller configured as code, its plugins pinned, no Docker socket, behind the server's door with its own sealed admin password), a stack of its own (starci-ci) beside the monitoring stack, digests pinned, with its memory budget; a dry run until --execute",
-          "flags": [
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "service": {
-          "summary": "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from infra/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
-          "flags": [
-            {
-              "name": "service",
-              "type": "string",
-              "summary": "the shared service, a folder of infra/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)",
-              "required": true
-            },
-            {
-              "name": "local",
-              "type": "boolean",
-              "summary": "the swarm of this machine (Docker Desktop) instead of a server: the same stack and the same capacity check"
-            },
-            {
-              "name": "with",
-              "type": "list",
-              "summary": "up: a component to turn on for this run, beside the server file's services.<name>.components (repeat)"
-            },
-            {
-              "name": "without",
-              "type": "list",
-              "summary": "up: a component to turn off for this run (repeat)"
-            },
-            {
-              "name": "acknowledge-reindex",
-              "type": "boolean",
-              "summary": "up: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index"
-            },
-            {
-              "name": "key-from-host",
-              "type": "string",
-              "summary": "up: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced"
-            },
-            {
-              "name": "app",
-              "type": "string",
-              "summary": "grant: the app's root folder"
-            },
-            {
-              "name": "env",
-              "type": "string",
-              "summary": "grant: the app's unit, <env>/<stack> (its .starcistacks/<env>/<stack>)"
-            },
-            {
-              "name": "member",
-              "type": "string",
-              "summary": "grant: the sealed member that holds the key (default the catalog's app.member, ai)"
-            },
-            {
-              "name": "key",
-              "type": "string",
-              "summary": "grant: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply the plan; without it the verb is a dry run that prints the plan and changes nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "action",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "id",
-              "required": false,
               "variadic": false
             }
           ],

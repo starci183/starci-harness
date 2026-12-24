@@ -291,9 +291,6 @@ export const loadServer = (policy: VpsPolicy, id: string, dir: string = inventor
     return parseServer(policy, readYaml(file), file, dir)
 }
 
-/** Loads every server of the inventory. */
-export const loadInventory = (policy: VpsPolicy, dir: string = inventoryDir(policy)): ManagedServer[] => serverIds(policy, dir).map((id) => loadServer(policy, id, dir))
-
 const pinsSchema = z.looseObject({
     images: z.record(z.string(), z.looseObject({ version: z.string().min(1) })),
     hosts: z.record(z.string(), z.looseObject({ version: z.string().min(1) })).optional(),

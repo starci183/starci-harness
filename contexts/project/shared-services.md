@@ -7,7 +7,7 @@ renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](s
 
 ## PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle
 
-`starci vps service up <id> --service <name>` deploys `infra/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
+`starci vps up <id> --service <name>` deploys `infra/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
 `cli/src/core/infra/services.ts`). The entry names:
 
 - its stack and the external attachable overlay network apps join;
@@ -25,10 +25,10 @@ is a dry run until `--execute`.
 
 | verb | does |
 |---|---|
-| `vps service up <id> --service <name>` (or `--local`) | the network, the key as a Swarm secret, the files under `/opt/starci/services/<name>`, the stack; the budget and the capacity check first |
-| `vps service status <id> --service <name>` | read only: the stack's services and tasks, the model's own start lines (`starci: serving <model> <digest>` or its refusal), the network |
-| `vps service down <id> --service <name>` | removes the stack; the model volume, the network and the key's secrets stay, so `up` serves again at once |
-| `vps service grant <id> --service <name> --app <path> --env <env> [--member ai] [--key EMBEDDINGS_API_KEY]` | seals the key into the app environment's member through `starci app secret set`; reaches no server |
+| `vps up <id> --service <name>` (`local` for this machine) | the network, the key as a Swarm secret, the files under `/opt/starci/services/<name>`, the stack; the budget and the capacity check first |
+| `vps doctor <id>` | read only: the stack's services and tasks, the model's own start lines (`starci: serving <model> <digest>` or its refusal), the network |
+| `vps down <id> --service <name>` | removes the stack; the model volume, the network and the key's secrets stay, so `up` serves again at once |
+| `vps grant <id> --service <name> --app <path> --env <env> [--member ai] [--key EMBEDDINGS_API_KEY]` | seals the key into the app environment's member through `starci app secret set`; reaches no server |
 
 Monitoring is not folded into the catalog. Its render assembles configs across components (each component's Prometheus jobs, alert
 groups, Grafana datasources and dashboards, the Alloy pipeline, the Telegram receiver), which a catalog entry does not have; folding it would
@@ -62,7 +62,7 @@ an acknowledged plan still prints `FINDING (reindex acknowledged)`: every app th
 
 ### Capacity
 
-`service up` measures the box before it changes anything, from the same sources `vps list` reads: `/proc/meminfo` (MemTotal, MemAvailable),
+`vps up` measures the box before it changes anything, from the same sources `vps list` reads: `/proc/meminfo` (MemTotal, MemAvailable),
 the CPUs Docker sees, and the free disk of Docker's root (on the local swarm, the Docker VM, read through a throwaway container of the
 gate's image with no network). It adds the limits and CPU reservations of the other shared stacks that run (every other catalog service
 whose stack exists, and the monitoring stack with its components), and refuses `VPS_SERVICE_CAPACITY`, naming every number, when:
@@ -96,7 +96,7 @@ The catalog declares `needs: {memory: 7G, disk: 13G}` for the 8b variant (Ollama
   the owner's: remove the key from the file, `up` again, grant every app again.
 - **On the server** it travels on the step's stdin only and becomes the Swarm secret `starci_embeddings_key_<hash12>`, mounted in the gate
   alone at `/run/secrets/embeddings_api_key`; the gate's entrypoint reads it into Caddy's process environment and refuses an empty one.
-- **To an app**, `vps service grant` opens it from the sealed file and runs `starci app secret set --env <env> ai EMBEDDINGS_API_KEY
+- **To an app**, `vps grant --service` opens it from the sealed file and runs `starci app secret set --env <env> ai EMBEDDINGS_API_KEY
   --from-file` (PROJECT-STACKS-5): the app's own sealed copy, which its deploy turns into the app's own versioned Swarm secret
   (`<stack>-embeddings-api-key-v<hash>`). Declare the key in the environment's `secrets:` as the grant prints.
 - Never printed: no plan, output or argv holds the value.
@@ -108,7 +108,7 @@ environments:
   prod/app:
     services:
       embeddings:
-        member: ai                     # the sealed member that holds the key (vps service grant seals it)
+        member: ai                     # the sealed member that holds the key (vps grant --service seals it)
         key: EMBEDDINGS_API_KEY        # default
         consumers: [api]               # default: the services of deploy.images
         # required: false              # default: render without the key until the member is sealed, reported
@@ -126,7 +126,7 @@ environments:
 
 The model is `qwen3-embedding:4b` at 2560 dimensions; an app keeps its own model and dimension settings (its vector columns
 `halfvec(2560)`, since pgvector cannot HNSW-index a `vector` above 2000 dimensions). An environment that needs the embedding model on its
-machines declares it in `hostServices` (contexts/harness/host.md "What an app needs"); `starci host up --host <name> --execute` deploys this
+machines declares it in `hostServices` (contexts/harness/host.md "What an app needs"); `starci vps up <name> --execute` deploys this
 service on a machine whose roles turn `starci.embed` on. The defaults live in the catalog (`app`) and in
 `packages/hfs/stack/shared-services.mts` `SHARED_SERVICES` (the hfs package cannot read `infra/`). The schema is
 `$defs.environment.services` of `application-stacks.schema.yaml`; `HFS_STACKS_SHAPE` checks the consumers against the rendered model
@@ -157,5 +157,5 @@ never blocks, so the two agree: an optional source waits anywhere, a required on
 ## Before the first `up` on a server
 
 The server is bootstrapped and swarm-initialised; `SOPS_AGE_KEY` is on the machine that runs `--execute` (the key is sealed into
-`.config/vps/servers/<id>.enc.yaml`); `vps doctor` and a dry run show the room; the owner says yes. Then, per app environment: `vps service grant`, the opt-in
+`.config/vps/servers/<id>.enc.yaml`); `vps doctor` and a dry run show the room; the owner says yes. Then, per app environment: `vps grant --service`, the opt-in
 block and the `secrets:` entry, committed with the member.

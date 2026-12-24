@@ -1,6 +1,4 @@
-import { fleetOf, sessionFor } from "../infra/fleet.js"
-import type { FleetRow } from "../infra/fleet.js"
-import { loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
+import { sessionFor } from "../infra/fleet.js"
 import { recordsOf, zoneId } from "../infra/cloudflare.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
 import { doctorScript, judgeDoctor } from "../infra/probe.js"
@@ -14,44 +12,8 @@ import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { cloudflareOf, edgeNames } from "./domain.js"
-import { machineRows } from "./machines.js"
-import { placementIds } from "../infra/placement-files.js"
 import { pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
-
-const percent = (value: number | null): string => (value === null ? "-" : `${String(value)}%`)
-const days = (seconds: number | null): string => (seconds === null ? "-" : `${(seconds / 86_400).toFixed(1)}d`)
-
-const rowLine = (row: FleetRow): string => {
-    const head = `${row.id}  ${row.provider} ${row.os} ${row.ingress} swarm:${row.swarmRole}  ${row.uiUrl}${row.panelUrl === null ? "" : `  panel ${row.panelUrl}`}`
-    const health = row.health
-    if (health === null) return `${head}\n  not probed (--offline)`
-    if (!health.reachable) return `${head}\n  UNREACHABLE: ${health.error ?? "no answer"}`
-    const swarm = health.swarm === null ? "-" : `${health.swarm.state}${health.swarm.nodes === null ? "" : ` ${String(health.swarm.nodes)} node(s) ${String(health.swarm.services ?? 0)} service(s)`}`
-    const figures = `  up ${days(health.uptimeSeconds)}, ${String(health.cpuCount ?? "-")} cpu load ${String(health.load1 ?? "-")}, mem ${percent(health.memoryPercent)}, disk ${percent(health.diskPercent)}, failed ssh logins ${String(health.failedLogins ?? "-")}, swarm ${swarm}`
-    return [head, figures, ...health.alerts.map((alert) => `  ALERT: ${alert}`)].join("\n")
-}
-
-/** `starci vps list [--offline]`: the managed fleet with each server's health; changes nothing. */
-export const vpsListVerb = defineVerb({
-    path: ["vps", "list"],
-    summary: "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of .config/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
-    effect: "read",
-    roles: READERS,
-    schema: "starci/vps-list",
-    flags: { offline: { kind: "boolean", summary: "only the inventory, no ssh (no owner key needed)" } },
-    run: async (_context, flags): Promise<VerbResult<VpsData>> => {
-        const infraDir = locateFleetInfra()
-        const policy = loadVpsPolicy(infraDir)
-        const machines = machineRows()
-        const rows = await fleetOf(policy, infraDir, !flags.offline, ownerStore)
-        const alerts = rows.reduce((sum, row) => sum + (row.health?.alerts.length ?? 0), 0)
-        const fleet = rows.length === 0 ? "no managed server yet: `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>` adds one (contexts/harness/host.md \"Machines\")" : rows.map(rowLine).join("\n")
-        const declarations = placementIds()
-        const message = [`machines (${machines.file}${machines.exists ? "" : ", not written yet"}):`, ...machines.lines.map((line) => `  ${line}`), ...declarations.map((id) => `  .config/vps/${id}.yaml (declaration)`), "fleet:", fleet].join("\n")
-        return { data: { machines: machines.views, declarations, servers: rows, alerts }, message }
-    },
-})
 
 /**
  * The A/AAAA contents of each name Traefik routes under the owner's zone (the doctor's edge list lines), read from Cloudflare; names of

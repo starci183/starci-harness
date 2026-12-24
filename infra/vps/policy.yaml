@@ -1,4 +1,4 @@
-# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps list|add|doctor|bootstrap|swarm|ui|grant|revoke|domain|cloudflare`).
+# The managed-VPS policy, read by cli/src/core/infra/policy.ts (`starci vps add|up|doctor|bootstrap|grant|revoke|domain|cloudflare`).
 # The owner's fleet of servers is managed centrally from the harness host; a project's own deploy access to one of them stays
 # in that project (PROJECT-STACKS-5 `vps` member), handed out by `starci vps grant` (contexts/harness/managed-vps.md).
 #
@@ -152,7 +152,7 @@ grant:
   groups: [docker]
   # The sealed member of the app that receives VPS_HOST, VPS_USER, privateKey and knownHosts (PROJECT-STACKS-5, SEALED_SSH_KEYS).
   member: vps
-# `vps list` health: what turns a server's row into an alert.
+# Server health thresholds, read by the monitoring stack.
 health:
   failedLoginsHours: 24
   failedLoginsAlert: 20

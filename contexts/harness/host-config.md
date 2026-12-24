@@ -31,7 +31,7 @@ The file has two layers.
 | kind | key field | runs on | what plan does |
 |---|---|---|---|
 | stacks | `stacks:` | swarm docker | adopts the stacks; a missing stack is blocked |
-| monitor | `components:` + `stack:` | swarm docker | adopts the stack; judges each component (image, replicas, prometheus retention, limits); drift is blocked (`starci vps monitor up` owns it); prints the memory budget |
+| monitor | `components:` + `stack:` | swarm docker | adopts the stack; judges each component (image, replicas, prometheus retention, limits); drift is blocked (`starci vps up` owns it); prints the memory budget |
 | monitor-agent | `shipTo: <host>/<monitor>` | k3s (DaemonSets) or swarm (global stack) | deploys alloy, node-exporter and cadvisor, shipping to the monitor's exposed prometheus and loki with its basic-auth |
 | registry | `image: zot` | swarm docker | deploys zot with generated accounts and `namespaces:` robots; "move" when its domain is served elsewhere today |
 | registry backups | `backups: [{namespace, repository?, keepDays, keepLast}]` on a registry | swarm docker | the robot `<namespace>-backup` reads and creates `<namespace>/<repository>` (default `db-backup`) and nothing else, no delete and no overwrite; `<namespace>-backup-read` only reads it; the namespace's push and pull robots do not reach it; zot's retention names these repositories only, so no image tag expires |
@@ -104,7 +104,7 @@ category shares the monitor zone. Install kinds:
   edge forwards every k3s host name to. Plan compares the chart's version and render annotation and the namespace's workloads.
 - `manifest`: release manifests fetched on the host and applied only when their sha256 matches.
 - `provider`: a slice-1 kind (zot is the registry addon, github-runner the runner addon), reached at its tool host too.
-- `owner-verb`: deployed by another verb (`starci vps monitor up`, `starci vps ci up`) and judged here. The monitor-stack tools are
+- `owner-verb`: deployed by another verb (`starci vps up`) and judged here. The monitor-stack tools are
   components of the monitor addon; a missing one names its toggle and the verb.
 - `builtin` (the harness's own practice) and `part-of` (gitea's package registry) deploy nothing.
 

@@ -55,7 +55,7 @@ Act on the local host through CLI primitives first; fall back to `starci os exec
 | --- | --- |
 | Drive below `host.diskFloorMb` or `host.diskWarnMb` | `starci lane prune-installs [--idle-hours <n>] [--execute]` (landed/idle worktrees and Docker sweep), `starci ops reap --temp [--temp-minutes <n>] [--execute]` (safe OS temp sweep), `starci lane remove <worktree> --execute` |
 | Orphan harness runs holding RAM or locks | `starci ops reap [--execute]` (stops recorded runs whose launcher is gone past `reap.graceMinutes`, logged in `<lanes>/_reap.log`) |
-| Down host stack services (SonarQube, registry, embeddings) | `starci host status [--stack starci]`, `starci host up [--stack starci]`, or `starci host up --host local --execute` |
+| Down host stack services (SonarQube, registry, embeddings) | `starci host status [--stack starci]`, `starci host up [--stack starci]`, or `starci vps up local --execute` |
 | Service health or embedding parity check | `starci host doctor [--host <name>]` (pure read-only probe, default `local`) |
 | Dead or stuck lane or heavy slots | `starci slot list`, `starci slot release <kind\|all> --stale`, `starci slot kill <kind> <n> --execute` (last resort) |
 | High host memory or heavy-command queue | `starci host load` (slots, disk/commit floors, queue, top memory holders) |
@@ -91,7 +91,7 @@ or both:
 | `backup` | `pull`: a weekly copy of each app's newest encrypted database dump (the machine `local` only; [managed-vps.md](managed-vps.md) "Backup copies") |
 
 Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack`,
-`host-compose`, `host-units` or `host-schedule`, a job of this machine's own scheduler), the deployer it already had (`via`: the infra/host/services.yaml services of this machine, `vps service|monitor|ui|edge up` of a
+`host-compose`, `host-units` or `host-schedule`, a job of this machine's own scheduler), the deployer it already had (`via`: the infra/host/services.yaml services of this machine, its step of `vps up` of a
 server, or a host-compose adapter), its images pinned by digest (pins of contexts/stack/pins.yaml where they exist; specs hold them equal
 to the deployers' own files), its limits, its health probe, the secret names it needs (the values stay in the sealed stores) and its network
 and endpoint. Nothing runs differently because of the catalog: the host stack still runs from infra/host/stack/, the VPS embeddings from
@@ -192,29 +192,29 @@ by the user's own `~/.ssh/known_hosts` (StrictHostKeyChecking stays on). The key
 password) are sealed to the owner key in `.config/vps/servers/<name>.enc.yaml`. Every vps verb
 takes a settings.yaml machine as a managed server.
 
-### `host up|status|doctor --host <name>`
+### `vps up <name>` · `host status|doctor --host <name>`
 
 - **`host status --host <name>`** reads every service the machine's roles turn on: `running` (its stack or compose project runs), `adopted`
   (it runs under another name, found by its image), `partial` (a monitoring stack that runs without a component), `missing`, `unsupported`
   (no placement for this kind of machine), `unbuilt` (a host-compose service whose definition is not built yet), each with its drift (a
   running image that is not the pin) and, for an owned running service, its config drift: each file its deployer would write now (the same
-  render `vps monitor|ci|service|ui|edge up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
+  render the step of `vps up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
   the server or is not there, read with one sha256 per file and nothing written. Both are listed as findings; neither is a gap. A server is
   read with one read-only probe over its login. `--json` `data.endpoints` lists, per served model, every machine's endpoint in the order a
   router tries them (`starci.embed`: `local` at https://embed.starci.org/v1 first, then each server's `http://embeddings-gate:8080/v1`): the
   list the apps' ai-router profile is made from.
-- **`host up --host <name>`** plans the union; **`--execute`** brings it up. Each service gets one state: `keep` (it runs as its deployer
+- **`vps up <name>`** plans the union; **`--execute`** brings it up. Each service gets one state: `keep` (it runs as its deployer
   renders it), `update` (an owned running service with config drift or image drift, e.g. `update (config drift: monitor/stack.yml differs:
   ...)`), `adopt`, `deploy` or `skip`. An `update` runs the deployer's normal up for that service (the monitor services are one stack: one
-  `vps monitor up` with the machine's monitor components; the ci services are another: one `vps ci up`), then the same health wait; an update that never turns healthy is rolled back with
+  run of the monitoring step with the machine's monitor components; the ci services are another: one run of the CI step), then the same health wait; an update that never turns healthy is rolled back with
   `docker service rollback` of each of its Swarm services (never `docker stack rm`; a host-compose project keeps no previous version and stays
   for inspection). A secret rotated in a sealed file is not seen by the comparison (its value is never opened for a read); a host-stack
   service of `local` has no config drift (compose up --no-recreate). The owner's rule for an ADOPTED service holds: one running under
   another name (traefik and portainer on sv-hk-1) is recorded in settings.yaml (`adopted`) and checked, never redeployed or restarted, its
   config never compared and its image drift reported only. A missing one goes to its deployer (the generated keys sealed from the key
-  model), then `host up` waits for its health and, when it never turns healthy, rolls it back (`docker stack rm`, `compose down`, or a stop
+  model), then `vps up` waits for its health and, when it never turns healthy, rolls it back (`docker stack rm`, `compose down`, or a stop
   of the infra/host/services.yaml services; volumes stay; `--no-rollback` keeps it for inspection). A monitoring stack that runs without a component is
-  kept as it is (adding one is the owner's `vps monitor up --with`). App stacks are never touched. One writer per host: a local lock and a
+  kept as it is (adding one is the owner's `vps up <name> --service <name>`). App stacks are never touched. One writer per host: a local lock and a
   lock on the server itself (`/run/starci-host-up.lock`), `HOST_BUSY` naming the holder. An unreachable server is never deployed blind
   (`HOST_UNREACHABLE`).
 - **`starci host doctor [--host <name>]`** (default `local`) is a pure read-only service and embedding-parity probe. It makes one
@@ -300,7 +300,7 @@ machine.
 
 On a Windows host the WSL VM (vmmem, which Docker Desktop runs in) keeps the Linux page cache as committed memory and gives it back only when
 told: it held 32 GB of commit while its distro used 2 GB, and the host ran out of commit ("paging file is too small") with RAM still free.
-`starci host up --host local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
+`starci vps up local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
 section (`cli/src/core/services/wsl-config.ts`), and says so; WSL reads it at its next start, so it takes effect after the owner's next
 `wsl --shutdown` (or reboot), which the harness never runs.
 

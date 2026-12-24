@@ -17,8 +17,7 @@ import { outcomeOf } from "./fleet.js"
 import { bootstrapPlan, deployUser, describePlan, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
 import { cloudflareFile, edgeAddressOf, inventoryDir, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
 import type { ManagedServer } from "./policy.js"
-import { placementIds } from "./placement-files.js"
-import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
+import { doctorScript, judgeDoctor, judgeEdge } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
@@ -74,7 +73,6 @@ void test("the inventory lists real servers only, never the example or a sealed 
     assert.deepEqual(serverIds(policy, serversDir), ["a1"])
     assert.equal(loadServer(policy, "a1", serversDir).sealedFile, join(serversDir, "a1.enc.yaml"))
     assert.equal(cloudflareFile(policy), join(dir, "state", ".config", "vps", "cloudflare.enc.yaml"))
-    assert.deepEqual(placementIds(), [], "cloudflare.enc.yaml under .config/vps/ is never treated as a placement spec")
     assert.throws(() => loadServer(policy, "b2", serversDir), /the servers are a1/)
 })
 
@@ -162,11 +160,7 @@ void test("a remote script reads its secrets from exports on stdin, quoted, and 
     assert.equal(remoteCommand("root", true), "bash -s")
 })
 
-void test("health and doctor are judged from the probe output", () => {
-    const health = readHealth(policy, ["uptime.seconds=86400", "cpu.count=2", "load.1=0.5", "mem.totalKb=1000", "mem.availableKb=50", "disk.usedPercent=91", "ssh.failed=240", "swarm.state=active", "swarm.nodes=1", "swarm.services=3"].join("\n"))
-    assert.equal(health.memoryPercent, 95)
-    assert.equal(health.swarm?.services, 3)
-    assert.equal(health.alerts.length, 3)
+void test("the doctor is judged from the probe output", () => {
     const good = ["clean.panels=", "clean.listeners=", "os=ubuntu", "sshd.passwordauthentication=no", "sshd.kbdinteractiveauthentication=no", "sshd.permitrootlogin=without-password", "sshd.permitemptypasswords=no", "listen=22,80,443", "firewall=ufw", "firewall.active=yes", "intrusion.fail2ban=active", `docker.version=${pins.docker}`, "swarm.state=active", "updates.security=0", "reboot.required=no"]
     assert.ok(judgeDoctor(policy, example, pins, good.join("\n")).every((finding) => finding.status === "ok"))
     const bad = judgeDoctor(policy, example, pins, good.map((line) => (line.startsWith("sshd.passwordauthentication") ? "sshd.passwordauthentication=yes" : line.startsWith("listen") ? "listen=22,80,443,9000" : line)).join("\n"))
