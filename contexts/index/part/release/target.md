@@ -13,7 +13,7 @@
 - What differs when a unit is deployed to k3s? `contexts/release/target/k3s-verbs.yaml`
 - Who may deploy a k3s unit, or change it in another way? `contexts/release/target/k3s-who-deploys.yaml`
 - What is checked on a cluster before a release builds anything? `contexts/release/target/preflight.yaml`
-- What does a unit name under `deploy.k3s.preflight`? `contexts/release/target/probes.yaml`
+- What does a unit name under `deploy.k3s.preflight` in `application-stacks.yaml`? `contexts/release/target/probes.yaml`
 - How is the password of a database login changed on a cluster? `contexts/release/target/rotate-login.yaml`
 - Where does a declared one-off command of a k3s unit run, and what does the chart need for it? `contexts/release/target/run-command.yaml`
 - What does an app run in production? `contexts/release/target/shape.yaml`

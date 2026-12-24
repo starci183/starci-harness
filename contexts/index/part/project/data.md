@@ -18,7 +18,7 @@
 - What does a copy repository hold? `contexts/project/data/copy-format.yaml`
 - What is a data copy repository called? `contexts/project/data/copy-repository-name.yaml`
 - How large may a copy repository be? `contexts/project/data/copy-size.yaml`
-- How is the data block declared? `contexts/project/data/data-block.yaml`
+- How is the data block of application-stacks.yaml declared? `contexts/project/data/data-block.yaml`
 - How are the data carried into the new volume? `contexts/project/data/db-upgrade-copy.yaml`
 - What does db-upgrade not carry? `contexts/project/data/db-upgrade-limits.yaml`
 - May a plain deploy run while a database upgrade is declared? `contexts/project/data/db-upgrade-pending.yaml`

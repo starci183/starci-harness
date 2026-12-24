@@ -11,7 +11,7 @@
 - How is a drawn screen marked up in its page's fragment? `contexts/media/canvas/fragment.yaml`
 - What stands in a frame of a drawn screen? `contexts/media/canvas/frame.yaml`
 - Where is the canvas reviewed? `contexts/media/canvas/gallery-view.yaml`
-- Who sets the status of a designed screen? `contexts/media/canvas/lifecycle.yaml`
+- Who sets the status of a designed screen in design.json? `contexts/media/canvas/lifecycle.yaml`
 - What does design.json record? `contexts/media/canvas/manifest.yaml`
 - What does the introduction of a screen's note tell, and in which order? `contexts/media/canvas/note-introduction.yaml`
 - Which part of a drawn screen's note is which part of explain.md? `contexts/media/canvas/note-markup.yaml`

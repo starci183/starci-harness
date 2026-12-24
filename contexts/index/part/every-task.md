@@ -24,4 +24,5 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - Where do I read what a running app did? `contexts/every-task/see-running.yaml`
 - May two agents work in one checkout? `contexts/every-task/shared-checkout.yaml`
 - How is a task cut into stages? `contexts/every-task/stage.yaml`
+- A page, an operation or a function of the app is taken away: what goes with it? `contexts/every-task/take-away.yaml`
 - Where do I look for a rule before I call it missing? `contexts/every-task/where-to-look.yaml`
