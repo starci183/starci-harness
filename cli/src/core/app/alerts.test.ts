@@ -7,8 +7,9 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadTelegram } from "../integration/telegram.js"
-import { appRootOf, discoverAlertChat, setupAlerts, setYamlPreserving, startLine } from "./alerts.js"
+import { discoverAlertChat, setupAlerts, setYamlPreserving, startLine } from "./alerts.js"
 import type { AlertChatSeams, AlertSetupSeams } from "./alerts.js"
+import { appRootAbove } from "./hfs.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const TOKEN = "123456:fixture-alert-bot"
@@ -47,7 +48,7 @@ void test("the one private chat that wrote to the app's bot is sealed as ALERTS_
     assert.deepEqual(mock.sealed, [{ ALERTS_TELEGRAM_CHAT_ID: "4242" }])
     assert.equal(mock.urls.length, 1)
     assert.match(mock.urls[0] ?? "", /\/bot123456:fixture-alert-bot\/getUpdates$/, "the app's own token, not the harness bot's")
-    assert.equal(appRootOf(join(root, ".starcistacks")), root)
+    assert.equal(appRootAbove(join(root, ".starcistacks")), root)
 })
 
 void test("no chat yet, several chats, an undeclared bot or a member this machine cannot open are refused clearly, and nothing is sealed", async (t) => {

@@ -11,8 +11,8 @@ import { git, mainCheckout } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
 import { projectOf, registeredRoots } from "../infra/alerts.js"
-import { appRootOf, appStore } from "../app/alerts.js"
 import { laneHolder, positiveInt, waitSeconds } from "../slot/holder.js"
+import { appRootAbove, appStore } from "../app/hfs.js"
 
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b). */
 export const LOOK_CONFIG = "gallery/look.json"
@@ -212,7 +212,7 @@ export const lookStamp = (at: Date): string => at.toISOString().replace(/[-:]/gu
 const appRoot = (cwd: string, app: string | undefined): string => {
     let here: string | undefined
     try {
-        here = appRootOf(cwd)
+        here = appRootAbove(cwd)
     } catch {
         here = undefined
     }

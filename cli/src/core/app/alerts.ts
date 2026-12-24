@@ -1,11 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { join } from "node:path"
 import { z } from "zod"
 import { parse, parseDocument } from "yaml"
 import { chatsOf } from "../integration/telegram-bridge.js"
 import { botWithToken, getUpdates, loadTelegram } from "../integration/telegram.js"
 import type { TelegramConfig } from "../integration/telegram.js"
-import { hostAgeIdentity } from "../config/secret-env.js"
 import { promptHidden } from "../infra/local.js"
 import { ALERT_BOT_KEYS, fieldAt, ownerUsernameOf, projectOf, sealedKeyNames } from "../infra/alerts.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
@@ -13,6 +12,7 @@ import { declaredUnits, resolveUnit } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "./hfs.js"
+import { appRootAbove, appStore } from "./hfs.js"
 
 /**
  * `starci app alerts <setup|discover-chat> --env <env>`: an app environment's own alert bot (PROJECT-MONITORING-5).
@@ -33,17 +33,6 @@ export interface AlertChatSeams {
     readonly seal: (file: string, values: Readonly<Record<string, string>>) => void
     readonly fetcher: typeof fetch
     readonly config: TelegramConfig
-}
-
-/** The app root above `cwd`: the nearest folder holding hfs.json and .starcistacks/application-stacks.yaml. */
-export const appRootOf = (cwd: string): string => {
-    let dir = resolve(cwd)
-    for (;;) {
-        if (existsSync(join(dir, "hfs.json")) && existsSync(join(dir, ".starcistacks", "application-stacks.yaml"))) return dir
-        const parent = dirname(dir)
-        if (parent === dir) throw new Refusal("APP_NOT_FOUND", `${cwd} is in no app (no hfs.json with .starcistacks/application-stacks.yaml above it)`)
-        dir = parent
-    }
 }
 
 /** The unit `--env` names over the app's declaration: a unit id as it is, a bare environment holding one stack resolved; refused when unknown or ambiguous. */
@@ -88,20 +77,6 @@ export const discoverAlertChat = async (root: string, env: string, chat: string 
     if (name === undefined) throw new Refusal("ALERTS_NO_CHAT", `chat ${picked} did not write to the alert bot of ${env}; chats: ${[...chats.keys()].join(", ") || "none"}`)
     seams.seal(file, { [ALERT_BOT_KEYS.chat]: picked })
     return { file, chat: picked, name }
-}
-
-/** The app's sealed store: opens and re-seals a member with the identity and the recipients `starci app secret` uses (the member's own recipients). */
-export const appStore = async (root: string): Promise<Pick<AlertChatSeams, "open" | "seal">> => {
-    const { defaultSops } = await import("@starci/hfs/runtime/scripts/hfs/secret-sops.mjs")
-    const { readMap, writeSecret } = await import("@starci/hfs/runtime/scripts/hfs/secret-store.mjs")
-    const { envelopeOf } = await import("@starci/hfs/runtime/scripts/hfs/secret-document.mjs")
-    const sops = (): unknown => defaultSops(process.env, root, process.platform, undefined, hostAgeIdentity(root))
-    return {
-        open: (file) => readMap(file, sops()),
-        seal: (file, values) => {
-            writeSecret({ file, values: { ...values }, age: [...envelopeOf(readFileSync(file, "utf8")).recipients], sops: sops() })
-        },
-    }
 }
 
 /**
@@ -235,7 +210,7 @@ export const appAlertsVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         if (flags.action === "setup") return runSetup(context, flags)
         if (flags.action !== "discover-chat") throw new UsageError(`starci app alerts takes setup or discover-chat; ${flags.action} is not it`)
-        const root = appRootOf(context.cwd)
+        const root = appRootAbove(context.cwd)
         const found = await discoverAlertChat(root, unitOf(root, flags.env), flags.chat, { ...(await appStore(root)), fetcher: fetch, config: loadTelegram() })
         return { data: { file: found.file, chat: { id: found.chat, name: found.name } }, message: `alerts: the chat ${found.name} is sealed as ${ALERT_BOT_KEYS.chat} in ${found.file}; the next vps monitor up routes ${unitOf(root, flags.env)}'s alerts to it` }
     },
@@ -243,7 +218,7 @@ export const appAlertsVerb = defineVerb({
 
 /** `app alerts setup`: the prompt is the masked one of `vps` (a redirected stdin gives the token), the seal is `app secret set` with the token as its stdin. */
 const runSetup = async (context: VerbContext, flags: { readonly env: string; readonly owner?: string | undefined; readonly member?: string | undefined; readonly token: boolean }): Promise<VerbResult<unknown>> => {
-    const root = appRootOf(context.cwd)
+    const root = appRootAbove(context.cwd)
     const unit = unitOf(root, flags.env)
     const store = await appStore(root)
     const setup = await setupAlerts(root, unit, { ...(flags.owner === undefined ? {} : { owner: flags.owner }), ...(flags.member === undefined ? {} : { member: flags.member }), token: flags.token }, {
