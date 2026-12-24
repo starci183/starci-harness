@@ -6,8 +6,13 @@ rows:
   - { when: on Swarm, then: "the deploy prepares as the container's own superuser, then migrates over its loopback" }
   - when: on Helm, or on a database outside
     then: "three steps in this order, also for a new and empty database: bootstrap as the superuser, migrate, bootstrap again for the grants that waited for a table
-      (`code/be/database/grants`). Each is a job of the ops `cli` image, on Helm a hook whose weight rises in that order; the bootstrap has `STARCI_DB_ARMED=1`. Never
-      SQL written by hand"
+      (`code/be/database/grants`). Each is a job of the ops `cli` image, on Helm a hook whose weight rises in that order. Never SQL written by hand"
+  - when: that database already holds tables of the app while its own ledger is empty
+    then: "it is adopted before it is migrated, as the migrator, or the migration is refused (`DB_MIGRATE_NOT_ADOPTED`): `code/be/database/adopt`. With `--if-pending` that
+      step does nothing on an empty or an already migrated database, so the migrate job of a chart always runs it first"
+  - when: the server is not on the loopback of the command
+    then: "every one of these commands that applies something, the migration and the adoption as well as the bootstrap, needs `STARCI_DB_ARMED=1` (`DB_NOT_ARMED`); a dry
+      run does not"
   - when: databases lie on several servers
     then: the job names those of its server; a selection that cannot be proven is refused (`DB_BOOTSTRAP_SELECTION`, `DB_BOOTSTRAP_SERVER`)
 held: [ "review: the harness holds it when it migrates" ]
