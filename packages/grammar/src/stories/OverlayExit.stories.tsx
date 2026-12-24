@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * AN OVERLAY LEAVES (0.64.126). Escape and a press outside take the panel out of the document, and focus goes back to what opened it. An animation that never ends on the
+ * AN OVERLAY LEAVES. Escape and a press outside take the panel out of the document, and focus goes back to what opened it. An animation that never ends on the
  * element that exits (the scroll fade) holds the panel for ever: it is closed, `data-exiting`, and still there.
  */
 const meta: Meta = { title: 'Overlays/An overlay leaves', parameters: { layout: 'padded' } };

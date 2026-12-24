@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 6.18.81 - 2026-12-24
 
 - Removed: `starci app check --release --full`, which changed nothing. The release check always runs every row; `--fresh` recomputes every family. App follow-up: none, no app passes it.
 - Changed: `monitoring.alerts.telegram` of `application-stacks.yaml` needs `owner` beside `member`; a sealed `ALERTS_TELEGRAM_CHAT_ID` is read nowhere. App follow-up: none, no app declares `monitoring.alerts` on dev.
@@ -31,7 +31,7 @@ Versioned history starts at beta; earlier history is in git.
 - A record may be written before its code: it is `planned` until a file or a picture of it exists. `starci app shape status` says `planned`, `none`, `waiting`, `open`, `needs-owner`, `stale` or `ok`, and `--proposals` lists what reviewers put to the owner.
 - A review compares pictures: the brief hands the reviewer those of the record and of the other records at the same address. It no longer lists the components the code draws with. A round from before a reviewer wrote what it saw counts as `stale` and starts again.
 - The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
-- Pins Grammar 0.64.127 and gallery 0.1.72; the `@dicebear` pins are gone, because Grammar no longer ships it.
+- Pins Grammar 0.64.127 and gallery 0.1.73; the `@dicebear` pins are gone, because Grammar no longer ships it.
 
 ## 6.18.80 - 2026-12-24
 
@@ -71,6 +71,8 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
 - Removed: the CPU lanes of a check. They bounded one check only; the one pool of the host decides for all of them, by memory alone.
 - App follow-up: raise `@starci/hfs` and `starci-harness` together. In `.husky/pre-commit`, `starci slot run npm -- npx <program>` becomes `starci npm exec -- <program>` (`starci npm exec --kind build -- turbo run build` for the package builds). In `.husky/pre-push`, the separate `deps` calls go and the one check is `starci app check --env prod --level full --push-refs "$refs"`. A workbench of a package without a `package-lock.json` commits one.
+- Pins Grammar 0.64.126 and `@starci/gallery` 0.1.72.
+
 ## 6.18.79 - 2026-12-24
 
 - Changed: the k3s preflight names its probe pod with a suffix from node:crypto (Sonar S2245), not Math.random.

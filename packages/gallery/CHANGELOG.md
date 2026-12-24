@@ -2,13 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 0.1.73 - 2026-12-24
 
 - Removed: the design board: the view "Board", the option `board`, `readBoard`, `boardFrameUrl` and the frames under `/__board/`. The canvas is the one drawing.
-
-## 0.1.72 - 2026-12-23
-
 - The state of a record reads as `starci app shape status` reads it, with two new ones: "Waiting for the owner", for a question only the owner answers, and "To be reviewed again", for a review whose pictures have changed.
+- Pins Grammar 0.64.127.
+
+## 0.1.72 - 2026-12-24
+
 - Pins Grammar 0.64.126.
 
 ## 0.1.71 - 2026-12-23

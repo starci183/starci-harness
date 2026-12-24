@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.2.4 - 2026-12-24
+
+- Comments only: what the public config does is unchanged.
+
 ## 0.2.3 - 2026-12-22
 
 - Added `useReadFailure(error)` and its pure `readFailureOf`: a failed read is `offline`, `failed`, `forbidden` or `missing`, the `reason` of the Grammar's `EmptyNotice`. With no answer from the API while the browser says it is online, the hook asks the site once (`canReachSite`).

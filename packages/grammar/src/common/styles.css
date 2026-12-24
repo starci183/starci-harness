@@ -2319,11 +2319,11 @@
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-nav-item-padding-block); }
 
     /*
-     * The list body only: a list inside a card, a popover, a dialog or a drawer sits on the surface's own padding, and a key-value or suggestions list stays
+     * The list body only: a list inside a card, a popover, a dialog, a drawer or an open table row's detail sits on that ground's own padding, and a key-value or suggestions list stays
      * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding: its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
-    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
         --_row-fill-reach: var(--grammar-inline-gap);
@@ -5383,7 +5383,7 @@
     /* @grammar-owner: Select */
     .starci-core-select-icon { display: inline-flex; flex: none; align-items: center; margin-inline-end: var(--grammar-identity-gap); }
     .starci-core-select-prefix { flex: none; margin-inline-end: var(--grammar-identity-gap); }
-    /* An option's logo (0.64.126): the plain mark at 20 before the name, in the list and, for the chosen one, in the trigger. */
+    /* An option's logo: the plain mark at 20 before the name, in the list and, for the chosen one, in the trigger. */
     .starci-core-option-logo { display: inline-flex; flex: none; margin-inline-end: var(--grammar-inline-gap); vertical-align: middle; }
     .starci-core-list-option > .starci-core-option-logo { margin-inline-end: 0; }
     .starci-core-select .select__value:has(> .starci-core-option-logo) { display: flex; align-items: center; }

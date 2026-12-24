@@ -66,7 +66,7 @@ const COMMANDS: ReadonlyArray<G.ListRowData> = [
 const LONG: ReadonlyArray<G.ListRowData> = [...COMMANDS, { id: 'long', title: 'Cập nhật kết quả của mọi milestone', description: 'Đọc lại từng lần chạy của dự án này', action: { label: 'Cập nhật kết quả từ máy', press: noop } }];
 const commands = (rows: ReadonlyArray<G.ListRowData>, isLoading: boolean) => <G.Section kind="list" layout="settings" title={isLoading ? 'Loading' : 'Loaded'} isLoading={isLoading} items={rows} empty={null} />;
 
-/** A row's button loads with its own width and wraps by the loaded row's rule (0.64.126). */
+/** A row's button loads with its own width and wraps by the loaded row's rule. */
 export const RowButtons: Story = {
   render: () => halves((isLoading) => commands(COMMANDS, isLoading)),
   play: async ({ canvasElement }) => { await compare(canvasElement, '.starci-core-list-row', '.starci-core-list-row-actions .starci-core-button'); },

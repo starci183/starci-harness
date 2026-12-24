@@ -509,7 +509,7 @@ export const NarrowRowsAndPinkChip: Story = {
 };
 
 /**
- * A list of verdicts (0.64.126): good, warning and bad each carry a glyph on their soft plate, so the warning never reads as a box nobody ticked. What has no verdict
+ * A list of verdicts: good, warning and bad each carry a glyph on their soft plate, so the warning never reads as a box nobody ticked. What has no verdict
  * yet keeps the empty ring.
  */
 export const VerdictMarks: Story = {

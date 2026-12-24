@@ -1298,7 +1298,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    since: 6.18.79
+    since: 6.18.81
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starcistacks/concepts/
     allows: ["README.md", "<topic>.md", "index.yaml", "<name>/index.yaml"]
@@ -1312,7 +1312,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    since: 6.18.79
+    since: 6.18.81
     allows: ["**/*.md"]
     rules: [HFS_STACKS_SHAPE]
   - id: app.starcistacks.canvas

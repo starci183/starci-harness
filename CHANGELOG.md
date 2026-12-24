@@ -2,7 +2,7 @@
 
 Earlier history is in git.
 
-## Unreleased
+## 1.0.30 - 2026-12-24
 
 - Fixed: `starci lane gate` of a harness lane lets the lane's own CLI write the generated contexts files. The running CLI wrote them and the lane's CLI judged them, so a lane that changed the generator could never pass. App follow-up: none.
 - Changed: `starci check` without a flag is the FAST level and `starci check --release` the full one. Removed: `--level`. App follow-up: none, an app checks with `starci app check`.

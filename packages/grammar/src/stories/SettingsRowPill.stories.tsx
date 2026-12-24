@@ -6,7 +6,7 @@ import { Page, Section, Tabs, type PrimaryTabItem, type PrimaryTabItems } from '
  * A VALUE OF TWO TO FOUR SHORT NAMES IN A SETTINGS ROW, as a pill. It stands at the row's end while the words keep a readable width beside it (10rem);
  * with less room it goes under them and its names share the row's width, on any screen.
  */
-const meta: Meta = { title: 'Controls/Settings row pill (0.64.126)', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Controls/Settings row pill', parameters: { layout: 'fullscreen' } };
 export default meta;
 type Story = StoryObj;
 

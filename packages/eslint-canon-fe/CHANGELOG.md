@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 9.22.28 - 2026-12-24
 
 - Changed: the README and the code comments name the managed templates where they named `starci app sync`; no rule changes.
 

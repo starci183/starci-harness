@@ -4,6 +4,16 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.127 - 2026-12-24
 
+- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section. The reaches still held are counted in `scripts/lint/component-owns-look.known.mts`; comments only in the CSS, nothing draws differently.
+- `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
+- `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
+- `Alert` with a row action: the chevron stands halfway down the banner.
+- Rows: a leading mark beside a title and its description is centred on those words in every narrow row, with facts or commands under them.
+  App follow-up: none; an app that set `viewport="fixed"` only to hold the bar down may go back to `flow`.
+- Removed: `size="sm"` of `Button`, `IconButton` and the fields, `PageHeader`'s `header.subTabs` and `Pane`'s `surface`. Nothing drew differently for them: `sm` rendered as `md`, `subTabs` was row 2 of `header.tabs`, `surface` only set the `content` default `full`.
+  App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
+- Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
+  App follow-up: none unless an app imports the export.
 - A loading `SkeletonPlaceholder` over one button has the button's corner everywhere, as it had in a `ListRow`.
 - Enter in a dialog's one field presses the dialog's primary command.
 - A `Board` stage states its fact on a line of its own under the name, and the first cards of every stage stand level.
@@ -16,9 +26,6 @@ Versioned history starts at beta; earlier history is in git.
 - A locked item of a list box or a menu fades and its reason does not; one that is locked on keeps its ink.
 - `StepSequence` facts read one way in every card, `SpecimenCard` centres its artwork in a stretched card, and a `Footer`'s links are touch high on a phone.
 - An `Image` with both a width and a measure obeys the smaller, and an avatar's logo with no plate behind it takes the page's ink.
-
-## 0.64.126 - 2026-12-23
-
 - Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.
 - Tabs fill a phone's width below 48rem. The names shrink into the room there is, and an Offset Pop strip that folds no longer draws a second line under itself.
 - Logos come from one closed registry (`LogoName`), and `RadioGroup` and `Select` options take a `logo`. A page carries only the logos it names: six are known by name, every other is its own constant (`redisLogo`). A page with one `Button` weighs 2.5 KB gzipped, where it was 27 KB.
@@ -31,18 +38,11 @@ Versioned history starts at beta; earlier history is in git.
 - Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
 - An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
 - New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
-## Unreleased
 
-- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section. The reaches still held are counted in `scripts/lint/component-owns-look.known.mts`; comments only in the CSS, nothing draws differently.
-- `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
-- `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
-- `Alert` with a row action: the chevron stands halfway down the banner.
-- Rows: a leading mark beside a title and its description is centred on those words in every narrow row, with facts or commands under them.
-  App follow-up: none; an app that set `viewport="fixed"` only to hold the bar down may go back to `flow`.
-- Removed: `size="sm"` of `Button`, `IconButton` and the fields, `PageHeader`'s `header.subTabs` and `Pane`'s `surface`. Nothing drew differently for them: `sm` rendered as `md`, `subTabs` was row 2 of `header.tabs`, `surface` only set the `content` default `full`.
-  App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
-- Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
-  App follow-up: none unless an app imports the export.
+## 0.64.126 - 2026-12-24
+
+- A `Section kind="list"` in the detail of an open `DataTable` row is flat: no card of its own inside the table, its words and the lines between its rows on one edge, and a pressable row keeps the room for its arrow, so the words end before it.
+  App follow-up: none.
 
 ## 0.64.125 - 2026-12-23
 
