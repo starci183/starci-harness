@@ -2,7 +2,7 @@ ask: What does slot app.docs-site hold?
 data:
   order: 500
   profiles: [app]
-  # A developer documentation site the project declares under hfs.json `docs.sites` (contexts/project/docs.md `project/docs/sites`, R452): its own npm project
+  # A developer documentation site the project declares under hfs.json `docs.sites` (`project/docs/sites`, R452): its own npm project
   # at docs/<site>/, outside the root workspaces, built with Nextra 4 or Docusaurus 3 and written in the two locales. Its files, packages, locale parity and
   # the harness context it never holds are R452's (rules/docs-sites.mts); a folder of docs/ with a package.json that no entry declares is HFS_DOCS_SITE_UNDECLARED.
   path: "docs/<site>/"
