@@ -12,4 +12,5 @@
 - How is a long chain of migrations made one? `contexts/code/be/migration/one-baseline.yaml`
 - What must a row-level policy prove? `contexts/code/be/migration/policy.yaml`
 - Which key does a table have? `contexts/code/be/migration/primary-key.yaml`
+- How is a column renamed while old and new code run side by side? `contexts/code/be/migration/rename-column.yaml`
 - Which rules does a migration file follow? `contexts/code/be/migration/shape.yaml`

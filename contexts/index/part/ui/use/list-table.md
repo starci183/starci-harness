@@ -11,6 +11,7 @@
 - What are lists and tables for? `contexts/ui/use/list-table/job.yaml`
 - Which `layout` does a row of facts or settings take? `contexts/ui/use/list-table/layouts.yaml`
 - What does a loading list draw? `contexts/ui/use/list-table/loading.yaml`
+- How does the reader reach the rows after the first page? `contexts/ui/use/list-table/next-page.yaml`
 - What does the app choose for a table on a phone? `contexts/ui/use/list-table/phone.yaml`
 - Which extra row props serve a board card or a demo? `contexts/ui/use/list-table/row-card-props.yaml`
 - What stands as the control at a list row's end? `contexts/ui/use/list-table/row-control.yaml`

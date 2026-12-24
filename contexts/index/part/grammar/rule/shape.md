@@ -11,6 +11,6 @@
 - How is a screen with one question composed? `contexts/grammar/rule/shape/shape.question.yaml`
 - What does a reference screen contribute? `contexts/grammar/rule/shape/shape.reference.yaml`
 - How is a result composed? `contexts/grammar/rule/shape/shape.result.yaml`
-- How is a settings or profile form composed? `contexts/grammar/rule/shape/shape.settings.yaml`
+- How do settings or a profile stand, as a form or as values? `contexts/grammar/rule/shape/shape.settings.yaml`
 - How is a sign-in composed? `contexts/grammar/rule/shape/shape.sign-in.yaml`
 - What stands in a region whose data is not there? `contexts/grammar/rule/shape/shape.status.yaml`

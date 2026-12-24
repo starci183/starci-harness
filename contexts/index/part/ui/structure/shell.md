@@ -6,6 +6,7 @@
 - What stands at the end of the app bar? `contexts/ui/structure/shell/bar-end.yaml`
 - What does a collapsed sidebar show? `contexts/ui/structure/shell/collapsed-sidebar.yaml`
 - Where does a create action live? `contexts/ui/structure/shell/create-action.yaml`
+- Where does a `Footer` stand? `contexts/ui/structure/shell/footer.yaml`
 - What frames an app? `contexts/ui/structure/shell/frame.yaml`
 - What is left of the app bar on a phone? `contexts/ui/structure/shell/phone-bar.yaml`
 - How does sign-out stand in a menu? `contexts/ui/structure/shell/sign-out.yaml`

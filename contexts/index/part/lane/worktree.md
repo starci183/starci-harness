@@ -10,6 +10,7 @@
 - Where do the landing status, the dev lock and the run records of the lanes lie? `contexts/lane/worktree/lanes-folder.yaml`
 - From where does a verb know which lane it serves? `contexts/lane/worktree/name.yaml`
 - What does a lane never do? `contexts/lane/worktree/never.yaml`
+- When are the app's own packages built in a worktree? `contexts/lane/worktree/own-packages.yaml`
 - Which processes may a lane end? `contexts/lane/worktree/processes.yaml`
 - How is the worktree of a lane removed? `contexts/lane/worktree/remove.yaml`
 - Which tests does a lane write and run? `contexts/lane/worktree/suites.yaml`

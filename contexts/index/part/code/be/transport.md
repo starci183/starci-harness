@@ -5,6 +5,7 @@
 - Does an api app speak GraphQL or REST? `contexts/code/be/transport/contract-kind.yaml`
 - What does a door, the resolver or controller of an operation, do? `contexts/code/be/transport/door.yaml`
 - How does a browser get a file the back end made? `contexts/code/be/transport/download.yaml`
+- How are the personal data of a list exported? `contexts/code/be/transport/export.yaml`
 - Which files does a door have? `contexts/code/be/transport/files.yaml`
 - What must every operation of a REST contract state? `contexts/code/be/transport/openapi-operation.yaml`
 - How is the contract of a REST app published? `contexts/code/be/transport/openapi.yaml`

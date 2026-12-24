@@ -15,6 +15,7 @@
 - Which variables configure storage-init? `contexts/media/statics/init-variables.yaml`
 - How is a file under statics/ named? `contexts/media/statics/key.yaml`
 - May a media file be kept beside the code? `contexts/media/statics/media-beside-code.yaml`
+- May a photo or a picture somebody supplied be used? `contexts/media/statics/photo.yaml`
 - What is the .prompt.yaml beside a picture? `contexts/media/statics/prompt-file.yaml`
 - What of the bucket is publicly readable? `contexts/media/statics/public-read.yaml`
 - What key does a redrawn image get? `contexts/media/statics/redraw-key.yaml`

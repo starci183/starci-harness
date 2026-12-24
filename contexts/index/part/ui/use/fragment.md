@@ -6,6 +6,5 @@
 - How do I list every `Fragment` of an app? `contexts/ui/use/fragment/inventory.yaml`
 - Which region is not a `Fragment`, though it looks like one? `contexts/ui/use/fragment/job.yaml`
 - How do React's `Fragment` and the Grammar's stand in one file? `contexts/ui/use/fragment/react-fragment.yaml`
-- Which stylesheet does the CSS of a `Fragment` go into? `contexts/ui/use/fragment/sheet-place.yaml`
 - Which rules hold inside a `Fragment` too? `contexts/ui/use/fragment/still-holds.yaml`
 - How is a `Fragment` region written? `contexts/ui/use/fragment/write.yaml`
