@@ -44,7 +44,7 @@ void test("harnessRootOf finds the harness above a sub folder and regenerateCont
     try {
         mkdirSync(join(root, "contexts", "project", "deeper"), { recursive: true })
         assert.equal(harnessRootOf(join(root, "contexts", "project", "deeper")), root)
-        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/main.md", "contexts/index/part/gone.md", "contexts/index/part/ui.md", "contexts/project/anatomy-be.md", "contexts/project/anatomy-fe.md"])
+        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/main.md", "contexts/index/part/gone.md", "contexts/index/part/hfs.md", "contexts/index/part/ui.md"])
         assert.deepEqual(regenerateContexts(join(root, "contexts")), [], "a second run changes nothing")
         // Stale again: only the page that drifted is reported.
         put(root, "contexts/index/part/ui.md", "stale\n")

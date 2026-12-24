@@ -14,6 +14,7 @@ const truth = (ask: string, data: unknown, answer?: unknown): string => stringif
 export const putHfs = (root: string, { rules = "enforcerKinds: {}\nrules: []\n", slots = "slots: []\n" }: HfsFixture = {}): void => {
     const hfs = join(root, "contexts", "hfs")
     for (const folder of ["rule/repo", "slot/app", "rule-catalog", "manifest", "params"]) mkdirSync(join(hfs, folder), { recursive: true })
+    for (const folder of ["", "rule", "rule/repo", "slot", "slot/app", "rule-catalog", "manifest", "params"]) writeFileSync(join(hfs, folder, "about.yaml"), `holds: the ${folder || "hfs"} fixture\n`)
     const { rules: ruleList = [], ...catalog } = parse(rules) as { rules?: { id: string; law?: string }[] } & Record<string, unknown>
     writeFileSync(join(hfs, "rule-catalog", "head.yaml"), truth("Which head does the catalog carry?", catalog))
     for (const { id, law, ...data } of ruleList) writeFileSync(join(hfs, "rule", "repo", `${id}.yaml`), truth(`What does ${id} require?`, data, law))

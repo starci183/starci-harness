@@ -3,7 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
+import { putHfs } from "../../shared/hfs-fixture.js"
 import { judgeAnatomy } from "./anatomy-gate.js"
+import { regenerateContexts } from "./anatomy.js"
 import { judgeDnaIds, judgeUiFamilies } from "./knowledge-gates.js"
 
 const put = (root: string, path: string, content: string): void => {
@@ -74,7 +76,9 @@ void test("the families come from the about.yaml of the Grammar, and one that li
 })
 
 void test("a ui truth that names a family makes the anatomy gate red", () => {
-    split({ "ui/about.yaml": "holds: a screen\n", "ui/field.yaml": "ask: How does it look?\nanswer: As in Core.\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n" }, (knowledge) => {
+    split({ "ui/about.yaml": "holds: a screen\n", "ui/field.yaml": "ask: How does it look?\nanswer: As in Core.\n" }, (knowledge, root) => {
+        putHfs(root)
+        regenerateContexts(knowledge)
         assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY"])
     })
 })

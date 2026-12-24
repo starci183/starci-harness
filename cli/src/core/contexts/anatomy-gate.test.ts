@@ -5,6 +5,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { putHfs } from "../../shared/hfs-fixture.js"
 import { judgeAnatomy } from "./anatomy-gate.js"
+import { regenerateContexts } from "./anatomy.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -17,6 +18,7 @@ const judge = (rules: string): { kinds: string[]; planned: string[] } => {
         putHfs(root, { rules })
         put(root, "contexts/code/about.yaml", "holds: how code is written\n")
         put(root, "contexts/code/page.yaml", "ask: What is a page?\nanswer: A route.\nwhy: R100, R101 and R102 hold it.\n")
+        regenerateContexts(join(root, "contexts"))
         const verdict = judgeAnatomy(join(root, "contexts"))
         return { kinds: verdict.red.map((gap) => gap.kind), planned: verdict.planned.map((rule) => rule.id) }
     } finally {
