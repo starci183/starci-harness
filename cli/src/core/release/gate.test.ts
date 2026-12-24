@@ -10,6 +10,7 @@ import { blockingFindings } from "../landing/lane-state.js"
 import { ciLightGates, ESM_DIST, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
 import type { GateStep } from "./gate.js"
 import type { Affected } from "./affected.js"
+import { grammarProofNotices } from "./grammar-proof.js"
 
 const SCRIPTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     "packages/grammar": { build: "tsc", typecheck: "tsc --noEmit", lint: "eslint .", test: "jest" },
@@ -206,4 +207,12 @@ void test("long failing names never push the last lines out: the names line and 
     assert.match(rest[0] ?? "", /^line 25 y+…$/)
     assert.match(rest.at(-1) ?? "", /^line 39 y+…$/)
     assert.equal(findingLines({ code: "HARNESS_GATE_TEST", path: step.dir, message }).length, 16)
+})
+
+test("a family's context counts as the proof of its component's change", () => {
+    const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
+    const read = () => "Ticket"
+    assert.equal(grammarProofNotices(changed, read).length, 1)
+    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look.md"], read), [])
+    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look.md"], read).length, 1)
 })
