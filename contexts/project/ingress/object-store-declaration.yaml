@@ -17,3 +17,4 @@ data:
           env:
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://shop-local-files.example.org"
+see: [project/ingress/object-store-route]

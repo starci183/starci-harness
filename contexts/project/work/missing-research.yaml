@@ -1,4 +1,6 @@
 ask: "What if the research for an integration is missing?"
 answer: >-
-  The work goes back to its author, never to the owner as a bare request for a credential. A credential that exists proves nothing about the
+  Whoever designs it reads the provider's official documentation first (`project/work/integration-research`). It never becomes a bare request to the owner for a
+  credential or for the documentation. Work handed over without its research goes back to its author. A credential that exists proves nothing about the
   provider; the live proof runs only when it is asked for or before a release.
+see: [project/work/integration-research]

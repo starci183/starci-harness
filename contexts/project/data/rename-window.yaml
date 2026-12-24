@@ -6,3 +6,4 @@ do:
   - "`stack deploy --env <env> --adopt --image ... --sha ... --execute`."
   - "`stack verify --env <env>`."
 held: [review]
+see: [project/secrets/rename-key]

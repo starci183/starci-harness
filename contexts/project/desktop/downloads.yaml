@@ -1,4 +1,5 @@
 ask: Where does the web site link the desktop installers?
 answer: >-
   At the GitHub Release assets (`.dmg`, `.app.tar.gz`, `.msi`, `.exe`, `.AppImage`, `.deb`, `.rpm`), through
-  `https://github.com/<owner>/<repo>/releases/latest` or a download page that reads the release.
+  `https://github.com/<owner>/<repo>/releases/latest` or a download page that reads the release. The assets of a private repository, the updater manifest among them, answer only a signed-in account
+  with access to it.

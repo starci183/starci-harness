@@ -1,7 +1,9 @@
 ask: What does db-upgrade check before it dumps?
 answer: >-
-  `stack db-upgrade --env <env> --image <db@sha256> [--old-image <ref@sha256>] [--execute]` (dev takes no `--image`), dry until `--execute`, in
+  `stack db-upgrade --env <env> --image <db@sha256> [--old-image <ref@sha256>] [--execute]` (dev takes no `--image`), dry until `--execute`, with the
+  environment stopped first (Swarm: its standby, `project/data/standby`; dev: brought down), in
   no-network throwaway containers: the old `PG_VERSION` against the target (`STACK_DB_UPGRADE_ALREADY`, `_DOWNGRADE`), neither volume mounted
   (`_IN_USE`), the new one empty; the old major from `--old-image`, else the old service's image, else the official `postgres-<major>` (`-alpine`
   for uid 70). A superuser secret of another version is `_PASSWORD_DRIFT`.
 held: ['packages/hfs/stack/db-upgrade.mts']
+see: [project/data/standby]

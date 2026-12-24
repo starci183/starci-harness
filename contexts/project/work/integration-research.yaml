@@ -1,6 +1,7 @@
 ask: "What is read before an integration with an outside provider is designed?"
 answer: >-
-  The provider's current official documentation for the intended use: the limits of authentication, account, scope and life cycle, the callback or
+  The provider's current official documentation for the intended use, read by you and recorded with its source and date; the owner is asked only for what
+  is not public (an account, a key, a document behind a login). It covers the limits of authentication, account, scope and life cycle, the callback or
   webhook setup, which prerequisites only the owner can provide, and how the integration is proven live against the provider.
 why: >-
   A provider changes under its own release cycle. A design from memory or an old example fails where the limits differ, and only a dated source
