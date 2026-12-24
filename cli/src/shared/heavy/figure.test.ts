@@ -6,14 +6,14 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { parseDocument } from "yaml"
 import { withCore } from "../state/store.js"
-import { asksDaemon, coldEstimate, coldJudgement, demandFor, familyOf, memoryBlock, nextDemand, programOf, recordDemand, recordPartial, syncBudgets } from "./figure.js"
+import { asksDaemon, coldEstimate, coldJudgement, demandFor, familyOf, kindFigure, memoryBlock, nextDemand, programOf, recordDemand, recordPartial, syncBudgets } from "./figure.js"
 import type { Demand, Wanted } from "./figure.js"
 import { ownStore } from "./virtual-host-fixture.js"
 
 const store = ownStore("starci-figure-")
 test.after(store.remove)
 
-const cold = { factor: 2, peers: 3 }
+const cold = { factor: 2, peers: 3, jobs: 20 }
 const must = <T>(value: T | null | undefined): T => {
     assert.ok(value !== null && value !== undefined)
     return value
@@ -156,9 +156,47 @@ void test("a warm measurement never seeds cold work, and the declared budgets ro
     assert.equal(at("cache").estimateMb, 600)
     assert.equal(at("no-cache").estimateMb, 8192)
     const rows = [{ job: "eslint.fe.unknown", mb: 121 }, { job: "eslint.fe", mb: 123 }, { job: "eslint.fe.cache", mb: 600 }, { job: "eslint.fe.no-cache", mb: 9000 }, { job: "test.be.cache.w2.0123", mb: 4200 }]
-    const block = must(memoryBlock(parseDocument(yaml), rows))
+    const block = must(memoryBlock(parseDocument(yaml), rows).block)
     assert.deepEqual(parseDocument(block).toJS(), { heavyMemoryMiB: { eslint: { fe: { cache: 600, "no-cache": 9000 }, be: { cache: 3100 } }, test: { be: { cache: { "w2.0123": 4200 } } } } })
-    assert.equal(memoryBlock(parseDocument(block), rows), undefined)
+    assert.deepEqual(memoryBlock(parseDocument(block), rows), { block: undefined, skipped: [] })
     writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), `schema: starci/application-stacks\n${block}`)
     assert.equal(at("no-cache").estimateMb, 9000)
+})
+
+void test("a command and its variants in one folder each keep their budget, whichever came first, and an entry without a place costs no other its own", () => {
+    // Rows of miamia, 2026-12-24: the bare one is `app check` itself, the others are the same verb with arguments. No figure of the app was written because of them.
+    const rows = [{ job: "check.root.no-cache", mb: 730 }, { job: "check.root.no-cache.29a13da5c43b", mb: 214 }, { job: "check.root.no-cache.3be66daa8f9e", mb: 164 }, { job: "check.root.no-cache.65d37237024b", mb: 239 }, { job: "eslint.be.no-cache", mb: 1571 }, { job: "eslint.fe.no-cache", mb: 1943 }]
+    const head = "schema: starci/application-stacks\n"
+    const { block, skipped } = memoryBlock(parseDocument(head), rows)
+    assert.deepEqual(skipped, [])
+    const written = parseDocument(must(block)).toJS() as { readonly heavyMemoryMiB: Record<string, Record<string, Record<string, unknown>>> }
+    assert.deepEqual(written.heavyMemoryMiB.check?.root?.["no-cache"], { plain: 730, "29a13da5c43b": 214, "3be66daa8f9e": 164, "65d37237024b": 239 })
+    assert.deepEqual(parseDocument(must(memoryBlock(parseDocument(head), rows.toReversed()).block)).toJS(), written, "in any order")
+    assert.equal(memoryBlock(parseDocument(must(block)), rows).block, undefined)
+    const app = appWith(head + must(block))
+    assert.deepEqual([figureOf(app, "check", "app check", 1024).estimateMb, figureOf(app, "check", "app check", 1024).source], [730, "declared"])
+    const flat = memoryBlock(parseDocument(`${head}heavyMemoryMiB:\n  check: 900\n`), rows)
+    assert.deepEqual(flat.skipped, rows.map((row) => row.job).filter((job) => job.startsWith("check.")))
+    assert.ok(parseDocument(must(flat.block)).hasIn(["heavyMemoryMiB", "eslint", "be", "no-cache"]))
+})
+
+void test("a command nothing measured starts at what 95 of 100 measured jobs of its kind on this host stay under, in any project, never above the cap", () => {
+    const kind = (jobs: readonly (readonly [string, number])[], over: Partial<{ tool: string; mode: string }> = {}): number | undefined =>
+        kindFigure(jobs.map(([job, mb]) => ({ job, mb, partial: null })), { tool: "appBuild", mode: "no-cache", ...over }, 12_288, cold)
+    const twenty = Array.from({ length: 20 }, (_, at): [string, number] => [`appBuild.packages/p${String(at)}.no-cache.0123456789ab`, 400 + at])
+    assert.equal(kind(twenty.slice(1)), undefined, "too few to say")
+    assert.equal(kind(twenty), 418)
+    assert.equal(kind([...twenty.slice(1), ["appBuild.fe.no-cache.0123456789ab", 19_767]]), 419, "one giant does not set the figure of the rest")
+    assert.equal(kind(twenty.map(([job]) => [job, 20_000])), 12_288)
+    assert.equal(kind(twenty.map(([job]) => [job, 8])), 256)
+    assert.equal(kind(twenty.map(([job, mb]) => [job.replace("no-cache", "cache"), mb])), undefined, "a warm run never lowers a cold one")
+    assert.equal(kind(twenty, { tool: "tsc" }), undefined)
+    const root = repository("kind")
+    const { project } = figureOf(root, "install", "npm ci", 3072)
+    withCore((db) => {
+        for (let at = 0; at < 20; at += 1) db.prepare("INSERT INTO heavy_history (project, job, peaks, mb, heap) VALUES (?, ?, '[]', ?, 0)").run(`${project}-other`, `install.packages/p${String(at)}.no-cache.0123456789ab`, 500)
+    })
+    const first = figureOf(root, "install", "npm ci", 3072)
+    assert.deepEqual([first.estimateMb, first.source], [500, "kind"])
+    assert.deepEqual([figureOf(root, "install", "helm x", 1024, { own: true }).source, figureOf(root, "test", "jest", 5120).source], ["cap", "cap"])
 })

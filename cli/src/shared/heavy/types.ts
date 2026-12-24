@@ -121,8 +121,8 @@ export interface RunResult {
     readonly workers?: number | undefined
 }
 
-/** Where the MiB a run books come from, best first. `cap` is the kind's own limit: nothing measured the command or its family, so it is smoked. */
-export type FigureSource = "history" | "partial" | "declared" | "family" | "cap"
+/** Where the MiB a run books come from, best first. `kind` is what the measured jobs of its kind on this host take, `cap` the kind's own limit: with either, nothing measured the command or its family, so it is smoked. */
+export type FigureSource = "history" | "partial" | "declared" | "family" | "kind" | "cap"
 
 /** The memory figure of a command (figure.ts). */
 export interface Figure {

@@ -19,8 +19,8 @@ export const smokeBar = (request: Pick<RunRequest, "kind" | "argv" | "server" | 
     return asksDaemon(programOf(request.argv)) ? "its work runs in a daemon, which a stop of the client does not reach" : undefined
 }
 
-/** Whether a command is smoked on its own account: it may be, nothing measured it, and there is a project to keep its figure for. */
-export const wantsSmoke = (request: RunRequest, rules: HeavyRules, demand: Demand | undefined): boolean => demand?.source === "cap" && smokeBar(request, rules) === undefined
+/** Whether a command is smoked on its own account: it may be, nothing measured it or its family, and there is a project to keep its figure for. */
+export const wantsSmoke = (request: RunRequest, rules: HeavyRules, demand: Demand | undefined): boolean => (demand?.source === "cap" || demand?.source === "kind") && smokeBar(request, rules) === undefined
 
 /** What stopped a smoke: its limit, or the free commit under the floor. */
 export type SmokeStop = "time" | "commit"

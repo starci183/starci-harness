@@ -97,6 +97,8 @@ export interface ColdRules {
     readonly factor: number
     /** How many measured commands of its family in other folders an estimate needs. */
     readonly peers: number
+    /** How many measured jobs of its kind on this host a figure of the kind needs (`kindFigure`). */
+    readonly jobs: number
 }
 
 /** The least a cold estimate goes down to, in MiB: a measurement of a few MiB says little about the next command. */
@@ -126,6 +128,25 @@ export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: 
     const family = measured.filter((row) => row.family)
     if (family.length >= cold.peers) return { mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(most(family) * cold.factor))), evidence: true }
     return { mb: known, evidence: false }
+}
+
+/** The share of the measured jobs of a kind a first figure covers. */
+const KIND_SHARE = 0.95
+
+/**
+ * The first figure of a command whose family nothing measured: what 95 of 100 jobs of its kind on this host stay under, each at its own figure, never more than
+ * the cap. Undefined while fewer than `cold.jobs` were measured. Its heap limit stays the kind's cap, so a rare large one still runs, on more than it booked, and
+ * its own reading speaks for it from then on. A warm run is no evidence for a cold one, nor is the figure of a stopped smoke.
+ */
+export const kindFigure = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly mode: string }, cap: number, cold: ColdRules): number | undefined => {
+    const measured = rows
+        .flatMap((row) => {
+            const match = JOB.exec(String(row.job))
+            return match?.[1] !== wanted.tool || (match[3] === "cache" && wanted.mode !== "cache") || isPartial(row) ? [] : [Number(row.mb)]
+        })
+        .toSorted((left, right) => left - right)
+    if (measured.length < cold.jobs) return undefined
+    return Math.min(cap, Math.max(COLD_FLOOR_MB, measured[Math.ceil(measured.length * KIND_SHARE) - 1] ?? cap))
 }
 
 /** The first estimate of a command never measured (`coldJudgement`). */
@@ -184,13 +205,16 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
             const mb = budget(node?.get(program))
             return { ...base, estimateMb: mb ?? fallback, source: mb === undefined ? "cap" : "declared" }
         }
-        const declared = budget(node?.getIn(path))
+        const declared = budget(node?.getIn(path)) ?? budget(node?.getIn([...path, PLAIN]))
         if (declared !== undefined) return { ...base, estimateMb: declared, source: "declared" }
         // A flat budget has no evidence of which cache state produced it. Never let it lower a cold start.
         const flat = budget(node?.get(legacy))
         if (flat !== undefined) return { ...base, estimateMb: Math.max(flat, fallback), source: "declared" }
         const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family, own: wanted.own === true }, fallback, cold)
-        return { ...base, estimateMb: judged.mb, source: judged.evidence ? "family" : "cap" }
+        if (judged.evidence) return { ...base, estimateMb: judged.mb, source: "family" }
+        // A test run is planned from its workers and a program of its own from `tools`: what others of the kind take says nothing better.
+        const host = kind === "test" || wanted.own === true ? undefined : kindFigure(db.prepare("SELECT job, mb, partial FROM heavy_history WHERE job LIKE ?").all(`${tool}.%`), { tool, mode }, fallback, cold)
+        return host === undefined ? { ...base, estimateMb: judged.mb, source: "cap" } : { ...base, estimateMb: host, source: "kind" }
     })
 }
 
@@ -227,29 +251,43 @@ export const recordPartial = (db: DatabaseSync, demand: Demand, mb: number): num
     return mb
 }
 
-/** Update only the budget mapping. Commands predating cache attribution remain in the local ledger. */
-export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): string | undefined => {
+/** The name of the figure of the command itself where others of its tool, folder and mode are named beside it: one place holds a number or names, not both. */
+const PLAIN = "plain"
+
+/** The budgets as they are to be written, undefined when nothing changes, and the entries that have no place in them. */
+export interface Budgets {
+    readonly block: string | undefined
+    readonly skipped: readonly string[]
+}
+
+/** Updates only the budget mapping, entry by entry: one that finds no place is named and costs no other its own. Commands predating cache attribution remain in the local ledger. */
+export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): Budgets => {
     let changed = false
+    const skipped: string[] = []
     for (const row of learned) {
         const match = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.([a-z0-9.]+))?$/u.exec(String(row.job))
         if (!match || !Number.isSafeInteger(row.mb) || Number(row.mb) < 1) continue
         const [, tool, scope, mode, variant] = match
         if (!tool || !scope || !mode) continue
-        const path = [field, tool, scope, mode, ...(variant ? [variant] : [])]
-        const prior = [field, tool + "." + scope + (variant ? "." + variant : "")]
-        for (let i = 1; i < path.length; i++) {
-            const parent: unknown = doc.getIn(path.slice(0, i), true)
-            if (parent !== undefined && !isMap(parent)) return undefined
+        const place = [field, tool, scope, mode]
+        const above: unknown[] = [doc.getIn(place.slice(0, 2), true), doc.getIn(place.slice(0, 3), true)]
+        if (above.some((node) => node !== undefined && !isMap(node))) {
+            skipped.push(String(row.job))
+            continue
         }
+        const there: unknown = doc.getIn(place, true)
+        const plain: unknown = doc.getIn(place)
+        if (variant && there !== undefined && !isMap(there)) doc.setIn(place, doc.createNode({ [PLAIN]: plain }))
+        const path = variant ? [...place, variant] : isMap(there) ? [...place, PLAIN] : place
+        const prior = [field, tool + "." + scope + (variant ? "." + variant : "")]
         if (doc.getIn(path) !== row.mb) {
             doc.setIn(path, row.mb)
             changed = true
         }
         if (mode === "no-cache" && doc.deleteIn(prior)) changed = true
     }
-    if (!changed) return undefined
     const mapping: unknown = doc.get(field, true)
-    return stringify({ [field]: mapping }, { lineWidth: 0 })
+    return { block: changed ? stringify({ [field]: mapping }, { lineWidth: 0 }) : undefined, skipped }
 }
 
 // During a release the CLI can still use an HFS that accepts only scalar budgets.
@@ -289,7 +327,8 @@ export const syncBudgets = (cwd: string): void => {
         const project = projectIdFor(db, root)
         // The figure of a stopped smoke is a first estimate of this host, never a budget other checkouts seed from.
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? AND partial IS NOT 1 ORDER BY job").all(project)
-        const block = memoryBlock(doc, learned)
+        const { block, skipped } = memoryBlock(doc, learned)
+        if (skipped.length > 0) process.stderr.write(`starci: ${field} of ${file} holds a number where these measured commands need names, so their figures are not written: ${skipped.join(", ")}\n`)
         if (!block) return
         const eol = text.includes("\r\n") ? "\r\n" : "\n"
         const start = node?.range ? text.lastIndexOf("\n" + field + ":", node.range[0]) + 1 : text.length
