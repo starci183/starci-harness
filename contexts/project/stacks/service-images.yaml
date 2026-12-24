@@ -5,5 +5,5 @@ answer: >-
   (`images/sources.json`) the final stage is `FROM` it and adds only the app's files. Dev and prod run the same image: compose builds from
   `images/<name>`, a stack names the project's or a variable reference, never a literal upstream image.
 why: Code mounted at run time is a second, unreviewed build the image digest does not name, and a service that differs between dev and prod proves nothing about prod.
-held: ['R374: STACKS_CODE_BIND_MOUNT, STACKS_IMAGE_BASE_UNPINNED, STACKS_IMAGE_ENV_DIVERGES']
+held: ['R374: STACKS_CODE_BIND_MOUNT, STACKS_IMAGE_BASE_UNPINNED, STACKS_IMAGE_ENV_DIVERGES', 'review: the FROM of a StarCi image the harness owns']
 paths: ['.starcistacks/images/**']

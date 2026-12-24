@@ -1,6 +1,6 @@
 ask: What stands in front of a dev web that a tunnel publishes?
 answer: >-
-  An edge holding the declared port while the process listens on a free backend port (`${port.<name>}`). It forwards once the page probe passes
+  An edge (for a process whose `cwd` is under `fe/`) holding the declared port while the process listens on a free backend port (`${port.<name>}`). It forwards once the page probe passes
   (health 200 with HTML linking a stylesheet, every stylesheet 200, with Grammar one holding `.starci-core-icon`); otherwise a 503 page
-  "<app> đang cập nhật, tải lại sau vài giây" that reloads every 5 seconds. It outlives restarts and `dev sync` and `down` ends it.
+  "<app> đang cập nhật, tải lại sau vài giây" that reloads every 5 seconds. It outlives restarts and `dev sync`; `up` brings it back when it alone is gone and `down` ends it.
 held: ['packages/hfs/stack/local-edge.mts, stack/edge-server.mts']

@@ -1,6 +1,6 @@
 ask: Which storage URL does an app build a link on?
 answer: >-
-  `STORAGE_PUBLIC_URL` (`https://` plus the store route's host, the `publicEndpoint` of `@starci/object-storage`); writes use `STORAGE_ENDPOINT`
-  (loopback). Every process that sets the first also sets the second. A link holding `127.0.0.1`, `localhost`, a container name or the S3 port is a
+  `STORAGE_PUBLIC_URL` (`https://` plus the store route's host, the `publicEndpoint` of `@starci/object-storage`); in dev writes use
+  `STORAGE_ENDPOINT` (loopback; in production it is a public host, not judged by this). Every process that sets the first also sets the second. A link holding `127.0.0.1`, `localhost`, a container name or the S3 port is a
   defect wherever found: a response, a stored value, a log for a person, a provider message.
 held: [review, packages/hfs/src/stacks-storage-public.spec.mts]
