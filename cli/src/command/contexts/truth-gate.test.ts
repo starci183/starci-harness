@@ -16,7 +16,7 @@ const LOOK = "ask: What does each kind look like?\n"
 const GAP = "contexts/grammar/rule/space/gap.size.yaml"
 const CARD = "contexts/grammar/role/card.yaml"
 const LAW = "contexts/grammar/law/DNA-COMMON-CARD-FLAT.yaml"
-const LAND = "contexts/lane/land/steps.yaml"
+const LAND = "contexts/lane/land/landing.yaml"
 const HARNESS = "flows/harness.yaml"
 const OPEN = "hooks/start/worktree.yaml"
 const CLOSE = "hooks/end/worktree.yaml"
@@ -170,7 +170,7 @@ void test("a flow says when it is used, what must be known and the steps, a hook
 })
 
 void test("a flow or a hook sends its reader only to what is there: a folder with truths, another flow", () => {
-    for (const where of ["lane/gone", "app", "lane/land/steps"]) only(changed(HARNESS, "where: lane/land", `where: ${where}`), "flow", HARNESS, /holds no truth/)
+    for (const where of ["lane/gone", "app", "lane/land/landing"]) only(changed(HARNESS, "where: lane/land", `where: ${where}`), "flow", HARNESS, /holds no truth/)
     for (const after of ["be", "harness"]) only(changed(HARNESS, "steps:", `after: [${after}]\nsteps:`), "flow", HARNESS, /is no other flow/)
     const design = (GREEN[HARNESS] ?? "").replace("steps:", "after: [harness]\nsteps:")
     assert.deepEqual(judged({ "flows/design.yaml": design }), [])

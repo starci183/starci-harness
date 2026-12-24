@@ -1,7 +1,0 @@
-when: you start any task
-needs:
-  - { know: "what this role may edit, commit, land, push and publish, and what waits for the owner", where: every-task, missing: stop }
-  - { know: "the rules no task may bend", where: every-task, missing: stop }
-  - { know: "where in a repository the base context is found (the business, the files, how it works today), and when it is clear", where: every-task, missing: stop }
-  - { know: "whether the task is split first, and how", where: every-task, missing: stop }
-  - { know: "which command does a step, and when none may be picked", where: every-task, missing: stop }

@@ -1,9 +1,0 @@
-when: you change the harness (a command, a rule, a check, a setting, a package, a workflow, these contexts)
-paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**"]
-needs:
-  - { know: "which moments of a change it is, who reads the old form, what holds the rule: the steps and their commands", where: update/harness, missing: stop }
-  - { know: "the laws of a change: proof, one home, no old form, who is asked", where: update/rule, missing: stop }
-  - { know: "the file that owns that fact or that capability today", where: harness/repository, missing: stop }
-  - { know: "where a file of the CLI lies and what a command may do", where: harness/cli, missing: stop }
-  - { know: "the steps and their commands to dev", where: lane/land, missing: stop }
-  - { know: "how it reaches npm once dev is green", where: harness/publish, missing: leave }
