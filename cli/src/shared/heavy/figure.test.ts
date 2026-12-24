@@ -116,6 +116,8 @@ void test("what a docker client asks its daemon for names it, and its own tree i
     assert.equal(programOf(["docker", "compose", "build"]), "docker-build")
     assert.equal(programOf(["docker", "ps"]), "docker")
     assert.equal(programOf(["C:/tools/helm.exe", "lint"]), "helm")
+    assert.equal(programOf(["C:/node/node.exe", "C:/app/node_modules/@starci/hfs/cache/command-worker.mjs", "terraform", "validate"]), "terraform", "the worker of @starci/hfs is not the program")
+    assert.equal(programOf(["node", "job.mjs", "terraform"]), "node")
     assert.deepEqual(["docker-compose-up", "docker-build", "docker", "helm", undefined].map(asksDaemon), [true, true, true, false, false])
     const app = appWith("schema: starci/application-stacks\nheavyMemoryMiB:\n  docker-build: 6000\nstacks: {}\n")
     const build = figureOf(app, "appBuild", "image api", 4096, { program: "docker-build" })

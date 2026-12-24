@@ -152,9 +152,13 @@ const DAEMON_CLIENTS: ReadonlySet<string> = new Set(["docker", COMPOSE_UP, DOCKE
 /** Whether the command only asks a daemon to work, so its own process tree is never its figure. */
 export const asksDaemon = (program: string | undefined): boolean => program !== undefined && DAEMON_CLIENTS.has(program)
 
+/** The node file @starci/hfs starts a program with that npm does not hold (cache/command-worker.mts): what follows it is the command. */
+const COMMAND_WORKER = "command-worker.mjs"
+
 /** The name `tools` of heavy.yaml and `heavyMemoryMiB` know a command by: its program, or what a docker client asks its daemon for. */
 export const programOf = (argv: readonly string[]): string | undefined => {
     const program = argv[0] === undefined ? undefined : basename(argv[0]).replace(/\.exe$/iu, "")
+    if (program === "node" && argv[1] !== undefined && basename(argv[1]) === COMMAND_WORKER) return programOf(argv.slice(2))
     if (program !== "docker") return program
     if (argv[1] === "compose" && argv.includes("up")) return COMPOSE_UP
     return argv[1] === "build" || (["buildx", "compose"].includes(argv[1] ?? "") && argv.includes("build")) ? DOCKER_BUILD : program
