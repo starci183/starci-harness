@@ -7,7 +7,7 @@ with it. Two apps built from the same package and the same knowledge must come o
 one rule here removes it.
 
 Read by: an agent drawing or implementing UI, a grammar author, an auditor judging a render. Gates read
-[contract.yaml](contract.yaml), [vendor](../vendor/README.md) data and the code, never the prose.
+[contract.yaml](contract.yaml), [HeroUI data](wrappers.yaml) and the code, never the prose.
 
 ## Three layers
 
@@ -99,7 +99,7 @@ decides product facts and layout. A row whose last column is not "nothing" is a 
 | Concept | Owner | App author decides |
 |---|---|---|
 | Component set, props, closed values | `src/common/registry.tsx` and each props type; per role in [contract.yaml](contract.yaml) `roles` | which role the job needs ([ui/components](../ui/README.md)) |
-| Anatomy, roles, keyboard, focus | HeroUI through Common's wrappers; [vendor/parity.yaml](../vendor/parity.yaml) | nothing |
+| Anatomy, roles, keyboard, focus | HeroUI through Common's wrappers; [heroui.md](heroui.md) | nothing |
 | Colour | the app's HeroUI tokens on `:root`, `.light`, `.dark`; a family's optional `src/<id>/theme.css` is the default | the whole palette, in its own CSS, by HeroUI's names only; the mode is its class on `html` |
 | Radius, shadow, motion | `src/<id>/dna.ts` and `src/<id>/styles.css`, shaped by contract `tokens` and `dna`; type, corner and stroke ramps in `src/common/ramps.css` | nothing |
 | Spacing scale and rhythm | `src/common/spacing.ts`; the defaults of every composition hold the proximity law (children closer than the container's siblings) | which relationship a gap expresses ([ui/presentation](../ui/presentation.md) G6), under lint `gap-proximity` |

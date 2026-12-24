@@ -39,7 +39,7 @@ WHEN to use it; a grammar file ([core](core/README.md), [offset-pop](offset-pop/
   zero grammar rules without anyone noticing.
 - **Conformance**: every universal rule id is inherited or carries family evidence that names the mechanism.
   Accounting does not prove behaviour, so a departure also needs its reason in the grammar's file.
-- **Vendor parity** in one mode, `strict` or `custom` ([vendor/parity.yaml](../vendor/parity.yaml)): strict
+- **Vendor parity** in one mode, `strict` or `custom` ([heroui.md](heroui.md)): strict
   keeps HeroUI's paint and arrangement and changes tokens only; custom may re-skin and re-arrange. Neither may
   change anatomy, roles, keyboard or focus.
 - **Its DNA laws held on every render.** `mustKeep.common` holds in every grammar and `mustKeep.<id>` in that

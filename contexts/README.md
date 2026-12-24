@@ -144,16 +144,15 @@ prove it. An agent never re-derives what lint enforces and never invents an API 
 |---|---|---|
 | [project/](project/README.md) | the map of one StarCi project: app root and sides, Work life cycle, [anatomy](project/anatomy.md) generated from slots, where lint applies, `.starcistacks`, what the one app edition runs | authors using [project/index.md](project/index.md); `starci contexts anatomy` (its dry run, exit 1 on drift) keeps the anatomy in step |
 | [ui/](ui/README.md) | universal interface decisions: the situations table, composition, presentation, the size scale, one page per component role, proof | authoring agent (spec, draw, implement), auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
-| [grammar/](grammar/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammar/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
-| [vendor/](vendor/README.md) | what HeroUI ships and what a grammar must keep; [parity.yaml](vendor/parity.yaml), [wrappers.yaml](grammar/wrappers.yaml) | grammar author; the parity gate reads both |
+| [grammar/](grammar/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammar/contract.yaml) as data; what HeroUI ships and a grammar must keep ([heroui.md](grammar/heroui.md), [wrappers.yaml](grammar/wrappers.yaml)) | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
 | [code/](code/README.md) | code patterns per side: [fe](code/fe/README.md), [be](code/be/README.md) | authoring agent before coding a slot; a generator reads the front matter (`slots`, `files`) |
 | [hfs/](hfs/README.md) | the app shape: [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
 | [stack/](stack/README.md) | [fe.yaml](stack/fe.yaml) one library per front-end concern, [pins.yaml](stack/pins.yaml) exact versions | canon lint, pin gate, scaffolder |
 
 Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
-`grammar/contract.yaml`, `vendor/parity.yaml`,
+`grammar/contract.yaml`,
 `grammar/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
-`stack/pins.yaml`, `vendor/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
+`stack/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
 reasoning for an agent.
 
 ## Reading order by task
@@ -164,7 +163,7 @@ reasoning for an agent.
 | Code, back end or front end | [code/README "Read for a coding task"](code/README.md#read-for-a-coding-task); a screen reads the row above first |
 | New dependency | [stack/fe.yaml](stack/fe.yaml) (or the be topic that owns the concern) → [stack/pins.yaml](stack/pins.yaml) |
 | New pattern or rule | this file's house rules → the topic that owns the concept (extend it, never add a sibling) → [hfs/rules.yaml](hfs/rules.yaml) only for a broad recurring class a machine can decide (CONTRIB-10) |
-| New grammar | [grammar/contract](grammar/contract.md) → [vendor/parity.yaml](vendor/parity.yaml) → implement; nothing else changes |
+| New grammar | [grammar/contract](grammar/contract.md) → [grammar/heroui](grammar/heroui.md) → implement; nothing else changes |
 
 ## Feedback is fixed at its root
 

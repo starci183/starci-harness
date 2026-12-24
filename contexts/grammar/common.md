@@ -17,7 +17,7 @@ no component's CSS reaches into a child component (Law 7). When a child's typogr
 (`Heading` in `PaneHeader`, `Link` in `ListRow`, `Label` on a tinted `SurfaceCard` ground, `Badge` in `AgentName`),
 the parent provides an internal React context (`PaneHostContext`, `LinkHostContext`, `GroundContext`, `BadgeHostContext`),
 the child stamps its own `data-grammar-*` attribute and owns the rule in its own CSS section.
-[vendor/parity.yaml](../vendor/parity.yaml) lists what must stay. Common adds three things the vendor leaves
+[heroui.md](heroui.md) lists what must stay. Common adds three things the vendor leaves
 to the caller:
 
 - **Context instead of props.** A painted surface (`SurfaceCard`, `Sidebar`, `Dialog`, `AlertDialog`, `Drawer`,

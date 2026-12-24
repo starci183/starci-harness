@@ -1,7 +1,7 @@
 # What every grammar implements. Read by the grammar contract gate, the DNA gate and generators; reasoning is contract.md.
 # Values are the package's: a measure names the value's owner (a token read at gate time, a threshold key, a vendor
 # reference) and writes a literal only where the contract fixes it (the control heights 32, 40, 48). Vendor part names come from
-# ../vendor/parity.yaml. roles[].dna lists the mustKeep ids of the role; mustKeep (last) owns each law and measure.
+# heroui.md. roles[].dna lists the mustKeep ids of the role; mustKeep (last) owns each law and measure.
 schema: starci/grammar-contract
 grammars: [core, offset-pop]          # the implementations; each has contexts/grammar/<id>.md
 base: common                          # shared renderers, anatomy, spacing and mechanics under every grammar
@@ -62,7 +62,7 @@ tokens:
 dna:
   required:
     id: string
-    vendor: { name: heroui, parity: [strict, custom] }      # meaning in ../vendor/parity.yaml
+    vendor: { name: heroui, parity: [strict, custom] }      # meaning in heroui.md
     color:
       keys: [accent, accentForeground, focus]
       perTheme: [canvas, surface, surfaceSecondary, surfaceTertiary, foreground, muted, border, separator,
@@ -80,7 +80,7 @@ buttonVariant:
   # One prop, four looks (danger, border, primary, link: 0.64.51 "icon as link"); no intent, step, placement or solid-ink look.
   variants: [primary, border, danger, link]
   default: border
-  vendor: { primary: primary, border: outline, danger: danger, link: ghost }   # ../vendor/parity.yaml roles.button
+  vendor: { primary: primary, border: outline, danger: danger, link: ghost }   # heroui.md "Button"
   tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a fourth look
   hostContext: "GroundContext (A10-02): Toast, Alert, CardKeyboard and header bars (TopBar, EntryFrame, SiteHeader) provide GroundContext; Button and IconButton stamp their own data-grammar-host-ground / data-grammar-in-key attributes and own all look rules in their own CSS section (0 cross-component overrides, no look props)"
 
@@ -1179,7 +1179,7 @@ mustKeep:
       role: root
       law: Every wrapper keeps HeroUI's parts, required parts, roles, keyboard, focus, props, closed values and defaults.
       measure: { kind: source, check: "parity:always" }
-      owner: vendor/parity.yaml
+      owner: grammar/heroui.md
     # --- workflow graph frame facts and reader list (A21)
     - id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
       role: workflow-graph
@@ -1254,7 +1254,7 @@ mustKeep:
       role: dialog
       law: Every modal overlay has an accessible name from its heading and a close control.
       measure: { kind: a11y, select: 'document :is([role="dialog"],[role="alertdialog"])', metric: name, op: set }
-      owner: vendor/parity.yaml modal
+      owner: grammar/heroui.md#modal
     - id: DNA-COMMON-MENU-DANGER
       role: menu
       law: A destructive menu item carries the danger tone.
@@ -1786,7 +1786,7 @@ mustKeep:
       role: root
       law: core changes HeroUI through tokens only; every other deviation is a declared override in grammar/wrappers.yaml.
       measure: { kind: source, check: "parity:strict" }
-      owner: vendor/parity.yaml; grammar/wrappers.yaml
+      owner: grammar/heroui.md; grammar/wrappers.yaml
 
   offset-pop:
     - id: DNA-OFFSET-POP-HARD-SHADOWS
@@ -1810,4 +1810,4 @@ mustKeep:
       role: root
       law: offset-pop re-skins paint and arrangement only inside its scope; anatomy, roles and behaviour stay HeroUI's.
       measure: { kind: source, check: "parity:custom" }
-      owner: vendor/parity.yaml
+      owner: grammar/heroui.md

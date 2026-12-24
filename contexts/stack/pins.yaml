@@ -83,7 +83,7 @@ pins:
   elkjs: {version: 0.12.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the layered layout (one ELK bundle, run in the page); 0.13.0 is deprecated on npm; apps never import it"}
   d3-force: {version: 3.0.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the seeded force layout of KnowledgeMap; apps never import it"}
   react-aria-components: {version: 1.23.0, group: ui, side: fe, why: "a required peer of the grammar"}
-  '@heroui/react': {version: 3.2.9, group: ui, side: fe, why: "the vendor the grammar wraps; vendor/README.md reads this pin"}
+  '@heroui/react': {version: 3.2.9, group: ui, side: fe, why: "the vendor the grammar wraps; grammar/heroui.md reads this pin"}
   '@heroui/styles': {version: 3.2.9, group: ui, side: fe, why: "the vendor stylesheet, the same release as @heroui/react"}
   tailwindcss: {version: 4.3.3, group: ui, side: fe, why: "the styling engine of a front end"}
   '@tailwindcss/postcss': {version: 4.3.3, group: ui, side: fe, why: "the PostCSS plugin of tailwindcss"}
