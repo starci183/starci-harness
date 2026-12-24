@@ -5,5 +5,6 @@ rows:
   - { when: "a display heading, a page title, the words on a key, a number, a field's label, a field's error", then: "800" }
   - { when: "the title of a ticket, a finish or a dialog", then: "heavier still, `--offset-pop-weight-heavy`" }
   - { when: text that is read, then: "Common's, 400 and 500" }
+why: A cartoon speaks in heavy lettering.
 see: [contexts/ui/presentation.md#type]
 view: { page: offset-pop/look.md, heading: Type, order: 410 }
