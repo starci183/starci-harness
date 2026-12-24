@@ -26,9 +26,9 @@ type:
   measureChars: {min: 45, max: 80, unit: chars, rules: [TASTE-6]}
 
 contrast:
-  text: {min: 4.5, unit: ratio, rules: [COLOR-5]}
+  text: {min: 4.5, unit: ratio, rules: [COLOR-5], note: "neutral text, text on x-soft and text on solid x; not a tone's own colour on a neutral ground"}
   largeText: {min: 3, unit: ratio, appliesFromPx: 24, appliesFromPxBold: 18.66, rules: [COLOR-5]}
-  statusSoft: {min: 3, unit: ratio, rules: [COLOR-5], note: "soft status pair and bare status glyph or title"}
+  statusSoft: {min: 3, unit: ratio, rules: [COLOR-5], note: "soft status pair"}
   nonText: {min: 3, unit: ratio, rules: [COLOR-3, COLOR-5]}
 
 target:

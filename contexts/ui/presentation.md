@@ -372,9 +372,6 @@ Status is never a tone choice: success, warning, danger and information belong t
 
 Which token a tone paints with is [tone.by-ground](../grammar/rule/paint/tone.by-ground.yaml).
 
-The app sets the values of `x`, `x-soft` and `x-foreground` in its own CSS and no gate judges them;
-a family's default tones are proved at `contrast.statusSoft` and `contrast.text` in the package's stories.
-
 ## Paint
 
 ### Surface
