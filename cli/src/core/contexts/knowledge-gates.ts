@@ -25,8 +25,8 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
     return into
 }
 
-/** The generated pages: the contexts index, the anatomy and its slices, the section indexes. */
-const GENERATED_PAGE = /^(?:index|anatomy(?:-[a-z]+-[a-z]+)?)\.md$|-sections\.md$/
+/** The generated pages: the section indexes. The anatomy slices name rules where their slots lie, so they count. */
+const GENERATED_PAGE = /-sections\.md$/
 
 /** The knowledge that states what is true now: every page but the generated ones. */
 const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !GENERATED_PAGE.test(name))

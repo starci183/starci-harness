@@ -33,8 +33,8 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
 Steps 1 to 3 form the mandatory core. The rest of the
 map is read on demand, through `starci contexts search` or `starci contexts anchor`, when the task meets it:
 [project/README.md](../project/README.md) (what a project is, the Work life cycle), [lint.md](../project/lint.md) (what
-machines judge, opened at a red check or a gate the task adds), the full [anatomy.md](../project/anatomy.md) tree (the
-enforcers of each rule) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.
+machines judge, opened at a red check or a gate the task adds), the other side's slice of the [anatomy](../project/anatomy.md), the
+enforcers of a rule in [hfs/rules.yaml](../hfs/rules.yaml) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.
 
 ## Review obligations
 

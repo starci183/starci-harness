@@ -114,11 +114,11 @@ void test("uncommitted non-cache work keeps the worktree; the line names it", as
 void test("a stale generated contexts file is no work: the worktree is removed with it", async (t) => {
     const w = world(t)
     mkdirSync(join(w.tree, "contexts", "project"), { recursive: true })
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "landed" + String.fromCharCode(10))
+    writeFileSync(join(w.tree, "contexts", "project", "anatomy-be.md"), "landed" + String.fromCharCode(10))
     git(w.tree, "add", "-A")
     git(w.tree, "commit", "-q", "-m", "lane")
     const sha = git(w.tree, "rev-parse", "HEAD")
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "regenerated after the landing" + String.fromCharCode(10))
+    writeFileSync(join(w.tree, "contexts", "project", "anatomy-be.md"), "regenerated after the landing" + String.fromCharCode(10))
     const result = await cleanupLanded({ ...landed(w), laneSha: sha }, deps(w.root))
     assert.deepEqual({ removed: result.removed, line: result.line }, { removed: true, line: "worktree removed" })
     assert.ok(!existsSync(w.tree))

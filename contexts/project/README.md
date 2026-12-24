@@ -118,8 +118,7 @@ rule 10).
 | [business-repo.md](business-repo.md) | the business repository: one app, its nivoos package (agents, workflows, cells, brain, accounts, seed) and its seed standard; the `sides.nivoos` declaration, the SDK authoring lint profile and the `nivoos package check` step (PROJECT-BUSINESS-1, R436) |
 | [desktop.md](desktop.md) | the desktop app: a Tauri v2 shell that loads the deployed web app (macOS, Windows, Linux), its `sides.desktop` declaration, the rendered `desktop/` tree, `starci app desktop` (init, doctor, build, dev, keygen), the release workflow and the CI secrets for signing (PROJECT-DESKTOP-1..4, R444) |
 | [docs.md](docs.md) | the developer documentation sites of an app: `docs/<site>/` declared in `hfs.json` `docs.sites`, the two stacks (Nextra 4, Docusaurus 3) and the files each needs, the two locales page for page, each site its own npm project, content from the app's own sources, no harness context of its own (PROJECT-DOCS-1..6, R452) |
-| [anatomy.md](anatomy.md) | the tree of an app root and its sides, and what each part is for; its generated slices `anatomy-<side>.md` (the app root and one side) are what a task of that side reads |
-| [index.md](index.md) | generated list of context files, sections and rule ids |
+| [anatomy.md](anatomy.md) | why the tree of an app has its shape; the tree itself is in the generated slices `anatomy-<side>.md` (the app root and one side) |
 | [lint.md](lint.md) | each canon package and gate: where it applies and what kind of fact it enforces; the facts no machine checks yet |
 | [check-cache.md](check-cache.md) | the committed result cache in `.starcistacks/cache/` (proposed): when a run is full or incremental on a host and in CI, the fingerprint, trust, which step reuses what |
 | [branches.md](branches.md) | the two long-lived branches of an app, `main` and `dev`, and how the pre-push hook holds them (PROJECT-BRANCH-1) |

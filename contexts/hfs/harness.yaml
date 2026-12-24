@@ -145,7 +145,7 @@ slots:
         files:
           [
             anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
-            capability-owners.test.ts, capability-owners.ts, index-render.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
+            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
             search-corpus.ts, search-embed.ts, search-eval.json, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
           ]
       - path: cli/src/core/data/

@@ -119,7 +119,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gate: anatomy drift (contexts/project/anatomy.md)
+          - gate: anatomy drift (contexts/project/anatomy-*.md)
             scope: harness
             run: contexts anatomy
           - gate: loosening (policy/loosening.yaml)
