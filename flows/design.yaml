@@ -12,7 +12,7 @@ guideline:
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
   - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
-  - { know: "what a drawing holds: its states, its files, its brief and note, and what is marked as missing", where: media/canvas, missing: stop }
+  - { know: "what a drawing holds: its states, its files, its brief and note, what is marked as missing, and who draws which page", where: media/canvas, missing: stop }
 steps:
   - do: read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read what is drawn already
   - do: write the parts of the page, each with its place and its reason, before any frame
