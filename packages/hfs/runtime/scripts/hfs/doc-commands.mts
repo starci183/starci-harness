@@ -235,7 +235,7 @@ function resolveCall(occurrence: CommandOccurrence, catalog: CommandCatalog, str
   if (stopped) return { stop: stopped };
   const group = catalog.groups[groupAlts[0] as string] as CatalogGroup;
   // a one-word verb (`starci explain [term]`): the group word is the whole command and the rest are its arguments, unless the next word is a verb of
-  // the same group (`starci check lint` beside `starci check --release`), or a bare word the one-word verb takes no positional for
+  // the same group (`starci check secrets` beside `starci check --release`), or a bare word the one-word verb takes no positional for
   // (`starci check missing-verb` is an unknown verb of the group, `starci explain term` the term of explain)
   const next = tokens[i + 1]?.text;
   const namesVerb = next !== undefined && Object.hasOwn(group.verbs, next);
