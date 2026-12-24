@@ -1530,11 +1530,6 @@
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"]:has(.starci-core-data-table-truncate > :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { max-inline-size: none; }
     .starci-core-data-table .starci-core-data-table-truncate:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { min-inline-size: max-content; overflow: visible; }
 
-    /* Multiline prose columns wrap naturally inside their column and align to the top. */
-    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
-        vertical-align: top;
-    }
-
     .starci-core-data-table-truncate {
         display: block;
         min-inline-size: 0;
