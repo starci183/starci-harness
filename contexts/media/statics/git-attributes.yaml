@@ -1,4 +1,4 @@
 ask: How does git treat the files of statics/?
-answer: "`.gitattributes` marks `statics/** binary` and the prompt files `text eol=lf`."
+answer: "`.gitattributes` marks `statics/** binary`, and the prompt files and captions `text eol=lf`."
 held: [review]
 paths: ['.gitattributes']

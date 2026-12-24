@@ -90,7 +90,7 @@ services:
         case "$$STATICS_PUBLIC" in download|none) ;; *) exit 1 ;; esac
         mkdir -p /tmp/media
         cd /statics
-        find . -name '.?*' -prune -o -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.avif' -o -name '*.gif' -o -name '*.svg' -o -name '*.mp4' -o -name '*.webm' \) -print0 |
+        find . -name '.?*' -prune -o -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.avif' -o -name '*.gif' -o -name '*.svg' -o -name '*.mp4' -o -name '*.webm' -o -name '*.vtt' \) -print0 |
           while IFS= read -r -d '' file; do
             mkdir -p "/tmp/media/$${file%/*}"
             cp "$$file" "/tmp/media/$$file"

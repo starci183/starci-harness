@@ -9,6 +9,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { basePortProblems, literalPublishes } from '../runtime/scripts/hfs/stack-base-port.mjs';
 import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
 import { scaffoldPorts } from '../scaffold/app.mjs';
+import { STATICS_CAPTIONS, STATICS_MEDIA } from '../runtime/scripts/hfs/rules/statics-shape.mjs';
 import { DB_BASE_IMAGE, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -54,6 +55,8 @@ for (const [skeleton, compose] of STARTERS) {
     assert.ok(init.volumes.includes('../../../../../statics:/statics:ro'));
     assert.deepEqual({ bucket: init.environment.STATICS_BUCKET, prefix: init.environment.STATICS_PREFIX, public: init.environment.STATICS_PUBLIC }, { bucket: 'demo-dev-app', prefix: 'statics', public: 'download' });
     assert.doesNotMatch(init.command.join('\n'), /--remove/u, 'storage-init never deletes');
+    const loaded = [...init.command.join('\n').matchAll(/-name '\*\.([a-z0-9]+)'/gu)].map((match) => match[1]);
+    assert.deepEqual(loaded, [...STATICS_MEDIA, STATICS_CAPTIONS], 'storage-init loads each kind R438 admits, and no prompt');
     assert.ok(Object.hasOwn(file.volumes, 'storage-data'));
     const { config, problems } = normalizeLocal(stacks.environments['dev/app'].local, { project: 'demo', env: 'dev/app' });
     assert.deepEqual(problems, []);

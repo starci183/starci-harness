@@ -5988,12 +5988,12 @@ HFS_BRAND_PROMPT_INVALID:
   localOnly: true
 
 HFS_STATICS_FILE_KIND:
-  title: "A file under statics/ is not media or a prompt sidecar"
-  title_vi: "Tệp trong statics/ không phải media hay tệp prompt đi kèm"
-  meaning_vi: "statics/ chỉ chứa media (png, jpg, jpeg, webp, avif, gif, svg, mp4, webm) và <tên>.prompt.yaml đi kèm ảnh AI."
+  title: "A file under statics/ is not media, a prompt sidecar or the captions of a film"
+  title_vi: "Tệp trong statics/ không phải media, tệp prompt đi kèm hay phụ đề của phim"
+  meaning_vi: "statics/ chỉ chứa media (png, jpg, jpeg, webp, avif, gif, svg, mp4, webm), <tên>.prompt.yaml đi kèm ảnh AI và phụ đề <phim>.<ngôn ngữ>.vtt nằm cạnh phim."
   causes_vi:
     - "Vi phạm R438 (contexts/media/statics/home.yaml)."
-  nextStep_vi: "Chuyển tệp ra khỏi statics/ (tài liệu vào docs/, dữ liệu vào seeds) hoặc đổi sang định dạng media được phép."
+  nextStep_vi: "Chuyển tệp ra khỏi statics/ (tài liệu vào docs/, dữ liệu vào seeds) hoặc đổi sang định dạng media được phép; phụ đề đặt tên <phim>.<ngôn ngữ>.vtt cạnh <phim>.webm hoặc <phim>.mp4."
   kind: check-finding
 HFS_STATICS_KEY:
   title: "A path under statics/ is not a lowercase kebab-case key"
