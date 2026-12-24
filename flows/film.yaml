@@ -1,7 +1,7 @@
 when: you make a film of a product
 after: [data, fe-ui]
 guideline:
-  - { know: "with what each part of a film is made, how a scene is shot, and what is never shown", where: media/film, missing: stop }
+  - { know: "with what each part of a film is made, how a scene is shot, what is never shown, and where the film lies", where: media/film, missing: stop }
   - { know: "how the brand looks and sounds", where: media/brand, missing: stop }
   - { know: "which names, numbers and claims may stand in it", where: ui/judge/truth, missing: stop }
 steps:
