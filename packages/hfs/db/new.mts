@@ -1,5 +1,6 @@
-// new.mts - `starci app db new [--database <name>] <kebab-name>`: creates the next migration db/migrations/<database>/<ts14>_<kebab-name>.sql (slot app.db.migrations),
-// stamped with the current UTC instant and strictly after every committed active migration, so DB_MIGRATION_SHAPE holds from birth.
+// new.mts - `starci app db new [--contract] [--database <name>] <kebab-name>`: creates the next migration db/migrations/<database>/<ts14>_<kebab-name>.sql
+// (slot app.db.migrations), stamped with the current UTC instant and strictly after every committed active migration, so DB_MIGRATION_SHAPE holds from birth.
+// With --contract the file is <ts14>_contract_<kebab-name>.sql, the only name the destructive-change check accepts for a drop or a change in place.
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
@@ -10,6 +11,10 @@ import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const STAMPED = /^(\d{14})_/u;
+/** A name that spells the contract marker by hand. */
+const MARKED = /^contract(?:[-_]|$)/u;
+/** The one form that writes a contract migration. */
+export const CONTRACT_FORM = 'starci app db new --contract <kebab-name>';
 
 /** The fourteen-digit UTC stamp of `ms`. */
 export const stampAt = (ms: number): string => new Date(ms).toISOString().replace(/[-:T]/gu, '').slice(0, 14);
@@ -24,8 +29,10 @@ export function nextStamp(existing: readonly string[], nowMs: number): string {
 }
 
 /** Writes an empty forward-only migration named `name` and answers its app-relative path. */
-export function newMigration(ctx: VerbContext, name: unknown, requested?: string): VerbResult {
-  if (typeof name !== 'string' || !KEBAB.test(name)) throw refusal('DB_USAGE', 'db new takes one kebab-case name (letters, digits and single dashes)');
+export function newMigration(ctx: VerbContext, name: unknown, requested?: string, contract = false): VerbResult {
+  if (typeof name !== 'string' || !KEBAB.test(name) || MARKED.test(name)) {
+    throw refusal('DB_USAGE', `db new takes one kebab-case name (letters, digits and single dashes) that does not spell \`contract\` itself; a migration that drops or changes in place is \`${CONTRACT_FORM}\``);
+  }
   let declaration: unknown = null;
   try { declaration = JSON.parse(fs.readFileSync(path.join(ctx.cwd, 'hfs.json'), 'utf8')); } catch { declaration = null; }
   const choice = chooseDatabase(databasesOf(declaration), requested);
@@ -34,22 +41,21 @@ export function newMigration(ctx: VerbContext, name: unknown, requested?: string
   const dir = path.join(ctx.cwd, MIGRATIONS_DIR);
   fs.mkdirSync(dir, { recursive: true });
   const existing = fs.readdirSync(dir).filter((file) => file.endsWith('.sql'));
-  const file = `${nextStamp(existing, ctx.now())}_${name}.sql`;
+  const file = `${nextStamp(existing, ctx.now())}_${contract ? 'contract_' : ''}${name}.sql`;
   fs.writeFileSync(path.join(dir, file), `-- ${name}: forward-only; immutable once on origin/main.\n`, { flag: 'wx' });
   const rel = `${MIGRATIONS_DIR}/${file}`;
   return { ok: true, lines: [`created ${rel}`], data: { path: rel } };
 }
 
-/** Entry of the verb: `starci app db new <kebab-name> [--json]`. */
 /** The flags of `starci app db new <kebab-name>`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--json'], value: ['--database'] };
+export const SPEC: FlagSpec = { boolean: ['--contract', '--json'], value: ['--database'] };
 
 export function dbNewMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({
     label: 'starci app db new', name: 'db new', code: 'DB_USAGE', io, argv, spec: SPEC,
     run: (ctx, flags, positional) => {
       if (positional.length !== 1) throw refusal('DB_USAGE', 'db new takes exactly one migration name');
-      return newMigration(ctx, positional[0], flags.database as string | undefined);
+      return newMigration(ctx, positional[0], flags.database as string | undefined, flags.contract === true);
     },
   });
 }

@@ -78,7 +78,7 @@
 //   starci app ci secret set <NAME> [--from-custody] [--env E | --dependabot] [--repo owner/name] [--execute]  stdin or the explicit service custody binding; dry until --execute.
 //   starci app ci var set <NAME> [--env E] [--value v] [--execute] | var sync [--execute] | verify [--json] | local [--execute]
 //                                            declared GitHub CI custody; verify compares names, scopes and public values; local prints the CI plan, --execute runs it.
-//   starci app db new <name> | baseline | restamp --map <restamp.yaml> | migrate | bootstrap --db-url-env <SUPERUSER_URL_ENV> [--database a,b] | adopt [--image <ref>] | post-cutover | dump | size | restore <file> | drift   [--database <name>] [--db-url-env <NAME>]
+//   starci app db new [--contract] <kebab-name> | baseline | restamp --map <restamp.yaml> | migrate | bootstrap --db-url-env <SUPERUSER_URL_ENV> [--database a,b] | adopt [--image <ref>] | post-cutover | dump | size | restore <file> | drift   [--database <name>] [--db-url-env <NAME>]
 //                                            adopt takes over a database another tool built: it refuses unless the live schema equals bootstrap + baseline, then runs the bootstrap, creates the history table and
 //                                            records the baseline applied (dry run by default, --execute applies); the psql and pg_dump of every db verb run from the pinned postgres image when the host has none.
 //                                            bootstrap is the SUPERUSER step (roles of the selected databases + the shared auth/storage/extensions objects of db/bootstrap.sql), idempotent, dry run by default; migrate refuses a fresh database until it ran (DB_SHARED_BOOTSTRAP_MISSING).

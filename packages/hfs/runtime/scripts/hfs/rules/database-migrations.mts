@@ -628,7 +628,7 @@ function destructiveObjectFinding(unit: MigrationUnit, object: Parsed, contract:
     return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} drops ${object.name}, replaced by ${replacement.creator}, but ${reader.file} still reads column ${column}, which the new ${object.leaf} lacks`, { line: object.line, object: object.name, reference: reader.file, column });
   }
   const reason = reference && contract ? `${reference.file} still references this object; remove the reference before the contract migration${object.kind === 'table' ? `, or, when a later migration creates ${object.leaf} anew, mark that migration with the comment line "-- replaces: ${object.leaf}"` : ''}`
-    : 'use a *_contract_* migration after the application stops using this object';
+    : 'use a *_contract_* migration (`starci app db new --contract <kebab-name>`) after the application stops using this object';
   return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} destructively changes ${object.name}; ${reason}`,
     { line: object.line, object: object.name, ...(reference ? { reference: reference.file } : {}) });
 }
