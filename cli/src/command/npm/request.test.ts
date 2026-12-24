@@ -127,7 +127,7 @@ void test("the folder to measure lies in the command's own", (t) => {
     assert.equal(of(join(root, "be")), join(root, "be"))
     assert.equal(of("."), root)
     assert.equal(of("..be"), join(root, "..be"), "a name that only starts with two dots")
-    for (const outside of ["..", "../other", join(root, "..", "other"), `${root}-2`]) assert.throws(() => of(outside), refusal("RUN_WORKLOAD_OUTSIDE"), outside)
+    for (const outside of ["..", "../../other", join(root, "..", "other"), `${root}-2`]) assert.throws(() => of(outside), refusal("RUN_WORKLOAD_OUTSIDE"), outside)
 })
 
 void test("npmExec runs node <file> on this Node with no npx between, with the caller's own bounds, and returns the output without printing it", async (t) => {

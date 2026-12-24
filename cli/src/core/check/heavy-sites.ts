@@ -28,8 +28,8 @@ const HEAVY_TOOL = /["'`/](?:npm|npx|tsc|eslint|jest|vitest|playwright|next|webp
 /** A container build or run: docker, or the client uat.ts `dockerBin` names. */
 const CONTAINER = /^\w+\(\s*(?:"docker"|dockerBin\(\)),\s*(?:\[\s*"(?:build|buildx|run|compose)"|args\b)/u
 
-/** The runners, the one door, what its specs stand on, and the samples of this check's own spec. */
-const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "command/check/heavy-sites.test.ts"])
+/** The runners, the one door, what its specs stand on, and the specs whose samples are such starts. */
+const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "command/check/heavy-sites.test.ts", "command/check/structure-lint.test.ts"])
 
 /** A tool its call names outright; docker only with a subcommand named beside it. */
 const NAMED_TOOL = /^\w+\(\s*(?:"(?!docker")[\w.-]+"|(?:"docker"|dockerBin\(\)),\s*\[\s*"[\w-]+")/u
