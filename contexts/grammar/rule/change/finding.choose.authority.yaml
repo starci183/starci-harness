@@ -10,7 +10,7 @@ rows:
       anything else, and always when it breaks a written rule, can be measured (contrast, overflow, a target too small), sets two or more strong colours against each other in one
       part, or has a colour that carries no meaning
     then: plain, the agent does it and says so
-why: Two more need the owner's yes and no picture, a new check (CONTRIB-10) and a new dependency (CONTRIB-14).
+why: Two more need the owner's yes and no picture, a new check (`update/rule/new-check`) and a new dependency (`update/rule/dependency`).
 held: [review]
-see: [update.ask-owner]
-view: { page: update/grammar/README.md, heading: Who decides, order: 20 }
+see: [update/rule/owner-question]
+view: { page: change.md, heading: Who decides, order: 20 }

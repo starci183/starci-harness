@@ -1,0 +1,10 @@
+ask: What does each folder of the harness hold?
+rows:
+  - { when: "`cli/`", then: "the one CLI, `starci`, published as `starci-harness`" }
+  - { when: "`contexts/`", then: "what an agent has to know, one yaml file a question" }
+  - { when: "`skills/`", then: "the order of steps of one job, called by name" }
+  - { when: "`packages/`", then: "the `@starci` packages apps install" }
+  - { when: "`infra/`", then: "what is put on a machine: roles, services, catalog, server stacks" }
+  - { when: "`.config.example/`", then: "examples of the built-in settings" }
+  - { when: "`charts/` and `images/`", then: "Helm charts and service images" }
+held: ["starci check shape: `contexts/hfs/harness.yaml` says which file may lie where"]

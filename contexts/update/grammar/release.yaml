@@ -1,8 +1,5 @@
-id: update.grammar.release
-title: Release a Grammar change
 ask: What do I do when I raise the version of a Grammar package or write its CHANGELOG?
 answer: A Grammar change is a patch, written once for the app that will take it.
-when: a lane that changed a Grammar package is ready for its gate
 paths: [packages/grammar/package.json, packages/grammar/CHANGELOG.md, packages/eslint-grammar/package.json, packages/eslint-grammar/CHANGELOG.md]
 do:
   - Raise the patch of each package whose content you changed, in the lane's last commit. The two packages (`@starci/grammar`, `@starci/eslint-grammar`) share the minor line; each
@@ -11,7 +8,7 @@ do:
     component that draws it. `Added:` and `Fixed:` take one sentence each. `App follow-up:` comes last, for each name gone the old form, the new form and the edit, or `none`."
   - Raise a minor only when the lint package and the Grammar must not be mixed with the line before. It moves the family's peers and the pinned range, so `@starci/hfs`, the canons
     and the CLI go with it.
-  - On a new `@starci/hfs` minor, release `@starci/eslint-grammar` as a patch whose peer names the new line, in the commit that raises hfs (CONTRIB-20). A change cut on an older
+  - On a new `@starci/hfs` minor, release `@starci/eslint-grammar` as a patch whose peer names the new line, in the commit that raises hfs (`harness/publish/family`). A change cut on an older
     hfs line serves that line only.
 never:
   - "a removal held back for a minor, or hidden in a `Fixed:` line; an app pins one exact version, so nothing reaches it until its own lane reads the entry"
@@ -23,4 +20,3 @@ held:
   - "R15: an app's pins"
   - "PUBLISH_LOCAL_PEER_LINE, PUBLISH_LOCAL_PEER_ORPHAN: a local build on another hfs line"
   - "review: patch or minor, and what the entry says"
-view: { order: 120 }

@@ -1,0 +1,13 @@
+ask: Which action waits for the owner's yes?
+answer: The first row that holds decides. A yes is for the exact thing shown and lasts while its scope stays; silence, a question and a called skill grant none.
+rows:
+  - { when: "releasing, publishing through CI or deploying a green release, by the role that holds it", then: "do it: a release never stalls while the owner sleeps" }
+  - { when: "an exception of an hfs rule, a major change of the app manifest", then: wait }
+  - { when: "`--execute` on a managed server that serves customers", then: wait }
+  - { when: "restoring data, or rolling back over a window in which data is lost", then: wait }
+  - { when: "`starci release publish --execute` from a workstation", then: "wait: CI publishes, the workstation is the fallback" }
+  - { when: "a post, a message, a setting, a secret or a server step the release flow does not define", then: wait }
+  - { when: anything inside your lane, then: do it }
+why: A red check is fixed, never released past; a failed step pushes nothing past itself and reaches the owner's channel as a failure, never as a question.
+held: [review]
+see: [every-task/role, release, update/rule/owner-question]

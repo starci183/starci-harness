@@ -1,0 +1,7 @@
+ask: What does a command protect by itself, and what do the contexts decide?
+answer: "What a caller can forget and the machine or the data would pay for lives in the command: the memory pool, the record of a run, the refusal to delete a volume, the dry run before `--execute`.
+  Which command, when and in which order lives in contexts/ and skills/."
+never:
+  - refuse because another command should have run first, unless its own work would break without it
+held: [review]
+code: HARNESS-CLI-8

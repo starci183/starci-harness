@@ -1,0 +1,4 @@
+ask: In which tense is a rule written?
+answer: "As the tree is now. Nothing is defined by what it replaced; history, dates and who asked for it live in git, and a CHANGELOG entry says what changed."
+held: [review]
+code: CONTRIB-5

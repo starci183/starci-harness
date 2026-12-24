@@ -1,9 +1,7 @@
-id: constraints.judge-screen
 when: you judge the picture of a screen somebody else built
 needs:
-  - { need: "the order of looking: the picture before its record", where: [contexts/ui/audit.md] }
-  - { need: "what the page is for", where: ["<app>/gallery/shapes/pages/<Name>/shape.yaml"] }
-  - { need: "what counts as a fault, and with which number", where: [contexts/ui/proof.md, contexts/ui/proof/thresholds.yaml, ui] }
-  - { need: "the look the app's family gives it", where: [grammar] }
-  - { need: "where a finding is mended: page, Grammar, rule or sample data", where: [finding.choose.root] }
-order: 30
+  - { know: "what the page is for, and who opens it", where: app, missing: stop }
+  - { know: "the order of looking, and what counts as a fault", where: ui/judge, missing: stop }
+  - { know: "how the app's family draws what stands there", where: grammar, missing: stop }
+  - { know: "the faults that come back, and where each is mended", where: update/grammar, missing: leave }
+  - { know: "the steps and their commands: which pictures to open, and how a verdict is recorded", where: media/ui-change, missing: stop }

@@ -1,9 +1,0 @@
-id: index.release
-title: Release
-covers: from a green `dev` to a tag, CI, staging and production
-not: the machine it runs on (Machines)
-order: 90
-read:
-  - { open: skills/release/SKILL.md, for: "the steps of a release" }
-  - { open: skills/deploy/SKILL.md, for: "the steps of a deploy" }
-  - { open: contexts/project/cicd.md, for: "the pipeline: triggers, environments, rollback; open the section" }

@@ -1,0 +1,4 @@
+ask: What do I never do in a checkout that holds somebody's uncommitted work?
+answer: "`git stash`, `reset --hard`, `checkout -- .`, `clean -f`, a force push or a branch switch. Work in a worktree of your own."
+held: [review]
+code: CONTRIB-16

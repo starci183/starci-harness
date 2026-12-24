@@ -1,0 +1,13 @@
+ask: How is a scene shot?
+do:
+  - "Open the route once off camera; the first compile of a dev server shows skeletons."
+  - Start a real flow off camera and film from the screen the viewer should see.
+  - "Record one small clip a scene at 1440×810, with mouse moves, clicks and drags in the event log: `<film>-<scene>.webm`, an extra one `<film>-pl-<feature>.webm`, each with a `.png` still."
+  - Show every clip to the owner before any voice. A bad clip is shot again.
+never:
+  - "a click that writes (approve, post, pay), unless the owner approved that write for that scene"
+  - "a terminal, unless the scene is about it"
+  - a clip patched instead of shot again
+held: [review]
+code: FILM-2
+see: [every-task/public-action]

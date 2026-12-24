@@ -1,8 +1,5 @@
-id: update.harness.mend-a-miss
-title: Mend a rule that was missed
 ask: What do I do when a brief, a plan, an answer or a change went against a rule the tree holds?
-answer: Whoever finds it mends its cause in the change that mends the damage; a lessons note is not a repair (CONTRIB-7).
-when: you find that somebody missed a rule that was written down
+answer: Whoever finds it mends its cause in the change that mends the damage; a lessons note is not a repair (`update/rule/feedback`).
 do:
   - part: nobody opened it
     steps:
@@ -12,12 +9,11 @@ do:
       - Add the need to `contexts/constraints/<job>.yaml`, with the place that answers it.
   - part: the index did not lead to it
     steps:
-      - Say it in the words of the task, in `when` of the job, in the line of the domain in `contexts/index/part/`, or in the `ask` of the truth.
+      - Say it in the words of the task, in `when` of the job, in the `about.yaml` of its folder, or in the `ask` of the truth.
   - part: no check refused the mistake
     steps:
-      - Widen a general check that should have caught it. A new check needs the owner (CONTRIB-10); without one the rule stays held by review.
+      - Widen a general check that should have caught it. A new check needs the owner (`update/rule/new-check`); without one the rule stays held by review.
   - part: a brief said it from memory, wrongly
     steps:
-      - Mend the brief; a requirement names the id and the file it was read in (`contexts/harness/rules.md` rule 7).
+      - Mend the brief; a requirement names the file it was read in (`every-task/needs`).
 held: [review]
-view: { order: 60 }

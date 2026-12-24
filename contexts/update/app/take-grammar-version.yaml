@@ -1,8 +1,5 @@
-id: update.app.take-grammar-version
-title: An app takes a new Grammar version
 ask: What more do I do when an app takes a new version of the Grammar?
-answer: Look. Green types say that nothing is missing, not that it looks right. The lane, the registry, the edits and the way back to npm are `update.app.take-version`.
-when: an app raises `@starci/grammar`, `@starci/eslint-grammar` or `@starci/stylelint-canon`
+answer: Look. Green types say that nothing is missing, not that it looks right. The lane, the registry, the edits and the way back to npm are `update/app/take-version`.
 paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
 edits: ["@starci/grammar", "@starci/eslint-grammar", "@starci/stylelint-canon"]
 do:
@@ -21,7 +18,7 @@ do:
     steps:
       - "The same, or better: a review round records the new picture."
       - "Worse, because this page used the part wrongly: mend the page in this lane."
-      - "Worse, the same way on every page: `root: grammar` (`update.grammar.mend-a-finding`); the app keeps its old version until the Grammar is mended."
+      - "Worse, the same way on every page: `root: grammar` (`update/grammar/mend-a-finding`); the app keeps its old version until the Grammar is mended."
       - "Another look, neither right nor wrong: before and after at 390 to the owner, once for all pages."
 never:
   - a local style, wrapper or `Fragment` that brings the old look back
@@ -30,4 +27,3 @@ why: "`UI_REVIEW_DUE` never blocks, and it speaks only of a page whose own code 
 held:
   - "the type check and lint: the edits"
   - "review: that somebody looked, at 390 and in dark"
-view: { order: 20 }

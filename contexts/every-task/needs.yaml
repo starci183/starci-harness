@@ -1,0 +1,10 @@
+ask: What must I have before I start to make something?
+answer: Every need of `contexts/constraints/<job>.yaml` settled, in a table in your plan. Each ends in one of three ways, and one part found (a button, a field) settles no other.
+rows:
+  - { when: "a file you opened answers it", then: "found: name the file" }
+  - { when: "a truth says so in `free`", then: "free: choose what it lets you choose, within its bounds, and ask nobody" }
+  - { when: "neither, after the places of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` in the constraint asks before any work; `missing: leave` does the
+      rest, leaves that piece out and names it in the report with the question that would close it" }
+why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
+held: [review]
+see: [update/harness/write-a-truth, update/harness/mend-a-miss]

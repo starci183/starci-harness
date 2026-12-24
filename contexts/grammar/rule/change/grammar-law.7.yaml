@@ -3,5 +3,5 @@ ask: Where is the look of a component written?
 scope: every grammar
 answer: Only in its own CSS section, which sets its paint, edge, corner, type and shadow. A parent changes a child only through a context or a fact the child reads.
 held: ["starci-grammar/component-owns-look: `npm run lint` of the package"]
-see: [host.owner]
-view: { page: update/grammar/README.md, heading: The Grammar laws, order: 7 }
+see: [grammar/rule/host/host.owner]
+view: { page: change.md, heading: The Grammar laws, order: 7 }

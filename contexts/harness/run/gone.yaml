@@ -1,0 +1,8 @@
+ask: When is the process of a run proven gone?
+answer: "Any one of the first three rows proves it. Ask for the starts of all rows in one call (`processStarts`), since each call starts a PowerShell on Windows."
+rows:
+  - { when: its pid is not alive, then: gone }
+  - { when: "the process with that pid started more than 2 seconds after the recorded start", then: "gone, unless the host's boot time moved by the same amount: then the clock was set" }
+  - { when: "the host tells no start, and its boot time reads more than 5 minutes after `boot`", then: gone }
+  - { when: the question itself failed, then: "nothing is proven; ask again" }
+held: [cli/src/shared/process-table.ts]

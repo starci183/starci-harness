@@ -1,0 +1,10 @@
+ask: May something of one app stand in the harness?
+answer: "No source of this repository names or encodes one app: no product name, no provider an app integrates, no business rule, and no check, template, fixture or example whose only reason is one app."
+rows:
+  - { when: "a second, unrelated app would use it unchanged", then: "it belongs here, in neutral words (`an app`, `item`, `gateway`); a runtime mechanism goes to a package, `update/rule/runtime-capability`" }
+  - { when: "only this app needs it", then: "it lives in the app: its checks in its `ext/` folder, its words, data model and rules in `.starcistacks/concepts`. The harness gains at most the hook the app
+      plugs into" }
+  - { when: "it is the name `nivoos`", then: "it may stand here: an SDK other businesses build on" }
+why: A business word in a shared rule makes every other app inherit one app's decisions, and an agent reads an example as the law. A list of forbidden words would itself be an app's business.
+held: [review]
+see: [project/concept, lane/lint]

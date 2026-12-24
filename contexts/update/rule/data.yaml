@@ -1,0 +1,4 @@
+ask: Where does a number or a setting of the harness live?
+answer: "Once, in the YAML the CLI validates (`infra/`, `contexts/checks/`), and no prose repeats it. A key no code reads is deleted."
+held: [review]
+code: CONTRIB-9

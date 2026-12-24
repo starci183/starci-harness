@@ -5,5 +5,5 @@ answer: >-
   Say what the component may hold and where it may sit, then make the wrong form fail, a type first, then lint, then a development throw from context, then a DNA law. A surface reads
   the surface context itself; depth is never a prop. When the usual caller is a wrapper in another file, a lint of one file is not enough, so the case joins the render graph.
 held: ["FE_SURFACE_NESTING: R356", review]
-see: [card.no-nesting, grammar-law.4]
-view: { page: update/grammar/README.md, heading: The tiers, order: 55 }
+see: [grammar/rule/scan/card.no-nesting, grammar/rule/change/grammar-law.4]
+view: { page: change.md, heading: The tiers, order: 55 }

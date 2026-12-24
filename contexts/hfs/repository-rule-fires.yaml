@@ -1,0 +1,28 @@
+ask: What do I do when a rule about the repository, its tools, branches or records fires?
+answer: "What the rule protects, then the repair. The law itself is one sentence in `contexts/hfs/rules.yaml`."
+rows:
+  - { when: "R07, the Work in `.starcistacks` stays product records", then: "Move agent or session data out of `.starcistacks`; its concepts, brand, writing rules and Master Plan hold product records only." }
+  - { when: "R385, `scripts/` stays standing tooling", then: "Delete the one-off codemod or fix script; only tooling the app keeps running is committed." }
+  - { when: "R225, the hook model", then: "Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy." }
+  - { when: "R03, the tree holds only declared things", then: "Track the file under a slot, or add it to `.gitignore` through the managed block." }
+  - { when: "R04, the shared ignore list", then: "Run `starci app check` and apply what it shows; write nothing of your own inside the managed `.gitignore` block." }
+  - { when: "R13, no commit skips the gate", then: "Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`." }
+  - { when: "R14, one version per dependency", then: "Align the versions or the root overrides; use npm only." }
+  - { when: "R15, canon packages match their pins", then: "Change the pin in `contexts/stack/pins.yaml` or the dependency, not both silently." }
+  - { when: "R24, the architecture machine reads the repository", then: "Fix `hfs.json` so the machine sees files; zero analysed files is red." }
+  - { when: "R104, findings are fixed, not hidden", then: "Delete the suppression file, script or option and fix the finding in code." }
+  - { when: "R143, the monorepo shape", then: "Declare the workspaces, an exact `packageManager`, the pinned turbo and one root lockfile." }
+  - { when: "R146, each workspace declares what it imports", then: "Add the import to that workspace's `package.json`; the app root declares no workspace package." }
+  - { when: "R270, documentation is true", then: "Correct or delete a cited path, script, verb, environment key or rule id that does not exist." }
+  - { when: "R282, the repository stays small", then: "Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets." }
+  - { when: "R395, every app carries a screenshot gallery", then: "Run `starci app check` and apply what it shows for `gallery/`; every route of the front end has a screen, or a reasoned exclusion in `gallery/routes.json` (`media/gallery`)." }
+  - { when: "R437, the brand sheet and the prompts of the AI images", then: "A prompt file records the version of the base it names, a subject, and a prompt that starts with the base, as `starci app draw` writes it (`media/brand`)." }
+  - { when: "R314, navbar control size", then: "Use one control height and one icon size per region from the Grammar scale." }
+  - { when: "R315, navbar order", then: "Order the cluster language, theme, notifications, account, each from the Grammar." }
+  - { when: "R316, no bottom tabs", then: "Keep the Grammar shell's navigation on every viewport; the only bottom bar is the Grammar `BottomNav` as the `compactNavigation` of a `WorkspaceShell`; draw no other bottom tab bar." }
+  - { when: "R343, the check cache is trusted only at its base", then: "Re-run the check and commit the computed cache; never edit a record." }
+  - { when: "R378, a branch profile lowers only the polish gates", then: "Lower only lint, sonar or codecov, on `dev`; keep every safety gate blocking and never declare main." }
+  - { when: "R379, a report branch never raises lint (the lint ratchet, PROJECT-LINT-2)", then: "Fix the new lint findings of the files you touched; leave their older ones and every untouched file to the report." }
+  - { when: "R387, a report branch never loosens new code: an ESLint error on a changed line and a predicted new-code coverage below main's minimum block (PROJECT-LINT-2)", then: "Fix the lint of the lines you changed and cover them with unit specs; old findings on untouched lines stay in the report." }
+  - { when: "R388, an app keeps main and dev", then: "Merge the work into dev, push dev, fast-forward main to dev and release with `release push`; never commit on main." }
+held: ["`contexts/hfs/rules.yaml`: the enforcers of each"]

@@ -1,0 +1,7 @@
+ask: In which form do I ask the owner?
+rows:
+  - { when: "the answer depends on how something looks or fits together: options, a flow, an architecture, before and after", then: "a picture: the options side by side, the one you
+      recommend marked, then one short question. A widget or an Artifact in Claude, an attached image or a small HTML page in Codex or ChatGPT" }
+  - { when: "a yes or no, a go-ahead, a step with a credential", then: words are enough }
+why: An owner decides faster and more surely on a picture than on its description.
+held: [review]

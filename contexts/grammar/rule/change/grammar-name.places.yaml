@@ -9,5 +9,5 @@ rows:
   - { when: "`packages/hfs`, `packages/gallery`, `cli/src`, `skills`", then: "rules, slots, runtime data, code, steps" }
   - { when: "`contexts`", then: "`grammar/` with its families, `ui/components`, `ui/pick`" }
 held: [review]
-see: [update.grammar.remove-or-rename]
-view: { page: update/grammar/README.md, heading: Where things live, order: 61 }
+see: [update/grammar/remove-or-rename]
+view: { page: change.md, heading: Where things live, order: 61 }

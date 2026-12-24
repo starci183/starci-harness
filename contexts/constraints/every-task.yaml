@@ -1,8 +1,7 @@
-id: constraints.every-task
 when: you start any task
 needs:
-  - { need: "what your role may do, and what waits for the owner", where: [contexts/authority/README.md, contexts/harness/rules.md] }
-  - { need: "in an app, its components, its ports and the gates it declares off", where: ["<app>/.starcistacks/application-stacks.yaml"] }
-  - { need: "in an app, how the unit you touch runs", where: ["<app>/.starcistacks/<env>/<stack>/README.md"] }
-  - { need: "in an app, its terms and conventions", where: ["<app>/.starcistacks/concepts/README.md"] }
-order: 10
+  - { know: "what this role may edit, commit, push and publish, and what waits for the owner", where: every-task, missing: stop }
+  - { know: "the rules no task may bend", where: every-task, missing: stop }
+  - { know: "what the app declares about itself: its gates, components, ports and the runbook of each unit you touch", where: app, missing: stop }
+  - { know: "the concept of every folder you touch, and the conventions of the app", where: app, missing: stop }
+  - { know: "which command does a step, and when none may be picked", where: every-task, missing: stop }

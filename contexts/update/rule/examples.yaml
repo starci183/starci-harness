@@ -1,0 +1,4 @@
+ask: May the harness ship an example app?
+answer: "No example app and no `examples/` tree. A behaviour is proved by its spec, and by a run of the built CLI against a scratch repository."
+held: [review]
+see: [update/rule/proof]

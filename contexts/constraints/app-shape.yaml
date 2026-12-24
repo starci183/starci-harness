@@ -1,11 +1,12 @@
-id: constraints.app-shape
 when: you change what an app is made of (a service, a port, a database, a secret, a folder, a concept, its documentation)
+paths: ["<app>/.starcistacks/**", "<app>/hfs.json"]
 needs:
-  - { need: "which component, environment and port it touches, and what the manifest says of them", where: ["<app>/.starcistacks/application-stacks.yaml", contexts/project/stacks.md] }
-  - { need: "whether the server already shares that service", where: [contexts/project/shared-services.md] }
-  - { need: "for data: where it is seeded, how it is copied and how it comes back", where: [contexts/project/data.md] }
-  - { need: "for a secret: its name, who holds it and who reads it", where: [contexts/project/secrets.md] }
-  - { need: "where the new file lies, and whether the layout allows it", where: [project, contexts/hfs/README.md] }
-  - { need: "what it changes in production", where: [contexts/project/production.md] }
-  - { need: "which concept or page of the app has to say it", where: [contexts/project/work.md, contexts/project/docs.md] }
-order: 60
+  - { know: "what the new part is for, and that nothing the app has does it already", where: app, missing: stop }
+  - { know: "what an app may be made of, and how a unit is declared for each environment", where: project/stacks, missing: stop }
+  - { know: "its port, its secrets by name and who holds each, and what CI must hold for it", where: project/secrets, missing: stop }
+  - { know: "which hosts and routes it adds, and which of them the ingress publishes", where: project/ingress, missing: stop }
+  - { know: "the remote service it calls, its owner and its credential", where: project/stacks, missing: stop }
+  - { know: "the data it is born with, and how that data is kept, copied and brought back", where: project/data, missing: stop }
+  - { know: "what the unit takes from the server: monitoring, a shared service", where: machine, missing: leave }
+  - { know: "where each new file may lie", where: hfs, missing: stop }
+  - { know: "the steps and their commands: scaffold, add, check", where: project/shape, missing: stop }

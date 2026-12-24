@@ -1,0 +1,4 @@
+ask: What lies directly in cli/src?
+answer: "`command/`, `shared/`, `main.ts` and `registry.ts`, nothing else. A file that fits none of them is part of a command, or several groups use it and it goes to `shared/`."
+held: ["starci check shape: the slots `never.cli-elsewhere` and `never.cli-core`"]
+code: HARNESS-CLI-1

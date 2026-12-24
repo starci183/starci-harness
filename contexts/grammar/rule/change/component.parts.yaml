@@ -2,9 +2,9 @@ id: component.parts
 ask: What ships with a new component?
 scope: every grammar
 answer: >-
-  All of it in one change: its folder; its CSS section; its stories; its role and laws in `contexts/grammar/role/` and `law/`; its row of a choice (`contexts/ui/pick/index.yaml`), since a
+  All of it in one change: its folder; its CSS section; its stories; its role and laws in `contexts/grammar/role/` and `law/`; its row of a choice (`contexts/ui/pick/`), since a
   component without one has no job; its file in `contexts/grammar/vendor/` if it wraps HeroUI; a row in `contexts/ui/components/<role>.md` only for what a type cannot decide; and lint
   only for what a type cannot stop.
 held: [review]
-see: [update.grammar.change-rule]
-view: { page: update/grammar/README.md, heading: A component, order: 32 }
+see: [update/grammar/change-rule]
+view: { page: change.md, heading: A component, order: 32 }

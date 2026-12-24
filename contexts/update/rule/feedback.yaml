@@ -1,0 +1,9 @@
+ask: What becomes of feedback or a decision of the owner?
+answer: "A code change that removes the cause, or the rule rewritten in its one place, as what holds now. A question that still waits for the owner stays in the report of the lane that met it."
+never:
+  - a check written for that one case
+  - a log of decisions, a lessons section or a design document beside the owner of the fact
+  - a rule that cites a ruling, a log or a date
+held: [review]
+code: CONTRIB-7
+see: [update/harness/mend-a-miss, update/rule/new-check]

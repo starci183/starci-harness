@@ -1,11 +1,12 @@
-id: constraints.back-end
 when: you write back-end code or its tests
+paths: ["<app>/be/**/*.ts"]
 needs:
-  - { need: "the business rule: its terms, its limits and who decides", where: ["<app>/.starcistacks/concepts/README.md"] }
-  - { need: "who may call it, and what they send and get", where: [contexts/code/be/api-auth.md, contexts/code/be/api.md] }
-  - { need: "the data it reads and writes, and who owns that data", where: [contexts/code/be/persistence.md, contexts/project/data.md] }
-  - { need: "what happens when it fails, runs twice or runs beside itself", where: [contexts/code/be/README.md, contexts/code/be/error.md] }
-  - { need: "what it calls outside the app, by the current documentation of that provider", where: [contexts/project/work.md, contexts/code/be/resilience.md] }
-  - { need: "which slot each file lies in, and the topics that slot names", where: [contexts/project/anatomy-be.md, code, project] }
-  - { need: "what proves it", where: [contexts/code/be/test.md, contexts/code/shared/test.md] }
-order: 40
+  - { know: "the business rule: its terms, its limits and who decides", where: app, missing: stop }
+  - { know: "who may call it, and what they send and get", where: code/be, missing: stop }
+  - { know: "the data it reads and writes, and who owns that data", where: code/be, missing: stop }
+  - { know: "what happens when it fails, runs twice or runs beside itself", where: code/be, missing: stop }
+  - { know: "which file each part lies in", where: hfs, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
+  - { know: "what proves it", where: code/shared/test, missing: stop }
+  - { know: "how a change of the data model is migrated", where: project/data, missing: stop }
+  - { know: "the steps and their commands: checking while you edit, before a commit, before a push", where: lane/check, missing: stop }

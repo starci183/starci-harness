@@ -1,0 +1,3 @@
+ask: May two agents work in one checkout?
+answer: "No. Parallel agents and tools each write in their own checkout, and two agents never write the same file. A defect you find outside your paths goes into your report."
+held: [review]

@@ -1,0 +1,14 @@
+ask: Why does the release of the harness refuse a version?
+answer: "It refuses before anything reaches npm. Mend it in the next commit."
+rows:
+  - { when: "`RELEASE_VERSION_NOT_BUMPED`", then: "the package changed and its version is on npm already: raise it. Specs do not count" }
+  - { when: "`RELEASE_UNCHANGED_UNDER_NEW_VERSION`", then: "a new number with the content of the newest one; it is left out" }
+  - { when: "`RELEASE_DEPENDENCY_SKEW`, `RELEASE_DEPENDENCY_UNPUBLISHED`", then: "it requires a sibling at a version its folder does not hold, or one npm neither has nor gets in this run" }
+  - { when: "`RELEASE_SIBLING_NOT_IN_TRAIN`", then: "you named a package and left out a sibling it needs" }
+  - { when: "`RELEASE_PIN_UNPUBLISHED`", then: "the stack pins a version npm lacks and this run does not publish" }
+  - { when: "`RELEASE_PEER_RANGE_EXCLUDES_PIN`", then: "a peer range shuts out the pinned sibling; an app would fail `npm ci` with ERESOLVE" }
+  - { when: "`RELEASE_PUBLISH_SHAPE`", then: "a `file:`, `link:` or `workspace:` specifier, or a private sibling, would ship" }
+  - { when: "`CLI_PIN_SKEW`", then: "the CLI requires a `@starci` package at another version than its pin; `check pins` is only pending while npm still lacks that version" }
+  - { when: "`CLI_PACK_BROKEN`", then: "the packed CLI does not start on what its manifest pins" }
+  - { when: "`PUSH_ANCHORS_RED`", then: "a context names an id or a file that does not exist: `starci contexts anchor`" }
+held: [cli/src/core/release/, starci check pins]

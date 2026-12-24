@@ -1,18 +1,15 @@
-id: update.grammar.change-look
-title: Change how a component looks
 ask: What do I do when I change how a component looks?
 answer: Change it in the component's own section, see it at phone width in both families and both modes, and look where the part is used.
-when: you touch CSS or the markup that lays a component out
 paths: ["packages/grammar/src/common/*.css", "packages/grammar/src/core/look-*.css", "packages/grammar/src/offset-pop/*.css"]
 do:
   - Write only in the component's own section of `src/common/styles.css` or of its `components-<group>.css`, selected by its own class or by a stamp it sets on itself. A
-    departure of one family is `update.grammar.change-family`.
-  - "When a parent must change a child, `host.owner` says how. As `IconTile` in a marker: the parent renders `<MarkerContext.Provider value={true}>`, the child stamps
+    departure of one family is `update/grammar/change-family`.
+  - "When a parent must change a child, `grammar/rule/host/host.owner` says how. As `IconTile` in a marker: the parent renders `<MarkerContext.Provider value={true}>`, the child stamps
     `data-grammar-in-marker` from `useContext(MarkerContext)`, and its own section holds `.starci-core-icon-tile[data-grammar-in-marker]`."
   - "Look in Storybook at 390 wide first, then wide; Core and Offset Pop; light and dark; the longest text, an empty value, a large count; and in a card, a pane and a row. Add
-    what no story draws yet (`update.grammar.prove-and-review`)."
-  - Read the last changes to the same part in the CHANGELOG. If your fix undoes one of them, neither found the cause (`update.grammar.mend-a-finding`).
-  - In a lane of the app that reported it, install the local build (`contexts/authority/packages.md`) and shoot the shapes that draw the part. A shape that got worse stops the
+    what no story draws yet (`update/grammar/prove-and-review`)."
+  - Read the last changes to the same part in the CHANGELOG. If your fix undoes one of them, neither found the cause (`update/grammar/mend-a-finding`).
+  - In a lane of the app that reported it, install the local build (`package/registry/install`) and shoot the shapes that draw the part. A shape that got worse stops the
     change. Other apps look when they take the version.
   - Rewrite the truths that say something about the look, in `role/` and in the family's `look/`.
 never:
@@ -24,4 +21,3 @@ held:
   - starci-grammar/spacing-scale
   - starci-grammar/soft-ground
   - "review: the own section, the widths, dark and the neighbours"
-view: { order: 50 }

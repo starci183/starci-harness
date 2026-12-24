@@ -1,0 +1,9 @@
+ask: When does a mistake get a new check, lint rule or finding code?
+answer: "Only when all of these hold; otherwise mend the cause, or rewrite the general rule. A command may always refuse bad input of its own."
+rows:
+  - { when: "it is a broad class of bug, said without naming one app, file, component or literal", then: go on }
+  - { when: it came back in more than one place or app, then: go on }
+  - { when: "an existing check can be made wider to cover it", then: "widen that one, no new code" }
+  - { when: none can, then: "ask the owner; the commit records the yes" }
+held: [review]
+code: CONTRIB-10

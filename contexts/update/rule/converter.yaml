@@ -1,0 +1,5 @@
+ask: How does an app get into a new form?
+answer: "The check says what is wrong and what is expected, and the agent edits the app's code. No command converts an app or brings its files in line with a template, and no message, document or plan
+  offers one. Database migrations are not meant: they change data."
+held: ["cli/src/command/check/registry.test.ts: a command or flag named after migrating or syncing", review]
+see: [harness/cli/app-code]

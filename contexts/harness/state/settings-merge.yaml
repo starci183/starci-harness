@@ -1,0 +1,3 @@
+ask: How does a private setting change a default?
+answer: "The CLI loads the built-in default (`cli/src/core/config/defaults.ts`), then the file of the same name in `.config/`. Mappings merge key by key; a list replaces the whole list."
+held: [cli/src/core/config/runtime-config.ts]

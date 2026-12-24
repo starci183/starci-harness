@@ -6,4 +6,4 @@ rows:
   - { when: the place knows it, then: a context the parent provides and the child reads }
   - { when: the developer prefers it, then: nothing; mend the default }
 held: [review]
-view: { page: update/grammar/README.md, heading: A prop, order: 40 }
+view: { page: change.md, heading: A prop, order: 40 }

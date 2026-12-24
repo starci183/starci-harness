@@ -1,12 +1,9 @@
-id: update.app.take-version
-title: An app takes a new version
 ask: What do I do when an app takes a new version of the harness or of a @starci package?
 answer: In a lane of its own, from the local registry first, with the changelog as the work list and every edit made by hand.
-when: an app raises `starci-harness` or a `@starci/*` package, or its check is red after somebody did
 paths: ["<app>/**/package.json", "<app>/**/package-lock.json"]
 edits: [starci-harness, "@starci/"]
 do:
-  - Open a lane of the app for this alone (`contexts/authority/lanes.md`).
+  - Open a lane of the app for this alone (`lane/worktree/lane`).
   - Read each CHANGELOG from the version the app has to the one it takes. The `App follow-up:` lines are your work list.
   - "Install from the registry on this machine, `starci npm install-local <package>... --execute`. It raises every exact pin of the package. An app whose `hfs.json` declares
     `deps.devAllowsLocalRegistry` commits these pins and lockfiles on its lane and on `dev`; any other app waits for npm."
@@ -16,11 +13,11 @@ do:
     copied by hand from the text its finding prints, in the commit that raises the version. Then `starci lane gate --push --land`."
   - "Before `main` or a release, go back to npm: `starci npm install-local --restore` in the worktree that ran step 3, then raise each pin to the version npm serves. Another
     worktree has no record to restore; write the pins by hand, delete the lock entries that name the local registry, and install."
-  - Let one app go first. An unclear message or a missing follow-up line it met is mended in the harness (`update.harness.change-rule`) before the next app starts.
+  - Let one app go first. An unclear message or a missing follow-up line it met is mended in the harness (`update/harness/change-rule`) before the next app starts.
 never:
   - a local version on `main`, under a tag or in production
   - a lane that edits the app and the harness at once, or a feature in the same lane
-  - an exception in the app for a rule that is wrong (`update.repair-the-rule`)
+  - an exception in the app for a rule that is wrong (`update/rule/repair-the-rule`)
   - a check record committed from a run made before the code was generated; run it again with `--fresh`
 why: While `dev` holds local pins GitHub cannot reach this machine's registry, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict
   and releases nothing by itself; the gate of the lane is the check until step 6.
@@ -29,5 +26,4 @@ held:
   - "starci app check --push-refs: DEPS_PIN_UNPUBLISHED, DEPS_LOCAL_REGISTRY_COMMITTED and DEPS_LOCK_INTEGRITY on the way to `main` or a tag"
   - "starci app check: the code"
   - review
-see: [update.app.take-grammar-version, contexts/authority/packages.md]
-view: { order: 10 }
+see: [update/app/take-grammar-version, package/registry/install, package/registry/restore]

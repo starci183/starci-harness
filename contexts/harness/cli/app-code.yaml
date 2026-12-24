@@ -1,0 +1,10 @@
+ask: May a command rewrite the files of an app?
+answer: "None converts an app to a new form or brings a file back to a template. The check shows the lines expected and found, and a missing file whole; the agent edits."
+rows:
+  - { when: "`migrate` or `sync` in the name", then: "only where what changes is not code: `app db migrate`, `app data sync`, `app ci var sync`" }
+  - { when: "what is not there yet", then: "`app scaffold` and `app add` create it" }
+  - { when: "`dev sync` and `dev sync-runner`", then: "they bring a dev checkout to origin/dev; a plain run leaves no tracked file changed, a run with `--local` changes pins and lockfiles there and commits
+      nothing" }
+why: A command that rewrites an app hides the edit from whoever has to understand it.
+held: ["cli/src/command/check/registry.test.ts: the commands and flags", "packages/hfs/src/main.spec.mts: the actions behind `starci app`", "review: another name for the same thing"]
+code: HARNESS-CLI-10

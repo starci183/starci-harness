@@ -8,4 +8,4 @@ rows:
   - { when: leaf, then: none beyond the vendor's }
   - { when: block, then: the app's hooks }
 held: [review]
-view: { page: update/grammar/README.md, heading: The tiers, order: 53 }
+view: { page: change.md, heading: The tiers, order: 53 }

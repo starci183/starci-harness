@@ -1,7 +1,5 @@
-id: update.older-versions
 ask: Which other copies of the CLI run beside the one I change?
 answer: The harness checkout, `<lanes>/_cli-current`, the build of every lane and the `starci-harness` each app installed, all at once. They share the settings and
   the worktrees of the host; two whose database has another shape each open a file of their own.
 held: [review]
-see: [update.harness.change-shared-state, contexts/harness/state.md]
-view: { page: README.md, heading: The laws of every change, order: 23 }
+see: [update/harness/change-shared-state, harness/state/store]

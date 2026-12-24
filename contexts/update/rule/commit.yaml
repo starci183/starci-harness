@@ -1,0 +1,4 @@
+ask: How do I commit in the harness?
+answer: "Small commits, hooks on, each message says what the change does. A red CI is the next commit, scoped to the checks `gh run list --commit <sha>` shows red; it blocks no other push."
+held: [review]
+code: CONTRIB-17

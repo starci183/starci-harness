@@ -9,4 +9,4 @@ rows:
   - { when: block, then: "composites and below, never a block" }
 why: "The vendor part is imported rather than a tier climbed: an overlay's body is a frame's, so it needs no exception."
 held: ["FE_GRAMMAR_TIER_DIRECTION: R26"]
-view: { page: update/grammar/README.md, heading: The tiers, order: 52 }
+view: { page: change.md, heading: The tiers, order: 52 }

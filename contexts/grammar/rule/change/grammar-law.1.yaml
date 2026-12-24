@@ -4,4 +4,4 @@ scope: every grammar
 answer: One. Two components that could carry one job become one, in the same change.
 why: The laws are cited by number, "Grammar law 1", from code comments, so a number never moves.
 held: [review]
-view: { page: update/grammar/README.md, heading: The Grammar laws, order: 1 }
+view: { page: change.md, heading: The Grammar laws, order: 1 }

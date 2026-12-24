@@ -10,5 +10,5 @@ why: >-
   A page of raised boxes becomes lines on the ground (page); a notice in a dialog loses its ground (grammar); a failed read stops looking like an alert (law); one family looks
   like the other with outlines because its law forbids any other arrangement (law, and taste).
 held: ["packages/hfs/runtime/scripts/hfs/shape-yaml.mts: an unknown `root`", review]
-see: [update.grammar.mend-a-finding]
-view: { page: update/grammar/README.md, heading: Who decides, order: 21 }
+see: [update/grammar/mend-a-finding]
+view: { page: change.md, heading: Who decides, order: 21 }

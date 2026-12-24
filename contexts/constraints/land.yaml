@@ -1,9 +1,7 @@
-id: constraints.land
 when: you open a lane, check, commit, land, or mend a red check
 needs:
-  - { need: "the lane's name, its folder and the branch it starts from", where: [contexts/authority/lanes.md, contexts/project/branches.md] }
-  - { need: "who else works on the same files, and what is shared", where: [contexts/authority/lanes.md] }
-  - { need: "which checks this change needs, and when they run", where: [contexts/checks/README.md] }
-  - { need: "for a red check: the rule behind it, and that the cause is mended and not the gate", where: [contexts/hfs/rules.yaml, contexts/project/lint.md] }
-  - { need: "the steps to a removed worktree", where: [lanes] }
-order: 100
+  - { know: "the name of the lane, its folder, its branch and its locks", where: lane, missing: stop }
+  - { know: "which checks have to be green, and when each runs", where: lane/check, missing: stop }
+  - { know: "who may push, and what a role never does", where: every-task, missing: stop }
+  - { know: "for a red check, the rule behind it", where: hfs, missing: leave }
+  - { know: "the steps and their commands: open, install, check, gate, land, remove", where: lane, missing: stop }

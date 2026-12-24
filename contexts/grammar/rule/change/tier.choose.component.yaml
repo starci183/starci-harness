@@ -9,5 +9,5 @@ rows:
   - { when: it is one element or one vendor part, then: leaf }
   - { when: it reads data through hooks (apps only), then: block }
 held: ["FE_GRAMMAR_TIER_STAMP: the folder (R26)"]
-see: [tier.content, tier.imports, tier.state]
-view: { page: update/grammar/README.md, heading: The tiers, order: 50 }
+see: [grammar/rule/change/tier.content, grammar/rule/change/tier.imports, grammar/rule/change/tier.state]
+view: { page: change.md, heading: The tiers, order: 50 }

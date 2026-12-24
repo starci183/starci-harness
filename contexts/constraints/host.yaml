@@ -1,7 +1,6 @@
-id: constraints.host
 when: you run something heavy on this computer, or it is full or slow
 needs:
-  - { need: "what runs now, and whose it is", where: [machines] }
-  - { need: "the command that takes the memory it needs from the queue", where: [contexts/harness/host.md] }
-  - { need: "what may be deleted, and by whom", where: [contexts/authority/README.md, contexts/harness/host.md] }
-order: 130
+  - { know: "how much memory is free, and who books it", where: machine/memory, missing: stop }
+  - { know: "what this work costs", where: machine/memory, missing: leave }
+  - { know: "whose process or folder it is before you end or delete it", where: machine/memory, missing: stop }
+  - { know: "the steps and their commands: freeing memory or disk, starting a service of this computer", where: machine/computer, missing: stop }

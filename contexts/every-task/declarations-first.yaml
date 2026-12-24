@@ -1,0 +1,13 @@
+ask: What of an app do I read before its code?
+answer: What it says of itself, once for each repository the task edits.
+do:
+  - "`.starcistacks/application-stacks.yaml` whole: gates it declares off and why, components, environments, ports, tunnel, names of secrets, services."
+  - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
+  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data model, names and business rules."
+  - Then the code. When the context changes, edit the concept in the same change.
+never:
+  - "work on against a declaration: a gate it has off, a port, component or service it does not declare. Stop and ask the owner with both statements"
+  - "a rule of the harness put over a concept: when both cannot hold, the concept stands until the owner answers"
+why: Whoever reads the code first rebuilds the product's words and rules from the files that happened to be open.
+held: ["HFS_CONCEPT_CONVENTIONS_MISSING: every app has the concept `conventions` (R433)", review]
+see: [project/concept, project/shape]

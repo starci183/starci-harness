@@ -1,12 +1,10 @@
-id: constraints.change-grammar
 when: you change the Grammar (a component, a prop, a look, a token, a story, its lint)
+paths: ["packages/grammar/**", "packages/eslint-grammar/**", "contexts/grammar/**"]
 needs:
-  - { need: "whether the Grammar is the place to mend it", where: [finding.choose.root] }
-  - { need: "who decides it: you, or the owner with pictures", where: [finding.choose.authority] }
-  - { need: "whether it exists already, or a component has to be born", where: [component.need, grammar] }
-  - { need: "for a component: its tier and its parts", where: [tier.choose.component, component.parts] }
-  - { need: "for a prop: the runtime data it carries", where: [prop.choose.source] }
-  - { need: "what each family shows", where: [contexts/grammar/core/layout.md, contexts/grammar/offset-pop/layout.md] }
-  - { need: "what proves it", where: [update.grammar.prove-and-review] }
-  - { need: "which version it raises, and who may take it now", where: [update.grammar.release, packages] }
-order: 70
+  - { know: "whether the Grammar is the place to mend it, and who decides", where: update/grammar, missing: stop }
+  - { know: "the role of the component, and whether one that exists does the job", where: grammar/role, missing: stop }
+  - { know: "the measured laws it has to keep", where: grammar/law, missing: stop }
+  - { know: "how both families show it", where: grammar, missing: stop }
+  - { know: "which app uses it today", where: app, missing: leave }
+  - { know: "what proves it, and the pictures the owner is asked with", where: update/grammar, missing: stop }
+  - { know: "the steps and their commands, of this moment and of the release", where: update/grammar, missing: stop }

@@ -1,13 +1,14 @@
-id: constraints.screen
 when: you draw, build or change a screen, its layout, its words or its states
+paths: ["<app>/fe/apps/**/*.tsx", "<app>/gallery/shapes/**"]
 needs:
-  - { need: "who opens it, why now, and what they ask", where: [contexts/ui/think.md, "<app>/.starcistacks/concepts/README.md"] }
-  - { need: "the business rules: what can be done here, by whom, and which states it returns", where: ["<app>/.starcistacks/concepts/README.md"] }
-  - { need: "the structure: what leads, what folds, what leaves", where: [ui, grammar] }
-  - { need: "each component it draws, and why that one", where: [contexts/ui/pick/index.yaml, grammar] }
-  - { need: "the look of each component and the token of each colour", where: [grammar, tone.by-ground] }
-  - { need: "what stands there while it waits, when it is empty and when it failed", where: [contexts/ui/loading.md] }
-  - { need: "the words, in the language of its reader", where: [contexts/ui/content.md, "<app>/.starcistacks/concepts/README.md"] }
-  - { need: "how it stands on a phone", where: [contexts/ui/composition.md] }
-  - { need: "where its data comes from and where its files lie", where: [code, contexts/project/anatomy-fe.md] }
-order: 20
+  - { know: "what the reader comes to do, how often, and what they do next", where: app, missing: stop }
+  - { know: "the business rules it shows: what can be done here, by whom, and the states that come back", where: app, missing: stop }
+  - { know: "how to think a screen through before drawing it", where: ui/think, missing: stop }
+  - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
+  - { know: "which component does each job", where: ui/pick, missing: stop }
+  - { know: "how each component looks in the app's family, and the token of each colour", where: grammar, missing: stop }
+  - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
+  - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
+  - { know: "how the code of a screen is written, and which file each part lies in", where: code/fe, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments, tests", where: code/shared, missing: stop }
+  - { know: "the steps and their commands: drawing, building, shooting, review", where: media/ui-change, missing: stop }

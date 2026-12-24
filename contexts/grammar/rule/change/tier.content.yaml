@@ -8,5 +8,5 @@ rows:
   - { when: leaf, then: "atoms, `on*`, `isLoading`; as `children` a string or none (`LabelChild`)" }
   - { when: block, then: "`{ shape?, props, on? }`; never `children`" }
 held: ["types NoChildren and LabelChild: the caller's JSX does not compile", starci-grammar/tier-props, "starci-fe/tier-children: a block", "review: the number of slots"]
-see: [tier.exception]
-view: { page: update/grammar/README.md, heading: The tiers, order: 51 }
+see: [grammar/rule/change/tier.exception]
+view: { page: change.md, heading: The tiers, order: 51 }

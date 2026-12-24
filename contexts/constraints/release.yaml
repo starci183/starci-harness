@@ -1,9 +1,10 @@
-id: constraints.release
 when: you release or deploy an app, or a pipeline failed
 needs:
-  - { need: "the repository, the version, the commit and that it is green", where: [release] }
-  - { need: "whether it waits for the owner", where: [contexts/harness/rules.md] }
-  - { need: "the environment, the unit and its runbook", where: ["<app>/.starcistacks/application-stacks.yaml", "<app>/.starcistacks/<env>/<stack>/README.md"] }
-  - { need: "what it does to the data, and the way back", where: [contexts/project/cicd.md, contexts/project/data.md] }
-  - { need: "for a red run, the first step that failed", where: [release, lanes] }
-order: 110
+  - { know: "the commit and the version, and that its checks are green", where: release, missing: stop }
+  - { know: "the migrations it runs, and what they do to the data", where: release/migration, missing: stop }
+  - { know: "the secrets and settings the environment needs, by name", where: app, missing: stop }
+  - { know: "the target, and whose it is", where: release/target, missing: stop }
+  - { know: "how it is checked once it is up", where: release/deploy, missing: stop }
+  - { know: "the way back", where: release/deploy, missing: stop }
+  - { know: "for a red run, how it is read and mended", where: release/ci, missing: stop }
+  - { know: "the steps and their commands", where: release, missing: stop }

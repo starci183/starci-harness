@@ -3,4 +3,4 @@ ask: What does an app do while the Grammar lacks something?
 scope: every grammar
 answer: It waits. The gap is filled in the Grammar first and the app follows; no app fills it "for now".
 held: ["starci-grammar/fragment-reason-form: in an app"]
-view: { page: update/grammar/README.md, heading: The Grammar laws, order: 8 }
+view: { page: change.md, heading: The Grammar laws, order: 8 }

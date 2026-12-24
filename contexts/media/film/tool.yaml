@@ -1,0 +1,14 @@
+ask: With what is each part of a film made?
+answer: "The film folder lies outside every repository and pins its versions in its own `package.json`."
+rows:
+  - { when: recording the app, then: "`playwright-core` with the installed Chrome headless and `recordVideo`; one helper module opens a page, glides to a click, draws the cursor and closes the clip" }
+  - { when: signing in, then: "the seeded owner of the dev stack through the app's own login; the password comes from `starci app secret get --to-file` and is never printed" }
+  - { when: a scene, then: "a function of a page, in one Node script a group of scenes" }
+  - { when: "a \"before\" scene, the trouble without the product", then: "a static page of HTML, CSS and JS, recorded the same way from `file://`" }
+  - { when: encoding, then: "`ffmpeg`: cut the load at the start, 1920×1080, 25 fps, VP9 webm (`libvpx-vp9 -crf 30`)" }
+  - { when: "the camera: zoom, pan, ring on a click", then: "Remotion, driven by the `<clip>.events.json` the recorder writes; `<clip>.webm` becomes `<clip>-zoom.mp4`" }
+  - { when: the data on the screen, then: "the app's dev seeds and its own API as the seeded owner, never SQL into the database" }
+  - { when: "a phone: a real chat, a real payment", then: a screen recording of a phone }
+  - { when: the voice, then: "an AI voice, last, one line a clip" }
+held: [review]
+code: FILM-1

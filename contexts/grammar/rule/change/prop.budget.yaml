@@ -3,4 +3,4 @@ ask: How many props may a component have?
 scope: every grammar
 answer: Leaf 8, branch 12, composite 12, frame 10 of its own. Over it, the component is two. The field props of the vendor do not count.
 held: [review]
-view: { page: update/grammar/README.md, heading: A prop, order: 41 }
+view: { page: change.md, heading: A prop, order: 41 }

@@ -1,9 +1,8 @@
-id: constraints.new-version
 when: an app takes a new version, or you add or raise a library
+paths: ["<app>/**/package.json"]
 needs:
-  - { need: "whether the library is the one for that job, and its version", where: [contexts/stack/README.md, contexts/stack/pins.yaml] }
-  - { need: "for a new library, the yes of the owner", where: [update.ask-owner] }
-  - { need: "what changed between the two versions", where: [packages] }
-  - { need: "what of the app has to change with it", where: [update.app.take-version, update.app.take-grammar-version] }
-  - { need: "how it lands", where: [lanes] }
-order: 90
+  - { know: "the exact version, and that this library is the one for the job", where: package/stack, missing: stop }
+  - { know: "what changed between the two versions", where: update/app, missing: stop }
+  - { know: "what the app has to change with it: the steps and their commands", where: update/app, missing: stop }
+  - { know: "whether it comes from npm or from the registry of this computer", where: package/registry, missing: stop }
+  - { know: "which checks have to be green", where: lane/check, missing: stop }

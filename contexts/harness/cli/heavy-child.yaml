@@ -1,0 +1,5 @@
+ask: How does a command start a typecheck, a lint, a test, a build, an install, a browser or a container build?
+answer: "Only through `run()` of `shared/heavy`: it books the memory, writes the row and the log of the run, and stops it at its limit."
+why: A child a command starts itself takes memory nobody counted.
+held: [starci check heavy-sites]
+code: HARNESS-CLI-5

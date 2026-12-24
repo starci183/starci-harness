@@ -1,8 +1,5 @@
-id: update.grammar.change-behaviour
-title: Change behaviour, access, loading or server use
 ask: What do I do when I change state, focus, ARIA, motion, a loading form, a hook, a context or an export?
-answer: The vendor owns roles, keyboard and focus; the Grammar keeps them (`base.wrap`), names every part, and stays importable from a server.
-when: you touch state, focus, ARIA, motion, a loading form, a hook, a context or an export
+answer: The vendor owns roles, keyboard and focus; the Grammar keeps them (`grammar/rule/base/base.wrap`), names every part, and stays importable from a server.
 paths: ["packages/grammar/src/core/**/*.tsx", packages/grammar/src/common/region-loading.ts]
 do:
   - part: access
@@ -14,7 +11,7 @@ do:
     steps:
       - Give a component that shows content `isLoading`; a frame or list component also an `error` slot beside `empty`.
       - "Make the loading box equal the ready box: known text stays real, unknown values lie unseen under the shimmer, nothing stays focusable, and the owner of the data carries
-        `aria-busy` (`contexts/ui/loading.md`). The `SkeletonParity` stories draw both; look for the jump there."
+        `aria-busy` (`ui/state`). The `SkeletonParity` stories draw both; look for the jump there."
   - part: server
     steps:
       - "Begin a module that calls a React hook, `createContext` or a region wrapper (`withRegionLoading`, `withRegionInert`, `withRegionGeometry`) with `\"use client\"`, as its
@@ -32,4 +29,3 @@ held:
   - check:page-document
   - "check:libraries, starci-grammar/no-graph-or-animation-library, ext-boundary: a library"
   - "review: names, live regions, motion and equal boxes"
-view: { order: 70 }

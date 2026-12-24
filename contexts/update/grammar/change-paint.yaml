@@ -1,15 +1,12 @@
-id: update.grammar.change-paint
-title: Change paint, a token, a layer or an icon
 ask: What do I do when I use or change a colour, a tone, a token, a ramp, a layer or an icon?
-answer: An app must be able to theme every component with HeroUI's tokens alone (`theme.hook`).
-when: you write a colour, a tone, a token, a ramp, a layer or an icon, or change the public theme contract
+answer: An app must be able to theme every component with HeroUI's tokens alone (`grammar/rule/theme/theme.hook`).
 paths: [packages/grammar/src/common/ramps.css, "packages/grammar/src/*/theme.css", "packages/grammar/src/*/dna.ts", packages/grammar/src/common/layers.css,
   packages/grammar/src/common/themeContract.ts, "packages/grammar/src/core/leaf/Icon/*.tsx"]
 do:
-  - Paint a tone by its ground, `tone.by-ground`; the edge chips of a step card are `step-card.edge-chip`.
-  - Read HeroUI's tokens first, with no literal fallback and no private token in front. Size and weight come from the ramp of `type.role`.
-  - Derive a new token from HeroUI's, with a default. A public token is one of `theme.public`; an app adds a tone as `theme.custom-tone` says.
-  - Draw a mark with the glyphs of `icon.set`, or design the part again.
+  - Paint a tone by its ground, `grammar/rule/paint/tone.by-ground`; the edge chips of a step card are `grammar/rule/ext/step-card.edge-chip`.
+  - Read HeroUI's tokens first, with no literal fallback and no private token in front. Size and weight come from the ramp of `grammar/rule/type/type.role`.
+  - Derive a new token from HeroUI's, with a default. A public token is one of `grammar/rule/theme/theme.public`; an app adds a tone as `grammar/rule/theme/theme.custom-tone` says.
+  - Draw a mark with the glyphs of `grammar/rule/icon/icon.set`, or design the part again.
   - After a change to a token, ramp or layer, look at every family and mode. It moves every component, and an app will shoot all its shapes for it.
 never:
   - a colour, radius, font family, shadow or duration in a component rule or in TS
@@ -20,5 +17,4 @@ held:
   - "check:tones, DNA-COMMON-TONE-CUSTOM-COMPLETE: a tone"
   - "check:type: size and weight"
   - "check:brand-contract: the public tokens"
-  - "review: a base colour, typeface or corner is the owner's (`finding.choose.authority`)"
-view: { order: 60 }
+  - "review: a base colour, typeface or corner is the owner's (`grammar/rule/change/finding.choose.authority`)"

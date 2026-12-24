@@ -1,0 +1,9 @@
+ask: How is the shape of the harness repository judged?
+answer: "`starci check shape` places every file git does not ignore by `contexts/hfs/harness.yaml`. A new place for a file is a new slot there, never a wider pattern elsewhere."
+rows:
+  - { when: "`SHAPE_FORBIDDEN`", then: "a forbidden slot matches; these judge first" }
+  - { when: "`SHAPE_UNPLACED`", then: no slot holds the file }
+  - { when: "`SHAPE_MISSING`", then: "a required slot, or one instance of it, has no file" }
+  - { when: "`SHAPE_TARGET`", then: "a slot with `enforce: target` is broken and none of its dated exceptions covers the file" }
+  - { when: "`SHAPE_EXCEPTION_STALE`, `SHAPE_EXCEPTION_EXPIRED`", then: "the exception covers nothing, or its date has passed: take it out" }
+held: [starci check shape]

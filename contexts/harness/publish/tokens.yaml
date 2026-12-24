@@ -1,0 +1,10 @@
+ask: Which secrets does the release of the harness need?
+answer: "Two secrets of the repository. The owner adds each, and again when it expires, with `gh secret set <NAME> --repo starci183/starci-harness`, pasting it at the prompt; it stands in no file and no
+  command line."
+rows:
+  - { when: "`HARNESS_BOT_TOKEN`", then: "the pushes of the train, of cli-follow and of the back-merge. A fine-grained token for this repository, contents and workflows read and write. Without it a run fails and
+      pushes nothing" }
+  - { when: "`NPM_TOKEN`", then: "the publish step alone. A granular token with write on `starci-harness` and the scope `@starci`" }
+why: A push with `GITHUB_TOKEN` starts no run.
+held: [".github/workflows/{promote,publish}.yml"]
+see: [every-task/secret]

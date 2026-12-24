@@ -5,5 +5,5 @@ answer: The app owns its paint, the Grammar its structure, and neither reaches i
 held:
   - "starci/theme-layer-shape, starci/no-grammar-private-token: in an app (R61)"
   - "the lock layers of `src/common/layers.css`: in the package"
-see: [theme.place, theme.private]
-view: { page: update/grammar/README.md, heading: The Grammar laws, order: 5 }
+see: [grammar/rule/theme/theme.place, grammar/rule/theme/theme.private]
+view: { page: change.md, heading: The Grammar laws, order: 5 }

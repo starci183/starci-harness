@@ -10,4 +10,4 @@ rows:
   - { when: '`IconTile shape="square"`', then: nothing; every tile is round }
   - { when: "`density`, `ground`, `emphasis` on any component", then: "the host's context, or a fact of the content (`artworkInk`)" }
 held: [review]
-view: { page: update/grammar/README.md, heading: A prop, order: 42 }
+view: { page: change.md, heading: A prop, order: 42 }

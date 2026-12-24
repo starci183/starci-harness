@@ -1,0 +1,8 @@
+ask: When do I push main of the harness by hand?
+answer: "Only when CI cannot run the train, and only as Debug: `starci release push`, a dry run first. It refuses a dirty tree, a push that is no fast-forward, and a secret in what it pushes, and judges the
+  versions and the ids of the contexts as CI does."
+rows:
+  - { when: "`starci release publish --execute` from a workstation", then: "the way out when CI cannot publish; wait for the owner's yes, since npm is public and permanent" }
+held: [cli/src/core/release/push.ts, cli/src/core/release/push-gate.ts]
+see: [every-task/role, every-task/public-action]
+code: CONTRIB-18
