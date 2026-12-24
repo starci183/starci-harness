@@ -23,11 +23,11 @@ describe("redactLogFields", () => {
     })
 
     it("masks a field whose name ends in a credential word, whatever its case and punctuation, and keeps the key", () => {
-        const fields = { password: "p", refreshToken: "t", clientSecret: "s", "x-api-key": "k", Authorization: "a" }
+        const fields = { password: "p", webhookToken: "t", clientSecret: "s", "x-api-key": "k", Authorization: "a" }
 
         expect(subject.redactLogFields(fields)).toEqual({
             password: REDACTED,
-            refreshToken: REDACTED,
+            webhookToken: REDACTED,
             clientSecret: REDACTED,
             "x-api-key": REDACTED,
             Authorization: REDACTED,

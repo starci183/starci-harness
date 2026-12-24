@@ -19,7 +19,9 @@ const policy = async (): Promise<PoolGuardPolicy> => {
 const callbackPool = (error: unknown, client: unknown) => ({
     connect: (...args: Array<unknown>): unknown => {
         const [callback] = args
-        return typeof callback === "function" ? Reflect.apply(callback, undefined, [error, client, "release"]) : undefined
+        return typeof callback === "function"
+            ? Reflect.apply(callback, undefined, [error, client, "release"])
+            : undefined
     },
 })
 
@@ -78,7 +80,9 @@ describe("guardPool", () => {
 
     it("marks what the promise form rejects with as transient and rejects with that same error", async () => {
         const failure = new Error("timeout exceeded when trying to connect")
-        const pool = promisePool(() => Promise.reject(failure))
+        const outcome: jest.MockedFunction<() => Promise<unknown>> = jest.fn()
+        outcome.mockRejectedValue(failure)
+        const pool = promisePool(outcome)
         subject.guardPool(pool)
 
         await expect(pool.connect()).rejects.toBe(failure)
