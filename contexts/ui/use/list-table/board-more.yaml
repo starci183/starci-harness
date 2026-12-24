@@ -1,0 +1,10 @@
+ask: How does the reader reach the items of a Board column that are not loaded?
+answer: >-
+  Through the list of that stage. `BoardColumn` has no place for a button: it takes `items`, `count`, `fact` and `empty`, and a row put last to serve as
+  one would be a card that can be dragged. This holds until `BoardColumn` itself can load more.
+do:
+  - "`count` is the total of the stage, also while fewer cards are drawn."
+  - "Under the `Board`, for each stage with more than it draws, a `border` `Button` with `href` whose words name the stage and its total (\"Xem cả 48 khách Mới\"), several in one `Cluster`; where the phone shows one stage, only that one's."
+  - "It opens the same collection as a list, filtered to that stage, with the next rows as `ui/use/list-table/next-page` says. An app without that list builds it with the board."
+held: [review]
+see: [code/fe/data/board, ui/use/list-table/next-page, ui/use/data-views/board-one-column]

@@ -5,7 +5,7 @@ rows:
   - row: board
     when: each thing stands in one named stage and is moved on to the next
     use: Board
-    how: "one column per stage, each with its own `empty`; on a phone one stage at a time, its strip in `filter`"
+    how: "one column per stage, each with its own `empty`; on a phone one stage at a time, its strip in `filter`. Cards not loaded: `ui/use/list-table/board-more`"
     not: { DataTable: "a stage written in a column hides where work piles up" }
     story: navigation-data-data-views--board-states
     check: "type: every column has `empty`"

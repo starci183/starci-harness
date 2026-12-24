@@ -5,7 +5,8 @@ rows:
   - { when: the filter or the search of the board changes, then: "it stands in the key of every column, and each starts at its first page" }
   - { when: a card moves to another column, then: "both columns are read again, their totals too (`code/fe/data/write-command`)" }
   - when: "`BoardColumn` of Grammar has no place to load more in a column"
-    then: "that is work in Grammar first, never a button the app draws in a column"
+    then: "the page goes on: the total stands in the column's `count`, and a link under the board leads to the list of that stage (`ui/use/list-table/board-more`); never a
+      button the app draws in a column"
 why: A page cut afterwards shows a column as short or empty while its items lie on the next page.
 held: [review]
-see: [code/be/api-auth/page, code/fe/data/load-more]
+see: [code/be/api-auth/page, code/fe/data/load-more, ui/use/list-table/board-more]
