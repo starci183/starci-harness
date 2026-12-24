@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.10.5 - 2026-12-24
+
+- Lint only: one condition of the pool is written as an optional chain. What it does is unchanged.
+
 ## 0.10.4 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.
