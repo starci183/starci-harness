@@ -8,6 +8,7 @@
 - May two commands of one cli app share a class name? `contexts/code/be/cli/class-names.yaml`
 - What may a client cli not import? `contexts/code/be/cli/client-imports.yaml`
 - What is a command line that a user installs? `contexts/code/be/cli/client.yaml`
+- How is a command written in code? `contexts/code/be/cli/command-class.yaml`
 - What does the run method of a command do? `contexts/code/be/cli/command.yaml`
 - How does a command that throws end the process? `contexts/code/be/cli/failure.yaml`
 - What does the app's install page of a client cli hold? `contexts/code/be/cli/guide-page.yaml`

@@ -8,6 +8,7 @@ Holds from a worktree to `dev`: branches, locks, what is checked when, landing, 
 - [branch](lane/branch.md): the branches of an app and of the harness, and which way work moves between them
 - [cache](lane/cache.md): the committed verdicts of the checks: who trusts them, what is reused, what never
 - [check](lane/check.md): which check runs at which moment, and which machine judges what
+- [data](lane/data.md): the numbers and lists of a lane that code reads: banned marks, the secret scan, the CI that is waited for, a UAT run, a hotfix
 - [hotfix](lane/hotfix.md): the fix the coordinator lands without a lane
 - [land](lane/land.md): the gate, the landing, its refusals, and what follows it
 - [lint](lane/lint.md): which rules may be weakened or switched off, a project's own rules, and where a new rule goes

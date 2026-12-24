@@ -7,15 +7,18 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - What do I do when the prompt goes against a truth? `contexts/every-task/against-a-rule.yaml`
 - Where do I find what a task is about, before I look for the rules? `contexts/every-task/base-context.yaml`
 - What does a brief to another agent have to carry? `contexts/every-task/brief.yaml`
+- How do I take on building something new that needs more than one job? `contexts/every-task/build-new.yaml`
 - Which command do I take, and when? `contexts/every-task/commands.yaml`
 - What do I never do in a checkout that holds somebody's uncommitted work? `contexts/every-task/dirty-tree.yaml`
+- How do I take on improving something that already runs? `contexts/every-task/improve.yaml`
 - What do I do when a check stands in my way? `contexts/every-task/loosening.yaml`
 - May I install a browser or run Docker by hand? `contexts/every-task/machine-actions.yaml`
 - What must I have before I start to make something? `contexts/every-task/needs.yaml`
 - Which action waits for the owner's yes? `contexts/every-task/public-action.yaml`
 - In which form do I ask the owner? `contexts/every-task/question-to-the-owner.yaml`
 - What does a reply to the owner say? `contexts/every-task/reply-to-the-owner.yaml`
-- What may my role edit, commit, merge, push and publish? `contexts/every-task/role.yaml`
+- What may my role edit, commit, land, push and publish? `contexts/every-task/role.yaml`
+- Which rules hold for the code file I am about to write? `contexts/every-task/rules-of-a-file.yaml`
 - What may I do with a file that holds a secret? `contexts/every-task/secret.yaml`
 - May two agents work in one checkout? `contexts/every-task/shared-checkout.yaml`
 - Where do I look for a rule before I call it missing? `contexts/every-task/where-to-look.yaml`

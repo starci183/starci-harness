@@ -5,6 +5,8 @@
 ## comment: docblocks, line comments, language of source
 
 - Which language is source text? `contexts/code/shared/comment/english-source.yaml`
+- What does the docblock of an export say? `contexts/code/shared/comment/export-docblock.yaml`
+- What does a `//` comment say and where does it stand? `contexts/code/shared/comment/line-comment.yaml`
 
 ## enforcer: where the lint that judges a rule is documented
 
@@ -17,6 +19,8 @@
 
 ## imports: owner entries, type imports, unused exports
 
+- Where do a module's imports stand? `contexts/code/shared/imports/imports-first.yaml`
+- Through which path does a file import another owner? `contexts/code/shared/imports/owner-entry.yaml`
 - How is a type imported? `contexts/code/shared/imports/type-imports.yaml`
 - May code keep an export or import nothing uses? `contexts/code/shared/imports/used-exports.yaml`
 
@@ -49,4 +53,7 @@
 ## typing: strict compiler and type spellings, both sides
 
 - How is an array type written? `contexts/code/shared/typing/arrays.yaml`
+- Must an export write its type? `contexts/code/shared/typing/export-types.yaml`
+- May code assert a type? `contexts/code/shared/typing/no-escape.yaml`
+- What does an app's `tsconfig.json` set? `contexts/code/shared/typing/tsconfig.yaml`
 - Which failures does typed linting refuse on both sides? `contexts/code/shared/typing/type-aware.yaml`

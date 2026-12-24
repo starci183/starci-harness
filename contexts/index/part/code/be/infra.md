@@ -4,7 +4,6 @@
 
 - How does a value get cached? `contexts/code/be/infra/cache.yaml`
 - What does the client of a provider answer? `contexts/code/be/infra/client.yaml`
-- Where does a runtime capability go that other apps need too? `contexts/code/be/infra/general-capability.yaml`
 - How does the back end call something over HTTP? `contexts/code/be/infra/http.yaml`
 - What stands in the folder of a provider? `contexts/code/be/infra/integration.yaml`
 - Who may import a raw library? `contexts/code/be/infra/library-owner.yaml`

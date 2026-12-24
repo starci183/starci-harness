@@ -5,7 +5,7 @@
 - What counts as a backup of authoritative data? `contexts/project/stacks/backup-before-up.yaml`
 - What may a stack or compose file bind-mount? `contexts/project/stacks/bind-mounts.yaml`
 - When may a database be reset? `contexts/project/stacks/database-reset.yaml`
-- Does deploying a green release need anyone's yes? `contexts/project/stacks/deploy-routine.yaml`
+- Who runs the deploy of an app's unit? `contexts/project/stacks/deploy-runners.yaml`
 - How does an app leave the one-level layout? `contexts/project/stacks/from-one-level.yaml`
 - What is the GitHub Environment of a unit called? `contexts/project/stacks/github-environment.yaml`
 - Where does an app say how it runs? `contexts/project/stacks/home.yaml`
