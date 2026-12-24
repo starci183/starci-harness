@@ -1,0 +1,164 @@
+import { join, posix } from "node:path"
+import type { Flow, FlowTree, Step } from "../../shared/flow-tree.js"
+import type { TruthTree } from "../../shared/truth-tree.js"
+import { spellingOf } from "../../shared/verb.js"
+import type { AnyVerb } from "../../shared/verb.js"
+import { readText } from "../../shared/yaml-form.js"
+import { calledByPrograms } from "./program-callers.js"
+import type { TruthFinding } from "./truth-gate.js"
+
+/**
+ * Judges flows/ and hooks/ and holds the commands of this build to them: they say when to call a command, `--help` what it takes, its refusal
+ * what to do next. So they send their reader only to folders, flows, hooks, commands and flags that are there, every command that changes
+ * something is called by one or by a program (program-callers.ts), and a truth of contexts/ names no command, but for harness/cli/, which says how the CLI is built.
+ */
+
+/** The most lines of a flow and of a hook, as of a truth with steps. */
+const MAX_LINES = 60
+/** The truths that speak of the commands themselves. */
+const OF_THE_CLI = "harness/cli/"
+/** A call of the CLI: in backticks, or a whole `run`. */
+const QUOTED = /`(?:npx )?starci(?:-harness)? ([^`]+)`/g
+const RUN = /^(?:npx )?starci(?:-harness)? (.+)$/
+/** The CLI and the word after it, wherever a text says them. */
+const SPOKEN = /(?<![\w@/.-])starci(?:-harness)? ([a-z][a-z-]*)/g
+/** Any text in backticks: `lane gate` is a command there, and in plain words it may be English. */
+const SPAN = /`([a-z][\w-]* [a-z][\w-]*)[^`]*`/g
+/** The groups named after a tool of their own, whose `npm install` is that tool's. */
+const TOOLS: ReadonlySet<string> = new Set(["npm", "docker"])
+/** The flags every command takes. */
+const COMMON_FLAGS: ReadonlySet<string> = new Set(["json", "cwd", "help"])
+/** What stands for a name the caller fills in. */
+const PLACEHOLDER = /^[<[]/
+
+type Kind = "flow" | "command-unknown" | "command-unnamed" | "command-in-truth"
+const finding = (kind: Kind, file: string, detail: string): TruthFinding => ({ kind, file, detail })
+/** A file of flows/ or hooks/ as the findings name files: from contexts/. */
+const beside = (file: string): string => posix.join("..", file)
+
+interface Call {
+    readonly file: string
+    readonly said: string
+    readonly words: readonly string[]
+}
+
+const callOf = (file: string, said: string): Call => ({ file, said: `starci ${said}`, words: said.trim().split(/\s+/) })
+const quotedCalls = (file: string, text: string): Call[] => [...text.matchAll(QUOTED)].map((match) => callOf(file, match[1] ?? ""))
+
+/** The commands of a line that is run. */
+const callsOfLine = (file: string, line: string): Call[] =>
+    line.split(/&&|;/).flatMap((one) => {
+        const said = RUN.exec(one.trim())?.[1]
+        return said === undefined ? [] : [callOf(file, said)]
+    })
+
+/** The commands a step calls: each of a `run`, and what a `do` names in backticks. */
+const callsOfStep = (file: string, step: Step): Call[] => ("do" in step ? quotedCalls(file, step.do) : callsOfLine(file, step.run))
+
+/** The commands a call names: `lane gate`, each of `vps up|down`; a group alone (`npm`) names none and is there when a command is of it. */
+const namedBy = ({ words }: Call, verbs: ReadonlyMap<string, AnyVerb>): { readonly found: readonly AnyVerb[]; readonly lost: boolean } => {
+    const [first = "", second = ""] = words
+    const alone = verbs.get(first)
+    if (PLACEHOLDER.test(first)) return { found: [], lost: false }
+    if (second === "" || second.startsWith("-") || PLACEHOLDER.test(second)) {
+        return { found: alone === undefined ? [] : [alone], lost: alone === undefined && ![...verbs.keys()].some((name) => name.startsWith(`${first} `)) }
+    }
+    const pairs = second.split("|").map((one) => verbs.get(`${first} ${one}`))
+    const found = pairs.filter((one) => one !== undefined)
+    if (found.length === pairs.length) return { found, lost: false }
+    return { found: alone === undefined ? found : [alone], lost: alone === undefined }
+}
+
+/** The flags a call gives to the CLI itself: none after `--`. */
+const flagsOf = ({ words }: Call): string[] => {
+    const end = words.indexOf("--")
+    return (end < 0 ? words : words.slice(0, end)).flatMap((word) => /^\[?--([a-z][\w-]*)/.exec(word)?.[1] ?? [])
+}
+
+/** What a call names that this build has not. */
+const callFindings = (call: Call, verbs: ReadonlyMap<string, AnyVerb>): TruthFinding[] => {
+    const { found, lost } = namedBy(call, verbs)
+    if (lost) return [finding("command-unknown", call.file, `calls \`${call.said}\`, and no command has that name: \`starci explain\` lists them`)]
+    return found
+        .filter((verb) => verb.forward !== true)
+        .flatMap((verb) => flagsOf(call).filter((flag) => !COMMON_FLAGS.has(flag) && !(flag in verb.flags)).map((flag) => finding("command-unknown", call.file, `calls \`${call.said}\`, and \`starci ${spellingOf(verb)}\` has no --${flag}`)))
+}
+
+/** The commands a text names: a word of the registry after `starci`, or a whole command in backticks. */
+const spokenIn = (text: string, verbs: ReadonlyMap<string, AnyVerb>, groups: ReadonlySet<string>): string[] => {
+    const spoken = [...text.matchAll(SPOKEN)].filter((match) => groups.has(match[1] ?? "")).map((match) => text.slice(match.index).split(/[`"\\]/)[0]?.split(/\s+/).slice(0, 3).join(" ") ?? "")
+    const quoted = [...text.matchAll(SPAN)].flatMap((match) => match[1] ?? []).filter((one) => verbs.has(one) && !TOOLS.has(one.split(" ")[0] ?? ""))
+    return [...new Set([...spoken, ...quoted])]
+}
+
+const COMMENT = /(?:^|\s)#.*$/gm
+
+/** The truths outside harness/cli/ and the heads of folders that name a command, in what they say or in a comment. */
+const spokenFindings = (knowledge: string, { truths, abouts }: TruthTree, verbs: ReadonlyMap<string, AnyVerb>): TruthFinding[] => {
+    const groups = new Set([...verbs.keys()].map((name) => name.split(" ")[0] ?? ""))
+    const texts = [...truths.map(({ file, doc }) => ({ file, said: JSON.stringify(doc) })), ...[...abouts].map(([folder, head]) => ({ file: `${folder}/about.yaml`, said: JSON.stringify(head) }))]
+    return texts
+        .filter(({ file }) => !file.startsWith(OF_THE_CLI))
+        .flatMap(({ file, said }) => {
+            const named = spokenIn([said, ...(readText(join(knowledge, file)).match(COMMENT) ?? [])].join("\n"), verbs, groups)
+            return named.length === 0 ? [] : [finding("command-in-truth", file, `names ${named.map((one) => `\`${one}\``).join(", ")}: only flows/ and hooks/ call a command, so the step goes there, what a refusal means into the line the command prints, and the rule stays without the command`)]
+        })
+}
+
+/** What is wrong between the commands of `verbs`, the registry of this build, the flows and the truths. */
+const commandFindings = (knowledge: string, tree: TruthTree, { flows, opens, closes }: FlowTree, verbs: readonly AnyVerb[]): TruthFinding[] => {
+    if (verbs.length === 0) return []
+    const known = new Map(verbs.map((verb) => [spellingOf(verb), verb]))
+    const inFlows = [
+        ...[...flows, ...opens, ...closes].flatMap(({ file, steps }) => steps.flatMap((step) => callsOfStep(beside(file), step))),
+        ...flows.flatMap(({ file, guideline }) => guideline.flatMap(({ cli }) => callsOfLine(beside(file), cli ?? ""))),
+    ]
+    const ofTheCli = tree.truths.filter(({ file }) => file.startsWith(OF_THE_CLI)).flatMap(({ file, doc }) => quotedCalls(file, JSON.stringify(doc)))
+    const called = new Set(inFlows.flatMap((call) => namedBy(call, known).found.map(spellingOf)))
+    const uncalled = verbs.filter((verb) => verb.effect !== "read" && !called.has(spellingOf(verb)))
+    // the programs are read only when a flow left something over
+    const byPrograms = uncalled.length === 0 ? called : calledByPrograms(join(knowledge, ".."), TOOLS)
+    const unnamed = uncalled.filter((verb) => !byPrograms.has(spellingOf(verb))).map((verb) => finding("command-unnamed", beside("flows"), `call \`starci ${spellingOf(verb)}\` nowhere, no workflow, git hook, script or other command does, and it changes something (${verb.effect}): put it where its job needs it, in the steps of a flow or a hook`))
+    return [...[...inFlows, ...ofTheCli].flatMap((call) => callFindings(call, known)), ...spokenFindings(knowledge, tree, known), ...unnamed]
+}
+
+/** The needs of a flow no truth can answer, and the flows it names that are not there. */
+const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
+    [
+        ...flow.guideline
+            .filter(({ where }) => !tree.truths.some((truth) => truth.file.startsWith(`${where}/`)))
+            .map(({ know, where }) => `looks for "${know}" in ${where}, which holds no truth: name a domain or a folder of one`),
+        ...flow.after.filter((one) => one === flow.name || !names.has(one)).map((one) => `stands after ${one}, which is no other flow`),
+    ].map((detail) => finding("flow", beside(flow.file), detail))
+
+/** The first of the flows that wait for each other. */
+const circles = (flows: readonly Flow[]): TruthFinding[] => {
+    const after = new Map(flows.map((flow) => [flow.name, flow.after]))
+    const reaches = (from: string, to: string, seen: ReadonlySet<string> = new Set()): boolean => (after.get(from) ?? []).some((one) => one === to || (!seen.has(one) && reaches(one, to, new Set([...seen, one]))))
+    return flows.filter(({ name, after: own }) => !own.includes(name) && reaches(name, name)).slice(0, 1).map((flow) => finding("flow", beside(flow.file), "stands after a flow that stands after it: one of them comes first"))
+}
+
+/** What is opened is closed by the end hook of its name, which says `when` only if nothing opens it. An end hook with a fault of its own is there. */
+const pairFindings = (opens: FlowTree["opens"], closes: FlowTree["closes"], faults: FlowTree["faults"]): TruthFinding[] => {
+    const opened = new Set(opens.map(({ name }) => name))
+    const ends = new Set([...closes, ...faults].map(({ file }) => file))
+    return [
+        ...opens.filter(({ name }) => !ends.has(`hooks/end/${name}.yaml`)).map(({ file, name }) => finding("flow", beside(file), `opens a stage, and hooks/end/${name}.yaml is not there: the end hook of the same name closes it`)),
+        ...closes.filter(({ name, when }) => opened.has(name) && when !== undefined).map(({ file, name }) => finding("flow", beside(file), `has a \`when\`, and it closes what hooks/start/${name}.yaml opened: leave the \`when\` out`)),
+        ...closes.filter(({ name, when }) => !opened.has(name) && when === undefined).map(({ file, name }) => finding("flow", beside(file), `has no \`when\`, and no hooks/start/${name}.yaml: say when it runs`)),
+    ]
+}
+
+/** Everything wrong with flows/ and hooks/, and with the commands the truths of `tree`, read from `knowledge`, name. */
+export const judgeFlows = (knowledge: string, tree: TruthTree, flowTree: FlowTree, verbs: readonly AnyVerb[]): TruthFinding[] => {
+    const { flows, opens, closes, faults } = flowTree
+    const names = new Set(flows.map((flow) => flow.name))
+    return [
+        ...faults.map((fault) => finding("flow", beside(fault.file), fault.detail)),
+        ...flows.flatMap((flow) => nameFindings(tree, flow, names)),
+        ...circles(flows),
+        ...pairFindings(opens, closes, faults),
+        ...[...flows, ...opens, ...closes].filter(({ lines }) => lines > MAX_LINES).map(({ file, lines }) => finding("flow", beside(file), `has ${String(lines)} lines and may have ${String(MAX_LINES)}: it is more than one job, or it holds what a truth says`)),
+        ...commandFindings(knowledge, tree, flowTree, verbs),
+    ]
+}

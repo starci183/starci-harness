@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { dirname, join, posix } from "node:path"
 import test from "node:test"
+import { readFlowTree } from "../../shared/flow-tree.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { AnyVerb } from "../../shared/verb.js"
@@ -16,6 +17,9 @@ const GAP = "contexts/grammar/rule/space/gap.size.yaml"
 const CARD = "contexts/grammar/role/card.yaml"
 const LAW = "contexts/grammar/law/DNA-COMMON-CARD-FLAT.yaml"
 const LAND = "contexts/lane/land/steps.yaml"
+const HARNESS = "flows/harness.yaml"
+const OPEN = "hooks/start/worktree.yaml"
+const CLOSE = "hooks/end/worktree.yaml"
 const DEPTH = "contexts/ui/structure/surface/depth.yaml"
 
 /** A tree of truths in which nothing is wrong. */
@@ -28,8 +32,10 @@ const GREEN: Files = {
     "contexts/grammar/offset-pop/look/button.kind.yaml": `${LOOK}answer: A key on a wall.\n`,
     [DEPTH]: "ask: How deep may surfaces nest?\nrows:\n  - { row: grid, when: in a grid, then: one level }\n  - { when: anywhere else, then: two }\n",
     "contexts/ui/structure/order.yaml": "ask: In which order do the regions stand?\nfree:\n  choose: the order of the regions\n  within: [one main button]\n",
-    [LAND]: "ask: How does a lane land?\nanswer: With one verb.\ndo:\n  - commit the change\n  - \"`starci lane gate <lane> --push`\"\nnever: [push by hand]\n",
-    "contexts/constraints/land.yaml": "when: you land a lane\nneeds:\n  - { know: the steps, where: lane/land, missing: stop }\n",
+    [LAND]: "ask: How does a lane land?\nanswer: With one command.\ndo:\n  - commit the change\nnever: [push by hand]\n",
+    [HARNESS]: "when: you change the harness\npaths: [\"cli/**\"]\nguideline:\n  - { know: how a lane lands, where: lane/land, missing: stop, cli: starci lane gate <lane> }\nsteps:\n  - do: write it\n",
+    [OPEN]: "when: files change\nsteps:\n  - do: open a worktree\n",
+    [CLOSE]: "steps:\n  - run: starci lane gate <lane> --push\n  - do: \"red: mend it, then `starci lane gate <lane>` again\"\ndone: it stands on dev\nstopped: leave the worktree\n",
     "AGENTS.md": "Read contexts/ui/structure first.\n",
 }
 
@@ -51,12 +57,12 @@ const inTree = <T>(files: Files, use: (knowledge: string) => T): T => {
     }
 }
 
-const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { verbs, isRule: (id) => id === "R12" }))
+const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { flows: readFlowTree(join(knowledge, "..")), verbs, isRule: (id) => id === "R12" }))
 
 /** The one finding a change of the green tree makes. */
 const only = (files: Files, kind: TruthFinding["kind"], file: string, says: RegExp, verbs?: readonly AnyVerb[]): void => {
     const found = judged(files, verbs)
-    assert.deepEqual(found.map((one) => [one.kind, one.file === "" ? "" : `contexts/${one.file}`]), [[kind, file]], JSON.stringify(found))
+    assert.deepEqual(found.map((one) => [one.kind, posix.join("contexts", one.file)]), [[kind, file]], JSON.stringify(found))
     assert.match(found[0]?.detail ?? "", says)
 }
 
@@ -135,6 +141,8 @@ void test("a file outside contexts/ names only what is there", () => {
     const outside = (files: Files): string[] => judged(files).map((one) => `${one.kind} ${one.file} ${one.detail}`)
     assert.deepEqual(outside({ "AGENTS.md": "Read contexts/authority/lanes.md.\n" }), ["truth-see ../AGENTS.md names contexts/authority/lanes.md, which is not there"])
     assert.deepEqual(outside({ "packages/hfs/lint/a.mts": "// contexts/ui/gone.yaml\n" }), ["truth-see ../packages/hfs/lint/a.mts names contexts/ui/gone.yaml, which is not there"])
+    assert.deepEqual(outside({ "skills/x/SKILL.md": "Follow [the flow](../../flows/gone.yaml), not .github/workflows/ci.yaml.\n" }), ["truth-see ../skills/x/SKILL.md names flows/gone.yaml, which is not there"])
+    assert.deepEqual(outside({ "skills/x/SKILL.md": "Follow [the flow](../../hooks/end/worktree.yaml).\n" }), [])
     assert.deepEqual(outside({ "packages/hfs/lint/a.spec.mts": "// contexts/ui/gone.yaml\n", "skills/x/SKILL.md": `See ${DEPTH}.\n` }), [])
 })
 
@@ -149,19 +157,81 @@ void test("every family draws each thing, and the pair asks one question", () =>
     only(changed(pop, "each kind", "every kind"), "look-pair", pop, /asks otherwise/)
 })
 
-void test("a constraint that is not its form is refused, or that says where it is not known", () => {
-    const at = "contexts/constraints/land.yaml"
-    only(changed(at, "needs:\n  - { know: the steps, where: lane/land, missing: stop }\n", ""), "constraint", at, /needs/)
-    only(changed(at, "missing: stop", "missing: guess"), "constraint", at, /missing/)
+void test("a flow says when it is used, what must be known and the steps, a hook its steps and when it is done", () => {
+    const without = (file: string, field: string): Files => ({ [file]: (GREEN[file] ?? "").replace(new RegExp(`^${field}:.*\\n(?: .*\\n)*`, "m"), "") })
+    for (const [file, fields] of [[HARNESS, ["when", "guideline", "steps"]], [OPEN, ["when", "steps"]], [CLOSE, ["steps", "done", "stopped"]]] as const) {
+        for (const field of fields) assert.match(judged(without(file, field)).find((one) => posix.join("contexts", one.file) === file && one.kind === "flow")?.detail ?? "", new RegExp(`^${field}: `), `${file} ${field}`)
+    }
+    only(changed(HARNESS, "missing: stop, cli", "missing: guess, cli"), "flow", HARNESS, /missing/, [])
+    only(changed(HARNESS, "steps:", "end: worktree\nsteps:"), "flow", HARNESS, /end/, [])
+    only({ "flows/end/x.yaml": "when: x\n" }, "flow", "flows/end/x.yaml", /no place of a flow/)
+    only({ "hooks/README.md": "# Hooks\n" }, "page-by-hand", "hooks/README.md", /is a yaml file/)
+    only(changed(HARNESS, "  - do: write it\n", Array.from({ length: 60 }, (_, at) => `  - do: write ${String(at)}\n`).join("")), "flow", HARNESS, /may have 60/)
 })
 
-void test("a truth calls only commands and flags of this build", () => {
-    only(changed(LAND, "starci lane gate <lane> --push", "starci lane land"), "command-unknown", LAND, /no command has that name/, [verb(["lane", "close"], "read")])
-    only(changed(LAND, "--push", "--push --fast"), "command-unknown", LAND, /has no --fast/)
-    assert.deepEqual(judged(changed(LAND, "--push", "--push --json -- --anything")), [])
+void test("a flow or a hook sends its reader only to what is there: a folder with truths, another flow", () => {
+    for (const where of ["lane/gone", "app", "lane/land/steps"]) only(changed(HARNESS, "where: lane/land", `where: ${where}`), "flow", HARNESS, /holds no truth/)
+    for (const after of ["be", "harness"]) only(changed(HARNESS, "steps:", `after: [${after}]\nsteps:`), "flow", HARNESS, /is no other flow/)
+    const design = (GREEN[HARNESS] ?? "").replace("steps:", "after: [harness]\nsteps:")
+    assert.deepEqual(judged({ "flows/design.yaml": design }), [])
+    only({ "flows/design.yaml": design, ...changed(HARNESS, "steps:", "after: [design]\nsteps:") }, "flow", "flows/design.yaml", /one of them comes first/)
 })
 
-void test("a command that changes something is named by a truth, one that reads need not be", () => {
-    only({}, "command-unnamed", "", /`starci npm patch` changes something/, [GATE, verb(["npm", "patch"], "local-write")])
+void test("a start hook has the end hook of its name, which has a `when` only when nothing opens it", () => {
+    only({ "hooks/start/small.yaml": GREEN[OPEN] ?? "" }, "flow", "hooks/start/small.yaml", /hooks\/end\/small\.yaml is not there/)
+    only({ [CLOSE]: `when: a worktree was opened\n${GREEN[CLOSE] ?? ""}` }, "flow", CLOSE, /leave the `when` out/)
+    const report = "hooks/end/report.yaml"
+    only({ [report]: GREEN[CLOSE] ?? "" }, "flow", report, /say when it runs/)
+    assert.deepEqual(judged({ [report]: `when: nothing changed\n${GREEN[CLOSE] ?? ""}` }), [])
+})
+
+void test("a step and a `cli` call only commands and flags of this build", () => {
+    only(changed(HARNESS, "starci lane gate <lane>", "starci lane land"), "command-unknown", HARNESS, /no command has that name/)
+    only(changed(HARNESS, "do: write it", "run: npm test && starci lane push"), "command-unknown", HARNESS, /`starci lane push`/)
+    only(changed(CLOSE, "--push", "--push --fast"), "command-unknown", CLOSE, /has no --fast/)
+    only(changed(CLOSE, "`starci lane gate <lane>`", "`starci lane gate <lane> --quick`"), "command-unknown", CLOSE, /has no --quick/)
+    assert.deepEqual(judged(changed(CLOSE, "--push", "--push --json -- --anything")), [])
+})
+
+void test("a command that changes something is called by a flow or a hook, one that reads need not be", () => {
+    const patch = [GATE, verb(["npm", "patch"], "local-write")]
+    only({}, "command-unnamed", "flows", /call `starci npm patch` nowhere/, patch)
     assert.deepEqual(judged({}, [GATE, verb(["npm", "view"], "read")]), [])
+    assert.deepEqual(judged(changed(CLOSE, "red: mend it", "`starci npm patch`, then mend it"), patch), [])
+    assert.deepEqual(judged(changed(OPEN, "do: open a worktree", "run: starci npm patch"), patch), [])
+    assert.deepEqual(judged(changed(HARNESS, "cli: starci lane gate <lane>", "cli: starci npm patch"), patch), [])
+})
+
+void test("a command a program calls needs no flow: a workflow, a hook, a script, the code that builds a line or starts a command; one that is only spoken of does", () => {
+    const patch = [GATE, verb(["npm", "patch"], "local-write")]
+    const calls: Files = {
+        "packages/hfs/templates/app/github/workflows/ci.yml": "jobs:\n  a:\n    steps:\n      - run: npx --no-install starci npm patch --all\n",
+        "packages/hfs/templates/app/hooks/husky/pre-push": "starci npm patch || exit $?\n",
+        "packages/hfs/templates/app/package.json": '{ "scripts": { "patch": "starci npm patch" } }\n',
+        "infra/ops/nightly.sh": "cd /srv && starci-harness npm patch\n",
+        "packages/hfs/managed/lines.mts": "export const line = `npx --no-install starci npm patch${extra}`\n",
+        "cli/src/core/lane/a.ts": 'await start([process.execPath, script, "npm", "patch", sha])\n',
+        "cli/src/core/lane/b.ts": 'const step = { id: "x", command: "npm patch", args: [] }\n',
+        "cli/src/core/lane/c.ts": 'import { other, npmPatch, patch } from "../../command/npm/patch.js"\n',
+    }
+    for (const [file, text] of Object.entries(calls)) assert.deepEqual(judged({ [file]: text }, patch), [], file)
+    const spoken: Files = {
+        "packages/hfs/templates/app/github/workflows/ci.yml": "# starci npm patch\n- name: starci npm patch\n- run: echo\n",
+        "packages/hfs/managed/lines.mts": "// `npx starci npm patch`\nsay(`run starci npm patch`)\n",
+        "packages/hfs/managed/lines.spec.mts": "const line = `npx starci npm patch`\n",
+        "cli/src/core/lane/a.ts": 'run(["npm", "patch"])\nexport const verb = { path: ["npm", "patch"] }\n',
+        "cli/src/core/lane/c.ts": 'import { helper } from "../../command/npm/patch.js"\n',
+    }
+    for (const [file, text] of Object.entries(spoken)) only({ [file]: text }, "command-unnamed", "flows", /call `starci npm patch` nowhere/, patch)
+})
+
+void test("a truth names no command, in a field or in a comment, but for harness/cli/", () => {
+    const verbs = [GATE, verb(["npm", "install"], "read")]
+    for (const said of ["`starci lane gate x --push`", "starci lane", "`lane gate --push`", "`npx starci-harness lane gate`"]) only(changed(LAND, "commit the change", `"${said}"`), "command-in-truth", LAND, /only flows\/ and hooks\/ call a command/, verbs)
+    only(changed(LAND, "commit the change", "commit the change # then lane gate, `lane gate`"), "command-in-truth", LAND, /`lane gate`/, verbs)
+    only({ "contexts/lane/about.yaml": "holds: what `starci lane gate` does\n" }, "command-in-truth", "contexts/lane/about.yaml", /starci lane gate/, verbs)
+    for (const said of ["the lane gate holds it", "`npm install`", "the starci harness", "`@starci/lane gate`"]) assert.deepEqual(judged(changed(LAND, "commit the change", `"${said}"`), verbs), [], said)
+    const own = "contexts/harness/cli/groups.yaml"
+    assert.deepEqual(judged({ [own]: "ask: What does a group hold?\nanswer: \"The commands of one thing, as `starci lane gate`.\"\n" }), [])
+    only({ [own]: "ask: What does a group hold?\nanswer: \"The commands of one thing, as `starci lane shut`.\"\n" }, "command-unknown", own, /no command has that name/)
 })

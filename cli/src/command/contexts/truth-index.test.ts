@@ -3,11 +3,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
+import { readFlowTree } from "../../shared/flow-tree.js"
+import type { FlowTree } from "../../shared/flow-tree.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 import { indexPages, judgeIndex } from "./truth-index.js"
 
 type Files = Readonly<Record<string, string>>
 
+/** flows/ and hooks/ stand beside contexts/. */
+const BESIDE = ".."
 const truth = (ask: string): string => `ask: ${ask}\nanswer: Yes.\n`
 
 /** A small and a large domain, and the way into both. */
@@ -21,30 +25,32 @@ const GREEN: Files = {
     "code/be/data/about.yaml": "holds: what is stored\n",
     ...Object.fromEntries(Array.from({ length: 45 }, (_, at) => [`code/be/error/e${String(at)}.yaml`, truth(`Is ${String(at)} an error?`)])),
     ...Object.fromEntries(Array.from({ length: 45 }, (_, at) => [`code/be/data/d${String(at)}.yaml`, truth(`Is ${String(at)} stored?`)])),
-    "constraints/every-task.yaml": "when: you start any task\nneeds:\n  - { know: the laws, where: ui, missing: stop }\n",
-    "constraints/back-end.yaml": "when: you write a server\nneeds:\n  - { know: what is thrown, where: code/be/error, missing: stop }\n  - { know: what is stored, where: code/be/data, missing: leave }\n  - { know: the states, where: ui/state, missing: leave }\n",
+    [`${BESIDE}/hooks/start/worktree.yaml`]: "when: files change\nsteps: [{ do: open it }]\n",
+    [`${BESIDE}/hooks/end/worktree.yaml`]: "steps: [{ do: close it }]\ndone: it is gone\nstopped: leave it\n",
+    [`${BESIDE}/flows/back-end.yaml`]: "when: you write a server\nguideline:\n  - { know: what is thrown, where: code/be/error, missing: stop }\n  - { know: what is stored, where: code/be/data, missing: leave }\n  - { know: the states, where: ui/state, missing: leave }\nsteps: [{ do: write }]\n",
 }
 
-const inTree = <T>(files: Files, use: (tree: ReturnType<typeof readTruthTree>) => T): T => {
-    const knowledge = mkdtempSync(join(tmpdir(), "index-"))
+const inTree = <T>(files: Files, use: (tree: ReturnType<typeof readTruthTree>, flows: FlowTree) => T): T => {
+    const root = mkdtempSync(join(tmpdir(), "index-"))
+    const knowledge = join(root, "contexts")
     try {
         for (const [path, content] of Object.entries({ ...GREEN, ...files })) {
             if (content === "") continue
             mkdirSync(dirname(join(knowledge, path)), { recursive: true })
             writeFileSync(join(knowledge, path), content)
         }
-        return use(readTruthTree(knowledge))
+        return use(readTruthTree(knowledge), readFlowTree(root))
     } finally {
-        rmSync(knowledge, { recursive: true, force: true })
+        rmSync(root, { recursive: true, force: true })
     }
 }
 
-const pagesOf = (files: Files): ReadonlyMap<string, string> => inTree(files, (tree) => new Map(indexPages(tree).map((page) => [page.file, page.text])))
-const faults = (files: Files): string[] => inTree(files, (tree) => judgeIndex(tree).map((one) => `${one.kind} ${one.file} ${one.detail}`))
+const pagesOf = (files: Files): ReadonlyMap<string, string> => inTree(files, (tree, flows) => new Map(indexPages(tree, flows).map((page) => [page.file, page.text])))
+const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeIndex(tree, flows).map((one) => `${one.kind} ${one.file} ${one.detail}`))
 
-void test("main.md leads a job to its constraints and its domains, every task first, and says what a domain is not", () => {
+void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
-    assert.match(main, /## By job\n\n- When you start any task: \[every-task\]\(\.\.\/constraints\/every-task\.yaml\), then \[ui\]\(part\/ui\.md\)\n- When you write a server: \[back-end\]\(\.\.\/constraints\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n/)
+    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Open a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/start\/worktree\.yaml\) when files change\n- Close it: \[worktree\]\(\.\.\/\.\.\/hooks\/end\/worktree\.yaml\)\n## By domain\n/)
     assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
@@ -73,14 +79,9 @@ void test("a folder without its about.yaml is refused, the domain too", () => {
     assert.match(faults({ "code/about.yaml": "" }).join("\n"), /^index code\/about\.yaml is not there/)
 })
 
-void test("a need that leads to an empty or an unknown place is refused", () => {
-    const at = "constraints/every-task.yaml"
-    for (const where of ["ui/words", "app"]) assert.match(faults({ [at]: (GREEN[at] ?? "").replace("where: ui,", `where: ${where},`) }).join("\n"), new RegExp(`^constraint constraints/every-task\\.yaml looks for "the laws" in ${where}, which holds no truth`))
-})
-
 void test("a page too long to read whole is refused: main.md, a part, a folder", () => {
     const many = (count: number, make: (at: string) => readonly [string, string]): Files => Object.fromEntries(Array.from({ length: count }, (_, at) => make(String(at))))
-    assert.match(faults(many(30, (at) => [`constraints/j${at}.yaml`, `when: you do ${at}\nneeds:\n  - { know: a, where: ui, missing: stop }\n`])).join("\n"), /^index index\/main\.md has \d+ lines and may have 40/)
+    assert.match(faults(many(40, (at) => [`${BESIDE}/flows/j${at}.yaml`, `when: you do ${at}\nguideline:\n  - { know: a, where: ui, missing: stop }\nsteps: [{ do: it }]\n`])).join("\n"), /^index index\/main\.md has \d+ lines and may have 40/)
     assert.match(faults(many(61, (at) => [`ui/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/part\/ui\.md has 62 lines and may have 60/)
     assert.match(faults(many(81, (at) => [`ui/state/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/part\/ui\/state\.md has 82 lines and may have 80/)
 })

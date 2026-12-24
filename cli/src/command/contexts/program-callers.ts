@@ -1,0 +1,55 @@
+import { join } from "node:path"
+import { filesUnder, readText } from "../../shared/yaml-form.js"
+
+/**
+ * The commands a program of the harness calls, read from the programs themselves: a workflow, a git hook, a script and the scripts of a
+ * package.json, the lines the managed workflows are rendered from, and the code of a command that starts another one or runs its function.
+ * Such a command needs no flow, since no agent decides when it runs.
+ */
+
+/** A file whose lines are run: a workflow, a git hook, a shell script, a package.json. */
+const RUN_FILE = /\/(?:workflows|actions|hooks|husky)\/[^.][^/]*$|\.(?:sh|ps1)$|\/package\.json$/
+/** The code that builds such lines or starts a command itself. */
+const CODE_FILE = /(?<!\.test|\.spec|\.d)\.m?ts$/
+
+const NAME = "starci(?:-harness)? ([a-z][\\w-]*(?: [a-z][\\w-]*)?)"
+/** A line that is run, not a comment, a title or a message. */
+const SAID_ONLY = /^\s*(?:#|\/\/|\/?\*|-?\s*(?:name|description):|echo\b)/
+const RUN_LINE = new RegExp(`(?<![\`\\w@/.-])${NAME}`, "g")
+/** In code: a text or a line of a workflow that begins with the call. */
+const BUILT_LINE = new RegExp(`(?:['"\`(]|run: )npx (?:--[\\w-]+ )*${NAME}`, "g")
+/** In code: the words of a call in a list, after the CLI's own path or alone; never the `path` a command declares. */
+const LISTED = /(?<!path: )\[([^[\]"]*,\s*(?:"--[\w-]+",\s*)*)?"([a-z][\w-]*)",\s*"([a-z][\w-]*)"/g
+/** In code: a step of an orchestrator. */
+const STEP = /\bcommand: "([a-z][\w-]* [a-z][\w-]*)"/g
+/** In code: the function of another command, imported from its file. */
+const IMPORTED = /import \{([^}]*)\} from "[^"]*\/command\/([\w-]+)\/([\w-]+)\.js"/g
+
+const camel = (word: string): string => word.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
+
+/** The names after `starci` a program file runs. */
+const inRunFile = (text: string): string[] =>
+    text
+        .split("\n")
+        .filter((line) => !SAID_ONLY.test(line))
+        .flatMap((line) => [...line.matchAll(RUN_LINE)].flatMap((match) => match[1] ?? []))
+
+const inCode = (text: string, tools: ReadonlySet<string>): string[] => {
+    const code = text.split("\n").filter((line) => !SAID_ONLY.test(line)).join("\n")
+    return [
+        ...[...code.matchAll(BUILT_LINE)].flatMap((match) => match[1] ?? []),
+        ...[...code.matchAll(STEP)].flatMap((match) => match[1] ?? []),
+        // `["npm", "install"]` alone is npm's own command
+        ...[...code.matchAll(LISTED)].filter(([, before, first = ""]) => before !== undefined || !tools.has(first)).map(([, , first = "", second = ""]) => `${first} ${second}`),
+        ...[...code.matchAll(IMPORTED)].filter(([, names = "", , file = ""]) => names.split(",").some((name) => name.trim() === camel(file))).map(([, , group = "", file = ""]) => `${group} ${file}`),
+    ]
+}
+
+/** The commands the programs under `root`, the harness, call: each as `group action`, or the word after `starci` alone. */
+export const calledByPrograms = (root: string, tools: ReadonlySet<string>): ReadonlySet<string> => {
+    const under = (folder: string, accept: RegExp): string[] => filesUnder(join(root, folder), accept).filter((file) => !file.includes("/dist/"))
+    const run = ["packages", ".github", "infra", "charts", "images"].flatMap((folder) => under(folder, /./).filter((file) => RUN_FILE.test(file)))
+    const code = [...under("cli/src", CODE_FILE).filter((file) => !file.endsWith("/registry.ts")), ...under("packages/hfs", CODE_FILE), ...under(".github", CODE_FILE)]
+    const called = [...run.flatMap((file) => inRunFile(readText(file))), ...code.flatMap((file) => inCode(readText(file), tools))]
+    return new Set(called.flatMap((one) => [one, one.split(" ")[0] ?? ""]))
+}

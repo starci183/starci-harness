@@ -9,6 +9,7 @@ import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
 import { SLICE_SIDES, renderSlice, sliceFile, slotRuleGaps } from "./anatomy-render.js"
 import { indexPages } from "../../command/contexts/truth-index.js"
+import { readFlowTree } from "../../shared/flow-tree.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 
 /** One generated file and how it compares with the generator. */
@@ -65,7 +66,7 @@ const firstDifference = (actual: string, expected: string): number | null => {
 
 /** The files the generator writes, each whole: contexts/index/ and one slice per side. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => [
-    ...indexPages(readTruthTree(knowledge)).map(({ file, text }) => ({ file: join(knowledge, file), text })),
+    ...indexPages(readTruthTree(knowledge), readFlowTree(join(knowledge, ".."))).map(({ file, text }) => ({ file: join(knowledge, file), text })),
     ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
 ]
 
@@ -118,14 +119,15 @@ export const regenerateContexts = (knowledge: string): string[] => {
     return [...drifted.map((target) => target.file), ...stale].map((file) => relative(root, file).replaceAll("\\", "/"))
 }
 
-/** The gaps of one folder of contexts/, for whoever writes only there; every gap without `only`. */
+/** The gaps of one folder of contexts/, or of flows/ or hooks/, for whoever writes only there; every gap without `only`. */
 const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
     const folder = only?.replace(/^contexts\//, "").replace(/\/$/, "")
-    return folder === undefined ? gate : { ...gate, red: gate.red.filter((item) => item.subject.startsWith(`contexts/${folder}/`) || item.subject === `contexts/${folder}.yaml`) }
+    const mine = (subject: string): boolean => [`contexts/${folder ?? ""}`, folder ?? ""].some((one) => subject === one || subject === `${one}.yaml` || subject.startsWith(`${one}/`))
+    return folder === undefined ? gate : { ...gate, red: gate.red.filter((item) => mine(item.subject)) }
 }
 
 /**
- * `starci contexts anatomy`: judges contexts/ (anatomy-gate.ts) and generates contexts/index/ from the truths (truth-index.ts) and the slices
+ * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates contexts/index/ from the truths and the flows (truth-index.ts) and the slices
  * of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from hfs/slots.yaml and rules.yaml. Its dry run (the default) exits
  * 1 when a generated file differs from the generator or the gate finds a gap, and lists the rules judged only by planned enforcers
  * (information, never red); `--execute` rewrites them; `--slice` prints one slice. Runtime only.
@@ -133,14 +135,14 @@ const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
     runtimeOnly: true,
-    summary: "judge contexts/: each truth asks one question and answers it once, every name of a truth or a command leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
+    summary: "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/contexts-anatomy",
     flags: {
         execute: { kind: "boolean", summary: "write contexts/index/ and the slices (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },
         slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },
-        only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error): its gaps alone, no generated file" },
+        only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file" },
         side: { kind: "string", summary: "the side of --slice: be or fe" },
     },
     run: (context, flags) => {

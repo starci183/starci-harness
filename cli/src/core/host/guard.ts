@@ -12,7 +12,7 @@ interface GuardData {
     readonly cwd: string
     readonly refusals: readonly InstallRefusal[]
     readonly verdict: "allow" | "deny"
-    /** The names of the constraints and truths of contexts/ that hold for an edited file, the closest first; empty for a shell command. */
+    /** The names of the flows and truths that hold for an edited file, the closest first; empty for a shell command. */
     readonly truths: readonly string[]
 }
 
@@ -43,18 +43,18 @@ const hookInput = (fallbackCwd: string): { command: string; cwd: string; file: s
  * every npm, pnpm or yarn command of it that writes a node_modules, chained, backgrounded or wrapped, is refused when its target's
  * node_modules is a junction or symlink, or a real folder another worktree links to. With `--hook` it reads a host's pre-tool hook input
  * on stdin and answers with the host's deny decision, so every agent host runs the same guard. A hook input
- * that edits a file instead of running a command is never denied: the answer names the truths of contexts/ that hold for the file, each with its question (shared/truth-paths.ts).
+ * that edits a file instead of running a command is never denied: the answer names the flows and the truths that hold for the file, each with its line (shared/truth-paths.ts).
  */
 export const hostGuardVerb = defineVerb({
     path: ["host", "guard"],
-    summary: "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the truths of contexts/ that hold for that file",
+    summary: "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the flows and the truths of contexts/ that hold for that file",
     effect: "read",
     judges: true,
     roles: EVERYONE,
     schema: "starci/host-guard",
     flags: {
         line: { kind: "rest", summary: "the command line to judge (with --hook: read from stdin)" },
-        hook: { kind: "boolean", summary: "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the truths that hold for an edited file" },
+        hook: { kind: "boolean", summary: "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the flows and truths that hold for an edited file" },
     },
     run: (context, flags) => {
         const { command, cwd, file, text } = flags.hook ? hookInput(context.cwd) : { command: flags.line.join(" "), cwd: context.cwd, file: "", text: "" }

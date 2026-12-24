@@ -6,13 +6,14 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { runtimeRoot } from "./state/ledger.js"
+import type { Flow } from "./flow-tree.js"
 import { holdingsFor, sayTruths, truthsOfEdit } from "./truth-paths.js"
-import type { Constraint, Truth } from "./truth-tree.js"
+import type { Truth } from "./truth-tree.js"
 
 const truth = (name: string, doc: Readonly<Record<string, unknown>>, kind: Truth["kind"] = "rule", family?: string): Truth =>
     ({ domain: "grammar", kind, family, name, short: name.split("/").at(-1) ?? "", file: `${name}.yaml`, lines: 1, doc: { ask: `What of ${name}?`, ...doc } })
-const job = (name: string, paths: readonly string[]): Constraint => ({ job: name, file: `constraints/${name}.yaml`, when: `you do ${name}`, paths: [...paths], needs: [{ know: "why", where: "app", missing: "stop" }], lines: 4 })
-const namesFor = (truths: readonly Truth[], path: string, text = "", constraints: readonly Constraint[] = []): string[] => holdingsFor({ constraints, truths }, path, text).map((one) => one.name)
+const job = (name: string, paths: readonly string[]): Flow => ({ name, file: `flows/${name}.yaml`, when: `you do ${name}`, paths: [...paths], after: [], guideline: [], steps: [], lines: 4 })
+const namesFor = (truths: readonly Truth[], path: string, text = "", flows: readonly Flow[] = []): string[] => holdingsFor(flows, truths, path, text).map((one) => one.name)
 
 void test("a truth holds for the files its paths name, and for no other", () => {
     const truths = [truth("tone", { paths: ["packages/grammar/src/**/*.css"] }), truth("silent", {})]
@@ -51,21 +52,21 @@ void test("the closest path comes first, then the truth that shares most words w
     assert.deepEqual(namesFor(truths, "cli/src/a.ts", "the border width"), ["border", "shadow", "wide"])
 })
 
-void test("the constraints of a job hold for the files its paths name", () => {
-    assert.deepEqual(namesFor([], "<app>/fe/apps/web/page.tsx", "", [job("screen", ["<app>/fe/apps/**/*.tsx"]), job("server", ["infra/vps/**"])]), ["constraints/screen"])
+void test("a flow holds for the files its paths name", () => {
+    assert.deepEqual(namesFor([], "<app>/fe/apps/web/page.tsx", "", [job("screen", ["<app>/fe/apps/**/*.tsx"]), job("server", ["infra/vps/**"])]), ["flows/screen"])
 })
 
-void test("at most ten lines are said: the constraints of the job, the moments, the rules, then the rest by name", () => {
+void test("at most ten lines are said: the flows, the moments, the rules, then the rest by name", () => {
     const paths = ["cli/**"]
     const many = [
         ...Array.from({ length: 12 }, (_, at) => truth(`rule-${String(at)}`, { paths })),
         ...Array.from({ length: 4 }, (_, at) => truth(`moment-${String(at)}`, { paths }, "moment")),
     ]
-    const said = (sayTruths({ contexts: "/h/contexts", holdings: holdingsFor({ constraints: [job("harness", paths)], truths: many }, "cli/a.ts", "") }) ?? "").split("\n")
+    const said = (sayTruths({ harness: "/h", holdings: holdingsFor([job("harness", paths)], many, "cli/a.ts", "") }) ?? "").split("\n")
     assert.ok(said.length <= 10, `${String(said.length)} lines`)
-    assert.deepEqual(said.slice(1, 5), ["- constraints/harness.yaml: what must be known before you do harness", "- moment-0.yaml: What of moment-0?", "- moment-1.yaml: What of moment-1?", "- rule-0.yaml: What of rule-0?"])
+    assert.deepEqual(said.slice(1, 5), ["- flows/harness.yaml: when you do harness", "- contexts/moment-0.yaml: What of moment-0?", "- contexts/moment-1.yaml: What of moment-1?", "- contexts/rule-0.yaml: What of rule-0?"])
     assert.match(said.at(-1) ?? "", /^Also: moment-2, moment-3, rule-4, rule-5, rule-6, rule-7 and 4 more\.$/)
-    assert.equal(sayTruths({ contexts: "/h/contexts", holdings: [] }), undefined)
+    assert.equal(sayTruths({ harness: "/h", holdings: [] }), undefined)
 })
 
 void test("an app's file is judged by the harness that runs, a harness's by its own tree, a file of no declared tree by none", () => {
@@ -79,7 +80,7 @@ void test("an app's file is judged by the harness that runs, a harness's by its 
         put("app/hfs.json", '{ "kind": "app" }')
         const at = (path: string, text = ""): string[] => truthsOfEdit(join(base, path), text, runtimeRoot()).holdings.map((one) => one.name)
         assert.ok(at("app/package.json", '"starci-harness": "1.0.27"').includes("update/app/take-version"))
-        assert.deepEqual(at("app/be/src/main.ts", "@starci/bus"), ["constraints/back-end"])
+        assert.deepEqual(at("app/be/src/main.ts", "@starci/bus"), ["flows/be"])
         assert.deepEqual(at("harness/cli/src/main.ts"), [], "that harness has no contexts, and another one's do not speak for it")
         assert.deepEqual(at("elsewhere/package.json", "starci-harness"), [])
     } finally {
@@ -95,10 +96,10 @@ const REAL: readonly { readonly path: string; readonly text: string; readonly sh
     { path: "packages/grammar/package.json", text: '"version": "0.64.3"', shown: ["update/grammar/release"] },
     { path: "packages/grammar/src/stories/Button.stories.tsx", text: "export default {}", shown: ["update/grammar/prove-and-review"] },
     { path: "cli/src/command/host/guard.ts", text: "flags: {}", shown: ["update/harness/add-command-or-flag"] },
-    { path: "cli/src/core/release/gate.ts", text: "", shown: ["constraints/change-harness", "update/harness/change-code"] },
+    { path: "cli/src/core/release/gate.ts", text: "", shown: ["flows/harness", "update/harness/change-code"] },
     { path: ".config.example/telegram.yaml", text: "", shown: ["update/harness/change-shared-state"] },
     { path: "contexts/hfs/rules.yaml", text: "", shown: ["update/harness/change-rule"] },
-    { path: "contexts/ui/pick/state/chip.choose.role.yaml", text: "", shown: ["constraints/change-harness", "update/harness/write-truth"] },
+    { path: "contexts/ui/pick/state/chip.choose.role.yaml", text: "", shown: ["flows/harness", "update/harness/write-truth"] },
     { path: "README.md", text: "", shown: [] },
 ]
 

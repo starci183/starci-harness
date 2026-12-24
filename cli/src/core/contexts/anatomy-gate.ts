@@ -9,6 +9,7 @@ import { judgeDnaIds, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowl
 import type { KnowledgeFinding } from "./knowledge-gates.js"
 import { judgeIndex } from "../../command/contexts/truth-index.js"
 import { judgeTruths } from "../../command/contexts/truth-gate.js"
+import { readFlowTree } from "../../shared/flow-tree.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 import type { AnyVerb } from "../../shared/verb.js"
 
@@ -26,9 +27,10 @@ export const GAP_CODES = {
     "page-by-hand": "ANATOMY_PAGE_BY_HAND",
     "look-pair": "ANATOMY_LOOK_PAIR",
     index: "ANATOMY_INDEX",
-    constraint: "ANATOMY_CONSTRAINT",
+    flow: "ANATOMY_FLOW",
     "command-unknown": "ANATOMY_COMMAND_UNKNOWN",
     "command-unnamed": "ANATOMY_COMMAND_UNNAMED",
+    "command-in-truth": "ANATOMY_COMMAND_IN_TRUTH",
     "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
     "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
@@ -225,8 +227,9 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
 /** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
 const truthGaps = (knowledge: string, catalog: Catalog, verbs: readonly AnyVerb[]): Gap[] => {
     const tree = readTruthTree(knowledge)
+    const flows = readFlowTree(join(knowledge, ".."))
     const rules = new Set(catalog.rules.map((rule) => rule.id))
-    return [...judgeTruths(knowledge, tree, { verbs, isRule: (id) => rules.has(id) }), ...judgeIndex(tree)].map((found) => {
+    return [...judgeTruths(knowledge, tree, { flows, verbs, isRule: (id) => rules.has(id) }), ...judgeIndex(tree, flows)].map((found) => {
         const file = found.file === "" ? "contexts" : posix.join("contexts", found.file)
         return gap(found.kind, file, `${file} ${found.detail}`)
     })
