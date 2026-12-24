@@ -138,7 +138,7 @@ test(`HFS_DOC_COMMAND_UNKNOWN@the app verbs are the live CLI registry's (gen-cat
   const context = fixture(t, { ...manifests, 'README.md': 'Run `starci app sync --execute`.\n```sh\nstarci app missing-verb\n```' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_COMMAND_UNKNOWN');
   assert.deepEqual(hits.map((finding) => finding.message.replace(/^.*: unknown verb /, '').replace(/;.*$/, '')), ['"app missing-verb"']);
-  for (const retired of ['git', 'worker', 'gate', 'docker', 'npm', 'runtime', 'machine', 'work']) assert.equal(CATALOG.groups[retired], undefined, `starci ${retired} is no verb group of the CLI`);
+  for (const retired of ['git', 'worker', 'gate', 'runtime', 'machine', 'work']) assert.equal(CATALOG.groups[retired], undefined, `starci ${retired} is no verb group of the CLI`);
   assert.ok(CATALOG.groups['explain']!.self, 'a one-word verb is its group\'s self');
 });
 

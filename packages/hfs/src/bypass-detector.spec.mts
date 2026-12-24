@@ -128,7 +128,7 @@ test('the pre-commit hook ends on every failing step: the stylelint step cannot 
   for (const pipeline of pipelines) assert.match(pipeline, /\|\| exit \$\?\s*$/, `${pipeline.split('\n')[0]} ends the hook when it fails`);
   assert.match(hook, /starci app check --staged \|\| exit/);
   assert.match(hook, /starci app sync \|\| exit/);
-  assert.match(hook, /npx stylelint "\$@"/);
+  assert.match(hook, /starci npm exec -- stylelint "\$@"/);
   assert.doesNotMatch(hook, /if \[ -n "\$styles" \]/);
   assert.deepEqual(bypassesIn('.husky/pre-commit', hook), [], 'the hook the canon renders holds no bypass of its own');
 });
