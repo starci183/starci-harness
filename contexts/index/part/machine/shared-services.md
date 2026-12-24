@@ -21,7 +21,5 @@
 - How does an app unit opt in to a shared service? `contexts/machine/shared-services/opt-in.yaml`
 - Who runs a service that the apps of one server share? `contexts/machine/shared-services/owner.yaml`
 - May an opt-in land before its key is sealed? `contexts/machine/shared-services/pending-key.yaml`
-- Which code does a refused shared-service run carry? `contexts/machine/shared-services/refusals.yaml`
-- How is a shared service taken off a server? `contexts/machine/shared-services/remove.yaml`
+- What stays when a shared service is taken off a server? `contexts/machine/shared-services/remove.yaml`
 - Where are one server's choices for a shared service? `contexts/machine/shared-services/server-choices.yaml`
-- Which verb handles a shared service? `contexts/machine/shared-services/verbs.yaml`

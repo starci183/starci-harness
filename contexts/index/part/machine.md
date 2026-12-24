@@ -4,7 +4,7 @@
 
 Holds servers, shared services, monitoring, this computer and its RAM. Not here: getting an app out (release).
 
-- In which order do I install or repair a server? `contexts/machine/server.yaml`
+- What must never happen while a server is installed or repaired? `contexts/machine/server.yaml`
 
 - [backup](machine/backup.md): the copies of apps' encrypted database dumps this computer keeps
 - [buildkit](machine/buildkit.md): the remote rootless BuildKit that CI and dev build through

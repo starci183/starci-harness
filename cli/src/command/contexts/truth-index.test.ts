@@ -27,6 +27,7 @@ const GREEN: Files = {
     ...Object.fromEntries(Array.from({ length: 45 }, (_, at) => [`code/be/data/d${String(at)}.yaml`, truth(`Is ${String(at)} stored?`)])),
     [`${BESIDE}/hooks/start/worktree.yaml`]: "when: files change\nsteps: [{ do: open it }]\n",
     [`${BESIDE}/hooks/end/worktree.yaml`]: "steps: [{ do: close it }]\ndone: it is gone\nstopped: leave it\n",
+    [`${BESIDE}/hooks/end/report.yaml`]: "when: nothing changes\nsteps: [{ do: say it }]\ndone: it is said\nstopped: say how far\n",
     [`${BESIDE}/flows/back-end.yaml`]: "when: you write a server\nguideline:\n  - { know: what is thrown, where: code/be/error, missing: stop }\n  - { know: what is stored, where: code/be/data, missing: leave }\n  - { know: the states, where: ui/state, missing: leave }\nsteps: [{ do: write }]\n",
 }
 
@@ -50,7 +51,7 @@ const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeI
 
 void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
-    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Open a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/start\/worktree\.yaml\) when files change\n- Close it: \[worktree\]\(\.\.\/\.\.\/hooks\/end\/worktree\.yaml\)\n## By domain\n/)
+    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Begins and ends a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/start\/worktree\.yaml\), then \[its end\]\(\.\.\/\.\.\/hooks\/end\/worktree\.yaml\), when files change\n- Only ends one: \[report\]\(\.\.\/\.\.\/hooks\/end\/report\.yaml\) when nothing changes\n## By domain\n/)
     assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 

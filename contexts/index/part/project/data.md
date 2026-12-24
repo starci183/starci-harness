@@ -6,7 +6,7 @@
 - How is a standard's adapter kept deterministic? `contexts/project/data/adapter-determinism.yaml`
 - Which files does a standard with an adapter hold? `contexts/project/data/adapter-files.yaml`
 - What does the guard of a standard check? `contexts/project/data/adapter-guard.yaml`
-- How is a standard with an adapter started? `contexts/project/data/adapter-init.yaml`
+- With what does a new standard with an adapter start? `contexts/project/data/adapter-init.yaml`
 - How is an adopted release rolled back? `contexts/project/data/adopt-rollback.yaml`
 - What does the first release of a renamed stack prove? `contexts/project/data/adopt.yaml`
 - With which role is the database copied? `contexts/project/data/backup-database.yaml`
@@ -19,7 +19,6 @@
 - What is a data copy repository called? `contexts/project/data/copy-repository-name.yaml`
 - How large may a copy repository be? `contexts/project/data/copy-size.yaml`
 - How is the data block declared? `contexts/project/data/data-block.yaml`
-- What do the app data verbs do? `contexts/project/data/data-verbs.yaml`
 - How are the data carried into the new volume? `contexts/project/data/db-upgrade-copy.yaml`
 - What does db-upgrade not carry? `contexts/project/data/db-upgrade-limits.yaml`
 - May a plain deploy run while a database upgrade is declared? `contexts/project/data/db-upgrade-pending.yaml`

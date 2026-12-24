@@ -10,5 +10,5 @@
 - How is a runner registered? `contexts/machine/runners/registration.yaml`
 - What can a job not do on a rootless runner? `contexts/machine/runners/rootless-limits.yaml`
 - Which software does a runner get? `contexts/machine/runners/tools.yaml`
-- How are runners put on a machine? `contexts/machine/runners/up.yaml`
+- What has to be set before runners go on a machine? `contexts/machine/runners/up.yaml`
 - What is ci.gh-runners? `contexts/machine/runners/what.yaml`
