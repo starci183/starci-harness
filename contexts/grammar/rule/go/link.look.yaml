@@ -6,4 +6,4 @@ rows:
     then: the glyph `↗` ends it; an internal link has none
   - when: the component around it is the affordance (a navigation row's title, a shell brand)
     then: '`variant="plain"`: no colour, no underline, no glyph'
-see: [ grammar/token/colour, contexts/ui/proof.md#contrast-gating ]
+see: [ grammar/token/colour, ui/judge/contrast/apart ]

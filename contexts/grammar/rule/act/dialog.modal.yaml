@@ -2,4 +2,4 @@ ask: What does every modal overlay do?
 answer: It has a name and an explicit close, holds focus, closes on Escape and gives focus back to the control that opened it. Its size is its maximum
   width, not a control size.
 held: [ DNA-COMMON-DIALOG-NAMED, DNA-COMMON-OVERLAY-IN-ROOT ]
-see: [ contexts/ui/proof.md#focus-gating ]
+see: [ ui/judge/focus/modal ]

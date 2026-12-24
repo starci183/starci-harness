@@ -5,4 +5,4 @@ rows:
   - { when: "a field label, a `Badge`", then: medium }
   - { when: breadcrumbs, then: "the `sm` step, medium, muted" }
   - { when: what is typed on a phone, then: "the `lg` step, so the phone does not zoom" }
-see: [contexts/ui/presentation.md#type]
+see: [ui/structure/type/rank]

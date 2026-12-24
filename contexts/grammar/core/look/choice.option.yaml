@@ -1,4 +1,4 @@
-ask: How is an option of a `RadioGroup` drawn, and what marks the chosen one?
+ask: How does an option of a `RadioGroup` look?
 answer: The app's data picks the shape; a dot is drawn only in the bare list.
 rows:
   - { when: a sentence each, then: "separate white boxes at the item corner, with a hairline `--border`; chosen, a 2px ink edge and an ink check at the top end corner" }

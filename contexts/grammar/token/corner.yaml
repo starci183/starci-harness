@@ -9,5 +9,5 @@ data:
     - --grammar-radius-item
     - --grammar-radius-overlay
     - --grammar-radius-chip
-why: Which box takes which role is RADIUS-1 to RADIUS-9 of contexts/ui/presentation.md; every corner of a component is one of them.
-see: [ "contexts/ui/presentation.md#radius" ]
+why: Which box takes which role is told by `ui/structure/surface/corner`; every corner of a component is one of them.
+see: [ ui/structure/surface/corner ]

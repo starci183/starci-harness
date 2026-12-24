@@ -4,4 +4,4 @@ rows:
   - { when: "a `Button`, a popover, a menu, a date or time field", then: "the control corner, `--offset-pop-control-radius`" }
   - { when: "a `Dialog` panel, a `Kbd`", then: "the sharp corner, `--offset-pop-radius-md`" }
   - { when: an `IconButton`, then: round }
-see: [contexts/ui/presentation.md#radius]
+see: [ui/structure/surface/corner]

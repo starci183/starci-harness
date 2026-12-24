@@ -1,5 +1,5 @@
-ask: What does a `ChatFrame` stand on, and how do its zones part?
+ask: What separates a `ChatFrame` from what stands round it?
 answer: >-
   The ground of its host, or a raised surface when it stands alone, round on a phone too where the page keeps its inset. No line under the head or
   over the foot: the thread fades out at both ends.
-see: [contexts/ui/components/message-bubble.md#the-chat-frame]
+see: [ui/use/message-bubble/chat-frame]

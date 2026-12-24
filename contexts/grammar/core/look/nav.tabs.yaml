@@ -5,4 +5,4 @@ rows:
   - { when: on a phone, then: "the track fills its row and the tabs share it equally; tabs that do not fit scroll, or fold into a small track of their own" }
   - { when: "in `TopBar` `subnavigation`, page to page", then: "plain words, the current one over an ink bar" }
   - { when: with progress, then: the pill stays and the line runs inside it }
-see: [tabs.choose.role, LAYOUT-6]
+see: [tabs.choose.role, ui/structure/region/stacked-tabs]

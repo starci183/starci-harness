@@ -4,4 +4,4 @@ rows:
   - { when: "the title of a ticket, a finish or a dialog", then: "heavier still, `--offset-pop-weight-heavy`" }
   - { when: text that is read, then: "Common's, 400 and 500" }
 why: A cartoon speaks in heavy lettering.
-see: [contexts/ui/presentation.md#type]
+see: [ui/structure/type/rank]

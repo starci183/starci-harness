@@ -1,6 +1,6 @@
 ask: What carries the places of a whole app or site, on a wide screen?
 look: [is the reader signed in, does one line hold every place, do the places fall into groups]
-see: bottom-nav.choose.compact
+see: [bottom-nav.choose.compact]
 rows:
   - row: site
     when: a public site; an entry of its bar opens a panel of more links

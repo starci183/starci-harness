@@ -14,4 +14,4 @@ rows:
 - {row: radius-8, when: a data bar, then: the corner HeroUI gives it; a table has no corner role}
 - {row: radius-9, when: 'an input or a choice, a filter''s trigger among them', then: '`--grammar-radius-field`'}
 held: ['starci-grammar/no-literal (R363): a step, `--radius` itself or a radius token that is gone']
-see: [grammar/rule/theme/theme.owner, grammar/core/look/radius.role, grammar/offset-pop/look/radius.role]
+see: [grammar/rule/theme/theme.owner, grammar/core/look/material/radius.role, grammar/offset-pop/look/material/radius.role]

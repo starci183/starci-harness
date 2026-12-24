@@ -1,4 +1,4 @@
-ask: Which movements are there, and how long may they last?
+ask: Which movements may a part make?
 answer: >-
   Four: `squash`, `hop`, `stamp`, `wobble`, in `src/offset-pop/motion.css`. Nothing waits for a motion to end; only running work and an unmeasured
   progress loop.

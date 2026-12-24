@@ -1,6 +1,6 @@
 ask: Many things on one screen. What holds them?
 look: [is a fact compared across them, do they move between stages, how is each recognised, what does a press do]
-see: list-table.choose.surface
+see: [list-table.choose.surface]
 rows:
   - row: board
     when: each thing stands in one named stage and is moved on to the next

@@ -1,4 +1,4 @@
 ask: What owns the frame of an app?
 answer: "`WorkspaceShell`: the frame, the bar, the drawer of a phone and the layers that float or fill the screen. An app builds none of them."
 held: [DNA-COMMON-ONE-SHELL]
-see: ["FE-APP-SHELL-1..6", grammar/rule/root/root.count, grammar/rule/root/root.toaster]
+see: [ui/structure/shell/frame, grammar/rule/root/root.count, grammar/rule/root/root.toaster]

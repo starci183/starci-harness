@@ -1,4 +1,4 @@
-ask: How does `BottomNav` look, and where is the current place?
+ask: How does `BottomNav` look?
 answer: >-
   A white band flush with the screen's foot under a 3px ink line: bold ink glyphs over semibold names. The current place is a pink tile, outlined,
   turned a little, standing half out above the line, its name extra bold and straight.

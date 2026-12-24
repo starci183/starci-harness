@@ -11,4 +11,4 @@ rows:
   when: two areas meet
   then: a change of ground is the edge, where the family draws grounds apart; a hairline only between areas of the same ground
 held: [review]
-see: [grammar/core/look/ground.region-line, grammar/offset-pop/look/ground.region-line]
+see: [grammar/core/look/material/ground.region-line, grammar/offset-pop/look/material/ground.region-line]

@@ -1,4 +1,4 @@
-ask: "What lies over the card a demo carries, and what under it?"
+ask: "What does a demo draw over the card it carries?"
 answer: "A carried card lies above the scenes of a DemoStage and below its pointer."
 data:
   role: motion

@@ -6,4 +6,4 @@ rows:
   - { when: "a field, a search too; a tooltip", then: the field corner }
   - { when: a `Kbd`, then: "`--radius` itself" }
   - { when: "a `Button` and its skeleton, a tab track, a switch, a count", then: "a full pill, so a `Button` never has a corner" }
-see: [contexts/ui/presentation.md#radius]
+see: [ui/structure/surface/corner]

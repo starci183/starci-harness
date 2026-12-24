@@ -1,4 +1,4 @@
-ask: What does each moving piece do with motion, and without?
+ask: How does each moving piece move?
 rows:
   - when: "`Reveal`"
     then: a region, or its children in turn, rises as it enters the screen; without, it is there

@@ -12,4 +12,4 @@ data:
     - { region: the whole page, place: "`open`", why: "the title stays, one notice in the middle with \"Thử lại\"" }
     - { region: one value, place: "`setting`", why: "its row says \"Chưa tải được\" and holds the retry; no banner" }
     - { region: one region, place: "`open`", why: "the notice stands inside the region, under its title" }
-see: [contexts/ui/components/empty-state.md#a-read-that-failed]
+see: [ui/use/empty-state/failed-look]

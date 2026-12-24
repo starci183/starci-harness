@@ -1,4 +1,4 @@
 ask: Which bars share one track and fill?
 answer: "Every measure bar and bar-like chart: `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, `IntervalChart`. The accent is the
   default fill of a measure."
-see: [ ACCENT-4 ]
+see: [ ui/structure/accent/fill ]

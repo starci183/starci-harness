@@ -1,5 +1,5 @@
 ask: Does a list stand bare, in one white surface, in a card each, or as a table?
-look: [is a row pressed or only read, is the list already inside a surface, is its content open beside it]
+look: [is a row pressed or only read, is the list already inside a surface, does a pane with a surface stand beside it]
 rows:
   - row: compare
     when: the same facts are compared across the things
@@ -15,15 +15,15 @@ rows:
     not: { Section: "one surface round them all hides that each is a thing" }
     story: surfaces--surface-card-tile
   - row: column
-    when: a list column with the content it opens in view beside it
+    when: a list in a pane without a surface of its own, beside a pane that has one in the same row
     use: Pane
-    how: "bare, a side `Pane` of `PaneGrid`: the surface belongs to the content"
-    not: { SurfaceCard: "a second surface competes with the content for the eye" }
+    how: "bare: the surface belongs to that pane; `PaneGrid` decides it by itself"
+    not: { SurfaceCard: "a second surface competes with the pane beside it for the eye" }
     story: surfaces-pane-grid-stacked--list-column
   - row: stacked
-    when: that same column alone in view on a phone, so that it is the page
+    when: such a list with no pane beside it that has a surface, at any width
     use: Pane
-    how: "one surface round the rows, title and filters above it on the ground; `PaneGrid` does it by itself"
+    how: "one surface round the rows, title and filters above it on the ground; `PaneGrid` decides it by itself"
     not: { SurfaceCard: "a card per row leaves two or three rows on a phone's screen" }
     story: surfaces-pane-grid-stacked--list-column-rows
   - row: inside

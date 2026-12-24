@@ -2,4 +2,4 @@ ask: What does an author check before composing with the Grammar?
 answer: >-
   The grammar of the app, then the installed version of `@starci/grammar` and its exports. What lint enforces is never derived again.
 held: [review]
-see: [grammar/rule/shape/shape.order, "contexts/ui/think.md#think-first"]
+see: [grammar/rule/shape/shape.order, ui/think/written-first]

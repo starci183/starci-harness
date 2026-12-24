@@ -4,5 +4,5 @@ data:
   tokens: [ --starci-core-control-min-size, --grammar-touch-size ]
 why: What is drawn and what can be pressed are two facts. A control is pressed where it is drawn; only a smaller part (an option, a calendar day, the clear glyph of a field) takes
   a minimum size or an invisible area, and it is never drawn taller for it. How much room
-  is `target` of `contexts/ui/proof/thresholds.yaml`.
-see: [ "contexts/ui/proof.md#accessibility-gating" ]
+  is `target` of `ui/judge/thresholds`.
+see: [ ui/judge/accessibility/targets ]

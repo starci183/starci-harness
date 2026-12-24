@@ -3,4 +3,4 @@ answer: The child. The parent publishes a React context (`src/core/*Context.tsx`
   and holds the rule in its own CSS section.
 why: A parent selector or a look prop would give one look two owners.
 held: [ starci-grammar/component-owns-look ]
-see: [ contexts/update/grammar/README.md#the-grammar-laws ]
+see: [ grammar/rule/change/look.home ]

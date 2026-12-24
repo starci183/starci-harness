@@ -2,4 +2,4 @@ ask: What does each kind of `SurfaceCard` look like?
 rows:
   - { when: "`body`, `spotlight`", then: "white and raised, its label standing above the surface; the line over `actions` runs to both edges" }
   - { when: "`tile`", then: "its name inside, beside its mark" }
-see: [card.choose.role, COLLECTION-2]
+see: [card.choose.role, ui/structure/collection/card-object]

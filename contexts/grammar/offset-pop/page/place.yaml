@@ -1,4 +1,4 @@
-ask: What does each place of LAYOUT-7 look like on Offset Pop?
+ask: What does each place of a part look like on Offset Pop?
 rows:
   - { when: "`open`", then: "one thing: a ticket, a sentence and its big button, or one list; never a second region of the same weight" }
   - { when: "`open`, urgent", then: "the whole screen says it: what happened as the title, the pawn fallen on that stop, what is safe, one button" }
@@ -8,4 +8,4 @@ rows:
   - { when: "`dialog`", then: "a yes or no, never a form" }
   - { when: "`drawer`", then: "a bottom sheet, for more about one thing or the keys of a `PickRow`; a side drawer is another screen on a phone" }
   - { when: a form, then: "one question a screen, \"Tiếp tục\", and the step it is on" }
-see: [LAYOUT-7]
+see: [ui/structure/fold/place-of-a-part]

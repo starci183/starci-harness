@@ -1,4 +1,4 @@
 ask: When does a strip that advances by itself stop?
 answer: Under the pointer, while focus is inside, in a hidden document, on `isPaused` and under reduced motion, where the selected tab keeps a still
   mark. A player outside may own the clock instead and give each tab its `progress`.
-see: [ contexts/ui/proof.md#motion-gating ]
+see: [ ui/judge/motion/reduced ]

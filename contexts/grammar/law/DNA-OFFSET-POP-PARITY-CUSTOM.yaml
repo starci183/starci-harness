@@ -1,4 +1,4 @@
-ask: "What of HeroUI may Offset Pop change, and what stays?"
+ask: "How much of HeroUI may Offset Pop change?"
 answer: "Offset Pop re-skins paint and arrangement inside its own scope; anatomy, roles and behaviour stay HeroUI's."
 data:
   role: root

@@ -7,4 +7,4 @@ rows:
   - when: "a white host: a card, a list card, a dialog, a drawer, a popover, a raised pane, a chat frame, a vault editor"
     then: grey, `--fill`, no shadow, the placeholder a little darker
   - { when: "an alert in an overlay, which is grey", then: "white, `--surface`" }
-see: [text-field.choose.role, contexts/ui/components/field.md#choose]
+see: [text-field.choose.role, ui/use/field/job]
