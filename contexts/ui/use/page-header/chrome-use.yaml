@@ -5,5 +5,5 @@ rows:
 - when: '`document`'
   then: each part brings its own measure; with no `header` the page draws no box, only a plain wrapper with no role, landmark tag or aria name
 - {when: a page in a bounded frame, then: '`fill="container"`, so no height override'}
-held: [lint starci-grammar/pane-grid-page, check-page-document.mts]
+held: [lint starci-grammar/pane-grid-page, 'packages/grammar/scripts/check-page-document.mts, in `npm test` of the Grammar']
 see: [grammar/rule/frame/page.chrome, grammar/rule/frame/page.fill]

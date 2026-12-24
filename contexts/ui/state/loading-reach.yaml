@@ -8,4 +8,4 @@ rows:
 - when: it is a dialog, a drawer, a popover, a menu or the popover of a select
   then: a fresh region, which never takes over the page's loading
 - {when: the whole zone below the page header waits for one read, then: '`Page isContentLoading`, so section titles become lines as well'}
-held: [packages/grammar/scripts/check-region-loading.mts]
+held: ['packages/grammar/scripts/check-region-loading.mts, in `npm test` of the Grammar']

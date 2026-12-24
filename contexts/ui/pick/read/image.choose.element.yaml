@@ -22,6 +22,12 @@ rows:
     story: media-video--chapters-and-speed
     see: video.choose.player
     check: lint no-raw-media
+  - row: qr
+    when: a code to scan with a phone (an address, a payment)
+    use: Image
+    how: "made in the browser, in one composite of the app: `ui/use/image/qr-code`"
+    not: { Illustration: "it carries a fact, and a screen reader must hear which" }
+    story: media-image-video-and-illustration--image-ratios
   - row: decorative
     when: it adds no fact the words beside it do not say (hero art, a backdrop, the mascot)
     use: Illustration

@@ -1,5 +1,7 @@
 ask: How loose may the inside of a group be?
-answer: At least one step closer than the group stands to its siblings, so a nested layout takes a role below its parent's. The Grammar's defaults hold this.
+answer: >-
+  At least one step closer than the group stands to its siblings, so a nested layout takes a role below its parent's. The Grammar's defaults hold this. A command
+  measures it on a running page, before a mend and after: `ui/structure/space/measure-page`.
 rows:
 - {when: the parent already takes `region`, then: 'the child may take it too, as nothing is larger'}
 - {when: 'the box has an edge of its own (a card, a layer)', then: the comparison starts again inside it}
@@ -7,4 +9,4 @@ rows:
 why: A group whose inside is as loose as its outside is not seen as a group.
 held:
 - 'starci-grammar/gap-proximity: literal roles in one file'
-- 'packages/grammar/scripts/audit-gap.mts: every container of a rendered page, by hand'
+- 'packages/grammar/scripts/audit-gap.mts: every container of a rendered page, run as `ui/structure/space/measure-page` says'

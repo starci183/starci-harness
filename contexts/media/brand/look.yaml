@@ -1,6 +1,8 @@
-ask: What is checked on a freshly drawn picture?
-answer: >-
-  Open it at full size and look for each item of the negative list the command prints, then: at the size of its `place` the subject still reads;
-  beside each `strict` reference, the same face, marks on the same side and clothes; the story is there before you read the shot again; the
-  empty space is empty.
+ask: What is done with a freshly drawn picture before it is used?
+do:
+  - "Open it at full size and look for each item of the negative list the command prints."
+  - "At the size of its `place` the subject still reads; beside each `strict` reference, the same face, marks on the same side and clothes; the story is there before you
+    read the shot again; the empty space is empty."
+  - "The person who looked writes their name in `approvedBy` of its prompt file. Until then it is `null` and the picture a draft."
 held: [review]
+see: [media/brand/prompt-file]

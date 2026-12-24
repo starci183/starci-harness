@@ -1,0 +1,8 @@
+ask: How is a changed typeface proven?
+do:
+  - "Open the served page of every front end that shows the brand, with its real headers: a build or a picture of the gallery does not show the fault."
+  - "Read the computed `font-family` of its text: it is the brand's."
+  - "Read the console: no error of the Content-Security-Policy."
+why: A page with `default-src 'none'` and no `font-src` was drawn in Arial while the code was right.
+held: [review]
+see: [media/brand/typeface-delivery, media/brand/typeface-module]

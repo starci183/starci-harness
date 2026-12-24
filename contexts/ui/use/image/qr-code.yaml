@@ -1,0 +1,11 @@
+ask: How does an app show a QR code?
+answer: >-
+  Through one composite of its shared UI, which makes the picture in the browser with the package `qrcode` and shows it in an `Image` with `measure="compact"` and
+  `ratio="1:1"`. The Grammar draws none, and no outside service is asked: what the code holds stays in the page.
+rows:
+  - { when: "beside the code", then: "what it holds, in words or behind a copy button, for a reader who cannot scan it or reads on that very phone" }
+  - { when: "the empty edge round it, on a screen as on paper", then: "at least four modules, as ISO/IEC 18004 asks: the package's own `margin`, never set lower" }
+  - { when: "the size on paper", then: "yours to choose, the standard names none: print it once at that size and scan it from where the reader will stand. The file has pixels enough to print sharp" }
+  - { when: "the app does not have the package yet", then: "it is declared as `code/fe/folder/dependency` says" }
+held: [review]
+see: [ui/pick/read/image.choose.element, code/fe/folder/dependency]
