@@ -4931,7 +4931,7 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy main không phải fast-forward của main trên remote (force push, rewind hoặc nhánh rẽ)"
     - "Vùng đẩy chứa ứng viên bí mật (tên tệp, dòng và mẫu, không bao giờ giá trị)"
     - "Đẩy thẻ v* không phải thẻ annotated"
-  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng git tag trên commit đã lên main."
+  nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
   kind: verb-refusal
 
 RT_LOOSENING_STATE:
