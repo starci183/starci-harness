@@ -1,7 +1,7 @@
 code: PROJECT-SHARED-SERVICES-3
 ask: Who makes the key of a shared service?
 answer: >-
-  The first `up --execute` generates 32 random bytes (or takes a harness secret once, `--key-from-host EMBEDDINGS_API_KEY`) and seals it to the
+  The first bring-up generates 32 random bytes (or takes the harness secret `EMBEDDINGS_API_KEY` once) and seals it to the
   owner key in `.config/vps/servers/<id>.enc.yaml` as `serviceEmbeddingsApiKey` (`local.enc.yaml` on the local swarm). A run never replaces a
   sealed key (`VPS_SERVICE_KEY_SEALED`).
 held: [VPS_SERVICE_KEY_SEALED]

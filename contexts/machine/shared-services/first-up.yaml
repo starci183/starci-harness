@@ -1,5 +1,5 @@
 ask: What must hold before the first up of a shared service on a server?
 answer: >-
-  The server is bootstrapped and swarm-initialised, `SOPS_AGE_KEY` is on the machine that runs `--execute`, `vps doctor` and a dry run show the
-  room, and the owner says yes. Then, per app environment: `vps grant --service`, the opt-in block and the `secrets:` entry, committed with the member.
+  The server is bootstrapped and swarm-initialised, `SOPS_AGE_KEY` is on the machine that brings it up, the check of the server and a dry run
+  show the room, and the owner says yes. Then, per app environment: the key granted, the opt-in block and the `secrets:` entry, committed with the member.
 held: [review]

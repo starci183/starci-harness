@@ -1,0 +1,7 @@
+ask: What can a public name of a server lead to?
+answer: "`<name>.<domain>`, where the domain is `ingress.domain` of `infra/vps/policy.yaml`, leads to one of these:"
+rows:
+  - { when: "a service on the shared network", then: "`<service>:<port>`" }
+  - { when: "a port of the host itself, only on a server behind a tunnel", then: "`<port>`" }
+  - { when: "the Swarm UI, or a login by ssh", then: "through the tunnel" }
+held: [cli/src/core/vps/domain.ts]

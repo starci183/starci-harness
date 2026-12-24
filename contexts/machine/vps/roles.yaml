@@ -1,6 +1,6 @@
 ask: Which roles can a machine take?
 rows:
-  - { when: "`app-host`", then: "the app stacks on its engine (`swarm` built, `k3s` declared); brought up by each app's `stack deploy`" }
+  - { when: "`app-host`", then: "the app stacks on its engine (`swarm` built, `k3s` declared); brought up by each app's own deploy" }
   - { when: "`starci`", then: "the harness services `embed`, `buildkit`, `sonar`, `registry`" }
   - { when: "`monitor`", then: "the monitoring stack and the Swarm UI (`starci-monitor`, `starci-ui`)" }
   - { when: "`ci`", then: "the shared Jenkins (`starci-ci`) and GitHub Actions runners" }

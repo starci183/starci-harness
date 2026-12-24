@@ -1,5 +1,0 @@
-ask: What happens to a toggle for a service the catalog moved?
-answer: >-
-  Every verb that reads the machine refuses `HOST_SERVICE_UNKNOWN`, naming the command that drops it: `starci vps set <name> --roles -<role>.<service>`,
-  with `+<role>` of the role that hosts it now in the same expression.
-held: [HOST_SERVICE_UNKNOWN]

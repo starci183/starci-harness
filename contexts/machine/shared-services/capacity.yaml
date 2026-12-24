@@ -1,7 +1,7 @@
 ask: When is a shared service refused for lack of room?
 answer: >-
-  `vps up` measures the box before changing anything (`/proc/meminfo`, Docker's CPUs and free disk), adds the limits and CPU reservations of the
-  other shared stacks that run, and refuses `VPS_SERVICE_CAPACITY`, naming every number (`VPS_SERVICE_CAPACITY_UNREAD` when the probe prints none).
+  Before anything changes, the box is measured (`/proc/meminfo`, Docker's CPUs and free disk), with the limits and CPU reservations of the
+  other shared stacks that run. The refusal is `VPS_SERVICE_CAPACITY`, naming every number (`VPS_SERVICE_CAPACITY_UNREAD` when the probe prints none).
 rows:
   - { when: "memory limits of all shared stacks exceed total memory less `services.capacity.keepMemory` of `infra/vps/policy.yaml`", then: refused }
   - { when: "the memory the service holds once serving exceeds what is available now less that room, unless it runs already", then: refused }

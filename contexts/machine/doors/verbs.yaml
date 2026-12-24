@@ -1,5 +1,0 @@
-ask: How does a server get a public name?
-answer: >-
-  `starci vps domain add <id> <sub> --to <service:port|port|ui|ssh>` makes `<sub>.<domain>` (`ingress.domain` of the policy); `domain list <id>`,
-  `domain remove <id> <sub>`.
-held: [review]

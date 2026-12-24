@@ -1,9 +1,7 @@
-ask: How are runners put on a machine?
-answer: "Registering them changes the settings of the repository, so the owner does it, or says yes to it."
+ask: What has to be set before runners go on a machine?
+answer: "Registering them changes the settings of the repository, so the owner does it, or says yes to it. Then:"
 do:
-  - "`starci vps set <name> --roles +ci` (`-ci.jenkins` keeps the runners alone)."
-  - "`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>` (`count`, `labels` have defaults)."
-  - "`starci host doctor --host <name>`; nothing deploys while no repository is set."
-  - "`starci vps up <name> --execute`."
-  - "`starci host doctor --host <name>`: GitHub lists each `<name>-<n>` online with `self-hosted, linux, x64` and the labels."
-held: [review]
+  - "The role `ci` is on; with its `ci.jenkins` off the runners stand alone."
+  - "`ci.gh-runners.repos` names the repositories, `<owner>/<name>`; nothing deploys while none is set. `count` and `labels` have defaults."
+  - "They are up when GitHub lists each `<name>-<n>` online with `self-hosted, linux, x64` and the labels."
+held: [cli/src/core/infra/runner.ts]

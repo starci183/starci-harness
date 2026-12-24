@@ -7,5 +7,5 @@ rows:
   - { when: the DNS record, then: "once: `cloudflared --config infra/host/stack/embeddings-tunnel.yml tunnel route dns --overwrite-dns starci-host-services <public name>`; without `--config` it lands on another
       tunnel" }
   - { when: the first call after a pause, then: "it waits tens of seconds while the model loads; the GPU is shared with the desktop" }
-held: [starci host doctor]
+held: [cli/src/core/host/machine.ts]
 see: [machine/shared-services/embeddings-model]
