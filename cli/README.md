@@ -5,7 +5,7 @@ The npm package `starci-harness` is the `starci` command (its bins `starci` and 
 in a checkout builds it (`prepare`, which builds nothing where no `src/` is, as in an installed package);
 `prepublishOnly` gates on typecheck and lint. `npm pack` and `npm publish` build in `prepack` instead (their `prepare`
 builds nothing, as it would run after the copies and index them), which then copies the runtime's `infra/`,
-`contexts/`, `skills/starci/`, the harness documents and `LICENSE` into the package (`files` of
+`contexts/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data,
 holds the corpus its search index was
 built from, so `contexts search` (its dry run, the index check) is green in an installed package too. The checks a change must pass are in
@@ -272,6 +272,17 @@ else its holder) and free the slot, logging what they killed, and refuse `SLOT_K
 `SLOT_KILL_UNPROVEN` when no recorded start matches. `slot list` shows every lane and heavy slot with its pid, child, age and command from any folder. The
 rules a lane follows are [contexts/authority/lanes.md](../contexts/authority/lanes.md).
 
+### Browser walks (`starci uat run`)
+
+A walk is a plain `.mjs` that does its work at top level and ends; the verb runs it in the pinned Playwright image and keeps a receipt
+([rule 8](../contexts/harness/rules.md#hard-rules)). The script stands in the run folder, outside the app's source; a relative path it
+writes lands in `--out`, one screenshot per screen and state under a stable name. `--forward` names the host ports the browser reaches on
+`127.0.0.1`; on a Linux Docker engine the host service listens where the Docker gateway reaches it. `--env A,B` passes variables of the
+calling shell by name only, arguments after `--` are the script's `process.argv`, and `STARCI_UAT_*` names are the harness's own.
+Before the container starts, the checkout gets its install and the workspace packages its app imports, so serve the app from that
+checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_OUT_OUTSIDE`, `UAT_PATH_UNMOUNTABLE`, `UAT_ENV_MISSING`, `UAT_APP_SETUP_FAILED`, and
+`UAT_APP_UNSERVED` (every page the walk opened answered 5xx: an environment failure, never a finding).
+
 ### Integration and e2e runs (`starci test integration|e2e`)
 
 `starci test integration` and `starci test e2e` (`core/test/world.ts`) are a person's run of the world suites, on request only (R12): the app's own
@@ -355,6 +366,13 @@ command line (every npm, pnpm or yarn command that writes `node_modules`, chaine
 `host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`).
 
 #### CI verdict and publication
+
+`release publish` judges the whole plan before anything reaches npm: a due package requiring a sibling at another version than the
+sibling's folder holds (`RELEASE_DEPENDENCY_SKEW`) or a private sibling (`RELEASE_DEPENDENCY_UNPUBLISHED`), a peer range that excludes
+the version a sibling is pinned at (`RELEASE_PEER_RANGE_EXCLUDES_PIN`), a CLI that requires a `@starci` package off its pin
+(`CLI_PIN_SKEW`) and changed content under a version npm already serves (`RELEASE_VERSION_NOT_BUMPED`, naming the next version) are
+refused. A new version with the content of the newest is not published (`RELEASE_UNCHANGED_UNDER_NEW_VERSION`, a finding), and
+`PUBLISH_NOT_CONFIRMED` means the registry does not show the version read back yet.
 
 `check ci` (`core/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>`
 (GitHub files a `workflow_run` run under main's head, not under the commit it publishes, so only that name links it; `publishRunsOf`). The

@@ -142,8 +142,11 @@ app's (both sides), `lib` and `runtime` carry no canon. A workspace root is neve
 
 ## A browser walk
 
-A screen is walked with `starci uat run`, in the image and within the bounds of [uat.yaml](uat.yaml). How a script is
-written and run is [skills/starci/references/uat.md](../../skills/starci/references/uat.md).
+A screen is walked with `starci uat run`, in the image and within the bounds of [uat.yaml](uat.yaml). The walk opens the app on
+`127.0.0.1` (or `localhost`), each port named with `--forward`, never `host.docker.internal` or a LAN address, so cookies, CSRF origins
+and redirect URIs behave as on the host. A test account reaches the script by variable name only (`--env`); the script never holds it
+in a file, logs it or screenshots it. How a script is
+written and run is [cli/README.md](../../cli/README.md#browser-walks-starci-uat-run).
 
 ## Not enforced yet
 

@@ -4,6 +4,9 @@
 
 The harness stores policy, configuration and runtime state in separate directories.
 
+The project ledger is stored under the runtime root: `.runtime/core.sqlite` registers every repository's ledger (table `ledgers`), and
+the data of one project lies in `.runtime/projects/<ledger_id>/`.
+
 - **`infra/`, `contexts/checks/` and `.config.example/`** (git-tracked) hold shared policy, catalogs, and templates (such as
   `.config.example/vps/server.example.yaml`). No installation-private setting or sealed envelope lives here.
 - **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `heavy.yaml`, `slots.yaml`

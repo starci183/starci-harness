@@ -43,17 +43,17 @@ When you delegate or change directory, pass this checkout's path and the project
 - The host environment (Windows shims, Devin's `ACP_BACKEND`, `robocopy`, PowerShell encodings):
   [contexts/harness/host.md](contexts/harness/host.md).
 
-## Skills: procedures that need the harness and ops
+## Skills: the order of the steps of each job
 
 The default skill is `/starci`. A procedure that needs the harness together with ops (installing or repairing a VPS, the remote BuildKit and
 its build keys, the GitHub runners, the harness release train, an app release and its deploy) lives in a skill of its own under
-[skills/](skills/); an agent follows that skill and never improvises its steps (owner 2026-12-12: "quy trình cần harness + ops thì ghi skills").
+[skills/](skills/); an agent follows that skill and never improvises its steps.
 A procedure that has no skill yet is written as one, in a lane, before it is run.
 
 | skill | for | where |
 |---|---|---|
 | `/starci` (default) | all coding work: lanes, gates, land, `app check` | [skills/starci](skills/starci/SKILL.md) |
-| `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
+| `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md) |
 | `/install-vps <id>` | installing or repairing a VPS from its file `.config/vps/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the `starci vps` primitives (`vps bootstrap`, `vps install <component>`, `vps swarm init`, `host up --host`), each a dry run, then `--execute` with the owner's yes, and ends with `vps verify <id>` green ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
 | `/release` | release an app from a fixed commit or follow the harness release train | [skills/release](skills/release/SKILL.md) |
 | `/deploy` | deploy one unit and verify its workloads, migrations and domains | [skills/deploy](skills/deploy/SKILL.md) |

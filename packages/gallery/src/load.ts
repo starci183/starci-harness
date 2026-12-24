@@ -1,5 +1,5 @@
 // Reads the gallery from the disk: gallery/pages (screen.yaml, links.json, the shots), gallery/flows.json, and the design canvas (`.starcistacks/canvas`: design.json,
-// tokens.css, canvas.css and the fragments of pages/, skills/claude-design references/format.md). Nothing here is drawn; the plugin serves the result.
+// tokens.css, canvas.css and the fragments of pages/, skills/design references/format.md). Nothing here is drawn; the plugin serves the result.
 import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"

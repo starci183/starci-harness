@@ -111,23 +111,44 @@ addons and undeclared repositories add no requests. Include other workloads once
 An overcommit exits 1. Disk is the requested capacity. A plan neither measures free space nor allocates resources. Verify free space,
 actual reservations, identities, limits and management authority independently. Never treat a missing checkout as a removal request.
 
-Use the individual primitives below to operate the host. The plan describes placement; it does not configure the machine roles,
+What the box should run is changed in the file, never on the box. Use the individual primitives below to operate the host. The plan describes placement; it does not configure the machine roles,
 change provider limits, issue grants or install a VM. Do not use machine-wide runner settings to flatten repositories with different
 labels or counts. Validate each application deployment against its declared cluster and existing environment controls.
 
-**The harness reads context and calls the CLI** (owner 2026-12-12: "bản chất là harness đọc context call cli thôi"). The CLI holds
-primitives only, each idempotent, a dry run with its rollbacks until `--execute`; the decisions are the skill's text, never a CLI engine:
+**The harness reads context and calls the CLI.** The CLI holds primitives only, each idempotent, a dry run with its rollbacks until
+`--execute`; choosing them is the agent's, by the table below, and never a CLI engine. The order of the steps is the skill
+[`/install-vps`](../../skills/install-vps/SKILL.md). Each component of `vps install` is a thin mapping onto the verbs that already deploy
+it (`cli/src/core/infra/install.ts` `componentCommands`). Every chosen primitive runs as a dry run, then with `--execute` only on the
+owner's yes for that run, in order, stopping at the first failure; `vps verify <id>` must then be green. `vps verify` with no declared
+probe reports only that the file is valid, and `vps scan` judges nothing (`vps doctor` judges against infra/vps/policy.yaml).
 
-1. `starci vps verify <id>` validates the file and checks its HTTPS probes. With no probes it reports only configuration validity.
-2. `starci vps scan <id>` prints the box's facts, read-only: OS, control panel, the non-Docker listeners on 80/443, the firewall and its
-   open TCP ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's
-   keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against infra/vps/policy.yaml).
-3. The skill reads the file and the facts and picks the primitives ([skills/install-vps/SKILL.md](../../skills/install-vps/SKILL.md)
-   "Facts to primitives"): `vps bootstrap`, `vps install <component> <id>` (docker, edge `--ip`, monitor, buildkit `--repo`, runners
-   `--repo --count --label`; k3s is declared, not built), `vps swarm init`, `host up --host <id>`. Each component is a thin mapping onto
-   the verbs that already deploy it (`cli/src/core/infra/install.ts` `componentCommands`). Each runs as a dry run, then with `--execute`
-   on the owner's yes, in order, stopping at the first failure.
-4. `vps verify <id>` again: green.
+### Facts to primitives
+
+Each line of the scan is read against the file and picks a primitive. The primitives run in this order; one whose fact is already right
+is skipped.
+
+| the scan says | the file says | call |
+|---|---|---|
+| `docker none` | any | `starci vps install docker <id>` (bootstrap): it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
+| the firewall is active and its `tcp in` lacks the ssh port, or 80/443 with `edge` on | `firewall: append` or `own` | `starci vps bootstrap <id>` (adds the ports; never reloads or restarts the firewall) |
+| `firewall none` on a box with nothing else | any | `starci vps bootstrap <id>` (writes the firewall) |
+| `firewall none` beside a panel or another web server | `append` | nothing: none is imposed beside other software |
+| a box with nothing else | `sshd: harden` | `starci vps bootstrap <id>`; with `sshd: keep` on such a box, bootstrap would turn password login off: ask the owner |
+| CSF with `DOCKER` not `"0"` while Docker runs | any | stop and tell the owner: a csf restart under Docker flushes its chains, so this is fixed in a maintenance window, never live |
+| `docker` off the pin | `docker: adopt` | nothing: an engine there is adopted, never upgraded in place |
+| `swarm inactive` (or `none` before bootstrap) | any | `starci vps swarm init <id>` |
+| `k3s present` | any | nothing: the harness stacks run on the swarm beside it |
+| `traefik answers 443` on the edge address, or on every address | `edge.traefik: true` | nothing for Traefik (`host up` adopts it) |
+| no Traefik, and no web listener on 80/443 | `edge.traefik: true` | `starci vps install edge <id>` |
+| no Traefik, another web server holds 80/443 | `web: secondary-ip` | the server file needs `ingress.edgeAddress` (a second address of the box): `starci vps install edge <id> --ip <ip>`; until Traefik can bind it, the fallback of the file (`tunnel`: a Cloudflare Tunnel door, `starci vps domain add` for a name under the owner's zone); ask the owner which address |
+| ingress `tunnel` in the server file | `edge.traefik: true` | ask the owner: the server file and the install file disagree |
+| `cgroup v1` | `ci.gh-runners` on | stop and tell the owner: the runners' rootless Docker needs cgroup v2 (a reboot with systemd.unified_cgroup_hierarchy=1) |
+| any | stacks (monitor, ci, starci, edge) | `starci host up --host <id>`: every missing service of the roles, each with its rollback; running ones are adopted |
+| `build keys` lacks a repository of `buildKeys` | `buildKeys` | `starci vps install buildkit <id> --repo <owner>/<name>` per missing one |
+
+A fact this table does not cover: tell the owner what the scan says and what you propose. When no primitive fits, the step is a
+script run by `starci vps exec <id> --script <file>`, dry run first and `--execute` with the owner's yes; if it is a step that will
+come again, propose the primitive (a lane) that replaces it.
 
 **`starci vps` is the only way to run anything on a server** (owner 2026-12-12). A primitive when one exists; otherwise the step is a
 script file run by `starci vps exec <id> --script <file> [--timeout <s>]`: a dry run prints it with its sha256, `--execute` runs it as root
@@ -207,7 +228,7 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 | `vps exec <id> --script <file> [--timeout <s>]` | the escape hatch: a local script as root over the sealed login, output streamed and redacted, logged in `<runtime>/vps-exec.log` |
 | `vps scan <id>` | the box's facts, read-only, judged by nothing: what the skill `/install-vps` reads ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
-| `vps bootstrap <id>` | refuses a box that is not clean; then ops user, sshd drop-in (`sshd -t` before reload), firewall (ufw, firewalld or a CSF the owner installed: 80, 443 and ssh only; CSF with DOCKER="0" and a csfpost.sh that restarts Docker), fail2ban or CSF lfd, automatic security updates, Docker at `contexts/stack/pins.yaml` `hosts.docker-ce`; the login moves to the ops user only after it is proven |
+| `vps bootstrap <id>` | beside whatever else the box runs ("Only the stacks it installs"): ops user, sshd drop-in (`sshd -t` before reload), firewall (ufw, firewalld or a CSF the owner installed: 80, 443 and ssh only; CSF with DOCKER="0" and a csfpost.sh that restarts Docker), fail2ban or CSF lfd, automatic security updates, Docker at `contexts/stack/pins.yaml` `hosts.docker-ce`; the login moves to the ops user only after it is proven |
 | `vps swarm init <id>` | a one-manager swarm and the attachable overlay network `edge` |
 | `vps ui up <id>` | Portainer CE and its agent (digests pinned) as the `starci-ui` stack, published on no port |
 | `vps edge up <id>` | Traefik (digest pinned) as the `starci-edge` swarm stack on 80/443 in host mode, routing to labelled services of the `edge` network, certificates by ACME DNS-01 through Cloudflare; the token is a swarm secret named by its hash |

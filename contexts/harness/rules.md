@@ -16,7 +16,8 @@ These hold for every role and every task. A rule with a gate names it; the other
    force push or a branch switch in a checkout that holds someone's uncommitted work. Work in your own worktree.
 4. **Two tools never touch the same checkout.** Parallel agents or tools each write in their own checkout.
    A defect found outside your paths goes into your report.
-5. **Releasing is routine once the checks are green; any other public action waits for the owner.** When the app's or the
+5. **Releasing is routine once the checks are green; any other public action waits for the owner.** An approval is for the exact
+   thing shown and lasts while its scope stays; silence and a question grant none, and calling a skill grants no permission. When the app's or the
    harness's checks are green (the gate its role runs, then CI), releasing, publishing through CI and deploying (a
    `deploy.auto` environment deploys itself; a manual deploy by a listed `deploy.dispatch` actor) run without asking the owner
    (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps; "ý là auto hết, push cũng auto, publish npm
@@ -49,7 +50,8 @@ These hold for every role and every task. A rule with a gate names it; the other
    rule up"); `starci contexts search --eval` measures that every recorded miss is found.
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
-   [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product.
+   [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product
+   ([A browser walk](../checks/README.md#a-browser-walk)).
 9. **The harness holds no app's business.** No source of this repository (`cli/`, `infra/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,

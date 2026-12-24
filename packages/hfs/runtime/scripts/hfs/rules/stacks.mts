@@ -40,7 +40,7 @@ function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   // A folder that is neither reserved nor an environment is the one-level layout of before (.starcistacks/<env>/): one finding per folder, naming the verb.
   const legacy = new Set<string>();
   // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
-  // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, PROJECT-GALLERY-6), written by the /claude-design lanes; .starcistacks/brand/ is the brand
+  // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, PROJECT-GALLERY-6), written by the /design lanes; .starcistacks/brand/ is the brand
   // sheet the images are prompted from (slot app.starcistacks.brand, PROJECT-BRAND-1), scaffolded once and edited by the app.
   for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
     const rel = file.slice(prefix.length);

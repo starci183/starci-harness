@@ -823,7 +823,7 @@ slots:
 
   # --- skills
   - id: skills.skill
-    path: "skills/<skill>/{SKILL.md,references/*.md,agents/*.yaml,kit/*.{css,mjs}}"
+    path: "skills/<skill>/{SKILL.md,references/*.md,kit/*.{css,mjs}}"
     presence: required
     per: "skills/<skill>/"
     requires:

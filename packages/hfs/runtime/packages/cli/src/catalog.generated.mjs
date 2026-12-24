@@ -1028,7 +1028,7 @@ export const CATALOG = {
             {
               "name": "cwd",
               "type": "string",
-              "summary": "the tree to read instead of the harness's own (contexts/, infra/, skills/starci, docs)"
+              "summary": "the tree to read instead of the harness's own (contexts/, infra/, skills/, docs)"
             }
           ],
           "positional": [

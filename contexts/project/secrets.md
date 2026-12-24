@@ -164,7 +164,8 @@ Where an app's secrets are sealed, who may open them and what CI holds. The unit
 - **Refuse, never regenerate.** Missing ciphertext or a missing or wrong identity refuses `prepare`; a failed decrypt
   is never answered by minting a replacement. Rotation mints a new value under a new versioned name, re-encrypts,
   updates the grant, waits for every consumer and only then retires the old version; a name is never reused. Key
-  rotation is owner-run.
+  rotation is owner-run. A credential is changed in this order: the value stays on the server, only its ciphertext
+  lands through a lane, the new access is proved before the old identity is retired, and the report holds no secret.
 - **Least grant.** Each secret is granted only to the components that consume it; two consumers of different
   authority never share one member.
 
