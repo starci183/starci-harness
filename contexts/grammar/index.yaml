@@ -15,7 +15,47 @@ kinds:
   <family>/part: how one part only this family has is drawn and used
 
 # The generated pages: a page is written only once it stands here, `{ page, title, intro }`, page relative to this folder.
-views: []
+views:
+  - page: README.md
+    title: The Grammar
+    intro: What a grammar is, who decides what, and which file answers which need. Each truth is one yaml file; the pages are written from them.
+  - page: contract.md
+    title: What every grammar provides
+    intro: For each role of a UI, what a grammar must draw and keep, whichever family draws it. Props and types are the package's; this page says what they mean.
+  - page: common.md
+    title: Common
+    intro: What the shared layer under every grammar decides, so that no family and no app decides it again.
+  - page: theme-contract.md
+    title: The theme contract
+    intro: Which tokens an app or a family may set, where, and what stays closed.
+  - page: heroui.md
+    title: HeroUI under the Grammar
+    intro: What HeroUI ships, what every grammar keeps of it, and where a wrapper departs. How to choose a component is in `contexts/ui`.
+  - page: core/README.md
+    title: core
+    intro: Why Core looks as it does. A screen starts at `contexts/ui/think.md`, then `contexts/grammar/core/layout.md` and `contexts/grammar/core/pick.md`.
+  - page: core/look.md
+    title: The look of core
+    intro: How each kind of thing looks in Core. contexts/ui decides which thing and why; both families answer the same questions.
+  - page: core/layout.md
+    title: Layout of core
+    intro: "How Core draws the places of LAYOUT-7, then its whole pages to copy from. Core is for work: many records, many settings, long sessions at a desk. Each
+      picture shows the page at 1440 and at 390."
+  - page: offset-pop/README.md
+    title: offset-pop
+    intro: Why Offset Pop looks as it does. A screen starts at `contexts/ui/think.md`, then `contexts/grammar/offset-pop/layout.md` and
+      `contexts/grammar/offset-pop/pick.md`.
+  - page: offset-pop/look.md
+    title: The look of offset-pop
+    intro: How each kind of thing looks in Offset Pop. contexts/ui decides which thing and why; both families answer the same questions.
+  - page: offset-pop/layout.md
+    title: Layout of offset-pop
+    intro: "How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from. All of them teach one trip, eating pho in English, so they read as one
+      walk: sign in, home, a question, the finish."
+  - page: offset-pop/part.md
+    title: The parts of offset-pop
+    intro: What the components that exist only in Offset Pop look like and how they answer. Which one a job needs is a choice in
+      `contexts/grammar/offset-pop/pick.md`.
 
 base: common                          # shared renderers, anatomy, spacing and mechanics under every grammar
 

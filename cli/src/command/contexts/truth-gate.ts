@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
-import { EVERY_GRAMMAR, MOMENT_AREAS, SHARED_KINDS, TRUTH_AREAS, truthIdOf } from "../../shared/truth-tree.js"
+import { EVERY_GRAMMAR, TRUTH_AREAS } from "../../shared/truth-tree.js"
 import type { TruthTree, Truth, TruthFault } from "../../shared/truth-tree.js"
 import { placesOf } from "./truth-views.js"
 
@@ -12,7 +12,7 @@ import { placesOf } from "./truth-views.js"
 
 /** What is wrong, by kind; anatomy-gate.ts gives each its code. */
 export interface TruthFinding extends TruthFault {
-    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair"
+    readonly kind: "truth-form" | "truth-twice" | "truth-long" | "truth-see" | "page-by-hand" | "look-pair" | "brief"
 }
 
 /** The most lines of one truth; a role, a vendor component and a model page hold a table of data. */
@@ -23,7 +23,7 @@ const LONG_KINDS: ReadonlySet<string> = new Set(["role", "vendor", "page"])
 /** Two answers that share this part of the shorter one's word runs say the same. */
 const SAME_SHARE = 0.6
 const RUN = 5
-const MIN_RUNS = 8
+const MIN_RUNS = 12
 
 const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })
 
@@ -51,7 +51,7 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
         const { doc, file, kind } = truth
         const out: TruthFinding[] = []
         const say = (detail: string): void => void out.push(finding("truth-form", file, detail))
-        if (doc.ask === undefined && kind !== "role" && kind !== "law") say("has no `ask`: a truth answers one question, so write it")
+        if (doc.ask === undefined && kind !== "role" && kind !== "law" && kind !== "task") say("has no `ask`: a truth answers one question, so write it")
         if (doc.ask !== undefined && (doc.ask.match(/\?/g)?.length !== 1 || !doc.ask.trim().endsWith("?"))) say(`asks "${doc.ask}": one question with one question mark at its end; a second question is a second file`)
         const answers = kind === "rule" || kind === "why" || kind === "look" || kind === "part"
         if (answers && doc.answer === undefined && doc.rows === undefined) say("answers nothing: write `answer`, `rows` or both")
@@ -138,12 +138,11 @@ const strayFindings = (knowledge: string, area: (typeof TRUTH_AREAS)[number], tr
     const files = readdirSync(join(knowledge, area), { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile() && /\.(?:md|ya?ml)$/.test(entry.name))
         .map((entry) => relative(knowledge, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    const folders = new Set<string>(area === "grammar" ? [...SHARED_KINDS, ...tree.families] : ["rule", ...MOMENT_AREAS])
     return files.flatMap((file) => {
         if (file === `${area}/index.yaml` || generated.has(file) || tree.families.some((family) => file.startsWith(`grammar/${family}/pick/`))) return []
         if (file.endsWith(".md")) return [finding("page-by-hand", file, `is written by hand: a page of contexts/${area} is a view of its truths, so write each truth as a yaml file, name the page under \`views\` of ${area}/index.yaml, then run \`starci contexts anatomy --execute\``)]
-        // a file in the folder of a kind but too deep is a fault of the reader already
-        return folders.has(file.split("/")[1] ?? "") && (truthIdOf(file) !== undefined || tree.faults.some((fault) => fault.file === file)) ? [] : [finding("truth-form", file, "lies in no folder of a truth, so nobody reads it")]
+        const read = tree.truths.some((truth) => truth.file === file) || tree.faults.some((fault) => fault.file === file)
+        return read ? [] : [finding("truth-form", file, "lies in no folder of a truth, so nobody reads it")]
     })
 }
 

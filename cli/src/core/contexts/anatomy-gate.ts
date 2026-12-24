@@ -7,12 +7,12 @@ import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
 import { judgeDnaIds, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
+import { briefPages, judgeBrief } from "../../command/contexts/brief.js"
 import { judgeTruths } from "../../command/contexts/truth-gate.js"
 import { isPickIndex } from "../../command/contexts/pick-index.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 import { anchorTable } from "./anchors.js"
-import { readCorpus } from "./search-corpus.js"
-import { SECTIONED_DOCS } from "./sectioned-docs.js"
+import { readCorpus } from "./corpus.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
@@ -27,6 +27,7 @@ export const GAP_CODES = {
     "truth-see": "ANATOMY_TRUTH_SEE",
     "page-by-hand": "ANATOMY_PAGE_BY_HAND",
     "look-pair": "ANATOMY_LOOK_PAIR",
+    brief: "ANATOMY_BRIEF",
     "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
     "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
@@ -223,9 +224,10 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
 /** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
 const truthGaps = (knowledge: string): Gap[] => {
     const tree = readTruthTree(knowledge)
-    const generated = new Set([...tree.pages.map((page) => page.file), ...tree.families.map((family) => `grammar/${family}/pick.md`).filter(isPickIndex), ...SECTIONED_DOCS.map((doc) => doc.index)])
+    const generated = new Set([...tree.pages.map((page) => page.file), ...briefPages(tree).map((page) => page.file), ...tree.families.map((family) => `grammar/${family}/pick.md`).filter(isPickIndex)])
     const table = anchorTable(readCorpus(join(knowledge, "..")))
-    return judgeTruths(knowledge, tree, generated, (anchor) => table.ids.has(anchor) || table.corpus.renderedSlugs.has(anchor) || table.corpus.files.includes(anchor)).map((found) => gap(found.kind, `contexts/${found.file}`, `contexts/${found.file} ${found.detail}`))
+    const resolves = (anchor: string): boolean => table.ids.has(anchor) || table.corpus.renderedSlugs.has(anchor) || table.corpus.files.includes(anchor)
+    return [...judgeTruths(knowledge, tree, generated, resolves), ...judgeBrief(knowledge, tree, resolves)].map((found) => gap(found.kind, `contexts/${found.file}`, `contexts/${found.file} ${found.detail}`))
 }
 
 /**

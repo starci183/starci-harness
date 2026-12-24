@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { choiceIds, fileLinks, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { isRepeating } from "./sectioned-docs.js"
+import { isPickIndex } from "../../command/contexts/pick-index.js"
+import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
 import { readTruthTree, truthIdOf } from "../../shared/truth-tree.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
@@ -67,6 +68,11 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
               .filter((entry) => entry.isFile() && pattern.test(entry.name))
               .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
         : []
+
+const SLICES: ReadonlySet<string> = new Set(SLICE_SIDES.map((side) => `project/${sliceFile(side)}`))
+
+/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml) the indexes of choices (the pick files) and the indexes of truths. */
+const isRepeating = (file: string): boolean => SLICES.has(file) || isPickIndex(file) || /^(?:grammar|update)\/(?:[^/]+\/)?index\.md$/.test(file)
 
 /** The files searched, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {

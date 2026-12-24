@@ -26,8 +26,8 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
     return into
 }
 
-/** Whether a page is generated: an index of choices or a section index. The anatomy slices name rules where their slots lie, so they count. */
-const isGenerated = (name: string): boolean => name === "pick.md" || name.endsWith("-sections.md")
+/** Whether a page is an index of choices. The anatomy slices name rules where their slots lie, so they count. */
+const isGenerated = (name: string): boolean => name === "pick.md"
 
 /** The knowledge that states what is true now: every page but the generated ones, the views of the truths included. */
 const livingKnowledge = (knowledge: string): string[] => {
