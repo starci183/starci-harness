@@ -86,6 +86,21 @@ void test("a file that is not its form is refused: no question, a field nobody r
     only({ "contexts/ui/state/broken.yaml": "ask: [\n" }, "truth-form", "contexts/ui/state/broken.yaml", /is not YAML/)
 })
 
+void test("a row says `when` and `then`, and no other word for either; code holds what `then` says as `outcome`", () => {
+    const at = "contexts/ui/state/wait.yaml"
+    const asked = (row: string): Files => ({ [at]: `ask: What does a wait show?\nrows: [${row}]\n` })
+    assert.deepEqual(judged(asked("{ row: short, when: short, then: nothing }")), [])
+    only(asked("{ when: short }"), "truth-form", at, /rows\.0\.then: /)
+    only(asked("{ when: short, then: '  ' }"), "truth-form", at, /rows\.0\.then: /)
+    only(asked("{ then: nothing }"), "truth-form", at, /rows\.0\.when: /)
+    only(asked("{ when: short, then: nothing, also: this }"), "truth-form", at, /also/)
+    only(asked("{ when: short, outcome: nothing }"), "truth-form", at, /outcome/)
+    only(asked("{ when: short, then: nothing, outcome: nothing }"), "truth-form", at, /outcome/)
+    only(asked("a line"), "truth-form", at, /rows\.0: /)
+    const rows = inTree(asked("{ when: short, then: ' nothing ' }"), (knowledge) => readTruthTree(knowledge).truths.find((one) => one.name === "ui/state/wait")?.doc.rows)
+    assert.deepEqual(rows, [{ when: "short", outcome: "nothing" }])
+})
+
 void test("a truth asks one question", () => {
     only(changed(DEPTH, "How deep may surfaces nest?", "How deep may surfaces nest? And why?"), "truth-form", DEPTH, /one question mark/)
     only(changed(DEPTH, "How deep may surfaces nest?", "Depth of surfaces"), "truth-form", DEPTH, /one question mark/)

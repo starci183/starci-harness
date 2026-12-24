@@ -76,7 +76,7 @@ const longFindings = (tree: TruthTree): TruthFinding[] => {
     return tree.truths.filter(({ kind, doc }) => kind !== "choice" && !isTable(doc.data)).flatMap(({ file, lines, doc }) => long(file, lines, doc.do === undefined && doc.data === undefined ? MAX_LINES.truth : MAX_LINES.listed))
 }
 
-const answerOf = ({ doc }: Truth): string => [doc.answer ?? "", ...(doc.rows ?? []).flatMap((row) => [row.when, row.then])].join(" ")
+const answerOf = ({ doc }: Truth): string => [doc.answer ?? "", ...(doc.rows ?? []).flatMap((row) => [row.when, row.outcome])].join(" ")
 
 const runsOf = (text: string): ReadonlySet<string> => {
     const words = wordsOf(text)
