@@ -1,6 +1,6 @@
 # Button and IconButton
 
-Contract: [Button](../../grammars/contract.md#button). Vendor: [Button](../../vendor/heroui.md#button).
+Contract: [Button](../../grammar/contract.md#button). Vendor: [Button](../../grammar/heroui.md#button).
 
 ## Job
 Carry one action: a command (changes state) or a destination (goes to an address, `href`). One button, one
@@ -35,7 +35,7 @@ destructive, a "Cancel" that changes nothing is `border`).
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
 outcome included), danger is the destructive one, confirmed and never filled. A destination to another page is a `Link`; a command is a Button.
-The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammars/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
+The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammar/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
 `primary` Button of its own; a nested region counts its own, `border` and `danger` never count. Its finding names the region; the fix is to keep
 one primary and turn the others to `border` ("giữ 1 nút chính, nút còn lại đổi sang border").
 
@@ -83,7 +83,7 @@ Choice `button.choose.link`: how a destination written inside text looks. The fi
 | external | the destination leaves the product | `Link` with its external `href`: the grammar adds the trailing external glyph | judgement |
 
 ## Variants
-Four, from `button.choose.variant`: `primary` (the solid accent, one per view), `border` (the quiet second rank, the default), `danger` and `link` (no plate; 0.64.51); how each is drawn: [core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button). There is no solid `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (owner 2026-12-03, `button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
+Four, from `button.choose.variant`: `primary` (the solid accent, one per view), `border` (the quiet second rank, the default), `danger` and `link` (no plate; 0.64.51); how each is drawn: [core](../../grammar/core/look.md#button), [offset-pop](../../grammar/offset-pop/look.md#button). There is no solid `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (owner 2026-12-03, `button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
 `primary` (below). `IconButton` takes the same four; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
@@ -100,7 +100,7 @@ Disabled, pending and skeleton per CTA-3: pending keeps the label and box and re
 replace pending with disabled. A disabled button states why in `disabledReason` (`DNA-COMMON-DISABLED-REASON`). A
 disabled primary never stands in for an empty state (CTA-5). A disabled button
 does not answer hover or press and reads as out of use in every variant; pending and loading keep their own look. How it is drawn is the
-family's ([core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button)).
+family's ([core](../../grammar/core/look.md#button), [offset-pop](../../grammar/offset-pop/look.md#button)).
 
 The reason reaches every input. It is one description element the button and its trigger point at, so a screen
 reader hears it once. Where a pointer can hover it shows in the tooltip on hover and keyboard focus; where none can

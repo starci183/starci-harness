@@ -50,7 +50,7 @@ which keep nothing that was read:
    `starci contexts search "<request>" --also "<action>" --also "<artifact>"` fuses the rankings and says how many phrasings
    found each hit. One phrasing ranks one wording; a rule written in other words sits below the top 5.
 2. **The right scope, deeper when it matters.** `--scope harness` for how the harness works and is changed,
-   `ui,grammars` for a screen, `code,hfs,stack` for code; with `--limit 10` whenever the answer decides a brief, a plan, a
+   `ui,grammar` for a screen, `code,hfs,stack` for code; with `--limit 10` whenever the answer decides a brief, a plan, a
    constraint or a refusal.
 3. **The area's index.** Read your row of the load order or of "Reading order by task", and the section index
    (`*-sections.md`) of a document too large to load, so a rule the ranking missed is still in view.
@@ -104,7 +104,7 @@ records, worked examples) live in that product's `.starciwork`. Policy (which ga
 is `policy/`, not this tree.
 
 ```
-grammar package     a package that implements the grammar contract (grammars/contract.*): components, props,
+grammar package     a package that implements the grammar contract (grammar/contract.*): components, props,
   (code)            anatomy, variants, sizes, tokens and their values, the three Button looks, root and overlay
                     mechanics. Grammars: `core` and `offset-pop`; an app picks one in hfs.json (sides.fe.grammar).
 contexts            decision rules: WHEN and WHY. ui/ decides which component, rank, step, state; code/ decides
@@ -125,7 +125,7 @@ Every interface decision belongs to exactly one of three layers, and no layer do
 1. **DNA, by the machine.** The grammar package gives the components and the constraints that make a grammar what it
    is (a label outside its card, a full-bleed divider, no surface inside a surface, the control height, chip padding
    equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement; which constraints
-   a grammar holds and which gate enforces each is owned by [grammars/README.md](grammars/README.md).
+   a grammar holds and which gate enforces each is owned by [grammar/README.md](grammar/README.md).
 2. **Choice, by the authoring model.** Which component, variant and spacing step goes where is chosen by reading the
    "Choose" sections of [ui/components](ui/components/README.md) and the rules of [ui/](ui/README.md), and every
    choice cites the section it followed, so a choice with no citation is a defect, not a preference.
@@ -144,15 +144,15 @@ prove it. An agent never re-derives what lint enforces and never invents an API 
 |---|---|---|
 | [project/](project/README.md) | the map of one StarCi project: app root and sides, Work life cycle, [anatomy](project/anatomy.md) generated from slots, where lint applies, `.starcistacks`, what the one app edition runs | authors using [project/index.md](project/index.md); `starci contexts anatomy` (its dry run, exit 1 on drift) keeps the anatomy in step |
 | [ui/](ui/README.md) | universal interface decisions: the situations table, composition, presentation, the size scale, one page per component role, proof | authoring agent (spec, draw, implement), auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
-| [grammars/](grammars/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
-| [vendor/](vendor/README.md) | what HeroUI ships and what a grammar must keep; [parity.yaml](vendor/parity.yaml), [wrappers.yaml](vendor/wrappers.yaml) | grammar author; the parity gate reads both |
+| [grammar/](grammar/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammar/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
+| [vendor/](vendor/README.md) | what HeroUI ships and what a grammar must keep; [parity.yaml](vendor/parity.yaml), [wrappers.yaml](grammar/wrappers.yaml) | grammar author; the parity gate reads both |
 | [code/](code/README.md) | code patterns per side: [fe](code/fe/README.md), [be](code/be/README.md) | authoring agent before coding a slot; a generator reads the front matter (`slots`, `files`) |
 | [hfs/](hfs/README.md) | the app shape: [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
 | [stack/](stack/README.md) | [fe.yaml](stack/fe.yaml) one library per front-end concern, [pins.yaml](stack/pins.yaml) exact versions | canon lint, pin gate, scaffolder |
 
 Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
-`grammars/contract.yaml`, `vendor/parity.yaml`,
-`vendor/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
+`grammar/contract.yaml`, `vendor/parity.yaml`,
+`grammar/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
 `stack/pins.yaml`, `vendor/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
 reasoning for an agent.
 
@@ -160,11 +160,11 @@ reasoning for an agent.
 
 | Task | Order |
 |---|---|
-| FE screen on a grammar | [ui/README](ui/README.md) → [ui/situations](ui/situations.md) → [ui/composition](ui/composition.md) and the [components](ui/components/README.md) it uses → [ui/scale](ui/scale.md) → [grammars/contract](grammars/contract.md) and the app's grammar file → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint |
+| FE screen on a grammar | [ui/README](ui/README.md) → [ui/situations](ui/situations.md) → [ui/composition](ui/composition.md) and the [components](ui/components/README.md) it uses → [ui/scale](ui/scale.md) → [grammar/contract](grammar/contract.md) and the app's grammar file → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint |
 | Code, back end or front end | [code/README "Read for a coding task"](code/README.md#read-for-a-coding-task); a screen reads the row above first |
 | New dependency | [stack/fe.yaml](stack/fe.yaml) (or the be topic that owns the concern) → [stack/pins.yaml](stack/pins.yaml) |
 | New pattern or rule | this file's house rules → the topic that owns the concept (extend it, never add a sibling) → [hfs/rules.yaml](hfs/rules.yaml) only for a broad recurring class a machine can decide (CONTRIB-10) |
-| New grammar | [grammars/contract](grammars/contract.md) → [vendor/parity.yaml](vendor/parity.yaml) → implement; nothing else changes |
+| New grammar | [grammar/contract](grammar/contract.md) → [vendor/parity.yaml](vendor/parity.yaml) → implement; nothing else changes |
 
 ## Feedback is fixed at its root
 

@@ -1,11 +1,11 @@
 # Select and ComboBox
 
-Contract: [Select](../../grammars/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../vendor/heroui.md#select).
+Contract: [Select](../../grammar/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../grammar/heroui.md#select).
 
 ## Job
 Pick one value (or several) of a form or a toolbar. A `Select` picks from a list; a few choices are drawn from what is chosen (`select.choose.role`). A value of a form or toolbar is a `Select`; views and filters are [tabs](tabs.md).
 
-A grammar without `Select` and `ComboBox` says in its README what it picks with instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
+A grammar without `Select` and `ComboBox` says in its README what it picks with instead ([offset-pop](../../grammar/offset-pop/README.md#only-here-and-not-here)).
 
 ## Choose
 
@@ -25,7 +25,7 @@ Choice `select.choose.role`: which list control picks the value. Views, filters 
 | combo | a long or searchable list, or free entry with suggestions | `ComboBox` | judgement |
 | select | known options, one value, however few (a time, a size, a day, an answer, a tool, a plan level, an amount); a taken option is a disabled option of the list | `Select`: `appearance="field"` in a form, `"compact"` in a toolbar, a pane head or a `Section` filter row | judgement |
 
-A long list is never one of the drawn shapes: more options than a reader takes in at a glance stay a `Select` or a `ComboBox`. Every shape above is one radio group (arrow keys move and select, Tab leaves it), and the chosen one is marked by a shape, never by colour alone ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#choice)).
+A long list is never one of the drawn shapes: more options than a reader takes in at a glance stay a `Select` or a `ComboBox`. Every shape above is one radio group (arrow keys move and select, Tab leaves it), and the chosen one is marked by a shape, never by colour alone ([core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#choice)).
 
 ## Variants
 Same layer rule as a [text field](text-field.md): the grammar resolves the treatment from context. The selection

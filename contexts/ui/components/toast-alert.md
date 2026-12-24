@@ -1,6 +1,6 @@
 # Toast and Alert
 
-Contract: [Toast and Alert](../../grammars/contract.md#alert). Vendor: [Alert](../../vendor/heroui.md#alert).
+Contract: [Toast and Alert](../../grammar/contract.md#alert). Vendor: [Alert](../../grammar/heroui.md#alert).
 
 ## Job
 Report an outcome or a standing notice. Where it appears follows FEEDBACK: the smallest owner that can be
@@ -21,10 +21,10 @@ Choice `toast-alert.choose.owner`: who reports the outcome. The first row that a
 | toast | a transient confirmation of a settled result | a toast, announced once, pausing on hover and focus | `DNA-COMMON-TOASTER-LIVE` |
 | page | something on the page needs the reader's attention | an `Alert` on the canvas, before the collection (HIERARCHY-3) | judgement |
 
-How an `Alert` is drawn, its ground, its box and its mark, is the family's ([core](../../grammars/core/look.md#notice), [offset-pop](../../grammars/offset-pop/look.md#notice); bare Common keeps the tone's soft pair, `DNA-COMMON-ALERT-TONE-PAIR-*`). In every family the mark is an outline glyph or
+How an `Alert` is drawn, its ground, its box and its mark, is the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); bare Common keeps the tone's soft pair, `DNA-COMMON-ALERT-TONE-PAIR-*`). In every family the mark is an outline glyph or
 a sign of the tone, pending's is a spinner; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (never the accent pair: an accent close to danger reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` ([core](../../grammars/core/look.md#progress), [offset-pop](../../grammars/offset-pop/look.md#progress)). An alert's buttons take the look the banner gives them (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
+neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` ([core](../../grammar/core/look.md#progress), [offset-pop](../../grammar/offset-pop/look.md#progress)). An alert's buttons take the look the banner gives them (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
 
 ## Alert form slot
 An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
@@ -50,7 +50,7 @@ FEEDBACK-1..3, ACCENT-5, STATE-8. Proof: TRUTH-3, UX-4, UX-6, TASTE-5.
 
 ## Buttons in a banner
 A button inside an `Alert` (info, warning, danger, success, and the accent, neutral or an app's own pair alike)
-is painted by the banner, so it parts from the banner's ground and an app passes no look for it ([core](../../grammars/core/look.md#notice), [offset-pop](../../grammars/offset-pop/look.md#notice)). Its label is at the button label
+is painted by the banner, so it parts from the banner's ground and an app passes no look for it ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)). Its label is at the button label
 weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so light and dark both hold.
 A banner's button is never the danger fill unless the press destroys something.
 
@@ -80,7 +80,7 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 | info | informative, neutral, unavailable | `information-circle` | 5 s |
 | pending | pending | the 24px spinner | until updated or closed |
 
-- **Look:** the ground, the edge and what the mark stands in are the family's ([core](../../grammars/core/look.md#notice), [offset-pop](../../grammars/offset-pop/look.md#notice)); the mark is the glyph of the tone, never a dot (`DNA-COMMON-TOAST-TONE-INFORMATIVE`).
+- **Look:** the ground, the edge and what the mark stands in are the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)); the mark is the glyph of the tone, never a dot (`DNA-COMMON-TOAST-TONE-INFORMATIVE`).
 - **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
   cut with an ellipsis (`DNA-COMMON-TOAST-TYPE`).
 - **Action:** at most one, the `border` button, whatever the ground; pressing it runs the action and closes the toast.

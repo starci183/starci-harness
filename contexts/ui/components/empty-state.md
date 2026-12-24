@@ -1,6 +1,6 @@
 # Empty state
 
-Contract: [EmptyState](../../grammars/contract.md#emptystate).
+Contract: [EmptyState](../../grammar/contract.md#emptystate).
 
 ## Job
 Tell the reader a region or a page has nothing yet (or could not load) and offer the one action that ends it.
@@ -60,7 +60,7 @@ to tell the reader's network from the API.
 
 A whole page the reader may not see (`reason="forbidden"`, `scope="page"`) has one thing to do, the way in (sign in, ask for the right): that action is the filled one. A retry stays quiet.
 
-`offline` and `failed` are marked as a failure, because something broke; whether in the danger tone is the family's ([core](../../grammars/core/look.md#notice), [offset-pop](../../grammars/offset-pop/look.md#notice)). `forbidden`, `missing` and every empty state are neutral, because nothing did.
+`offline` and `failed` are marked as a failure, because something broke; whether in the danger tone is the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)). `forbidden`, `missing` and every empty state are neutral, because nothing did.
 
 Choice `empty-state.choose.actions`: what the notice offers.
 
@@ -82,7 +82,7 @@ While the region is empty, its notice owns the region's command as the view's co
 `{ systemPage, illustration }`, never both (DISCIPLINE-3).
 
 ## Size
-Its media is the grammar's: the icon is neutral, at the head size ([core](../../grammars/core/look.md#notice), [offset-pop](../../grammars/offset-pop/look.md#notice); never the brand's or a status tone: in an app whose accent is close to danger, an empty region would read as an alert); the illustration is 160px square at 1440
+Its media is the grammar's: the icon is neutral, at the head size ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); never the brand's or a status tone: in an app whose accent is close to danger, an empty region would read as an alert); the illustration is 160px square at 1440
 and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. What the page draws under the notice (quick links after a 404) keeps its place in view: the notice gives it that height, down to its own words. Inside a pane (a workspace page) the pane owns the height and centres it, at either scope, and on a phone, where stacked panes have no height of their own, the page body's does (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
 action takes `md` on a page-level state and `sm` inside a page; an action that leads somewhere (a page, a setup step) takes `actionEndArrow`,
 one that does something stays plain (`button.choose.glyph`); in a secondary place (a rail, a side card) `actionIntent="neutral"` keeps it from
@@ -110,7 +110,7 @@ Two values that failed are two rows, never two banners, and a failure said on it
 
 A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (`DNA-COMMON-RETRY-CONTROL-HEIGHT`, story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back`, and draws a failed or refused main read at page scope with `scope="page"` (template `fe/units/slot/SlotView.tsx.tpl`).
 
-"Thử lại" has ONE look wherever a read failed: the outlined `border` button (`RETRY_VARIANT`) in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert` alike, unless the family fills the way out of the alert ([core](../../grammars/core/look.md#notice)); a retry destroys nothing, so it never wears the destructive fill (`DNA-COMMON-RETRY-ONE-LOOK`). Stories `Media/Empty notice line, page title and the retry (0.48.0)`.
+"Thử lại" has ONE look wherever a read failed: the outlined `border` button (`RETRY_VARIANT`) in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert` alike, unless the family fills the way out of the alert ([core](../../grammar/core/look.md#notice)); a retry destroys nothing, so it never wears the destructive fill (`DNA-COMMON-RETRY-ONE-LOOK`). Stories `Media/Empty notice line, page title and the retry (0.48.0)`.
 
 ## Owner split
 - **Grammar owns:** notice anatomy, its inset, the media step and its circle, the actions row, pending forwarding, the illustration's

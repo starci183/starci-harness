@@ -1,6 +1,6 @@
 /*
  * Offset Pop, what stands on the ground and what answers: Ticket, StickerAlbum, FinishScreen, Alert, Toast, Dialog, Drawer, EmptyNotice,
- * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9.
+ * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9.
  */
 @layer starci-grammar-offset-pop {
     .grammar-common-root[data-grammar-family="offset-pop"] {

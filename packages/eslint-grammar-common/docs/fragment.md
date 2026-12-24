@@ -26,7 +26,7 @@ export const A = () => <Fragment reason="workflow graph editor"><Canvas /></Frag
 
 ## `starci-grammar/fragment-css-import`
 
-A Fragment stylesheet, `<kebab-name>.fragment.css`, holds the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/grammars/common.md` "Fragment"). It is imported (static
+A Fragment stylesheet, `<kebab-name>.fragment.css`, holds the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/grammar/common.md` "Fragment"). It is imported (static
 import, side-effect import, re-export, `import()` or `require`; a `?query` is ignored) only by a module that renders a Grammar `Fragment` (the `Fragment` export of `@starci/grammar`,
 its alias or `<G.Fragment>`; React's Fragment and `<>` do not count), or by the root-segment layout (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`) for a sheet that sits in `src/app/`
 beside `globals.css` (`./site.fragment.css`, `../site.fragment.css` or `@/app/site.fragment.css`). The rule verifies that the importing module renders a Fragment; it does not verify

@@ -21,8 +21,8 @@ product spec (.starciwork)
 | [content.md](content.md) | business first: the app's `audience`, business concepts never system internals, wrong versus right for each situation, "Chi tiết kỹ thuật" | writing any copy, a summary, or an error a reader sees |
 | [situations.md](situations.md) | one row per situation of a screen (the component, its spacing role, its story, what refuses the wrong version) and the loading table | starting any screen: say what it is, then follow the row |
 | [composition.md](composition.md) | hierarchy, action and CTA, accent, state and feedback, collection, layout, responsive, taste, coverage | writing a spec or a direction, choosing what goes on a page |
-| [the layout page](../grammars/core/layout.md) | one page per grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): how each place is drawn there and its whole pages (list, detail, settings, something broken, form, empty) | starting any page: copy the one with the same job, from the app's own grammar |
-| [the look page](../grammars/core/look.md) | one page per grammar ([core](../grammars/core/look.md), [offset-pop](../grammars/offset-pop/look.md)), the same headings in both: how a field, a button, a card, a notice and the rest are drawn there | drawing or judging anything these pages describe in neutral words, from the app's own grammar |
+| [the layout page](../grammar/core/layout.md) | one page per grammar ([core](../grammar/core/layout.md), [offset-pop](../grammar/offset-pop/layout.md)): how each place is drawn there and its whole pages (list, detail, settings, something broken, form, empty) | starting any page: copy the one with the same job, from the app's own grammar |
+| [the look page](../grammar/core/look.md) | one page per grammar ([core](../grammar/core/look.md), [offset-pop](../grammar/offset-pop/look.md)), the same headings in both: how a field, a button, a card, a notice and the rest are drawn there | drawing or judging anything these pages describe in neutral words, from the app's own grammar |
 | [loading.md](loading.md) | what drives a loading flag, who draws the skeleton, the laws of a loading state (R367) | drawing a region that waits for reads |
 | [scale.md](scale.md) | the one size ramp, the touch floor, density, how every control aligns | choosing a size, or building a grammar component |
 | [components/](components/README.md) | one page per component role: job, choice against neighbours, variants, sizes, states, owner split | picking a component |
@@ -34,9 +34,9 @@ product spec (.starciwork)
 | Owner | Owns | Never holds |
 | --- | --- | --- |
 | `contexts/ui` | the choice and the reason: which component, which rank, which step of the ramp, which owner | a family's values, class names, the Button vendor mapping, lint logic |
-| the grammar contract ([../grammars/contract.md](../grammars/contract.md)) and the package that implements it (`@starci/grammar`, grammars [core](../grammars/core/README.md) and [offset-pop](../grammars/offset-pop/README.md)) | components, props, anatomy, token and role names, the size ramp values, the intent x placement map | product facts |
-| [../grammars/](../grammars/README.md) | why each family chooses its values, its departures | universal rules |
-| [../vendor/heroui.md](../vendor/heroui.md) | what HeroUI ships and what a grammar must keep | when to use a component |
+| the grammar contract ([../grammar/contract.md](../grammar/contract.md)) and the package that implements it (`@starci/grammar`, grammars [core](../grammar/core/README.md) and [offset-pop](../grammar/offset-pop/README.md)) | components, props, anatomy, token and role names, the size ramp values, the intent x placement map | product facts |
+| [../grammar/](../grammar/README.md) | why each family chooses its values, its departures | universal rules |
+| [../grammar/heroui.md](../grammar/heroui.md) | what HeroUI ships and what a grammar must keep | when to use a component |
 | lint packages (`starci-fe/*`, `starci-grammar/*`) | what is checked on app code | reasoning; knowledge cites the rule id |
 | the product's `.starciwork` | brand direction, accepted page archetypes, the spec's acceptance assertions | universal rules |
 
@@ -54,7 +54,7 @@ Ownership words used across these files, defined once:
 ## True in every grammar
 
 A rule here holds in every grammar: it says which thing, when, why and who owns it. How the thing is drawn is the look page of the app's grammar, and a rule that
-depends on it links there. A component that one grammar lacks keeps its page here; that grammar's README says what replaces it ([offset-pop](../grammars/offset-pop/README.md#only-here-and-not-here)).
+depends on it links there. A component that one grammar lacks keeps its page here; that grammar's README says what replaces it ([offset-pop](../grammar/offset-pop/README.md#only-here-and-not-here)).
 
 ## Reading order
 
@@ -62,7 +62,7 @@ depends on it links there. A component that one grammar lacks keeps its page her
 | --- | --- |
 | spec or direction writer | this file, composition.md LAYOUT-7 and LAYOUT-8 (place every region, then its ground), the layout page of the app's grammar, then situations.md and the components each placed region uses |
 | implementer | the placed regions of the screen's `screen.yaml`, the layout and look pages of the app's grammar, composition.md (action, state), situations.md, the components used, scale.md, presentation.md |
-| grammar author | scale.md, components/*, presentation.md, ../vendor/heroui.md, ../grammars/ |
+| grammar author | scale.md, components/*, presentation.md, ../vendor/heroui.md, ../grammar/ |
 | auditor, UAT | proof.md, proof/thresholds.yaml, then the composition rule being tested |
 
 ## How the rules work
@@ -80,6 +80,6 @@ depends on it links there. A component that one grammar lacks keeps its page her
 - **Necessary, not sufficient.** Passing every rule does not ship a page; the owner's review still decides. A
   rejected render means a rule is missing or wrong: fix the surface, then fix the rule.
 - **Names are the contract's.** Component, prop, token and role names are the grammar contract's
-  ([../grammars/contract.md](../grammars/contract.md)); ui/ never writes a value or one family's look.
+  ([../grammar/contract.md](../grammar/contract.md)); ui/ never writes a value or one family's look.
   Verify against the installed package; a missing capability is a gap to record, never an API to invent.
 - Product records (a brand direction, a worked console example) live in that product's `.starciwork`, never here.

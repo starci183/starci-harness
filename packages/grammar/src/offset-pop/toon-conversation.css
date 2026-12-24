@@ -1,4 +1,4 @@
-/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9. */
+/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9. */
 @layer starci-grammar-offset-pop {
     /* SpeechBubble. The paint of a voice is two variables: the fill of the path and the ink of the words. */
 

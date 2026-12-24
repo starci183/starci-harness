@@ -1,6 +1,6 @@
 # Video
 
-Contract: [Video](../../grammars/contract.md#video). Vendor: none (a native `video`; hls.js and dash.js for streams).
+Contract: [Video](../../grammar/contract.md#video). Vendor: none (a native `video`; hls.js and dash.js for streams).
 
 ## Job
 Play one video in a box that holds its ratio, loading nothing until it is near the reader.

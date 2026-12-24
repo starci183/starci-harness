@@ -1,6 +1,6 @@
 # Illustration
 
-Contract: [Illustration](../../grammars/contract.md#illustration). Vendor: none (a native `picture` in a reserved box).
+Contract: [Illustration](../../grammar/contract.md#illustration). Vendor: none (a native `picture` in a reserved box).
 
 ## Job
 Draw decorative and generated character (mascot) art: it says nothing the words beside it do not, and the page reads the same without it.

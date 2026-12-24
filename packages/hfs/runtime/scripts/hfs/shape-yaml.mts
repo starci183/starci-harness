@@ -20,7 +20,7 @@ export const SHAPE_SCHEMA = 2;
 export const DATA_DIR = 'data';
 /** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
 export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
-/** Where a finding is fixed: on the page, in the Grammar, or in the rule (contexts/grammars/contributing.md, finding.choose.root). */
+/** Where a finding is fixed: on the page, in the Grammar, or in the rule (contexts/grammar/contributing.md, finding.choose.root). */
 export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law'] as const);
 export const MAX_REVIEW_ROUNDS = 4;
 
@@ -63,7 +63,7 @@ export const REVIEW_STEPS: readonly { ask: string; look: string; law: string }[]
   { ask: 'What can go, and which edge breaks?', look: 'Name the job of each element: one with none goes, and so does a second button or a second title for the same thing. Edges line up, near things belong together; the controls of one line have one height, every label is on one line, no hole and no crowded corner.', law: 'DISCIPLINE-1, HIERARCHY-2, contexts/ui/presentation.md Space' },
   { ask: 'And the other shapes?', look: 'Empty, full, locked, 390. Beside the reviewed neighbours, does it look like the same product: the same head, the same rows, the same empty state?', law: 'PROJECT-GALLERY-11' },
 ]);
-/** What a reviewer asks on top of the shared questions, by the Grammar family the app declares: how that family draws things (contexts/grammars/<family>/look.md owns each answer). */
+/** What a reviewer asks on top of the shared questions, by the Grammar family the app declares: how that family draws things (contexts/grammar/<family>/look.md owns each answer). */
 export const FAMILY_ASKS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   core: [
     'Is every field white on the grey ground, and grey inside a white surface? White on white, or grey on grey, is a finding.',
@@ -75,7 +75,7 @@ export const FAMILY_ASKS: Readonly<Record<string, readonly string[]>> = Object.f
   ],
 });
 /** The pages of one family a reviewer reads after the shared laws; never another family's. */
-const familyLaws = (family: string): string[] => ['README.md', 'look.md', 'layout.md'].map((page) => `contexts/grammars/${family}/${page}`);
+const familyLaws = (family: string): string[] => ['README.md', 'look.md', 'layout.md'].map((page) => `contexts/grammar/${family}/${page}`);
 
 /** The laws a reviewer reads before the pictures. */
 export const REVIEW_LAWS: readonly string[] = Object.freeze(['contexts/ui/situations.md', 'contexts/ui/composition.md', 'contexts/ui/presentation.md', 'contexts/ui/content.md']);
@@ -366,7 +366,7 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
     '',
     `## And of this ${kind}`,
     ...REVIEW_ASKS[kind].map((ask) => `- ${ask}`),
-    ...(family === null || asks.length === 0 ? [] : ['', `## And of \`${family}\` [contexts/grammars/${family}/look.md]`, ...asks.map((ask) => `- ${ask}`)]),
+    ...(family === null || asks.length === 0 ? [] : ['', `## And of \`${family}\` [contexts/grammar/${family}/look.md]`, ...asks.map((ask) => `- ${ask}`)]),
     ...(before.length === 0 ? [] : ['', '## What the round before found: check each again on the new pictures', ...before.map((finding) => `- ${finding.shape} [${finding.law}]: ${finding.says} (${finding.verdict}${finding.why === undefined ? '' : `, ${finding.why}`})`)]),
     '',
     '## Write',

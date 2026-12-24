@@ -1,6 +1,6 @@
 # Product frame and demo stage
 
-Contract: [ProductFrame](../../grammars/contract.md). Vendor: none (frame primitives over Grammar tokens).
+Contract: [ProductFrame](../../grammar/contract.md). Vendor: none (frame primitives over Grammar tokens).
 
 ## Job
 Display a real Grammar screen scaled uniformly from its design dimensions to fit a bounded slot, or choreograph timed demo overlays over one without inline `style`.

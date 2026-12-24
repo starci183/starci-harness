@@ -6,7 +6,7 @@ import type { LinkFragment } from "./anchors-parse.js"
 import { repeatingFiles } from "./index-render.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
-export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack", "project", "harness"] as const
+export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project", "harness"] as const
 /** One search scope. */
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
@@ -74,6 +74,8 @@ export const corpusFiles = (root: string): string[] => {
 
 /** The scope of a corpus file. */
 export const scopeOf = (path: string): SearchScope => {
+    // The Grammar's change workflows live under contexts/update/ and are the Grammar's knowledge: an app's search of that scope must find them.
+    if (/^contexts\/update\/(grammar\/|app\/take-grammar-version\.md$)/.test(path)) return "grammar"
     const folder = /^contexts\/([^/]+)\//.exec(path)?.[1]
     const scope = SEARCH_SCOPES.find((item) => item === folder)
     return scope ?? "harness"

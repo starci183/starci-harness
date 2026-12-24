@@ -1,5 +1,5 @@
 # What a grammar must keep of HeroUI and what it may change. Read by the parity gate and cited by
-# ../grammars/contract.yaml (roles[].vendorParity). Reasoning: heroui.md and ../grammars/contract.md.
+# ../grammar/contract.yaml (roles[].vendorParity). Reasoning: heroui.md and ../grammar/contract.md.
 schema: starci/vendor-parity
 vendor: heroui
 reference: generated cache vendor/heroui@<pinned version> (README.md)
@@ -14,7 +14,7 @@ paintFamilies: [background, border, radius, shadow, block-size, inline-size, pad
                 transform, transition-duration, transition-property, transition-timing-function, z-index]
 # Declared per grammar in Common's DNA defaults, never inferred from CSS.
 arrangement: [indicatorSide, separators, iconSize, density]
-tokens: [semantic variables of ../grammars/contract.yaml tokens]
+tokens: [semantic variables of ../grammar/contract.yaml tokens]
 
 modes:
   strict:

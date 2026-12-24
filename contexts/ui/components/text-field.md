@@ -1,7 +1,7 @@
 # Text field
 
-Contract: [Input](../../grammars/contract.md#input), [CopyField](../../grammars/contract.md#copyfield). Vendor:
-[Input, TextField](../../vendor/heroui.md#input).
+Contract: [Input](../../grammar/contract.md#input), [CopyField](../../grammar/contract.md#copyfield). Vendor:
+[Input, TextField](../../grammar/heroui.md#input).
 
 ## Job
 Let the reader type one value, or take away one value the product holds, with a persistent label, an optional
@@ -34,7 +34,7 @@ Choice `text-field.choose.columns`: how the fields of one form are laid out. The
 
 ## Variants
 None to pass (`DNA-COMMON-FIELD-ONE-LOOK`; the prop types have no `variant`): the host decides, and a field parts from the ground it stands on
-([core](../../grammars/core/look.md#field), [offset-pop](../../grammars/offset-pop/look.md#field)). Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
+([core](../../grammar/core/look.md#field), [offset-pop](../../grammar/offset-pop/look.md#field)). Measured by the plays of `Forms/Surface defaults`: every kind of field, on the page, in a
 card, a dialog, a drawer and a popover, parts from its ground by fill or by line. The theme sets it through the field tokens (`--field-background`, `--field-border`, `--field-border-width`, `--field-border-focus`)
 and the field ring hooks (owner: @starci/grammar `src/common/theme-hooks.json`).
 
@@ -45,7 +45,7 @@ holds a field is an `md` row. Fields inside a narrow owner stay one column (RESP
 
 ## States
 The label is always visible (a placeholder never replaces it) and is plain text: the body size, the main
-foreground, never muted (its weight: [core](../../grammars/core/look.md#type), [offset-pop](../../grammars/offset-pop/look.md#type)); only the help under the field is muted (`DNA-COMMON-TYPE-FIELD-LABEL`). Error lives on the field, once (FEEDBACK-1);
+foreground, never muted (its weight: [core](../../grammar/core/look.md#type), [offset-pop](../../grammar/offset-pop/look.md#type)); only the help under the field is muted (`DNA-COMMON-TYPE-FIELD-LABEL`). Error lives on the field, once (FEEDBACK-1);
 standing guidance is the `description`, under the control (`DNA-COMMON-FIELD-ANATOMY-ORDER`). Exactly one focus
 ring, on the field frame: an Input with an end action (a secret's reveal eye, its copy) is ONE box, its edge and ring drawn round the value
 and the actions together, never cut at the action. Each end action is the Grammar's link-look icon button inside the box (the 40 hit area,

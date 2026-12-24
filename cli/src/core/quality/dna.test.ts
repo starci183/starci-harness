@@ -14,10 +14,10 @@ const part = (partial: Partial<DnaPart> & Pick<DnaPart, "op" | "measured" | "exp
 const interactionContract = (t: { after: (fn: () => void) => void }, measure: string): string => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-interaction-"))
     t.after(() => { rmSync(folder, { recursive: true, force: true }) })
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    const file = join(folder, "grammars", "contract.yaml")
+    const file = join(folder, "grammar", "contract.yaml")
     writeFileSync(file, `grammars: [core]\nmustKeep:\n  common:\n    - id: DNA-COMMON-INTERACTION\n      role: button\n      law: A press preserves width.\n      measure: ${measure}\n      owner: fixture\n`)
     return file
 }
@@ -77,10 +77,10 @@ void test("an interaction refuses the internal after name in a public contract",
 
 void test("a mustKeep group that names no grammar is refused", () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-contract-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    const file = join(folder, "grammars", "contract.yaml")
+    const file = join(folder, "grammar", "contract.yaml")
     writeFileSync(file, "grammars: [core]\nmustKeep:\n  shape: {}\n  ghost: []\n")
     assert.throws(() => loadDnaContract(file), /neither common nor one of the grammars/)
 })

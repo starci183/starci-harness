@@ -1,4 +1,4 @@
-/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9. */
+/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9. */
 @layer starci-grammar-offset-pop {
     /* ---------------------------------------------------------------- the drawings */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-art { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }

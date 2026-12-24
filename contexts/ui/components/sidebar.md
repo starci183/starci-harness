@@ -1,6 +1,6 @@
 # Sidebar
 
-Contract: [shell](../../grammars/contract.md#shell). Vendor: [ListBox](../../vendor/heroui.md#dropdown). The role of the sidebar in the shell is FE-APP-SHELL-1, -4 and -6 of [composition](../composition.md).
+Contract: [shell](../../grammar/contract.md#shell). Vendor: [ListBox](../../grammar/heroui.md#dropdown). The role of the sidebar in the shell is FE-APP-SHELL-1, -4 and -6 of [composition](../composition.md).
 
 ## Job
 List the places of the app in groups, each with an optional count, as the wide width's navigation (rail or expanded) and as the drawer or sheet of the compact width.
@@ -36,7 +36,7 @@ that page's own count, tone and `badgeLabel` (no count when the page has none); 
 The collapse control is Grammar's icon button at the top of the rail, in both states (`collapseLabel`, `expandLabel`, `toggleSource`, `onCollapsedChange`); an app never draws its own collapse row. Grammar alone decides where it stands, so every app's rail looks the same; persist the state in the app.
 
 ## Selected and hover
-The current item is one soft fill with the label at medium weight ([core](../../grammars/core/look.md#tabs-and-navigation), [offset-pop](../../grammars/offset-pop/look.md#tabs-and-navigation)), rounded like every item, with NO bar on its start edge or any other. Hover is a neutral fill, the words unchanged; the current item under the pointer keeps its own fill; focus keeps its ring. Hooks: `--starci-core-sidebar-selected`, `--starci-core-sidebar-selected-foreground`, `--starci-core-sidebar-selected-weight`. A selectable `ListBox` row and a selected table row follow the same rule ([grammars/contract.md](../../grammars/contract.md#list)).
+The current item is one soft fill with the label at medium weight ([core](../../grammar/core/look.md#tabs-and-navigation), [offset-pop](../../grammar/offset-pop/look.md#tabs-and-navigation)), rounded like every item, with NO bar on its start edge or any other. Hover is a neutral fill, the words unchanged; the current item under the pointer keeps its own fill; focus keeps its ring. Hooks: `--starci-core-sidebar-selected`, `--starci-core-sidebar-selected-foreground`, `--starci-core-sidebar-selected-weight`. A selectable `ListBox` row and a selected table row follow the same rule ([grammar/contract.md](../../grammar/contract.md#list)).
 
 ## Size
 An item is 40 high with a leading 20 glyph; the count is a pill of the badge step (12 text). The rail is 3.5rem wide, a drawer is the sheet's width.

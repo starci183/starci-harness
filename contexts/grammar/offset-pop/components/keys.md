@@ -1,6 +1,6 @@
 # PickRow, TokenBank and CheckBar (Offset Pop)
 
-Only in `@starci/grammar/offset-pop`. Laws: [offset-pop](../README.md) TOON-1 to TOON-9. Vendor: [Button](../../../vendor/heroui.md#button), Drawer, RadioGroup.
+Only in `@starci/grammar/offset-pop`. Laws: [offset-pop](../README.md) TOON-1 to TOON-9. Vendor: [Button](../../heroui.md#button), Drawer, RadioGroup.
 
 ## Job
 The answer of a phone screen, under the thumb: choose one value (`PickRow`), put blocks in order (`TokenBank`), and check and hear the verdict (`CheckBar`).

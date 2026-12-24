@@ -1019,8 +1019,8 @@ code là dc mà? Bỏ vụ chụp hình đi, xoá luôn".
 The Grammar carries no `*.spec.*`, no `*.test.*`, no snapshot, no `specs/`, `tests/`, `e2e/` or `proof/` folder, no
 test-runner config (`jest`, `vitest`, `playwright`), and no screenshot: no shoot script, no pixel baseline, no picture committed
 as evidence. A Grammar change is proven by what it writes, read in review: the component's code, its stories, its row in
-[contexts/grammars/contract.yaml](../../contexts/grammars/contract.yaml) and its section in the family's context
-(`contexts/grammars/common.md`, `core.md` or `offset-pop.md`). A story's `play` holds no assertion: it only drives the hover,
+[contexts/grammar/contract.yaml](../../contexts/grammar/contract.yaml) and its section in the family's context
+(`contexts/grammar/common.md`, `core.md` or `offset-pop.md`). A story's `play` holds no assertion: it only drives the hover,
 open or typing the story needs. `npm test` is typecheck, the static checks, lint and build. The rule is
 [contexts/ui/proof.md](../../contexts/ui/proof.md) GRAMMAR-NO-TESTS; the harness shape's gate slots `never.grammar-tests` and
 `never.grammar-shots` ([contexts/hfs/harness.yaml](../../contexts/hfs/harness.yaml), CI's `check shape`) refuse such a file with

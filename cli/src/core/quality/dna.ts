@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 
 /*
- * The DNA measurement: the one owner of the shape a measured law of contexts/grammars/contract.yaml takes, and of how a measured
+ * The DNA measurement: the one owner of the shape a measured law of contexts/grammar/contract.yaml takes, and of how a measured
  * value is judged against it. The contract owns the shape (its `mustKeep.shape` and `mustKeep.measureFields` say what a field
  * means); this file reads that shape and nothing older.
  *
@@ -226,8 +226,8 @@ export interface DnaContract {
     readonly entries: readonly DnaEntry[]
 }
 
-/** The grammar contract this harness ships: contexts/grammars/contract.yaml. */
-export const defaultContractFile = (): string => join(runtimeRoot(), "contexts", "grammars", "contract.yaml")
+/** The grammar contract this harness ships: contexts/grammar/contract.yaml. */
+export const defaultContractFile = (): string => join(runtimeRoot(), "contexts", "grammar", "contract.yaml")
 
 /** The thresholds this contract reads, beside it in contexts/ui/proof (contract.yaml: ../ui/proof/thresholds.yaml). */
 export const thresholdsFileOf = (contractFile: string): string => resolve(dirname(contractFile), "..", "ui", "proof", "thresholds.yaml")

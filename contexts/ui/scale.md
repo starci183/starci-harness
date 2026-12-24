@@ -2,7 +2,7 @@
 
 One size model for every interactive component, so that a row of mixed controls reads as one object and two
 apps built on the same grammar size the same thing the same way. This file decides **which step** and **why**;
-the grammar contract ([../grammars/contract.md](../grammars/contract.md)) names the size tokens and each family
+the grammar contract ([../grammar/contract.md](../grammar/contract.md)) names the size tokens and each family
 sets their values.
 
 ## Why one ramp

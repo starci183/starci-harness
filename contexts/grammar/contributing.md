@@ -157,7 +157,7 @@ on the render. A one-file lint alone is not enough when the usual caller is a wr
 | A family's departure | `src/core/` or `src/offset-pop/`, only for that family, on the component's own class |
 | Context it reads | beside the parent that provides it, exported from the same tier |
 | Stories | `packages/grammar/src/stories/<Name>.stories.tsx`, every state, both families, light and dark |
-| Role and laws | `contexts/grammars/contract.yaml` and `contract.md`; laws measure the component on its own stories and on the stories where it sits inside another component |
+| Role and laws | `contexts/grammar/contract.yaml` and `contract.md`; laws measure the component on its own stories and on the stories where it sits inside another component |
 | Lint for what a type cannot stop | `packages/eslint-grammar-common` (spec, `why`, doc page, R-number in `hfs/rules.yaml`) |
 | Choose row, only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 
@@ -218,9 +218,9 @@ All of it, in one change.
 | Item | Where |
 |---|---|
 | Stories: every shape, loading, empty, error, long text | `packages/grammar/src/stories` |
-| Contract role: tier, slots, variants, states, laws with measures | `contexts/grammars/contract.yaml`, `contract.md` |
+| Contract role: tier, slots, variants, states, laws with measures | `contexts/grammar/contract.yaml`, `contract.md` |
 | Lint for each way it can go wrong that a type cannot stop | `eslint-grammar-common` (a rule that holds in every grammar) or `eslint-canon-fe`, with a spec, a `why`, a doc page, an R-number in `hfs/rules.yaml` |
-| Vendor entry if it wraps HeroUI | `contexts/vendor/wrappers.yaml`, with the rule it applies or a reason for any override |
+| Vendor entry if it wraps HeroUI | `contexts/grammar/wrappers.yaml`, with the rule it applies or a reason for any override |
 | A Choose row only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 | Version and changelog | `packages/grammar`, CONTRIB-20 |
 

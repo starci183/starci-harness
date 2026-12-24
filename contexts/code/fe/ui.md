@@ -4,7 +4,7 @@ slots: [fe.feature, fe.components, fe.modules.brand]
 # Composing the grammar, app CSS and glyphs
 
 The one place that says what an app may style. Which component and which rank is [ui](../../ui/README.md); what the
-component looks like is the grammar's ([contract](../../grammars/contract.md)).
+component looks like is the grammar's ([contract](../../grammar/contract.md)).
 
 ## FE-UI-1 Compose the selected grammar; the app makes no visual choice
 

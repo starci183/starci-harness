@@ -1,6 +1,6 @@
 # Upload: Dropzone (`@starci/grammar/core/ext/dropzone`)
 
-Contract: [Upload](../../grammars/contract.md#upload). Vendor: [small members](../../vendor/heroui.md#small-members) (Skeleton). Library: react-dropzone, pinned in `contexts/stack/pins.yaml`.
+Contract: [Upload](../../grammar/contract.md#upload). Vendor: [small members](../../grammar/heroui.md#small-members) (Skeleton). Library: react-dropzone, pinned in `contexts/stack/pins.yaml`.
 
 ## Job
 Take files and folders from the reader for the app to upload, and show each upload until it is done. Apps use this extension for
@@ -31,7 +31,7 @@ commands stand in one start-aligned column beside it, under it on a phone; a com
 
 | State | Drawn |
 | --- | --- |
-| idle | a frame that says it is empty ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#marks-and-media)), a photo glyph and a `labels.choose` pill (the frame says it can be pressed), `prompt` under it (not on a touch screen, which drags nothing, and not when it says the pill's own words), `description` under that |
+| idle | a frame that says it is empty ([core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#marks-and-media)), a photo glyph and a `labels.choose` pill (the frame says it can be pressed), `prompt` under it (not on a touch screen, which drags nothing, and not when it says the pill's own words), `description` under that |
 | drag over | the frame marked as the target, an upload glyph, `labels.drop` |
 | uploading | the picture faded under a bar, `labels.uploading(percent)`; picking is blocked |
 | done | the picture and a "change" pill (`labels.change`); pressing the frame picks again |
@@ -52,7 +52,7 @@ On a touch phone (no hover, coarse pointer) the caption says only `labels.choose
 - `isLoading` (or a loading region) draws the zone and its rows as Skeletons; `isDisabled` blocks drop and pick.
 
 ## States
-- **Idle** (drawn as [core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#marks-and-media) say; a title that ends in "or" may read into the button): a 24px cloud-upload icon, the title, the accepted-types line
+- **Idle** (drawn as [core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#marks-and-media) say; a title that ends in "or" may read into the button): a 24px cloud-upload icon, the title, the accepted-types line
   (the accepted extensions and the size limit, `caption`) and the border-look `Button` "choose files" (`intent="alternative"`), with
   "choose folder" beside it.
 - **Drag-over**: the zone marked as the target, "drop to upload to <target>" and the dragged count.

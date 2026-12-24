@@ -6,13 +6,13 @@ about keeping it.
 
 | File | Kind | Read by |
 |---|---|---|
-| [heroui.md](heroui.md) | reasoning: what each component family ships and why its variants and sizes exist | an agent writing or reviewing a Grammar wrapper, or asking what a vendor variant means |
-| [parity.yaml](parity.yaml) | data: the two parity modes and, per vendor component, what a grammar must keep vs may change | the parity gate; the [grammar contract](../grammars/contract.yaml) cites its ids |
-| [wrappers.yaml](wrappers.yaml) | data: each Grammar file that imports HeroUI, what it wraps and delegates, and each override with its reason and the rule it applies | the parity gate; an author adding an override |
+| [heroui.md](../grammar/heroui.md) | reasoning: what each component family ships and why its variants and sizes exist | an agent writing or reviewing a Grammar wrapper, or asking what a vendor variant means |
+| [parity.yaml](parity.yaml) | data: the two parity modes and, per vendor component, what a grammar must keep vs may change | the parity gate; the [grammar contract](../grammar/contract.yaml) cites its ids |
+| [wrappers.yaml](../grammar/wrappers.yaml) | data: each Grammar file that imports HeroUI, what it wraps and delegates, and each override with its reason and the rule it applies | the parity gate; an author adding an override |
 
-Read [heroui.md](heroui.md) first, then [parity.yaml](parity.yaml); open [wrappers.yaml](wrappers.yaml) only
+Read [heroui.md](../grammar/heroui.md) first, then [parity.yaml](parity.yaml); open [wrappers.yaml](../grammar/wrappers.yaml) only
 when a wrapper changes. When to use a component is [ui/components](../ui/README.md); what it is in every
-grammar is the [contract](../grammars/contract.md).
+grammar is the [contract](../grammar/contract.md).
 
 ## The vendor reference is generated, not kept here
 
@@ -32,7 +32,7 @@ committed to knowledge. The contract between the generator and its readers:
   defect, not a pass: zero findings on the most-used component is suspicious.
 - **Coverage**: the reference covers every vendor component, wrapped or not, so "may a grammar use X" is answerable.
 
-The parity judge reads the cache, [parity.yaml](parity.yaml), [wrappers.yaml](wrappers.yaml) and each grammar's
+The parity judge reads the cache, [parity.yaml](parity.yaml), [wrappers.yaml](../grammar/wrappers.yaml) and each grammar's
 DNA `vendor.parity`. Its findings: `role` (a role the vendor ships is hand-rolled), `anatomy` (a part dropped or
 added), `undeclared` (a HeroUI import missing from wrappers), and for strict paint `slot`, `style`, `default`
 and `stale` (an override with no matching deviation).

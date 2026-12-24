@@ -56,9 +56,9 @@ const CODE_SPAN = /`[^`\n]+`/g
 /** A raw paint word; "white space" is mere emptiness. */
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
 
-/** The families of contexts/grammars/contract.yaml. */
+/** The families of contexts/grammar/contract.yaml. */
 const familiesOf = (knowledge: string): string[] => {
-    const file = join(knowledge, "grammars", "contract.yaml")
+    const file = join(knowledge, "grammar", "contract.yaml")
     return existsSync(file) ? list(object(parse(read(file))).grammars).map(text).filter((id) => id !== "") : []
 }
 
@@ -96,7 +96,7 @@ const familyWords = (page: Page, families: readonly string[]): Map<number, { wor
         if (family !== undefined) row.families.add(family)
         found.set(line, row)
     }
-    let names = page.body.replace(LINK, (whole, _text: string, target: string) => (families.some((id) => linked(page.path, target).startsWith(`grammars/${id}/`)) ? blank(whole) : whole))
+    let names = page.body.replace(LINK, (whole, _text: string, target: string) => (families.some((id) => linked(page.path, target).startsWith(`grammar/${id}/`)) ? blank(whole) : whole))
     for (const id of families) {
         // a sheet's path is one finding, not also the name inside it
         names = names.replace(familySheet(id), (sheet, index: number) => {
@@ -120,11 +120,11 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
     if (pages.length === 0) return []
     const kind = "ui-names-family" as const
     const families = familiesOf(knowledge)
-    if (families.length === 0) return [{ kind, subject: "contexts/grammars/contract.yaml", detail: "contexts/grammars/contract.yaml lists no `grammars`, so nothing can say which names contexts/ui must not hold: list the families there" }]
+    if (families.length === 0) return [{ kind, subject: "contexts/grammar/contract.yaml", detail: "contexts/grammar/contract.yaml lists no `grammars`, so nothing can say which names contexts/ui must not hold: list the families there" }]
     return pages.flatMap((page) =>
         [...familyWords(page, families)].sort(([left], [right]) => left - right).map(([line, row]) => {
             const subject = `contexts/${page.path}:${String(line)}`
-            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammars/${id}/look.md`).join(" and ")
+            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look.md`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
             return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in layout.md, a law of the family in README.md); keep the law here in neutral words (ground, surface, soft fill, raised) and link there` }
         }),
@@ -163,11 +163,11 @@ export const judgeFamilyLooks = (knowledge: string): KnowledgeFinding[] => {
     if (pages.length === 0) return []
     const kind = "family-look-headings" as const
     const looks = familiesOf(knowledge).map((id) => {
-        const path = `grammars/${id}/look.md`
+        const path = `grammar/${id}/look.md`
         const file = join(knowledge, path)
         return { path: `contexts/${path}`, headings: existsSync(file) ? lookHeadings(read(file)) : undefined }
     })
-    const absent = looks.filter((look) => look.headings === undefined).map((look) => ({ kind, subject: look.path, detail: `${look.path} does not exist: each family of contexts/grammars/contract.yaml says there how it draws each kind of thing` }))
+    const absent = looks.filter((look) => look.headings === undefined).map((look) => ({ kind, subject: look.path, detail: `${look.path} does not exist: each family of contexts/grammar/contract.yaml says there how it draws each kind of thing` }))
     const present = looks.flatMap((look) => (look.headings === undefined ? [] : [{ path: look.path, headings: look.headings }]))
     const [first, ...others] = present
     const drift = first === undefined ? [] : others.flatMap((own) => headingDrift(own, first))

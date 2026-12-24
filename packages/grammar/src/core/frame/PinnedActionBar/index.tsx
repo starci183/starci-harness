@@ -34,7 +34,7 @@ export type PinnedActionBarProps = SingleCommandBar | SummaryBar
 
 /**
  * The page's primary command pinned to the bottom edge on a narrow screen, in thumb reach (UX-9 case-1):
- * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammars/<family>/look.md`) behind a 1px `--separator` top hairline
+ * sticky at the bottom of its scroll container, on the ground it stands on (its family's: `contexts/grammar/<family>/look.md`) behind a 1px `--separator` top hairline
  * (BOUNDARY-1), inset 0.75rem above and below and 1rem at the sides (none in a page body, whose gutter it already has, so its command lines up with the content) - plus the device's bottom safe-area
  * inset. It holds one Button, or a summary beside up to two Buttons (dismiss, then commit); it is not
  * navigation. Hidden at 48rem and wider unless `visibility="always"`, so the same

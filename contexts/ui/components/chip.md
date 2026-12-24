@@ -1,10 +1,10 @@
 # Chip, Badge, StatusDot, TagGroup
 
-Contract: [Chip](../../grammars/contract.md#chip). Vendor: [Chip, Badge, Tag](../../vendor/heroui.md#chip).
+Contract: [Chip](../../grammar/contract.md#chip). Vendor: [Chip, Badge, Tag](../../grammar/heroui.md#chip).
 
 ## Job
 The words and the tone of a chip already say its state (owner 2026-12-22), so an app never adds a dot of its own before them. `isDot` marks the state as live; whether the family draws
-a dot for it is the family's ([core](../../grammars/core/look.md#chip-and-status), [offset-pop](../../grammars/offset-pop/look.md#chip-and-status)). A dot stands alone, as `StatusDot`, where there is no room for words.
+a dot for it is the family's ([core](../../grammar/core/look.md#chip-and-status), [offset-pop](../../grammar/offset-pop/look.md#chip-and-status)). A dot stands alone, as `StatusDot`, where there is no room for words.
 
 Different jobs share the pill shape, and a status may shrink to its dot:
 
@@ -69,7 +69,7 @@ by default, a status tone only for a real state, never accent for identity. A ta
 no selection. A selected filter spends accent, a view switch does not ([tabs](tabs.md)).
 
 ## Size
-A chip keeps the vendor's padding ([vendor](../../vendor/heroui.md) Chip). A badge is below the ramp, sized to the text line it annotates; a `Badge isDot` takes the Chip `sm` step. A tag is a control: `sm` in dense rows,
+A chip keeps the vendor's padding ([vendor](../../grammar/heroui.md) Chip). A badge is below the ramp, sized to the text line it annotates; a `Badge isDot` takes the Chip `sm` step. A tag is a control: `sm` in dense rows,
 `md` beside `md` controls, and its target meets the floor ([../scale.md](../scale.md)).
 
 ## States

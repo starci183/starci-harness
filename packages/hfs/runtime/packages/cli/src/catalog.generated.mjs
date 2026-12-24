@@ -1052,7 +1052,7 @@ export const CATALOG = {
             {
               "name": "scope",
               "type": "string",
-              "summary": "comma-separated scopes to search: ui, grammars, vendor, code, hfs, stack, project, harness"
+              "summary": "comma-separated scopes to search: ui, grammar, code, hfs, stack, project, harness"
             },
             {
               "name": "also",
@@ -2340,7 +2340,7 @@ export const CATALOG = {
             {
               "name": "contract",
               "type": "string",
-              "summary": "the grammar contract (default contexts/grammars/contract.yaml of the harness)"
+              "summary": "the grammar contract (default contexts/grammar/contract.yaml of the harness)"
             },
             {
               "name": "widths",

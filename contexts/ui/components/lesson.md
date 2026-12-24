@@ -85,7 +85,7 @@ values; it never points them at its brand. Stories `Content/Code palette (0.55.1
 ## States
 - `CodeBlock`: loading (`isLoading`) keeps the frame and header, the code laid out unseen under a shimmer; folded; open.
 - `GradedChoice` answer: open, wrong (the verdict and the reason, locked), correct (the
-  verdict and the reason), each told by a mark as well as its tone ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#choice)), spent (every answer still open once the right one is found: muted words, locked). Inside a loading
+  verdict and the reason), each told by a mark as well as its tone ([core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#choice)), spent (every answer still open once the right one is found: muted words, locked). Inside a loading
   region it waits inert.
 - `Sidenotes`: a note is active while its term is hovered or focused (the accent edge on the note, the foreground underline on the term).
 - `TableOfContents`: the section in view is active (foreground on the rail, `aria-current="location"`); inside a loading region it waits inert. In the rail of a collapsed main-rail layout it is the contents bar: closed (the section in view named, its place and count above it) or open (the list folded under the bar); a pick closes it.

@@ -1,6 +1,6 @@
 # Wizard
 
-Contract: [Wizard](../../grammars/contract.md). Vendor: none (composite over Grammar form controls and step progress).
+Contract: [Wizard](../../grammar/contract.md). Vendor: none (composite over Grammar form controls and step progress).
 
 ## Job
 Guide the reader through a multi-step questionnaire or assessment one prompt at a time and transition cleanly to a settled outcome panel.

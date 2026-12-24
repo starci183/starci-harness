@@ -1,6 +1,6 @@
 # Data views
 
-Contract: [data-views](../../grammars/contract.md#data-views).
+Contract: [data-views](../../grammar/contract.md#data-views).
 
 ## Meter reading voice
 `Meter labelTone="muted"` is the quiet reading of a secondary gauge (a usage line at the foot of a rail, under a footer): the label and the value muted, 12 regular; the default stays the foreground label at 14 medium. It colours words only (`tone` colours the fill). Not made the default: a headline gauge keeps its

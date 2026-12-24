@@ -165,7 +165,7 @@ answer says add:
 4. **Do NIVO or Next need it now?** If not, it waits for beta.
 
 A Grammar component or prop then enters `@starci/grammar` only through
-[contexts/grammars/contributing.md](contexts/grammars/contributing.md): tier, budget, types, lint, knowledge, its stories in both
+[contexts/grammar/contributing.md](contexts/grammar/contributing.md): tier, budget, types, lint, knowledge, its stories in both
 families and modes, its contract row and family section, and the change reviewed by a person.
 
 When something is removed or replaced:
@@ -250,7 +250,7 @@ commit npm recorded for that version), and a new version whose content equals th
 at another version than the sibling's folder holds at that commit (a same-minor range `~x.y.z` is met by any patch of it), or at a
 version that is neither on npm nor due in the same run. The Grammar family takes
 a same-minor range in the canon pins: a Grammar patch publishes the three family packages alone, and a minor raises the
-range in `@starci/hfs` and releases the whole family ([contexts/grammars/contributing.md](contexts/grammars/contributing.md) "Patch or
+range in `@starci/hfs` and releases the whole family ([contexts/grammar/contributing.md](contexts/grammar/contributing.md) "Patch or
 minor"). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
 `peerDependencies` range excludes the version a sibling is pinned at (or published at) refuses `RELEASE_PEER_RANGE_EXCLUDES_PIN` (`cli/src/core/release/peer-range.ts`): an
 app installs the pinned set, and an excluded peer fails `npm ci` with ERESOLVE. The canons peer `@starci/hfs` by a same-minor range and read its runtime at run time, so an hfs patch does not release them and

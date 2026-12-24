@@ -1,6 +1,6 @@
 # Avatars in a row are one AvatarGroup
 
-Law module: `avatar-row-uses-group.ts`. Finding code: `FE_AVATAR_ROW_USES_GROUP`. Law: `contexts/grammars/contract.yaml#DNA-COMMON-AVATAR-ROW-GROUP`.
+Law module: `avatar-row-uses-group.ts`. Finding code: `FE_AVATAR_ROW_USES_GROUP`. Law: `contexts/grammar/contract.yaml#DNA-COMMON-AVATAR-ROW-GROUP`.
 
 Avatars that stand side by side, or come out of a list, are one `AvatarGroup`: it overlaps them, shows `max - 1` items and a "+N" tile, rings a broken account (`tone: "danger"`), names every member on hover (`memberNames`), and takes people (`name`, `seed`) and provider or channel marks (`mark`) alike. A hand-made row of `Avatar` has none of that and every app draws its own overflow.
 

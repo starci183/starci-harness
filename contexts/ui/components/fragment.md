@@ -1,6 +1,6 @@
 # Fragment
 
-Contract: [Fragment](../../grammars/contract.md#fragment); the law, the stylesheet and its pattern are Common's: [common](../../grammars/common.md#fragment). Vendor: none (a Common region).
+Contract: [Fragment](../../grammar/contract.md#fragment); the law, the stylesheet and its pattern are Common's: [common](../../grammar/common.md#fragment). Vendor: none (a Common region).
 
 ## Job
 Give the app and its fans the Grammar's ONE sanctioned escape hatch, a place where anything goes: the app's own plain elements and
@@ -25,7 +25,7 @@ Fragment adds no box, so a region that must fill its host gives its own div the 
 class, or Tailwind `size-full`); a CSS selector targets the app's own class, and the app's own CSS lives in a Fragment stylesheet ([below](#the-fragments-own-css)), never in `globals.css`.
 
 ## The Fragment's own CSS
-The stylesheet law is stated once in [common](../../grammars/common.md#the-fragment-stylesheet); this is its working summary. A Fragment region may have custom CSS, and that CSS never goes into `globals.css` (which keeps tokens only). It lives in a **Fragment stylesheet**,
+The stylesheet law is stated once in [common](../../grammar/common.md#the-fragment-stylesheet); this is its working summary. A Fragment region may have custom CSS, and that CSS never goes into `globals.css` (which keeps tokens only). It lives in a **Fragment stylesheet**,
 a file named `<kebab-name>.fragment.css` inside an app's or package's `src/` tree:
 
 - **Per block:** `site-hero.fragment.css` sits next to the block's TSX and is imported (`import "./site-hero.fragment.css"`) only by a module that

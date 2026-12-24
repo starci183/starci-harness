@@ -13,7 +13,7 @@ import { isRuleId } from "../../shared/rule-paths.js"
  *   `button-group`) is a record key;
  * - else the fallback: the file and the GitHub slug of the heading (`contexts/ui/components/tabs.md#choose`), or the file and
  *   the yaml key, with the record key of an entry (`ops/checks.yaml#presets.dna`,
- *   `contexts/grammars/contract.yaml#roles.button-group`).
+ *   `contexts/grammar/contract.yaml#roles.button-group`).
  */
 
 // The suffix starts at its `{#`; the blanks before it are trimmed with the heading text.

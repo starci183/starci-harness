@@ -84,7 +84,7 @@ presets:
       file: "@result"
       requiredKeys: [verdict]
       expect: {verdict: passed}
-  # The DNA gate (cli/src/core/dna, the laws and their shape in contexts/grammars/contract.yaml, read by cli/src/core/quality/dna.ts): the
+  # The DNA gate (cli/src/core/dna, the laws and their shape in contexts/grammar/contract.yaml, read by cli/src/core/quality/dna.ts): the
   # harness renders the target in a headless browser and measures the static laws on it; a target is a url, a built Storybook
   # folder, a static folder or one html file, relative to the checkout. It measures the DOM and takes no picture.
   dna:

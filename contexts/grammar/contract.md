@@ -55,7 +55,7 @@ three steps in equal increments (reference 32, 40, 48 px), held at every breakpo
 `control` is not a fourth height but the `md` height held for bar controls, set by the bar composition and never
 by an app. HeroUI steps controls down on desktop and draws fields one step shorter than buttons;
 the contract removes both, because mixed rows are exactly where they disagreed
-([vendor/heroui](../vendor/heroui.md#how-sizes-align)). Fields have one step, `md`. Badges and glyphs keep their
+([heroui](heroui.md#how-sizes-align)). Fields have one step, `md`. Badges and glyphs keep their
 own smaller scales: they label, they are not pressed. Which step a control takes is the choice
 `scale.choose.step` in [ui/scale](../ui/scale.md); what every step measures is `DNA-COMMON-CONTROL-*`. The
 heights are Common tokens (`--grammar-control-height-*`).

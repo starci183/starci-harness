@@ -5,6 +5,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { judgeAnatomy } from "./anatomy-gate.js"
 import { judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { scopeOf } from "./search-corpus.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -36,7 +37,7 @@ const CONTRACT = "grammars: [core, offset-pop]\n"
 const split = (pages: Record<string, string>, use: (knowledge: string, root: string) => void): void => {
     const { root, knowledge, done } = sandbox()
     try {
-        const files = { "grammars/contract.yaml": CONTRACT, "grammars/core/look.md": LOOK, "grammars/offset-pop/look.md": LOOK, ...pages }
+        const files = { "grammar/contract.yaml": CONTRACT, "grammar/core/look.md": LOOK, "grammar/offset-pop/look.md": LOOK, ...pages }
         for (const [path, content] of Object.entries(files)) put(root, `contexts/${path}`, content)
         use(knowledge, root)
     } finally {
@@ -46,8 +47,8 @@ const split = (pages: Record<string, string>, use: (knowledge: string, root: str
 
 void test("a ui page in neutral words, with its families only inside links to their pages, is clean", () => {
     const page = [
-        "A field parts from its ground ([core](../../grammars/core/look.md#field), [Offset",
-        "Pop](../../grammars/offset-pop/look.md#field)). Generous white space, `white-space: nowrap`, white-space.",
+        "A field parts from its ground ([core](../../grammar/core/look.md#field), [Offset",
+        "Pop](../../grammar/offset-pop/look.md#field)). Generous white space, `white-space: nowrap`, white-space.",
         "The core of it: tone `pink` reads `--grammar-pink`, `@starci/grammar/core/ext/graph` in `src/core/ext/graph.tsx`; `DNA-OFFSET-POP-HARD-SHADOWS` judges it.",
         "```css",
         "color: white;",
@@ -61,12 +62,12 @@ void test("a ui page in neutral words, with its families only inside links to th
 
 void test("a ui page that names a family, a paint word or a family sheet is named with its line and where the sentence belongs", () => {
     const cases: [string, RegExp][] = [
-        ["In Core a field has a shadow.", /ui\/field\.md:3 says "Core".*belongs in contexts\/grammars\/core\/look\.md \(/],
+        ["In Core a field has a shadow.", /ui\/field\.md:3 says "Core".*belongs in contexts\/grammar\/core\/look\.md \(/],
         ["The grammar `core` has it.", /"core"/],
-        ["Offset Pop draws a line.", /"Offset Pop".*belongs in contexts\/grammars\/offset-pop\/look\.md \(/],
+        ["Offset Pop draws a line.", /"Offset Pop".*belongs in contexts\/grammar\/offset-pop\/look\.md \(/],
         ["See `offset-pop-ticket--ready`.", /"offset-pop"/],
-        ["[Offset Pop](../grammars/contract.md) has it.", /"Offset Pop"/],
-        ["A White card on the gray ground, grey, pink or violet.", /"White", "gray", "grey", "pink", "violet".*core\/look\.md and contexts\/grammars\/offset-pop\/look\.md/],
+        ["[Offset Pop](../grammar/contract.md) has it.", /"Offset Pop"/],
+        ["A White card on the gray ground, grey, pink or violet.", /"White", "gray", "grey", "pink", "violet".*core\/look\.md and contexts\/grammar\/offset-pop\/look\.md/],
         ["Owner `src/core/look-fields.css`.", /"src\/core\/look-fields\.css"/],
         ["Owner `src/offset-pop/theme.css`.", /says "src\/offset-pop\/theme\.css", and/],
     ]
@@ -81,36 +82,43 @@ void test("a ui page that names a family, a paint word or a family sheet is name
 
 void test("the families come from contract.yaml, and a contract that lists none is itself a finding", () => {
     const page = { "ui/field.md": "Core and Paper Cut.\n" }
-    split({ ...page, "grammars/contract.yaml": "grammars: [paper-cut]\n" }, (knowledge) => {
+    split({ ...page, "grammar/contract.yaml": "grammars: [paper-cut]\n" }, (knowledge) => {
         assert.match(judgeUiFamilies(knowledge)[0]?.detail ?? "", /says "Paper Cut", and/)
     })
-    split({ ...page, "grammars/contract.yaml": "base: common\n" }, (knowledge) => {
-        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/grammars/contract.yaml"])
+    split({ ...page, "grammar/contract.yaml": "base: common\n" }, (knowledge) => {
+        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/grammar/contract.yaml"])
     })
 })
 
 void test("the look pages keep the same headings in the same order", () => {
     const drift = (look: string): string[] => {
         let details: string[] = []
-        split({ "ui/field.md": "# Field\n", "grammars/offset-pop/look.md": look }, (knowledge) => { details = judgeFamilyLooks(knowledge).map((finding) => finding.detail); })
+        split({ "ui/field.md": "# Field\n", "grammar/offset-pop/look.md": look }, (knowledge) => { details = judgeFamilyLooks(knowledge).map((finding) => finding.detail); })
         return details
     }
-    assert.match(drift("## Field\n").join("\n"), /^contexts\/grammars\/offset-pop\/look\.md has no "## Chip and status", which contexts\/grammars\/core\/look\.md:7 has/)
-    assert.match(drift(`${LOOK}\n## Card\n`).join("\n"), /^contexts\/grammars\/core\/look\.md has no "## Card", which contexts\/grammars\/offset-pop\/look\.md:9 has/)
+    assert.match(drift("## Field\n").join("\n"), /^contexts\/grammar\/offset-pop\/look\.md has no "## Chip and status", which contexts\/grammar\/core\/look\.md:7 has/)
+    assert.match(drift(`${LOOK}\n## Card\n`).join("\n"), /^contexts\/grammar\/core\/look\.md has no "## Card", which contexts\/grammar\/offset-pop\/look\.md:9 has/)
     assert.match(drift("## Chip and status\n\n## Field\n").join("\n"), /look\.md:1 has "## Chip and status" where .* has "## Field".*same order/)
     assert.match(drift(`${LOOK}\n## Field\n`).join("\n"), /look\.md:9 has "## Field" where .* has none/)
 })
 
 void test("a family without a look page, and a component page linking to a heading no look page has, are findings", () => {
-    split({ "grammars/contract.yaml": "grammars: [core, offset-pop, paper-cut]\n", "ui/components/chip.md": "# Chip\n\n[core](../../grammars/core/look.md#chips) [core](../../grammars/core/look.md#chip-and-status)\n" }, (knowledge) => {
+    split({ "grammar/contract.yaml": "grammars: [core, offset-pop, paper-cut]\n", "ui/components/chip.md": "# Chip\n\n[core](../../grammar/core/look.md#chips) [core](../../grammar/core/look.md#chip-and-status)\n" }, (knowledge) => {
         const found = judgeFamilyLooks(knowledge)
-        assert.deepEqual(found.map((finding) => finding.subject), ["contexts/grammars/paper-cut/look.md", "contexts/ui/components/chip.md:3"])
+        assert.deepEqual(found.map((finding) => finding.subject), ["contexts/grammar/paper-cut/look.md", "contexts/ui/components/chip.md:3"])
         assert.match(found[1]?.detail ?? "", /look\.md#chips.*#field, #chip-and-status/)
     })
 })
 
 void test("both findings make the anatomy gate red", () => {
-    split({ "ui/field.md": "In Core.\n", "grammars/offset-pop/look.md": "## Field\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n", "code/be/page.md": "Text.\n", "code/fe/page.md": "Text.\n" }, (knowledge) => {
+    split({ "ui/field.md": "In Core.\n", "grammar/offset-pop/look.md": "## Field\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n", "code/be/page.md": "Text.\n", "code/fe/page.md": "Text.\n" }, (knowledge) => {
         assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY", "ANATOMY_FAMILY_LOOK_HEADINGS"])
     })
+})
+
+test("the Grammar's change workflows are searched with the Grammar", () => {
+    assert.equal(scopeOf("contexts/grammar/contract.md"), "grammar")
+    assert.equal(scopeOf("contexts/update/grammar/release.md"), "grammar")
+    assert.equal(scopeOf("contexts/update/app/take-grammar-version.md"), "grammar")
+    assert.equal(scopeOf("contexts/update/app/take-version.md"), "harness")
 })

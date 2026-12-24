@@ -145,40 +145,44 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An author tests what it changed and runs only those tests · SHARED-TEST-3 An author picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 - [code/shared/typing.md](../code/shared/typing.md) · 6 KB — How strict the compiler is and which spellings tell it something it cannot check.
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
-- [grammars/README.md](../grammars/README.md) · 16 KB — A grammar is the visual language an app's UI is drawn in.
+- [grammar/README.md](../grammar/README.md) · 16 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
-- [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
+- [grammar/common.md](../grammar/common.md) · 38 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
-- [grammars/contract.md](../grammars/contract.md) · 83 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammar/contract.md](../grammar/contract.md) · 83 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 147 KB — What every grammar implements.
+- [grammar/contract.yaml](../grammar/contract.yaml) · 147 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 155 more
-- [grammars/contributing.md](../grammars/contributing.md) · 23 KB — How a component enters `@starci/grammar`, or a prop enters a component.
+- [grammar/contributing.md](../grammar/contributing.md) · 23 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · Something looks wrong: fix it at its root · The question to ask first · Field, context or component · One job · Naming · Which tier · Props · Composition · Where it goes · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Proof by reading · Review of a Grammar change
-- [grammars/core/README.md](../grammars/core/README.md) · 7 KB — `core` is the product and workspace grammar and looks exactly like HeroUI: a soft neutral ground, white raised surfaces, one accent.
+- [grammar/core/README.md](../grammar/core/README.md) · 7 KB — `core` is the product and workspace grammar and looks exactly like HeroUI: a soft neutral ground, white raised surfaces, one accent.
   - sections: Material and why · How core fills the contract · Departures · Lint
-- [grammars/core/layout.md](../grammars/core/layout.md) · 17 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
+- [grammar/core/layout.md](../grammar/core/layout.md) · 17 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: How a place is drawn · Ground, width, density · The pages · List · Detail · Settings · Something broken · Form · Empty · Loading · Not read
-- [grammars/core/look.md](../grammars/core/look.md) · 20 KB — What each kind of thing looks like in `core`.
+- [grammar/core/look.md](../grammar/core/look.md) · 20 KB — What each kind of thing looks like in `core`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
-- [grammars/offset-pop/README.md](../grammars/offset-pop/README.md) · 13 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
+- [grammar/heroui.md](../grammar/heroui.md) · 11 KB — HeroUI v3 is a set of compound components over React Aria: each component is a root plus named parts, the behaviour and accessibility come from React Aria, and the paint is vendor ...
+  - sections: Button · ColorSwatch · ButtonGroup · ToggleButtonGroup · Tabs · Chip · Input · Select · Card · Modal · Dropdown · Table · Alert · Avatar · Small members · How sizes align
+- [grammar/offset-pop/README.md](../grammar/offset-pop/README.md) · 13 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
   - sections: The cartoon laws · Only here, and not here · Situations only here · Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
-- [grammars/offset-pop/components/journey.md](../grammars/offset-pop/components/journey.md) · 2 KB — Contract: Journey.
+- [grammar/offset-pop/components/journey.md](../grammar/offset-pop/components/journey.md) · 2 KB — Contract: Journey.
   - sections: Job · Choose · API · States · Keyboard · Look
-- [grammars/offset-pop/components/keys.md](../grammars/offset-pop/components/keys.md) · 3 KB — Only in `@starci/grammar/offset-pop`.
+- [grammar/offset-pop/components/keys.md](../grammar/offset-pop/components/keys.md) · 3 KB — Only in `@starci/grammar/offset-pop`.
   - sections: Job · Choose · API · States · Keyboard · Look
-- [grammars/offset-pop/components/objects.md](../grammars/offset-pop/components/objects.md) · 3 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
+- [grammar/offset-pop/components/objects.md](../grammar/offset-pop/components/objects.md) · 3 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
   - sections: Job · Choose · Variants · Size · States · Keyboard · Look · API · Owner split · Rules
-- [grammars/offset-pop/components/speech.md](../grammars/offset-pop/components/speech.md) · 4 KB — Contract: speech `roles[].speech`.
+- [grammar/offset-pop/components/speech.md](../grammar/offset-pop/components/speech.md) · 4 KB — Contract: speech `roles[].speech`.
   - sections: Job · Choose · API · States · Keyboard · Look · Owner split · Rules
-- [grammars/offset-pop/layout.md](../grammars/offset-pop/layout.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
+- [grammar/offset-pop/layout.md](../grammar/offset-pop/layout.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: A place or a job · How each place is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
   - ids: offset-pop
-- [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 15 KB — What each kind of thing looks like in `offset-pop`.
+- [grammar/offset-pop/look.md](../grammar/offset-pop/look.md) · 15 KB — What each kind of thing looks like in `offset-pop`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
   - ids: offset-pop
-- [grammars/theme-contract.md](../grammars/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
+- [grammar/theme-contract.md](../grammar/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
   - sections: The two-place override rule · Public token table (`GRAMMAR_THEME_CONTRACT`) · Runtime API (`@starci/grammar/common`)
+- [grammar/wrappers.yaml](../grammar/wrappers.yaml) · 40 KB — Every Grammar source file that imports HeroUI (paths under @starci/grammar src/).
+  - ids: data-slot
 - [harness/capabilities.yaml](../harness/capabilities.yaml) · 4 KB — One capability, one owner (contexts/project/lint.md PROJECT-LINT-7).
   - ids: CONTRIB-10, PROJECT-LINT-7, app-lint, app-typecheck, check-cache-folder, git-merge-or-abort, git-outcome, git-worktree-remove, local-registry-publish, npm-ci
 - [harness/check-cache.md](../harness/check-cache.md) · 10 KB — The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in `.starcistacks/cache/` ...
@@ -366,9 +370,5 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: The situations · Icon and mark sizes · Loading · Where the other decision tables live
 - [vendor/README.md](../vendor/README.md) · 3 KB — The grammar is built on HeroUI (`@heroui/react` with `@heroui/styles`; the version is pinned in stack/pins.yaml).
   - sections: The vendor reference is generated, not kept here
-- [vendor/heroui.md](../vendor/heroui.md) · 11 KB — HeroUI v3 is a set of compound components over React Aria: each component is a root plus named parts, the behaviour and accessibility come from React Aria, and the paint is vendor ...
-  - sections: Button · ColorSwatch · ButtonGroup · ToggleButtonGroup · Tabs · Chip · Input · Select · Card · Modal · Dropdown · Table · Alert · Avatar · Small members · How sizes align
 - [vendor/parity.yaml](../vendor/parity.yaml) · 9 KB — What a grammar must keep of HeroUI and what it may change.
   - ids: accordion, alert, alert-dialog, avatar, avatar-group, badge, breadcrumbs, button, button-group, calendar, card, checkbox, chip, close-button, color-area, color-field, color-picker, color-slider, color-swatch, color-swatch-picker, combo-box, date-field, date-picker, date-range-picker and 39 more
-- [vendor/wrappers.yaml](../vendor/wrappers.yaml) · 40 KB — Every Grammar source file that imports HeroUI (paths under @starci/grammar src/).
-  - ids: data-slot

@@ -20,7 +20,7 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 
 - **slot** (unqualified, in hfs and patterns): an entry of [slots.yaml](slots.yaml), a place a path may live.
 - **anatomy slot**: a named part of a vendor or grammar component (`data-slot`), in [vendor](../vendor/README.md) and
-  the [grammar contract](../grammars/contract.md).
+  the [grammar contract](../grammar/contract.md).
 - `Slot<T>` and `SlotView`: code identifiers of the front-end status recipe; prose calls the value a **resource**
   ([code/fe](../code/fe/README.md#data-status-of-a-region)).
 

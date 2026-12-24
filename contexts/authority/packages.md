@@ -88,7 +88,7 @@ repository installs them as it installs a harness package: `starci npm install-l
 
 ## Grammar edits are content only
 
-A Grammar edit changes content: a component, its CSS, its props, a story for a state it newly renders, the component's row in [contract.yaml](../grammars/contract.yaml) and its section in the family's context ([grammars/contributing.md](../grammars/contributing.md) "Proof by reading"). Its proof is
+A Grammar edit changes content: a component, its CSS, its props, a story for a state it newly renders, the component's row in [contract.yaml](../grammar/contract.yaml) and its section in the family's context ([grammar/contributing.md](../grammar/contributing.md) "Proof by reading"). Its proof is
 the package's `typecheck`, its static checks (`check:*`), its literal lint and `build` (`npm test` runs exactly those), and its stories and contract, read in review. The lint is ESLint and Stylelint config
 (`eslint.config.ts`, `stylelint.config.ts`): a component or stylesheet holds no hardcoded colour, radius, type size, shadow,
 motion, opacity or off-scale spacing, and reads a token or a ramp of `src/common/ramps.css`. It adds no spec, test, snapshot, test folder, test helper or test-runner config ([proof](../ui/proof.md) GRAMMAR-NO-TESTS, the owner on 2026-11-26: "xóa tests grammars và ghi rules chặt vì useless"; the shape gate slot `never.grammar-tests` refuses one) and no screenshot (`never.grammar-shots`);

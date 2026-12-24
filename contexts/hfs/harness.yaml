@@ -603,7 +603,7 @@ slots:
   - id: contexts.knowledge
     path: "contexts/**/*.{md,yaml,html}"
     presence: optional
-    holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammars, vendor, stack, project), product-agnostic
+    holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammar, stack, project), product-agnostic
     rule: CONTRIB-4
   - id: misc.know-how
     path: "misc/*.md"
@@ -792,7 +792,7 @@ slots:
         - contexts/stack/pins.yaml
         - contexts/hfs/slots.yaml
         - contexts/hfs/rules.yaml
-        - contexts/grammars/contract.yaml
+        - contexts/grammar/contract.yaml
         - contexts/stack/fe.yaml
       how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
     holds: generated runtime copies and generated modules a package ships

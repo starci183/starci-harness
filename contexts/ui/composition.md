@@ -99,7 +99,7 @@ text navigation stays a `Link`, every button is 40 tall with the hand cursor on 
 The app picks the look from the spec's facts by the decision table `button.choose.variant`
 ([components/button.md](components/button.md#choose)): the press destroys something, it is `danger`; it is the region's one next step, it is
 `primary`; a button in a tight spot (a repeated table cell action, a narrow frame head, inside another control, one of several same-kind icon actions) is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
-depends on where the Button sits ([../grammars/contract.md](../grammars/contract.md#button-variant)).
+depends on where the Button sits ([../grammar/contract.md](../grammar/contract.md#button-variant)).
 
 ### CTA-1 One primary per view
 A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit). It is the
@@ -157,7 +157,7 @@ takes `tone="foreground"` on `Meter` or `Progress`: the fill is the text colour 
 Success, warning and danger appear only where authority reports that state, never as a category, a peer marker
 or decoration. A figure that reports a state keeps the default tone with a toned `Badge` beside it. Status is
 never a text colour choice. A notice is the grammar `Alert`, never a hand-built row and never an `IconTile` posing
-as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammars/core/look.md#notice), [offset-pop](../grammars/offset-pop/look.md#notice)). An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
+as its indicator: its tone comes from its meaning and its look is the family's ([core](../grammar/core/look.md#notice), [offset-pop](../grammar/offset-pop/look.md#notice)). An informative notice is neutral (the default soft pair) and spends no accent; the `accent` tone is the brand "new" band and counts in the budget. The Alert's action variant per
 tone is contract data. See [components/toast-alert.md](components/toast-alert.md).
 
 ### ACCENT-6 Budget and the one strong mass
@@ -267,7 +267,7 @@ A collection is never in a card: it stands in a `Section` (whether on a surface:
 | rows of peers | `Section kind="list"` (COLLECTION-1) |
 | records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([components/list-table.md](components/list-table.md) `list-table.choose.role:table`) |
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
-| key figures | `Section kind="figures"`, the flat figures ([../grammars/contract.md](../grammars/contract.md#section)) |
+| key figures | `Section kind="figures"`, the flat figures ([../grammar/contract.md](../grammar/contract.md#section)) |
 | disclosures | `Section` + `Accordion` |
 | a choice of one or several options | `RadioGroup` or `CheckboxGroup` (options with a `description`) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
 
@@ -327,7 +327,7 @@ full-height chat or editor? Then B, else A.
   Side by side only for sibling cards of the same role and height (figure cells, short equal cards). A card beside a column of
   other cards is two axes and is refused, and so are cards of different kinds in one row. Lint `starci-grammar/layout-two-axis`.
 - **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes. Side
-  panes run at full height on the page ground, never cards; the family tells them apart ([core](../grammars/core/look.md#ground-and-surfaces), [offset-pop](../grammars/offset-pop/look.md#ground-and-surfaces)). The main pane may hold cards that follow A inside it.
+  panes run at full height on the page ground, never cards; the family tells them apart ([core](../grammar/core/look.md#ground-and-surfaces), [offset-pop](../grammar/offset-pop/look.md#ground-and-surfaces)). The main pane may hold cards that follow A inside it.
 
 Examples. Report: Tổng quan, Bàn làm việc, Kết nối, Tri thức, the runs list. Workspace: /chat, Đầu vào, Lượt chạy with the
 workflows rail, the run detail, the settings page with a chat, the graph editor.
@@ -342,7 +342,7 @@ Everything else is one press away, behind a trigger that already says its answer
 2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the screen's `screen.yaml`
    (`sections[].place`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
 3. **Account.** Every old region and action has a new home, or a reason to be gone. An action that loses its region moves to another; it never vanishes.
-4. **Draw.** Open the layout page of the app's grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): it says how each place looks there and holds a whole
+4. **Draw.** Open the layout page of the app's grammar ([core](../grammar/core/layout.md), [offset-pop](../grammar/offset-pop/layout.md)): it says how each place looks there and holds a whole
    page with the same job to start from. The place is the same question in every grammar; how many places a screen holds and what they look like is the family's.
 5. **Look.** Shoot 1440 and 390, read the first view against the three questions, and go back to step 2 for what does not fit.
 
@@ -381,7 +381,7 @@ Polaris), a focus view only for a longer task (Stripe), disclosure in moderation
 ### LAYOUT-8 Words stand on the ground, a surface has a reason
 The page ground is where reading happens. A surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
 This table alone says when a list is bare and when it stands in a surface; every other page points here, and each family says only how the surface is drawn
-([core](../grammars/core/look.md#list-and-table), [offset-pop](../grammars/offset-pop/look.md#list-and-table)). Ask in order; the first yes decides.
+([core](../grammar/core/look.md#list-and-table), [offset-pop](../grammar/offset-pop/look.md#list-and-table)). Ask in order; the first yes decides.
 
 | Ask | Then | Owner |
 | --- | --- | --- |
@@ -441,7 +441,7 @@ shop-table case is the reason: a view strip drawn under the page tabs.
 | FE-APP-SHELL-6 | A collapsed sidebar is an icon rail: one icon-only item per destination, tooltip labels, count badges, persisted per user, settings-type groups at the bottom. |
 
 Lint: `navbar-control-size`. The shell's component and prop names are the grammar contract's
-([../grammars/contract.md](../grammars/contract.md)).
+([../grammar/contract.md](../grammar/contract.md)).
 
 ## 7. Responsive
 
@@ -466,7 +466,7 @@ to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles
 
 | Piece | Desktop | Tablet | Phone |
 | --- | --- | --- | --- |
-| Report page (A): key figures | the flat figures answer their own width, not the tier ([../grammars/contract.md](../grammars/contract.md#section) Section) | the same | the same |
+| Report page (A): key figures | the flat figures answer their own width, not the tier ([../grammar/contract.md](../grammar/contract.md#section) Section) | the same | the same |
 | Report page (A): sibling equal cards | side by side | stacked | stacked |
 | Report page (A): DataTable | table | table | a row list: the primary column is the title, the other columns merge into the description line (`priority="low"` columns fold under `collapseBelow`) |
 | Report page (A): tab strips | one line | one line | scroll horizontally |

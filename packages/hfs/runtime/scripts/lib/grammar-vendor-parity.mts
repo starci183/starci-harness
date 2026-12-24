@@ -444,7 +444,7 @@ function cssFindings({ styles, references, stamps, allowed, grammarFor }: { styl
  *   styles      [{file, text}] every Grammar .css; a sheet is judged only when its Grammar declares `parity: strict`
  */
 export function parityFindings({ references: vendorReferences, manifest, sources, styles, grammars = [] }: { references: Record<string, Doc>; manifest: Doc; sources: readonly SourceText[]; styles: readonly SourceText[]; grammars?: readonly Doc[] }): ParityFinding[] {
-  if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'contexts/vendor/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
+  if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'contexts/grammar/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
   const wrappers: Doc[] = Array.isArray(manifest.wrappers) ? manifest.wrappers : [];
   const roleReference = vendorReferences.roles;
   if (roleReference?.schema !== 'starci/vendor-heroui-roles' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];

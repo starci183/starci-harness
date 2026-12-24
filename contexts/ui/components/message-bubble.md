@@ -1,11 +1,11 @@
 # Message bubble: MessageBubble
 
-Contract: [MessageBubble](../../grammars/contract.md#messagebubble).
+Contract: [MessageBubble](../../grammar/contract.md#messagebubble).
 
 ## Job
 Show one message of a conversation. Every conversation is `MessageBubble` messages in a thread the app keeps; no screen draws its own bubble.
 
-A grammar without `MessageBubble` says in its README what it speaks through instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
+A grammar without `MessageBubble` says in its README what it speaks through instead ([offset-pop](../../grammar/offset-pop/README.md#only-here-and-not-here)).
 
 ## The chat surfaces
 
@@ -19,7 +19,7 @@ Every chat (team chat, an agent's chat, an inbox customer thread, the assistant)
   of pinned messages, a pane) changes it;
 - **the reader's own message** is told from the others by its side and by its face, one look too; inline links, mentions, code and muted lines inherit its foreground, and a
   `Badge`, a `Quote` or a control in it takes a ground that parts from the face, so each keeps its shape and reads.
-- **How the two faces are drawn** is the family's: [core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation).
+- **How the two faces are drawn** is the family's: [core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation).
 - **every bubble carries its `avatar`**, both sides; the family decides at which message of a run it is drawn; grouped follow-ups keep the spacer by `groupPosition`.
 - **a draft** (a reply not sent yet) is an outgoing bubble whose `meta` or `status` says so ("Draft, not sent yet"); no prop marks it.
 - **the message an answer replies to** is `ReplyStrip` as the first line of the answer's body: ONE
@@ -42,7 +42,7 @@ Story `Navigation & Data/Chat surfaces`.
 
 `ChatFrame` is the ONE chat on any host (`DNA-COMMON-CHAT-FRAME`): the header zone (who the reader talks to), the
 thread, the footer zone. The three stand on one ground whatever surface the host stands on; the composer field parts from it as every field does.
-How the zones part from each other is the family's, by a line or by a fade ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)); nothing else in the frame draws a divider. The rest of the page keeps
+How the zones part from each other is the family's, by a line or by a fade ([core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation)); nothing else in the frame draws a divider. The rest of the page keeps
 its own rule (a room list, the page header band).
 
 - **Header**: a `PaneHeader` (`mark` an Avatar, `title` the name, `status`, `description` the context line); for a customer chat the owner row
@@ -107,8 +107,8 @@ Choice `message-bubble.choose.side`: whose message it is. The first row that app
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`, at the end side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
-| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default), at the start side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-INCOMING-FLAT` |
+| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`, at the end side ([core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
+| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default), at the start side ([core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-INCOMING-FLAT` |
 
 Choice `message-bubble.choose.sender`: the sender line above the body of the first message of a run. `author` names the sender; for an AI agent add `isAgent`: the bubble draws the AI Chip right after the name, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 
@@ -145,7 +145,7 @@ Chat surroundings: an `EmptyNotice` inside a thread (the `ChatFrame` thread, or 
 chat frame parts from the thread as the family draws it. Stories `EmptyNoticeInThread`, `ChatPaneHeadLine`.
 
 Grouping and reactions: `groupPosition` (`single` default, `first`, `middle`, `last`; the app computes it from the sender
-and the time gap) tells the family where a bubble stands in its sender's run, so a run reads as one group ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)); one avatar stands for the run and the
+and the time gap) tells the family where a bubble stands in its sender's run, so a run reads as one group ([core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation)); one avatar stands for the run and the
 other messages keep a spacer; the author line shows on single and first. Reactions are presentation only: `reactions` (`{ emoji, count, mine }`) draws the pill on the bottom
 corner (up to three emoji and the total; pressing adds the viewer's top reaction via `messageActions.onReact` and bursts floating emoji, none under reduced
 motion), and `messageActions` mounts the `MessageActions` hover/long-press rail beside the bubble. Stories `BubbleGrouping`, `Reactions`.

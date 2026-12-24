@@ -3,7 +3,7 @@
 # reference) and writes a literal only where the contract fixes it (the control heights 32, 40, 48). Vendor part names come from
 # ../vendor/parity.yaml. roles[].dna lists the mustKeep ids of the role; mustKeep (last) owns each law and measure.
 schema: starci/grammar-contract
-grammars: [core, offset-pop]          # the implementations; each has contexts/grammars/<id>.md
+grammars: [core, offset-pop]          # the implementations; each has contexts/grammar/<id>.md
 base: common                          # shared renderers, anatomy, spacing and mechanics under every grammar
 
 package:
@@ -103,7 +103,7 @@ lint:
   factory: "<id>GrammarConfig"
   extends: "@starci/eslint-grammar-common"        # Common API checks every grammar inherits
 
-doc: contexts/grammars/<id>.md                   # how the grammar fills each role below
+doc: contexts/grammar/<id>.md                   # how the grammar fills each role below
 
 roles:
   - id: card
@@ -124,7 +124,7 @@ roles:
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
   - id: ticket
-    ui: grammars/offset-pop/components/objects.md
+    ui: grammar/offset-pop/components/objects.md
     renderers: [Ticket, FinishScreen]
     vendorParity: [button]
     slots: [title, meta, number, kicker, "action: label with onAction or href", "FinishScreen: title, ticket, album, earnedId, note, primaryAction, secondaryAction", "labels.used"]
@@ -136,7 +136,7 @@ roles:
     dna: []
 
   - id: sticker-album
-    ui: grammars/offset-pop/components/objects.md
+    ui: grammar/offset-pop/components/objects.md
     renderers: [StickerAlbum]
     vendorParity: []
     slots: ["items: id, label, glyph, shape, tone (at most six)", earned, label, "labels: earned, missing"]
@@ -263,7 +263,7 @@ roles:
     dna: []
 
   - id: pick-row
-    ui: grammars/offset-pop/components/keys.md
+    ui: grammar/offset-pop/components/keys.md
     renderers: [PickRow]
     vendorParity: [button, drawer, radio-group]
     slots: [label, "value (the chosen option's label)", "options: id, label, description, isDisabled, reason", "labels: question, empty, done, close"]
@@ -274,7 +274,7 @@ roles:
     dna: []
 
   - id: token-bank
-    ui: grammars/offset-pop/components/keys.md
+    ui: grammar/offset-pop/components/keys.md
     renderers: [TokenBank]
     vendorParity: []
     slots: [label, "tokens: id, label", "value: ids in order", result, labels]
@@ -286,7 +286,7 @@ roles:
     dna: []
 
   - id: check-bar
-    ui: grammars/offset-pop/components/keys.md
+    ui: grammar/offset-pop/components/keys.md
     renderers: [CheckBar]
     vendorParity: [button]
     slots: [actionLabel, title, message]
@@ -797,7 +797,7 @@ roles:
     dna: [DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT]
 
   - id: journey
-    ui: grammars/offset-pop/components/journey.md
+    ui: grammar/offset-pop/components/journey.md
     renderers: [Journey]                          # offset-pop only; Core's Stepper holds the job there
     vendorParity: []                              # no HeroUI part: Offset Pop's own composite
     slots: ["label: required landmark name", "steps: StepperStep items (id, label, description, state, mark, meta, action, isDisabled)", "currentStepId", "onStepSelect: a finished stop becomes a button", "labels: app-owned state words, locked and position copy"]
@@ -1058,7 +1058,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: speech
-    ui: grammars/offset-pop/components/speech.md
+    ui: grammar/offset-pop/components/speech.md
     renderers: [SpeechBubble, SpeakerTag, Narration, ReplyTray]
     vendorParity: [radio-group, skeleton]
     slots: ["SpeechBubble (offset-pop only): text or body, or typingLabel for think; reactions, onReact, status (MessageStatus props), labels", "SpeakerTag: name, src, time, isAgent, agentLabel", "Narration: children (Markdown, CodeBlock, a list)", "ReplyTray: replies, choices (with isWrong), placeholder, onSend, onStop, labels"]
@@ -1073,7 +1073,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
-# Layer 1 of grammars/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
+# Layer 1 of grammar/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
 mustKeep:
   shape:
@@ -1149,7 +1149,7 @@ mustKeep:
       role: alert
       law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters on the same queue render nothing.
       measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
-      owner: grammars/common.md#one-root
+      owner: grammar/common.md#one-root
     - id: DNA-COMMON-TOAST-TYPE
       role: alert
       law: "A toast's title is one line at 14 / 500 and its description at most one line at 14 / 400, cut with an ellipsis, in every kind."
@@ -1159,7 +1159,7 @@ mustKeep:
       role: [dialog, menu, select]
       law: Every open overlay (dialog, alert dialog, drawer, popover, menu, listbox popover, tooltip) renders inside the grammar root.
       measure: { kind: count, select: 'document :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"]):not(.grammar-common-root[data-grammar-family] *)', op: "=", value: 0 }
-      owner: grammars/common.md#one-root
+      owner: grammar/common.md#one-root
     - id: DNA-COMMON-NO-BOTTOM-TABS
       role: shell
       law: "The shell has no bottom tab bar of its own: a bottom bar of places is a BottomNav in WorkspaceShell compactNavigation (three to five places, its more place a bottom sheet) and nowhere else; otherwise the navigation on a phone is the drawer."
@@ -1655,12 +1655,12 @@ mustKeep:
       role: checklist
       law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
       measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
-      owner: grammars/contract.md
+      owner: grammar/contract.md
     - id: DNA-COMMON-CHECKLIST-ICON-DISC
       role: checklist
       law: "An icon bullet (a CheckList item with its own icon, A21) draws its glyph on the same round toned disc as the check: on the accent list tone the disc ground is --accent-soft and the glyph --accent-soft-foreground, never the solid accent and never a bare glyph."
       measure: { kind: style, select: '[data-component="CheckList"] [data-grammar-checklist-icon="true"] .starci-core-checklist-mark[data-grammar-tone="accent"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }, { metric: width, op: "=", value: { token: --grammar-tile-item-size } }] }
-      owner: grammars/contract.md
+      owner: grammar/contract.md
     - id: DNA-COMMON-SPLIT-PANE-SEPARATOR
       role: resizable-split-pane
       law: "Each resize handle in ResizableSplitPane is a focusable vertical ARIA separator carrying aria-label, aria-valuenow, aria-valuemin and aria-valuemax."
@@ -1723,12 +1723,12 @@ mustKeep:
       role: card
       law: "A spotlight SurfaceCard (kind='spotlight') owns its open inset (--grammar-inset-open) and overlay corner radius (--grammar-radius-overlay) without any look prop."
       measure: { kind: style, select: '.starci-core-surface[data-grammar-surface-kind="spotlight"] > .starci-core-surface-content', checks: [{ metric: padding-top, op: "=", value: { token: --grammar-inset-open } }, { metric: padding-left, op: "=", value: { token: --grammar-inset-open } }] }
-      owner: grammars/contract.md
+      owner: grammar/contract.md
     - id: DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE
       role: page
       law: "A long-form published Markdown (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
       measure: { kind: style, select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }] }
-      owner: grammars/contract.md
+      owner: grammar/contract.md
     - id: DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT
       role: bento-grid
       law: "BentoCell is layout-only (no card chrome) and publishes BentoContext when isFeatured; nested SurfaceCard owns its featured edge via data-grammar-in-bento-featured."
@@ -1774,26 +1774,26 @@ mustKeep:
       role: page
       law: "Fenced code and diff blocks rendered by @starci/grammar/core/ext/markdown compose Grammar's core CodeBlock ([data-component='CodeBlock']) with no duplicated .starci-md-pre or .starci-md-line code grid."
       measure: { kind: count, scope: '.starci-md', select: '.starci-md-pre, .starci-md-line', op: "=", value: 0 }
-      owner: grammars/contract.md
+      owner: grammar/contract.md
   core:
     - id: DNA-CORE-ACCENT-TEXT
       role: root
       law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
       measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
-      owner: grammars/core/README.md; owner overrule of P2 (links)
+      owner: grammar/core/README.md; owner overrule of P2 (links)
       followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"
     - id: DNA-CORE-PARITY-STRICT
       role: root
-      law: core changes HeroUI through tokens only; every other deviation is a declared override in vendor/wrappers.yaml.
+      law: core changes HeroUI through tokens only; every other deviation is a declared override in grammar/wrappers.yaml.
       measure: { kind: source, check: "parity:strict" }
-      owner: vendor/parity.yaml; vendor/wrappers.yaml
+      owner: vendor/parity.yaml; grammar/wrappers.yaml
 
   offset-pop:
     - id: DNA-OFFSET-POP-HARD-SHADOWS
       role: root
       law: No shadow inside the grammar is blurred.
       measure: { kind: count, select: '*', where: { metric: shadow-blur, op: ">", value: 0px }, op: "=", value: 0 }
-      owner: grammars/offset-pop/README.md (What an app must not add)
+      owner: grammar/offset-pop/README.md (What an app must not add)
       followUp: "a root of the pane-inset, copy-field and floating icon-button stories carries a blurred shadow"
     - id: DNA-OFFSET-POP-PINK-NEVER-TEXT
       role: root
@@ -1803,9 +1803,9 @@ mustKeep:
       followUp: "calendar date states and the run flow draw pink as text"
     - id: DNA-OFFSET-POP-INK-ON-PINK
       role: button
-      law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does too, so the ink does not flip with the theme (grammars/offset-pop/README.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no text on the pink and is not measured."
+      law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does too, so the ink does not flip with the theme (grammar/offset-pop/README.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no text on the pink and is not measured."
       measure: { kind: style, select: '*:not(:empty, [data-slot="switch-control"])', where: { metric: background-color, op: "=", value: { token: --accent } }, metric: color, op: "=", value: { token: --accent-foreground } }
-      owner: O-2; grammars/offset-pop/README.md
+      owner: O-2; grammar/offset-pop/README.md
     - id: DNA-OFFSET-POP-PARITY-CUSTOM
       role: root
       law: offset-pop re-skins paint and arrangement only inside its scope; anatomy, roles and behaviour stay HeroUI's.

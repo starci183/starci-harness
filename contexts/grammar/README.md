@@ -142,7 +142,7 @@ No gate judges an app's colours; a family's defaults are drawn by the package's 
 2. [ui](../ui/README.md) for the job's meaning: hierarchy, which role, state.
 3. [contract](contract.md) for what the role is; [common](common.md) for root mechanics, idioms and shapes.
 4. The grammar file; open `dna.ts` only when a value is the question (brand, contrast).
-5. [vendor/heroui](../vendor/heroui.md) only when writing a Grammar wrapper or when a vendor variant's meaning
+5. [heroui](heroui.md) only when writing a Grammar wrapper or when a vendor variant's meaning
    is the question.
 6. Compose; lint with the canon and the grammar lint. Never re-derive what lint enforces.
 

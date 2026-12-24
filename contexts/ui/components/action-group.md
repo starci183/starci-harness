@@ -1,6 +1,6 @@
 # Action group
 
-Contract: [Button](../../grammars/contract.md#button). The Grammar has no group of attached buttons: every group below is separate `Button`s or a `DropdownMenu`.
+Contract: [Button](../../grammar/contract.md#button). The Grammar has no group of attached buttons: every group below is separate `Button`s or a `DropdownMenu`.
 
 ## Job
 Place several actions together. A decision group (one decision, unequal ranks) and a set of peer commands (equals on one

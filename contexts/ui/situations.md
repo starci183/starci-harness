@@ -13,7 +13,7 @@ review. A story approves no look; the owner's eye does ([proof](proof.md#who-hol
 
 ## The situations
 
-A component or a situation that one grammar alone has is listed in that grammar's README ([offset-pop](../grammars/offset-pop/README.md#situations-only-here)).
+A component or a situation that one grammar alone has is listed in that grammar's README ([offset-pop](../grammar/offset-pop/README.md#situations-only-here)).
 
 Spacing is a role, never a number: identity 4, inline 8, row 12, section 24, region 32; a card holds 16 inside, a box in a
 card 8, an empty region 24 ([presentation](presentation.md#space)). Children stand at least one step closer than their
@@ -84,7 +84,7 @@ container stands to its siblings (G6). The author writes no gap, margin, padding
 | A contradiction between two sources | `Section` whose title is the question, two `Quote`s side by side, the answers as a decision group | row 12 | `surfaces--contradiction` | review; `Quote` is not a surface | [quote](components/quote.md) `quote.choose.host:contradiction` |
 | Needs approval (what, who, why, a named action); several that wait together are one `Section kind="list"`, a row each with its own named `border` action | `SurfaceCard` labelled with what (one object), a `DescriptionList` of who and why in its body, its decision group in the card's `actions` with the commit named for the act | row 12 | `surfaces--needs-approval` | R319 one commit per view; CTA-5 group order | [action-group](components/action-group.md) `action-group.choose.kind:approval` |
 | An agent's rich message in a thread (title and chip, details, actions, meta) | `MessageBubble content="card"` composing `DescriptionList` + `keyboard` / `replyKeyboard`: meta line 12 muted; capped at the bubble measure, avatar at the start; an `EmptyNotice` in a thread has no card surface and the chat frame header ends in one separator | one sender identity 4, actions inline 8 | `navigation-data-chat-parts--message-cards` | `check:type`; the approved picture | [message-bubble](components/message-bubble.md) `message-bubble.choose.content` |
-| Chat | `ChatFrame` (header, thread, footer; on a `Pane content="chat"`, a `Drawer` body or a page section) holding `MessageBubble`s: mine `side="outgoing"`, theirs `side="incoming"`, an `avatar` on every bubble (the faces: [core](../grammars/core/look.md#conversation), [offset-pop](../grammars/offset-pop/look.md#conversation)) | one sender identity 4, a sender change row 12, a day divider section 24 | `navigation-data-chat-frame--in-pane`, `compositions-renderers--message-bubble` | type: `side`, `Pane content="chat"` takes no `footer`; `DNA-COMMON-CHAT-FRAME`; the approved picture | [message-bubble](components/message-bubble.md) `message-bubble.choose.side` |
+| Chat | `ChatFrame` (header, thread, footer; on a `Pane content="chat"`, a `Drawer` body or a page section) holding `MessageBubble`s: mine `side="outgoing"`, theirs `side="incoming"`, an `avatar` on every bubble (the faces: [core](../grammar/core/look.md#conversation), [offset-pop](../grammar/offset-pop/look.md#conversation)) | one sender identity 4, a sender change row 12, a day divider section 24 | `navigation-data-chat-frame--in-pane`, `compositions-renderers--message-bubble` | type: `side`, `Pane content="chat"` takes no `footer`; `DNA-COMMON-CHAT-FRAME`; the approved picture | [message-bubble](components/message-bubble.md) `message-bubble.choose.side` |
 | One route | `Page` with its `header` as data (`breadcrumbs` or `"root"`) | region 32 between header and body | `compositions-renderers--page` | R324 and R325; `starci-grammar/page-breadcrumbs` | [page-header](components/page-header.md) `page-header.choose.head` |
 | A form | `Form` of `Grid kind="form"` fields, one commit | label 8 above its control, help 4, field to field 24 (FIELD-1..3) | `forms--field-rhythm` | R319; `DNA-COMMON-FIELD-ROW-CONTROL-LINE` | [field](components/field.md) `field.choose.label` |
 | An outcome in the page, or a passing one | `Alert` in the page; `Toast` for a transient confirmation | inline 8 inside | `overlays--alert` | type: tone is a settled fact; FEEDBACK-3 | [toast-alert](components/toast-alert.md) `toast-alert.choose.owner` |
@@ -147,7 +147,7 @@ Four states cover every region that reads data (skeleton, content, error, empty)
 | Decision | Table |
 |---|---|
 | Gap, margin and padding by component and by relation | [presentation](presentation.md#space), "The table" |
-| Which tier may do what | [contributing](../grammars/contributing.md#which-tier) |
+| Which tier may do what | [contributing](../grammar/contributing.md#which-tier) |
 | An object or a collection, and where the label sits | [card](components/card.md) `card.choose.role` and `card.choose.label` |
 | What behind a mark picks its colour token | [presentation](presentation.md#type) `tone.choose.pair` |
 | Loading, error and empty by what a region reads | [loading](loading.md) `loading.choose.status` |

@@ -42,12 +42,12 @@ A page is designed from exactly two inputs, and the drawer composes the best UX 
    `.starciwork/concepts`. The current `fe/` page and its gallery shots only tell which jobs exist; their layout is never
    copied or redrawn.
 2. **The Grammar.** Only its elements, kinds, slots and tokens, in the reading order of [the starci skill's UI reference](../starci/references/ui-on-grammar.md):
-   `contexts/ui` for what and why, then ONLY the app's own `contexts/grammars/<family>/` (README, look, layout; `sides.fe.grammar` of its
+   `contexts/ui` for what and why, then ONLY the app's own `contexts/grammar/<family>/` (README, look, layout; `sides.fe.grammar` of its
    `hfs.json`), never the other family's; then the installed `@starci/grammar` and the app's brand.css theme hooks.
 
 **Place before drawing.** The first thing a drawer writes is the list of LAYOUT-7 ([composition](../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest)): every region
 and action of the page, each with its place and its reason, in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`). The frame is drawn from that list, starting from the page of
-the layout page of the app's grammar ([core](../../contexts/grammars/core/layout.md), [offset-pop](../../contexts/grammars/offset-pop/layout.md)) with the same job. A frame with no list behind it is components stacked in order, not a design, and it is sent back.
+the layout page of the app's grammar ([core](../../contexts/grammar/core/layout.md), [offset-pop](../../contexts/grammar/offset-pop/layout.md)) with the same job. A frame with no list behind it is components stacked in order, not a design, and it is sent back.
 
 Two gaps never stop the drawing and are never a question for the owner:
 

@@ -548,7 +548,7 @@ only the ones someone doubts.
    - **Lint first, eyes after.** A second control size, a colour or a gap by hand, a wrong prop: types and lint refuse those before a picture exists. The reviewer looks at what they cannot see:
      a right-looking screen built with the wrong component, a wrong order, an ugly whole.
    - **Every finding is fixed at its root.** `root` says where: `page`, `grammar` or `law`
-     ([something looks wrong](../grammars/contributing.md#something-looks-wrong-fix-it-at-its-root)). A plain fault is fixed without asking; taste is drawn before and after for the owner.
+     ([something looks wrong](../grammar/contributing.md#something-looks-wrong-fix-it-at-its-root)). A plain fault is fixed without asking; taste is drawn before and after for the owner.
    - **Every finding is answered**: `fixed`, or `kept` with why. The builder settles, the reviewer looks again; the reviewer never fixes.
    - **A review holds for the pictures it saw.** Each round records their sha256; a new picture, or a shape the last round never saw, makes it stale.
 2. **The record.** `review` names the two models (`builder`, `reviewer`: the model, not the agent) and its `rounds`: `n`, `at`, `shots` (`<shape>.<width>`: sha256) and `findings`: `null` while the

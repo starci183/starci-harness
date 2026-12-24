@@ -1,6 +1,6 @@
 # @starci/eslint-grammar-common
 
-The Common layer's lint. Common owns every renderer, prop and anatomy, the spacing rhythm, the size ladder, the presentation states, the three Button looks, the root mechanics and the Fragment law, and it owns no colour, so every rule here holds in every grammar (`contexts/grammars/common.md`). A grammar changes paint inside its scope and nothing else, so `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend this package and add no rule of their own; a rule that judged one grammar's paint would belong in that grammar's package, and today there is none.
+The Common layer's lint. Common owns every renderer, prop and anatomy, the spacing rhythm, the size ladder, the presentation states, the three Button looks, the root mechanics and the Fragment law, and it owns no colour, so every rule here holds in every grammar (`contexts/grammar/common.md`). A grammar changes paint inside its scope and nothing else, so `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend this package and add no rule of their own; a rule that judged one grammar's paint would belong in that grammar's package, and today there is none.
 
 Concrete StarCi Grammar component, prop, variant and token contracts belong here under
 [FE-RULE-OWNERSHIP](../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).

@@ -14,7 +14,7 @@ and the page moves `built` to `matches`. [PROJECT-GALLERY-7](../../../contexts/p
 
 Before any code of a page, follow the procedure of [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest): list every region and action the page has,
 give each its place with the reason in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
-the layout page of the app's grammar ([core](../../../contexts/grammars/core/layout.md), [offset-pop](../../../contexts/grammars/offset-pop/layout.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,
+the layout page of the app's grammar ([core](../../../contexts/grammar/core/layout.md), [offset-pop](../../../contexts/grammar/offset-pop/layout.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,
 and what is wrong or waiting on the reader stands open at the top. Then its ground ([LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)): words on the page, a surface only round what is pressed or is an object. A brief for a page names its `screen.yaml`; a builder with no placed list writes it first.
 
 ## Resolve the grammar
@@ -31,9 +31,9 @@ capability the package lacks is a gap to record (`COMMON_CAPABILITY_MISSING`), n
    [composition.md](../../../contexts/ui/composition.md) before any DOM, [components/](../../../contexts/ui/components/README.md)`<role>.md`
    for each role the page uses, [scale.md](../../../contexts/ui/scale.md) for every size step and
    [presentation.md](../../../contexts/ui/presentation.md) for gaps, type rank and room on app boundaries.
-3. Then ONLY your app's own `contexts/grammars/<family>/` for how it is drawn, never the other family's: README, look, layout
-   ([core](../../../contexts/grammars/core/README.md) or [offset-pop](../../../contexts/grammars/offset-pop/README.md)).
-4. [contract.md](../../../contexts/grammars/contract.md) and [common.md](../../../contexts/grammars/common.md) when a role or a shared
+3. Then ONLY your app's own `contexts/grammar/<family>/` for how it is drawn, never the other family's: README, look, layout
+   ([core](../../../contexts/grammar/core/README.md) or [offset-pop](../../../contexts/grammar/offset-pop/README.md)).
+4. [contract.md](../../../contexts/grammar/contract.md) and [common.md](../../../contexts/grammar/common.md) when a role or a shared
    mechanic is still unclear.
 
 An auditor reads [proof.md](../../../contexts/ui/proof.md) and its thresholds instead. Product records

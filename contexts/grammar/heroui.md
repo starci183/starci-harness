@@ -4,7 +4,7 @@ HeroUI v3 is a set of compound components over React Aria: each component is a r
 behaviour and accessibility come from React Aria, and the paint is vendor CSS that reads semantic variables
 (`--accent`, `--surface`, `--default`, `--field-*`, `--radius`, `--shadow-surface`). That split is why a grammar
 can re-skin by binding variables without touching anatomy. Exact classes and values are in the generated
-reference ([README](README.md#the-vendor-reference-is-generated-not-kept-here)); sizes below were read at the
+reference ([README](../vendor/README.md#the-vendor-reference-is-generated-not-kept-here)); sizes below were read at the
 pinned version and explain the reasoning, not replace the reference.
 
 Four ideas recur across the families, and most variants are one of them:
@@ -34,7 +34,7 @@ destructive. Pressing scales the button slightly, less for larger buttons. Sizes
 corner is `rounded-3xl`, three times `--radius`, so with a mid-size radius every Button is a pill.
 
 House: a Grammar Button takes one of three looks, `variant` primary, border or danger, which the grammar draws with the vendor's `primary`, `outline` and `danger` (no secondary, tertiary, ghost or danger-soft); sizes are held at every breakpoint; `href`
-renders the vendor Link with button paint ([contract](../grammars/contract.md#roles)).
+renders the vendor Link with button paint ([contract](contract.md#roles)).
 
 ## ColorSwatch
 
@@ -163,4 +163,4 @@ and errors extra small and muted.
 
 The vendor clusters controls at 36 to 40px with a 4px step and a desktop step-down, and keeps labels and glyphs
 on smaller scales; only Avatar is on an 8px 32/40/48 ladder, which is the one the house ramp adopts
-([contract](../grammars/contract.md#the-shared-scale)).
+([contract](contract.md#the-shared-scale)).
