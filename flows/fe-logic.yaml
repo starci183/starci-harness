@@ -8,7 +8,7 @@ guideline:
   - { know: "how a push from the server reaches the screen", where: code/fe/realtime, missing: leave }
   - { know: "how a failure is kept, thrown and worded", where: code/fe/error, missing: stop }
   - { know: "which status a region gets while it waits and when it failed", where: code/fe/status, missing: stop }
-  - { know: "where the words lie, and in which languages", where: code/fe/i18n, missing: stop }
+  - { know: "how the languages, their routes and formats are set up, and how code asks for a text", where: code/fe/i18n, missing: stop }
   - { know: "who owns a route, and which part may import which", where: code/fe/architecture, missing: stop }
   - { know: "which folder each part lies in", where: code/fe/folder, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
@@ -17,5 +17,5 @@ steps:
   - do: an operation the server lacks is written first (`flows/be`), its contract with it
   - run: starci npm run codegen
   - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
-  - do: put each new text into the catalog of every locale
+  - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
   - do: check the types or the lint of the files you touched, with the cheapest command that covers them

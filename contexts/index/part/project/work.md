@@ -10,6 +10,7 @@
 - What does every task in an app read before any code? `contexts/project/work/read-first.yaml`
 - Are screenshots of the running app part of the Work? `contexts/project/work/screenshots.yaml`
 - What does a task's contract say beside the change itself? `contexts/project/work/setup-commands.yaml`
+- Which files of the Work does git keep? `contexts/project/work/tracked.yaml`
 - Which files of `.starcistacks` are the product's Work? `contexts/project/work/tree.yaml`
 - Where does the voice of an app stand? `contexts/project/work/voice.yaml`
 - How does a piece of work travel in a project? `contexts/project/work/way-of-work.yaml`

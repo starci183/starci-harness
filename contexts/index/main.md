@@ -3,11 +3,12 @@
 Choose for each stage of the task one hook and its flows. A flow says what you must know before you make anything, and the domains beside it hold that. A line there is a question and the file that answers it.
 ## By job
 - When you write back-end code or its tests: [be](../../flows/be.yaml), then [code](part/code.md), [hfs](part/hfs.md)
+- When something is wrong in an app or on a server, and nobody knows yet which part it comes from: [cause](../../flows/cause.yaml), then [every-task](part/every-task.md), [lane](part/lane.md), [release](part/release.md), [machine](part/machine.md)
 - When this computer is full, slow or stuck, one of its services is down, or it is set up: [computer](../../flows/computer.yaml), then [machine](part/machine.md), [lane](part/lane.md)
 - When you change a table, a migration, the data an app is born with, or a copy of its data: [data](../../flows/data.yaml), then [code](part/code.md), [project](part/project.md), [hfs](part/hfs.md)
 - When you draw a screen, or a change of one, on the app's canvas before it is coded: [design](../../flows/design.yaml), then [media](part/media.md), [ui](part/ui.md), [grammar](part/grammar.md)
 - When you write what people read about an app or a package: a concept, a README, a page of a documentation site: [docs](../../flows/docs.yaml), then [project](part/project.md)
-- When you write front-end code nobody sees: data, forms, routes, translation: [fe-logic](../../flows/fe-logic.yaml), then [code](part/code.md)
+- When you write front-end code nobody sees: data, forms, routes, the set-up of the languages: [fe-logic](../../flows/fe-logic.yaml), then [code](part/code.md)
 - When you build or change what a reader sees: a screen, its layout, its states, its words: [fe-ui](../../flows/fe-ui.yaml), then [media](part/media.md), [ui](part/ui.md), [grammar](part/grammar.md), [code](part/code.md)
 - When you make a film of a product: [film](../../flows/film.yaml), then [media](part/media.md), [ui](part/ui.md)
 - When the `when` of no other flow fits the task: [flex](../../flows/flex.yaml), then [every-task](part/every-task.md)

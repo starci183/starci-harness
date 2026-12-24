@@ -1,5 +1,5 @@
 ask: Which universal readings does Offset Pop leave?
 rows:
-  - { when: a border and a shadow are alternatives, then: "it has both, `grammar/offset-pop/why/sticker`; the evidence is in `src/offset-pop/conformance.ts`" }
+  - { when: a border and a shadow are alternatives, then: "it has both, `grammar/offset-pop/why/sticker`" }
   - when: selection, destination, command and focus each look different
     then: one pink, told apart by shape and state, `grammar/offset-pop/why/pink`; an auditor checks each screen where they meet with the colour removed

@@ -1,7 +1,7 @@
 when: you shoot and judge screens that run, and mend nothing
 guideline:
   - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
-  - { know: "how the app's family draws what stands there", where: grammar, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
+  - { know: "how the app's family draws what stands there", where: grammar/<family>/look, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
   - { know: "what is looked for on a screen that runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
   - { know: "how the shapes of a gallery are reviewed, whose turn it is, and what the record holds", where: media/shape, missing: stop,
       cli: "starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>" }

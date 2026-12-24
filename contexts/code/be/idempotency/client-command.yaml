@@ -3,7 +3,7 @@ ask: How may a client repeat a command that has an effect?
 rows:
   - when: the app declares the pattern `idempotency`
     then: mark the command with `Effectful()` of `platform/inbox` and give it a required, bounded `idempotencyKey`; the service returns `inbox.runClient({
-      principalId, operation, idempotencyKey, request }, manager, effect)`
+      principalId, operation, idempotencyKey, request }, manager, effect)`, with the `principalId` of the verified sign-in, never one the client sends
   - when: it does not, and a public operation takes an `Idempotency-Key`
     then: the domain binds the key in its own table under a unique key
   - { when: the client sends it again, then: "the same key for every try of one intent, a new key for a new intent" }

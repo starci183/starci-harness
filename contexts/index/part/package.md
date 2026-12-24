@@ -33,4 +33,5 @@ Holds which library, which version, the @starci packages and the local registry.
 - Where are a back end's libraries chosen? `contexts/package/stack/back-end-libraries.yaml`
 - Which one library serves each concern of a front end, and which are never used for it? `contexts/package/stack/fe.yaml`
 - What does a new front-end concern add? `contexts/package/stack/new-concern.yaml`
+- An app needs something no library of the stack does: may it take a new one? `contexts/package/stack/new-library.yaml`
 - Where is a library version raised, and how soon may a new one be pinned? `contexts/package/stack/version-raise.yaml`

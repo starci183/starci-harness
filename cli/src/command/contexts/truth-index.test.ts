@@ -55,6 +55,12 @@ void test("main.md leads a job to its flow and its domains, names the hooks with
     assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
+void test("a job that leaves a name to the task reads one folder of the domain, and main.md says so", () => {
+    const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
+    const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("where: code/be/error", "where: code/be/<concern>") }).get("index/main.md") ?? ""
+    assert.match(main, /then \[code\]\(part\/code\.md\) \(`code\/be\/<concern>`: one of them, not all\), \[ui\]\(part\/ui\.md\)\n/)
+})
+
 void test("a small domain lists its truths on its part, a large one its folders, and no page gives an answer", () => {
     const pages = pagesOf({})
     assert.deepEqual([...pages.keys()], ["index/main.md", "index/part/ui.md", "index/part/code.md", "index/part/code/be/data.md", "index/part/code/be/error.md"])

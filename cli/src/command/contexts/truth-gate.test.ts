@@ -170,7 +170,10 @@ void test("a flow says when it is used, what must be known and the steps, a hook
 })
 
 void test("a flow or a hook sends its reader only to what is there: a folder with truths, another flow", () => {
-    for (const where of ["lane/gone", "app", "lane/land/landing"]) only(changed(HARNESS, "where: lane/land", `where: ${where}`), "flow", HARNESS, /holds no truth/)
+    for (const where of ["lane/gone", "app", "lane/land/landing", "<domain>/land"]) only(changed(HARNESS, "where: lane/land", `where: ${where}`), "flow", HARNESS, /holds no truth/)
+    assert.deepEqual(judged(changed(HARNESS, "where: lane/land", "where: lane/<step>")), [])
+    only(changed(HARNESS, "where: lane/land", "where: lane/gone/<step>"), "flow", HARNESS, /in lane\/gone, which holds no truth/)
+    only(changed(HARNESS, "where: lane/land", "where: lane/<step>/look"), "flow", HARNESS, /nothing in lane fits/)
     for (const after of ["be", "harness"]) only(changed(HARNESS, "steps:", `after: [${after}]\nsteps:`), "flow", HARNESS, /is no other flow/)
     const design = (GREEN[HARNESS] ?? "").replace("steps:", "after: [harness]\nsteps:")
     assert.deepEqual(judged({ "flows/design.yaml": design }), [])

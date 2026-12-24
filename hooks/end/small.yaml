@@ -1,4 +1,5 @@
 steps:
+  - do: "`starci` is still `node <lanes>/_cli-current/cli/dist/main.js`, not the one of the checkout you edit"
   - do: "read the edit with `git status` and `git diff --stat`: its size, and that nothing of somebody else is in it"
   - run: starci lane hotfix --message "<what it fixes>" --only <path>      # one --only a path; it lands on dev and restarts what changed
   - do: "refused: the line says why, and the edit is still there. Mend it and run the command again; too large: `hooks/start/worktree`"
