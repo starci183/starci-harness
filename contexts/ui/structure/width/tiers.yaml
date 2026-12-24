@@ -1,0 +1,6 @@
+ask: Which widths count as phone, tablet and desktop?
+rows:
+- {when: the window is below 768, then: phone}
+- {when: it is from 768 to 1279, then: tablet}
+- {when: it is 1280 or wider, then: desktop}
+see: [ui/structure/width/page-pieces, grammar/rule/space/space.breakpoint]

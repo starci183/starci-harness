@@ -13,4 +13,4 @@ rows:
 - {when: the app's sidebar, then: 'icons on a tablet, a menu button on a phone'}
 - when: the page's primary action
   then: it wraps under the title on a phone; pinned to the bottom (`PinnedActionBar`) only on a page to fill in, or a detail whose one job it is
-see: [grammar/rule/space/space.breakpoint]
+see: [ui/structure/width/tiers, grammar/rule/space/space.breakpoint]

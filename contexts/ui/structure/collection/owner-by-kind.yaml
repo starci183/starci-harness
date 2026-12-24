@@ -6,7 +6,7 @@ rows:
 - {when: facts of a page or a region, then: '`DescriptionList isDivided`; the facts of one object stay in the body of that object''s card'}
 - {when: key figures, then: '`Section kind="figures"`'}
 - {when: disclosures, then: '`Accordion`'}
-- {when: a choice of one or several options, then: '`RadioGroup` or `CheckboxGroup`; a row with a control at its end is a list row''s `control`'}
+- {when: a choice of one or several options, then: '`RadioGroup` or `CheckboxGroup`, with a `description` only where an option needs a sentence; a row with a control at its end is a list row''s `control`'}
 - {when: a chart alone, then: 'the chart, its title the `Section`''s and one `caption` under it'}
 why: The `Section` carries title, count, fact, one page command and caption, so a collection is never in a card.
 held:

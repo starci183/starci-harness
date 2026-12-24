@@ -1,6 +1,6 @@
 ask: Does this group stand bare or in a surface?
 code: LAYOUT-8
-answer: Ask in this order; the first yes decides.
+answer: Ask in this order; the first yes decides. A sidebar, a menu, the options of a popover and the messages of a thread are not judged by it.
 rows:
 - when: it is only read (a title, a paragraph, facts, a note, rows without an action)
   then: bare on the ground, told apart by space and at most a hairline
