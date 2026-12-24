@@ -1,0 +1,6 @@
+ask: How does a spec test code that ends the process?
+answer: "With a mock on the call (`jest.spyOn(process, \"exit\").mockImplementation(...)`) and an assertion on it, or by running the code in a child process and
+  asserting its exit code. In a spec `process.exit`, `process.reallyExit` and `process.abort` throw `JEST_PRESET_PROCESS_ENDED`, with the file and the test that called."
+why: "`process.exit(0)` in one spec ends the whole Jest run with code 0 and no report, green even when another spec is red."
+held: [ "review: `@starci/jest-preset` throws, with specs of its own" ]
+see: [ code/be/architecture/start-failure, code/be/cli/failure ]

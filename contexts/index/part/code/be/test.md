@@ -15,6 +15,7 @@
 - Which coverage tier fits a module? `contexts/code/be/test/module-tier.yaml`
 - How does an integration or e2e spec get its world? `contexts/code/be/test/no-own-world.yaml`
 - Where does a back-end spec lie? `contexts/code/be/test/place.yaml`
+- How does a spec test code that ends the process? `contexts/code/be/test/process-end.yaml`
 - When does each kind of spec run? `contexts/code/be/test/run.yaml`
 - How many spec files of a world kind run at once? `contexts/code/be/test/slots.yaml`
 - How does a unit spec build its subject? `contexts/code/be/test/subject.yaml`
