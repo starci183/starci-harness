@@ -1,10 +1,10 @@
 code: BE-DOMAIN-2
 ask: Does work run in the call or later?
 rows:
-  - when: another domain service of the same database is needed
-    then: "call it in the same transaction and return the result: no event, queue or bus"
   - when: the work is slow, external or may be tried again (a provider, a model, a notification)
     then: the service enqueues it in its transaction, and a job runs it
+  - when: another domain service of the same database is needed
+    then: "call it in the same transaction and return the result: no event, queue or bus"
   - { when: other clients must see the change, then: push it through the realtime hub }
   - when: another context must react or its facts are needed
     then: with the pattern `event-bus`, facts arrive as events; its tables are never read

@@ -1,11 +1,11 @@
 code: BE-LOGGING-4
 ask: How is one request followed through the logs?
+answer: Business code receives ids as arguments and never reads the storage.
 rows:
   - when: the app declares the pattern `logging`
     then: a correlation id comes in as `traceparent` or a bounded `x-request-id`, goes through the outbox row, the queue envelope and the outgoing
       `x-request-id`, is held in the one `AsyncLocalStorage` of `platform/logging`, and is restored for the handler at each delivery
   - { when: it does not, then: "there is none; the app logs its own ids, `workspaceId` or `jobId`, as fields" }
-  - { when: business code, then: receives ids as arguments and never reads the storage }
 why: What a process holds ends before a committed row is delivered; the envelope carries the id across.
 held: [ "infra-import-owner: R90", "proof-lane: R155, `logging/correlation-survives-queue`" ]
 see: [ code/be/event-bus/correlation, code/be/queues/envelope ]

@@ -1,10 +1,10 @@
 code: BE-TYPING-5
 ask: How does data from outside get a type?
 rows:
+  - { when: a double in a spec, then: "`mock<T>()` and builders, never a cast" }
   - { when: it is the body or an argument of a request, then: a DTO class; never `unknown` or a record }
   - when: "anything else: the answer of a provider, a payload read back from a queue, the output of a model, parsed JSON"
     then: "`unknown` until its owner narrows it with a guard `is<Name>(value): value is <Name>` in its contracts, or with a zod schema"
-  - { when: a double in a spec, then: "`mock<T>()` and builders, never a cast" }
 why: A type cannot make foreign data true, and a cast keeps an old spec green.
 held: [ "no-untyped-body: R41", "json-parse-needs-guard: R76", "no-return-only-generic: R48" ]
 see: [ code/be/typing/zod, code/be/api-auth/input, code/be/function/parse, code/shared/typing/no-escape ]
