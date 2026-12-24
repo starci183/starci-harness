@@ -218,7 +218,8 @@ describe("SMTP delivery against a fake server", () => {
         assert.match(headers, /^In-Reply-To: <c2@mail\.acme\.test>$/mu)
         assert.match(headers, /^References: <c1@mail\.acme\.test> <c2@mail\.acme\.test>$/mu)
         assert.match(headers, /^Message-ID: <c3@mail\.acme\.test>$/mu)
-        assert.doesNotMatch(mail.raw, /bcc/iu)
+        // the headers alone: the random boundary between the parts may hold any hex letters, "bcc" among them
+        assert.doesNotMatch(headers, /^Bcc:/imu)
         assert.doesNotMatch(mail.raw, /boss@example\.com|audit@example\.com/u)
     })
 
