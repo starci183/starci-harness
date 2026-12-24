@@ -48,7 +48,6 @@ const TimeFieldControl = ({
         <HeroTimeField
             data-tier="leaf"
             data-component="TimeField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-time-field"
             fullWidth
             {...vendorFieldProps(field)}

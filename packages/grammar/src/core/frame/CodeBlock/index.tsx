@@ -211,7 +211,6 @@ export const CodeBlock = ({
             className={scheme === "page" ? "starci-core-code-block" : `starci-core-code-block ${scheme}`}
             data-component="CodeBlock"
             data-tier="frame"
-            data-contract={isLoading ? "OVERFLOW-4 STATE-8" : isFoldable ? "OVERFLOW-4 FOCUS-1 STATE-7" : "OVERFLOW-4"}
             data-grammar-code-collapsed={collapsed ? "true" : "false"}
             {...(scheme === "page" ? {} : { "data-theme": scheme })}
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}

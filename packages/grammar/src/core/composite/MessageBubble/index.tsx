@@ -144,8 +144,6 @@ type MessageBubbleFailed = {
 }
 
 export type MessageBubbleProps = NoChildren & (MessageBubbleMessage | MessageBubbleSkeleton | MessageBubbleSkeletonThread | MessageBubbleFailed)
-
-const SKELETON_CONTRACT = "SURFACE-3 SURFACE-4 RADIUS-3 STATE-8"
 const THREAD_LINES = [2, 1, 3] as const
 
 const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => {
@@ -158,7 +156,6 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
         className="starci-core-message-bubble"
         data-component="MessageBubble"
         data-tier="composite"
-        data-contract={SKELETON_CONTRACT}
         data-grammar-bubble-side={side}
         data-grammar-bubble-highlight="false"
         data-grammar-bubble-footer="false"
@@ -241,7 +238,6 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             className="starci-core-message-bubble"
             data-component="MessageBubble"
             data-tier="composite"
-            data-contract="SURFACE-3 SURFACE-4 RADIUS-3"
             data-grammar-bubble-side={side}
             data-grammar-bubble-highlight={isHighlight ? "true" : "false"}
             data-grammar-bubble-footer={footer == null ? "false" : "true"}

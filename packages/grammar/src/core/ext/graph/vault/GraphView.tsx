@@ -365,7 +365,7 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
     const transform = view === undefined ? undefined : `translate(${String(view.x)} ${String(view.y)}) scale(${String(view.k)})`
     const arrowGap = settings.showArrows ? ARROW_GAP : 0
     return (
-        <div className="starci-graph-view" data-compact={compact ? "true" : "false"} data-component="GraphView" data-contract="A11Y-2">
+        <div className="starci-graph-view" data-compact={compact ? "true" : "false"} data-component="GraphView">
             <div
                 ref={canvas}
                 className="starci-graph-view-canvas"

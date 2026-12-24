@@ -192,7 +192,6 @@ const InputControl = ({
                 : { value })}
             onChange={(next: string) => onValueChange?.(next)}
             data-grammar-readonly={isReadOnly ? "true" : "false"}
-            data-contract="GAP-2"
             className="starci-core-input"
         >
             <HeroLabel

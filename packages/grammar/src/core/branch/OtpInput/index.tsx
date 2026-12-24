@@ -57,7 +57,6 @@ const OtpInputControl = (props: Omit<OtpInputProps, "isLoading">) => {
         <HorizontalScrollFrame
             ref={regionRef}
             className={horizontalScrollRegionClassName}
-            data-contract="PADDING-1 MEASURE-3 OVERFLOW-3 OVERFLOW-5"
             data-grammar-overflow="always"
             hideScrollBar
             orientation="horizontal"

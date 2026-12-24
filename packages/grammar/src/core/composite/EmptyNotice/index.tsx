@@ -217,7 +217,6 @@ export const EmptyNotice = ({
         ref={fillRef}
         data-tier="composite"
         data-component="EmptyNotice"
-        data-contract="GAP-3 PADDING-4"
         data-grammar-empty-scope={scope}
         data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : media?.illustration === undefined ? "icon" : "illustration"}
         {...(isAllClear ? { "data-grammar-empty-kind": "all-clear" } : steps === undefined ? {} : { "data-grammar-empty-kind": "steps" })}
@@ -228,7 +227,7 @@ export const EmptyNotice = ({
         className="starci-core-empty-notice"
     >
         {isLine ? null : isAllClear ? <Stand slot="all-clear-mark"><IconTile state="done" size="head" /></Stand> : media?.illustration === undefined ? <Stand slot="empty-mark"><IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /></Stand> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
-        <div className="starci-core-notice-copy" data-contract="GAP-1">
+        <div className="starci-core-notice-copy">
             <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}
         </div>

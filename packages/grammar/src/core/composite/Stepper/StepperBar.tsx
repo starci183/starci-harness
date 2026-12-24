@@ -27,7 +27,6 @@ export const StepperBar = ({ label, steps, states, currentStepId, onStepSelect, 
         >
             <ol
                 className="starci-core-stepper-list"
-                data-contract={select === undefined ? "HIERARCHY-3" : "HIERARCHY-3 FOCUS-2"}
                 {...(select === undefined ? {} : { onKeyDown: (event) => { moveFocusBetweenPeers(event, "[data-grammar-step-control]", "horizontal") } })}
             >
                 {steps.map((step, index) => {
@@ -41,14 +40,12 @@ export const StepperBar = ({ label, steps, states, currentStepId, onStepSelect, 
                             key={step.id}
                             {...(isHere ? { "aria-current": "step" as const } : {})}
                             className="starci-core-step"
-                            data-contract="STATE-1"
                             data-grammar-step-state={state}
                             data-grammar-current={isHere ? "true" : "false"}
                         >
                             {select === undefined ? <span className="starci-core-step-body">{segment}{name}</span> : (
                                 <button
                                     className="starci-core-step-body starci-core-step-control"
-                                    data-contract="FOCUS-1"
                                     data-grammar-step-control="true"
                                     disabled={step.isDisabled === true}
                                     onClick={() => select(step.id)}

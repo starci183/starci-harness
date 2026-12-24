@@ -155,7 +155,7 @@ export const ListBox = ({
     const renderLabel = (item: ListBoxItem) => (
         <HeroLabel data-grammar-item-label="true">
             {item.labelLeading === undefined ? null : (
-                <><span aria-hidden="true" data-grammar-list-leading="label" data-contract="A11Y-2">{item.labelLeading}</span>{" "}</>
+                <><span aria-hidden="true" data-grammar-list-leading="label">{item.labelLeading}</span>{" "}</>
             )}
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
@@ -177,7 +177,7 @@ export const ListBox = ({
             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
         >
             <>
-            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true" data-contract="A11Y-2">{item.leading}</span>}
+            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true">{item.leading}</span>}
             {item.description === undefined && item.footer === undefined && item.meta === undefined ? renderLabel(item) : (
                 <div data-grammar-list-copy="true">
                     {item.meta === undefined ? renderLabel(item) : (
@@ -202,7 +202,6 @@ export const ListBox = ({
         aria-label={label}
         className="starci-core-list-box"
         data-component="ListBox"
-        data-contract="FOCUS-2 STATE-1 PADDING-0"
         data-tier="branch"
         data-loading={String(isLoading)}
         {...(isLoading ? { render: (domProps: ComponentPropsWithRef<"div">) => <div {...domProps} aria-busy="true" inert tabIndex={-1}>{loadingSkeleton(allItems, size)}</div> } : {})}
@@ -220,7 +219,7 @@ export const ListBox = ({
         {...(isLoading
             ? {}
             : error !== undefined ? { renderEmptyState: () => <div className="starci-core-list-box-empty" data-grammar-list-error="true"><ErrorView error={error} /></div> }
-            : emptyContent === undefined ? {} : { renderEmptyState: () => <div className="starci-core-list-box-empty" data-contract="STATE-3" data-grammar-list-empty="true">{emptyContent}</div> })}
+            : emptyContent === undefined ? {} : { renderEmptyState: () => <div className="starci-core-list-box-empty" data-grammar-list-empty="true">{emptyContent}</div> })}
     >
         {isLoading ? [] : error !== undefined ? [] : sections === undefined ? items.map(renderItem) : sections.flatMap((section, index) => {
             const sectionElement = <HeroListBox.Section key={section.id} id={`${section.id}-section`} aria-label={section.label}>

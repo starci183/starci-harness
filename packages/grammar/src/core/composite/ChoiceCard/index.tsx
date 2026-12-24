@@ -84,7 +84,6 @@ export const ChoiceCard = ({ question, options, other, chosen = null, pending = 
             className="starci-core-choice-card"
             data-component="ChoiceCard"
             data-tier="composite"
-            data-contract="A11Y-2 FOCUS-1"
             {...(id === undefined ? {} : { id })}
             {...(isClosed ? { "data-closed": "true" } : {})}
         >

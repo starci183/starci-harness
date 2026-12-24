@@ -16,7 +16,6 @@ export const Sublabel = ({ children, id }: SublabelProps) => (
         className="starci-core-sublabel"
         data-component="Sublabel"
         data-tier="leaf"
-        data-contract="FONT-1 TONE-2"
     >
         {children}
     </div>

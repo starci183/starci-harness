@@ -76,7 +76,6 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
         <div
             className="starci-core-message-actions"
             data-component="MessageActions"
-            data-contract="A11Y-2 FOCUS-3 MOTION-2"
             data-tier="composite"
             data-grammar-message-actions-edge={messageActionsEdge(side)}
             data-grammar-message-actions-side={side}
@@ -95,7 +94,6 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                         className="starci-core-message-reactions"
                         data-grammar-overlay-surface="popover"
                         data-grammar-message-reactions="true"
-                        data-contract="FOCUS-3 MOTION-2"
                     >
                         <HeroPopover.Dialog aria-label={labels.picker} className="starci-core-message-reactions-dialog">
                             {emoji.map((item) => (

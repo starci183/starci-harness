@@ -109,14 +109,13 @@ export const AlertDialog = ({
             className="starci-core-overlay-backdrop"
             {...resolveTriggerlessOpenProps(trigger, { ...openState, onOpenChange })}
         >
-            <HeroAlertDialog.Container placement="center" size="sm" data-size="sm" data-contract="MOTION-2" className="starci-core-dialog-container">
+            <HeroAlertDialog.Container placement="center" size="sm" data-size="sm" className="starci-core-dialog-container">
                 <HeroAlertDialog.Dialog
                     data-tier="frame"
                     data-component="AlertDialog"
                     data-grammar-tone={tone}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog starci-core-alert-dialog"
                 >
@@ -159,7 +158,7 @@ export const AlertDialog = ({
                                     <SafeAction>
                                         <Button variant="border" isDisabled={pending} onPress={close}>{cancelLabel}</Button>
                                     </SafeAction>
-                                    <span data-grammar-overlay-action="confirm" data-grammar-tone={tone} data-contract="CTA-4 ACTION-2 FEEDBACK-3">
+                                    <span data-grammar-overlay-action="confirm" data-grammar-tone={tone}>
                                         {tone === "negative"
                                             ? <Button variant="danger" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>
                                             : <Button variant="primary" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>}

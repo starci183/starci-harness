@@ -252,7 +252,6 @@ export const Pane = (props: PaneProps) => {
             <VerticalScrollRegionPart
                 aria-label={label}
                 className="starci-core-pane-scroll"
-                data-contract="OVERFLOW-4 OVERFLOW-5"
                 isScrollable
             >
                 {stack}
@@ -283,7 +282,6 @@ export const Pane = (props: PaneProps) => {
         "data-grammar-pane-inset": inset,
         "data-grammar-pane-content": contentKind ?? "cards",
         "data-grammar-pane-content-explicit": contentKind === undefined ? undefined : "true",
-        "data-contract": [hasEdge ? "BOUNDARY-1" : undefined, inset === "content" ? "PADDING-4 PADDING-3" : "PADDING-0"].filter((part) => part !== undefined).join(" "),
         style,
     }
     return label === undefined || scroll
@@ -636,7 +634,7 @@ export const PaneGrid = (props: PaneGridProps) => {
             data-grammar-pane-grid="true"
         >
             {drawers.length === 0 ? null : (
-                <div className="starci-core-pane-grid-triggers" data-grammar-triggers={drawers.some(hasBar) ? "bar" : "none"} data-contract="BOUNDARY-1 PADDING-4 PADDING-2" style={style}>
+                <div className="starci-core-pane-grid-triggers" data-grammar-triggers={drawers.some(hasBar) ? "bar" : "none"} style={style}>
                     {drawers.map((pane) => (
                         <PaneDrawer
                             key={pane.props.area}
@@ -650,7 +648,7 @@ export const PaneGrid = (props: PaneGridProps) => {
             <PaneModelsContext.Provider value={models}>
                 <PaneOpenerContext.Provider value={opener}>
                     <PaneHeadRowContext.Provider value={headRowMode}>
-                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" {...(pageChrome?.layout === "workspace" ? { "data-grammar-in-workspace-page": "true" } : {})} style={style}>
+                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" {...(pageChrome?.layout === "workspace" ? { "data-grammar-in-workspace-page": "true" } : {})} style={style}>
                             {panes}
                         </div>
                     </PaneHeadRowContext.Provider>
@@ -687,7 +685,7 @@ const PaneDrawer = ({ pane, placement, models }: {
     return (
         <Drawer {...(props.isOpen === undefined ? {} : { isOpen: props.isOpen })} {...(props.onOpenChange === undefined ? {} : { onOpenChange: props.onOpenChange })}>
             {props.trigger === "none" || props.trigger === "head" ? null : (
-                <Drawer.Trigger className="starci-core-pane-trigger" style={triggerStyle} data-contract="PADDING-3 SURFACE-2 FONT-2 TONE-1">
+                <Drawer.Trigger className="starci-core-pane-trigger" style={triggerStyle}>
                     {props.openLabel}
                 </Drawer.Trigger>
             )}
@@ -702,15 +700,13 @@ const PaneDrawer = ({ pane, placement, models }: {
                             <Drawer.CloseTrigger
                                 aria-label={props.closeLabel}
                                 className="starci-core-pane-drawer-close"
-                                data-contract="SURFACE-2 TONE-1"
                             >
                                 <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
                             </Drawer.CloseTrigger>
-                            <Drawer.Body className="starci-core-pane-drawer-body" data-contract="OVERFLOW-2 PADDING-0">
+                            <Drawer.Body className="starci-core-pane-drawer-body">
                                 <VerticalScrollRegionPart
                                     aria-label={props.collapseLabel}
                                     className="starci-core-pane-drawer-scroll"
-                                    data-contract="OVERFLOW-4 OVERFLOW-5"
                                     data-grammar-pane-area={props.area}
                                     data-grammar-pane-inset="content"
                                     isScrollable

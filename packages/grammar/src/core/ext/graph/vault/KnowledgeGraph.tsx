@@ -393,7 +393,6 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
             role="region"
             aria-label={labels.graph}
             data-component="KnowledgeGraph"
-            data-contract="A11Y-2"
             data-compact={compact ? "true" : "false"}
             data-labels={labelsHidden ? "hidden" : "shown"}
         >

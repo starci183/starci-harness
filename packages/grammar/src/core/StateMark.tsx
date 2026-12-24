@@ -24,7 +24,6 @@ export const StateMark = (props: StateMarkProps) => {
         <span
             aria-hidden="true"
             className="starci-core-state-mark"
-            data-contract="STATE-1 A11Y-2"
             data-grammar-state-mark="check"
             data-component="StateMark"
             data-tier="leaf"

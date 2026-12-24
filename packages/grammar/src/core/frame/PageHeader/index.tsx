@@ -144,7 +144,6 @@ export const PageHeader = ({
             className="starci-core-page-header"
             data-component="PageHeader"
             data-tier="frame"
-            data-contract={isLoading ? "MARGIN-5 STATE-8" : "MARGIN-5"}
             data-grammar-page-header="true"
             data-grammar-page-header-tabs={views === undefined ? "false" : "true"}
             data-grammar-page-header-toolbar={hasTier ? "true" : "false"}
@@ -152,7 +151,7 @@ export const PageHeader = ({
             {...(breadcrumbs === "root" ? { "data-grammar-page-root": "true" } : {})}
             {...(isLoading ? { "data-grammar-skeleton": "true", "data-loading": "true", "aria-busy": true } : {})}
         >
-            <PageContainerPart className="starci-core-page-header-body" data-contract="GAP-3 PADDING-5" measure={measure}>
+            <PageContainerPart className="starci-core-page-header-body" measure={measure}>
                 {breadcrumbs === undefined || breadcrumbs === "root" ? null : (
                     <Breadcrumbs
                         label={breadcrumbs.label}
@@ -160,10 +159,10 @@ export const PageHeader = ({
                         {...(breadcrumbs.onAction === undefined ? {} : { onAction: breadcrumbs.onAction })}
                     />
                 )}
-                <div ref={rowRef} className="starci-core-page-header-row" data-contract="GAP-5">
-                    <div className="starci-core-page-header-lead" data-contract="GAP-3">
+                <div ref={rowRef} className="starci-core-page-header-row">
+                    <div className="starci-core-page-header-lead">
                         {mark === undefined ? null : <div className="starci-core-page-header-mark" aria-hidden={isLoading || undefined}>{slot(mark, isLoading, "block")}</div>}
-                        <div className="starci-core-page-header-copy" data-contract="GAP-1">
+                        <div className="starci-core-page-header-copy">
                             {eyebrow === undefined ? null : (
                                 <div className="starci-core-page-header-eyebrow" data-grammar-page-header-eyebrow="true" aria-hidden={isLoading || undefined}>
                                     {slot(
@@ -176,34 +175,33 @@ export const PageHeader = ({
                                     )}
                                 </div>
                             )}
-                            <div className="starci-core-page-header-title-line" data-contract="GAP-2">
+                            <div className="starci-core-page-header-title-line">
                                 <h1
                                     className="starci-core-section-title starci-core-page-header-title"
-                                    data-contract="FONT-4 MARGIN-0"
                                     {...(titleScale === "title" ? { "data-grammar-title-scale": "title" } : {})}
                                     {...(titleId === undefined ? {} : { id: titleId })}
                                     {...(isLoading ? { "aria-hidden": true } : {})}
                                 >
                                     {slot(title, isLoading)}
                                 </h1>
-                                {status === undefined ? null : <div className="starci-core-page-header-status" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(status, isLoading)}</div>}
+                                {status === undefined ? null : <div className="starci-core-page-header-status" aria-hidden={isLoading || undefined}>{slot(status, isLoading)}</div>}
                             </div>
                             {/* The description is the line under the heading, then the facts (what the page is about reads before its counts). */}
-                            {description === undefined ? null : <div className="starci-core-page-header-description" data-contract="FONT-2 TONE-2" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
-                            {meta === undefined ? null : <div className="starci-core-page-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
+                            {description === undefined ? null : <div className="starci-core-page-header-description" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
+                            {meta === undefined ? null : <div className="starci-core-page-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
                         </div>
                     </div>
-                    {actions === undefined ? null : <div className="starci-core-page-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(actions, isLoading, "block")}</div>}
+                    {actions === undefined ? null : <div className="starci-core-page-header-actions" aria-hidden={isLoading || undefined}>{slot(actions, isLoading, "block")}</div>}
                 </div>
                 {hasTier ? null : pageTabs}
             </PageContainerPart>
             {!hasTier || pageTabs === null ? null : (
                 <div className="starci-core-page-header-tabrow" data-grammar-page-header-tabrow="views">
-                    <PageContainerPart data-contract="PADDING-5" measure={measure}>{pageTabs}</PageContainerPart>
+                    <PageContainerPart measure={measure}>{pageTabs}</PageContainerPart>
                 </div>
             )}
             {!hasTier ? null : (
-                <PageContainerPart className="starci-core-page-header-toolbar" data-contract="PADDING-5" measure={measure}>
+                <PageContainerPart className="starci-core-page-header-toolbar" measure={measure}>
                     {filterRow === undefined ? toolbar : <PageToolbar {...filterRow} />}
                 </PageContainerPart>
             )}

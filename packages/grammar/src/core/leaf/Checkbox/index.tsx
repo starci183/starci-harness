@@ -79,7 +79,6 @@ const CheckboxControl = ({
         <HeroCheckbox
             data-tier="leaf"
             data-component="Checkbox"
-            data-contract="A11Y-1 STATE-1"
             className="starci-core-choice starci-core-checkbox"
             {...vendorFieldProps(field)}
             isReadOnly={field.isReadOnly === true}

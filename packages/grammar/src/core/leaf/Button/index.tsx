@@ -327,7 +327,6 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 aria-busy={isPending || undefined}
                 aria-hidden={isLoading || undefined}
                 data-width={width}
-                data-contract={width === "fill" ? "MEASURE-2" : undefined}
                 className={buttonVariants({ variant: BUTTON_VENDOR_VARIANT[variant], size: size, fullWidth: width === "fill", className: isLoading ? `starci-core-button ${SKELETON_CLASS_NAME}` : "starci-core-button" })}
                 {...(unavailable ? {} : { href })}
                 {...(target === undefined ? {} : { target })}
@@ -365,7 +364,6 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             {...(reasonId === undefined ? {} : { "aria-describedby": reasonId })}
             isPending={isPending}
             data-width={width}
-            data-contract={width === "fill" ? "MEASURE-2" : undefined}
             fullWidth={width === "fill"}
             {...(props["aria-pressed"] === undefined ? {} : { "aria-pressed": props["aria-pressed"] })}
             className={isLoading ? `starci-core-button ${SKELETON_CLASS_NAME}` : "starci-core-button"}

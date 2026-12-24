@@ -161,7 +161,6 @@ const ImageInner = ({
                         ref={imageRef}
                         alt={alt}
                         className="starci-core-image-element"
-                        data-contract="MOTION-2"
                         decoding={isDataUri ? "sync" : "async"}
                         loading={effectiveLoading}
                         {...(fetchPriority === undefined ? {} : { fetchPriority })}
@@ -173,7 +172,7 @@ const ImageInner = ({
                         onError={() => report("error")}
                         onLoad={() => report("loaded")}
                     />
-                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" /> : null}
                 </>
             )}
             {zoom === undefined || failed ? null : (
@@ -188,7 +187,7 @@ const ImageInner = ({
     return (
         <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...measureAttr} {...assetSlotAttributes(assetSlot)} {...widthCap}>
             {box}
-            <figcaption className="starci-core-media-caption" data-contract="FLOW-3">{caption}</figcaption>
+            <figcaption className="starci-core-media-caption">{caption}</figcaption>
         </figure>
     )
 }

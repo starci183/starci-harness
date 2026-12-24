@@ -71,7 +71,6 @@ const IllustrationInner = ({
             className="starci-core-illustration"
             data-component="Illustration"
             data-tier="leaf"
-            data-contract="A11Y-2"
             data-grammar-illustration-ratio={ratio}
             data-grammar-illustration-compact-ratio={compact?.ratio}
             data-grammar-illustration-fit={fit}
@@ -86,7 +85,6 @@ const IllustrationInner = ({
                         ref={imageRef}
                         alt={alt}
                         className="starci-core-illustration-element"
-                        data-contract="MOTION-2"
                         decoding="async"
                         loading={loading}
                         src={url ?? undefined}
@@ -95,7 +93,7 @@ const IllustrationInner = ({
                     />
                 </picture>
             )}
-            {state === "loading" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-illustration-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+            {state === "loading" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-illustration-skeleton" /> : null}
         </span>
     )
 }

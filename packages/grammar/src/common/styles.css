@@ -1502,8 +1502,8 @@
      *
      * The vendor's `.scroll-shadow--horizontal` sets `overflow-x: auto` alone, and a computed
      * `overflow-x: auto` forces `overflow-y` to compute to `auto` as well, so the region rendered
-     * `overflow: auto auto` - two scrolling axes under an OVERFLOW-3 claim that promises one. Naming
-     * both axes here keeps the render at the one axis the claim describes.
+     * `overflow: auto auto` - two scrolling axes where OVERFLOW-3 allows one. Naming
+     * both axes here keeps the render at one.
      */
     .starci-horizontal-scroll-frame {
         position: relative;
@@ -5052,7 +5052,7 @@
      * of one family drawing the same boundary in two places. The label row and the content shell
      * were already given `padding: 0 !important` here for the same reason; the root was missed.
      *
-     * The card keeps its inset where the contract puts it: `PADDING-4` is claimed by the CONTENT
+     * The card keeps its inset on the CONTENT
      * REGION inside the surface, which is where the reader's copy is held off the boundary.
      */
     .starci-core-surface-card {
@@ -6502,8 +6502,7 @@
      * Tailwind utility classes on the component alone - and a utility class exists only where the
      * CONSUMER's Tailwind build scanned this package's dist, which is the same debt
      * the family already refuses for layout. A consumer whose scan stopped finding
-     * the package measured 36px under a `FONT-4` stamp and 30px under `FONT-3`: the vendor's sizes,
-     * under the family's promise. The scale is the family's, so the family's sheet draws it, the way
+     * the package measured 36px for a page title and 30px for a section title: the vendor's sizes. The scale is the family's, so the family's sheet draws it, the way
      * `.starci-core-text` above already draws its own.
      *
      * `!important` because the vendor rule has to lose in either import order - consumers import

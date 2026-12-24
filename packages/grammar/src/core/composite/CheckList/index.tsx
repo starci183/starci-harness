@@ -91,7 +91,6 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
             aria-label={label}
             data-component="CheckList"
             data-tier="composite"
-            data-contract="A11Y-2 TRUTH-1"
             data-grammar-in-surface={surfaceHost === "card" ? "" : undefined}
             data-grammar-in-bento={slides ? "" : undefined}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}

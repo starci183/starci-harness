@@ -68,13 +68,13 @@ export const Footer = ({ label, brand, groups = [], legal, externalHint, columns
                     {brand === undefined ? null : <div className="starci-core-footer-brand" data-grammar-footer-brand="true">{brand}</div>}
                     {groups.length === 0 ? null : (
                         <LinkHostContext.Provider value={{ kind: "footer", tone: linkTone }}>
-                            <nav aria-label={label} className="starci-core-footer-directory" data-contract="HIERARCHY-3" data-grammar-footer-directory="true">
+                            <nav aria-label={label} className="starci-core-footer-directory" data-grammar-footer-directory="true">
                                 {groups.map((group) => {
                                     const headingId = `${idPrefix}-${group.id}`
                                     return (
                                         <div key={group.id} className="starci-core-footer-group" data-grammar-footer-group="true">
                                             <p className="starci-core-footer-group-label" id={headingId}>{group.label}</p>
-                                            <ul aria-labelledby={headingId} className="starci-core-footer-links" data-contract="A11Y-4 CTA-2">
+                                            <ul aria-labelledby={headingId} className="starci-core-footer-links">
                                                 {group.links.map((link) => (
                                                     <li key={link.id}>
                                                         <Link

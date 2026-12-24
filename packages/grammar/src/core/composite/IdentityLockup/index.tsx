@@ -36,7 +36,7 @@ const IdentityLockupInner = ({ title, subtitle, logoSrc, markShape = "square", m
         {...(onPress === undefined ? {} : { onPress })}
         {...(isDisabled === undefined ? {} : { isDisabled })}
     >
-        <span className="starci-core-identity-lockup" data-tier="composite" data-component="IdentityLockup" data-contract="A11Y-2">
+        <span className="starci-core-identity-lockup" data-tier="composite" data-component="IdentityLockup">
             <Avatar name={title} isDecorative shape={markShape} tone={markTone} size="md" {...(logoSrc === undefined ? {} : { src: logoSrc })} />
             <span className="starci-core-identity-lockup-copy">
                 <span className="starci-core-identity-lockup-title" data-grammar-lockup-line="title">{title}</span>

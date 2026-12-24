@@ -191,10 +191,9 @@ export const Sidebar = ({
             data-presentation={presentation}
             data-collapsed={collapsed ? "true" : "false"}
             className={sidebarClassName}
-            data-contract={["FE-APP-SHELL-6", "OVERFLOW-2", presentation === "drawer" ? "MEASURE-2" : "MEASURE-6"].join(" ")}
         >
             {canToggle ? (
-                <div className={sidebarToggleClassName} data-contract="PADDING-2">
+                <div className={sidebarToggleClassName}>
                     <IconButton
                         source={toggleSource}
                         label={toggleLabel}
@@ -205,7 +204,7 @@ export const Sidebar = ({
                     />
                 </div>
             ) : null}
-            {collapsed || header == null ? null : <div className={sidebarHeaderClassName} data-contract="PADDING-3">{header}</div>}
+            {collapsed || header == null ? null : <div className={sidebarHeaderClassName}>{header}</div>}
             <ListBox
                 id={listId}
                 aria-label={label}
@@ -217,7 +216,6 @@ export const Sidebar = ({
                 }}
                 className={sidebarListClassName}
                 data-grammar-has-more={more === undefined ? undefined : "true"}
-                data-contract={collapsed ? "GAP-1 PADDING-2" : "GAP-1 PADDING-3"}
             >
                 {orderedGroups.flatMap((group, groupIndex) => [
                     // HeroUI divides adjacent sections with its own `Separator`, so a group never forgets one.
@@ -228,12 +226,11 @@ export const Sidebar = ({
                         className={sidebarSectionClassName}
                         data-grammar-sidebar-group-placement={group.placement ?? "start"}
                         data-grammar-sidebar-end-start={group.placement === "end" && orderedGroups[groupIndex - 1]?.placement !== "end" ? "true" : undefined}
-                        data-contract="GAP-1"
                     >
                         {group.label === undefined ? null : (
                             <Header
                                 className={sidebarSectionLabelClassName}
-                                {...(collapsed ? {} : { "data-contract": "PADDING-2 PADDING-1 PADDING-3 FONT-1 TONE-2" })}
+                               
                             >
                                 {group.label}
                             </Header>
@@ -251,7 +248,6 @@ export const Sidebar = ({
                                 className={sidebarItemClassName}
                                 data-grammar-current={selectedKey === item.id ? "true" : "false"}
                                 aria-current={selectedKey === item.id ? "page" : undefined}
-                                data-contract={collapsed ? "TONE-1 SURFACE-4" : "GAP-3 TONE-1 SURFACE-4"}
                                 aria-label={accessibleLabel}
                                 render={(props) => {
                                     const describedBy = [props["aria-describedby"], trailingId, collapsed && tooltip?.id === item.id ? tooltipId : undefined].filter(Boolean).join(" ") || undefined
@@ -266,9 +262,9 @@ export const Sidebar = ({
                                 {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
                             >
                                 {item.source === undefined ? null : <Icon source={item.source} usage="control" />}
-                                {collapsed ? null : item.description === undefined ? <span className={sidebarItemLabelClassName} data-contract="FLOW-4 FONT-2">{item.label}</span> : (
+                                {collapsed ? null : item.description === undefined ? <span className={sidebarItemLabelClassName}>{item.label}</span> : (
                                     <div data-grammar-sidebar-copy="true">
-                                        <HeroLabel className={sidebarItemLabelClassName} data-grammar-item-label="true" data-contract="FLOW-4 FONT-2">{item.label}</HeroLabel>
+                                        <HeroLabel className={sidebarItemLabelClassName} data-grammar-item-label="true">{item.label}</HeroLabel>
                                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? itemPresentation.descriptionLines}>{item.description}</HeroDescription>
                                     </div>
                                 )}
@@ -280,7 +276,7 @@ export const Sidebar = ({
                 ])}
             </ListBox>
             {more === undefined ? null : (
-                <div className={sidebarMoreClassName} data-grammar-sidebar-more="true" data-contract="GAP-1 PADDING-3">
+                <div className={sidebarMoreClassName} data-grammar-sidebar-more="true">
                     <Separator />
                     <DropdownMenu
                         rows="nav"
@@ -301,7 +297,7 @@ export const Sidebar = ({
                                 onBlur={() => hideTooltip("focus")}
                             >
                                 <Icon source={moreSource ?? more.source} usage="control" />
-                                {collapsed ? null : <span className={sidebarItemLabelClassName} data-contract="FLOW-4 FONT-2">{moreName}</span>}
+                                {collapsed ? null : <span className={sidebarItemLabelClassName}>{moreName}</span>}
                                 {moreBadgeText === null ? null : <Stand nav={{ kind: "sidebar", isCurrent: moreCurrent !== undefined }}><OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={moreTone}><Badge kind="count" tone={moreTone}>{moreBadgeText}</Badge></span></OverlayCountContext.Provider></Stand>}
                                 {collapsed || moreCurrent === undefined ? null : <span aria-hidden="true" className="starci-core-sidebar-item-trailing" data-grammar-sidebar-more-mark="true"><Icon source={more.source} usage="control" /></span>}
                             </HeroButton>
@@ -309,7 +305,7 @@ export const Sidebar = ({
                     />
                 </div>
             )}
-            {collapsed || footer == null ? null : <div className={sidebarFooterClassName} data-contract="PADDING-3 PADDING-0">{footer}</div>}
+            {collapsed || footer == null ? null : <div className={sidebarFooterClassName}>{footer}</div>}
         </div>
         <AnchoredTooltip id={tooltipId} target={tooltip?.target ?? null} content={tooltip?.label} isOpen={collapsed && tooltip !== null} />
         </>

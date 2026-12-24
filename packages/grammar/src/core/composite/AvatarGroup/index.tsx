@@ -227,7 +227,6 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         <span
             className="starci-core-avatar-cluster"
             data-component="AvatarGroup"
-            data-contract="COLLECTION-3 A11Y-2"
             data-tier="composite"
             data-grammar-avatar-size={size}
             data-grammar-avatar-layout="grid"
@@ -237,7 +236,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         >
             {photo !== undefined ? <Avatar name={label} src={photo} size={size} isDecorative /> : items.length === 0 ? <Avatar name={label} size={size} isDecorative /> : cells.map((cell) => {
                 if (cell.kind === "count") return (
-                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-contract="A11Y-2" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
+                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
                         <OverflowCount count={cell.hidden} text={String(cell.total)} />
                     </span>
                 )
@@ -286,7 +285,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                 ))}
             </AvatarGroupContext.Provider>
             {hidden > 0 ? (
-                <HeroAvatarGroup.Count aria-label={overflowLabel(hidden)} className="starci-core-avatar" data-contract="A11Y-2" data-grammar-avatar-size={size} data-grammar-avatar-count="true" role="img">
+                <HeroAvatarGroup.Count aria-label={overflowLabel(hidden)} className="starci-core-avatar" data-grammar-avatar-size={size} data-grammar-avatar-count="true" role="img">
                     <OverflowCount count={hidden} />
                 </HeroAvatarGroup.Count>
             ) : null}

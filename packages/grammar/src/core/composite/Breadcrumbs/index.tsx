@@ -55,7 +55,6 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
         aria-label={label}
         className="starci-core-breadcrumbs"
         data-component="Breadcrumbs"
-        data-contract="LAYOUT-3 OVERFLOW-3"
         data-tier="composite"
     >
         <HeroBreadcrumbs
@@ -71,7 +70,6 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
                         key={item.id}
                         id={item.id}
                         className="starci-core-breadcrumb"
-                        data-contract="ACTION-3"
                         {...(item.href === undefined || isCurrent ? {} : { href: item.href })}
                     >
                         {item.isLoading === true ? (
@@ -88,7 +86,7 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
                                 data-grammar-current={isCurrent ? "true" : "false"}
                                 data-grammar-crumb={crumb}
                             >
-                                {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-breadcrumb-leading" data-contract="A11Y-2">{item.leading}</span>}
+                                {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-breadcrumb-leading">{item.leading}</span>}
                                 {crumb === "folded" ? <span className="starci-core-breadcrumb-text">{item.label}</span> : item.label}
                             </span>
                         )}

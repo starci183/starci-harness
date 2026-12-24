@@ -3,7 +3,7 @@
 import { createElement } from "react"
 import { useOnTintedGround } from "../../groundContext.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
-import { getLabelClassName, getLabelContract } from "./classNames.js"
+import { getLabelClassName } from "./classNames.js"
 
 /**
  * The document-outline rank a surface's visible name takes. Surfaces default to `3` (a card under
@@ -36,7 +36,6 @@ export const Label = ({ id, children, depth = "top", as = "span", isLoading = fa
         "data-tier": "leaf",
         "data-grammar-label-depth": depth,
         ...(onGround ? { "data-grammar-on-ground": "" } : {}),
-        "data-contract": getLabelContract(depth),
     } as const
 
     return createElement(as, shared, isLoading ? createElement(SkeletonPlaceholder, null, children) : children)

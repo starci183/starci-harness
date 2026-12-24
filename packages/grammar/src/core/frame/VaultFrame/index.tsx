@@ -175,7 +175,6 @@ export const VaultFrame = ({
             className="starci-core-vault-frame"
             data-tier="frame"
             data-component="VaultFrame"
-            data-contract="A11Y-2 OVERFLOW-3 RESPONSIVE-1"
             data-phone={phone ? "true" : "false"}
             data-left={shown.left && !phone ? "open" : "closed"}
             data-right={shown.right && !phone ? "open" : "closed"}

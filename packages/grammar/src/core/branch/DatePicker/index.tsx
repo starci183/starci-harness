@@ -98,7 +98,6 @@ const DatePickerControl = ({
         <HeroDatePicker
             data-tier="branch"
             data-component="DatePicker"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-field starci-core-date-picker"
             {...vendorFieldProps(field)}
             isReadOnly={field.isReadOnly === true}
@@ -121,7 +120,7 @@ const DatePickerControl = ({
             </HeroDateField.Group>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroDatePicker.Popover className="starci-core-date-popover" data-grammar-popover="DatePicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroDatePicker.Popover className="starci-core-date-popover" data-grammar-popover="DatePicker" {...portalProps}>
                 <PickerCalendar />
             </HeroDatePicker.Popover>
         </HeroDatePicker>

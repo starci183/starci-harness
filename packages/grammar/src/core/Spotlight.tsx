@@ -45,7 +45,6 @@ export const Spotlight = ({ children, isActive, onEnd, shape = "rounded", isBloc
         <span
             className={navigationClassName("starci-core-spotlight")}
             data-component="Spotlight"
-            data-contract="MOTION-2"
             data-grammar-spotlight={isOn ? "true" : "false"}
             data-grammar-spotlight-shape={shape}
             data-grammar-spotlight-block={isBlock ? "true" : "false"}

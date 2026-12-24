@@ -130,7 +130,7 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
     const title = phase === "over" ? labels.dropTo(target) : phase === "rejected" ? labels.rejectedTitle : labels.title
     const textTone = phase === "over" ? "info" : phase === "rejected" ? "danger" : undefined
     return (
-        <div data-tier="ext" data-component="Dropzone" data-contract="A11Y-1 FEEDBACK-1 FOCUS-5" className="starci-core-dropzone">
+        <div data-tier="ext" data-component="Dropzone" className="starci-core-dropzone">
             <div
                 {...zoneProps}
                 className="starci-core-dropzone-zone"

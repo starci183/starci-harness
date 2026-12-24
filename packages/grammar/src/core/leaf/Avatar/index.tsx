@@ -270,7 +270,7 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
     const { plate, style } = avatarToneProps(tone)
     if (isLoading) return (
         <span aria-hidden="true" className={"starci-core-avatar starci-core-avatar-skeleton"}
-            data-component="Avatar" data-contract="STATE-8" data-tier="leaf" data-grammar-avatar-size={size}
+            data-component="Avatar" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true"
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
             {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})} {...raisedAttr}>
@@ -281,7 +281,7 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
     const hasStatus = status !== undefined
     const avatar = (
         <HeroAvatar {...avatarA11yProps(name, isInteractive || isDecorative, kind)} className={avatarClassName}
-            data-component="Avatar" data-contract="A11Y-2" data-tier="leaf" data-grammar-avatar-size={size}
+            data-component="Avatar" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-avatar-kind={kind} data-grammar-current={isCurrent ? "true" : "false"}
             data-grammar-avatar-tone={plate}
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}

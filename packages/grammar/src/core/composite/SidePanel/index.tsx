@@ -52,7 +52,7 @@ export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "S
         row.current?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(next.id)}"]`)?.focus()
     }
     return (
-        <div className="starci-core-side-panel" data-tier="composite" data-component="SidePanel" data-contract="A11Y-2 FOCUS-1 OVERFLOW-3">
+        <div className="starci-core-side-panel" data-tier="composite" data-component="SidePanel">
             <div ref={row} className="starci-core-side-panel-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
                 {tabs.map((tab) => {
                     const isActive = tab.id === active?.id

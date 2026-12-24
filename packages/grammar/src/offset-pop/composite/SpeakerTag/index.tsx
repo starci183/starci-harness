@@ -25,7 +25,6 @@ const SpeakerTagInner = ({ name, src, time, isAgent = false, agentLabel, isLoadi
         className="starci-offset-pop-speaker"
         data-component="SpeakerTag"
         data-tier="composite"
-        data-contract="A11Y-2 STATE-8"
         {...(isLoading ? { "data-grammar-skeleton": "true", "aria-hidden": true } : {})}
     >
         <Avatar name={name} {...(src === undefined ? {} : { src })} {...(isAgent ? { kind: "agent" as const } : {})} isDecorative isLoading={isLoading} />

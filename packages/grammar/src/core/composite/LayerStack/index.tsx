@@ -47,7 +47,6 @@ const LayerStackInner = ({ label, layers, spread = 1, activeId, isLoading = fals
                 className="starci-core-layer-stack"
                 data-component="LayerStack"
                 data-tier="composite"
-                data-contract="STATE-8"
                 data-loading="true"
                 role="img"
                 aria-label={label}
@@ -62,7 +61,6 @@ const LayerStackInner = ({ label, layers, spread = 1, activeId, isLoading = fals
             className="starci-core-layer-stack"
             data-component="LayerStack"
             data-tier="composite"
-            data-contract="MOTION-1 MOTION-2 MOTION-3 A11Y-2"
             data-grammar-layer-stack-spread={open >= 1 ? "full" : open <= 0 ? "packed" : "moving"}
             data-grammar-layer-stack-active={hasActive ? "true" : undefined}
             role="img"

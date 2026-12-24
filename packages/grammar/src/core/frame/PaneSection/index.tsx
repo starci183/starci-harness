@@ -82,9 +82,8 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
         "aria-busy": isLoading ? true : undefined,
         "data-grammar-loading-region": isLoading ? "true" : undefined,
     }
-    const contract = gap === "row" ? "PADDING-4 GAP-3" : gap === "section" ? "PADDING-4 GAP-4" : "PADDING-4 GAP-2"
     if (scroll === undefined) {
-        return createElement(as, { ...shared, className: "starci-core-pane-section", "data-contract": contract }, children)
+        return createElement(as, { ...shared, className: "starci-core-pane-section" }, children)
     }
     return (
         <VerticalScrollRegionPart
@@ -95,7 +94,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
             {...(scroll.align === undefined || scroll.align === "start" ? {} : { "data-grammar-pane-section-scroll-align": scroll.align })}
             isScrollable
         >
-            {createElement(as, { className: "starci-core-pane-section-content", "data-contract": contract }, children)}
+            {createElement(as, { className: "starci-core-pane-section-content" }, children)}
         </VerticalScrollRegionPart>
     )
 }

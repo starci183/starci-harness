@@ -25,7 +25,6 @@ export const FigureFrame = ({ children, caption, label, source, id }: FigureFram
         className="starci-core-figure-frame"
         data-component="FigureFrame"
         data-tier="frame"
-        data-contract="HIERARCHY-3 A11Y-2"
     >
         <div className="starci-core-figure-frame-content">{children}</div>
         <figcaption className="starci-core-figure-frame-caption">

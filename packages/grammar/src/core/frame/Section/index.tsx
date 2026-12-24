@@ -170,7 +170,7 @@ const listRows = (props: ListSection, isLoading: boolean) => {
  * the row's full width. A list's filter and a region's are this one row.
  */
 export const FilterRow = ({ filter, isLoading }: { readonly filter: ReactNode; readonly isLoading: boolean }) => filter === undefined ? null : (
-    <div className="starci-core-section-filter" data-contract="GAP-2">
+    <div className="starci-core-section-filter">
         <PaneHostContext.Provider value="section-filter">
             <SectionFilterContext.Provider value={true}>
                 {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
@@ -195,7 +195,6 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
                     data-grammar-list="true"
                     {...(list.layout === "keyValue" || list.layout === "suggestions" || list.layout === "settings" ? { "data-grammar-list-layout": list.layout } : {})}
                     {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
-                    data-contract="MARGIN-0 PADDING-0 GAP-0"
                 >
                     <Stand isRaised list={{ layout: list.layout ?? "rows" }}>{listRows(list, isLoading)}</Stand>
                 </Rows>
@@ -269,7 +268,6 @@ export const Section = (props: SectionProps) => {
             data-grammar-skeleton={isLoading ? "true" : undefined}
             data-grammar-section-fill={props.fill === true ? "true" : undefined}
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
-            data-contract="GAP-3 MARGIN-0 PADDING-0"
         >
             {sectionRole === undefined ? content : (
                 <div className="starci-core-section-role-inner">

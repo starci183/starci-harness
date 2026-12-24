@@ -192,7 +192,7 @@ const FenceOf = (props: { readonly node: CodeNode; readonly context: Context }) 
     }
     const action = <CopyAction code={node.value} copyLabel={context.labels.copy} copiedLabel={context.labels.copied} copyErrorLabel={context.labels.copyError} />
     return (
-        <div className="starci-core-code-block" data-component="CodeBlock" data-tier="frame" data-contract="OVERFLOW-4" data-grammar-code-collapsed="false">
+        <div className="starci-core-code-block" data-component="CodeBlock" data-tier="frame" data-grammar-code-collapsed="false">
             {language === undefined ? null : (
                 <div className="starci-core-code-block-head">
                     <span className="starci-core-code-block-title"><Badge>{language}</Badge></span>

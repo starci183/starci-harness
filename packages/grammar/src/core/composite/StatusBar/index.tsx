@@ -52,7 +52,7 @@ const StatusItem = ({ item }: { readonly item: StatusBarItem }) => {
  * Contract: A11Y-2, STATE-1.
  */
 export const StatusBar = withRegionInert(({ start = [], end = [], label = "Status" }: StatusBarProps) => (
-    <div className="starci-core-status-bar" data-tier="composite" data-component="StatusBar" data-contract="A11Y-2 STATE-1" role="status" aria-live="polite" aria-label={label}>
+    <div className="starci-core-status-bar" data-tier="composite" data-component="StatusBar" role="status" aria-live="polite" aria-label={label}>
         <ul className="starci-core-status-bar-group">
             {start.map((item) => (
                 <StatusItem key={item.id} item={item} />

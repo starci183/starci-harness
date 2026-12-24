@@ -103,7 +103,6 @@ const LinkInner = ({
             className="starci-core-link"
             data-component="Link"
             {...(onAccent ? { "data-grammar-on-accent": "true" } : {})}
-            data-contract="ACTION-3 FOCUS-1"
             data-tier="leaf"
             data-grammar-link-kind={kind}
             data-grammar-link-variant={media === undefined ? variant : "inline"}

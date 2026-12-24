@@ -70,7 +70,6 @@ export const Form = ({
         <HeroForm
             data-tier="frame"
             data-component="Form"
-            data-contract="FEEDBACK-1 ACTION-1 ACTION-2"
             data-grammar-pending={isPending ? "true" : "false"}
             data-grammar-disabled={isDisabled ? "true" : "false"}
             data-grammar-form-layout={layout}

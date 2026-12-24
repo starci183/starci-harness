@@ -119,7 +119,6 @@ const BadgeInner = (props: BadgeProps) => {
                 data-tier="leaf"
                 data-component="Badge"
                 data-kind="count"
-                data-contract="TRUTH-1"
                 data-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
                 {...(countHost === "overlay" ? { "data-grammar-overlay-count": "true" } : {})}
@@ -141,7 +140,6 @@ const BadgeInner = (props: BadgeProps) => {
             <Chip
                 data-tier="leaf"
                 data-component="Badge"
-                data-contract="TRUTH-1"
                 data-grammar-badge-dot="true"
                 data-grammar-badge-live={isLive ? "true" : undefined}
                 data-grammar-on-edge={onEdge ? "true" : undefined}
@@ -172,7 +170,6 @@ const BadgeInner = (props: BadgeProps) => {
         <Chip
             data-tier="leaf"
             data-component="Badge"
-            data-contract="TRUTH-1"
             data-tone={tone}
             data-grammar-on-edge={onEdge ? "true" : undefined}
             data-loading={isLoading ? "true" : "false"}

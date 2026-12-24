@@ -72,7 +72,7 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
     const moreGroups: ReadonlyArray<SidebarGroup> = more === undefined ? [] : (more.groups ?? [{ id: "more", items: more.items ?? [] }])
     const moreIsCurrent = selectedKey !== undefined && moreGroups.some((group) => group.items.some((item) => item.id === selectedKey))
     return (
-        <div data-tier="frame" data-component="BottomNav" data-contract="FE-APP-SHELL-4 A11Y-2 BOUNDARY-1" className="starci-core-bottom-nav">
+        <div data-tier="frame" data-component="BottomNav" className="starci-core-bottom-nav">
             <ul className="starci-core-bottom-nav-list" data-grammar-bottom-nav-places={places}>
                 {items.map((item) => {
                     const isCurrent = selectedKey === item.id

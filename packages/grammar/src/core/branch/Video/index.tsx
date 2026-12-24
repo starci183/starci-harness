@@ -341,7 +341,6 @@ const VideoInner = ({
             className="starci-core-video-root"
             data-component="Video"
             data-tier="branch"
-            data-contract="A11Y-1 A11Y-2 STATE-1 STATE-2 MOTION-1 MOTION-2"
             data-grammar-video-ratio={ratio}
             data-grammar-video-status={status}
             data-grammar-video-controls={showControls ? "true" : "false"}
@@ -406,7 +405,6 @@ const VideoInner = ({
                         animationType="shimmer"
                         aria-hidden="true"
                         className="starci-core-skeleton starci-core-video-skeleton"
-                        data-contract="STATE-2 MOTION-2"
                     />
                 ) : null}
                 {failed ? (

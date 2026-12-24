@@ -33,7 +33,6 @@ export const Inset = ({ children, label, isLoading: ownLoading }: InsetProps) =>
             {...(inBubbleBody ? { "data-grammar-bubble-body": bubble.side, "data-grammar-bubble-card": bubble.isCard ? "true" : "false" } : {})}
             data-component="Inset"
             data-tier="frame"
-            data-contract="INSET-NESTED STATE-8"
             role="group"
             {...(label === undefined ? {} : { "aria-labelledby": labelId })}
             {...(isLoading && !ownsBusy ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}

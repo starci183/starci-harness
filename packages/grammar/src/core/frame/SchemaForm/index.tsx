@@ -437,7 +437,6 @@ export const SchemaForm = (props: SchemaFormProps) => {
             aria-label={label}
             data-tier="frame"
             data-component="SchemaForm"
-            data-contract="FEEDBACK-1 STATE-8"
             className="starci-core-schema-form"
             data-layout={layout}
             {...(readOnly ? { "data-grammar-readonly": "true" } : {})}

@@ -47,7 +47,6 @@ export const FormGrid = ({ children, columns = 2, gap = "section" }: FormGridPro
         <div
             data-tier="frame"
             data-component="FormGrid"
-            data-contract="RESPONSIVE-1"
             data-grammar-form-grid-columns={String(columns)}
             data-grammar-form-grid-gap={gap}
             className="starci-core-form-grid"

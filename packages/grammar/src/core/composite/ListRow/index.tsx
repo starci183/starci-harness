@@ -186,7 +186,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const skeletonActions = (
         <span className="starci-core-list-row-actions">
             {/* A control loads in its own slot, laid out unseen, so it stands where the loaded one does at every width; so does a button whose words are known, and one without takes the button's bone. */}
-            {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2"><SkeletonPlaceholder shape="block">{row.control}</SkeletonPlaceholder></span>}
+            {row.control == null ? null : <span className="starci-core-list-row-control"><SkeletonPlaceholder shape="block">{row.control}</SkeletonPlaceholder></span>}
             {isMenuOnly || (row.control != null && row.action === undefined) ? null
                 : row.action === undefined || row.action.label.trim() === "" ? <span className="starci-core-list-row-skeleton-action"><Skeleton shape="button" width="100%" /></span>
                 : <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-command="true"><SkeletonPlaceholder shape="block"><RowAction action={row.action} /></SkeletonPlaceholder></span>}
@@ -194,8 +194,8 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
         </span>
     )
     const actions = (
-        <span className="starci-core-list-row-actions" data-contract="GAP-2" {...(row.actionsInert === true ? { "data-grammar-actions-inert": "true", inert: true } : {})}>
-            {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2">{row.control}</span>}
+        <span className="starci-core-list-row-actions" {...(row.actionsInert === true ? { "data-grammar-actions-inert": "true", inert: true } : {})}>
+            {row.control == null ? null : <span className="starci-core-list-row-control">{row.control}</span>}
             {row.action === undefined ? null : <RowAction action={row.action} />}
             {row.menu === undefined ? null : (
                 <DropdownMenu
@@ -243,7 +243,6 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(row.diff === undefined ? {} : { "data-grammar-diff-skeleton": row.diff })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}
-                data-contract="GAP-3 PADDING-4 BOUNDARY-3 STATE-8"
             >
                 {hasLeading || row.diff !== undefined ? (
                     <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? "md" : "md"}>
@@ -252,7 +251,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                     </span>
                 ) : null}
-                <span className="starci-core-list-row-copy" data-contract="GAP-1">
+                <span className="starci-core-list-row-copy">
                     {/* The diff label's line loads as a skeleton line of the label's own type, so the loading block is the loaded block's box (0.55.0). */}
                     {row.diff === undefined ? null : <span className="starci-core-list-row-diff-label"><Skeleton shape="text" /></span>}
                     <span className="starci-core-list-row-title"><span className="starci-core-list-row-name"><Skeleton shape="text" /></span></span>
@@ -273,7 +272,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 ) : null}
                 {chevronOnly ? <span className="starci-core-list-row-actions"><RowChevron /></span> : null}
                 {hasActions && !isFoot ? skeletonActions : null}
-                {row.detail == null ? null : <div className="starci-core-list-row-detail" data-contract="GAP-3">{row.detail}</div>}
+                {row.detail == null ? null : <div className="starci-core-list-row-detail">{row.detail}</div>}
                 {hasActions && isFoot ? skeletonActions : null}
             </li>
             </Stand>
@@ -314,7 +313,6 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(isCarried === true ? { "data-grammar-board-carried": "", "aria-hidden": true, inert: true } : {})}
                 {...(rowFocusable ? { tabIndex: 0, ...pressKeys, ...describedBy(dragDom?.props["aria-describedby"], drag?.keyHint === undefined ? undefined : hintId) } : {})}
                 data-grammar-row-id={row.id}
-                data-contract="GAP-3 PADDING-4 BOUNDARY-3"
             >
                 {drag?.keyHint === undefined ? null : <span id={hintId} hidden>{drag.keyHint}</span>}
                 {drag === undefined ? null : <span className="starci-core-list-row-grip" aria-hidden="true"><Icon source={HeroGripVertical} usage="text" /></span>}
@@ -324,7 +322,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         {row.leading !== undefined ? <Leading leading={row.leading} /> : hasMark ? <StateMark state={state} /> : null}
                     </span>
                 )}
-                <span className="starci-core-list-row-copy" data-contract="GAP-1">
+                <span className="starci-core-list-row-copy">
                     {/* The diff label is visible text over the value (0.55.0), read once before it; it is never struck through. */}
                     {row.diff === undefined ? null : <span className="starci-core-list-row-diff-label" data-grammar-diff-label="true">{row.diffLabel ?? DIFF_LABELS[row.diff]}</span>}
                     <span className="starci-core-list-row-title">
@@ -348,24 +346,24 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         />
                         {row.emphasis === "unread" ? <span className="starci-core-list-row-unread" data-grammar-unread-dot="true" aria-hidden="true" /> : null}
                     </span>
-                    {row.description === undefined ? null : <span className="starci-core-list-row-description" data-contract="TONE-2 FONT-2" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{keepUnit(row.description)}</span>}
+                    {row.description === undefined ? null : <span className="starci-core-list-row-description" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{keepUnit(row.description)}</span>}
                     {row.diff !== "changed" || row.change === undefined ? null : <span className="starci-core-list-row-change" data-grammar-diff-change="true">{row.change.from} <Icon source={glyphSource("arrow-end")} usage="control" /> {row.change.to}</span>}
                 </span>
                 {row.value == null ? null : <span className="starci-core-list-row-value" data-grammar-row-value="true">{row.value}</span>}
                 {hasTrail ? (
-                    <span className="starci-core-list-row-trail" data-contract="GAP-2">
-                        {row.meta === undefined ? null : <span className="starci-core-list-row-meta" data-tone={row.meta.tone ?? "muted"} data-contract="FONT-2">{row.meta.text}</span>}
+                    <span className="starci-core-list-row-trail">
+                        {row.meta === undefined ? null : <span className="starci-core-list-row-meta" data-tone={row.meta.tone ?? "muted"}>{row.meta.text}</span>}
                         {row.badges === undefined ? null : (
-                            <span className="starci-core-list-row-badges" data-contract="GAP-2">
+                            <span className="starci-core-list-row-badges">
                                 {row.badges.map((badge) => <RowBadge key={badge.label} badge={badge} />)}
                             </span>
                         )}
                         {hasChevron ? <RowChevron /> : null}
                     </span>
                 ) : null}
-                {chevronOnly ? <span className="starci-core-list-row-actions" data-contract="GAP-2"><RowChevron /></span> : null}
+                {chevronOnly ? <span className="starci-core-list-row-actions"><RowChevron /></span> : null}
                 {hasActions && !isFoot ? actions : null}
-                {row.detail == null ? null : <div className="starci-core-list-row-detail" data-contract="GAP-3">{row.detail}</div>}
+                {row.detail == null ? null : <div className="starci-core-list-row-detail">{row.detail}</div>}
                 {/* foot (0.55.1): the commands follow the detail in the reading and focus order, on a row of their own */}
                 {hasActions && isFoot ? actions : null}
             </li>

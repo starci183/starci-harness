@@ -66,34 +66,33 @@ const hidden = (isLoading: boolean) => (isLoading ? { "aria-hidden": true } as c
  */
 export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, action, isLoading, headingId, level }: HeadDrawing) => {
     const countPart = count === undefined || isLoading ? null : (
-        <span key="count" className="starci-core-section-count" data-grammar-section-count={count} {...(isAttention === true ? { "data-grammar-attention": "true" } : {})} data-contract="TONE-2">{count}</span>
+        <span key="count" className="starci-core-section-count" data-grammar-section-count={count} {...(isAttention === true ? { "data-grammar-attention": "true" } : {})}>{count}</span>
     )
     const factPart = fact === undefined || isLoading ? null : (
-        <span key="fact" className="starci-core-section-count" data-grammar-section-count={fact} data-grammar-section-fact="true" data-contract="TONE-2">{fact}</span>
+        <span key="fact" className="starci-core-section-count" data-grammar-section-count={fact} data-grammar-section-fact="true">{fact}</span>
     )
     return (
         <div
             className="starci-core-section-header"
-            data-contract="GAP-2"
             data-grammar-section-header="true"
             data-grammar-section-has-eyebrow={eyebrow === undefined ? undefined : "true"}
         >
-            <div className="starci-core-section-header-copy" data-contract="GAP-1">
+            <div className="starci-core-section-header-copy">
                 {eyebrow === undefined ? null : (
-                    <span className="starci-core-section-eyebrow" data-contract="FONT-2 TONE-2" {...hidden(isLoading)}>
+                    <span className="starci-core-section-eyebrow" {...hidden(isLoading)}>
                         {isLoading ? <SkeletonPlaceholder>{eyebrow}</SkeletonPlaceholder> : eyebrow}
                     </span>
                 )}
                 {createElement(
                     `h${level}`,
-                    { className: "starci-core-section-title", id: headingId, "data-contract": "MARGIN-0 FLOW-3" },
+                    { className: "starci-core-section-title", id: headingId },
                     <span key="text" className="starci-core-section-title-text">{title}</span>,
                     countPart,
                     factPart,
                 )}
             </div>
             {meta === undefined ? null : (
-                <div className="starci-core-section-meta" data-contract="FONT-1 TONE-2" {...hidden(isLoading)}>
+                <div className="starci-core-section-meta" {...hidden(isLoading)}>
                     {isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}
                 </div>
             )}
@@ -110,7 +109,7 @@ export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, ac
 export const SectionCaption = ({ lines, isLoading }: { readonly lines: ReadonlyArray<string | undefined>; readonly isLoading: boolean }) => (
     <>
         {lines.map((line, index) => line === undefined ? null : (
-            <p key={index} className="starci-core-section-caption" data-contract="TONE-2 FONT-2" {...hidden(isLoading)}>
+            <p key={index} className="starci-core-section-caption" {...hidden(isLoading)}>
                 {isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}
             </p>
         ))}

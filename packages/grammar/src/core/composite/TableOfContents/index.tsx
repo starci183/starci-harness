@@ -165,7 +165,6 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
         className: "starci-core-toc",
         "data-component": "TableOfContents",
         "data-tier": "composite",
-        "data-contract": "A11Y-2 FOCUS-1 STATE-7",
         "aria-label": title,
         style: { insetBlockStart: offset },
     } as const

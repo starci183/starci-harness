@@ -19,7 +19,6 @@ export const LeadingNumber = (props: LeadingNumberProps) => (
         data-component="LeadingNumber"
         data-grammar-number-format={props.format ?? "ordinal"}
         data-tier="leaf"
-        data-contract="FONT-2 TONE-2"
     >
         {props.format === "hash" ? `#${props.position}` : `${props.position}.`}
     </span>

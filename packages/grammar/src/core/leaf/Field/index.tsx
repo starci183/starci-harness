@@ -107,7 +107,7 @@ export const FieldDescription = ({ children }: { readonly children?: ReactNode }
  * and is referenced by the control's `aria-describedby` only while the control is invalid.
  */
 export const FieldErrorText = ({ children }: { readonly children?: ReactNode }) => (
-    <HeroFieldError className="starci-core-field-error" data-grammar-field-error="true" data-contract="FEEDBACK-1">
+    <HeroFieldError className="starci-core-field-error" data-grammar-field-error="true">
         {(validation) => children ?? validation.validationErrors.join(" ")}
     </HeroFieldError>
 )
@@ -128,7 +128,7 @@ const INVALID_NOW = Object.freeze({
  */
 export const StaticFieldError = ({ id, children }: { readonly id: string, readonly children?: ReactNode }) => (
     <FieldErrorContext.Provider value={INVALID_NOW}>
-        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true" data-contract="FEEDBACK-1">{children}</HeroFieldError>
+        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true">{children}</HeroFieldError>
     </FieldErrorContext.Provider>
 )
 
@@ -236,7 +236,6 @@ const FieldControl = ({
         <div
             data-tier="leaf"
             data-component="Field"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-field"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
         >
@@ -350,7 +349,6 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
             data-grammar-skeleton="true"
             data-loading="true"
             data-row={isRow ? "true" : undefined}
-            data-contract="A11Y-1 STATE-8"
             aria-hidden={regionBusy ? "true" : undefined}
             {...(regionBusy ? {} : { "aria-busy": "true" })}
             inert

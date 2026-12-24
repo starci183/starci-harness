@@ -105,7 +105,6 @@ export const Hero = ({
             data-tier="composite"
             data-component="Hero"
             data-has-media={hasMedia ? "true" : "false"}
-            data-contract="FONT-6 GAP-3 GAP-4 GAP-5 STATE-8"
             className="starci-core-hero"
             {...(isLoading ? { "data-loading": "true", "aria-busy": "true" } : {})}
         >

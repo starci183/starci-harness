@@ -149,7 +149,7 @@ export const Sidenotes = ({ children, notes, title, foldLabel, narrow = "fold" }
 
     return (
         <SidenotesContext.Provider value={context}>
-            <div ref={frame} className="starci-core-sidenotes" data-component="Sidenotes" data-tier="frame" data-contract="A11Y-2 FOCUS-1">
+            <div ref={frame} className="starci-core-sidenotes" data-component="Sidenotes" data-tier="frame">
                 <div className="starci-core-sidenotes-grid">
                     <div className="starci-core-sidenotes-main">
                         {children}

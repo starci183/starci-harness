@@ -241,7 +241,6 @@ const TagGroupControl = ({
         {...(reorderable ? { "data-grammar-tag-reorderable": "true" } : {})}
         className="starci-core-tag-group"
         data-component="TagGroup"
-        data-contract="STATE-1"
         data-tier="composite"
         data-grammar-tag-removable={onRemove === undefined ? "false" : "true"}
         selectionMode="none"
@@ -250,15 +249,13 @@ const TagGroupControl = ({
     >
         <HeroTagGroup.List
             className="starci-core-tag-list"
-            data-contract="FOCUS-2"
-            {...(emptyContent === undefined ? {} : { renderEmptyState: () => <span className="starci-core-tag-empty" data-contract="STATE-3" data-grammar-tag-empty="true">{emptyContent}</span> })}
+            {...(emptyContent === undefined ? {} : { renderEmptyState: () => <span className="starci-core-tag-empty" data-grammar-tag-empty="true">{emptyContent}</span> })}
         >
             {items.map((item) => (
                 <HeroTag
                     key={item.id}
                     id={item.id}
                     className="starci-core-tag"
-                    data-contract="FOCUS-1"
                     data-grammar-tag="true"
                     data-grammar-tag-id={item.id}
                     {...(reorderable ? { "data-grammar-tag-dragging": draggingId === item.id ? "true" : "false", "data-grammar-tag-drop-target": dropTargetId === item.id && draggingId !== item.id ? "true" : "false" } : {})}
@@ -269,11 +266,11 @@ const TagGroupControl = ({
                 >
                     {({ isSelected, allowsRemoving }) => <>
                         <span className="starci-core-tag-label" data-grammar-tag-label="true" data-grammar-selected={isSelected ? "true" : "false"}>
-                            {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-tag-leading" data-contract="A11Y-2">{item.leading}</span>}
+                            {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-tag-leading">{item.leading}</span>}
                             {item.label}
                             {item.isOff === true && item.offLabel !== undefined ? <span className="starci-core-visually-hidden" data-grammar-tag-off-label="true">{`, ${item.offLabel}`}</span> : null}
                         </span>
-                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-contract="A11Y-2" data-grammar-tag-remove="true"><HeroXMark aria-hidden="true" data-slot="close-button-icon" /></HeroTag.RemoveButton> : null}
+                        {allowsRemoving ? <HeroTag.RemoveButton aria-label={removeLabel?.(item.label) ?? item.label} className="starci-core-tag-remove" data-grammar-tag-remove="true"><HeroXMark aria-hidden="true" data-slot="close-button-icon" /></HeroTag.RemoveButton> : null}
                     </>}
                 </HeroTag>
             ))}
@@ -283,7 +280,6 @@ const TagGroupControl = ({
     const addControl = onAdd === undefined || addLabel === undefined ? null : (
         <HeroButton
             data-grammar-tag-add="true"
-            data-contract="A11Y-2"
             data-size="md"
             data-action-pending={isAddPending ? "true" : "false"}
             aria-busy={isAddPending || undefined}

@@ -34,7 +34,6 @@ export const GrammarRoot = ({ navigate, useHref, ...props }: GrammarRootProps) =
     <div
         {...props}
         className={"grammar-common-root"}
-        data-contract="COLOR-5"
         data-grammar="common"
         data-component="GrammarRoot"
         data-tier="frame"

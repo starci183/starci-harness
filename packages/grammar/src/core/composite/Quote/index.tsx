@@ -49,7 +49,6 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
                 className="starci-core-quote"
                 {...bubbleAttr}
                 data-component="Quote"
-                data-contract="INSET-NESTED STATE-8"
                 data-grammar-skeleton="true"
                 data-grammar-quote-nested={isNested ? "true" : undefined}
                 data-tier="composite"
@@ -64,7 +63,6 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             className="starci-core-quote"
                 {...bubbleAttr}
             data-component="Quote"
-            data-contract="INSET-NESTED STATE-8"
             data-grammar-quote-nested={isNested ? "true" : undefined}
             data-tier="composite"
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}

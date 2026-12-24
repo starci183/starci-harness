@@ -67,7 +67,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
         onClose(tab.id)
     }
     return (
-        <div className="starci-core-note-tabs" data-tier="composite" data-component="NoteTabs" data-contract="A11Y-2 FOCUS-1 OVERFLOW-4">
+        <div className="starci-core-note-tabs" data-tier="composite" data-component="NoteTabs">
             <div ref={list} className="starci-core-note-tabs-list" role="tablist" aria-label={label}>
                 {tabs.map((tab, index) => {
                     const isActive = tab.id === activeId

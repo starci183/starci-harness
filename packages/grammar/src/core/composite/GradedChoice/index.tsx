@@ -157,7 +157,6 @@ const GradedChoiceInner = (props: GradedChoiceProps) => {
             className="starci-core-graded-choice"
             data-component="GradedChoice"
             data-tier="composite"
-            data-contract="A11Y-2 FOCUS-1 STATE-7"
             data-grammar-graded-solved={isSolved ? "true" : "false"}
             data-grammar-graded-grading={isServer ? "server" : "local"}
             aria-busy={pendingId === undefined ? undefined : true}

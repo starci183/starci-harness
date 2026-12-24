@@ -160,7 +160,6 @@ const CopyFieldControl = (props: CopyFieldProps) => {
         <div
             data-tier="branch"
             data-component="CopyField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-8"
             className="starci-core-field starci-core-copy-field"
             data-grammar-copy-masked={props.masked === true ? "true" : "false"}
             data-grammar-copy-state={isLoading ? "idle" : state}
@@ -214,7 +213,6 @@ const CopyFieldControl = (props: CopyFieldProps) => {
                         disabled={isDisabled}
                         {...(failed ? { "aria-describedby": errorId } : {})}
                         {...(state === "pending" ? { "aria-busy": true } : {})}
-                        data-contract="TONE-2"
                         data-copied={state === "copied" ? "true" : "false"}
                         data-grammar-copy-action="true"
                         {...(failed ? { "data-grammar-copy-failed": "true" } : {})}

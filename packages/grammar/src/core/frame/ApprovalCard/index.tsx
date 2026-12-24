@@ -72,7 +72,7 @@ export const ApprovalCard = ({ title, meta, schema, value, editable = [], onSave
         </>
     )
     return (
-        <div data-tier="frame" data-component="ApprovalCard" data-contract="SURFACE-2" data-grammar-approval-state={isEditing ? "editing" : "ready"} className="starci-core-approval-card">
+        <div data-tier="frame" data-component="ApprovalCard" data-grammar-approval-state={isEditing ? "editing" : "ready"} className="starci-core-approval-card">
             <SurfaceCard
                 label={title}
                 {...(meta === undefined ? {} : { fact: meta })}

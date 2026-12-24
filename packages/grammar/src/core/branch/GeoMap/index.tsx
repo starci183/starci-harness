@@ -358,7 +358,6 @@ export const GeoMap = ({ label, points, labels, tiles, empty, height, defaultVie
             <div
                 data-tier="branch"
                 data-component="GeoMap"
-                data-contract="STATE-8"
                 className="starci-core-geomap"
                 data-loading="true"
                 {...(ownsBusy ? {} : { "aria-busy": true })}
@@ -374,7 +373,7 @@ export const GeoMap = ({ label, points, labels, tiles, empty, height, defaultVie
         )
     }
     return (
-        <div data-tier="branch" data-component="GeoMap" data-contract="FOCUS-2 STATE-8" className="starci-core-geomap">
+        <div data-tier="branch" data-component="GeoMap" className="starci-core-geomap">
             <GeoMapSurface label={label} points={points} labels={labels} {...(tiles === undefined ? {} : { tiles })} {...(height === undefined ? {} : { height })} {...(defaultView === undefined ? {} : { defaultView })} {...(onSelect === undefined ? {} : { onSelect })} />
         </div>
     )

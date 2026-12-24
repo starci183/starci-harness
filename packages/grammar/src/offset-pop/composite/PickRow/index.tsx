@@ -57,7 +57,6 @@ const PickRowInner = ({ label, options, value, onValueChange, isDisabled = false
         <HeroButton
             data-tier="composite"
             data-component="PickRow"
-            data-contract="A11Y-1 A11Y-2"
             data-loading={isLoading ? "true" : "false"}
             className="starci-offset-pick-row"
             variant="tertiary"

@@ -68,7 +68,6 @@ const DescriptionListInner = (props: DescriptionListProps) => {
         <dl
             className="starci-core-description-list"
             data-component="DescriptionList"
-            data-contract="HIERARCHY-3 TRUTH-1"
             data-tier="composite"
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
             data-grammar-description-layout={layout}

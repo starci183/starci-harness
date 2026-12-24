@@ -164,7 +164,6 @@ const SelectControl = ({
         <HeroSelect
             data-tier="branch"
             data-component="Select"
-            data-contract="A11Y-1 STATE-1 STATE-6"
             className="starci-core-select"
             data-grammar-select-appearance={appearance}
             {...(inSectionFilter ? { "data-grammar-in-section-filter": "true" } : {})}
@@ -196,7 +195,7 @@ const SelectControl = ({
             </HeroSelect.Trigger>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroSelect.Popover className="starci-core-list-popover" data-grammar-popover="Select" data-contract="LAYOUT-4" {...portalProps}><LoadingScope isLoading={false}>
+            <HeroSelect.Popover className="starci-core-list-popover" data-grammar-popover="Select" {...portalProps}><LoadingScope isLoading={false}>
                 <HeroListBox className="starci-core-list">
                     <ListOptions options={options} />
                 </HeroListBox>

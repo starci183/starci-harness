@@ -87,7 +87,6 @@ const SwitchControl = ({ value, isSelected, defaultSelected, onSelectedChange, k
     <HeroSwitch
         data-tier="leaf"
         data-component="Switch"
-        data-contract="A11Y-1 STATE-1"
         data-grammar-switch-size={look}
         data-grammar-switch-kind={look === "compact" ? "compact" : "toggle"}
         data-grammar-switch-labelled={field.isLabelHidden === true ? "false" : "true"}

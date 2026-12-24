@@ -557,7 +557,6 @@ export const DataTable = <Row extends DataTableRow>({
                     aria-label={label}
                     {...(hasEditors ? { keyboardNavigationBehavior: "tab" as const } : getCellInteraction === undefined ? {} : { keyboardNavigationBehavior: "arrow" as const })}
                     className="starci-core-data-table-content"
-                    data-contract="FOCUS-2 STATE-1"
                     selectionMode={isLoading ? "none" : selectionMode}
                     {...(showTotals || openIds.length > 0 ? { disabledKeys: [...(showTotals ? [TOTALS_ID] : []), ...openIds.map((id) => `${DETAIL_PREFIX}${id}`)] } : {})}
                     // A detail holds real controls: its row leaves selection but the arrows still reach it.
@@ -606,7 +605,7 @@ export const DataTable = <Row extends DataTableRow>({
                         className="starci-core-data-table-body"
                         renderEmptyState={() => failed
                             ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div>
-                            : <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div>}
+                            : <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div>}
                     >
                         {skeletonRows.map((row) => (
                             <HeroTable.Row key={row.id} id={row.id} ref={hideFromAssistiveTechnology} className="starci-core-data-table-row" data-grammar-table-row="true" data-grammar-skeleton="true" data-grammar-selected="false">
@@ -630,7 +629,6 @@ export const DataTable = <Row extends DataTableRow>({
                                 key={row.id}
                                 id={row.id}
                                 className="starci-core-data-table-row"
-                                data-contract="FOCUS-1"
                                 data-grammar-table-row="true"
                                 {...(openIds.includes(row.id) ? { "data-grammar-table-row-open": "true" } : {})}
                                 {...(row.href === undefined ? {} : { href: row.href })}
@@ -865,7 +863,7 @@ export const DataTable = <Row extends DataTableRow>({
                 )}
             </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
-            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
+            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined
                 ? <div key={`group-${group.id}`} role="presentation" className="starci-core-data-table-list-group"><span>{group.label}</span>{group.fact === undefined ? null : <span>{group.fact}</span>}</div>
                 : row === undefined ? null : listRow(row))}
@@ -959,7 +957,7 @@ export const DataTable = <Row extends DataTableRow>({
                 )}
             </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
-            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
+            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined
                 ? <div key={`group-${group.id}`} role="presentation" className="starci-core-data-table-list-group"><span>{group.label}</span>{group.fact === undefined ? null : <span>{group.fact}</span>}</div>
                 : row === undefined ? null : cardRow(row))}
@@ -1001,7 +999,7 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-fill={fill ? "true" : "false"}
         >
             <Stand isRaised>
-            {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
+            {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
                 {resizable ? <HeroTable.ResizableContainer onResizeEnd={onResizeEnd}>{content}</HeroTable.ResizableContainer> : content}
             </HeroTable.ScrollContainer>}
             {scrollHint !== undefined && !isStacked && !isLoading && !failed && rows.length > 0 && overflows ? (

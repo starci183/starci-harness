@@ -405,7 +405,6 @@ export const SiteHeader = ({
             className="starci-core-site-header"
             data-component="SiteHeader"
             data-tier="frame"
-            data-contract="A11Y-2 STATE-7"
             data-grammar-site-header-wide-from={wideFrom}
             data-grammar-site-header-position={position}
             data-grammar-site-header-scrolled={isScrolled ? "true" : "false"}

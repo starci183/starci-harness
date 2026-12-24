@@ -12,7 +12,7 @@ export type TypingDotsProps = NoChildren & {
  * Contract: MOTION-1 MOTION-2 (a loop with its own cycle, reduced motion keeps it perceivable), A11Y-2 (the dots are decorative; the label is the status).
  */
 export const TypingDots = ({ label }: TypingDotsProps) => (
-    <span className="starci-core-typing-dots" data-component="TypingDots" data-tier="leaf" data-contract="MOTION-1 MOTION-2 A11Y-2" role="status" aria-label={label}>
+    <span className="starci-core-typing-dots" data-component="TypingDots" data-tier="leaf" role="status" aria-label={label}>
         <span aria-hidden="true" className="starci-core-typing-dot" />
         <span aria-hidden="true" className="starci-core-typing-dot" />
         <span aria-hidden="true" className="starci-core-typing-dot" />

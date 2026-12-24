@@ -188,7 +188,6 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 aria-expanded={menu.isOpen}
                 aria-label={menuName(menu)}
                 className="starci-core-top-bar-menu-trigger"
-                data-contract="A11Y-2 STATE-7"
                 data-grammar-top-bar-trigger="true"
                 isIconOnly
                 onPress={() => menu.onOpenChange(!menu.isOpen)}

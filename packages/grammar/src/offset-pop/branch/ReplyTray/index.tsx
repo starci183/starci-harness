@@ -199,7 +199,6 @@ const ReplyTrayInner = (props: ReplyTrayProps) => {
             className="starci-offset-pop-tray"
             data-component="ReplyTray"
             data-tier="branch"
-            data-contract="A11Y-1 FOCUS-1 STATE-8"
             data-grammar-tray-mode={props.mode}
             {...(isLoading ? { "data-grammar-skeleton": "true", "aria-hidden": true } : {})}
             {...focus}

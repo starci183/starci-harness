@@ -78,7 +78,6 @@ const SliderControl = ({
         <HeroSlider
             data-tier="leaf"
             data-component="Slider"
-            data-contract="A11Y-1 A11Y-3 STATE-1"
             data-grammar-orientation={orientation}
             className="starci-core-field starci-core-slider"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}

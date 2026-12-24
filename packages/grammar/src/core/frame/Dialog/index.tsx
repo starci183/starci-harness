@@ -101,7 +101,6 @@ export const Dialog = ({
                     data-size={size}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="BOUNDARY-6"
                     role="group"
                     aria-labelledby={titleId}
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
@@ -149,14 +148,13 @@ export const Dialog = ({
             className="starci-core-overlay-backdrop"
             {...resolveTriggerlessOpenProps(trigger, openState)}
         >
-            <HeroModal.Container placement="center" size={size} scroll="inside" data-size={size} data-contract="MOTION-2" className="starci-core-dialog-container">
+            <HeroModal.Container placement="center" size={size} scroll="inside" data-size={size} className="starci-core-dialog-container">
                 <HeroModal.Dialog
                     data-tier="frame"
                     data-component="Dialog"
                     data-size={size}
                     data-grammar-overlay-surface="dialog"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog"
                 >

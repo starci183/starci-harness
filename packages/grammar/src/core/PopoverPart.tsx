@@ -69,7 +69,6 @@ export const PopoverPart = ({
                     data-grammar-overlay-surface="popover"
                     data-size={size}
                     data-grammar-nesting="surface"
-                    data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
                     className="starci-core-popover"
                 >
                     <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
@@ -79,7 +78,6 @@ export const PopoverPart = ({
                         <HeroPopover.Dialog
                             {...(stamp === undefined ? {} : { "data-tier": stamp })}
                             data-component="Popover"
-                            data-contract="FOCUS-3"
                             {...(label === undefined ? {} : { "aria-label": label })}
                             className="starci-core-popover-dialog"
                         >

@@ -165,17 +165,6 @@ const stepNumber = (step: number): number => (Number.isFinite(step) ? Math.min(9
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
 /**
- * surface.md Catalog / tone.md Scale: only these tone classes have a published rule for their exact
- * pairing. `bg-default` (neutral) and the warning/danger soft pairs are not catalogued, so they are
- * left unclaimed.
- */
-const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
-    neutral: "TONE-2",
-    accent: "SURFACE-4",
-    success: "SURFACE-5",
-}
-
-/**
  * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
  * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/use/identity-mark/status-marks.yaml);
  * with `step` the step tile (D), its number on the identity plate.
@@ -249,7 +238,6 @@ const IdentityTile = ({
     const markerHost = useMarkerHost()
     const inDiagram = useInDiagramChip()
     const standing = useStanding()
-    const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
     const number = step === undefined ? undefined : stepNumber(step)
     // A step tile is one image to a screen reader: its name, never the bare numeral (a loading tile is hidden, as every tile is).
     const named = number === undefined || isLoading ? {} : { role: "img", "aria-label": ariaLabel ?? `Step ${String(number)}` }
@@ -273,7 +261,6 @@ const IdentityTile = ({
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}
             aria-hidden={isLoading || undefined}
-            data-contract={[look === undefined ? "OVERFLOW-2" : undefined, toneRule].filter(Boolean).join(" ")}
             className={cn("starci-core-icon-tile", isLoading ? SKELETON_CLASS_NAME : undefined)}
         >
             {isLoading ? null : showsArtwork ? artwork : image !== undefined ? <TileImageFace image={image} /> : number !== undefined ? (

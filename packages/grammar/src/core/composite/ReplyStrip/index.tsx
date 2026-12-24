@@ -43,7 +43,6 @@ export const ReplyStrip = ({ author, text, label, tone = "neutral", onPress }: R
     const common = {
         className: "starci-core-reply-strip",
         "data-component": "ReplyStrip",
-        "data-contract": "A11Y-2 FOCUS-1",
         "data-tier": "composite",
         "aria-label": label,
         title: `${author}: ${text}`,

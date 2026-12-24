@@ -1119,7 +1119,6 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
             ref={frame}
             className="starci-graph-diagram"
             data-component="MermaidDiagram"
-            data-contract={state === "ready" ? "OVERFLOW-4" : "OVERFLOW-4 STATE-8"}
             data-grammar-mermaid-height={height}
             data-grammar-mermaid-state={state}
             {...(ready === undefined ? {} : { "data-grammar-mermaid-kind": ready.kind === "graph" ? ready.graph.kind : ready.kind })}

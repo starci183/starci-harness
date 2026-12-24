@@ -75,7 +75,6 @@ const CalendarInner = ({
         aria-label={label}
         className="starci-core-calendar"
         data-component="Calendar"
-        data-contract="STATE-1"
         data-tier="branch"
         data-grammar-calendar-width={width}
         {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
@@ -90,11 +89,11 @@ const CalendarInner = ({
         {...(isDateUnavailable === undefined ? {} : { isDateUnavailable })}
     >
         <HeroCalendar.Header className="starci-core-calendar-header">
-            <HeroCalendar.NavButton aria-label={previousLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="previous">{inlineGlyph("chevron-start")}</HeroCalendar.NavButton>
+            <HeroCalendar.NavButton aria-label={previousLabel} className="starci-core-calendar-nav" slot="previous">{inlineGlyph("chevron-start")}</HeroCalendar.NavButton>
             <HeroCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroCalendar.NavButton aria-label={nextLabel} className="starci-core-calendar-nav" data-contract="A11Y-2" slot="next">{inlineGlyph("chevron-end")}</HeroCalendar.NavButton>
+            <HeroCalendar.NavButton aria-label={nextLabel} className="starci-core-calendar-nav" slot="next">{inlineGlyph("chevron-end")}</HeroCalendar.NavButton>
         </HeroCalendar.Header>
-        <HeroCalendar.Grid className="starci-core-calendar-month" data-contract="FOCUS-2">
+        <HeroCalendar.Grid className="starci-core-calendar-month">
             <HeroCalendar.GridHeader>
                 {(day: string) => <HeroCalendar.HeaderCell className="starci-core-calendar-weekday">{day}</HeroCalendar.HeaderCell>}
             </HeroCalendar.GridHeader>
@@ -102,9 +101,9 @@ const CalendarInner = ({
                 {(date) => {
                     const reason = isLoading || unavailableReason === undefined || isDateUnavailable?.(date) !== true ? undefined : unavailableReason(date)
                     return reason === undefined
-                        ? <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date} />
+                        ? <HeroCalendar.Cell className="starci-core-calendar-day" data-grammar-calendar-day="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date} />
                         : (
-                            <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" data-grammar-calendar-reason="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date}>
+                            <HeroCalendar.Cell className="starci-core-calendar-day" data-grammar-calendar-day="true" data-grammar-calendar-reason="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date}>
                                 {({ formattedDate }) => (
                                     <span title={reason}>
                                         {formattedDate}

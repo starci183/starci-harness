@@ -92,14 +92,13 @@ export const Drawer = ({
             className="starci-core-overlay-backdrop starci-core-drawer-backdrop"
             {...resolveTriggerlessOpenProps(trigger, openState)}
         >
-            <HeroDrawer.Content placement={placement} data-contract="MOTION-2" data-grammar-drawer-width={width} className="starci-core-drawer-content">
+            <HeroDrawer.Content placement={placement} data-grammar-drawer-width={width} className="starci-core-drawer-content">
                 <HeroDrawer.Dialog
                     data-tier="frame"
                     data-component="Drawer"
                     data-placement={placement}
                     data-grammar-overlay-surface="drawer"
                     data-grammar-nesting="surface"
-                    data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     {...(chatCount > 0 ? { "data-grammar-drawer-chat": "" } : {})}
                     className="starci-core-drawer"

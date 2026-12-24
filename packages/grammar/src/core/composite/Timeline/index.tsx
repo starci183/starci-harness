@@ -85,7 +85,7 @@ const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADIN
 export const Timeline = ({ label, items, isLoading: ownLoading, error }: TimelineProps) => {
     const isLoading = useIsLoading(ownLoading)
     if (!isLoading && error !== undefined) {
-        return <div aria-label={label} role="group" className="starci-core-timeline" data-component="Timeline" data-contract="HIERARCHY-3" data-tier="composite" data-grammar-timeline-error="true"><ErrorView error={error} /></div>
+        return <div aria-label={label} role="group" className="starci-core-timeline" data-component="Timeline" data-tier="composite" data-grammar-timeline-error="true"><ErrorView error={error} /></div>
     }
     return (
     <ol
@@ -94,11 +94,10 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
         {...(isLoading ? { "aria-busy": true } : {})}
         className="starci-core-timeline"
         data-component="Timeline"
-        data-contract="HIERARCHY-3"
         data-tier="composite"
     >
         {isLoading ? (items.length > 0 ? items : DEFAULT_ENTRIES).map((entry) => (
-            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" data-contract="STATE-1 STATE-8" data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
+            <li key={entry.id} aria-hidden="true" className="starci-core-timeline-item" data-grammar-timeline-state="neutral" data-grammar-current="false" data-grammar-skeleton="true">
                 <span aria-hidden="true" className="starci-core-timeline-marker starci-core-timeline-skeleton-marker" data-grammar-timeline-marker="true"><Skeleton shape="circle" size="sm" /></span>
                 <div className="starci-core-timeline-copy">
                     <div className="starci-core-timeline-title"><Skeleton shape="text" /></div>
@@ -115,14 +114,13 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     key={item.id}
                     aria-current={item.isCurrent ? "step" : undefined}
                     className="starci-core-timeline-item"
-                    data-contract="STATE-1 TRUTH-1"
                     data-grammar-timeline-state={state}
                     data-grammar-current={item.isCurrent ? "true" : "false"}
                     data-grammar-attention={item.isAttention ? "true" : undefined}
                     data-grammar-mark-state={mark}
                     {...(isPlainEntry(item) ? { "data-grammar-timeline-plain": "true" } : {})}
                 >
-                    <span aria-hidden="true" className="starci-core-timeline-marker" data-contract="A11Y-2" data-grammar-timeline-marker="true">
+                    <span aria-hidden="true" className="starci-core-timeline-marker" data-grammar-timeline-marker="true">
                         <MarkerContext.Provider value="timeline">
                             <TimelineMark mark={mark} />
                         </MarkerContext.Provider>

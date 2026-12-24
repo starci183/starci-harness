@@ -120,7 +120,6 @@ const MeterInner = ({
                 data-grammar-skeleton="true"
                 data-grammar-label-tone={labelTone}
                 data-grammar-tone="neutral"
-                data-contract="A11Y-3 STATE-8"
                 {...(ownsBusy ? {} : { "aria-busy": true })}
                 className="starci-core-meter starci-core-meter-skeleton"
             >
@@ -145,7 +144,6 @@ const MeterInner = ({
             data-grammar-label-tone={labelTone}
             data-grammar-in-bento={inBento ? "" : undefined}
             data-size={size}
-            data-contract="A11Y-3 ACCENT-4"
             value={reading}
             minValue={min}
             maxValue={max}
@@ -165,7 +163,7 @@ const MeterInner = ({
             )}
             {count === undefined ? (
                 <HeroMeter.Track className="starci-core-meter-track">
-                    <HeroMeter.Fill className="starci-core-meter-fill" data-contract="MOTION-2" />
+                    <HeroMeter.Fill className="starci-core-meter-fill" />
                 </HeroMeter.Track>
             ) : (
                 <HeroMeter.Track className="starci-core-meter-track starci-core-meter-segments">

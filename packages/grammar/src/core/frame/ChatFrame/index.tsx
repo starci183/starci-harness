@@ -83,7 +83,6 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                 className="starci-core-chat-frame"
                 data-component="ChatFrame"
                 data-tier="frame"
-                data-contract="PADDING-4 GAP-2"
                 data-grammar-chat-footer={footer === undefined ? "false" : "true"}
                 aria-busy={isLoading ? true : undefined}
             >

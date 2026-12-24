@@ -188,9 +188,9 @@ const StepperMarkers = ({
         data-grammar-stepper-size={size}
         data-grammar-stepper-interactive="false"
     >
-        <ol className="starci-core-stepper-list" data-contract="HIERARCHY-3 STATE-8">
+        <ol className="starci-core-stepper-list">
             {steps.map((step) => (
-                <li key={step.id} className="starci-core-step" data-contract="STATE-1" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
+                <li key={step.id} className="starci-core-step" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
                     <span className="starci-core-step-body">
                         <span aria-hidden="true" className="starci-core-step-marker starci-core-step-skeleton-marker" data-grammar-step-marker="true"><Skeleton shape="circle" size="sm" /></span>
                         <span className="starci-core-step-copy">
@@ -214,7 +214,6 @@ const StepperMarkers = ({
     >
         <ol
             className="starci-core-stepper-list"
-            data-contract={onStepSelect === undefined ? "HIERARCHY-3" : "HIERARCHY-3 FOCUS-2"}
             onKeyDown={onStepSelect === undefined ? undefined : (event) => { moveFocusBetweenPeers(event, "[data-grammar-step-control]", orientation === "vertical" ? "vertical" : "horizontal") }}
         >
             {steps.map((step, index) => {
@@ -224,7 +223,7 @@ const StepperMarkers = ({
                 const isHere = step.id === currentStepId || state === "current" || state === "running"
                 const isVertical = orientation === "vertical"
                 const content = <>
-                    <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
+                    <span aria-hidden="true" className="starci-core-step-marker" data-grammar-step-marker="true">
                         <MarkerContext.Provider value="stepper">
                             <Stand step={{ state, mark: face }}>{markerOf(step, index, state, renderMarker, face)}</Stand>
                         </MarkerContext.Provider>
@@ -241,7 +240,6 @@ const StepperMarkers = ({
                         key={step.id}
                         aria-current={isHere ? "step" : undefined}
                         className="starci-core-step"
-                        data-contract="STATE-1"
                         data-grammar-step-state={state}
                         data-grammar-current={isHere ? "true" : "false"}
                         data-grammar-step-mark={face}
@@ -251,7 +249,6 @@ const StepperMarkers = ({
                         ) : (
                             <button
                                 className="starci-core-step-body starci-core-step-control"
-                                data-contract="FOCUS-1"
                                 data-grammar-step-control="true"
                                 disabled={step.isDisabled === true}
                                 onClick={() => onStepSelect(step.id)}

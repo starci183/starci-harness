@@ -96,7 +96,6 @@ export const ProductFrame = ({
             style={frameVars}
             data-tier="frame"
             data-component="ProductFrame"
-            data-contract="BOUNDARY-6 RESPONSIVE-1"
             data-grammar-product-frame-width={String(designWidth)}
             data-grammar-product-frame-height={String(designHeight)}
             data-grammar-product-frame-scaled={scale < 1 ? "true" : "false"}

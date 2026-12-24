@@ -92,7 +92,6 @@ const SearchFieldControl = ({
         <HeroSearchField
             data-tier="leaf"
             data-component="SearchField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-search-field"
             data-grammar-search-measure={measure}
             fullWidth

@@ -34,13 +34,12 @@ export const ImageLightbox = ({ isOpen, onOpenChange, title, closeLabel, src, sr
                     className="starci-core-overlay-backdrop"
                     {...resolveTriggerlessOpenProps(undefined, { isOpen, onOpenChange })}
                 >
-                    <HeroModal.Container placement="center" size="full" scroll="inside" data-size="full" data-contract="MOTION-2" className="starci-core-lightbox-container">
+                    <HeroModal.Container placement="center" size="full" scroll="inside" data-size="full" className="starci-core-lightbox-container">
                         <HeroModal.Dialog
                             aria-label={title}
                             data-tier="leaf"
                             data-component="ImageLightbox"
                             data-grammar-overlay-surface="lightbox"
-                            data-contract="FOCUS-3 LAYOUT-4"
                             className="starci-core-lightbox"
                         >
                             {({ close }) => (

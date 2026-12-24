@@ -189,7 +189,6 @@ const RadioGroupControl = ({
         <HeroRadioGroup
             data-tier="composite"
             data-component="RadioGroup"
-            data-contract="A11Y-1 STATE-6 FOCUS-2"
             data-grammar-orientation={layout}
             data-grammar-radio-appearance={look}
             {...(look === "amounts" && options.some((option) => typeof option.detail === "string" && textLength(option.detail) > AMOUNT_TILE_LINE) ? { "data-grammar-amounts-wide": "true" } : {})}

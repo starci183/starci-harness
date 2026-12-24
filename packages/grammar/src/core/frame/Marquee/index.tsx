@@ -16,7 +16,6 @@ export const Marquee = ({ children, label }: MarqueeProps) => (
     <div
         data-tier="frame"
         data-component="Marquee"
-        data-contract="MOTION-1 MOTION-2 MOTION-3"
         className="starci-core-marquee"
         role="group"
         aria-label={label}

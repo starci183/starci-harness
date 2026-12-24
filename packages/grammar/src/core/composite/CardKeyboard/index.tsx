@@ -110,7 +110,7 @@ const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly ki
 export const CardKeyboard = (props: CardKeyboardProps) => {
     const placement = props.placement ?? "inside"
     const { bubble } = useStanding()
-    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, "data-contract": "BOUNDARY-3 A11Y-2", ...(bubble === undefined ? {} : { "data-grammar-in-bubble": "true", "data-grammar-bubble-card": bubble.isCard ? "true" : "false" }) } as const
+    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, ...(bubble === undefined ? {} : { "data-grammar-in-bubble": "true", "data-grammar-bubble-card": bubble.isCard ? "true" : "false" }) } as const
     if (props.kind === "settled") {
         return props.line.trim() === "" ? null : (
             <div {...base}>

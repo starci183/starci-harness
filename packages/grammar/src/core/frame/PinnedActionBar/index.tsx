@@ -75,7 +75,6 @@ export const PinnedActionBar = (props: PinnedActionBarProps) => {
             className="starci-core-pinned-action-bar"
             data-component="PinnedActionBar"
             data-grammar-bottom-chrome="true"
-            data-contract="BOUNDARY-1"
             data-grammar-pinned-visibility={visibility}
             data-grammar-pinned-layout={hasSummary ? "summary" : "command"}
             data-tier="frame"

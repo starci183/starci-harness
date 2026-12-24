@@ -33,7 +33,7 @@ const isBrand = (id: string): id is BrandMarkName => id === "google" || id === "
  * Contract: MEASURE-2 (fill buttons), A11Y-2 (the logo is silent; the label names the provider).
  */
 export const SocialSignIn = ({ providers, dividerLabel, pendingId, pendingLabel, isDisabled = false, onChoose }: SocialSignInProps) => (
-    <div className="starci-core-social-sign-in" data-component="SocialSignIn" data-tier="composite" data-contract="MEASURE-2 A11Y-2">
+    <div className="starci-core-social-sign-in" data-component="SocialSignIn" data-tier="composite">
         {providers.map((provider) => {
             const isPending = pendingId === provider.id
             return (

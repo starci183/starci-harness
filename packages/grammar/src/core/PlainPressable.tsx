@@ -38,7 +38,6 @@ export type PlainPressableProps = {
 export const PlainPressable = ({ children, "aria-label": ariaLabel, "aria-describedby": describedBy, "aria-expanded": expanded, onPress, isDisabled = false, shape = "rounded", size }: PlainPressableProps) => (
     <HeroButton
         data-component="PlainPressable"
-        data-contract="A11Y-2 FOCUS-1 MOTION-2"
         data-grammar-pressable-shape={shape}
         data-grammar-control-size={size}
         className="starci-core-plain-pressable"

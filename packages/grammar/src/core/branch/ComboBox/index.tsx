@@ -99,7 +99,6 @@ const ComboBoxControl = ({
         <HeroComboBox
             data-tier="branch"
             data-component="ComboBox"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-combo-box"
             fullWidth
             {...vendorFieldProps({ ...field, isPending })}
@@ -134,12 +133,12 @@ const ComboBoxControl = ({
             </HeroComboBox.InputGroup>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
-            <HeroComboBox.Popover className="starci-core-list-popover" data-grammar-popover="ComboBox" data-contract="LAYOUT-4" {...portalProps}><LoadingScope isLoading={false}>
+            <HeroComboBox.Popover className="starci-core-list-popover" data-grammar-popover="ComboBox" {...portalProps}><LoadingScope isLoading={false}>
                 <HeroListBox
                     className="starci-core-list"
                     {...(isPending ? { "aria-busy": true } : {})}
                     {...(emptyState == null ? {} : {
-                        renderEmptyState: () => <div className="starci-core-list-empty" data-grammar-list-empty="true" data-contract="STATE-3">{emptyState}</div>,
+                        renderEmptyState: () => <div className="starci-core-list-empty" data-grammar-list-empty="true">{emptyState}</div>,
                     })}
                 >
                     <ListOptions options={options} />

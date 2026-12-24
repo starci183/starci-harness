@@ -413,7 +413,6 @@ export const ScheduleGrid = ({ label, columns, rows, items, cellLabels = [], emp
         <div
             data-tier="frame"
             data-component="ScheduleGrid"
-            data-contract="GAP-3 STATE-8"
             data-grammar-schedule-state={isLoading ? "loading" : isEmpty ? "empty" : "ready"}
             className="starci-core-schedule"
             {...(isLoading ? { "aria-busy": true } : {})}

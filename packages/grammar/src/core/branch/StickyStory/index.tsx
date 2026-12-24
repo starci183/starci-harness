@@ -58,7 +58,6 @@ export const StickyStory = ({ label, steps, stage = "end" }: StickyStoryProps) =
             ref={ref}
             data-tier="branch"
             data-component="StickyStory"
-            data-contract="MOTION-1 MOTION-2 MOTION-3"
             className="starci-core-story"
             data-grammar-story-stage={stage}
             data-grammar-story-mode={mode}

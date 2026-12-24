@@ -166,9 +166,6 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const actions = body?.actions
     const hasNamedHeading = labelled !== undefined
 
-    const rootContract = wholeAction === undefined ? undefined : "SURFACE-4"
-    const contentContract = ["SURFACE-2", "OVERFLOW-2", "BOUNDARY-6"].join(" ")
-
     const action = wholeAction?.kind === "link" ? (
         <a
             aria-disabled={disabled || undefined}
@@ -205,7 +202,6 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             aria-busy={isLoading || undefined}
             data-grammar-loading-region={isLoading ? "true" : undefined}
             className={surfaceClassName}
-            data-contract={contentContract}
             data-grammar-frame="bounded"
             data-grammar-surface-kind={kind}
             data-grammar-surface-height={height}
@@ -228,14 +224,13 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             )}
             <VerticalScrollRegionPart
                 className={surfaceContentClassName}
-                data-contract="PADDING-4"
                 data-grammar-surface-content="true"
                 isScrollable={false}
             >
                 {failure === undefined ? face : <ErrorView error={failure} />}
             </VerticalScrollRegionPart>
             {actions === undefined || failure !== undefined ? null : (
-                <div className={surfaceActionsClassName} data-grammar-surface-actions="true" data-contract="GAP-2">
+                <div className={surfaceActionsClassName} data-grammar-surface-actions="true">
                     <LoadingScope isLoading={isLoading}><CardActionsScope>{actions}</CardActionsScope></LoadingScope>
                 </div>
             )}
@@ -260,7 +255,6 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const content = (
         <Card.Root
             className={getSurfaceCardClassName(measure) ?? ""}
-            data-contract={rootContract}
             data-grammar-frame="bounded"
             data-grammar-surface-kind={kind}
             data-grammar-surface-height={height}
@@ -277,9 +271,9 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         >
             {sublabel === undefined ? null : <Sublabel>{sublabel}</Sublabel>}
             {body === undefined || labelled === undefined ? null : (
-                <Card.Header className={surfaceLabelClassName} data-contract="GAP-2" data-grammar-surface-label="true" data-grammar-label-end={body.labelEnd === undefined ? "false" : "true"}>
+                <Card.Header className={surfaceLabelClassName} data-grammar-surface-label="true" data-grammar-label-end={body.labelEnd === undefined ? "false" : "true"}>
                     <AgentName isAgent={body.isAgent === true} {...(body.agentLabel === undefined ? {} : { agentLabel: body.agentLabel })} name={<Label as={`h${headingLevel}`} id={headingId}>{labelled}</Label>} />
-                    {body.fact === undefined ? null : <span className={surfaceFactClassName} data-contract="TONE-2 FONT-2">{body.fact}</span>}
+                    {body.fact === undefined ? null : <span className={surfaceFactClassName}>{body.fact}</span>}
                     {body.labelEnd === undefined ? null : <span className="starci-core-surface-label-end">{body.labelEnd}</span>}
                 </Card.Header>
             )}

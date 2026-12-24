@@ -102,7 +102,6 @@ const DateFieldControl = ({
         <HeroDateField
             data-tier="leaf"
             data-component="DateField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-date-field"
             fullWidth
             {...vendorFieldProps(field)}

@@ -45,7 +45,6 @@ export const DocsFrame = ({
             data-component="DocsFrame"
             data-tier="frame"
             data-grammar-docs-rails={rails}
-            data-contract="LAYOUT-2 GAP-4 RESPONSIVE-1 A11Y-2"
             {...(label === undefined ? {} : { role: "region", "aria-label": label })}
         >
             <div className="starci-core-docs-frame-grid">

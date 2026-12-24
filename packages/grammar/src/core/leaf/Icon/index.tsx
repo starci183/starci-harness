@@ -26,7 +26,6 @@ export type IconSourceProps = {
     readonly "data-tier"?: string
     readonly "data-component"?: string
     readonly "data-usage"?: string
-    readonly "data-contract"?: string
 }
 
 /** Function or class SVG glyph selected by the consuming app's icon registry. */
@@ -74,7 +73,6 @@ export const Icon = ({ source: Source, usage = "control", ariaLabel, isLoading =
             data-tier="leaf"
             data-component="Icon"
             data-usage={usage}
-            data-contract="A11Y-2"
             focusable="false"
             className={ICON_CLASS_NAME}
             {...(ariaLabel === undefined

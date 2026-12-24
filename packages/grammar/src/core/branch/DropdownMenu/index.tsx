@@ -187,7 +187,6 @@ export const DropdownMenu = ({
                 {...(item.isDisabled === true && item.description !== undefined && item.iconSource === undefined && item.onAction === undefined && item.href === undefined && item.submenu === undefined && onAction === undefined ? { "data-grammar-menu-static": "true" } : {})}
                 {...(item.href === undefined ? {} : { href: item.href })}
                 data-grammar-menu-item="true"
-                data-contract="FOCUS-1 CTA-2"
                 data-grammar-tone={tone}
             >
                 {content}
@@ -204,14 +203,12 @@ export const DropdownMenu = ({
                   */}
                 <HeroDropdown.Popover
                     data-grammar-overlay-surface="menu"
-                    data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
                 ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         aria-label={item.label}
                         onAction={handleAction}
                         data-component="DropdownMenu"
                         data-grammar-menu-depth="submenu"
-                        data-contract="FOCUS-2 FOCUS-5"
                     >
                         {renderEntries(item.submenu)}
                     </HeroDropdown.Menu>
@@ -231,7 +228,6 @@ export const DropdownMenu = ({
             onSelectionChange={(keys: "all" | Set<string | number>) => entry.onChange(keys === "all" || keys.has(entry.id))}
             data-grammar-menu-section="true"
             data-grammar-menu-switch-group="true"
-            data-contract="STATE-1"
         >
             <HeroDropdown.Item
                 id={entry.id}
@@ -241,7 +237,6 @@ export const DropdownMenu = ({
                 isDisabled={entry.isDisabled ?? false}
                 data-grammar-menu-item="true"
                 data-grammar-menu-switch="true"
-                data-contract="FOCUS-1 STATE-1"
                 data-grammar-tone="neutral"
             >
                 {entry.iconSource === undefined ? null : entry.description === undefined ? <Icon source={entry.iconSource} usage="control" /> : <div data-grammar-menu-icon-slot="true"><Icon source={entry.iconSource} usage="control" /></div>}
@@ -279,7 +274,6 @@ export const DropdownMenu = ({
                     },
                 })}
                 data-grammar-menu-section="true"
-                data-contract={selection === undefined ? undefined : "STATE-1"}
             >
                 {entry.label === undefined ? null : <HeroHeader>{entry.label}</HeroHeader>}
                 {entry.items.map((item) => renderItem(item, selection?.mode))}
@@ -303,7 +297,6 @@ export const DropdownMenu = ({
                     UNSTABLE_portalContainer={container}
                     placement={placement}
                     data-grammar-overlay-surface="menu"
-                    data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
                 ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         onAction={handleAction}
@@ -311,7 +304,6 @@ export const DropdownMenu = ({
                         data-component="DropdownMenu"
                         data-grammar-menu-depth="root"
                         {...(rows === undefined ? {} : { "data-grammar-menu-rows": rows })}
-                        data-contract="FOCUS-2 FOCUS-5"
                     >
                         {renderEntries(entries)}
                     </HeroDropdown.Menu>

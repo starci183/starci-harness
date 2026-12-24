@@ -117,7 +117,6 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             ref={fillRef}
             role="alert"
             className="starci-core-empty-notice"
-            data-contract="GAP-3 PADDING-4"
             data-grammar-error="true"
             data-grammar-error-layout={layout}
             data-grammar-error-reason={reason}
@@ -129,7 +128,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
                     ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
                     : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
             </Stand>
-            <div className="starci-core-notice-copy" data-contract="GAP-1">
+            <div className="starci-core-notice-copy">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
                 {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
             </div>

@@ -49,7 +49,7 @@ export const ConflictCard = ({ title, current, proposed, choices, note, isLoadin
         </section>
     )
     return (
-        <div data-tier="frame" data-component="ConflictCard" data-contract="SURFACE-2" className="starci-core-conflict-card">
+        <div data-tier="frame" data-component="ConflictCard" className="starci-core-conflict-card">
             <SurfaceCard
                 label={title}
                 tone="warning"

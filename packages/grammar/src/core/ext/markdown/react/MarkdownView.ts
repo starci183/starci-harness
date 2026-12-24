@@ -246,7 +246,7 @@ const CompareView = (props: { readonly node: CompareBlock; readonly labels: Mark
                     h(Text, { key: "label", as: "p", role: "label.field" }, label),
                     h(
                         "div",
-                        { key: "code", className: "starci-core-code-block", "data-contract": "OVERFLOW-4" },
+                        { key: "code", className: "starci-core-code-block" },
                         h(
                             "pre",
                             { tabIndex: 0, role: "region", "aria-label": label },

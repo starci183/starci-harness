@@ -33,7 +33,6 @@ export const GlossaryTerm = ({ children, definition }: GlossaryTermProps) => {
                 className="starci-core-glossary-term-word"
                 data-component="GlossaryTerm"
                 data-tier="leaf"
-                data-contract="A11Y-2 FOCUS-1"
                 data-grammar-term-open={isOpen ? "true" : "false"}
                 // A tap opens the bubble a touch screen cannot hover; a second tap closes it.
                 onClick={() => setOpen((open) => !open)}

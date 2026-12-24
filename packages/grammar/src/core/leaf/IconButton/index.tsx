@@ -130,7 +130,6 @@ const IconButtonFace = ({
             <HeroLink
                 data-tier="leaf"
                 data-component="IconButton"
-                data-contract="A11Y-2"
                 data-active={isActive ? "true" : "false"}
                 data-variant={look}
                 {...hostGroundAttr}
@@ -149,7 +148,7 @@ const IconButtonFace = ({
                 {...(unavailable ? {} : { href })}
             >
                 {glyph}
-                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
             </HeroLink>
         )
     }
@@ -157,7 +156,6 @@ const IconButtonFace = ({
     <HeroButton
         data-tier="leaf"
         data-component="IconButton"
-        data-contract="A11Y-2"
         data-active={isActive ? "true" : "false"}
         data-variant={look}
         {...hostGroundAttr}
@@ -181,7 +179,7 @@ const IconButtonFace = ({
         {...(unavailable || onPress === undefined ? {} : { onPress })}
     >
         {glyph}
-        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
     </HeroButton>
     )
 }

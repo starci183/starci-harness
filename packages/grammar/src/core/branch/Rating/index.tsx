@@ -54,7 +54,7 @@ const RatingControl = ({
     const generatedName = useId()
     const current = value ?? uncontrolled
     const positions = Array.from({ length: max }, (_, index) => index + 1)
-    const glyph = icon ?? <HeroStar aria-hidden="true" className="starci-core-rating-glyph" data-contract="A11Y-2" />
+    const glyph = icon ?? <HeroStar aria-hidden="true" className="starci-core-rating-glyph" />
 
     if (isReadOnly) {
         return (
@@ -63,7 +63,6 @@ const RatingControl = ({
                 className="starci-core-rating"
                 data-component="Rating"
                 data-tier="branch"
-                data-contract="A11Y-3"
                 data-grammar-rating-mode="read-only"
                 role="img"
             >
@@ -86,7 +85,6 @@ const RatingControl = ({
             className="starci-core-rating"
             data-component="Rating"
             data-tier="branch"
-            data-contract="A11Y-3 FOCUS-2 STATE-1"
             data-grammar-rating-mode="interactive"
             data-grammar-disabled={isDisabled ? "true" : "false"}
             onPointerLeave={() => setPreview(null)}
@@ -96,7 +94,6 @@ const RatingControl = ({
                 <label
                     key={position}
                     className="starci-core-rating-item"
-                    data-contract="FOCUS-1"
                     data-grammar-rating-fill={fillFor(position, shown)}
                     data-grammar-selected={Math.round(current) === position ? "true" : "false"}
                     onPointerEnter={() => { if (!isDisabled) setPreview(position) }}

@@ -15,7 +15,6 @@ const NarrationInner = ({ children, isLoading = false }: NarrationProps) => (
         className="starci-offset-pop-narration"
         data-component="Narration"
         data-tier="frame"
-        data-contract="STATE-8"
         {...(isLoading ? { "data-grammar-skeleton": "true", "aria-hidden": true } : {})}
     >
         {isLoading ? <Skeleton shape="text" lines={4} /> : children}

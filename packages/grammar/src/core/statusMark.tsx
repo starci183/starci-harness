@@ -99,7 +99,6 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
             {...(state === undefined ? {} : { "data-grammar-mark-state": state })}
             data-grammar-mark-subject={hasSubject ? "true" : "false"}
             {...tileStanding(standing, markerHost)}
-            data-contract="OVERFLOW-2 A11Y-2"
         >
             {children}
         </span>

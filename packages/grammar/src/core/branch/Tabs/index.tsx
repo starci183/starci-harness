@@ -512,7 +512,6 @@ const TabsInner = (props: TabsProps) => {
     // Page (views) tabs fold only when the app names the fold menu (`overflowLabel`), else they scroll. Filter tabs never fold (0.48.0): a "+n" menu hid
     // the groups a reader filters by on a phone, so the strip scrolls sideways with the fading edges and the page controls, every group one swipe away.
     const folds = !isPill && !isFilter && props.overflowLabel !== undefined
-    const frameContract = inset === "page" ? "PADDING-5" : undefined
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
@@ -698,7 +697,7 @@ const TabsInner = (props: TabsProps) => {
         return () => { live = false; for (const move of moves) frame.removeEventListener(move, leave, { capture: true }); window.removeEventListener("resize", refit); frame.removeEventListener("scroll", trim, { capture: true }); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
     }, [isClientReady, awaitsPath, selectedKey, labelSignature, folds])
 
-    if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="pending" />
+    if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} {...frameData} data-grammar-tabs-client="pending" />
 
     const tabs = shownItems.map((item) => (
         <HeroTabs.Tab
@@ -707,9 +706,8 @@ const TabsInner = (props: TabsProps) => {
             isDisabled={item.isDisabled ?? false}
             {...(item.href === undefined ? {} : { href: item.href })}
             aria-label={labelOf(item)}
-            data-contract="PADDING-3"
         >
-            <span className={tabContentClassName} data-contract="GAP-2" data-grammar-tab-id={item.id}>
+            <span className={tabContentClassName} data-grammar-tab-id={item.id}>
                 {item.leading}
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : (
@@ -729,13 +727,12 @@ const TabsInner = (props: TabsProps) => {
         </HeroTabs.Tab>
     ))
 
-    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})} {...(hasAdvance ? { onMouseEnter: () => setIsHovered(true), onMouseLeave: () => setIsHovered(false), onFocus: () => setIsFocused(true), onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) } } : {})}>
+    return <div ref={frameRef} className={tabsFrameClassName} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})} {...(hasAdvance ? { onMouseEnter: () => setIsHovered(true), onMouseLeave: () => setIsHovered(false), onFocus: () => setIsFocused(true), onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) } } : {})}>
         <HeroTabs
             variant={isPillLook ? "primary" : "secondary"}
             {...(selectedKey === undefined ? {} : { selectedKey })}
             onSelectionChange={(key) => select(String(key))}
             className={tabsClassName ?? ""}
-            data-contract="FLOW-2"
         >
             <HeroTabs.List aria-label={props.label} render={({ children, ref, ...listProps }) => filterPill ? (
                 <HorizontalScrollFrame appearance="region" carets={false} hideScrollBar size={32} scrollPreviousLabel={scrollPreviousLabel} scrollNextLabel={scrollNextLabel} className="starci-core-tabs-pill-scroller">

@@ -131,7 +131,6 @@ const FileDropzoneControl = ({
         <div
             data-tier="branch"
             data-component="FileDropzone"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-file-dropzone"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
             {...(image === undefined ? {} : { "data-grammar-dropzone-image": imageState })}
@@ -149,7 +148,6 @@ const FileDropzoneControl = ({
                 className="starci-core-file-dropzone-target"
                 data-grammar-field-control="true"
                 data-grammar-drag={isDragging ? "over" : "idle"}
-                data-contract="FOCUS-5"
                 onDragEnter={() => { if (!blocked) setIsDragging(true) }}
                 onDragOver={(event) => { if (blocked) event.preventDefault() }}
                 onDragLeave={() => setIsDragging(false)}
@@ -180,14 +178,14 @@ const FileDropzoneControl = ({
                 />
                 {image === undefined ? (
                     <span className="starci-core-file-dropzone-prompt">
-                        {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">{icon}</span>}
+                        {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon">{icon}</span>}
                         <span>{prompt}</span>
                     </span>
                 ) : (
                     <>
                         {hasPicture ? <img className="starci-core-file-dropzone-preview" src={image.src ?? ""} alt={image.alt} /> : null}
                         {hasPicture && imageState !== "over" ? null : (
-                            <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">
+                            <span aria-hidden="true" className="starci-core-file-dropzone-icon">
                                 {imageState === "over" || imageState === "uploading" ? <HeroArrowUpTray /> : <HeroPhoto />}
                             </span>
                         )}

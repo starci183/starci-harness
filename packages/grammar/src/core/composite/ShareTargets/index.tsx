@@ -39,7 +39,7 @@ const Face = ({ target }: { readonly target: ShareTarget }) => (
 )
 
 const ShareTargetsInner = ({ label, targets }: ShareTargetsProps) => (
-    <ul className="starci-core-share-targets" aria-label={label} data-component="ShareTargets" data-tier="composite" data-contract="GAP-2 A11Y-2 FOCUS-1">
+    <ul className="starci-core-share-targets" aria-label={label} data-component="ShareTargets" data-tier="composite">
         {targets.map((target) => (
             <li key={target.id} className="starci-core-share-targets-item">
                 {target.href === undefined ? (

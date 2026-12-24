@@ -114,7 +114,6 @@ const SpeechBubbleInner = (props: SpeechBubbleProps) => {
             className="starci-offset-pop-speech"
             data-component="SpeechBubble"
             data-tier="composite"
-            data-contract="A11Y-2 STATE-8"
             data-grammar-voice={voice}
             data-grammar-side={side}
             data-grammar-tail={hasTail ? "true" : "false"}

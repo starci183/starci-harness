@@ -120,7 +120,6 @@ export const FunnelChart = ({ label, stages, empty, format = String, isLoading: 
         <div
             data-tier="composite"
             data-component="FunnelChart"
-            data-contract="GAP-1 STATE-8"
             className="starci-core-funnel-chart"
             data-layout={layout}
             {...(quiet ? { "data-grammar-quiet": "true" } : {})}

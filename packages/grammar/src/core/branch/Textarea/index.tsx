@@ -273,7 +273,6 @@ const TextareaControl = ({
         <HeroTextField
             data-tier="branch"
             data-component="Textarea"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             {...(inComposer ? { "data-grammar-in-composer": "" } : {})}
             className="starci-core-field starci-core-textarea"
             fullWidth

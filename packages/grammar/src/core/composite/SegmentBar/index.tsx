@@ -88,7 +88,6 @@ export const SegmentBar = ({ label, series, rows, empty, isLoading: ownLoading, 
         <div
             data-tier="composite"
             data-component="SegmentBar"
-            data-contract="GAP-1 STATE-8"
             className="starci-core-segment-bar"
             data-size={size}
             {...(quiet ? { "data-grammar-quiet": "true" } : {})}

@@ -98,7 +98,6 @@ const ColorPickerControl = ({
             <HeroColorField
                 data-tier="branch"
                 data-component="ColorPicker"
-                data-contract="A11Y-1 FEEDBACK-1 STATE-1"
                 className="starci-core-field starci-core-color-field"
                 fullWidth
                 {...vendorFieldProps(field)}
@@ -121,7 +120,7 @@ const ColorPickerControl = ({
                 <FieldDescription>{field.description}</FieldDescription>
                 <FieldErrorText>{field.errorMessage}</FieldErrorText>
             </HeroColorField>
-            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" {...portalProps}>
                 <HeroColorArea className="starci-core-color-area" colorSpace="hsb" xChannel="saturation" yChannel="brightness">
                     <HeroColorArea.Thumb />
                 </HeroColorArea>

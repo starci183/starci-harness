@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.127 - 2026-12-24
 
+- Removed: the `data-contract` attribute, on every element, and the table it fed: `COMMON_UI_RULE_IDS`, `defineGrammarRuleConformance`, `GrammarRuleConformance`, `coreRuleConformance`, `offsetPopRuleConformance` and `OFFSET_POP_FAMILY_EVIDENCE`. Nothing read them; what a family does differently stands in `contexts/grammar/<family>/why/departures.yaml`.
+  App follow-up: none, no app reads the attribute or an export of the table.
 - Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
   `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
 - Fixed: the same rule in four more places: Core's toast stands on white, so its title and glyph take the tone's own colour; InlineStatus in a toned DataTable row and the diagram cache tag take the soft ink; a linked ERD type takes the tone's own colour on a plain row and the soft ink on a lit or selected one.

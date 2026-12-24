@@ -85,7 +85,6 @@ const TokenBankInner = ({ label, tokens, value, onValueChange, result, isDisable
         <div
             data-tier="composite"
             data-component="TokenBank"
-            data-contract="A11Y-1 A11Y-2 FOCUS-1"
             data-loading={isLoading ? "true" : "false"}
             {...(result === undefined ? {} : { "data-grammar-result": result })}
             className="starci-offset-token-bank"

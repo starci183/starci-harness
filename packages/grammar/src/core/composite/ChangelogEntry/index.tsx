@@ -61,7 +61,6 @@ const ChangelogEntryInner = ({
                 className="starci-core-changelog-entry"
                 data-component="ChangelogEntry"
                 data-tier="composite"
-                data-contract="HIERARCHY-3 STATE-8"
                 data-grammar-skeleton="true"
             >
                 <Skeleton shape="text" lines={3} />
@@ -75,7 +74,6 @@ const ChangelogEntryInner = ({
             className="starci-core-changelog-entry"
             data-component="ChangelogEntry"
             data-tier="composite"
-            data-contract="HIERARCHY-3 STATE-8"
         >
             <div className="starci-core-changelog-entry-meta">
                 <time dateTime={dateTime} className="starci-core-changelog-entry-date">

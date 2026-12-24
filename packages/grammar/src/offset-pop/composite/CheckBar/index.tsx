@@ -26,7 +26,7 @@ export type CheckBarProps = NoChildren & {
 export const CheckBar = ({ status, actionLabel, title, message, onAction }: CheckBarProps) => {
     const isGraded = status === "right" || status === "wrong"
     return (
-        <div data-tier="composite" data-component="CheckBar" data-contract="A11Y-1 FEEDBACK-1" data-grammar-status={status} className="starci-offset-check-bar">
+        <div data-tier="composite" data-component="CheckBar" data-grammar-status={status} className="starci-offset-check-bar">
             <div className="starci-offset-check-bar-verdict" role="status">
                 {isGraded && title !== undefined ? <strong className="starci-offset-check-bar-title">{title}</strong> : null}
                 {isGraded && message !== undefined ? <span className="starci-offset-check-bar-message">{message}</span> : null}

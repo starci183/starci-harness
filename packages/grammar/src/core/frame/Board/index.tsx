@@ -212,15 +212,15 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId,
             {...(place === null ? {} : { tabIndex: -1 })}
             {...dropProps}
         >
-            {isNamedAbove ? null : <div className="starci-core-board-column-head" data-contract="GAP-2">
+            {isNamedAbove ? null : <div className="starci-core-board-column-head">
                 <Heading level={3} isLoading={isLoading}>{column.title}</Heading>
                 {column.count === undefined || isLoading ? null : <OverlayCountContext.Provider value="board"><span data-grammar-board-count="true"><Badge kind="count" tone="neutral">{String(column.count)}</Badge></span></OverlayCountContext.Provider>}
             </div>}
-            {!hasFacts ? null : <p className="starci-core-board-column-fact" data-grammar-board-fact="true" data-contract="TONE-2">{isLoading ? <SkeletonPlaceholder>{column.fact ?? "\u00a0"}</SkeletonPlaceholder> : keepUnit(column.fact ?? "\u00a0")}</p>}
+            {!hasFacts ? null : <p className="starci-core-board-column-fact" data-grammar-board-fact="true">{isLoading ? <SkeletonPlaceholder>{column.fact ?? "\u00a0"}</SkeletonPlaceholder> : keepUnit(column.fact ?? "\u00a0")}</p>}
             {refusal === undefined ? null : <p className="starci-core-board-refusal" data-grammar-board-refusal="true">{refusal}</p>}
-            {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (
+            {rows.length === 0 && slot === null ? <div className="starci-core-board-cards"><div className="starci-core-board-empty">{column.empty}</div></div> : (
                 <BoardCardContext.Provider value="card">
-                    <ul className="starci-core-board-cards" role="list" aria-label={column.title} data-contract="GAP-2">
+                    <ul className="starci-core-board-cards" role="list" aria-label={column.title}>
                         {slot}
                         {rows.map((row) => <ListRow key={row.id} row={row} {...(carriedId !== undefined && row.id === carriedId ? { isCarried: true } : {})} />)}
                     </ul>
@@ -474,7 +474,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                 className="starci-core-board"
                 {...(isLoading ? { "aria-busy": true } : {})}
             >
-                <div className="starci-core-board-columns" {...(lone === undefined ? {} : { "data-grammar-board-lone": "true" })} data-contract="GAP-3">
+                <div className="starci-core-board-columns" {...(lone === undefined ? {} : { "data-grammar-board-lone": "true" })}>
                     {shown.map((column, index) => (
                         <BoardStage
                             key={column.id}

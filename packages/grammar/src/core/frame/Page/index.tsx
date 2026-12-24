@@ -175,7 +175,6 @@ export const Page = (props: PageProps) => {
             className={"starci-core-page"}
             data-component="Page"
             data-tier="frame"
-            data-contract={chrome === "panes" ? "LAYOUT-1 BOUNDARY-1 GAP-0" : chrome === "bleed" || chrome === "document" ? "LAYOUT-1" : "MARGIN-5 MEASURE-1"}
             data-grammar-page-chrome={chrome}
             data-grammar-page-layout={layout}
             data-grammar-page-header={headerBand === undefined ? "false" : "true"}

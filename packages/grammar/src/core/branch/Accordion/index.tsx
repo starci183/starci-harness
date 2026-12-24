@@ -76,7 +76,6 @@ const AccordionInner = ({
             className="starci-core-generic-accordion"
             data-component="Accordion"
             data-tier="branch"
-            data-contract="FOCUS-2"
             data-grammar-accordion-kind={kind}
             onKeyDown={(event) => { moveFocusBetweenPeers(event, "[data-grammar-accordion-trigger]", "vertical") }}
             role="group"
@@ -99,12 +98,11 @@ const AccordionInner = ({
                             key={item.id}
                             id={item.id}
                             className="starci-core-generic-accordion-item"
-                            data-contract="STATE-7"
                             data-grammar-disclosure-state={expandedSet.has(item.id) ? "open" : "closed"}
                             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
                         >
                             <HeroAccordion.Heading className="starci-core-generic-accordion-heading" level={headingLevel}>
-                                <HeroAccordion.Trigger className="starci-core-generic-accordion-trigger" data-contract="FOCUS-1" data-grammar-accordion-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
+                                <HeroAccordion.Trigger className="starci-core-generic-accordion-trigger" data-grammar-accordion-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
                                     {item.leading === undefined ? null : (
                                         <span className="starci-core-generic-accordion-leading">
                                             {isLoading
@@ -118,7 +116,7 @@ const AccordionInner = ({
                                             {isLoading ? <SkeletonPlaceholder>{item.summary}</SkeletonPlaceholder> : item.summary}
                                         </span>
                                     ) : null}
-                                    <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator" data-contract="MOTION-2"><HeroChevronDown aria-hidden="true" /></HeroAccordion.Indicator>
+                                    <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator"><HeroChevronDown aria-hidden="true" /></HeroAccordion.Indicator>
                                 </HeroAccordion.Trigger>
                             </HeroAccordion.Heading>
                             <HeroAccordion.Panel className="starci-core-generic-accordion-panel">

@@ -318,7 +318,7 @@ export const FileTree = (props: FileTreeProps) => {
     if (nodes.length === 0) return <div className="starci-core-file-tree" data-tier="composite" data-component="FileTree" data-empty="true">{empty}</div>
 
     return (
-        <div ref={tree} className="starci-core-file-tree" role="tree" aria-label={label} data-tier="composite" data-component="FileTree" data-contract="A11Y-2 FOCUS-1 STATE-3 STATE-8" data-dragging={dragId === null ? "false" : "true"}>
+        <div ref={tree} className="starci-core-file-tree" role="tree" aria-label={label} data-tier="composite" data-component="FileTree" data-dragging={dragId === null ? "false" : "true"}>
             {rows.map((row, index) => {
                 const { node, depth } = row
                 const isFolder = node.kind === "folder"

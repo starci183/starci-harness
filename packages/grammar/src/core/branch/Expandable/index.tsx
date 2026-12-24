@@ -71,7 +71,6 @@ const ExpandableInner = ({
             className={TRIGGER_CLASS_NAME}
             aria-expanded={expanded}
             aria-controls={contentId}
-            data-contract="FOCUS-1"
             onClick={toggle}
         >
             {expanded ? lessLabel : moreLabel}
@@ -82,7 +81,6 @@ const ExpandableInner = ({
             className="starci-core-expandable"
             data-component="Expandable"
             data-tier="branch"
-            data-contract="STATE-7"
             data-grammar-expandable-state={expanded ? "open" : "closed"}
         >
             <div

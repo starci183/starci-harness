@@ -64,12 +64,11 @@ const PaginationInner = ({
             {...(inTableFooter ? { "data-grammar-in-table-footer": "true" } : {})}
         >
             {summary === undefined ? null : <HeroPagination.Summary className="starci-core-pagination-summary" data-grammar-pagination-summary="true">{summary}</HeroPagination.Summary>}
-            <HeroPagination.Content className="starci-core-pagination-list" data-contract="FOCUS-2">
+            <HeroPagination.Content className="starci-core-pagination-list">
                 <HeroPagination.Item className="starci-core-pagination-item" data-grammar-pagination-step="previous">
                     <HeroPagination.Previous
                         aria-label={previousLabel}
                         className="starci-core-pagination-step"
-                        data-contract="A11Y-2 FOCUS-1"
                         isDisabled={page <= 1}
                         onPress={() => onPageChange(page - 1)}
                     >
@@ -87,7 +86,6 @@ const PaginationInner = ({
                         <HeroPagination.Link
                             aria-label={pageLabel(token)}
                             className="starci-core-pagination-page"
-                            data-contract="FOCUS-1 STATE-1"
                             data-grammar-current={token === page ? "true" : "false"}
                             isActive={token === page}
                             onPress={() => { if (token !== page) onPageChange(token) }}
@@ -104,7 +102,6 @@ const PaginationInner = ({
                     <HeroPagination.Next
                         aria-label={nextLabel}
                         className="starci-core-pagination-step"
-                        data-contract="A11Y-2 FOCUS-1"
                         isDisabled={page >= last}
                         onPress={() => onPageChange(page + 1)}
                     >

@@ -65,7 +65,7 @@ const RibbonButton = ({ item, isActive, onSelect }: { readonly item: RibbonItem;
  * Contract: A11Y-2 (every glyph-only button named), FOCUS-1.
  */
 export const Ribbon = withRegionInert(({ items, bottomItems = [], activeId, onSelect, label = "Ribbon" }: RibbonProps) => (
-    <nav className="starci-core-ribbon" data-tier="composite" data-component="Ribbon" data-contract="A11Y-2 FOCUS-1" aria-label={label}>
+    <nav className="starci-core-ribbon" data-tier="composite" data-component="Ribbon" aria-label={label}>
         <ul className="starci-core-ribbon-group">
             {items.map((item) => (
                 <li key={item.id}>

@@ -71,7 +71,6 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 {...vendorColorOf(tone)}
                 ref={custom.ref as never}
                 {...custom.attrs}
-                data-contract="MEASURE-2"
                 className="starci-core-progress"
             >
                 <ProgressBar.Track className="starci-core-progress-steps" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
@@ -96,7 +95,6 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 aria-hidden
                 // Fluid width matches MEASURE-2. The resting bar's 0.5rem height is a fixed
                 // height, which measure.md excludes from its catalog on purpose, so it stays unclaimed.
-                data-contract="MEASURE-2"
                 className={SKELETON_CLASS_NAME}
             />
         )
@@ -116,7 +114,6 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
             {...custom.attrs}
             size="sm"
             // Fluid width matches MEASURE-2 in measure.md `## Scale`/catalog.
-            data-contract="MEASURE-2"
             className="starci-core-progress"
         >
             <ProgressBar.Track>
