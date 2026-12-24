@@ -1,6 +1,6 @@
 ask: Against which commit is a change to a screen measured?
 answer: >-
-  `starci app check` judges the commits since the base, the index and the work tree: on a lane, the merge-base of `HEAD` with `STARCI_BASE_REF`,
+  The app check judges the commits since the base, the index and the work tree: on a lane, the merge-base of `HEAD` with `STARCI_BASE_REF`,
   else `origin/dev`, else `origin/main`; on `main`, on `dev`, or when none of those refs is behind `HEAD`, the lint ratchet's base (`origin/<branch>`, else `HEAD^`). A lane's own `origin/<lane>` is
   never the base. The UI audit uses the same, and the run prints it.
-held: [starci app check]
+held: ["`packages/hfs/lint/ratchet.mts`"]

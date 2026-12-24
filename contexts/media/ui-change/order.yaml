@@ -1,10 +1,11 @@
-ask: In which order is a visible UI change made?
-do:
-  - "Draw or revise the screen's canvas page with `/design` (every state the change touches, at 1440 and 390) and set it `drafted`; the code lane starts at once."
-  - "In a gallery of shapes write the record before the code (`media/shape/when-written`)."
-  - "Code each drawn state with the components its frame draws; the same commit sets `built` in `design.json`."
-  - "After the lane lands, look on dev with real data (`media/ui-change/look-on-dev`)."
-  - "After the owner's OK on dev, in a gallery of shapes take the pictures and have every shape reviewed (`media/shape/shots`, `media/shape/review`); that ends the order and the steps below are not made."
-  - "In a gallery that still has screens, shoot every screen the change reaches into `gallery/pages/<area>/<screen>/` with its `screen.yaml`; shots come from the running code, never drawn."
-  - "Then have one other agent review the whole gallery (`media/ui-change/review`)."
-see: [media/shape/record, media/shape/review]
+ask: What does each stage of a visible change leave behind?
+answer: "The stages stand in this order, and one starts only when the one before it has left its mark."
+rows:
+  - { when: "drawn", then: "a canvas page with every state the change touches, at 1440 and 390, `drafted`; the code starts at once" }
+  - { when: "recorded, in a gallery of shapes", then: "the record of each part, before its code (`media/shape/when-written`)" }
+  - { when: "coded", then: "each drawn state, with the components its frame draws, and `built` in `design.json` in the same commit" }
+  - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it" }
+  - { when: "accepted, in a gallery of shapes", then: "the pictures and the review of every shape (`media/shape/shots`, `media/shape/review`); this ends the order" }
+  - { when: "accepted, in a gallery that still has screens", then: "the shots of every screen it reaches in `gallery/pages/<area>/<screen>/` with its `screen.yaml`, taken from the running code and never drawn; then one other agent reviews the whole gallery (`media/ui-change/review`)" }
+held: [review]
+see: [media/canvas/lifecycle, media/shape/record, media/shape/review]

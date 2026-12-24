@@ -4,4 +4,4 @@ rows:
   - { when: "integration, e2e", then: "only on request, on this machine; never in a hook, a gate or CI" }
   - { when: contract, then: "as integration and e2e; never cached, and no run of another kind takes it along" }
 held: [ "e2e-in-automatic-gate: R12" ]
-see: [ code/shared/test/own-tests, code/shared/test/world-run ]
+see: [ code/shared/test/own-tests ]

@@ -10,4 +10,4 @@ data:
       e2e: { workers: 3 }
 why: The app knows how much of the real stack its machine holds.
 held: [ "HFS_STACKS_SHAPE, the `tests` property of `starci/application-stacks`" ]
-see: [ code/shared/test/world-run, code/be/test/cache, code/be/test/exclusive ]
+see: [ code/be/test/cache, code/be/test/exclusive ]
