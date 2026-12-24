@@ -777,7 +777,7 @@ BE_INFRA_OWNER:
 BE_INPUT_BOUNDED:
   title: "Bounded input, depth limits, rate limits"
   title_vi: "Input không giới hạn"
-  meaning_vi: "Một thuộc tính của lớp input ở `<file>` không có class-validator đúng với kiểu của nó (string thiếu @MaxLength, enum thiếu @IsEnum, mảng thiếu @ArrayMaxSize, object lồng thiếu @ValidateNested cùng @Type), hoặc phân trang bằng skip, offset, OFFSET hay số trang thay vì cursor."
+  meaning_vi: "Một thuộc tính của lớp input ở `<file>` không có class-validator đúng với kiểu của nó (string thiếu @MaxLength, enum thiếu @IsEnum, mảng thiếu @ArrayMaxSize, object lồng thiếu @ValidateNested cùng @Type trỏ tới class có validator, object tự do thiếu @IsObject cùng @MaxJsonBytes hoặc lại mang @ValidateNested), hoặc phân trang bằng skip, offset, OFFSET hay số trang thay vì cursor."
   causes_vi:
     - "Thuộc tính của lớp input không có decorator class-validator nào, hoặc thiếu ràng buộc mà kiểu của nó đòi hỏi"
     - "skip hoặc offset trong tùy chọn find*, OFFSET trong câu SQL, hoặc trường page, pageNumber, offset trong DTO"

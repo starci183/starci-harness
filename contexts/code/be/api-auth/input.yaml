@@ -5,7 +5,9 @@ rows:
   - { when: a string, then: "`@IsString` and `@MaxLength`, or a bounded format such as `@IsUUID`" }
   - { when: an enum, then: "`@IsEnum` or `@IsIn`" }
   - { when: an array, then: "`@ArrayMaxSize`" }
-  - { when: a nested object, then: "`@ValidateNested()` with `@Type`" }
+  - { when: a nested object with fixed keys, then: "`@ValidateNested()` with `@Type` naming a class whose properties carry validators" }
+  - when: "a free-form object (`Record<…>`, `object`, a JSON object)"
+    then: "`@IsObject()` and `@MaxJsonBytes(n)` of `platform/graphql`, never `@ValidateNested()`: the pipe knows no key of it and would refuse every filled one"
   - { when: a number, then: "`@Min` and `@Max`" }
   - when: a JSON scalar (`@Field(() => GraphqlJsonValue)`)
     then: "`@MaxJsonBytes(n)` of `platform/graphql`: it is one scalar on the wire, and the emitter refuses a collection bound"

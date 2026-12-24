@@ -388,6 +388,12 @@ const addSiblingEntryUses = (context: DeadAnalysis, publicEntry: string, declare
   }
 };
 
+/**
+ * Names a shipped capability exports for a rule to send code to, before any code does: `input-bounded` (R42) asks a free-form object for `MaxJsonBytes`
+ * of platform/graphql, so an app that has no such field yet still carries it (templates/be/platform/graphql).
+ */
+const STANDARD_EXPORTS: ReadonlyArray<{ root: string; name: string }> = [{ root: 'modules/platform/graphql', name: 'MaxJsonBytes' }];
+
 /** The unused-export violations and the export count of one public entry of an owner (`declared`: its slot's extra entries). */
 const publicEntryExports = (context: DeadAnalysis, key: string, owner: OwnerRoot, publicEntry: string, declared: Set<string>) => {
   const entryFile = context.graph.files.get(publicEntry);
@@ -397,7 +403,7 @@ const publicEntryExports = (context: DeadAnalysis, key: string, owner: OwnerRoot
   addReexportedUses(context, key, publicEntry, used);
   if (declared.has(publicEntry)) addSiblingEntryUses(context, publicEntry, declared, used);
   const violations = [...names]
-    .filter(([name]) => !(used.all || used.names.has(name)))
+    .filter(([name]) => !(used.all || used.names.has(name) || STANDARD_EXPORTS.some((standard) => standard.name === name && owner.root.endsWith(standard.root))))
     .map(([name, line]) => unusedExportViolation(publicEntry, name, line, owner));
   return { violations, exports: names.size };
 };

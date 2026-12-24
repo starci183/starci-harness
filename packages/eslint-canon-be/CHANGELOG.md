@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 3.28.28 - 2026-12-24
 
+- Fixed: `input-bounded` no longer accepts, or asks for, `@ValidateNested()` with `@Type(() => Object)`: with the validation pipe it refuses every filled object. The pair counts only when `@Type` names a class with validated properties; a free-form object owes `@IsObject()` and `@MaxJsonBytes(n)` of `platform/graphql`, a list of them also `@ArrayMaxSize` and `@IsObject({ each: true })`, a JSON value `@MaxJsonBytes(n)`. App follow-up: an app whose `platform/graphql` has no `MaxJsonBytes` adds it (the scaffold now writes `graphql.decorators.ts`), then changes each reported field.
 - Changed: a TypeORM migration has no exemption left. `named-entity-manager-only` and `no-repository-class` judge a class implementing `MigrationInterface` like any other, and `no-runtime-schema`, `no-interpolated-sql` and `file-size-growth` judge a file in `persistence/migrations/`; the schema changes by `db/migrations/<connection>/*.sql`. App follow-up: none, no app has a TypeORM migration.
 - Removed: `migration-down-reversible` (R74, `BE_MIGRATION_REVERSIBLE`). It judged TypeORM classes in `persistence/migrations/`, a folder the slots forbid; an app's migrations are SQL files in `db/migrations/`. App follow-up: none, no app names the rule.
 - Changed: the README and the code comments name the managed templates where they named `starci app sync`.
