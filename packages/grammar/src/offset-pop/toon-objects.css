@@ -342,7 +342,7 @@
         justify-content: center;
     }
 
-    /* ---------------------------------------------------------------- toast: a speech bubble whose tail points to where it came from */
+    /* ---------------------------------------------------------------- toast: a speech bubble whose tail stands at one fixed place, toward the end */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast {
         position: relative;
         margin-block-end: var(--grammar-row-gap);
