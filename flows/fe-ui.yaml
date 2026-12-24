@@ -2,6 +2,7 @@ when: "you build or change what a reader sees: a screen, its layout, its states,
 paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
 after: [review, design, image, package, fe-logic]
 guideline:
+  - { know: "how the brand sheet is read: colours, typeface, mark, voice", where: media/brand, missing: stop }
   - { know: "how to think a screen through before it is built", where: ui/think, missing: stop }
   - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
   - { know: "which component does each job", where: ui/pick, missing: stop }
@@ -21,6 +22,6 @@ steps:
   - do: write or change the record of each page, block, layout and overlay the change touches, before the code
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a block"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
-  - do: set the page `built` in `design.json` in the same commit
+  - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
   - do: check the types or the lint of the files you touched, with the cheapest command that covers them
   - do: write down every route and state the change reaches; they are looked at once it stands on dev
