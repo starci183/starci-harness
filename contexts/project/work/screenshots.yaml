@@ -1,2 +1,2 @@
 ask: "Are screenshots of the running app part of the Work?"
-answer: "No, they are output: `starci app look` writes them to `reports/look/`, which git ignores."
+answer: "No, they are output, in `reports/look/`, which git ignores."

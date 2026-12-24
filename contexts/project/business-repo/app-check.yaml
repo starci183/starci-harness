@@ -5,4 +5,4 @@ answer: >-
 rows:
   - { when: "the package fails", then: "`HFS_NIVOOS_PACKAGE_CHECK` names the package, the exit and the last output lines; never cached" }
   - { when: "the CLI (the package's devDependency `nivoos`, looked for in the package then at the app root) is not installed", then: "the finding says how to add it and nothing runs" }
-held: [R436, "starci app check: cache/nivoos-package-check.mts"]
+held: [R436, packages/hfs/cache/nivoos-package-check.mts]

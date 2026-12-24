@@ -1,7 +1,7 @@
 ask: "What happens to the checks and commands of a side a project does not have?"
 rows:
   - { when: a check of that side, then: it does not run }
-  - when: "a command that works on one side (`app emit`, `app db`, `app world`, `app add` of that side, `app stack build-args`, `app check --side`)"
+  - when: "a command that works on that side"
     then: "refused, `SIDE_NOT_DECLARED`"
   - { when: "a rule that joins two sides (the front-end wire from the back-end contract, `sides.fe.reads`)", then: holds only when both are declared }
   - when: "a declared side whose folder tracks nothing, a tracked folder of a side not declared, a `reads` of a side not declared"

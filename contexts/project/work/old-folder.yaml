@@ -1,5 +1,5 @@
 ask: "How is an app moved off `.starciwork`?"
-answer: "This is what an app does that `starci app check` refuses `HFS_STARCIWORK_FORBIDDEN`, because its Work is still in `.starciwork/`."
+answer: "This is what an app does that the app check refuses with `HFS_STARCIWORK_FORBIDDEN`, because its Work is still in `.starciwork/`."
 do:
   - >-
       Move `concepts/`, `brand/` and `master-plan.yaml` to `.starcistacks/`, names kept, and `prompts/` to `.starcistacks/writing/`. Where a

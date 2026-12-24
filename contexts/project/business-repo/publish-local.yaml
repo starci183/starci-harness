@@ -1,6 +1,6 @@
 ask: How does another repository use a business repository's SDK before a release?
 answer: >-
-  The business lists those folders in `publishes` of `hfs.json` (`"publishes": ["packages/nivoos-sdk"]`), and
-  `starci npm publish-local --execute` puts exactly those on the local registry (`package/registry/app-packages`). A published folder is
+  The business lists those folders in `publishes` of `hfs.json` (`"publishes": ["packages/nivoos-sdk"]`), and exactly those
+  go to the local registry (`package/registry/app-packages`). A published folder is
   no business package and needs no declaration.
 held: [R436]

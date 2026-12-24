@@ -1,7 +1,7 @@
 ask: How does a project adopt the desktop app?
 do:
-  - "`starci app desktop init --name <Product> --identifier <vn.example.desktop> --origin https://<web host> --scheme <scheme> --repo <owner/name>`."
-  - "Make the icons (`cargo tauri icon <source.png>` in `desktop/src-tauri`) and commit them, with `Cargo.lock` after a first `starci app desktop build`."
-  - "Make the updater key (`keygen`), put the public key in `sides.desktop.updater` and set the CI secrets (`project/desktop/secrets`)."
+  - "Declare it: product name, identifier (`vn.example.desktop`), https origin of the web app, link scheme, repository (`project/desktop/declare`)."
+  - "Make the icons (`cargo tauri icon <source.png>` in `desktop/src-tauri`) and commit them, with `Cargo.lock` after a first build."
+  - "The owner makes the updater key; put the public key in `sides.desktop.updater` and set the CI secrets (`project/desktop/secrets`)."
   - "Make the web app's sign-in work in a webview (cookies on the origin, provider hosts in `allowedOrigins`) and let `<scheme>://` links land on web routes."
   - "Tag `v<version>`: the workflow builds, signs what it can and opens the release."
