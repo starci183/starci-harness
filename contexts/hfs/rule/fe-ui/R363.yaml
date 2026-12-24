@@ -5,5 +5,5 @@ data:
   code: "FE_GRAMMAR_LITERAL"
   failureCodes: ["FE_GRAMMAR_LITERAL"]
   enforcers:
-    - {kind: grammar-lint, id: no-literal-look, at: packages/grammar/scripts/lint/eslint-plugin.mts}
-  covers: code/fe-grammar-literal
+    - {kind: runtime, id: no-literal-look, at: packages/grammar/scripts/lint/eslint-plugin.mts}
+  covers: repo/fe-grammar-literal
