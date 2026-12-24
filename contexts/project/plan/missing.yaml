@@ -1,0 +1,6 @@
+ask: "What of an app that has no Master Plan?"
+answer: >-
+  It is warned `HFS_MASTER_PLAN_MISSING`, which never blocks, and the warning stays until the plan is written with the owner, as a task of its own.
+  No other change writes one on the way, and no page names a file that is not there.
+held: [HFS_MASTER_PLAN_MISSING]
+see: [project/plan/what-it-holds]

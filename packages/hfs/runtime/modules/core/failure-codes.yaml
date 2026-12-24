@@ -719,7 +719,7 @@ BE_FEATURE_THIN:
     - "Step hoặc saga service gọi hai service liên tiếp (điều phối nằm sai chỗ, phải thuộc platform/*)"
     - "Mapper tính toán hoặc rẽ nhánh (giá trị mặc định bằng ||, so sánh, nối chuỗi) thay vì chỉ đổi tên và sao chép trường"
     - "Lệnh cli chứa vòng lặp, try/catch hoặc phép gán thay vì gọi một service của platform"
-  nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/*.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Chuyển phần logic vào service/policy/mapper thuộc modules/** (domain hoặc platform tùy loại), viết unit spec đạt 100% từng tệp ở đó, rồi để tệp feature chỉ gọi đúng một phương thức. Điều phối nhiều bước chuyển vào platform/* (saga, jobs, event-bus, queue). Sửa theo thông báo của bộ kiểm tra và contexts/code/be/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_HAND_ROLLED_RETRY:
@@ -1196,7 +1196,7 @@ BE_REALTIME_SHAPE:
     - "Cửa không có handler @SubscribeMessage hoặc @Subscription nào"
     - "Resolver của subscription chứa thêm @Query hoặc @Mutation"
     - "Gateway và subscription bị trộn trong một tệp"
-  nextStep_vi: "Tách thành đúng một cửa cho mỗi tệp và đặt tên theo vai trò (.gateway.ts cho socket, .subscription.ts cho GraphQL subscription); chuyển query, mutation hoặc route REST sang một feature api. Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Tách thành đúng một cửa cho mỗi tệp và đặt tên theo vai trò (.gateway.ts cho socket, .subscription.ts cho GraphQL subscription); chuyển query, mutation hoặc route REST sang một feature api. Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REALTIME_TOPIC_SCOPE:
@@ -1207,7 +1207,7 @@ BE_REALTIME_TOPIC_SCOPE:
     - "Chủ đề là một chuỗi cố định dùng chung cho mọi client"
     - "Chủ đề chỉ ghép từ tham số do client gửi"
     - "Handler không nhận @CurrentPrincipal() hoặc dùng decorator trùng tên của owner khác"
-  nextStep_vi: "Thêm tham số `@CurrentPrincipal() principal` vào handler và dựng chủ đề từ principal.id (cộng với mã đã kiểm tra quyền sở hữu nếu cần). Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Thêm tham số `@CurrentPrincipal() principal` vào handler và dựng chủ đề từ principal.id (cộng với mã đã kiểm tra quyền sở hữu nếu cần). Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REALTIME_WRITES:
@@ -1218,7 +1218,7 @@ BE_REALTIME_WRITES:
     - "Gateway tiêm EntityManager hoặc CommandBus để cập nhật dữ liệu khi nhận tin của client"
     - "Subscription tiêm service miền để đọc, nhưng service đó có phương thức ghi"
     - "Cửa tiêm một lớp giả danh RealtimeHub do owner khác khai báo"
-  nextStep_vi: "Bỏ mọi thứ khác ngoài RealtimeHub (hoặc một service đọc luồng ở cửa SSE) khỏi cửa; việc ghi thuộc về một feature api, và nguồn dữ liệu đẩy đi do một reactor (transport/message) gọi RealtimeHub.publish sau khi sự kiện đến. Sửa theo thông báo của bộ kiểm tra và knowledge/patterns/be/realtime.yaml; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Bỏ mọi thứ khác ngoài RealtimeHub (hoặc một service đọc luồng ở cửa SSE) khỏi cửa; việc ghi thuộc về một feature api, và nguồn dữ liệu đẩy đi do một reactor (transport/message) gọi RealtimeHub.publish sau khi sự kiện đến. Sửa theo thông báo của bộ kiểm tra và contexts/code/be/realtime/; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_REST_DOOR_EVIDENCE:
@@ -1608,7 +1608,7 @@ BE_WEBHOOK_SHAPE:
     - "The handler branches, loops, parses, maps or publishes instead of proving first and recording one durable receipt"
     - "The POST returns an inline object, computed value, input-derived constant or another feature's PROVIDER_ACK"
     - "The door declares two POST routes, more than one GET, or a GET that echoes anything except its declared domain verifier result"
-  nextStep_vi: "Đưa mọi quyết định và mọi lần ghi vào một phương thức nhận của service trong modules/domain: verify first, then call one domain recordProviderDelivery-style method that claims the shared Inbox and records the receipt with its outbox event in one transaction. Let a reactor or job consume the durable receipt and dispatch the command. POST may return the unchanged result of its declared combined verifier, nothing or the own-feature exported literal PROVIDER_ACK; one optional GET echoes only its first declared domain verifier result. Keep the signed-webhook public reason and strict rate tier; follow knowledge/patterns/be/webhooks.yaml."
+  nextStep_vi: "Đưa mọi quyết định và mọi lần ghi vào một phương thức nhận của service trong modules/domain: verify first, then call one domain recordProviderDelivery-style method that claims the shared Inbox and records the receipt with its outbox event in one transaction. Let a reactor or job consume the durable receipt and dispatch the command. POST may return the unchanged result of its declared combined verifier, nothing or the own-feature exported literal PROVIDER_ACK; one optional GET echoes only its first declared domain verifier result. Keep the signed-webhook public reason and strict rate tier; follow contexts/code/be/webhooks/."
   kind: check-finding
 
 BE_WEBHOOK_UNVERIFIED:
@@ -1620,7 +1620,7 @@ BE_WEBHOOK_UNVERIFIED:
     - "Proof is conditional, unawaited when async, or a call nested around other work"
     - "The verifier is a local lookalike or lacks a resolved domain service or declared verification method symbol"
     - "The GET returns the unverified challenge field or transforms its verifier result"
-  nextStep_vi: "Đặt `this.<signature>.verify({ rawBody, signature, timestamp })` làm câu lệnh đầu tiên của handler, không điều kiện, dùng WebhookSignatureService của platform/http-security và thân yêu cầu thô (không phải bản đã serialize lại). POST must start with WebhookSignatureService.verify or the declared domain verifier, awaited when async; a combined proof and intake must refuse invalid proof before recording. GET must start with its declared domain challenge verifier and echo exactly that call result. Returning PROVIDER_ACK after POST intake never removes this first-statement requirement; follow knowledge/patterns/be/webhooks.yaml."
+  nextStep_vi: "Đặt `this.<signature>.verify({ rawBody, signature, timestamp })` làm câu lệnh đầu tiên của handler, không điều kiện, dùng WebhookSignatureService của platform/http-security và thân yêu cầu thô (không phải bản đã serialize lại). POST must start with WebhookSignatureService.verify or the declared domain verifier, awaited when async; a combined proof and intake must refuse invalid proof before recording. GET must start with its declared domain challenge verifier and echo exactly that call result. Returning PROVIDER_ACK after POST intake never removes this first-statement requirement; follow contexts/code/be/webhooks/."
   kind: check-finding
 
 BOOT_PROOF_TIMEOUT:
@@ -1966,7 +1966,7 @@ FE_APP_SHELL_BOTTOM_TABS:
   meaning_vi: "Khung ứng dụng tại <file> đặt điều hướng trong thanh tab dưới thay vì Sidebar drawer."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Dùng hàng mở drawer bên dưới navbar và Sidebar presentation=\"drawer\" (R316; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Dùng hàng mở drawer bên dưới navbar và Sidebar presentation=\"drawer\" (R316; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_APP_SHELL_FRAME:
@@ -1975,7 +1975,7 @@ FE_APP_SHELL_FRAME:
   meaning_vi: "Khung ứng dụng tại <file> không giao bố cục và cuộn cho WorkspaceShell."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Ghép khung ứng dụng bằng WorkspaceShell viewport=\"fixed\" (R313; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Ghép khung ứng dụng bằng WorkspaceShell viewport=\"fixed\" (R313; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_BLOCK_PRODUCT_HOOK_DEFINITION:
@@ -2045,7 +2045,7 @@ FE_COMPONENT_API:
     - "Component nhận className từ ngoài"
     - "Khối kết nối không có bản trình bày thuần"
     - "Trạng thái dữ liệu tự chế thay vì qua SlotView"
-  nextStep_vi: "Sửa chữ ký component theo luật drawing và tách phần trình bày; sửa theo thông báo của bộ kiểm tra (R92; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Sửa chữ ký component theo luật drawing và tách phần trình bày; sửa theo thông báo của bộ kiểm tra (R92; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_COMPONENT_DEEP_HOOK_IMPORT:
@@ -2348,7 +2348,7 @@ FE_ICON_INLINE_SVG:
   causes_vi:
     - "Leaf Icon tự vẽ path hoặc SVG thay vì dùng Heroicons"
     - "Component vẽ SVG trực tiếp mà không phải leaf nhãn hiệu được khai báo"
-  nextStep_vi: "Thay glyph bằng Heroicons qua leaf Icon; nếu là nhãn hiệu, đặt nó trong leaf nhãn hiệu và khai báo đúng chủ của leaf (R286; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Thay glyph bằng Heroicons qua leaf Icon; nếu là nhãn hiệu, đặt nó trong leaf nhãn hiệu và khai báo đúng chủ của leaf (R286; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_LIST_KEY:
@@ -2376,7 +2376,7 @@ FE_NATIVE_FORM_CONTROL:
   meaning_vi: "`<tag>` thô ở `<file>`. Dùng renderer của grammar."
   causes_vi:
     - "Vi phạm luật R62: Không `<select>/<input>/<textarea>/<button>`, `<img>` thô và không thẻ cấu trúc thô (`<section>`, `<p>`, `<ul>`, `<h1>`...) ở tầng sản phẩm; dùng renderer grammar."
-  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ (R62; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ (R62; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NATIVE_IMAGE:
@@ -2467,7 +2467,7 @@ FE_NAVBAR_CLUSTER:
   meaning_vi: "Cụm navbar tại <file> không giữ thứ tự ngôn ngữ, giao diện, thông báo và tài khoản."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Ghép IconButton ngôn ngữ, Switch giao diện, IconButton chuông và AvatarButton theo đúng thứ tự (R315; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Ghép IconButton ngôn ngữ, Switch giao diện, IconButton chuông và AvatarButton theo đúng thứ tự (R315; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NAVBAR_CONTROL_SIZE:
@@ -2476,7 +2476,7 @@ FE_NAVBAR_CONTROL_SIZE:
   meaning_vi: "Điều khiển trong navbar tại <file> không khai báo cùng cỡ control của Grammar."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (R314; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (R314; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NAVBAR_CREATE:
@@ -2485,7 +2485,7 @@ FE_NAVBAR_CREATE:
   meaning_vi: "Navbar tại <file> chứa thao tác tạo mới thuộc nội dung trang."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đưa thao tác tạo mới về trang sở hữu nó (R317; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Đưa thao tác tạo mới về trang sở hữu nó (R317; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NESTED_VARIANT:
@@ -2860,7 +2860,7 @@ FE_STYLE_TOKEN_ONLY:
     - "@media dùng breakpoint ngoài thang của grammar"
     - "brand.css thiếu cặp mềm của một tông trạng thái ở sáng hoặc tối, chữ mềm dưới 3:1 trên nền nhạt hoặc nền trang, --foreground dưới 4.5:1, hoặc giá trị màu không phân giải được"
     - "Component tô chữ hoặc icon bằng text-success, text-danger, fill-warning, stroke-info (tông đặc) thay vì text-<tông>-soft-foreground"
-  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trạng thái dùng text-<tông>-soft-foreground (R61; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trạng thái dùng text-<tông>-soft-foreground (R61; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_SUBSCRIPTION_NO_SNAPSHOT:
@@ -2960,7 +2960,7 @@ FE_VENDOR_BOUNDARY:
     - "Dùng bộ glyph thứ hai ngoài họ heroicons (Phosphor, Lucide, Iconify...)"
     - "Dùng kích thước biểu tượng ngoài thang"
     - "Primitive thư viện ngoài dùng trực tiếp ở nhiều nơi"
-  nextStep_vi: "Dùng lá icon và chủ sở hữu primitive có sẵn; sửa theo thông báo của bộ kiểm tra (R93; FE-RULE-OWNERSHIP: knowledge/patterns/fe/index.yaml; packages/eslint/grammar-core/README.md)."
+  nextStep_vi: "Dùng lá icon và chủ sở hữu primitive có sẵn; sửa theo thông báo của bộ kiểm tra (R93; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_WIRE_GENERATED:

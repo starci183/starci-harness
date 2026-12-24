@@ -13,11 +13,13 @@ guideline:
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
   - { know: "what proves it", where: code/be/test, missing: stop, cli: starci app check }
 steps:
-  - do: read the code of the operation as it works today, from its door to its table, and the specs beside it
-  - do: "a new part (api, webhook, realtime, saga, job, reactor, queue, projection, cli, connection, block): `starci app add <kind> <name>` lays its files down and registers them."
+  - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
+  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them. The files of a reactor, a saga, a projection or a realtime channel you write yourself"
   - do: write the rule in its domain service, then the command or query, then the door
-  - do: write the spec of every changed file that owes one, and run only the specs that reach the changed files
+  - do: "write the spec of every changed file that owes one. When the code is done, not while you edit, run once the specs that reach the changed files, in `be/`:
+      `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`"
+  - do: "it has to be seen before it lands: `starci lane lock stack -- <the command that starts the api>`, and only as long as you look"
   - run: starci app emit
   - do: "the contract files it wrote belong to the change; a caller of a changed operation is mended in the same worktree, by its own flow"
-  - do: "only when the task asks for a world suite: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci test live <spec>` against a
+  - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci test live <spec>` against a
       real provider"

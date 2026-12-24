@@ -6,4 +6,5 @@
 - What checks a hotfix? `contexts/lane/hotfix/gate.yaml`
 - What may a hotfix change? `contexts/lane/hotfix/limits.yaml`
 - Which CLI lands a hotfix? `contexts/lane/hotfix/make.yaml`
+- Which files does a hotfix take? `contexts/lane/hotfix/paths.yaml`
 - When is a small fix made without a lane? `contexts/lane/hotfix/what.yaml`

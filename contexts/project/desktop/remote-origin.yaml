@@ -1,6 +1,6 @@
 ask: Does the desktop app load the deployed web app or a bundled copy?
 answer: >-
-  The deployed one: `sides.desktop.origin` in a release build, `devOrigin` in `starci app desktop dev`. A bundled static export is declined; a
+  The deployed one: `sides.desktop.origin` in a release build, `devOrigin` while developing. A bundled static export is declined; a
   project whose web app is already a static export points `origin` at the host that serves it.
 why: >-
   All Next features work (server components, route handlers, middleware, cookie sessions) and a web release reaches installed apps at once. The

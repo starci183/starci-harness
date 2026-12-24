@@ -1,6 +1,6 @@
 ask: How is a new machine readied for a dev stack?
 answer: >-
-  `starci app stack doctor --env dev` prints one read-only row per prerequisite (Node of `.nvmrc`, npm, git, Docker Linux containers with Compose v2,
+  The check of the dev unit prints one read-only row per prerequisite (Node of `.nvmrc`, npm, git, Docker Linux containers with Compose v2,
   WSL2, sops and age, disk and memory of `local.resources`, free ports), each missing row with the owner's step. The harness installs no host tool;
-  `up` refuses a machine that fails. Then `up --execute` needs only the identity the owner puts in the harness `.config/secret.env`.
+  a machine that fails is refused. Then the bring-up needs only the identity the owner puts in the harness `.config/secret.env`.
 held: [review]

@@ -16,6 +16,7 @@
 - How is one package typechecked? `contexts/lane/check/own-typecheck.yaml`
 - What do I run again after a red check? `contexts/lane/check/red-row.yaml`
 - How do I choose the checks of a round I run by hand? `contexts/lane/check/round-by-hand.yaml`
+- When is a round of checks run by hand, and by whom? `contexts/lane/check/round-when.yaml`
 - Who waits for a green CI? `contexts/lane/check/wait-for-ci.yaml`
 - What do I check while I edit? `contexts/lane/check/while-you-edit.yaml`
 - Which machine judges which kind of fact? `contexts/lane/check/who-judges.yaml`

@@ -1,5 +1,5 @@
 ask: How is a server reached?
 answer: >-
-  By key only: `vps add` takes the private key at a masked prompt or on stdin, or `--generate-key` makes one here and prints its public half; no
+  By key only: the private key is taken at a masked prompt or on stdin, or made here and only its public half printed; no
   password is asked, stored or sent. The secret scan refuses `VPS_PASSWORD`, `ROOT_PASSWORD` or `SSH_PASSWORD` anywhere (`refusedKeys`).
 held: [review]

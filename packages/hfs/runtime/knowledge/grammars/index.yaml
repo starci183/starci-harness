@@ -36,7 +36,7 @@ guidance:
       Common semantics, renderer anatomy, state and accessibility remain owned by knowledge/ui.
       A family owns its scoped visual realization and promoted idioms; the product owns its facts,
       content, routes and approved composition.
-      Apply FE-RULE-OWNERSHIP in knowledge/patterns/fe/index.yaml when placing requirements and checks.
+      Apply FE-RULE-OWNERSHIP in contexts/code/fe/ownership/placement.yaml when placing requirements and checks.
     rationale: |
       Keeps universal UI law separate from family-scoped DNA and product composition.
 topics:

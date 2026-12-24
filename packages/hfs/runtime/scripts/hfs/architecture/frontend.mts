@@ -112,7 +112,7 @@ function roleFor(roots: FrontendRoots, fileName: string): { role: string; root: 
 }
 
 // The files Next.js loads only from the source root (the directory holding app/: src/ or the project
-// root) are authored in knowledge/patterns/fe/folder.yaml FE-FOLDER-1 and read by ./framework-pinned.mts.
+// root) are listed in knowledge/patterns/fe/folder.yaml and read by ./framework-pinned.mts.
 export { FRAMEWORK_PINNED_KNOWLEDGE, frameworkPinnedRootFiles } from './framework-pinned.mjs';
 
 /** The source root that directly holds this file when it is a framework-pinned root file, else null. */
@@ -127,7 +127,7 @@ function checkFrontendSourceLayout(config: ArchitectureConfig, sourceFile: Sourc
   if (!located && frameworkPinnedRoot(roots, sourceFile.fileName)) return [];
   if (!located) return insideAny(roots.sourceRoots, sourceFile.fileName)
     ? [{ ruleId: 'FE_SOURCE_LAYOUT_INVALID', path: relativePath(config.root, sourceFile.fileName), line: 1, column: 1,
-      message: 'Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (knowledge/patterns/fe/folder.yaml FE-FOLDER-1 frameworkPinnedRootFiles); configuration cannot hide an unclassified owner.' }]
+      message: 'Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (contexts/code/fe/folder/framework-pinned.yaml); configuration cannot hide an unclassified owner.' }]
     : [];
   if (located.role === 'routes' || located.role === 'modules') return [];
   const first = located.relative.split('/')[0] as string;
@@ -138,7 +138,7 @@ function checkFrontendSourceLayout(config: ArchitectureConfig, sourceFile: Sourc
   return valid ? [] : [{ ruleId: 'FE_SOURCE_LAYOUT_INVALID', path: relativePath(config.root, sourceFile.fileName), line: 1, column: 1,
     message: ({ features: 'Frontend features contain only pages, layouts and overlays plus an optional root public entry.',
       components: first === ENTRIES_FOLDER
-        ? 'A package entry beside the root barrel is src/entries/<name>.ts, one file per name, and its "./<name>" key is declared in the package.json exports map (knowledge/patterns/fe/folder.yaml FE-FOLDER-5); this file is not a declared entry. A second entry never hides in a tier folder.'
+        ? 'A package entry beside the root barrel is src/entries/<name>.ts, one file per name, and its "./<name>" key is declared in the package.json exports map (contexts/code/fe/folder/second-entry.yaml); this file is not a declared entry. A second entry never hides in a tier folder.'
         : 'Frontend components contain only blocks, frames, composites, branches, leaves and providers plus an optional root public entry, and a package may add the declared entries of src/entries/.',
       hooks: 'Every authored custom hook is grouped below a domain folder under hooks; only the root public entry may sit directly under hooks.' } as Record<string, string>)[located.role] as string }];
 }

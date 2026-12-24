@@ -1,0 +1,7 @@
+ask: "What does the comment at the head of a Master Plan say?"
+answer: >-
+  What the file is and how it is changed, as a new app gets it: the file is changed first, then the code, and `enforcedBy` names an hfs rule id
+  `R<n>` or `review`, nothing else. An older comment that names a command or a check preset is put right by hand: no check reads it.
+held: [review]
+paths: [<app>/.starcistacks/master-plan.yaml]
+see: [project/plan/enforced-by]

@@ -5,12 +5,12 @@ data:
   profiles: [be]
   path: "src/modules/platform/event-bus/"
   presence: opt-in
-  pattern: event-bus # the ONE durable event transport: transactional outbox, relay, Kafka, inbox, retry and dead letter (knowledge/patterns/be/event-bus.yaml)
+  pattern: event-bus # the ONE durable event transport: transactional outbox, relay, Kafka, inbox, retry and dead letter (contexts/code/be/event-bus/)
   tracked: tracked
   tier: platform
   owner: true
   why: >-
-    the EventBus and EventConsumer ports on pgmq: publish sends the envelope to its topic in the publisher's transaction, so no outbox or relay runs; each consumer group reads its own queue bound to the event's name with a visibility timeout, archives a handled message, lets a failed one reappear and buries one past its maxDeliveries in its __dead queue (BE-EVENT-BUS-6). Jobs stay on BullMQ (platform/queue). No Kafka (knowledge/patterns/be/event-bus.yaml adapter)
+    the EventBus and EventConsumer ports on pgmq: publish sends the envelope to its topic in the publisher's transaction, so no outbox or relay runs; each consumer group reads its own queue bound to the event's name with a visibility timeout, archives a handled message, lets a failed one reappear and buries one past its maxDeliveries in its __dead queue (BE-EVENT-BUS-6). Jobs stay on BullMQ (platform/queue). No Kafka (contexts/code/be/event-bus/ adapter)
   requires: [index.ts, event-bus.module.ts, event-bus.port.ts, event-bus.contracts.ts, event-bus.service.ts, event-bus.service.spec.ts]
   tests: unit-beside
   coverage: required

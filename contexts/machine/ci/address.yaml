@@ -1,0 +1,4 @@
+ask: At which address does Jenkins answer?
+answer: "At `jenkins-<name>` under the owner's domain, a door opened once to `starci-ci_jenkins:8080`. The role `ci` turns `ci.jenkins` on."
+held: [infra/roles.yaml]
+see: [machine/ci/door, machine/doors/name]

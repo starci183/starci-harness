@@ -3,7 +3,7 @@ data:
   order: 1220
   profiles: [be]
   path: "src/features/realtime/<channel>/transport/graphql/"
-  presence: opt-in # a GraphQL subscription over graphql-ws, served (R212) and restricted: only when the client already uses GraphQL and needs the typed schema payload (knowledge/patterns/be/realtime.yaml)
+  presence: opt-in # a GraphQL subscription over graphql-ws, served (R212) and restricted: only when the client already uses GraphQL and needs the typed schema payload (contexts/code/be/realtime/)
   pattern: realtime
   tracked: tracked
   tier: feature

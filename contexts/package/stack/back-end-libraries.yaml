@@ -1,4 +1,6 @@
 ask: Where are a back end's libraries chosen?
 answer: >-
-  Inside its patterns (raw-library owners are `ruleParams.be.infraOwners` of `hfs/slot`); there is no `be.yaml`.
-held: ["review"]
+  Where the thing they do is said, in `code/be`; there is no list of its own. A library that has no place there yet is imported by one owner only,
+  the provider integration that wraps it, and everybody else uses the port of that owner.
+held: [ "third-party-import-owner: R279" ]
+see: [ code/be/infra/library-owner, code/be/infra/package-glue ]

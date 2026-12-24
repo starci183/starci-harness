@@ -1,7 +1,7 @@
 ask: How does an app use the embedding model?
 do:
-  - "The owner seals the key into the app: `starci app secret set --env <env> <member> LOCAL_AI_API_KEY --from-host EMBEDDINGS_API_KEY`."
-  - "Declare one embeddings profile of `@starci/ai-router` with the endpoints `starci host doctor --host local --json` lists in `data.endpoints[\"starci.embed\"]`, in that order: this computer first, the
+  - "The owner seals `EMBEDDINGS_API_KEY` of this computer into the app, as its `LOCAL_AI_API_KEY`."
+  - "Declare one embeddings profile of `@starci/ai-router` with the endpoints the check of this machine lists for `starci.embed`, in that order: this computer first, the
     server as the way out. A short timeout for a query, a longer one for an index."
   - "Declare the need: `hostServices.needs: { starci.embed: [local, <server>] }`."
   - "Vector columns are `halfvec(2560)`; send no `truncate`."

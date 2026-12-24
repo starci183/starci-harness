@@ -1,5 +1,4 @@
-ask: How does a project get or lose access to a server?
-do:
-  - "`starci vps grant <id> --app <path> --env <env> --execute` makes a deploy user and key here and seals it into the app with `starci app secret set`."
-  - "`starci vps revoke <id> --app <path> --env <env> --execute` removes that user; the app's key stops working."
-held: [review]
+ask: What does a project get with access to a server?
+answer: >-
+  A deploy user of its own and a key made here, sealed into the app. Taking the access away removes that user, and the app's key stops working.
+held: [cli/src/core/vps/access.ts]

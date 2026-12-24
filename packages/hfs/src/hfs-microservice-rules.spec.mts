@@ -131,7 +131,7 @@ test('HFS_SERVICE_STACK_DECLARATION: every service app declared as a role servic
 const EVENTS_DIR = 'be/src/modules/events';
 const PLACED_PATH = `${EVENTS_DIR}/core/order-placed.event.ts`;
 const REJECTED_PATH = `${EVENTS_DIR}/billing/invoice-rejected.event.ts`;
-/** An event class in the shape of knowledge/patterns/be/event-bus.yaml: a payload interface, static eventName and version, create(payload). */
+/** An event class in the shape of contexts/code/be/event-bus/event-class.yaml: a payload interface, static eventName and version, create(payload). */
 const eventClass = ({ className, name, version = 1, compensates, fields = 'readonly orderId: string; readonly totalCents: number; readonly note?: string' }: { className: string; name: string; version?: number; compensates?: string; fields?: string }) => `import { BaseEvent } from '@modules/platform/event-bus';
 export interface ${className}Payload { ${fields} }
 export class ${className} extends BaseEvent {

@@ -1,7 +1,7 @@
 /**
  * The versioned operations of an api app, read from its typed operation table and printed as OpenAPI 3.1.
  *
- * The table is the canon's one declaration of an app's operation surface (knowledge/patterns/be/api.yaml, BE-OPERATIONS-1):
+ * The table is the canon's one declaration of an app's operation surface (contexts/code/be/api/operations.yaml):
  * `apps/<app>/src/operations.ts` exports `OPERATIONS`, made by `defineOperations({ "<id>@<version>": query({ input, output }) })`.
  * Input and output are exported zod schemas from *.schema.ts. Only schema modules are evaluated, never app modules; the app's
  * z.toJSONSchema carries their constraints into OpenAPI. Open schemas and unrepresentable wire values are refused; the

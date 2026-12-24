@@ -5,5 +5,5 @@ rows:
   - { when: the key is missing, then: "401" }
   - { when: a body over 1 MB, then: "413" }
   - { when: more than 4 requests at once, then: "they wait in the gate. There is no limit a minute a key: a leaked key is held only by this until it is changed" }
-  - { when: the gate answers without the key, then: "`host doctor` reads it as down" }
+  - { when: the gate answers without the key, then: "it counts as down" }
 held: [infra/host/stack/embeddings.Caddyfile, infra/host/services.yaml]

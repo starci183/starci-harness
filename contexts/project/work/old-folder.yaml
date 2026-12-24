@@ -1,5 +1,5 @@
 ask: "How is an app moved off `.starciwork`?"
-answer: "This is what an app does that `starci app check` refuses `HFS_STARCIWORK_FORBIDDEN`, because its Work is still in `.starciwork/`."
+answer: "This is what an app does that the app check refuses with `HFS_STARCIWORK_FORBIDDEN`, because its Work is still in `.starciwork/`."
 do:
   - >-
       Move `concepts/`, `brand/` and `master-plan.yaml` to `.starcistacks/`, names kept, and `prompts/` to `.starcistacks/writing/`. Where a
@@ -11,6 +11,12 @@ do:
   - "Of anything else, turn what is still true into a concept and delete the rest."
   - "Correct every path that names the old folder: README, code, scripts, comments, `.dockerignore`, `.prettierignore`."
   - Delete `.starciwork/`.
-never: ["an edit of a landed migration that names the folder in a comment: it is immutable"]
+  - "Make the root `.gitignore` admit what moved (`project/work/tracked`)."
+  - "Add the moved files to git together with the deletions, before any check: a check reads tracked files only."
+  - "Put right the comment at the head of the Master Plan (`project/plan/head-comment`); an app without a plan stays without one (`project/plan/missing`)."
+never:
+  - "an edit of a landed migration that names the folder in a comment: it is immutable"
+  - >-
+      an edit of a record under `.starcistacks/cache/` that names the folder: no finding comes from an old record, and the next full check drops it
 held: [R212]
 see: [every-task]

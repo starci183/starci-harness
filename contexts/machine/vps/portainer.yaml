@@ -1,3 +1,3 @@
 ask: What is the Swarm UI of a server?
-answer: Portainer CE and its agent, digests pinned, as the `starci-ui` stack on no published port, deployed by `vps up`.
+answer: Portainer CE and its agent, digests pinned, as the `starci-ui` stack on no published port.
 held: [review]

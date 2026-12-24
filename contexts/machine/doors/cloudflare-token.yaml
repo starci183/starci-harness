@@ -1,7 +1,7 @@
-ask: How is the owner's Cloudflare token set up?
-do:
-  - "The owner creates a custom token with exactly `ingress.tokenScopes` of `infra/vps/policy.yaml`: Zone DNS Edit and Zone Read on the zone, Account Cloudflare Tunnel Edit."
-  - "`starci vps cloudflare set-token --account <account id> --execute` reads it masked, verifies and seals it into `.config/vps/cloudflare.enc.yaml`; `starci vps cloudflare status` checks it."
+ask: What may the owner's Cloudflare token do, and where is it kept?
+answer: >-
+  The owner creates a custom token with exactly `ingress.tokenScopes` of `infra/vps/policy.yaml`: Zone DNS Edit and Zone Read on the zone, Account
+  Cloudflare Tunnel Edit. It is typed at a masked prompt, verified and sealed into `.config/vps/cloudflare.enc.yaml`.
 never:
   - into secret.env or printed
-held: [review]
+held: [cli/src/core/infra/cloudflare.ts]

@@ -1,5 +1,5 @@
 /**
- * Rules for the SERVED LOCALE law - `patterns/fe/served-locale/INDEX.md`.
+ * Rules for the SERVED LOCALE law - `contexts/code/be/messages/locale.yaml` and `contexts/code/fe/transport/graphql-operation.yaml`.
  *
  * WHY THESE EXIST. An application obeyed the translation law completely - every label resolved in a
  * connected half, no literal below a block, both catalogues in step - and served a Vietnamese reader

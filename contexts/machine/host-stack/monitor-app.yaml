@@ -1,4 +1,4 @@
 ask: How is the native monitor of this computer installed?
-answer: "By itself, in the ignored folder `app/` of the main checkout. Once there, `starci host up --stack starci` includes it. `starci host up monitor` and `starci host down monitor` run it apart from the
-  containers; stop it before you remove it."
+answer: "By itself, in the ignored folder `app/` of the main checkout. Once there, it starts with the stack `starci`. As the service `monitor` it is started and stopped apart from
+  the containers; stop it before you remove it."
 held: ["`whenInstalled` in infra/host/services.yaml"]

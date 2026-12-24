@@ -1,4 +1,4 @@
-ask: What does vps up leave alone?
+ask: What does bringing a server up leave alone?
 answer: >-
   App stacks. One writer per host, by a local and a server lock (`HOST_BUSY` naming the holder); an unreachable server is never deployed blind
   (`HOST_UNREACHABLE`). A rotated sealed value is not seen by the comparison, and `local`'s host stack has no config drift.

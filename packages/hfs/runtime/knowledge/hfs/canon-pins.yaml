@@ -721,7 +721,7 @@ pins:
     version: 0.5.0
     group: framework
     side: be
-    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (knowledge/patterns/be/realtime.yaml BE-REALTIME-7); the latest registry version on 2026-10-24.'
+    why: 'the stateless socket.io adapter of a back end without Redis that runs several api replicas (LISTEN/NOTIFY, no sticky sessions, websocket only), imported only by platform/realtime (contexts/code/be/realtime/hub.yaml BE-REALTIME-7); the latest registry version on 2026-10-24.'
   '@socket.io/redis-adapter':
     version: 8.3.0
     group: framework

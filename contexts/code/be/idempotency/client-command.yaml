@@ -6,5 +6,6 @@ rows:
       principalId, operation, idempotencyKey, request }, manager, effect)`
   - when: it does not, and a public operation takes an `Idempotency-Key`
     then: the domain binds the key in its own table under a unique key
+  - { when: the client sends it again, then: "the same key for every try of one intent, a new key for a new intent" }
 why: After a timeout a client cannot know whether its change was committed; the receipt binds what it asked to the durable result.
 held: [ "mutation-idempotent: R310, judges marked commands", "proof-lane: R155" ]

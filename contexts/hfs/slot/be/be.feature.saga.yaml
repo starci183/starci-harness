@@ -4,7 +4,7 @@ data:
   profiles: [be]
   path: "src/features/saga/<saga>/"
   pattern: saga # enabled by `patterns: ["saga"]` in hfs.json sides.be; an undeclared saga folder is HFS_SLOT_NOT_ENABLED
-  presence: opt-in # a saga: the orchestrator of a business flow that crosses services, started and advanced only by events (knowledge/patterns/be/saga.yaml)
+  presence: opt-in # a saga: the orchestrator of a business flow that crosses services, started and advanced only by events (contexts/code/be/saga/)
   trigger: saga
   tracked: tracked
   tier: feature

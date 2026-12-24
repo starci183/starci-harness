@@ -5,6 +5,5 @@
 - How does settings.yaml set the disk floor of this computer? `contexts/machine/settings/fields.yaml`
 - Which file holds which private setting? `contexts/machine/settings/files.yaml`
 - How does code read a secret of this computer? `contexts/machine/settings/secret-env.yaml`
-- How does a new installation get its settings? `contexts/machine/settings/start.yaml`
 - Which .config folder does the CLI read? `contexts/machine/settings/which-folder.yaml`
 - How does a command write settings.yaml? `contexts/machine/settings/writer.yaml`

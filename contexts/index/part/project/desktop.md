@@ -13,6 +13,5 @@
 - How does a project ship its web app as an installable program? `contexts/project/desktop/shell.yaml`
 - Which files of desktop/ are written by hand? `contexts/project/desktop/tree.yaml`
 - What does a user see when a desktop installer is not signed? `contexts/project/desktop/unsigned.yaml`
-- Which command handles the desktop app? `contexts/project/desktop/verbs.yaml`
 - Which version number does the desktop app carry? `contexts/project/desktop/version.yaml`
 - Does a machine without Rust fail the desktop checks? `contexts/project/desktop/without-rust.yaml`

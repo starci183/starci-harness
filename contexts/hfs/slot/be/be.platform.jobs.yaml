@@ -4,7 +4,7 @@ data:
   profiles: [be]
   path: "src/modules/platform/jobs/"
   presence: opt-in
-  pattern: fenced-job # the ONE fencing primitive: the job entity, the claim that bumps the token, guarded writes (knowledge/patterns/be/jobs.yaml)
+  pattern: fenced-job # the ONE fencing primitive: the job entity, the claim that bumps the token, guarded writes (contexts/code/be/jobs/)
   tracked: tracked
   tier: platform
   owner: true

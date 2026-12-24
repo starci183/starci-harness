@@ -1,7 +1,7 @@
 ask: Which server steps are not the app's?
 answer: >-
   Provisioning tools may create machines and DNS but never own the runtime topology; creating or joining a swarm, DNS and key rotation are owner-run
-  steps the runbook names. A server of the owner's fleet is managed by the harness (`starci vps` bootstraps it and `starci vps grant` hands the app
-  its own deploy user, sealed in the `vps` member); the app never holds its root.
+  steps the runbook names. A server of the owner's fleet is managed by the harness (it bootstraps the server and hands the app its own
+  deploy user, sealed in the `vps` member); the app never holds its root.
 held: [review]
 see: [contexts/machine/server.yaml]
