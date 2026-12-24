@@ -9,7 +9,7 @@ import type { StepOutcome } from "../infra/fleet.js"
 import type { DesiredFile } from "../infra/drift.js"
 import { withPrivateDir } from "../infra/local.js"
 import { loadMonitorComponents, selectComponents } from "../infra/monitor.js"
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
+import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
 import { ownerStore, requireKey } from "../infra/sealed.js"
 import type { SealedStore } from "../infra/sealed.js"
@@ -48,7 +48,7 @@ const localSealedFile = (): string => join(configDir(), "vps", "services", "loca
 
 /** The policy, the catalog entry and where it runs, for one run of the verb. */
 interface Scope {
-    readonly opsDir: string
+    readonly infraDir: string
     readonly policy: VpsPolicy
     readonly service: SharedService
     readonly server: ManagedServer | undefined
@@ -57,10 +57,10 @@ interface Scope {
 
 const scopeOf = (id: string | undefined, local: boolean, name: string): Scope => {
     if (local === (id !== undefined)) throw new UsageError("starci vps service takes a server id or --local, one of them")
-    const opsDir = locateFleetOps()
-    const policy = loadVpsPolicy(opsDir)
+    const infraDir = locateFleetInfra()
+    const policy = loadVpsPolicy(infraDir)
     const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy))
-    return { opsDir, policy, service: loadService(policy, opsDir, name), server, target: server === undefined ? { kind: "local" } : { kind: "server", server } }
+    return { infraDir, policy, service: loadService(policy, infraDir, name), server, target: server === undefined ? { kind: "local" } : { kind: "server", server } }
 }
 
 const keepOf = (policy: VpsPolicy): Keep => ({ memoryMb: megabytes(policy.services.capacity.keepMemory), cpus: policy.services.capacity.keepCpus, diskMb: megabytes(policy.services.capacity.keepDisk) })
@@ -70,13 +70,13 @@ const keepOf = (policy: VpsPolicy): Keep => ({ memoryMb: megabytes(policy.servic
  * chooses, and the monitoring and CI stacks with their components; each counted by its memory limits and CPU reservations.
  */
 const othersOf = (scope: Scope, measured: Measured): RunningShared[] => {
-    const services = serviceNames(scope.policy, scope.opsDir).filter((name) => name !== scope.service.name).map((name) => loadService(scope.policy, scope.opsDir, name)).filter((other) => measured.stacks.includes(other.stack)).map((other): RunningShared => {
+    const services = serviceNames(scope.policy, scope.infraDir).filter((name) => name !== scope.service.name).map((name) => loadService(scope.policy, scope.infraDir, name)).filter((other) => measured.stacks.includes(other.stack)).map((other): RunningShared => {
         const choice = scope.server?.services?.[other.name]
         const budget = serviceBudget(other, selectServiceComponents(other, choice?.components), chooseModel(other, choice?.model, true))
         return { stack: other.stack, memoryMb: budget.memoryMb, reserveCpus: budget.reserveCpus }
     })
     const stacks = (["monitor", "ci"] as const).filter((kind) => measured.stacks.includes(scope.policy[kind].stack)).map((kind): RunningShared => {
-        const components = loadMonitorComponents(scope.policy, scope.opsDir, kind)
+        const components = loadMonitorComponents(scope.policy, scope.infraDir, kind)
         const selected = selectComponents(components, kind === "monitor" ? scope.server?.monitor?.components : undefined)
         const memoryMb = selected.reduce((total, name) => total + megabytes(components[name]?.resources.memory ?? "0M"), 0)
         const reserveCpus = Math.round(selected.reduce((total, name) => total + Number(components[name]?.resources.reserveCpus ?? "0"), 0) * 100) / 100
@@ -132,7 +132,7 @@ const renderUp = (scope: Scope, flags: Pick<UpFlags, "with" | "without" | "ackno
     const selected = selectServiceComponents(service, toggles)
     const model = chooseModel(service, choice?.model, flags["acknowledge-reindex"])
     const budget = serviceBudget(service, selected, model)
-    const images = serviceImages(service, selected, scope.opsDir)
+    const images = serviceImages(service, selected, scope.infraDir)
     const render = renderService(service, selected, images, model)
     const base = target.kind === "local" ? join(stateBase(), "services", service.name, "stack").replaceAll("\\", "/") : `/opt/starci/services/${service.name}`
     return { selected, model, budget, images, render, base, plan: serviceUpPlan(service, target, render, budget, model, base) }
@@ -142,10 +142,10 @@ const renderUp = (scope: Scope, flags: Pick<UpFlags, "with" | "without" | "ackno
  * The files `vps service up <id> --service <name>` (no toggles, the pinned model) writes on the server before it redeploys, rendered and never
  * written: `host up --host` compares them with the server's for its config drift (core/infra/drift.ts).
  */
-export const serviceDesired = (opsDir: string, id: string, name: string): DesiredFile[] => {
-    const policy = loadVpsPolicy(opsDir)
+export const serviceDesired = (infraDir: string, id: string, name: string): DesiredFile[] => {
+    const policy = loadVpsPolicy(infraDir)
     const server = loadServer(policy, id, inventoryDir(policy))
-    const scope: Scope = { opsDir, policy, service: loadService(policy, opsDir, name), server, target: { kind: "server", server } }
+    const scope: Scope = { infraDir, policy, service: loadService(policy, infraDir, name), server, target: { kind: "server", server } }
     const { render, base } = renderUp(scope, { with: [], without: [], "acknowledge-reindex": false })
     return serviceDesiredFiles(scope.service, render, base)
 }
@@ -251,19 +251,19 @@ const restart = async (flags: { readonly id?: string | undefined; readonly servi
 
 /**
  * `starci vps service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server, from the catalog
- * ops/vps/services/<name>/components.yaml (the embeddings server first); `up` and `down` are dry runs until --execute, `up` refuses a service that
+ * infra/vps/services/<name>/components.yaml (the embeddings server first); `up` and `down` are dry runs until --execute, `up` refuses a service that
  * does not fit the box, and `grant` seals the service's key into an app environment.
  */
 export const vpsServiceVerb = defineVerb({
     path: ["vps", "service"],
-    summary: "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
+    summary: "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from infra/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-service",
     flags: {
         action: { kind: "string", summary: "up | status | down | grant | restart", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml); omitted with --local", positional: true },
-        service: { kind: "string", summary: "the shared service, a folder of ops/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)", required: true },
+        service: { kind: "string", summary: "the shared service, a folder of infra/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)", required: true },
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same stack and the same capacity check" },
         with: { kind: "list", summary: "up: a component to turn on for this run, beside the server file's services.<name>.components (repeat)" },
         without: { kind: "list", summary: "up: a component to turn off for this run (repeat)" },

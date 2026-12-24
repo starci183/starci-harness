@@ -12,7 +12,7 @@ import { cliPackageName } from "../version.js"
  * The npm registry on this machine (`starci npm publish-local`): a Verdaccio container named `starci-local-registry`, published
  * on 127.0.0.1 only, with no login, that stores what was published locally in the named volume `starci-local-registry-storage`
  * and passes every other request through to registry.npmjs.org. It is the service `local-registry` of the host stack `starci`
- * (ops/host.yaml; compose file and config in ops/host/stack/), the only way it runs. It is not a publication: nothing in it reaches npm, CI or
+ * (infra/host/services.yaml; compose file and config in infra/host/stack/), the only way it runs. It is not a publication: nothing in it reaches npm, CI or
  * an app's committed files, and what it holds is published under the version committed in git (`starci npm publish-local` refuses a version
  * npm serves with other content).
  */

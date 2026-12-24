@@ -6,7 +6,7 @@ import type { CloudflareCall } from "../infra/cloudflare.js"
 import { runPlan, sessionFor } from "../infra/fleet.js"
 import type { StepOutcome } from "../infra/fleet.js"
 import { promptHidden } from "../infra/local.js"
-import { cloudflareFile, edgeAddressOf, forServer, inventoryDir, IP_ADDRESS, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
+import { cloudflareFile, edgeAddressOf, forServer, inventoryDir, IP_ADDRESS, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import type { VpsPolicy } from "../infra/policy.js"
 import { connectorStep, edgeBindScript, edgeListScript, edgeRouteStep, edgeUnrouteStep, edgeUpPlan, fqdnOf, routeOf, traefikServes } from "../infra/plan.js"
 import type { DomainRoute, PlanStep, VpsPlan } from "../infra/plan.js"
@@ -158,7 +158,7 @@ const listNames = async (scope: VpsScope, store: SealedStore): Promise<NameRow[]
     const names: NameRow[] = []
     const tunnelId = store.open(server.sealedFile)[SERVER_KEYS.tunnelId] ?? ""
     if (tunnelId !== "") {
-        const cloudflare = cloudflareOf(policy, scope.opsDir, store)
+        const cloudflare = cloudflareOf(policy, scope.infraDir, store)
         for (const rule of await tunnelIngress(cloudflare.call, cloudflare.account, tunnelId)) if (rule.hostname !== undefined) names.push({ hostname: rule.hostname, service: rule.service, via: "tunnel" })
     }
     if (server.ingressMode !== "edge") return names
@@ -179,7 +179,7 @@ const listNames = async (scope: VpsScope, store: SealedStore): Promise<NameRow[]
  */
 export const vpsDomainVerb = defineVerb({
     path: ["vps", "domain"],
-    summary: "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of ops/vps.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
+    summary: "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of infra/vps/policy.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-domain",
@@ -204,7 +204,7 @@ export const vpsDomainVerb = defineVerb({
         const plan = domainPlan(scope, action, fqdn, route)
         if (!flags.execute) return planResult(plan, undefined)
         const store = await ownerStore()
-        const cloudflare = cloudflareOf(scope.policy, scope.opsDir, store)
+        const cloudflare = cloudflareOf(scope.policy, scope.infraDir, store)
         if (route === undefined) return planResult(plan, await removeName(scope, store, cloudflare, fqdn, context.progress))
         const outcomes = route.via === "tunnel" ? await addOnTunnel(scope, store, cloudflare, fqdn, route.origin, context.progress) : await addOnEdge(scope, store, cloudflare, fqdn, route, context.progress)
         return planResult(plan, outcomes, [`  https://${fqdn}`])
@@ -254,7 +254,7 @@ const edgeAddress = async (scope: VpsScope, address: string | undefined, execute
 /** `starci vps edge up|address <id> [<ip>] [--execute]`: the Traefik stack on 80/443 of a clean box, its Cloudflare token a swarm secret; the address the edge names point at. */
 export const vpsEdgeVerb = defineVerb({
     path: ["vps", "edge"],
-    summary: "`edge up <id>`: deploy Traefik as the swarm stack of ops/vps.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
+    summary: "`edge up <id>`: deploy Traefik as the swarm stack of infra/vps/policy.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-edge",
@@ -266,15 +266,15 @@ export const vpsEdgeVerb = defineVerb({
         const plan = edgeUpPlan(scope.policy, scope.server, pinsOf(scope))
         if (!flags.execute) return planResult(plan, undefined)
         const store = await ownerStore()
-        const cloudflare = cloudflareOf(scope.policy, scope.opsDir, store)
+        const cloudflare = cloudflareOf(scope.policy, scope.infraDir, store)
         return planResult(plan, await runPlan(scope.policy, scope.server, store, plan, { CLOUDFLARE_API_TOKEN: cloudflare.token }, context.progress))
     },
 })
 
 /**
  * `starci vps cloudflare set-token --account <id> [--execute]` and `vps cloudflare status`: the owner's Cloudflare API token, read
- * at a masked prompt, verified against the API and sealed to the owner key in ops/vps.yaml `inventory.cloudflare` (gitignored),
- * never secret.env and never printed. The scopes it needs are ops/vps.yaml `ingress.tokenScopes`.
+ * at a masked prompt, verified against the API and sealed to the owner key in infra/vps/policy.yaml `inventory.cloudflare` (gitignored),
+ * never secret.env and never printed. The scopes it needs are infra/vps/policy.yaml `ingress.tokenScopes`.
  */
 export const vpsCloudflareVerb = defineVerb({
     path: ["vps", "cloudflare"],
@@ -289,13 +289,13 @@ export const vpsCloudflareVerb = defineVerb({
     },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const action = requireAction(flags.action, ["set-token", "status"], "cloudflare")
-        const opsDir = locateFleetOps()
-        const policy = loadVpsPolicy(opsDir)
+        const infraDir = locateFleetInfra()
+        const policy = loadVpsPolicy(infraDir)
         const file = cloudflareFile(policy)
         const scopes = [`the token needs, on ${policy.ingress.domain} only:`, ...[...new Set([...policy.ingress.tokenScopes.tunnel, ...policy.ingress.tokenScopes.edge])].map((scope) => `  ${scope}`)]
         if (action === "status") {
             if (!existsSync(file)) return { data: { sealed: false, active: false }, message: [`no token is sealed (${file})`, ...scopes].join("\n"), exitCode: 1 }
-            const cloudflare = cloudflareOf(policy, opsDir, await ownerStore())
+            const cloudflare = cloudflareOf(policy, infraDir, await ownerStore())
             await verifyToken(cloudflare.call, cloudflare.account)
             await zoneId(cloudflare.call, policy.ingress.domain)
             return { data: { sealed: true, active: true }, message: [`the sealed token is active and sees ${policy.ingress.domain}`, ...scopes].join("\n") }

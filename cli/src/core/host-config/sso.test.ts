@@ -12,10 +12,10 @@ import { describePlan, hostImages, planHost } from "./host.js"
 import type { Observed, ObservedService } from "./probe.js"
 import { parseHostConfig } from "./schema.js"
 import { planSso, realmMarker, ssoGuards, ssoSetup } from "./sso.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 
 const catalog = defaultCatalog()
-const images = hostImages(locateOps(), catalog)
+const images = hostImages(locateInfra(), catalog)
 
 const BASE = `host: sso-1
 ssh: sso-1-deploy

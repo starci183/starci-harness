@@ -3,8 +3,8 @@
 Read this file first, in this repository or in any app the harness drives. It names what to read for the task in hand;
 every fact lives in one file of this tree (or in the code that owns it), and this file points at it.
 
-The harness is one TypeScript CLI (`cli/`, the `starci` command) plus the data it reads: `ops/` (host services and check
-presets), `.config.example/` (host and resource defaults), `policy/` (gates and profiles), `contexts/` (this tree: the harness's own rules and how app code is
+The harness is one TypeScript CLI (`cli/`, the `starci` command) plus the data it reads: `infra/` (what is put on a machine),
+`ops/` (check presets and limits), `.config.example/` (host and resource defaults), `policy/` (gates and profiles), `contexts/` (this tree: the harness's own rules and how app code is
 written), `packages/` (the canon packages apps install) and `skills/starci/` (the agent entry for operating the
 harness). [README.md](../README.md) is the overview and says how it works.
 
@@ -44,7 +44,7 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | operate the harness, check a change or land a lane | [StarCi](../skills/starci/SKILL.md), then `starci explain <group>` for the verbs you call |
 | draw, build or change a screen (its first request) | [ui/think.md](ui/think.md) first, then the row "FE screen on a grammar" of "Reading order by task" |
 | audit a screen somebody else built | [ui/audit.md](ui/audit.md), before any rule |
-| edit the harness itself (`cli/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) (long: find the section with `starci contexts search` and open it with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
+| edit the harness itself (`cli/`, `infra/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) (long: find the section with `starci contexts search` and open it with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `infra/` or `ops/` file you change |
 | draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | `skills/claude-design/SKILL.md` (`/claude-design`), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw a picture of a project (an illustration, a character, a page's art, a social image) | [project/brand.md](project/brand.md) PROJECT-BRAND-2 and PROJECT-BRAND-6, the app's `.starcistacks/brand/`, then `starci app draw`: the one way a picture is made |

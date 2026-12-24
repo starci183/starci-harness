@@ -13,7 +13,7 @@ import type { MachineScope, ServiceState } from "./host-machine.js"
 import { bytesLabel, composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget, sizeBytes } from "./host-restart.js"
 import { buildkitImage, loadBuildkit, renderBuildkit } from "../infra/buildkit.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
 const refused = (code: string) => (error: unknown) => error instanceof Error && "code" in error && (error as { code: string }).code === code
 
 /** A temp state base for settings.yaml with the machines `box-1` (starci with buildkit on, monitor) and `box-2` (starci alone, buildkit off by default). */
@@ -26,9 +26,9 @@ const boxes = (t: { after: (fn: () => void) => void }): { readonly one: MachineS
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(dir, { recursive: true, force: true })
     })
-    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "starci,+starci.buildkit,monitor" }, opsDir)
-    registerMachine({ name: "box-2", host: "203.0.113.8", user: "starci-ops", roles: "starci" }, opsDir)
-    return { one: machineScope("box-1", opsDir), two: machineScope("box-2", opsDir) }
+    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "starci,+starci.buildkit,monitor" }, infraDir)
+    registerMachine({ name: "box-2", host: "203.0.113.8", user: "starci-ops", roles: "starci" }, infraDir)
+    return { one: machineScope("box-1", infraDir), two: machineScope("box-2", infraDir) }
 }
 
 const stateOf = (id: string, state: ServiceState["state"], extra: Partial<ServiceState> = {}): ServiceState => ({
@@ -68,8 +68,8 @@ void test("an adopted, a missing and a non-compose service are refused; a drifte
 })
 
 void test("the dry run reads the 8G to 32G change: the changed compose lines, the container's limits now and the rendered ones", () => {
-    const service = loadBuildkit(opsDir)
-    const image = buildkitImage(service, opsDir)
+    const service = loadBuildkit(infraDir)
+    const image = buildkitImage(service, infraDir)
     const before = renderBuildkit({ ...service, limits: { ...service.limits, memory: "8G" } }, image).compose
     const after = renderBuildkit(service, image).compose
     assert.deepEqual(lineDiff(before, after), ["- mem_limit: 8G", "- memswap_limit: 8G", "+ mem_limit: 32G", "+ memswap_limit: 32G"])

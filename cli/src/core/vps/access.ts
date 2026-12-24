@@ -3,7 +3,7 @@ import { basename, join, resolve } from "node:path"
 import { stringify } from "yaml"
 import { runPlan, sessionFor } from "../infra/fleet.js"
 import { confirm, fingerprints, generateKey, keyscan, promptHidden, publicKeyOf, withPrivateDir } from "../infra/local.js"
-import { inventoryDir, loadVpsPolicy, locateFleetOps, parseServer } from "../infra/policy.js"
+import { inventoryDir, loadVpsPolicy, locateFleetInfra, parseServer } from "../infra/policy.js"
 import { deployUser, grantPlan, revokePlan } from "../infra/plan.js"
 import { ownerStore, requireKey, SERVER_KEYS } from "../infra/sealed.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
@@ -30,7 +30,7 @@ import type { VpsData } from "./shared.js"
  */
 export const vpsAddVerb = defineVerb({
     path: ["vps", "add"],
-    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (infra/roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-add",
@@ -60,8 +60,8 @@ export const vpsAddVerb = defineVerb({
             return { data: registered.data, message: registered.lines.join("\n") }
         }
         if (flags.host === undefined || flags.os === undefined || flags.provider === undefined) throw new UsageError("starci vps add <name> takes --roles <r1,r2> to register a machine (with --host and --user), or --host, --os and --provider to enroll a managed server")
-        const opsDir = locateFleetOps()
-        const policy = loadVpsPolicy(opsDir)
+        const infraDir = locateFleetInfra()
+        const policy = loadVpsPolicy(infraDir)
         const dir = inventoryDir(policy)
         const port = flags.port === undefined ? 22 : Number(flags.port)
         const document = {

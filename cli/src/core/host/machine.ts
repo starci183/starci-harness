@@ -90,7 +90,7 @@ const lazyStore = (): (() => Promise<SealedStore>) => {
 /** Opens the session of a server; `local` is never reached over ssh. */
 const openReach = async (scope: MachineScope): Promise<Reach | null> => {
     if (scope.site === "local") return null
-    const policy = loadVpsPolicy(scope.opsDir)
+    const policy = loadVpsPolicy(scope.infraDir)
     const server = loadServer(policy, scope.name, inventoryDir(policy))
     const store = lazyStore()
     const session = await sessionFor(policy, server, server.login === undefined ? await store() : { open: () => ({}), write: () => undefined })
@@ -129,11 +129,11 @@ const leftoverJobs = async (scope: MachineScope, cwd: string): Promise<string[]>
     return left
 }
 
-/** Judges every service of the machine: a server from its Docker, `local` from the ops/host.yaml checks of each placement's services. */
+/** Judges every service of the machine: a server from its Docker, `local` from the infra/host/services.yaml checks of each placement's services. */
 const judgeAll = async (scope: MachineScope, observed: Observed | null, host: HostConfig, cwd: string): Promise<ServiceState[]> => {
     const registry = hostComposeProjects()
     const states: ServiceState[] = []
-    // One read of the ops/host.yaml checks for every local placement (the scheduler is listed once).
+    // One read of the infra/host/services.yaml checks for every local placement (the scheduler is listed once).
     const localIds = scope.site === "local" ? [...new Set(scope.services.flatMap((id) => {
         const placement = placementOf(scope.catalog, id, "local")
         return placement?.via === "host-stack" ? placement.ids : []
@@ -146,7 +146,7 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
             states.push(unsupported(scope.catalog, id, scope.site))
             continue
         }
-        const images = imagesOf(placement, scope.opsDir)
+        const images = imagesOf(placement, scope.infraDir)
         if (scope.site === "local") {
             if (placement.via === "host-schedule") {
                 states.push(await judgeJob(scope, id, summary, placement, cwd))
@@ -167,7 +167,7 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
             continue
         }
         if (placement.via === "gh-runners") {
-            const policy = loadVpsPolicy(scope.opsDir)
+            const policy = loadVpsPolicy(scope.infraDir)
             const settings = settingsOf(policy, scope.catalog, scope.machine)
             states.push(judgeRunners(summary, placement, settings, runnerSlots(policy.runner, scope.name, settings), observed.runner ?? { rootless: "", runners: [] }, scope.name))
             continue
@@ -178,8 +178,8 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
 }
 
 /** The components a run of a stack (monitor, ci) deploys: every component of the machine's services of that stack; all other defaults turned off. */
-const stackToggles = (policy: VpsPolicy, opsDir: string, wanted: readonly string[], kind: StackName): { readonly with: string[]; readonly without: string[] } => {
-    const components = loadMonitorComponents(policy, opsDir, kind)
+const stackToggles = (policy: VpsPolicy, infraDir: string, wanted: readonly string[], kind: StackName): { readonly with: string[]; readonly without: string[] } => {
+    const components = loadMonitorComponents(policy, infraDir, kind)
     // A component on by `alert-bots` (the monitor bot) follows whether an app on the server has a bot ready, never forced on by host up.
     return { with: wanted.filter((name) => components[name]?.default !== "alert-bots"), without: Object.keys(components).filter((name) => !wanted.includes(name) && components[name]?.default !== false) }
 }
@@ -198,14 +198,14 @@ const stackWanted = (scope: MachineScope, kind: StackName): string[] =>
 const desiredFiles = (scope: MachineScope, reach: Reach, placement: Placement): DesiredFile[] | null => {
     const stack = stackKindOf(placement)
     if (stack !== undefined) {
-        const toggles = stackToggles(reach.policy, scope.opsDir, stackWanted(scope, stack), stack)
-        const stackRun = monitorRunFor(scope.opsDir, scope.name, { with: toggles.with, without: toggles.without, apps: [] }, stack)
+        const toggles = stackToggles(reach.policy, scope.infraDir, stackWanted(scope, stack), stack)
+        const stackRun = monitorRunFor(scope.infraDir, scope.name, { with: toggles.with, without: toggles.without, apps: [] }, stack)
         return monitorDesiredFiles(stackRun.render, stackRun.base, stack)
     }
-    if (placement.via === "vps-service") return serviceDesired(scope.opsDir, scope.name, placement.name)
-    if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy, scope.opsDir))
-    if (placement.via === "vps-edge") return edgeDesiredFiles(reach.policy, resolvePins(reach.policy, scope.opsDir))
-    if (placement.via === "host-compose") return HOST_COMPOSE_ADAPTERS.get(placement.project)?.files(reach.policy, reach.server, scope.opsDir) ?? null
+    if (placement.via === "vps-service") return serviceDesired(scope.infraDir, scope.name, placement.name)
+    if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy, scope.infraDir))
+    if (placement.via === "vps-edge") return edgeDesiredFiles(reach.policy, resolvePins(reach.policy, scope.infraDir))
+    if (placement.via === "host-compose") return HOST_COMPOSE_ADAPTERS.get(placement.project)?.files(reach.policy, reach.server, scope.infraDir) ?? null
     return null
 }
 
@@ -282,7 +282,7 @@ const allEndpoints = (scope: MachineScope): Record<string, ModelEndpoint[]> =>
 /** Reads a machine's services; changes nothing. A server that cannot be reached is reported, never refused. */
 export const machineStatus = async (name: string, cwd: string): Promise<MachineStatus> => {
     const scope = machineScope(name)
-    const host = loadHost(scope.opsDir)
+    const host = loadHost(scope.infraDir)
     let reach: Reach | null = null
     let observed: Observed | null = null
     let error: string | null = null
@@ -323,9 +323,9 @@ export interface MachineDoctor {
 const CURL_IMAGE = "curlimages/curl:8.15.0@sha256:4026b29997dc7c823b51c164b71e2b51e0fd95cce4601f78202c513d97da2922"
 
 /** The gate key a server's embed service was sealed with (vps service up), opened from its sealed file. */
-const remoteEmbedKey = async (reach: Reach, opsDir: string, placement: Placement): Promise<string> => {
+const remoteEmbedKey = async (reach: Reach, infraDir: string, placement: Placement): Promise<string> => {
     if (placement.via !== "vps-service") throw new Refusal("HOST_PROBE_INVALID", "the embed probe of a server reads the key of its vps-service")
-    const service = loadService(reach.policy, opsDir, placement.name)
+    const service = loadService(reach.policy, infraDir, placement.name)
     const store = await reach.store()
     const value = store.open(reach.server.sealedFile)[service.key.sealed] ?? ""
     if (value === "") throw new Refusal("HOST_SECRET_MISSING", `${reach.server.sealedFile} holds no ${service.key.sealed}: starci vps service up ${reach.server.id} --service ${placement.name} --execute seals it`)
@@ -345,7 +345,7 @@ const embedOn = async (scope: MachineScope, reach: Reach | null, model: ServedMo
             const vector = vectorOf(text)
             return typeof vector === "string" ? { machine: scope.name, error: vector } : { machine: scope.name, vector }
         }
-        const key = await remoteEmbedKey(reach, scope.opsDir, placement)
+        const key = await remoteEmbedKey(reach, scope.infraDir, placement)
         const answer = await run(reach, remoteEmbedScript(CURL_IMAGE, placement.network ?? "", placement.endpoint ?? "", model), { SERVICE_KEY: key })
         if (answer.exitCode !== 0) return { machine: scope.name, error: headline(answer.stderr) || `exit ${String(answer.exitCode)}` }
         const vector = vectorOf(answer.stdout.trim())
@@ -376,7 +376,7 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
         return { id: state.id, ok: !copies.warned, evidence: [state.evidence, ...(copies.warned ? ["a copy is too old"] : [])].join("; ") }
     }
     if (probe.kind === "hook" && placement.via === "gh-runners") {
-        const answer = await doctorRunners(loadVpsPolicy(scope.opsDir), scope.catalog, scope.machine, scope.name)
+        const answer = await doctorRunners(loadVpsPolicy(scope.infraDir), scope.catalog, scope.machine, scope.name)
         return { id: state.id, ok: answer.ok, evidence: answer.evidence }
     }
     if (probe.kind === "hook") {
@@ -418,7 +418,7 @@ const otherReadings = async (scope: MachineScope, id: string, model: ServedModel
     const others = endpointsOf(scope.catalog, scope.machines, id).filter((endpoint) => endpoint.machine !== scope.name)
     const readings: EmbedReading[] = []
     for (const endpoint of others) {
-        const other = machineScope(endpoint.machine, scope.opsDir, scope.read)
+        const other = machineScope(endpoint.machine, scope.infraDir, scope.read)
         const placement = placementOf(other.catalog, id, other.site)
         if (placement === undefined) continue
         let reach: Reach | null = null
@@ -435,8 +435,8 @@ const otherReadings = async (scope: MachineScope, id: string, model: ServedModel
 }
 
 /** Which app on the server has no alert bot ready: its alerts are held (PROJECT-MONITORING-5); a warning, never red. */
-const alertBotsCall = (server: ManagedServer, opsDir: string): DoctorCall => {
-    const alerts = serverAlerts(server.projects, registeredRoots(), serverRecipientOf(server.id, opsDir))
+const alertBotsCall = (server: ManagedServer, infraDir: string): DoctorCall => {
+    const alerts = serverAlerts(server.projects, registeredRoots(), serverRecipientOf(server.id, infraDir))
     const ready = alerts.bots.map((bot) => `${bot.project}/${bot.env}`)
     return { id: "monitor.alert-bots", ok: alerts.lacking.length === 0 ? true : null, evidence: `${ready.length === 0 ? "no app alert bot is ready" : `alert bots ready: ${ready.join(", ")}`}${alerts.lacking.length === 0 ? "" : `; ${heldLine(alerts) ?? ""}`}` }
 }
@@ -447,7 +447,7 @@ const alertBotsCall = (server: ManagedServer, opsDir: string): DoctorCall => {
  */
 export const machineDoctor = async (name: string, cwd: string): Promise<MachineDoctor> => {
     const scope = machineScope(name)
-    const host = loadHost(scope.opsDir)
+    const host = loadHost(scope.infraDir)
     const reach = await openReach(scope)
     const calls: DoctorCall[] = []
     const readings = new Map<string, EmbedReading>()
@@ -458,7 +458,7 @@ export const machineDoctor = async (name: string, cwd: string): Promise<MachineD
         const states = await withConfigDrifts(scope, reach, await judgeAll(scope, observed, host, cwd))
         findings.push(...findingsOf(states))
         for (const state of states) calls.push(await callOne(scope, reach, host, state, observed, cwd, readings))
-        if (reach !== null && scope.services.includes("monitor.alertmanager")) calls.push(alertBotsCall(reach.server, scope.opsDir))
+        if (reach !== null && scope.services.includes("monitor.alertmanager")) calls.push(alertBotsCall(reach.server, scope.infraDir))
     } finally {
         reach?.session.close()
     }
@@ -491,26 +491,26 @@ const deploy = async (scope: MachineScope, reach: Reach | null, step: UpStep, pl
         if (placement.via === "vps-service") return vpsServiceVerb.run(context, { action: "up", id, service: placement.name, local: false, with: [], without: [], "acknowledge-reindex": false, "key-from-host": undefined, app: undefined, env: undefined, member: undefined, key: undefined, execute: true })
         if (placement.via === "vps-monitor") {
             // The monitor components of every monitor service the machine hosts deploy as one stack, once, rendered and compared as a whole.
-            const toggles = stackToggles(reach.policy, scope.opsDir, stackWanted(scope, "monitor"), "monitor")
+            const toggles = stackToggles(reach.policy, scope.infraDir, stackWanted(scope, "monitor"), "monitor")
             return vpsMonitorVerb.run(context, { action: "up", id, local: false, with: toggles.with, without: toggles.without, app: [], execute: true })
         }
         if (placement.via === "vps-ci") return vpsCiVerb.run(context, { action: "up", id, local: false, execute: true })
         if (placement.via === "vps-ui") return vpsUiVerb.run(context, { action: "up", id, execute: true })
         if (placement.via === "vps-edge") return vpsEdgeVerb.run(context, { action: "up", id, address: undefined, execute: true })
         if (placement.via === "gh-runners") {
-            const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy, scope.opsDir).docker, context.progress)
+            const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy, scope.infraDir).docker, context.progress)
             return { data: {}, message: deployed.detail, ...(deployed.ok ? {} : { exitCode: 1 }) }
         }
         const adapter = HOST_COMPOSE_ADAPTERS.get(placement.project)
         if (adapter === undefined) throw new Refusal("HOST_SERVICE_UNBUILT", `no host-compose adapter for ${placement.project}`)
-        const plan = adapter.up(reach.policy, reach.server, scope.opsDir)
+        const plan = adapter.up(reach.policy, reach.server, scope.infraDir)
         const outcomes = await runSteps(reach.policy, reach.session, plan.steps, {}, context.progress)
         return { data: {}, message: outcomes.map((outcome) => `${outcome.id}: ${outcome.outcome}`).join(", "), ...(outcomes.some((outcome) => outcome.outcome === "failed") ? { exitCode: 1 } : {}) }
     })()
     return { ok: result.exitCode === undefined || result.exitCode === 0, detail: result.message.split("\n").slice(-3).join(" | ") }
 }
 
-/** Rolls one deployed placement back: a stop of its ops/host.yaml services, `docker stack rm`, or its adapter's `compose down`; volumes stay. */
+/** Rolls one deployed placement back: a stop of its infra/host/services.yaml services, `docker stack rm`, or its adapter's `compose down`; volumes stay. */
 const rollback = async (scope: MachineScope, reach: Reach | null, step: UpStep, placement: Placement, context: VerbContext, host: HostConfig): Promise<string> => {
     if (placement.via === "host-stack") {
         const outcomes = await hostDown(host, selectServices(host, placement.ids.filter((one) => one !== "docker")), context.cwd, context.progress)
@@ -596,7 +596,7 @@ export const machineUp = async (name: string, context: VerbContext, options: { r
     const scope = machineScope(name)
     const plan = [...planUp(scope, status.services), ...status.leftovers.map((id) => removeStep(scope, id))]
     if (!options.execute) return { machine: name, execute: false, plan, outcomes: plan.map((step) => ({ id: step.id, action: step.action, outcome: "planned" as const, detail: step.detail })), status }
-    const host = loadHost(scope.opsDir)
+    const host = loadHost(scope.infraDir)
     const outcomes = await withLocalLock(name, async () => {
         const reach = await openReach(scope)
         const owner = lockOwner()
@@ -681,7 +681,7 @@ export const machineRestart = async (name: string, service: string, context: Ver
     if (scope.site === "local") throw new Refusal("HOST_RESTART_LOCAL", "vps service restart restarts a service of a server; local is not one")
     const id = restartTarget(scope, service)
     const only: MachineScope = { ...scope, services: [id] }
-    const host = loadHost(scope.opsDir)
+    const host = loadHost(scope.infraDir)
     const reach = await openReach(scope)
     if (reach === null) throw new Refusal("HOST_RESTART_LOCAL", "vps service restart restarts a service of a server; local is not one")
     try {
@@ -691,7 +691,7 @@ export const machineRestart = async (name: string, service: string, context: Ver
         const { placement, step } = judgeRestart(only, state)
         const adapter = placement.via === "host-compose" ? HOST_COMPOSE_ADAPTERS.get(placement.project) : undefined
         if (adapter === undefined || placement.via !== "host-compose") throw new Refusal("HOST_SERVICE_UNBUILT", `no host-compose adapter for ${id}`)
-        const desired = adapter.files(reach.policy, reach.server, scope.opsDir)
+        const desired = adapter.files(reach.policy, reach.server, scope.infraDir)
         const held = readFileProbe((await run(reach, fileProbeScript(desired))).stdout, desired.length)
         const files = desired.flatMap((file, index) => {
             const there = held[index]

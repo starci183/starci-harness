@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 import type { DesiredFile } from "./drift.js"
 import { resolveImages } from "./policy.js"
 import type { PlanStep, VpsPlan } from "./plan.js"
@@ -14,7 +14,7 @@ import { shellQuote } from "./ssh.js"
 /**
  * The remote BuildKit of a managed VPS (contexts/harness/managed-vps.md "Remote BuildKit"): one rootless
  * buildkitd per server as a host-level docker compose project, its only door a Unix socket that the ssh user `starci-build` reaches through
- * a forced-command gate admitting exactly `buildctl dial-stdio`. The service is the self-contained folder ops/vps/services/buildkit
+ * a forced-command gate admitting exactly `buildctl dial-stdio`. The service is the self-contained folder infra/vps/services/buildkit
  * (service.yaml, compose.yaml, buildkitd.toml); the host roles catalog deploys it as the `buildkit` service of the `starci` role (kind
  * host-compose) with buildkitUpPlan, rolls it back with buildkitDownPlan and checks it with buildkitDoctorScript + readBuildkitDoctor.
  * ROOTLESS ONLY: the render refuses privileged, the Docker socket, host namespaces, added capabilities or devices and a root user.
@@ -51,20 +51,20 @@ export interface BuildkitService extends z.infer<typeof serviceSchema> {
     readonly tomlTemplate: string
 }
 
-/** The catalog id the host roles reference: role `starci`, service `buildkit`, kind `host-compose`, folder ops/vps/services/buildkit. */
+/** The catalog id the host roles reference: role `starci`, service `buildkit`, kind `host-compose`, folder infra/vps/services/buildkit. */
 export const BUILDKIT_SERVICE = "buildkit"
 
-/** The folder of the service in an ops tree. */
-export const buildkitFolder = (opsDir: string): string => join(opsDir, "vps", "services", BUILDKIT_SERVICE)
+/** The folder of the service in an infra tree. */
+export const buildkitFolder = (infraDir: string): string => join(infraDir, "vps", "services", BUILDKIT_SERVICE)
 
 const readText = (file: string): string => {
     if (!existsSync(file)) throw new Refusal("OPS_INVALID", `${file} is missing: the buildkit service is the folder's service.yaml, compose.yaml and buildkitd.toml`)
     return readFileSync(file, "utf8")
 }
 
-/** Loads and validates ops/vps/services/buildkit; the socket must lie in its folder and the buildctl release must be the image's. */
-export const loadBuildkit = (opsDir: string = locateOps()): BuildkitService => {
-    const folder = buildkitFolder(opsDir)
+/** Loads and validates infra/vps/services/buildkit; the socket must lie in its folder and the buildctl release must be the image's. */
+export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService => {
+    const folder = buildkitFolder(infraDir)
     const file = join(folder, "service.yaml")
     let raw: unknown
     try {
@@ -81,8 +81,8 @@ export const loadBuildkit = (opsDir: string = locateOps()): BuildkitService => {
 }
 
 /** The image by digest from contexts/stack/pins.yaml; its tag must be the buildctl release, rootless. */
-export const buildkitImage = (service: BuildkitService, opsDir: string = locateOps()): string => {
-    const image = resolveImages({ buildkit: service.image }, opsDir).buildkit
+export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
+    const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))
     if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("OPS_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
     return image
@@ -258,7 +258,7 @@ export const buildkitUpPlan = (service: BuildkitService, render: BuildkitRender,
     const composeFile = `${service.dir}/compose.yaml`
     const compose = `docker compose -p ${shellQuote(service.project)} -f ${shellQuote(composeFile)}`
     const tmpfilesText = [
-        `# The socket folder of the remote BuildKit (ops/vps/services/buildkit), made at every boot before Docker starts; written by starci-harness.`,
+        `# The socket folder of the remote BuildKit, made at every boot before Docker starts; written by starci-harness.`,
         `d ${socket.dir} 0750 ${String(daemon.uid)} ${socket.group} -`,
         `a+ ${socket.dir} - - - - default:group:${socket.group}:rw,default:mask::rwx`,
     ].join("\n")
@@ -448,7 +448,7 @@ const storageMegabytes = (size: string): number => {
     return Math.ceil(Number(match[1]) * factor)
 }
 
-/** Judges whether the builder's limits fit the box beside the app reserve (ops/vps.yaml services.capacity); refuses BUILDKIT_CAPACITY naming every number. */
+/** Judges whether the builder's limits fit the box beside the app reserve (infra/vps/policy.yaml services.capacity); refuses BUILDKIT_CAPACITY naming every number. */
 export const judgeBuildkitCapacity = (service: BuildkitService, measured: Measured, keep: Keep): string[] => {
     const memoryMb = megabytes(service.limits.memory)
     const cpus = Number(service.limits.cpus)

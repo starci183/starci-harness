@@ -2,7 +2,7 @@
 
 The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its
 health, opens its doors under the owner's domain and hands each project the narrow deploy access it needs. The policy is
-[ops/vps.yaml](../../ops/vps.yaml); the verbs are `starci vps` (`cli/src/core/infra/`, `cli/src/core/vps/`); the harness app's
+[infra/vps/policy.yaml](../../infra/vps/policy.yaml); the verbs are `starci vps` (`cli/src/core/infra/`, `cli/src/core/vps/`); the harness app's
 "Máy chủ VPS" page (`#/vps`) reads the same rows as `starci vps list --json`.
 
 ## Machines and roles
@@ -15,7 +15,7 @@ starci vps add sv-hk-1 --roles app-host,starci,monitor,edge          # imports .
 starci vps add box-2 --host <addr> --user <user> --ssh-key <path> --roles app-host,starci   # a new machine, no question asked
 starci vps set sv-hk-1 --roles +ci                                   # one more role: the CI stack
 starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
-starci vps set sv-hk-1 --setting ci.gh-runners.repos=<owner>/<name>  # a service's own setting (ops/host-roles.yaml `settings`)
+starci vps set sv-hk-1 --setting ci.gh-runners.repos=<owner>/<name>  # a service's own setting (infra/roles.yaml `settings`)
 starci host status --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
 starci host up --host sv-hk-1 --execute  # deploys only what is missing, each with its rollback; adopts traefik and portainer
 starci host doctor --host sv-hk-1        # one real call per service, the embed parity across machines
@@ -34,7 +34,7 @@ The roles are the options of a VPS, each chosen per machine, at least one:
 | `backup` | copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only; "Backup copies" below) | none | `host up` |
 
 Every stack is its own: monitoring and CI never share one, so a machine takes either without the other. The roles, the services and their
-deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](host.md) "Roles and machines". The verbs below stay the deployers
+deployers are [infra/roles.yaml](../../infra/roles.yaml) and [host.md](host.md) "Roles and machines". The verbs below stay the deployers
 `host up` hands each missing service to; a settings.yaml machine is a managed server for every one of them.
 
 **A toggle for a service the catalog no longer has** (a service that moved to another role) is refused `HOST_SERVICE_UNKNOWN` by every verb
@@ -58,7 +58,7 @@ that hosts it now in the same expression.
 The harness cares only about the stacks it installs (owner 2026-12-12): whatever else is on the box (DirectAdmin, cPanel, Plesk, a
 hand-built web server, the box's own firewall or Docker engine) is never a reason to refuse it; the harness finds a compatible way, as
 long as the domain comes out. `host up` deploys its services and runners beside it, `vps doctor` reports the panel and the other
-listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box in every step and adapts (ops/vps.yaml
+listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box in every step and adapts (infra/vps/policy.yaml
 `bootstrap.coexist`):
 
 | step | a box with nothing else | a box that runs other software |
@@ -75,6 +75,11 @@ Each step prints `changed` or `unchanged` with a note of what it adapted to, pri
 (the server file's `ingress.edgeAddress`, set with `starci vps edge address`), as sv-hk-1's Traefik does beside DirectAdmin's nginx.
 
 ## Install from one file
+
+The addon catalog is `infra/catalog/<category>.yaml`, one file per category (schema `starci/host-catalog`), read by
+`cli/src/core/host-config/catalog.ts`. A host file (`.starcistacks/hosts/<host>.yaml` of an app) picks an entry with `use: <id>`;
+[host-config.md](host-config.md) "The addon catalog" is the rule book. Every image is a key of `contexts/stack/pins.yaml` images
+(digest pinned), every chart an exact version, every manifest a sha256.
 
 Each installation keeps one private `.config/vps/<id>.yaml` per host, beside `.config/settings.yaml`. The ID is the filename stem.
 The managed login remains in the sealed inventory of the same name. A declaration carries no login, repository list, build grants,
@@ -116,7 +121,7 @@ primitives only, each idempotent, a dry run with its rollbacks until `--execute`
 1. `starci vps verify <id>` validates the file and checks its HTTPS probes. With no probes it reports only configuration validity.
 2. `starci vps scan <id>` prints the box's facts, read-only: OS, control panel, the non-Docker listeners on 80/443, the firewall and its
    open TCP ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's
-   keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against ops/vps.yaml).
+   keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against infra/vps/policy.yaml).
 3. The skill reads the file and the facts and picks the primitives ([skills/install-vps/SKILL.md](../../skills/install-vps/SKILL.md)
    "Facts to primitives"): `vps bootstrap`, `vps install <component> <id>` (docker, edge `--ip`, monitor, buildkit `--repo`, runners
    `--repo --count --label`; k3s is declared, not built), `vps swarm init`, `host up --host <id>`. Each component is a thin mapping onto
@@ -139,7 +144,7 @@ A live box with customers (sv-hk-1: DirectAdmin) is dry-run freely; `--execute` 
 
 | layer | lives in | holds | who uses it |
 |---|---|---|---|
-| the managed fleet | the harness: `ops/vps.yaml` (tracked policy), `ops/vps/server.example.yaml` (tracked template), and `.config/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
+| the managed fleet | the harness: `infra/vps/policy.yaml` (tracked policy), `.config.example/vps/server.example.yaml` (tracked template), and `.config/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
 | a project's deploy access | the app: `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
 
 The two never mix. Root (and the ops user, who has passwordless sudo) belongs to the fleet layer only and never leaves the
@@ -152,7 +157,7 @@ the server, and one project's key never opens another's user.
 The harness repository is public. A server's address, port and login are a map for an attacker even without a key, and a sealed
 file in a public repository can be decrypted by whoever ever holds the owner key, for all of its history. So nothing of a real
 server is tracked, sealed or not: `.gitignore` keeps `.config/` (`.config/vps/servers/*.yaml`, `.config/vps/servers/*.enc.yaml`,
-and `.config/vps/cloudflare.enc.yaml`) out while `ops/vps/server.example.yaml` stays tracked as the template, the npm package leaves `.config/` out (`cli/package.json` `files`), and the secret scan refuses private inventory
+and `.config/vps/cloudflare.enc.yaml`) out while `.config.example/vps/server.example.yaml` stays tracked as the template, the npm package leaves `.config/` out (`cli/package.json` `files`), and the secret scan refuses private inventory
 if one is added by force (policy/security.yaml `refusedPaths`, `vps-inventory`). The owner backs the inventory up himself, as he
 backs up SOPS_AGE_KEY.
 
@@ -160,7 +165,7 @@ backs up SOPS_AGE_KEY.
 
 Each managed server's age recipients, its own (made on the server by `starci app secret server-key`, private half only in
 `/root/.config/sops/age/keys.txt` there) and its one backup (a dedicated key whose private half exists only in a GitHub Environment
-secret of the harness repository, the break-glass copy), are tracked in `ops/vps/recipients.yaml` with the harness recipient, public
+secret of the harness repository, the break-glass copy), are tracked in `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` with the harness recipient, public
 halves only. It is the recipient policy of every app's sealed members (contexts/project/secrets.md PROJECT-STACKS-5, R451): dev to the
 harness key alone, staging and production to the server key plus that server's backup and never the harness key. The dev machine
 holds the public halves only. Minting the backup key, setting or rotating a deployed value on the server, and the break-glass
@@ -194,7 +199,7 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 |---|---|
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on, its settings and, for this host with the role `backup`, the date of each app's last good copy, forgets it (the server untouched) |
-| `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
+| `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of infra/vps/policy.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `.config/vps/servers/<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `.config/vps/servers/<id>.enc.yaml` to the owner key |
 | `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
 | `vps plan <id> [--app <root>]...` | offline shared and per-project resource plan, no SSH |
@@ -206,22 +211,22 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 | `vps swarm init <id>` | a one-manager swarm and the attachable overlay network `edge` |
 | `vps ui up <id>` | Portainer CE and its agent (digests pinned) as the `starci-ui` stack, published on no port |
 | `vps edge up <id>` | Traefik (digest pinned) as the `starci-edge` swarm stack on 80/443 in host mode, routing to labelled services of the `edge` network, certificates by ACME DNS-01 through Cloudflare; the token is a swarm secret named by its hash |
-| `vps monitor up <id> [--with <c>] [--without <c>]`, `monitor up --local` | the shared monitoring stack `starci-monitor` of the components ops/vps/monitor/components.yaml and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
-| `vps ci up <id>`, `ci up --local` | the CI stack `starci-ci` of a machine with the role `ci` (ops/vps/ci/components.yaml: a shared Jenkins), a stack and a network of its own beside the monitoring stack, digests pinned, its memory budget printed ("The CI stack" below) |
+| `vps monitor up <id> [--with <c>] [--without <c>]`, `monitor up --local` | the shared monitoring stack `starci-monitor` of the components infra/vps/monitor/components.yaml and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
+| `vps ci up <id>`, `ci up --local` | the CI stack `starci-ci` of a machine with the role `ci` (infra/vps/ci/components.yaml: a shared Jenkins), a stack and a network of its own beside the monitoring stack, digests pinned, its memory budget printed ("The CI stack" below) |
 | `vps service restart <id> --service <name> [--execute]` | re-renders and restarts ONE host-compose service of a server (`buildkit`), judged alone, never the machine's other services: refused when it is not turned on for the machine, adopted, not running or not a compose project of its own; a dry run reads the server and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; `--execute` takes the host lock and runs that one deployer step (a change to the service's file is applied with this, not with a full `host up --host`) |
-| `vps service up\|status\|down\|grant <id> --service <name>`, `service ... --local` | an opt-in shared service of ops/vps/services/<name>/components.yaml, one stack per server (the embeddings server: qwen3-embedding:4b, 2560 dimensions, pinned by digest on CPU behind a bearer-key gate), its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk beside the other shared stacks; `grant` seals its key into an app environment's member; app environments opt in ([project/shared-services.md](../project/shared-services.md)) |
+| `vps service up\|status\|down\|grant <id> --service <name>`, `service ... --local` | an opt-in shared service of infra/vps/services/<name>/components.yaml, one stack per server (the embeddings server: qwen3-embedding:4b, 2560 dimensions, pinned by digest on CPU behind a bearer-key gate), its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk beside the other shared stacks; `grant` seals its key into an app environment's member; app environments opt in ([project/shared-services.md](../project/shared-services.md)) |
 | `vps domain add <id> <sub> --to <service:port\|port\|ui\|ssh>`, `domain list <id>`, `domain remove <id> <sub>` | a name `<sub>.starci.org` for the server (below) |
 | `vps cloudflare set-token --account <id>`, `cloudflare status` | the owner's Cloudflare API token, masked, verified, sealed |
 | `vps grant <id> --app <path> --env <env>` | a deploy user with a key made here, sealed into the app through `starci app secret set` |
 | `vps revoke <id> --app <path> --env <env>` | removes that deploy user; the app's sealed key stops working |
 | `vps build-key add\|list\|remove <id> --repo <owner>/<name>` | the keys of the remote BuildKit's ssh user `starci-build` (below): `add` mints an ed25519 key here, installs its public half as one gated line, and sets the private half as the repository's Actions secret `STARCI_BUILDER_SSH_KEY` (with `STARCI_BUILDER_HOST` and `STARCI_BUILDER_KNOWN_HOSTS`) through `gh secret set` on stdin, never printed; `remove` takes the line and the secrets away |
-| `vps seal <id> --member <file> --key <KEY> --armor <file>` | the second half of a run-command (`deploy.k3s.commands`) whose generated value is encrypted to the server's own key (`recipients: [<deploy.remote.serverRecipient>]`): on the server, as root, the armor is opened with its key and `sops set` writes the value as `KEY` of the member (sealed to that key, ops/vps/recipients.yaml `servers.<id>.server`); only the new member's ciphertext comes back and rewrites the file, which lands through a lane. The value never leaves the server except as ciphertext |
+| `vps seal <id> --member <file> --key <KEY> --armor <file>` | the second half of a run-command (`deploy.k3s.commands`) whose generated value is encrypted to the server's own key (`recipients: [<deploy.remote.serverRecipient>]`): on the server, as root, the armor is opened with its key and `sops set` writes the value as `KEY` of the member (sealed to that key, packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml `servers.<id>.server`); only the new member's ciphertext comes back and rewrites the file, which lands through a lane. The value never leaves the server except as ciphertext |
 | `vps deploy-key rotate\|retire <id> --member <file> [--fingerprint <fp>]` | the SSH key of a sealed CI transport member (`vps-ci`: VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, VPS_PORT) whose VM the server reaches, all on the server under its own key: `rotate` makes a new ed25519 pair there, adds the public half to the deploy user's authorized_keys over the current key (the line's options kept), proves the login, `sops set`s VPS_SSH_KEY and rewrites the member here, printing both fingerprints; `retire --fingerprint <old>`, after a green deploy with the new member, removes the old line (a copy kept as authorized_keys.retired-<stamp>; the member's own key refused) |
 
 ## The CI stack
 
 The role `ci` gives a machine a CI of its own: one Jenkins controller for every app of the server, a CI that runs on the owner's server
-when the hosted CI cannot. It is a stack of its own, `starci-ci` (ops/vps.yaml `ci`), with its own attachable network `starci-ci`, its
+when the hosted CI cannot. It is a stack of its own, `starci-ci` (infra/vps/policy.yaml `ci`), with its own attachable network `starci-ci`, its
 files under `/opt/starci/ci` and its own verb; the monitoring stack holds nothing of it, and neither needs the other.
 
 ```
@@ -232,13 +237,13 @@ starci vps domain add <name> jenkins-<name> --to starci-ci_jenkins:8080 --execut
 ```
 
 The stack is built by the monitoring stack's machinery (`cli/src/core/infra/monitor.ts`, `StackName`): its components are
-[ops/vps/ci/components.yaml](../../ops/vps/ci/components.yaml), written like a monitoring component, with the same rollout, rollback, digest
+[infra/vps/ci/components.yaml](../../infra/vps/ci/components.yaml), written like a monitoring component, with the same rollout, rollback, digest
 pins, hash-named configs and secrets, health wait and config drift under `host up`.
 
-- **Configured as code.** The configuration-as-code plugin reads `ops/vps/ci/jenkins/jenkins.yaml` at every start, so the file wins
+- **Configured as code.** The configuration-as-code plugin reads `infra/vps/ci/jenkins/jenkins.yaml` at every start, so the file wins
   over a change made in the UI: the setup wizard off, one local user `admin`, sign-up and anonymous read off, the TCP agent port closed,
   its own URL the door's, and a `node` tool (the NodeJS plugin installs that Node into `JENKINS_HOME` at the first build that asks for it).
-- **The plugins are pinned.** `ops/vps/ci/jenkins/plugins.txt` lists configuration-as-code, git, github-branch-source,
+- **The plugins are pinned.** `infra/vps/ci/jenkins/plugins.txt` lists configuration-as-code, git, github-branch-source,
   workflow-aggregator and nodejs with the whole closure of their required dependencies, each at the version the update center lists for the
   pinned LTS (the `jenkins` pin of [stack/pins.yaml](../stack/pins.yaml)). The container installs exactly that list before Jenkins starts,
   only when the list changed since its last install, so a restart downloads nothing; the first start downloads them and takes a few
@@ -297,7 +302,7 @@ starci host up --host <name> --execute                                   # deplo
 starci host doctor --host <name>                                         # GitHub lists each <name>-<n> online with self-hosted, linux, x64 and the labels
 ```
 
-The policy is ops/vps.yaml `runner`; the deployer is `cli/src/core/host/runners.ts` over the pure half `cli/src/core/infra/runner.ts`. It is a
+The policy is infra/vps/policy.yaml `runner`; the deployer is `cli/src/core/host/runners.ts` over the pure half `cli/src/core/infra/runner.ts`. It is a
 deployer of its own (`via: gh-runners`, `kind: host-units`): a Swarm stack cannot run systemd units of a host user, and a runner in a container
 would need a Docker socket.
 
@@ -353,7 +358,7 @@ starci host backup run --execute                # pull now (without --execute: w
 starci host backup                              # the job, and per app the date of the last good copy
 ```
 
-The settings, `machines.local.settings` in settings.yaml (defaults in [ops/host-roles.yaml](../../ops/host-roles.yaml)):
+The settings, `machines.local.settings` in settings.yaml (defaults in [infra/roles.yaml](../../infra/roles.yaml)):
 
 | setting | means |
 |---|---|
@@ -384,14 +389,14 @@ A remote BuildKit on sv-hk-1 that CI and dev build through. **Rootless only** (a
 root on the prod host), never the Docker socket, never host PID, IPC or network. If the kernel cannot run it rootless, the step stops with
 the exact reason; there is no privileged fallback, that would be an owner decision.
 
-- **The service** is the self-contained folder [ops/vps/services/buildkit](../../ops/vps/services/buildkit/): `service.yaml` (the
+- **The service** is the self-contained folder [infra/vps/services/buildkit](../../infra/vps/services/buildkit/): `service.yaml` (the
   catalog entry: role `starci`, service `buildkit`, kind `host-compose`), `compose.yaml` and `buildkitd.toml`. The image is pinned by
   digest in `contexts/stack/pins.yaml` `images.buildkit`; `buildctl` of the same release is pinned by its tarball's sha256 in
   `service.yaml`. `cli/src/core/infra/buildkit.ts` renders and plans it; the host roles deploy it with `buildkitUpPlan`, roll it back
   with `buildkitDownPlan` and check it with `buildkitDoctorScript` + `readBuildkitDoctor`.
 - **Host compose, not a Swarm stack**: rootless buildkitd needs `seccomp=unconfined` and `apparmor=unconfined` (BuildKit's
   docs/rootless.md), which a Swarm service cannot take. It runs `--oci-worker-no-process-sandbox`, so `/proc` stays masked
-  (`systempaths=unconfined` is refused). `cpus` 6, `mem_limit` and `memswap_limit` 32G (a Next.js build reaches 6 GB, and parallelism 4 may run several) and `pids_limit` sit under the box's app reserve (ops/vps.yaml
+  (`systempaths=unconfined` is refused). `cpus` 6, `mem_limit` and `memswap_limit` 32G (a Next.js build reaches 6 GB, and parallelism 4 may run several) and `pids_limit` sit under the box's app reserve (infra/vps/policy.yaml
   `services.capacity`, `judgeBuildkitCapacity`); the cache lives on its own volume with `maxUsedSpace` 100GB (the successor of
   keepStorage). The render refuses privileged, an engine socket, host namespaces, added capabilities or devices, published ports, a
   root user and missing limits (BUILDKIT_RENDER_UNSAFE). Rollback is `docker compose -p buildkit down`: no app stack is touched
@@ -426,7 +431,7 @@ the UI once its name answers. An app service (`--to <service>:<port>`) goes the 
 - **tunnel** (default): one remotely managed Cloudflare tunnel per server (`starci-vps-<id>`), made on the first `domain add`, its
   run token sealed in `.config/vps/servers/<id>.enc.yaml` and handed to a `starci-tunnel` cloudflared swarm service as a swarm secret
   (`--token-file`), never an environment value. `domain add` adds the ingress rule and a proxied CNAME to
-  `<tunnel id>.cfargotunnel.com`. The same pattern as the host stack's tunnels ([host.md](host.md), `ops/host/stack/tunnel.yaml`),
+  `<tunnel id>.cfargotunnel.com`. The same pattern as the host stack's tunnels ([host.md](host.md), `infra/host/stack/tunnel.yaml`),
   but remotely managed so the CLI writes the rules through the API.
 - **edge**: `vps edge up` runs Traefik as a swarm stack on 80/443 of the box; `domain add` makes a DNS-only A record to the server's
   edge address and puts the Traefik labels (router rule, websecure entrypoint, resolver, port) on the service, joining it to the `edge` network.
@@ -440,7 +445,7 @@ Traefik really publishes 443 on; `vps edge address <id> <ip> --execute` writes i
 a name Traefik routes under the owner's domain has an A/AAAA record (read from Cloudflare) at an address Traefik does not listen on.
 
 **The Cloudflare token.** In the dashboard, My Profile > API Tokens > Create Custom Token, with exactly the scopes of
-ops/vps.yaml `ingress.tokenScopes`: Zone / DNS / Edit and Zone / Zone / Read on the zone starci.org (Traefik's DNS-01 reads the zone), and
+infra/vps/policy.yaml `ingress.tokenScopes`: Zone / DNS / Edit and Zone / Zone / Read on the zone starci.org (Traefik's DNS-01 reads the zone), and
 Account / Cloudflare Tunnel / Edit on the owner's account (the tunnel). Zone Resources: Include, Specific zone, starci.org. Then
 `starci vps cloudflare set-token --account <account id> --execute` reads it masked, verifies it and seals it to the owner key in
 `.config/vps/cloudflare.enc.yaml` (gitignored); it is never written to secret.env and never printed. On an edge server the token also

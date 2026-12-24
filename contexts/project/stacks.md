@@ -521,14 +521,14 @@ Enforced by: `STACK_SEED_COMMAND` and `STACK_SEED_DOOR_REFUSED` carry the tail; 
 
 A Swarm environment that wants metrics, logs, probes, traces or profiles declares `environments.<env>/<stack>.monitoring`. It never runs its own
 Prometheus or Grafana: the server's one shared monitoring stack (`starci vps monitor up`, its components toggled in
-`ops/vps/monitor/components.yaml`) scrapes and keeps what the block names. An environment without the block renders byte for byte as before.
+`infra/vps/monitor/components.yaml`) scrapes and keeps what the block names. An environment without the block renders byte for byte as before.
 The block's fields, the labels and sidecars the render adds, the doors and secrets, and why Consul is not part of it are in
 [monitoring.md](monitoring.md) (held by `HFS_STACKS_SHAPE` and the render's `STACKS_DEPLOY_CONFIG_INVALID`).
 
 ## PROJECT-STACKS-21 Shared services are the server's, opted into per environment
 
 A Swarm environment that calls a service the server shares (the embeddings server first) declares `environments.<env>/<stack>.services`. It never
-runs its own copy: the server's one stack of that service (`starci vps service up <id> --service <name>`, ops/vps/services/<name>/) serves
+runs its own copy: the server's one stack of that service (`starci vps service up <id> --service <name>`, infra/vps/services/<name>/) serves
 every opted-in environment, and the render joins each consumer to the service's network, sets its URL and grants the sealed key the service's
 gate checks. An environment without the block renders byte for byte as before. A grant source declared `required: false`, and an opt-in not
 marked required, renders without its key while the member is not sealed yet (`STACKS_SEALED_MEMBER_PENDING`, report only), so the declaration

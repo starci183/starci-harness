@@ -8,9 +8,9 @@ import { loadBuildkit } from "./buildkit.js"
 import { componentCommands, componentOf, readScanFacts, scanScript } from "./install.js"
 import { loadVpsPolicy } from "./policy.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const catalog = loadHostRoles(opsDir)
-const policy = loadVpsPolicy(opsDir)
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const catalog = loadHostRoles(infraDir)
+const policy = loadVpsPolicy(infraDir)
 void test("the scan reads into facts; a key it did not print is unknown", () => {
     const facts = readScanFacts(
         [
@@ -35,7 +35,7 @@ void test("the scan reads into facts; a key it did not print is unknown", () => 
     assert.deepEqual([...facts.edgeBinds], ["203.0.113.11"])
     assert.deepEqual([...facts.buildKeys], ["acme/shop"])
     assert.equal(readScanFacts("os=almalinux").docker, "unknown")
-    const script = scanScript(policy, loadBuildkit(opsDir))
+    const script = scanScript(policy, loadBuildkit(infraDir))
     for (const key of ["clean.panels=", "os=", "firewall.ports=", "csf.docker=", "docker.version=", "swarm.state=", "edge.binds=", "build.keys=", "cgroup=", "k3s="]) assert.ok(script.includes(key), key)
     assert.doesNotMatch(script, /csf -r|systemctl (restart|stop)|docker (rm|stop|swarm)/, "the scan changes nothing")
 })

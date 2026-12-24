@@ -19,7 +19,7 @@ import { applyRoles, loadHostRoles, machineServices, placementOf, serviceSetting
 import { jobOf, planTimer, requireRoad, scheduleNames } from "./host-schedule.js"
 import { planSchedule } from "./host.js"
 
-const catalog = loadHostRoles(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops"))
+const catalog = loadHostRoles(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra"))
 const PASSWORD = "made-up-password"
 const DAY = 86_400_000
 const byCodeUnit = (left: string, right: string): number => Number(left > right) - Number(left < right)
@@ -221,7 +221,7 @@ void test("the role turns the job on, a second app is one more name, and the rol
     assert.deepEqual(serviceSettings(catalog, { settings: { "backup.pull": { from: ["shop", "desk"], to: "/copies" } } }, "backup.pull"), { from: ["shop", "desk"], to: "/copies", keep: 8, registry: "registry.starci.org", login: "{app}-backup-read" })
     const scopeOf = (roles: readonly string[]): MachineScope => {
         const machine = { roles: [...roles], services: {}, settings: {}, adopted: {} }
-        return { name: "local", machine, site: "local", catalog, opsDir: "", services: machineServices(catalog, machine), read: { file: "", exists: false, doc: { schema: "starci/machines", machines: {} } }, machines: { local: machine } }
+        return { name: "local", machine, site: "local", catalog, infraDir: "", services: machineServices(catalog, machine), read: { file: "", exists: false, doc: { schema: "starci/machines", machines: {} } }, machines: { local: machine } }
     }
     const missing = { id: "backup.pull", summary: "", state: "missing", evidence: "", kind: "host-schedule", via: "host-schedule", found: [], drift: [], configDrift: [], images: [], endpoint: null } as const
     assert.equal(planUp(scopeOf(["backup"]), [missing])[0]?.action, "deploy")

@@ -3,11 +3,11 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 
 /**
  * The addon catalog of host files (contexts/harness/host-config.md "The addon catalog"): a library of ready-made, pinned addon definitions in
- * ops/host-config/catalog/<category>.yaml, one file per category. A host file picks an entry with `use: <id>` on an addon; an entry nothing
+ * infra/catalog/<category>.yaml, one file per category. A host file picks an entry with `use: <id>` on an addon; an entry nothing
  * picks is not installed. Each category owns the wildcard `*.<category>.<zone>` and each tool with a UI is `<id>.<category>.<zone>`; the
  * host file's `categories.<category>.active` names the live tool of a category whose tools would fight, and the others install IDLE (on,
  * reachable, monitored, carrying no live traffic: the category's brand aliases route only to the active one). This module owns the
@@ -160,12 +160,12 @@ export interface Catalog {
     readonly categories: Readonly<Record<Category, { readonly title: string; readonly zone: string }>>
 }
 
-/** ops/host-config/catalog of an ops folder. */
-export const catalogDir = (opsDir: string = locateOps()): string => join(opsDir, "host-config", "catalog")
+/** The catalog folder of an infra folder. */
+export const catalogDir = (infraDir: string = locateInfra()): string => join(infraDir, "catalog")
 
 /** Reads and checks every category file; refuses `HOST_CATALOG_INVALID` naming the file and the problem, or an id that two files declare. */
-export const loadCatalog = (opsDir?: string): Catalog => {
-    const dir = catalogDir(opsDir)
+export const loadCatalog = (infraDir?: string): Catalog => {
+    const dir = catalogDir(infraDir)
     if (!existsSync(dir)) throw new Refusal("HOST_CATALOG_INVALID", `no catalog folder ${dir}`)
     const entries: Record<string, CatalogEntry> = {}
     const categories = {} as Record<Category, { title: string; zone: string }>
@@ -188,7 +188,7 @@ export const loadCatalog = (opsDir?: string): Catalog => {
 }
 
 let cached: Catalog | undefined
-/** The catalog of this CLI's ops folder, read once. */
+/** The catalog of this CLI's infra folder, read once. */
 export const defaultCatalog = (): Catalog => {
     cached ??= loadCatalog()
     return cached

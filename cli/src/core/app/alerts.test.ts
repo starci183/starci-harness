@@ -3,14 +3,12 @@
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
 import { loadTelegram } from "../integration/telegram.js"
 import { appRootOf, discoverAlertChat, setupAlerts, setYamlPreserving, startLine } from "./alerts.js"
 import type { AlertChatSeams, AlertSetupSeams } from "./alerts.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const TOKEN = "123456:fixture-alert-bot"
 
 /** An app with environments.prod/app.monitoring.alerts.telegram.member = alerts, its member sealed (fixture text). */
@@ -34,7 +32,7 @@ const seams = (updates: unknown[]): AlertChatSeams & { readonly sealed: Record<s
         urls.push(input instanceof Request ? input.url : input.toString())
         return Promise.resolve(new Response(JSON.stringify({ ok: true, result: updates }), { status: 200 }))
     }) as typeof fetch
-    return { open: () => ({ ALERTS_TELEGRAM_BOT_TOKEN: TOKEN }), seal: (_file, values) => sealed.push({ ...values }), fetcher, config: loadTelegram(opsDir), sealed, urls }
+    return { open: () => ({ ALERTS_TELEGRAM_BOT_TOKEN: TOKEN }), seal: (_file, values) => sealed.push({ ...values }), fetcher, config: loadTelegram(join(tmpdir(), "starci-no-override")), sealed, urls }
 }
 
 const privateMessage = (id: number, name: string): unknown => ({ update_id: id, message: { message_id: 1, date: 0, chat: { id, type: "private", first_name: name }, from: { id, is_bot: false }, text: "/start" } })
@@ -77,7 +75,7 @@ const setupSeams = (typed: string, opens: boolean): AlertSetupSeams & { readonly
         sealToken: (_member, token) => { sealedTokens.push(token); return Promise.resolve() },
         open: () => { if (!opens) throw new Error("no identity opens it"); return { ALERTS_TELEGRAM_BOT_TOKEN: TOKEN } },
         fetcher,
-        config: loadTelegram(opsDir),
+        config: loadTelegram(join(tmpdir(), "starci-no-override")),
         sealedTokens,
         prompts,
     }

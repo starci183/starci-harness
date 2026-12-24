@@ -146,7 +146,7 @@ export const vpsScanVerb = defineVerb({
         const session = await sessionFor(scope.policy, scope.server, await ownerStore())
         let stdout: string
         try {
-            const run = await session.run({ script: scanScript(scope.policy, loadBuildkit(scope.opsDir)), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
+            const run = await session.run({ script: scanScript(scope.policy, loadBuildkit(scope.infraDir)), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
             if (run.exitCode !== 0) throw new Refusal("VPS_SCAN_FAILED", `the scan failed on ${scope.server.id}: ${headline(run.stderr) || `exit ${String(run.exitCode)}`}`)
             stdout = run.stdout
         } finally {

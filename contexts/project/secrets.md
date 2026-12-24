@@ -25,7 +25,7 @@ Where an app's secrets are sealed, who may open them and what CI holds. The unit
   The audit recognizes both consumers.
 - **One shared dev key, one key per server; one rule per unit** (R451). Every member is sealed
   to exactly the public recipients of its unit's rule in the app's `.sops.yaml` (path rule `\.starcistacks[/\]<env>[/\]<stack>[/\]secrets[/\][^/\]+\.enc(?:\.yaml)?$`), one rule per unit and no catch-all
-  (`HFS_SOPS_CATCH_ALL`). The recipients are data: `ops/vps/recipients.yaml` of the harness repository (public halves only, shipped to
+  (`HFS_SOPS_CATCH_ALL`). The recipients are data: `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` of the harness repository (public halves only, shipped to
   @starci/hfs as `knowledge/hfs/sops-recipients.yaml`) names the harness recipient, each managed VPS's server and backup recipient, and
   each environment level's set: a unit's set is the one of its `<env>` level, whatever its stack.
   - **dev** holds the harness recipient alone, the public half of `SOPS_AGE_KEY` in the harness .config/secret.env (`age173qf…`). Every app
@@ -44,7 +44,7 @@ Where an app's secrets are sealed, who may open them and what CI holds. The unit
     harness .config/secret.env. A value that was ever sealed to a dev-side key (the harness key or an app-only key) is rotated, not only resealed,
     when its environment moves to the server-only set, since git keeps the old envelope.
 
-  `starci app check` holds this (R451). Its severity is data: while `enforce` of `ops/vps/recipients.yaml` is false (and a server's own
+  `starci app check` holds this (R451). Its severity is data: while `enforce` of `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` is false (and a server's own
   `enforce` for the environments that deploy to it), every R451 finding is a warning in every env, so nothing blocks a push before the
   owner-approved migration; the owner flips a server to `true` when its environments are resealed, and the global value when every app
   is on the policy, and from then on a finding is an error, report-only in `--env local` and blocking in `--env prod`. It reports a rule that does not name exactly its

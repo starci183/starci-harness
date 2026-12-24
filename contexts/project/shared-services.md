@@ -7,7 +7,7 @@ renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](s
 
 ## PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle
 
-`starci vps service up <id> --service <name>` deploys `ops/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
+`starci vps service up <id> --service <name>` deploys `infra/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
 `cli/src/core/infra/services.ts`). The entry names:
 
 - its stack and the external attachable overlay network apps join;
@@ -41,13 +41,13 @@ ONE per server, CPU only, shared by every opted-in environment:
 
 - **model**: Ollama `ollama/ollama:0.30.11@sha256:c484b703...`, OLLAMA_NUM_PARALLEL 2, context 4096, keep-alive forever, 16 CPUs at most
   (4 reserved), memory limit 10G (4G reserved), stop-first rollout, restart on failure at most 5 times, the volume `starci-embeddings-models`.
-- **gate**: Caddy `caddy:2.10.2@sha256:c3d7ee5d...`, the host gate's Caddyfile (ops/host/stack/embeddings.Caddyfile) with its upstream
+- **gate**: Caddy `caddy:2.10.2@sha256:c3d7ee5d...`, the host gate's Caddyfile (infra/host/stack/embeddings.Caddyfile) with its upstream
   moved to `model:11434`: the bearer key, three routes (`POST /v1/embeddings`, `POST /api/embed`, `GET /v1/models`), 401 without the key,
   404 for everything else, a 1 MB body cap, at most 4 requests upstream. It is the only service on the network `starci-embeddings`, as
   `embeddings-gate`; the model is on the stack's own network only.
 
 **The model is pinned**: `qwen3-embedding:4b`, quantization Q4_K_M, its native 2560 dimensions with no truncation, manifest sha256
-`df5bd2e3c74cd8d069d21dc038f1b359fcdc9458fce1c99bd43c9eb1518ff907`, the model `starci.embed` pins in the harness ops/host-roles.yaml for every
+`df5bd2e3c74cd8d069d21dc038f1b359fcdc9458fce1c99bd43c9eb1518ff907`, the model `starci.embed` pins in the harness infra/roles.yaml for every
 machine, the owner's PC included; `starci host doctor`
 compares the vectors of every machine serving it (`HOST_EMBED_MISMATCH`). A different
 quantization or size is a different vector space: dev and server vectors, and any index copied between them, would stop being comparable.
@@ -67,7 +67,7 @@ the CPUs Docker sees, and the free disk of Docker's root (on the local swarm, th
 gate's image with no network). It adds the limits and CPU reservations of the other shared stacks that run (every other catalog service
 whose stack exists, and the monitoring stack with its components), and refuses `VPS_SERVICE_CAPACITY`, naming every number, when:
 
-- the memory limits of this service and the others exceed the box's memory less `services.capacity.keepMemory` of ops/vps.yaml (4G);
+- the memory limits of this service and the others exceed the box's memory less `services.capacity.keepMemory` of infra/vps/policy.yaml (4G);
 - the memory it holds once it serves exceeds the memory available now less the same room (skipped when it runs already);
 - the CPU reservations exceed the CPUs less `keepCpus` (2);
 - the disk its images and model take exceeds the free disk less `keepDisk` (20G) (skipped when its volume exists).
@@ -128,7 +128,7 @@ The model is `qwen3-embedding:4b` at 2560 dimensions; an app keeps its own model
 `halfvec(2560)`, since pgvector cannot HNSW-index a `vector` above 2000 dimensions). An environment that needs the embedding model on its
 machines declares it in `hostServices` (contexts/harness/host.md "What an app needs"); `starci host up --host <name> --execute` deploys this
 service on a machine whose roles turn `starci.embed` on. The defaults live in the catalog (`app`) and in
-`packages/hfs/stack/shared-services.mts` `SHARED_SERVICES` (the hfs package cannot read `ops/`). The schema is
+`packages/hfs/stack/shared-services.mts` `SHARED_SERVICES` (the hfs package cannot read `infra/`). The schema is
 `$defs.environment.services` of `application-stacks.schema.yaml`; `HFS_STACKS_SHAPE` checks the consumers against the rendered model
 (`rules/stacks-shared-services.mts`) and the render refuses the same problems with `STACKS_DEPLOY_CONFIG_INVALID`. A docker-compose
 environment declares no services block.
@@ -144,7 +144,7 @@ never blocks, so the two agree: an optional source waits anywhere, a required on
 
 | code | when |
 |---|---|
-| `VPS_SERVICE_UNKNOWN` | `--service` names no folder of ops/vps/services |
+| `VPS_SERVICE_UNKNOWN` | `--service` names no folder of infra/vps/services |
 | `VPS_SERVICE_COMPONENT` / `VPS_SERVICE_REQUIRES` | a toggle names no component, every component is off, or a component on needs one that is off |
 | `VPS_SERVICE_MODEL_UNKNOWN` | the server file names a variant the catalog lacks, or a model for a service that serves none |
 | `VPS_SERVICE_REINDEX` | the server file chooses a variant that forces a reindex and the run did not pass `--acknowledge-reindex` |

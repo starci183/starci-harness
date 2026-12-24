@@ -7,7 +7,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 
 ## PROJECT-MONITORING-1 One stack per server, every component a toggle
 
-`starci vps monitor up <id>` deploys the stack from `ops/vps/monitor/components.yaml`. Each component has its own entry:
+`starci vps monitor up <id>` deploys the stack from `infra/vps/monitor/components.yaml`. Each component has its own entry:
 
 - its `default` (whether it runs when nothing else is said);
 - its image, pinned by `repo:tag@sha256` in [stack/pins.yaml](../stack/pins.yaml);
@@ -107,7 +107,7 @@ A docker-compose environment declares no monitoring block.
 
 ## PROJECT-MONITORING-3 Doors, credentials and alerts
 
-- **Grafana's URL** is `https://grafana-<id>.starci.org`: `components.yaml` `grafana.door.subdomain` under ops/vps.yaml `ingress.domain`.
+- **Grafana's URL** is `https://grafana-<id>.starci.org`: `components.yaml` `grafana.door.subdomain` under infra/vps/policy.yaml `ingress.domain`.
   The owner opens it once with `starci vps domain add <id> grafana-<id> --to starci-monitor_grafana:3000 --execute`, through the server's
   tunnel or its Traefik. On an edge server, the stack file already carries the same Traefik labels, so a redeploy keeps the route. Grafana
   keeps its own login: anonymous access, sign-up and basic auth are off. Put a Cloudflare Access application in front of it, as for the UI.
@@ -118,12 +118,12 @@ A docker-compose environment declares no monitoring block.
   stdin and becomes a Swarm secret named by its hash. The containers read them by file (`GF_SECURITY_ADMIN_PASSWORD__FILE`,
   `bot_token_file`, `POSTGRES_PASSWORD_FILE`). Grafana reads its admin password only when its database is first made; to rotate it later,
   use `grafana cli admin reset-admin-password` in the container.
-- **Alerts go to each app's own bot**, never the harness bot of ops/telegram.yaml (PROJECT-MONITORING-5).
-- **The rules are generic** (`ops/vps/monitor/alerts.yml` and each component's `alerts`); a rule whose metric no target serves stays silent:
+- **Alerts go to each app's own bot**, never the harness bot of .config.example/telegram.yaml (PROJECT-MONITORING-5).
+- **The rules are generic** (`infra/vps/monitor/alerts.yml` and each component's `alerts`); a rule whose metric no target serves stays silent:
   - TargetDown; ServiceReplicasBelowDesired (a task Swarm wants running that does not run, 5 minutes; the `swarm-tasks` job keeps one series
     per such task by scraping only Prometheus's own one-series federate answer and dropping every sample); ServiceRestarting (more than 3 new
     containers in 15 minutes); ServiceMemoryNearLimit;
-  - HostDiskFull and HostMemoryLow at ops/vps.yaml `health.diskAlertPercent` and `memoryAlertPercent`; HostCpuBusy;
+  - HostDiskFull and HostMemoryLow at infra/vps/policy.yaml `health.diskAlertPercent` and `memoryAlertPercent`; HostCpuBusy;
   - PostgresDown, PostgresConnectionsNearMax (80% of max_connections) and PostgresSlowQueries (mean over 1s; only where the exporter collects
     pg_stat_statements, which the sidecar does not turn on yet), RedisDown and RedisMemoryNearMax (90% of maxmemory), from the exporter sidecars;
   - EdgeErrorRate: over 2% 5xx for one edge service for 5 minutes, once it serves more than 3 requests a minute. The edge Traefik serves its
@@ -143,7 +143,7 @@ run in Git for Windows' bash. Differences from a server:
 ## PROJECT-MONITORING-5 Each app's own alert bot
 
 A server's monitor bot is not the harness bot: it is set up per project in `.starcistacks`. The harness bot
-(ops/telegram.yaml) carries the owner's questions; it never carries a server's alerts.
+(.config.example/telegram.yaml) carries the owner's questions; it never carries a server's alerts.
 
 ```yaml
 environments:
@@ -168,7 +168,7 @@ environments:
 - **Legacy: a sealed chat.** A member that holds `ALERTS_TELEGRAM_CHAT_ID` still names the chat itself, and wins over `owner`.
   `starci app alerts discover-chat --env <env> [--chat <id>]` seals it from the bot's updates; it needs an identity here that opens the member.
 - **The routes.** `vps monitor up <id>` reads the apps of the server's `projects`: their checkouts registered with this harness, or
-  `--app <dir>`. An environment whose `deploy.remote.serverRecipient` is this server's key (ops/vps/recipients.yaml), whose member holds the
+  `--app <dir>`. An environment whose `deploy.remote.serverRecipient` is this server's key (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), whose member holds the
   token (read from the sops envelope's plain key names) and that names its `owner` (or seals the chat) has a bot ready. A bot known by its
   owner alone is routed through the monitor bot, which learns the chat; with the monitor bot off on that server it is held by name
   (`routableAlerts`). Alertmanager sends an alert carrying an app's `stack` label to
@@ -192,7 +192,7 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 
 - **When it runs.** Its default is `alert-bots`: `vps monitor up` turns it on when an app on the server has a bot ready
   (PROJECT-MONITORING-5). The server file's `monitor.components` or `--with/--without monitor-bot` overrides that. `host up` never forces it
-  on. In ops/host-roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
+  on. In infra/roles.yaml, `monitor.bot` is off by default; with `+monitor.bot`, host doctor judges it on a machine.
 - **Two ways.**
   - It long-polls each app's bot, with no public webhook. Bots that share a token are polled once. A second project on the same token
     posts its alerts but answers no command.
@@ -231,7 +231,7 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 |---|---|
 | /status | per environment: the version (the image tag), uptime, p95 and 5xx over 1h at the edge; the machine's CPU, RAM and disk |
 | /cpu [1h\|6h\|24h] | the machine's CPU with a bar and a sparkline over the period; the app's services using the most CPU |
-| /ram [1h\|6h\|24h] | used/total, a bar, a sparkline, the alert threshold (ops/vps.yaml `health.memoryAlertPercent`); the app's top services by memory |
+| /ram [1h\|6h\|24h] | used/total, a bar, a sparkline, the alert threshold (infra/vps/policy.yaml `health.memoryAlertPercent`); the app's top services by memory |
 | /disk | each file system: use, size, 7-day growth and the days until it is full at that pace; the alert threshold |
 | /svc | each service of the app: replicas running of wanted, uptime, restarts over 24h, database connections (postgres exporter) |
 | /logs &lt;svc&gt; [15m\|1h\|6h] | the newest 15 errors and warnings of one service from Loki, and the Grafana Explore link of the same query |
@@ -260,7 +260,7 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 ## PROJECT-MONITORING-7 Ingest from customer installs
 
 The shared monitor also takes metrics and logs pushed by the installs of a registered app on its customers' servers. One entry of
-`ops/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
+`infra/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
 instance in, the `label` every series and stream gets, and its caps. The code is `cli/src/core/infra/monitor-ingest.ts`.
 
 Three components, off by default, each a toggle of the server file (`monitor.components`):

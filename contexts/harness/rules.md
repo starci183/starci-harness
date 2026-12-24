@@ -26,7 +26,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). An app's
    release runs by itself too: once the CI of a landed `dev` commit is green, the dev CI watcher releases `dev`'s untagged version
    (`starci app auto-release`: `app check --release --execute`, then `app release push --execute`; PROJECT-BRANCH-1 item 6), and its tag CI
-   deploys every `deploy.auto` environment. A failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never as
+   deploys every `deploy.auto` environment. A failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (.config.example/telegram.yaml `release`), never as
    a question. `release push --execute` and `app release push --execute` by the role that holds them (Debug, an app session) stay
    routine. Who pushes main, and after which checks, is [contexts/authority/](../authority/README.md). The safety stays: never a
    force push (rule 3), never a secret (rule 1), and no action outside the repository that the release flow does not define (a
@@ -50,7 +50,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
    [ops/uat.yaml](../../ops/uat.yaml) and keeps the playwright package inside that image, never in the product.
-9. **The harness holds no app's business.** No source of this repository (`cli/`, `ops/`, `policy/`, `contexts/`,
+9. **The harness holds no app's business.** No source of this repository (`cli/`, `infra/`, `ops/`, `policy/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,
    generator, fixture or example whose only reason is one app. The one exception is the name `nivoos`: it is an SDK other

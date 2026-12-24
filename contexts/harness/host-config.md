@@ -70,12 +70,12 @@ deprecated alias of `registry.starci.org`.
 
 ## The addon catalog
 
-`ops/host-config/catalog/<category>.yaml` (schema `starci/host-catalog`, loaded by `catalog.ts`) holds the tools a host can use,
+`infra/catalog/<category>.yaml` (schema `starci/host-catalog`, loaded by `catalog.ts`) holds the tools a host can use,
 in 13 categories: manage, ci, cd, registry, git, secrets, auth, monitor, logs, backup, data, security, status. Each entry
 declares its platforms (`swarm`, `docker`, `k3s`), its install, pinned images (keys of `contexts/stack/pins.yaml`, digests only)
 or a chart version, its limits, its UI (`auth: app` for its own login, `basic` for the edge basic-auth, `public`) and, for a UI that is not
 public, how it signs in when the host picks Keycloak (`sso`, below; the catalog refuses a UI without it), its health, its
-backup paths, its monitor wiring (scrape target, dashboard, alerts of `ops/vps/monitor/alerts.yml`), and what IDLE means for it.
+backup paths, its monitor wiring (scrape target, dashboard, alerts of `infra/vps/monitor/alerts.yml`), and what IDLE means for it.
 `starci host catalog list` prints it.
 
 A host file uses an entry with `use: <id>` on one platform:

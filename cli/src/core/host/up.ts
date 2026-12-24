@@ -27,13 +27,13 @@ const describeUp = (up: MachineUp): string => {
  */
 export const hostUpVerb = defineVerb({
     path: ["host", "up"],
-    summary: "start the host services of ops/host.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (ops/host-roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
+    summary: "start the host services of infra/host/services.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (infra/roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
     effect: "host",
     roles: ["owner"],
     schema: "starci/host-up",
     flags: {
         ids: { kind: "rest", summary: "the services to bring up, with what they require (default every service)" },
-        stack: { kind: "string", summary: "select a stack from ops/host.yaml (starci includes the native monitor when installed)" },
+        stack: { kind: "string", summary: "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)" },
         host: { kind: "string", summary: "a machine of settings.yaml (local, or one `starci vps add` registered): bring up the services its roles turn on" },
         execute: { kind: "boolean", summary: "with --host: apply the plan (default: a dry run that observes the machine and prints the plan)" },
         "no-rollback": { kind: "boolean", summary: "with --host --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back" },
@@ -49,7 +49,7 @@ export const hostUpVerb = defineVerb({
   wsl: ${wsl.note}`
             return { data: { ...up, ...(wsl === undefined ? {} : { wsl }) }, message, ...(red ? { exitCode: 1 } : {}) }
         }
-        if (flags.execute || flags["no-rollback"]) throw new UsageError("--execute and --no-rollback belong to host up --host <name>; host up of ops/host.yaml services runs as it always did")
+        if (flags.execute || flags["no-rollback"]) throw new UsageError("--execute and --no-rollback belong to host up --host <name>; host up of infra/host/services.yaml services runs as it always did")
         const config = loadHost()
         const outcomes = await hostUp(config, selectServices(config, flags.ids, flags.stack), context.cwd, context.progress)
         const red = outcomes.some((outcome) => outcome.outcome === "still down" || outcome.outcome === "blocked")

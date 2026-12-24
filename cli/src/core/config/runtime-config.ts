@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { Refusal } from "../../shared/errors.js"
 import { resourceDefaults } from "./defaults.js"
+import { exampleFile } from "./ops.js"
 import { configDir } from "../services/machines.js"
 import { readHostSettings } from "./host-settings.js"
 import type { HostSettings } from "./host-settings.js"
@@ -34,8 +35,10 @@ const overlay = (defaults: Settings, local: Settings): Settings => {
 
 /** Read one optional override. No checkout templates or private files are required. */
 export const runtimeConfig = (name: string, local?: string): Settings => {
-    if (!Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
-    const defaults: Settings = structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
+    // telegram.yaml has its defaults in its tracked example; the resource files have theirs in defaults.ts, which their examples repeat.
+    const fromExample = name === "telegram.yaml"
+    if (!fromExample && !Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
+    const defaults: Settings = fromExample ? read(exampleFile(name)) : structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
     const candidate = candidateConfig.getStore()
     if (candidate?.name === name) return overlay(defaults, candidate.data)
     let folder = local

@@ -9,9 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { RECIPIENT_POLICY_FILE, expectedRecipients, recipientPolicy, recipientPolicyOf, type RecipientPolicy } from '../runtime/scripts/lib/sops-recipients.mjs';
+import { expectedRecipients, recipientPolicy, recipientPolicyOf, type RecipientPolicy } from '../runtime/scripts/lib/sops-recipients.mjs';
 import { sopsRecipientFindings } from '../runtime/scripts/hfs/rules/sops-recipients.mjs';
 import { policyCreationRules } from '../runtime/scripts/hfs/secret-init.mjs';
 import { identityMismatch } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
@@ -34,9 +32,7 @@ const member = (env: string, recipients: string[]) => ({ file: `.starcistacks/${
 const policyCreationRulesFor = (p: RecipientPolicy, app: string): string => expectedRecipients(p, 'prod/app', SERVER, app).recipients.join(',');
 const codes = (findings: { code: string }[]): string[] => findings.map((finding) => finding.code).sort();
 
-test('the shipped policy is the harness repository\'s ops/vps/recipients.yaml, and dev is the harness recipient alone', () => {
-  const owner = fileURLToPath(new URL('../../../ops/vps/recipients.yaml', import.meta.url));
-  assert.deepEqual(parseYaml(fs.readFileSync(RECIPIENT_POLICY_FILE, 'utf8')), parseYaml(fs.readFileSync(owner, 'utf8')));
+test('the shipped policy: dev is the harness recipient alone and nothing blocks yet', () => {
   const shipped = recipientPolicy();
   assert.match(shipped.harness, /^age173qf/u);
   assert.deepEqual(shipped.environments.dev, ['harness']);

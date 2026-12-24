@@ -41,7 +41,7 @@ The key of a node's step is `combineHashes` over its parts, the node and the ste
   names by repository path. Files under `node_modules`, `dist` or `.cache` never join a key. Each node's lockfile lies in its own folder, so its slice of
   the pins and the version of every tool a step runs are in its source.
 - **reads**: the tracked trees outside `packages/` the closure reads: a top-level entry a node's own files name by a path that climbs to the root
-  (`../../../ops/vps/recipients.yaml` in an hfs spec), and for the CLI every tree its verbs and tests open from the root (`CLI_READS` of
+  (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` in an hfs spec), and for the CLI every tree its verbs and tests open from the root (`CLI_READS` of
   `core/release/affected.ts`: contexts, ops, policy, skills, `.github` and the root documents).
 - **tool**: the Node and npm majors the step runs on.
 - **steps**: `STEPS_VERSION` of `check-cache.ts`, bumped in the change that alters what a cached step runs or how its verdict is read, so every record

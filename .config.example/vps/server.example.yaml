@@ -1,0 +1,31 @@
+# A managed server, by example: tracked at .config.example/vps/server.example.yaml. A real server is `.config/vps/servers/<id>.yaml`, written by
+# `starci vps add <id>`, and its keys are `.config/vps/servers/<id>.enc.yaml` (sops+age, the owner key): both are gitignored under `.config/`,
+# because this repository is public (contexts/harness/managed-vps.md). Every value below is a placeholder from the documentation ranges.
+schema: starci/vps-server
+id: example
+host: 203.0.113.10
+sshPort: 22
+os: ubuntu
+provider: example-provider
+panel:
+  kind: none
+  url: null
+swarm:
+  role: manager
+projects:
+  - example-app
+# The server's door under the domain of infra/vps/policy.yaml: tunnel (default) or edge. On an edge server whose Traefik binds an address other
+# than `host` (the host's own web server keeps 80/443 there), `edgeAddress` names it: every edge A record points at it
+# (`starci vps edge address <id> <ip> --execute` checks Traefik binds it and writes it; `vps doctor` flags a mismatch).
+ingress:
+  mode: tunnel
+  # edgeAddress: 203.0.113.11
+# Optional: csf instead of the OS family's default firewall.
+# firewall: csf
+# Optional: the monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
+# monitor:
+#   components: {blackbox: true, tempo: true}
+# Optional: choices for the shared services (infra/vps/services/<name>/components.yaml) this server runs with `starci vps service up`.
+# A model variant other than the catalog default changes the vector space and forces a full reindex (`up` refuses it without --acknowledge-reindex).
+# services:
+#   embeddings: {components: {gate: true}}

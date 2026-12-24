@@ -175,7 +175,7 @@ export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsP
     const lfd = firewallKind === "csf" || server.firewallKind === "csf"
     const guard = lfd ? value("intrusion.lfd") : value("intrusion.fail2ban")
     const wantedSwarm = server.swarm.role === "none" ? "inactive" : "active"
-    // What else runs on the box is a fact, never a failure: bootstrap works around it (ops/vps.yaml bootstrap.coexist).
+    // What else runs on the box is a fact, never a failure: bootstrap works around it (infra/vps/policy.yaml bootstrap.coexist).
     const panels = values.get("clean.panels") ?? ""
     const listeners = values.get("clean.listeners") ?? ""
     const alone = panels === "" && listeners === ""

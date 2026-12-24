@@ -33,7 +33,7 @@ const machineSchema = z.strictObject({
     server: z.string().regex(MACHINE_NAME).optional(),
     roles: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1, "a machine hosts at least one role"),
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.boolean()).default({}),
-    // A service's own settings this machine overrides against the catalog's defaults (ops/host-roles.yaml `settings`, host-roles.ts serviceSettings).
+    // A service's own settings this machine overrides against the catalog's defaults (infra/roles.yaml `settings`, host-roles.ts serviceSettings).
     settings: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]))).default({}),
     // Services found running under another name and adopted by `host up`: recorded and checked, never redeployed.
     adopted: z.record(z.string(), adoptedSchema).default({}),
@@ -154,8 +154,8 @@ export const LOCAL = "local"
 export interface MachinesBaseInputs {
     /** STARCI_LOCAL_ROOT: the whole state base, as for every other host state. */
     readonly localRoot?: string | undefined
-    /** STARCI_OPS_DIR: the harness ops/ folder, whose checkout holds the state. */
-    readonly opsDir?: string | undefined
+    /** STARCI_INFRA_DIR: the harness infra/ folder, whose checkout holds the state. */
+    readonly infraDir?: string | undefined
     /** The harness home of the working folder (secret-env.ts harnessHomeOf): the checkout itself or an ancestor's `.claude`. */
     readonly home?: string | undefined
     /** The harness checkout this CLI is built in; undefined for a published CLI (its own package is never the home). */
@@ -166,7 +166,7 @@ const insideNodeModules = (path: string): boolean => resolve(path).split(sep).so
 
 /**
  * The folder of the machines' sealed files: STARCI_LOCAL_ROOT, else the `.runtime` of the harness main checkout found as the
- * fleet's ops/ is (vps/policy.ts locateFleetOps): STARCI_OPS_DIR's checkout, else the harness home of the working folder, else the checkout
+ * fleet's infra/ is (vps/policy.ts locateFleetInfra): STARCI_INFRA_DIR's checkout, else the harness home of the working folder, else the checkout
  * the CLI is built in. A published CLI's own package copy is never it, and no folder inside node_modules is: with none found it is refused.
  */
 export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
@@ -175,10 +175,10 @@ export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
         if (insideNodeModules(local)) throw new Refusal("HOST_STATE_NOT_FOUND", `${LOCAL_ROOT_ENV}=${local} is inside node_modules; machine state is never written into a package`)
         return resolve(local)
     }
-    const homes = [inputs.opsDir === undefined || inputs.opsDir === "" ? undefined : dirname(resolve(inputs.opsDir)), inputs.home, inputs.checkout]
+    const homes = [inputs.infraDir === undefined || inputs.infraDir === "" ? undefined : dirname(resolve(inputs.infraDir)), inputs.home, inputs.checkout]
     const found = homes.find((home): home is string => home !== undefined && !insideNodeModules(home))
     const looked = homes.filter((home) => home !== undefined).join(", ")
-    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_OPS_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_OPS_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
+    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_INFRA_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_INFRA_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
     return join(mainCheckoutOf(found), ".runtime")
 }
 
@@ -190,7 +190,7 @@ const builtCheckout = (): string | undefined => {
 
 /** The machine state base for this process, including its sealed files. */
 export const machinesBase = (cwd: string = process.cwd()): string =>
-    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], opsDir: process.env.STARCI_OPS_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
+    machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], infraDir: process.env.STARCI_INFRA_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
 
 const regular = (path: string, kind: "directory" | "file"): boolean => {
     const stat = lstatSync(path, { throwIfNoEntry: false })

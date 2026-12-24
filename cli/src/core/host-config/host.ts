@@ -1,7 +1,7 @@
 import { resolve4 } from "node:dns/promises"
 import { captureTool } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 import { resolveImages } from "../infra/policy.js"
 import { desiredRoutes, planEdge, probeNames } from "./edge.js"
 import type { ApplyStep, Change, Health, Images, ProviderContext } from "./model.js"
@@ -24,7 +24,7 @@ import type { HostConfig } from "./schema.js"
  */
 
 /** The pinned images every provider renders. */
-export const hostImages = (opsDir: string = locateOps(), catalog: Catalog = loadCatalog(opsDir)): Images => ({
+export const hostImages = (infraDir: string = locateInfra(), catalog: Catalog = loadCatalog(infraDir)): Images => ({
     ...resolveImages(
         {
             socat: { image: "alpine/socat", pin: "socat" },
@@ -37,10 +37,10 @@ export const hostImages = (opsDir: string = locateOps(), catalog: Catalog = load
             cadvisor: { image: "gcr.io/cadvisor/cadvisor", pin: "cadvisor" },
             oauth2Proxy: { image: "quay.io/oauth2-proxy/oauth2-proxy", pin: "host-oauth2-proxy" },
         },
-        opsDir,
+        infraDir,
     ),
     // Every pin a catalog entry names, keyed by the pin: a pin without a digest refuses here, before any plan.
-    pins: resolveImages(Object.fromEntries(Object.values(catalog.entries).flatMap((entryValue) => pinsOf(entryValue)).map((ref) => [ref.pin, ref])), opsDir),
+    pins: resolveImages(Object.fromEntries(Object.values(catalog.entries).flatMap((entryValue) => pinsOf(entryValue)).map((ref) => [ref.pin, ref])), infraDir),
 })
 
 /** The whole plan: one change per platform, per addon and for the edge, and what runs on the host that no addon declares. */
@@ -168,9 +168,9 @@ export const resolveEdgeNames = async (config: HostConfig): Promise<Record<strin
     return Object.fromEntries(answers)
 }
 
-export const hostPlan = async (config: HostConfig, cwd: string, opsDir?: string): Promise<HostPlan> => {
+export const hostPlan = async (config: HostConfig, cwd: string, infraDir?: string): Promise<HostPlan> => {
     const [observed, dns] = await Promise.all([observeHost(config, cwd), resolveEdgeNames(config)])
-    return planHost(config, observed, hostImages(opsDir), dns)
+    return planHost(config, observed, hostImages(infraDir), dns)
 }
 
 /** One step's outcome. */
@@ -280,9 +280,9 @@ export const statusFrom = (config: HostConfig, observed: Observed, images: Image
     return { host: config.host, health, domains, red }
 }
 
-export const hostStatus = async (config: HostConfig, cwd: string, opsDir?: string): Promise<HostStatus> => {
+export const hostStatus = async (config: HostConfig, cwd: string, infraDir?: string): Promise<HostStatus> => {
     const [observed, domains] = await Promise.all([observeHost(config, cwd, true), probeDomains(config)])
-    return statusFrom(config, observed, hostImages(opsDir), domains)
+    return statusFrom(config, observed, hostImages(infraDir), domains)
 }
 
 const usageText = (entry: Health): string => {

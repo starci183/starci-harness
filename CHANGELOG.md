@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Changed: what is put on a machine moved from `ops/` to `infra/` (`roles.yaml`, `catalog/`, `host/`, `vps/`); `telegram.yaml` and the example server file are in `.config.example/`, and the SOPS recipients are the one file `@starci/hfs` ships. `STARCI_OPS_DIR` is `STARCI_INFRA_DIR`. The files put on a server no longer name their repository path, so `vps monitor|ci|service up` and the drift reports show one change per server. A machine running the host stack removes its containers before it takes this version (`ops/host/stack` is mounted by three of them).
+
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
 - Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.

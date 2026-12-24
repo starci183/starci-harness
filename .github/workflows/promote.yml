@@ -6,7 +6,7 @@ name: promote
 # releases nothing; else `starci check --release` (the FULL gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
 # and `release push`'s judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
 # RELEASE_PIN_UNPUBLISHED, the anchors) before main is pushed, never forced. A red step pushes nothing and fails the run, which the owner's channel tells as
-# a failure to fix (ops/telegram.yaml `release`). main's pushed commit starts main's ci (FULL level), whose green run publish.yml publishes; publish.yml's
+# a failure to fix (.config.example/telegram.yaml `release`). main's pushed commit starts main's ci (FULL level), whose green run publish.yml publishes; publish.yml's
 # back-merge job then brings main back into dev.
 #
 # The push is made with HARNESS_BOT_TOKEN, the checkout's credential: a push made with GITHUB_TOKEN starts no workflow run, so main's ci (and so

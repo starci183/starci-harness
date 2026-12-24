@@ -6,12 +6,12 @@ import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.m
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 
-/** The network the shared monitoring stack scrapes on when the declaration names none (ops/vps.yaml `monitor.network` of the harness). */
+/** The network the shared monitoring stack scrapes on when the declaration names none (infra/vps/policy.yaml `monitor.network` of the harness). */
 export const MONITORING_NETWORK = 'starci-monitor';
 /** Where the shared stack receives OTLP (Alloy, with Tempo on) and profiles (Pyroscope) on that network: `<stack>_<service>` of the harness stack `starci-monitor`. */
 export const OTLP_ENDPOINT = 'http://starci-monitor_alloy:4318';
 export const PYROSCOPE_ENDPOINT = 'http://starci-monitor_pyroscope:4040';
-/** Where a service that pushes its own logs (`logPush`) sends them: the shared stack's Loki, on the monitoring network (ops/vps/monitor/components.yaml loki). */
+/** Where a service that pushes its own logs (`logPush`) sends them: the shared stack's Loki, on the monitoring network (infra/vps/monitor/components.yaml loki). */
 export const LOKI_ENDPOINT = 'http://starci-monitor_loki:3100';
 /** How many probe URLs one environment carries (the shared Prometheus runs one probe job per slot). */
 export const PROBE_SLOTS = 10;

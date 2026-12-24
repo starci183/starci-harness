@@ -3,10 +3,11 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { openCore } from "../../shared/state/ledger.js"
 import { isUnitId, unitSlug } from "../../shared/stack-units.js"
+import { recipientPolicyFile } from "./policy.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The alerts of a server go to the bot of each app it runs, never the harness bot (ops/telegram.yaml). An app environment names its bot with
+ * The alerts of a server go to the bot of each app it runs, never the harness bot (.config.example/telegram.yaml). An app environment names its bot with
  * `monitoring.alerts.telegram` of its .starcistacks/application-stacks.yaml: `member`, a sealed member of that environment (its server, backup
  * and CI recipients) holding ALERTS_TELEGRAM_BOT_TOKEN, and `owner`, the owner's plain Telegram username. The monitor bot learns the owner's
  * chat on the server when he first writes to the bot (monitor-bot/owners.ts). A member that seals ALERTS_TELEGRAM_CHAT_ID (legacy) still names
@@ -121,10 +122,9 @@ export const appAlertBots = (root: string, serverRecipient: string | null): { re
     return { bots, lacking, envs }
 }
 
-/** The public age recipient of a server's own key (ops/vps/recipients.yaml `servers.<id>.server`), or null. */
-export const serverRecipientOf = (id: string, opsDir: string): string | null => {
-    const file = join(opsDir, "vps", "recipients.yaml")
-    if (!existsSync(file)) return null
+/** The public age recipient of a server's own key (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml `servers.<id>.server`), or null. */
+export const serverRecipientOf = (id: string, infraDir: string): string | null => {
+    const file = recipientPolicyFile(infraDir)
     const recipient = fieldAt(recordOf(fieldAt(parse(readFileSync(file, "utf8")), "servers"))[id], "server")
     return typeof recipient === "string" && recipient !== "" ? recipient : null
 }

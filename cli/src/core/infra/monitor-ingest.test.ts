@@ -1,4 +1,4 @@
-// The ingest of customer installs (monitor-ingest.ts, ops/vps/monitor/ingest.yaml) rendered without a server: off by default; turned on, one
+// The ingest of customer installs (monitor-ingest.ts, infra/vps/monitor/ingest.yaml) rendered without a server: off by default; turned on, one
 // gateway server per app that asks the app's verify URL and passes only the verified instance on (an extra_label to vmagent, a tenant to
 // Alloy), Prometheus's remote-write receiver only with the metrics pipeline, the app's streams kept 30 days in Loki, one instance dashboard
 // and three alert rules per app, and the logs safety net dropping obvious PII. Built with the CLI, run by `npm test`.
@@ -13,17 +13,17 @@ import { gatewayConfig, INSTANCE_ID, loadIngestApps, logsPipeline, PII_PATTERN }
 import { loadMonitorComponents, monitorDir, monitorImages, renderMonitor, selectComponents, SWARM_NAME_MAX, swarmConfigName } from "./monitor.js"
 import { loadVpsPolicy, parseServer } from "./policy.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const components = loadMonitorComponents(policy, opsDir)
-const dir = monitorDir(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
-const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const components = loadMonitorComponents(policy, infraDir)
+const dir = monitorDir(policy, infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
+const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(infraDir, "vps", "example.yaml"), join(infraDir, "vps"))
 const INGEST = { ingest: true, "ingest-metrics": true, "ingest-logs": true }
 
 const render = (toggles: Record<string, boolean> = {}): Readonly<Record<string, string>> => {
     const selected = selectComponents(components, toggles)
-    return renderMonitor(policy, dir, components, selected, monitorImages(components, selected, opsDir), { target: { kind: "server", server }, alertBots: [] }).files
+    return renderMonitor(policy, dir, components, selected, monitorImages(components, selected, infraDir), { target: { kind: "server", server }, alertBots: [] }).files
 }
 
 interface Service { command?: string[]; networks: string[]; image: string; configs?: { target: string }[] }

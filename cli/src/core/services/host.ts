@@ -7,7 +7,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline, runTool, startDetached, ToolNotStarted } from "../../shared/exec.js"
 import { hostLauncherPath, runtimeRoot, sharedStateBase, stateBase } from "../../shared/state/ledger.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { inOrder } from "../../shared/sequential.js"
 
@@ -106,10 +106,10 @@ const hostSchema = z
         for (const message of [...declarationProblems(host.services), ...requiresProblems(host.services)]) issues.addIssue({ code: "custom", message })
     })
 
-/** ops/host.yaml, validated: the services a host runs for the harness. */
+/** infra/host/services.yaml, validated: the services a host runs for the harness. */
 export type HostConfig = z.infer<typeof hostSchema>
 
-/** One service of ops/host.yaml. */
+/** One service of infra/host/services.yaml. */
 export type HostService = HostConfig["services"][number]
 
 /** A platform a service or an install targets. */
@@ -118,9 +118,9 @@ export type HostPlatform = HostService["platform"]
 /** A service's schedule, when it registers one. */
 export type HostSchedule = z.infer<typeof scheduleSchema>
 
-/** Loads and validates ops/host.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadHost = (dir: string = locateOps()): HostConfig => {
-    const file = join(dir, "host.yaml")
+/** Loads and validates infra/host/services.yaml from infra/ (STARCI_INFRA_DIR honoured). */
+export const loadHost = (dir: string = locateInfra()): HostConfig => {
+    const file = join(dir, "host", "services.yaml")
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
@@ -150,7 +150,7 @@ const expandToken = (token: string): string =>
         return value
     })
 
-/** An argv of ops/host.yaml with its tokens resolved for this host; `{starci}` becomes this Node and this CLI's main.js. */
+/** An argv of infra/host/services.yaml with its tokens resolved for this host; `{starci}` becomes this Node and this CLI's main.js. */
 export const expandArgv = (argv: readonly string[]): string[] => argv.flatMap((token) => (token === "{starci}" ? [process.execPath, mainScript()] : [expandToken(token)]))
 
 /** The platforms a service runs on, judged against a target platform. */
@@ -163,17 +163,17 @@ const missingInstallation = (service: HostService): string | undefined => {
 }
 
 /**
- * The services ids name, in ops/host.yaml order. Bulk requests omit absent optional services. With `stack`, the services of that stack (its ids
+ * The services ids name, in infra/host/services.yaml order. Bulk requests omit absent optional services. With `stack`, the services of that stack (its ids
  * narrow it). Refuses a stack no service declares and an id that is no service, or no service of the stack.
  */
 export const selectServices = (config: HostConfig, ids: readonly string[], stack?: string): HostService[] => {
     const pool = stack === undefined ? config.services : config.services.filter((service) => service.stack === stack)
     if (stack !== undefined && pool.length === 0) {
         const stacks = [...new Set(config.services.flatMap((service) => (service.stack === undefined ? [] : [service.stack])))]
-        throw new Refusal("HOST_UNKNOWN_STACK", `no stack ${stack} in ops/host.yaml (stacks: ${stacks.join(", ")})`)
+        throw new Refusal("HOST_UNKNOWN_STACK", `no stack ${stack} in infra/host/services.yaml (stacks: ${stacks.join(", ")})`)
     }
     const unknown = ids.filter((id) => !pool.some((service) => service.id === id))
-    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${stack === undefined ? "ops/host.yaml" : `stack ${stack} of ops/host.yaml`} (services: ${pool.map((service) => service.id).join(", ")})`)
+    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${stack === undefined ? "infra/host/services.yaml" : `stack ${stack} of infra/host/services.yaml`} (services: ${pool.map((service) => service.id).join(", ")})`)
     return ids.length === 0 ? pool.filter((service) => missingInstallation(service) === undefined) : pool.filter((service) => ids.includes(service.id))
 }
 
@@ -329,7 +329,7 @@ export interface SchedulePlan {
  * its log, every token double-quoted. So the scheduler's command line holds one quoted path and never the service's own argv,
  * and `/s` strips only the outer pair of quotes, whatever the path holds (spaces, &, ^).
  */
-export const planSchedule = (service: HostService, source = "starci host install from ops/host.yaml"): SchedulePlan => {
+export const planSchedule = (service: HostService, source = "starci host install from infra/host/services.yaml"): SchedulePlan => {
     if (service.install.kind !== "schedule") throw new Refusal("HOST_NO_SCHEDULE", `${service.id} registers no schedule (install kind none)`)
     const schedule = service.install
     const batch = hostLauncherPath(service.id, "cmd")
@@ -389,7 +389,7 @@ export interface ServiceStatus {
     readonly schedule?: { readonly name: string; readonly state: ScheduleState | "unsupported"; readonly evidence: string }
 }
 
-/** A StarCi-named scheduled task that no service of ops/host.yaml declares: listed, never changed. */
+/** A StarCi-named scheduled task that no service of infra/host/services.yaml declares: listed, never changed. */
 export interface ForeignTask extends ScheduledTask {
     readonly kind: "legacy, disabled" | "not this harness's"
     readonly hint: string
@@ -441,12 +441,12 @@ const foreignOf = (config: HostConfig, tasks: readonly ScheduledTask[] | string,
         .filter((task) => /starci/i.test(task.name) && !ours.has(task.name.toLowerCase()))
         .map((task) =>
             task.enabled
-                ? { ...task, kind: "not this harness's" as const, hint: "no service of ops/host.yaml declares it; it runs something else (read its action), and host verbs never change it" }
+                ? { ...task, kind: "not this harness's" as const, hint: "no service of infra/host/services.yaml declares it; it runs something else (read its action), and host verbs never change it" }
                 : { ...task, kind: "legacy, disabled" as const, hint: `not this harness's and never changed by it; when unneeded the owner removes it: schtasks /Delete /TN "${task.name}"` },
         )
 }
 
-/** Reads every service of the host and the StarCi-named tasks it does not own (`owned`: the schedules of ops/host-roles.yaml); changes nothing. */
+/** Reads every service of the host and the StarCi-named tasks it does not own (`owned`: the schedules of infra/roles.yaml); changes nothing. */
 export const hostStatus = async (config: HostConfig, services: readonly HostService[], cwd: string, owned: readonly string[] = []): Promise<HostStatus> => {
     const tasks = process.platform === "win32" ? await listScheduledTasks(cwd) : []
     const statuses = await Promise.all(services.map((service) => statusOf(service, config, tasks, cwd)))
@@ -586,7 +586,7 @@ export const hostDown = async (config: HostConfig, services: readonly HostServic
         if (!appliesTo(service, process.platform)) return { id: service.id, outcome: "other platform", evidence: `runs on ${service.platform}` }
         const status = await statusOf(service, config, tasks, cwd)
         if (status.state !== "up") return { id: service.id, outcome: "already down", evidence: status.evidence }
-        if (service.stop === undefined || service.check === undefined) return { id: service.id, outcome: "not stoppable", evidence: "ops/host.yaml declares no stop for it" }
+        if (service.stop === undefined || service.check === undefined) return { id: service.id, outcome: "not stoppable", evidence: "infra/host/services.yaml declares no stop for it" }
         progress(`stopping ${service.id}`)
         const waitSeconds = service.waitSeconds ?? config.waitSeconds
         const [tool, ...args] = expandArgv(service.stop.argv)

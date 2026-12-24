@@ -1,25 +1,35 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { basename, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { configDir, LOCAL, machineSealedFile, readMachines } from "../services/machines.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**
- * The ops/ folder of the fleet (vps.yaml, pins, monitor/ci/services catalogs): STARCI_OPS_DIR,
- * else the ops/ of the harness home of `cwd` (harnessHomeOf: the checkout itself or an ancestor's `.claude`), else the repository's ops/
- * above a CLI built in a checkout. The copy a published CLI carries beside itself is never it; with none of them it is refused.
+ * The infra/ folder of the fleet (vps/policy.yaml and the monitor, ci and services folders): STARCI_INFRA_DIR, else the infra/ of the harness
+ * home of `cwd` (harnessHomeOf: the checkout itself or an ancestor's `.claude`), else the repository's infra/ above a CLI built in a checkout.
+ * The copy a published CLI carries beside itself is never it; with none of them it is refused.
  */
-export const locateFleetOps = (cwd: string = process.cwd()): string => {
+export const locateFleetInfra = (cwd: string = process.cwd()): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
     const home = harnessHomeOf(cwd)
-    const candidates = [process.env.STARCI_OPS_DIR, home === undefined ? undefined : join(home, "ops"), join(packageRoot, "..", "ops")].filter((path): path is string => path !== undefined && path !== "")
-    const found = candidates.find((path) => existsSync(join(path, "checks.yaml")) && existsSync(join(path, "README.md")) && existsSync(join(path, "vps.yaml")))
-    if (found === undefined) throw new Refusal("OPS_FLEET_NOT_FOUND", `no harness ops/ folder holds the fleet (looked in ${candidates.join(", ")}): run from the harness checkout (or below the folder whose .claude is one) or set STARCI_OPS_DIR; the copy a published CLI carries has no inventory`)
+    const candidates = [process.env.STARCI_INFRA_DIR, home === undefined ? undefined : join(home, "infra"), join(packageRoot, "..", "infra")].filter((path): path is string => path !== undefined && path !== "")
+    const found = candidates.find((path) => existsSync(join(path, "roles.yaml")) && existsSync(join(path, "vps", "policy.yaml")))
+    if (found === undefined) throw new Refusal("INFRA_FLEET_NOT_FOUND", `no harness infra/ folder holds the fleet (looked in ${candidates.join(", ")}): run from the harness checkout (or below the folder whose .claude is one) or set STARCI_INFRA_DIR; the copy a published CLI carries has no inventory`)
     return found
+}
+
+/**
+ * The public age recipients of the fleet: the file @starci/hfs ships is its one owner, read from the checkout that holds `infraDir`, else from the
+ * installed @starci/hfs.
+ */
+export const recipientPolicyFile = (infraDir: string): string => {
+    const own = join(dirname(infraDir), "packages", "hfs", "runtime", "knowledge", "hfs", "sops-recipients.yaml")
+    return existsSync(own) ? own : createRequire(import.meta.url).resolve("@starci/hfs/runtime/knowledge/hfs/sops-recipients.yaml")
 }
 
 /** A server id: the file name of its inventory entry and the label of its DNS names. */
@@ -66,7 +76,7 @@ const policySchema = z.strictObject({
     monitor: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
     // The CI stack of a server that hosts the role ci: the same shape as the monitoring stack, built by the same machinery (vps/monitor.ts StackName).
     ci: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
-    // The catalog of opt-in shared services (ops/vps/services/<name>/components.yaml) and the room `vps service up` always leaves to the apps.
+    // The catalog of opt-in shared services (infra/vps/services/<name>/components.yaml) and the room `vps service up` always leaves to the apps.
     services: z.strictObject({
         dir: z.string().min(1),
         capacity: z.strictObject({ keepMemory: z.string().regex(/^\d+(?:\.\d+)?[MG]$/), keepCpus: z.number().min(0), keepDisk: z.string().regex(/^\d+(?:\.\d+)?[MG]$/) }),
@@ -108,7 +118,7 @@ const policySchema = z.strictObject({
     }),
 })
 
-/** ops/vps.yaml, validated: the managed-VPS policy (no host, no secret). */
+/** infra/vps/policy.yaml, validated: the managed-VPS policy (no host, no secret). */
 export type VpsPolicy = z.infer<typeof policySchema>
 /** An OS family a server belongs to. */
 export type OsFamily = z.infer<typeof family>
@@ -138,9 +148,9 @@ const serverSchema = z.strictObject({
     // edgeAddress: the address Traefik answers 80/443 on, the target of every edge A/AAAA record; absent, the host (a box with one address).
     ingress: z.strictObject({ mode: ingressMode, edgeAddress: z.string().regex(IP_ADDRESS, "an edge address is an IP address").optional() }).optional(),
     firewall: firewallKind.optional(),
-    // The monitoring components this server turns on or off against their defaults (ops/vps/monitor/components.yaml).
+    // The monitoring components this server turns on or off against their defaults (infra/vps/monitor/components.yaml).
     monitor: z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()) }).optional(),
-    // Choices for the shared services this server runs (ops/vps/services/<name>/components.yaml): component toggles and, by explicit choice only, a model variant.
+    // Choices for the shared services this server runs (infra/vps/services/<name>/components.yaml): component toggles and, by explicit choice only, a model variant.
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()).optional(), model: z.string().regex(/^[a-z0-9][a-z0-9.-]*$/).optional() })).optional(),
 })
 
@@ -161,7 +171,7 @@ export interface ManagedServer extends VpsServer {
     readonly login?: { readonly user: string; readonly keyFile: string }
     /**
      * Why a machine of settings.yaml has no key-file login (no `sshKey`, or no `user`), and where its sealed login would be when it was imported
-     * from an inventory file this ops folder does not hold. Such a machine logs in only when its own sealed file holds a login (vps/fleet.ts loginOf).
+     * from an inventory file this checkout does not hold. Such a machine logs in only when its own sealed file holds a login (vps/fleet.ts loginOf).
      */
     readonly loginGap?: string
 }
@@ -174,9 +184,9 @@ const readYaml = (file: string): unknown => {
     }
 }
 
-/** Loads and validates ops/vps.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadVpsPolicy = (dir: string = locateOps()): VpsPolicy => {
-    const file = join(dir, "vps.yaml")
+/** Loads and validates infra/vps/policy.yaml from infra/ (STARCI_INFRA_DIR honoured). */
+export const loadVpsPolicy = (dir: string = locateInfra()): VpsPolicy => {
+    const file = join(dir, "vps", "policy.yaml")
     const parsed = policySchema.safeParse(readYaml(file))
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     // byFamily and repository are records over the family enum, so the schema already holds one entry per family.
@@ -200,7 +210,7 @@ export const parseServer = (policy: VpsPolicy, raw: unknown, file: string, dir: 
     const expected = file.replace(/^.*[\\/]/, "").replace(/\.yaml$/, "")
     if (expected !== server.id && !(expected === "server.example" && server.id === "example")) throw new Refusal("VPS_SERVER_INVALID", `${file} declares id ${server.id}; a server file is named after its id`)
     const osFamily = policy.osFamilies[server.os]
-    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `${file}: os ${server.os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
+    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `${file}: os ${server.os} is no OS infra/vps/policy.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return { ...server, family: osFamily, firewallKind: server.firewall ?? policy.bootstrap.firewall.byFamily[osFamily], ingressMode: server.ingress?.mode ?? policy.ingress.defaultMode, sealedFile: join(dir, `${server.id}.enc.yaml`) }
 }
 
@@ -248,7 +258,7 @@ const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServe
     if (machine.server !== undefined && machine.server !== id && existsSync(join(dir, `${machine.server}.yaml`))) return parseServer(policy, readYaml(join(dir, `${machine.server}.yaml`)), join(dir, `${machine.server}.yaml`), dir)
     const os = machine.os ?? "ubuntu"
     const osFamily = policy.osFamilies[os]
-    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `settings.yaml machine ${id}: os ${os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
+    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `settings.yaml machine ${id}: os ${os} is no OS infra/vps/policy.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return {
         schema: "starci/vps-server",
         id,
@@ -298,14 +308,14 @@ export interface VpsPins {
     readonly edge: string
 }
 
-/** contexts/stack/pins.yaml beside the ops folder. */
-const pinsFile = (opsDir: string): string => join(dirname(opsDir), "contexts", "stack", "pins.yaml")
+/** contexts/stack/pins.yaml beside the infra folder. */
+const pinsFile = (infraDir: string): string => join(dirname(infraDir), "contexts", "stack", "pins.yaml")
 
 /** Resolves image refs of a policy file by contexts/stack/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
-export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, opsDir: string = locateOps()): Record<K, string> => {
-    const file = pinsFile(opsDir)
+export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, infraDir: string = locateInfra()): Record<K, string> => {
+    const file = pinsFile(infraDir)
     const parsed = pinsSchema.safeParse(readYaml(file))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape ops/vps.yaml reads: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const out = {} as Record<K, string>
     for (const [key, ref] of Object.entries(refs) as [K, { readonly image: string; readonly pin: string }][]) {
         const version = parsed.data.images[ref.pin]?.version
@@ -317,17 +327,17 @@ export const resolveImages = <K extends string>(refs: Readonly<Record<K, { reado
 }
 
 /** Resolves the policy's pins; an image pinned without a digest, or a pin the file lacks, is refused by name. */
-export const resolvePins = (policy: VpsPolicy, opsDir: string = locateOps()): VpsPins => {
-    const file = pinsFile(opsDir)
+export const resolvePins = (policy: VpsPolicy, infraDir: string = locateInfra()): VpsPins => {
+    const file = pinsFile(infraDir)
     const parsed = pinsSchema.safeParse(readYaml(file))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape ops/vps.yaml reads: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const image = (ref: { readonly image: string; readonly pin: string }): string => {
         const version = parsed.data.images[ref.pin]?.version
-        if (version === undefined) throw new Refusal("OPS_INVALID", `ops/vps.yaml names image pin ${ref.pin}, which ${file} images lacks`)
+        if (version === undefined) throw new Refusal("OPS_INVALID", `infra/vps/policy.yaml names image pin ${ref.pin}, which ${file} images lacks`)
         if (!/@sha256:[0-9a-f]{64}$/.test(version)) throw new Refusal("OPS_INVALID", `${file} images.${ref.pin} is pinned without a digest; a managed server runs digests only`)
         return `${ref.image}:${version}`
     }
     const docker = parsed.data.hosts?.[policy.docker.pin]?.version
-    if (docker === undefined || !/^\d+\.\d+\.\d+$/.test(docker)) throw new Refusal("OPS_INVALID", `ops/vps.yaml names docker pin ${policy.docker.pin}, which ${file} hosts lacks as an exact x.y.z version`)
+    if (docker === undefined || !/^\d+\.\d+\.\d+$/.test(docker)) throw new Refusal("OPS_INVALID", `infra/vps/policy.yaml names docker pin ${policy.docker.pin}, which ${file} hosts lacks as an exact x.y.z version`)
     return { docker, uiServer: image(policy.ui.server), uiAgent: image(policy.ui.agent), connector: image(policy.ingress.tunnel.connector), edge: image(policy.edge.proxy) }
 }

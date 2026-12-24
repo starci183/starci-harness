@@ -1,6 +1,6 @@
 name: host-catalog
 
-# The install test of the host addon catalog (ops/host-config/catalog, contexts/harness/host-config.md "The addon catalog"): each entry the
+# The install test of the host addon catalog (infra/catalog, contexts/harness/host-config.md "The addon catalog"): each entry the
 # catalog deploys itself is installed with what it requires into a throwaway sandbox on the runner (a privileged docker:dind one-node swarm for
 # swarm and docker entries, a privileged rancher/k3s server for k3s entries, both pinned in contexts/stack/pins.yaml), judged running, and the
 # sandbox removed. Never a real host. On request only (R12: integration suites never run in CI by default): dispatch it after a catalog change.

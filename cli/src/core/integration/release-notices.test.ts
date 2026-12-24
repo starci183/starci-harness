@@ -5,7 +5,6 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
 import { botWithToken, channelCounts, loadTelegram, readChannel, storeChat, withChannelStore } from "./telegram.js"
 import { bridgeCycle } from "./telegram-bridge.js"
 import { hostReleaseFailures, hostReleaseNoticesOf, polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
@@ -34,8 +33,8 @@ void test("GitHub is asked once per repository and workflow within releasePollMi
     assert.equal(asks.length, 4)
 })
 
-void test("ops/telegram.yaml sends release notices and names the harness's release workflows", () => {
-    const config = loadTelegram(join(fileURLToPath(new URL("../../../../", import.meta.url)), "ops"))
+void test(".config.example/telegram.yaml sends release notices and names the harness's release workflows", () => {
+    const config = loadTelegram(join(tmpdir(), "starci-no-override"))
     assert.deepEqual(config.notices, ["release"])
     assert.deepEqual(config.releaseWorkflows, ["promote.yml", "publish.yml"])
 })
@@ -66,7 +65,7 @@ void test("an idle release bridge keeps the connected chat without reading any T
         else process.env.STARCI_LOCAL_ROOT = prior
         rmSync(dir, { recursive: true, force: true })
     })
-    const config = loadTelegram(join(fileURLToPath(new URL("../../../../", import.meta.url)), "ops"))
+    const config = loadTelegram(join(tmpdir(), "starci-no-override"))
     const bot = botWithToken(config, "unused", () => { throw new Error("unexpected Telegram request") })
     storeChat("101", "owner", 42)
     assert.deepEqual(await bridgeCycle(bot), { sweep: { sent: [], failed: [], deferred: 0 } })

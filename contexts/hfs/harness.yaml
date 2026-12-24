@@ -515,7 +515,9 @@ slots:
       - .config.example/slots.yaml
       - .config.example/heavy.yaml
       - .config.example/retention.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default limits of heavy work, of the lane slots and of the kept history
+      - .config.example/telegram.yaml
+      - .config.example/vps/server.example.yaml
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, of the lane slots and of the kept history, the Telegram channel and an example server file
     rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
@@ -611,64 +613,55 @@ slots:
     holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
 
-  # --- machine rules: ops/ and policy/
-  - id: ops.map
-    path: ops/README.md
-    presence: required
-    holds: the map of ops/, the router's steps, failure classes and their accounting
-    rule: CONTRIB-4
+  # --- machine rules: ops/, infra/ and policy/
   - id: ops.data
     path: "ops/*.yaml"
     presence: required
     requires:
       - ops/checks.yaml
-      - ops/host.yaml
       - ops/uat.yaml
-      - ops/telegram.yaml
-    holds: check presets, routes, lanes, the host, the uat image and the Telegram channel, as data the CLI validates
+    holds: check presets, hotfix limits and the uat image, as data the CLI validates
     rule: CONTRIB-9 data is data
-  - id: ops.host-services
-    path: "ops/host/**"
-    presence: optional
-    holds: the compose files of the host stack ops/host.yaml declares in ops/host/stack (Sonar, its database, the tunnel, the local npm registry and its config), as data the host verbs run
-    rule: CONTRIB-9 data is data
-  - id: ops.host-catalog
-    path:
-      - ops/host-config/README.md
-      - "ops/host-config/catalog/*.yaml"
-    presence: optional
-    holds: the addon catalog of host files, one file per category (schema starci/host-catalog) and its README, as data cli/src/core/host-config/catalog.ts validates
-    rule: CONTRIB-9 data is data
-  - id: ops.vps-example
-    path: ops/vps/server.example.yaml
+  - id: infra.roles
+    path: infra/roles.yaml
     presence: required
-    holds: the example server file of the managed VPS policy ops/vps.yaml declares; real server declarations and sealed envelopes live only in the private .config/vps/ folder
+    holds: the roles a machine can host and the services each turns on, as data cli/src/core/services/host-roles.ts validates
     rule: CONTRIB-9 data is data
-  - id: ops.vps-recipients
-    path: "ops/vps/recipients.yaml"
+  - id: infra.catalog
+    path: "infra/catalog/*.yaml"
+    presence: optional
+    holds: the addon catalog of host files, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
+    rule: CONTRIB-9 data is data
+  - id: infra.host-services
+    path: infra/host/services.yaml
     presence: required
-    holds: the public age recipients of every app's sealed members (the harness recipient for dev, each managed VPS's server and backup recipient for the environments it serves; public halves only), owned here and shipped to @starci/hfs as knowledge/hfs/sops-recipients.yaml for R451
+    holds: the services of this machine (liveness, start, stop, schedule), as data the host verbs run
     rule: CONTRIB-9 data is data
-  - id: ops.vps-monitor
-    path: "ops/vps/monitor/**"
+  - id: infra.host-stack
+    path: "infra/host/stack/**"
+    presence: optional
+    holds: the compose files of the host stack infra/host/services.yaml declares (Sonar, its database, the tunnel, the local npm registry and its config, the embeddings gate), as data the host verbs run
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-policy
+    path: infra/vps/policy.yaml
+    presence: required
+    holds: the managed VPS policy; real server declarations and sealed envelopes live only in the private .config/vps/ folder
+    rule: CONTRIB-9 data is data
+  - id: infra.vps-monitor
+    path: "infra/vps/monitor/**"
     presence: optional
     holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data `starci vps monitor up` renders and deploys
     rule: CONTRIB-9 data is data
-  - id: ops.vps-ci
-    path: "ops/vps/ci/**"
+  - id: infra.vps-ci
+    path: "infra/vps/ci/**"
     presence: optional
     holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data `starci vps ci up` renders and deploys
     rule: CONTRIB-9 data is data
-  - id: ops.vps-services
-    path: "ops/vps/services/**"
+  - id: infra.vps-services
+    path: "infra/vps/services/**"
     presence: optional
     holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps service up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
     rule: CONTRIB-9 data is data
-  - id: ops.readme
-    path: "ops/README.md"
-    presence: required
-    holds: the operations policy index
-    rule: CONTRIB-9
   - id: policy.rules
     path: "policy/{README.md,*.yaml}"
     presence: required
