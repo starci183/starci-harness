@@ -1,7 +1,8 @@
 ask: Which states of a page are drawn?
 answer: >-
-  Every state the page can reach, at 1440 and 390 only, each a gallery screen id `<area>/<screen>` named from the base screen with its suffix (an
-  existing page keeps its ids, a new one proposes them).
+  At 1440 and 390 only. A new page, or one drawn anew as a whole: every state it can reach. A change of a page that stands, drawn before or not: the states
+  the change touches, and no others. Each is a gallery screen id `<area>/<screen>` named from the base screen with its suffix (an existing page keeps
+  its ids, a new one proposes them); every row that applies is drawn.
 rows:
   - { when: at rest, then: "`<screen>`: real rows, primary action, filters at rest" }
   - { when: one record open, then: "`<screen>-detail` (a pane on 1440, its own screen on 390; a detail with its own route is its own page)" }
