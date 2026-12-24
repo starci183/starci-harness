@@ -1,8 +1,7 @@
 ask: What may a file of the CLI import?
 answer: "Imports go down, never sideways. A type import, a re-export, `import()` and `require` count like an import."
 rows:
+  - { when: "a command needs the list of commands", then: "`context.verbs`; only a spec may read the registry" }
   - { when: "it is a command", then: "its own group's files, `shared/` and packages. Another group's command is called as a step through `shared/orchestrate`, or what both need moves into `shared/`" }
   - { when: "it lies in `shared/`", then: "never `command/`, `main.ts` or `registry.ts`; what it needs from there the caller hands in" }
-  - { when: "a command needs the list of commands", then: "`context.verbs`; only a spec may read the registry" }
 held: ["structure/imports: `cli/src/command/check/structure-lint.ts`"]
-code: HARNESS-CLI-3

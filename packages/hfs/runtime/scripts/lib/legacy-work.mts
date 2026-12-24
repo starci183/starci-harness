@@ -1,6 +1,6 @@
 // legacy-work.mts - the retired Work folder of an app, and the only source file of @starci/hfs that spells its name. An app keeps its concepts,
-// Master Plan, brand records and writing rules under .starcistacks/ (contexts/project/work.md); a repository that still has the old folder is refused
-// once, saying which file goes where. Nothing reads the old folder: the check below names it, and the app is edited by hand (contexts/harness/rules.md rule 15).
+// Master Plan, brand records and writing rules under .starcistacks/ (contexts/project/work/tree.yaml); a repository that still has the old folder is refused
+// once, saying which file goes where. Nothing reads the old folder: the check below names it, and the app is edited by hand (contexts/update/rule/converter.yaml).
 // This file imports nothing of the kernel, so the published bundle and the architecture machine both carry it.
 
 /** The retired folder at the app root. */
@@ -22,4 +22,4 @@ export const isLegacyWorkPath = (file: string): boolean => legacyWorkFolderOf(fi
 export const legacyWorkMessage = (at: string = LEGACY_WORK_DIR): string =>
   `${at}/ is retired: move its concepts/, brand/ and master-plan.yaml to .starcistacks/ under the same names and its prompts/ to .starcistacks/writing/, `
   + 'delete its workspace.yaml (hfs.json names the project and its sides) and its .gitignore, correct every path that names the old folder, then delete the folder; '
-  + 'file by file: contexts/project/work.md "The retired Work folder"';
+  + 'file by file: contexts/project/work/old-folder.yaml';

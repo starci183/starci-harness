@@ -4,4 +4,3 @@ held:
   - "starci check shape: the slot `never.cli-group` lists the groups"
   - "cli/src/command/check/registry.test.ts: each command against the file that defines it"
 see: [harness/cli/structure-change]
-code: HARNESS-CLI-2

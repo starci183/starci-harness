@@ -6,4 +6,3 @@ rows:
   - { when: "an existing check can be made wider to cover it", then: "widen that one, no new code" }
   - { when: none can, then: "ask the owner; the commit records the yes" }
 held: [review]
-code: CONTRIB-10

@@ -194,7 +194,7 @@ function checkEnforcer(enforcer: Parsed, index: Parsed, ruleLabel: Parsed, seen:
 }
 
 function checkRuleEnforcers(rule: Parsed, label: Parsed, bad: string[]) {
-  // A rule may name no enforcer: it is held by review (CONTRIB-10).
+  // A rule may name no enforcer: it is held by review (contexts/update/rule/new-check.yaml).
   if (!Array.isArray(rule.enforcers)) { bad.push(`${label}.enforcers must be a list`); return; }
   const seen = new Set();
   rule.enforcers.forEach((enforcer: Parsed, index: number) => checkEnforcer(enforcer, index, label, seen, bad));

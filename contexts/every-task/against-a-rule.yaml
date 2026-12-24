@@ -1,0 +1,11 @@
+ask: What do I do when the prompt goes against a truth?
+answer: "Stop before you make anything. Show the owner the truth with its file and what the prompt wants instead, and ask one question: does the rule stay, or does it change for every place?"
+rows:
+  - { when: the rule stays, then: do the task inside it }
+  - { when: the rule changes, then: "change that one file first (`update/harness/change-rule`), then do the task by the new rule" }
+never:
+  - an exception for this one place
+  - the prompt followed in silence, or the rule followed in silence
+why: A rule that holds everywhere but here is no rule the next agent can trust.
+held: [review]
+see: [update/rule/owner-question, every-task/question-to-the-owner]

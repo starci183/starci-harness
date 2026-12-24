@@ -357,7 +357,7 @@ export const copiesStale = async (folder: string): Promise<{ readonly stale: boo
 
 /**
  * The packages of this checkout that the lockfile of its CLI names at another version than the tree holds: the lockfile names only versions npm serves, so the CLI
- * follows a package one release later (CONTRIB-20), and its source is written against the tree. Empty for every other folder.
+ * follows a package one release later (contexts/harness/publish/cli-follow.yaml), and its source is written against the tree. Empty for every other folder.
  */
 export const siblingsAhead = (folder: string): readonly string[] => {
     const root = dirname(folder)

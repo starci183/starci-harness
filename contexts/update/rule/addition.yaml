@@ -7,5 +7,4 @@ rows:
   - { when: no app needs it now, then: add nothing }
   - { when: none of these, then: "add it, and take out in the same change what it replaces" }
 held: [review]
-code: CONTRIB-21
 see: [grammar/rule/change/component.need, update/harness/remove-or-rename]

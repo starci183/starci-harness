@@ -1,7 +1,7 @@
 # The exact version of every shared dependency: one version per dependency for every app and package, except the command line
 # itself, whose version in an app is the starci-harness that judges and scaffolds it (@starci/hfs takes it from the CLI). Raising a
 # version changes this file first (with the package release when it is a @starci package), then the CLI's requirement of it
-# (CONTRIBUTING.md CONTRIB-20, `starci check pins`), and each app moves in its own upgrade. The Grammar family and the two canons also
+# (contexts/harness/publish/family.yaml, `starci check pins`), and each app moves in its own upgrade. The Grammar family and the two canons also
 # carry `range`, a same-minor range an app's exact pin must meet instead of `version`:
 # a patch of one of them then moves no other pin. @starci/hfs stays exact: an app takes it through starci-harness, and the check and the canon
 # lint read one hfs. `side` is the side whose code uses it; `install: registry` marks a published @starci package that
@@ -80,7 +80,7 @@ pins:
   elkjs: {version: 0.12.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the layered layout (one ELK bundle, run in the page); 0.13.0 is deprecated on npm; apps never import it"}
   d3-force: {version: 3.0.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the seeded force layout of KnowledgeMap; apps never import it"}
   react-aria-components: {version: 1.23.0, group: ui, side: fe, why: "a required peer of the grammar"}
-  '@heroui/react': {version: 3.2.9, group: ui, side: fe, why: "the vendor the grammar wraps; grammar/heroui.md reads this pin"}
+  '@heroui/react': {version: 3.2.9, group: ui, side: fe, why: "the vendor the grammar wraps; grammar/vendor reads this pin"}
   '@heroui/styles': {version: 3.2.9, group: ui, side: fe, why: "the vendor stylesheet, the same release as @heroui/react"}
   tailwindcss: {version: 4.3.3, group: ui, side: fe, why: "the styling engine of a front end"}
   '@tailwindcss/postcss': {version: 4.3.3, group: ui, side: fe, why: "the PostCSS plugin of tailwindcss"}

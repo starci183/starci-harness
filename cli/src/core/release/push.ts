@@ -46,7 +46,7 @@ const assertNoSecretsAdded = async (root: string, head: string, previous: string
 }
 
 /**
- * The light gate of a push of `branch` and the push itself (CONTRIB-18), shared by `release push` and `release promote`: the tree is clean and its
+ * The light gate of a push of `branch` and the push itself (contexts/harness/publish/by-hand.yaml), shared by `release push` and `release promote`: the tree is clean and its
  * HEAD is what is pushed (so the tree judged is the commit pushed), the deps push gate, a fast-forward of `<remote>/<branch>`, no secret in the pushed
  * range, and in the harness repository the publish plan CI would judge (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, ...)
  * and the contexts anchors; then `git push <remote> HEAD:refs/heads/<branch>`, never forced, unless `dryRun`.
@@ -75,7 +75,7 @@ ${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
     return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: gh run list --commit ${head}${judgedSuffix}` }
 }
 
-/** `starci release push`: the light gate before main is pushed (CONTRIB-18): on the branch, clean, fast-forward, no secret; then git push with hooks. */
+/** `starci release push`: the light gate before main is pushed (contexts/harness/publish/by-hand.yaml): on the branch, clean, fast-forward, no secret; then git push with hooks. */
 export const releasePushVerb = defineVerb({
     path: ["release", "push"],
     summary: "push main right after a green scoped check (dry until --execute): refuses a dirty tree, a non fast-forward or a secret in the pushed range",

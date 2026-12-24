@@ -1,0 +1,3 @@
+ask: How does a command say no?
+answer: "It throws `Refusal(code, message)`, and the message says what was found, what was expected and how to mend it. A red verdict returns exit 1."
+held: [cli/src/shared/errors.ts, review]

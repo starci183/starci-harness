@@ -6,7 +6,7 @@ import type { MachineKit } from './machine-ast.mjs';
 import { machineKit } from './machine-ast.mjs';
 
 /**
- * R54 `route-files-thin` (FE_ROUTE_FILES_THIN, knowledge/hfs/README.md 6.2). A route file only mounts an owner: it holds no
+ * R54 `route-files-thin` (FE_ROUTE_FILES_THIN, knowledge/hfs/rules.yaml). A route file only mounts an owner: it holds no
  * inline component, no drawing and no hook. For every file of the route slot (fe.route, apps/<app>/src/app) named
  * `layout`, `template`, `loading` or `not-found`:
  *

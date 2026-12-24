@@ -82,11 +82,11 @@ export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>>
      */
     readonly forward?: true
     /**
-     * An orchestrator (contexts/harness/cli.md HARNESS-CLI-4): it names the steps other commands do and their order, and does none itself. Without it the verb
+     * An orchestrator (contexts/harness/cli/tool-or-orchestrator.yaml): it names the steps other commands do and their order, and does none itself. Without it the verb
      * is a tool. The lint rule structure/orchestrator holds the verb's own files to it.
      */
     readonly orchestrator?: true
-    /** A `read` verb that judges: something red makes it exit 1. A `read` verb without it only reads, and that is no command (HARNESS-CLI-6). */
+    /** A `read` verb that judges: something red makes it exit 1. A `read` verb without it only reads, and that is no command (contexts/harness/cli/reading.yaml). */
     readonly judges?: true
     readonly run: (context: VerbContext, flags: FlagValues<F>) => Promise<VerbResult<T>>
 }

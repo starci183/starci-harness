@@ -4,4 +4,3 @@ never:
   - "the log text, `log_path`, `cwd`, `label`, `lane`, `reason`, a pid or an id"
 why: "Redaction takes out the credentials it knows by shape; it does not make a folder name or a customer's name fit for strangers. A page that receives a column and hides it has published it."
 held: [review]
-code: HARNESS-RUN-1

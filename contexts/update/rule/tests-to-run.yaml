@@ -1,6 +1,6 @@
 ask: Which tests do I run while I change the harness?
-answer: "The typecheck, lint and specs of what you touched, nothing more. The gate of the lane runs the `npm test` of each package it changed and of those that depend on it; CI runs the rest, the
-  specs of the CLI included."
+answer: "None while you edit. The gate of the lane runs the `npm test` of each package the lane changed and of those that depend on it; CI runs the rest, the specs of the CLI included."
+rows:
+  - { when: "you wrote or changed a spec", then: "that one file, to see it fail and then pass" }
 held: ["starci lane gate", review]
-code: CONTRIB-3
-see: [lane/check]
+see: [lane/check/while-you-edit, lane/check/harness-gate]

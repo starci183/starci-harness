@@ -2,7 +2,10 @@ ask: Which command do I take, and when?
 answer: "The one a truth with steps names, in its order. `starci <command> --help` says which flags it takes and what it changes, `starci explain` lists them all."
 rows:
   - { when: you only read, then: "the native tool: open the file, `git`, `gh`, `docker ps`, a query of the state database" }
-  - { when: "an install, a build, a test, a lint or a container", then: "`starci npm` and `starci docker`, never npm or docker directly" }
-  - { when: no truth names a command for it, then: "change nothing with one you picked from `starci explain`; the step is missing" }
+  - { when: "you install the lockfile, add a package, run a script, or run one program of node_modules (`tsc`, `eslint`, `jest`)", then: "`starci npm ci`, `starci npm install`, `starci npm run`, `starci npm
+      exec`, never the bare tool: they book the memory" }
+  - { when: "you build an image, or start and stop a compose project", then: "`starci docker build`, `starci docker up`, `starci docker down`, for the same reason" }
+  - { when: a container that lives for one command, then: "`machine/computer/throwaway-container`" }
+  - { when: no truth names a command for it, then: "change nothing with one you picked from `starci explain`. The step is missing; on this computer `machine/computer/no-command-fits` says what then" }
 held: [review]
-see: [every-task/needs, harness/cli/reading]
+see: [every-task/needs, harness/cli/reading, machine/computer/no-command-fits]

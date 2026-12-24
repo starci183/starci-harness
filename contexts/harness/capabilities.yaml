@@ -1,11 +1,7 @@
-# One capability, one owner (contexts/project/lint.md PROJECT-LINT-7). Each capability of the harness names the module that owns it and the
-# text that marks an implementation of it (`marks`, one regular expression per line of source). The dry run of `starci contexts anatomy` reads
-# every file under `scope` (specs, tests, node_modules and build output aside) and is red when a file outside `owners` and `known` holds a mark:
-# that file reimplements the capability instead of calling its owner. `known` lists the reimplementations that remain, each with the owner call
-# that replaces it; it only shrinks: an entry whose file no longer holds the mark is red until it is deleted. A new capability, or a second
-# legitimate home of one, is a change of this file reviewed like any rule (CONTRIB-10).
-schema: starci/capabilities
-capabilities:
+ask: Which module owns each capability of the harness, and which text marks a second copy?
+held: ["starci contexts anatomy: every file under `scope`, without specs and build output"]
+see: [harness/repository/capability-owner]
+data:
   - id: git-outcome
     summary: a git run read as {ok, out, err}
     scope: [cli/src]

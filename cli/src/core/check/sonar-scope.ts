@@ -19,7 +19,7 @@ export const SONAR_END = "# starci:sonar-scope end"
 /** The properties file the block lives in, at the app root. */
 export const SONAR_FILE = "sonar-project.properties"
 
-/** The slot fields the derivation reads (contexts/hfs/README.md "Slot fields"). */
+/** The slot fields the derivation reads (contexts/hfs/slot-fields.yaml). */
 interface Slot {
     readonly id: string
     readonly profiles: readonly string[]

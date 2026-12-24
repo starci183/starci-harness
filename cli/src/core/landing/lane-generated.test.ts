@@ -30,7 +30,7 @@ const lane = (): string => {
     const root = mkdtempSync(join(tmpdir(), "lane-generated-"))
     put(root, "cli/package.json", '{"type":"module"}')
     put(root, ".gitignore", "cli/dist/\n")
-    put(root, "contexts/README.md", "# Contexts\n")
+    put(root, "hfs.json", '{ "kind": "runtime" }')
     put(root, "packages/.gitkeep", "")
     put(root, "contexts/hfs/slots.yaml", "slots: []\n")
     put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")

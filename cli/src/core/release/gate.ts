@@ -364,7 +364,7 @@ interface GateCache {
 }
 
 /**
- * Opens the harness check cache for a gate over `root` (contexts/harness/check-cache.md): every node's key over the work tree, and the committed records,
+ * Opens the harness check cache for a gate over `root` (contexts/lane/cache/harness.yaml): every node's key over the work tree, and the committed records,
  * each checked (an edited or malformed record is a HARNESS_CHECK_CACHE_FORGED finding and is never reused). The FAST level trusts the work tree's records,
  * as an app's host run does; the full level trusts them while the nightly verify (`cache-verify.yml`) is green or has not run, and, when it is red only because
  * steps did not verify, all but those steps and their dependents (`trustOf`); `--fresh` trusts none. After the gate, every cached step that ran green writes its record, and a step that ran red under a key a committed record claims green is a
@@ -420,7 +420,7 @@ const defaultBase = async (root: string): Promise<string | undefined> => {
 }
 
 /**
- * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). Without a flag it is the FAST level
+ * `starci check [--release]`: the harness's own check (contexts/lane/branch/harness-branches.yaml). Without a flag it is the FAST level
  * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`
  * is the check of the train's dev -> main merge, tests included.
  */
@@ -440,7 +440,7 @@ export const checkVerb = defineVerb({
         const level = flags.release ? "full" : "dev"
         assertPosixSh("check")
         const root = await repositoryRoot(context.cwd)
-        if (!isHarnessCheckout(root)) throw new Refusal("RELEASE_GATE_NOT_HARNESS", `${root} is not the harness checkout (cli/, contexts/README.md, packages/); an app checks with starci app check [--level dev|full] [--release]`)
+        if (!isHarnessCheckout(root)) throw new Refusal("RELEASE_GATE_NOT_HARNESS", `${root} is not the harness checkout (cli/, and hfs.json of kind runtime); an app checks with starci app check [--level dev|full] [--release]`)
         const base = level === "full" ? undefined : (flags.base ?? (await defaultBase(root)))
         const plan = await affectedBy(root, base ?? "", undefined)
         const all = listPackages(root)

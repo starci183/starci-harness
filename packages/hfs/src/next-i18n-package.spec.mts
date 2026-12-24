@@ -58,6 +58,6 @@ test('R59 lists the rule that refuses an app-built stack, and the i18n concern o
   const r59 = rules.slice(rules.indexOf('- id: R59'), rules.indexOf('- id: R60'));
   assert.match(r59, /id: i18n-stack-in-one-module/u);
   assert.match(r59, /@starci\/next-i18n/u);
-  const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'fe.yaml'), 'utf8');
+  const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'fe.yaml'), 'utf8');
   assert.match(stack, /packages: \[next-intl, '@starci\/next-i18n'\]/u);
 });

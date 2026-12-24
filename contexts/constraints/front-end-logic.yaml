@@ -1,10 +1,13 @@
 when: you write front-end code that nobody sees (data, forms, routes, translation)
 paths: ["<app>/fe/**/*.ts"]
 needs:
-  - { know: "what the operation returns, in every state", where: app, missing: stop }
   - { know: "where the data is kept, and when it is read again", where: code/fe/data, missing: stop }
+  - { know: "how what a person enters is held, checked and sent", where: code/fe/form, missing: stop }
+  - { know: "how the server is called, and with which types", where: code/fe/transport, missing: stop }
   - { know: "what the reader sees while it waits and when it failed", where: code/fe/status, missing: stop }
   - { know: "where the words lie, and in which languages", where: code/fe/i18n, missing: leave }
+  - { know: "who owns a route, and which part may import which", where: code/fe/architecture, missing: stop }
   - { know: "which file each part lies in", where: code/fe/folder, missing: stop }
   - { know: "how any line of code is written: types, names, imports, comments, tests", where: code/shared, missing: stop }
   - { know: "the steps and their commands: checking while you edit, before a commit, before a push", where: lane/check, missing: stop }
+  - { know: "the steps and their commands to dev", where: lane/land, missing: stop }

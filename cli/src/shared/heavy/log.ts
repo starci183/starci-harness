@@ -9,7 +9,7 @@ import type { CoordinatorKind, Kind, PlannedStep, RunLog } from "./types.js"
 /**
  * The log of a run: one JSON-lines file per run, `<runtime>/runs/<id>.jsonl`, and the same events on the console. A line is an event of the harness
  * (`{"at","type":"event","level","kind","run","message","fields"}`), the steps an orchestrator named (`{"at","type":"plan","run","steps"}`), or one line of the child's output (`{"at","type":"output","stream","text"}`); the
- * output goes to the file only. contexts/harness/run-ledger.md is the contract of its readers.
+ * output goes to the file only. contexts/harness/run/ is the contract of its readers.
  *
  * Every text is redacted (shared/secrets.ts `redactSecrets`) before it is written, and the output on whole lines (`LineRedactor`), because a chunk may
  * end inside a secret. A log is a record: a file that cannot be written is said once on the console and never fails the run.

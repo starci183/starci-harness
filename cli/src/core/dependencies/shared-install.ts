@@ -10,7 +10,7 @@ import type { PlacedFile } from "./place-chunk.js"
 import { assertNotRemoving, removeLockOf } from "../worktree/remove-lock.js"
 
 /**
- * The shared install of a lane (contexts/authority/lanes.md "Gate and land"): a fresh worktree of an app gets its node_modules from a reference install whose
+ * The shared install of a lane (contexts/lane/land/steps.yaml): a fresh worktree of an app gets its node_modules from a reference install whose
  * lockfile and manifests are byte for byte its own, instead of a full `npm ci`.
  *
  * The reference is a per-repository cache entry under the lanes folder (`<lanes>/_install-cache/<repo>/<key>`), made once per key by COPYING the app's dev checkout's
@@ -22,7 +22,7 @@ import { assertNotRemoving, removeLockOf } from "../worktree/remove-lock.js"
  * - A file npm itself rewrites in place (`node_modules/.package-lock.json` and every `.bin` shim) is copied, not linked, so a later `npm install` in the lane cannot change
  *   the cache. A tool's own cache (`node_modules/.cache`) is never shared.
  * - The links npm makes to the checkout's own workspace folders are junctions (symlinks off Windows) re-made to the lane's own folders, never copied from the cache; a
- *   lane removed afterwards loses them through `unlinkInstallLinks` first, as every worktree does (contexts/authority/README.md "Worktrees").
+ *   lane removed afterwards loses them through `unlinkInstallLinks` first, as every worktree does (contexts/lane/worktree/remove.yaml).
  *
  * Anything else sends the lane to `npm ci` as before: lockfile or manifest differing, a node_modules already there, a link or a removal lock on the worktree, a member that
  * declares an install script, a hard link that fails (a file is copied instead; a missing source or a failed verification discards the partial result).

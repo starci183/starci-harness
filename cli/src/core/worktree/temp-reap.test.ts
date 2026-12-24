@@ -69,7 +69,7 @@ void test("unlinkSafeTree deletes a scratch tree containing a symlink/junction w
     }
 })
 
-void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, and CONTRIB-16 junction safety", () => {
+void test("reapTemp respects dry-run, age threshold, active _runs/*.json cwds, and junction safety", () => {
     const root = mkdtempSync(join(tmpdir(), "starci-temp-reap-"))
     try {
         const fakeTemp = join(root, "temp")

@@ -1,0 +1,18 @@
+ask: Where do I find what a task is about, before I look for the rules?
+answer: "In the repository itself: the business, which repository and files, and how it works today. `contexts/` holds none of it. Go round these places until all of it is clear; only then take
+  `contexts/constraints/<job>.yaml`."
+do:
+  - "The prompt: what the owner wants, and which words in it you cannot place yet."
+  - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services."
+  - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
+  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one."
+  - "The code as it runs today: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
+  - "It is clear when you can name the repository, the files and the business rules the change rests on, each with the place you read it. Something open sends you round again; when no place is left, ask the
+    owner and say that the business is what is missing."
+never:
+  - "work on against a declaration: a gate it has off, a port, component or service it does not declare. Stop and ask the owner with both statements"
+  - "a rule of the harness put over a concept: when both cannot hold, the concept stands until the owner answers"
+  - a business rule guessed from a name or from another app
+why: Whoever begins with the rules builds the right button for the wrong task.
+held: ["HFS_CONCEPT_CONVENTIONS_MISSING: every app has the concept `conventions`", review]
+see: [project/concept, project/shape, every-task/needs]

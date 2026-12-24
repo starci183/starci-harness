@@ -16,7 +16,7 @@ and then disclosed there, with credit if you want it.
 
 ## Scope
 
-The CLI runs host processes and keeps [runtime state](contexts/harness/state.md) on the host.
+The CLI runs host processes and keeps [runtime state](contexts/harness/state/place.yaml) on the host.
 Report commands that exceed their documented effect, secrets reaching commits or logs, leaks missed by
 `starci check secrets` and CI token handling issues. Actions an independent agent takes with its own permissions
 fall outside this scope.

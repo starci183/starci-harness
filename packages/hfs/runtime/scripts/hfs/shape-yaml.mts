@@ -1,4 +1,4 @@
-// shape-yaml.mts - the one record of the gallery, schema 2 (contexts/project/gallery.md PROJECT-GALLERY-11): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
+// shape-yaml.mts - the one record of the gallery, schema 2 (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
 // layout or an overlay is made of (`parts`, each written once), its shapes (which parts each one `has`), the options weighed (`considered`) and the review (`review`: the models that
 // built and reviewed it, and per round the pictures it judged and what it found). Pure functions: the validator, the state of a review, the next round and the brief a reviewer reads,
 // and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
@@ -18,7 +18,7 @@ export const SHAPE_SCHEMA = 2;
 export const DATA_DIR = 'data';
 /** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
 export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
-/** Where a finding is fixed: on the page, in the Grammar, in the rule (contexts/update/grammar/mend-a-finding.yaml, finding.choose.root), or in the sample of `gallery/data` it was seen with. */
+/** Where a finding is fixed: on the page, in the Grammar, in the rule (contexts/update/grammar/mend-a-finding.yaml, contexts/grammar/rule/change/finding.choose.root), or in the sample of `gallery/data` it was seen with. */
 export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law', 'sample'] as const);
 /** What a reviewer writes of the pictures before opening the record. */
 export const THINK_LINES = Object.freeze(['saw', 'job', 'beauty', 'better'] as const);
@@ -27,7 +27,7 @@ export const ROUND_VERDICTS = Object.freeze(['pass', 'fix', 'owner'] as const);
 export const MAX_REVIEW_ROUNDS = 4;
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/ui/audit.md';
+export const AUDIT_PAGE = 'contexts/constraints/judge-screen.yaml';
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const DATA_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;

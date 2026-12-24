@@ -4,4 +4,4 @@ answer: >-
   policy profile. A value for `edition` is ignored with a warning (`HFS_EDITION_DEPRECATED`), because an app has one edition.
 held: [R212, R452]
 paths: [<app>/hfs.json]
-see: [contexts/hfs/README.md, code/be/transport/files, code/be/injection/boot-entry, grammar, project/docs, project/business-repo, project/desktop]
+see: [hfs/declaration, code/be/transport/files, code/be/injection/boot-entry, grammar, project/docs, project/business-repo, project/desktop]

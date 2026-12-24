@@ -1,4 +1,7 @@
 ask: May I install a browser or run Docker by hand?
-answer: "No. Write a short Playwright script and call `starci uat run`: it runs in the image `contexts/lane/data/uat.yaml` pins and keeps the package inside that image, never in the product."
+answer: "No browser and no image by hand. A look in a browser is a short Playwright script run with `starci uat run`: it uses the image `lane/data/uat` pins and keeps the package inside that image, never in the
+  product. An image and a compose stack go through `starci docker`."
+rows:
+  - { when: "a container that lives for one command, which `starci docker` has no verb for", then: "`docker run --rm`, as `machine/computer/throwaway-container` says" }
 held: [review]
-see: [lane/check]
+see: [lane/check/browser-walk, every-task/commands]

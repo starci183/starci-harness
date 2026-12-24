@@ -1,6 +1,6 @@
 ask: How is a gallery of screens turned into shapes?
 do:
-  - "No command converts it (HARNESS-CLI-10); the app check names each record that is not schema 2."
+  - "No command converts it (harness/cli/app-code); the app check names each record that is not schema 2."
   - "For each, write `shape.yaml` in schema 2: parts from the regions of the screens' `explain.md`, one shape per state seen, no review."
   - "Move the samples (`screens/<area>/<screen>.state.json`) and `fixtures/` used to `gallery/data/`, name them in the record and delete the screen folder."
   - "A screen no record is seen on becomes a shape of its page, block or overlay, or is deleted; a skeleton or failed read is no shape. The old audit stays in git history; `starci app check` is green when nothing is left."

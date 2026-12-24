@@ -18,14 +18,14 @@ when a change is drawn is
 
 1. The app's brand ([media/brand/read-first](../../contexts/media/brand/read-first.yaml)).
 2. The business, from the code: the page's backend operations in `be/`, the fields, the states of a record, who may do what,
-   and the app's concepts ([rule 10](../../contexts/harness/rules.md#hard-rules)).
-3. The Grammar, in the [reading order](../../contexts/ui/README.md#reading-order), with the app's own family (`hfs.json`
+   and the app's concepts (`contexts/every-task/base-context.yaml`).
+3. The Grammar, in the [reading order](../../contexts/constraints/screen.yaml), with the app's own family (`hfs.json`
    `sides.fe.grammar`) and the installed `@starci/grammar`.
 
 ## Place before drawing
 
 Write the list of regions and actions, each with its place and reason
-([LAYOUT-7](../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest)), then draw from that list.
+([place of a part](../../contexts/ui/structure/fold/place-of-a-part.yaml)), then draw from that list.
 
 ## Produce
 

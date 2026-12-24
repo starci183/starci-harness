@@ -14,7 +14,7 @@ It also ships the coding and UI conventions; [contexts/index/main.md](contexts/i
 
 This repository is public: it tracks no secret, and CI reads its tokens from GitHub secrets only.
 
-Start with [what to read for a task](contexts/index/main.md), [authority](contexts/authority/README.md) and [contribution rules](CONTRIBUTING.md).
+Start with [what to read for a task](contexts/index/main.md); to change this repository, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 
@@ -27,7 +27,7 @@ npm i -g starci-harness           # or put `starci` and `starci-harness` on the 
 
 The npm package `starci-harness` carries the built CLI with its `infra/` and `contexts/`.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
-([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
+([contexts/harness/state/base.yaml](contexts/harness/state/base.yaml)); under `npx`, whose package folder is a cache, set it.
 
 ## Quick start
 
@@ -38,7 +38,7 @@ npx starci-harness explain lane                 # lane commands and flags
 
 ## How it works
 
-Read the [coding guide](skills/starci/SKILL.md) and open a [lane](contexts/authority/lanes.md) for each independent change.
+Read the [coding guide](skills/starci/SKILL.md) and open a [lane](contexts/lane/land/steps.yaml) for each independent change.
 Use `starci app check` as you edit an app. Run integration and end-to-end tests on request.
 Once the change is ready, `starci lane gate --push --land` checks it and lands it on dev under the repository lock.
 The [release procedure](skills/release/SKILL.md) covers promotion to main and publication.
@@ -50,7 +50,7 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
 | `contexts/machine/host-stack/what.yaml` | what is put on a machine: roles, host services, the addon catalog and the server stacks |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [contexts/lane/data/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
+| [contexts/lane/data/](contexts/lane/data) | the numbers and lists code reads: banned loosening markers, the secret scan, the CI that is waited for, a UAT run, a hotfix |
 | [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |

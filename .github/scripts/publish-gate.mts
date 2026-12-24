@@ -1,4 +1,4 @@
-// The gate of publish.yml's publish job (CONTRIBUTING.md CONTRIB-20): which due packages publish now, and in what order, and whether the CLI may follow.
+// The gate of publish.yml's publish job (contexts/harness/publish/order.yaml): which due packages publish now, and in what order, and whether the CLI may follow.
 // Reads PLAN (`release publish --json`), EVERY (`release affected --json` with no base: every package with its build order),
 // TARBALLS (optional: the folder of tarballs the package jobs packed), JOBS (the jobs of the ci run being published, one `{name, conclusion}` per line) and MATRIX (that run's package matrix). A due package publishes when
 // every `gate (repo)` job is green and the `package` job of each folder of its build order (itself and the siblings it needs)

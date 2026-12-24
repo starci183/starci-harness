@@ -5,5 +5,4 @@ rows:
   - { when: "a package", then: "its own specs, `npm test` in its folder; a rule of a canon comes with the spec that holds it" }
   - { when: "the Grammar", then: "its code, its stories and its contract, read in review; it keeps no specs and no shots" }
 held: ["starci check shape: `never.grammar-tests` and `never.grammar-shots`", review]
-code: CONTRIB-1
 see: [update/rule/tests-to-run, update/grammar/prove-and-review]

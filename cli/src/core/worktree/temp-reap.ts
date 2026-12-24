@@ -85,7 +85,7 @@ const matchesOrContains = (entryKey: string, activeKey: string): boolean =>
     entryKey === activeKey || activeKey.startsWith(`${entryKey}/`)
 
 /**
- * Unlinks a symlink or Windows directory junction as a link itself without touching its target (CONTRIB-16).
+ * Unlinks a symlink or Windows directory junction as a link itself without touching its target (contexts/machine/computer/linked-install.yaml).
  */
 const unlinkLink = (linkPath: string): void => {
     try {
@@ -97,7 +97,7 @@ const unlinkLink = (linkPath: string): void => {
 }
 
 /**
- * Removes a file, symlink/junction, or directory tree safely per CONTRIB-16:
+ * Removes a file, symlink/junction, or directory tree safely, its links first:
  * symlinks and Windows directory junctions are unlinked as links FIRST and NEVER traversed.
  * Only real directories (`stat.isDirectory() && !stat.isSymbolicLink()`) are recursed into.
  */
