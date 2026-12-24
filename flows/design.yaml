@@ -6,7 +6,8 @@ guideline:
   - { know: "how to think a screen through before it is drawn", where: ui/think, missing: stop }
   - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
   - { know: "which component does each job", where: ui/pick, missing: stop }
-  - { know: "how each component looks in the app's family, and the token of each colour", where: grammar, missing: stop }
+  - { know: "how each component you picked looks: the folders `look` and `page` of the app's family alone, `core` or `offset-pop`", where: grammar, missing: stop }
+  - { know: "which token a colour of words, glyphs or edges takes", where: grammar/rule/paint, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
   - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
@@ -18,6 +19,7 @@ steps:
   - do: write the brief of each page, then its fragment, every state at 1440 and at 390 with its note
   - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`"
   - do: open the assembled canvas, read every frame at full size, mend it and assemble again
-  - do: publish the canvas as a private page, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link
+  - do: "publish the assembled canvas as a private Artifact, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link.
+      You have no tool for an Artifact: report the path of the assembled file, and that the link is missing"
   - do: "hand over what `fe-ui` builds from: the frame of every state at both widths, the note that names the component of each region, the operations the code lacks (`flows/be`), the
       components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"

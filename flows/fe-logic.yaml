@@ -1,5 +1,5 @@
-when: "you write front-end code nobody sees: data, forms, routes, translation"
-paths: ["<app>/fe/**/*.ts", "<app>/fe/**/i18n/messages/*.json"]
+when: "you write front-end code nobody sees: data, forms, routes, the set-up of the languages"
+paths: ["<app>/fe/**/*.ts"]
 after: [package, be]
 guideline:
   - { know: "where the data is kept, and when it is read again", where: code/fe/data, missing: stop }
