@@ -11,7 +11,7 @@ steps:
   - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and the tokens of the canvas are made anew
       (`media/brand/canvas-tokens`). Every picture of an older version then takes the steps below, and the screens that show the brand are looked at and reviewed like changed ones
       (`media/ui-change/order`): put that stage into the plan now"
-  - do: write `.starcistacks/brand/shots/<name>.yaml`
+  - do: "write `.starcistacks/brand/shots/<name>.yaml`. A picture in use that is drawn anew gets a new key, and the code that shows it changes in the same stage (`media/statics/redraw-key`)"
   - run: starci app draw <name>
   - do: "read the prompt it prints: where two painters would paint two different pictures and it matters, the shot says more"
   - run: starci app draw <name> --execute    # through the Codex signed in on this computer; without one stop and say so, there is no other road

@@ -1,6 +1,7 @@
 ask: What do I do when the prompt goes against a truth?
 answer: "Stop before you make anything. Show the owner the truth with its file and what the prompt wants instead, and ask one question: does the rule stay, or does it change for every place?"
 rows:
+  - { when: "the owner's prompt itself changes the rule, as `from now on everywhere`", then: "that is the answer: ask nothing, and go on as when the rule changes" }
   - { when: the rule stays, then: do the task inside it }
   - { when: the rule changes, then: "change that one file first (`update/harness/change-rule`), then do the task by the new rule" }
   - { when: "it is no rule but a concept of the app: a price, a limit, a term", then: "`project/concept/contradiction`; what then holds is written into the concept in the same change, by `flows/docs`" }

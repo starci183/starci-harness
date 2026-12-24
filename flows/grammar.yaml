@@ -19,7 +19,8 @@ steps:
   - run: starci npm run test                  # in packages/grammar, and in packages/eslint-grammar when a rule changed
   - do: "a DNA law changed: `starci npm run build-storybook --kind build`, then measure it; `not-exercised` asks for a story"
   - run: starci contexts anatomy --execute
-  - do: "in a worktree of the app that reported it: `starci npm publish-local --execute` here, `starci npm install-local grammar --execute` there, then `starci test shoot`. A shape
-      that got worse stops the change"
+  - do: "try it in the app that reported it, when its dev stack is yours for the task (`lane/stack/may-touch`): `starci npm publish-local --execute` here, `starci lane pull --dir <dev
+      checkout> --local grammar --execute`, then `starci test shoot` in that app. Without the stack it is looked at after the landing, whose dev line takes it there
+      (`release/train/dev-line`). A shape that got worse stops the change"
   - do: "another agent reads the code, the stories, the role with its laws and the truths of the families against each other"
   - do: "the last commit raises the patch of each package that changed and writes its one CHANGELOG section: `Look:`, `Added:`, `Fixed:`, `App follow-up:`"

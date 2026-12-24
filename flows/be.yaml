@@ -7,7 +7,7 @@ guideline:
   - { know: "who may call it, whose rows they may touch, and how that is declared", where: code/be/api-auth, missing: stop }
   - { know: "which module holds the rule, and what runs in the call or later", where: code/be/domain, missing: stop }
   - { know: "how data is read and written, and which module may write it", where: code/be/persistence, missing: stop }
-  - { know: "how a failure is named, thrown and shown to the caller", where: code/be/error, missing: stop }
+  - { know: "how a failure is named, thrown and shown to the caller; a text the server writes itself, as a message or a mail, also takes `code/be/messages`", where: code/be/error, missing: stop }
   - { know: "what code does for a failure, a second run and two at once, and for work that runs later, on a clock, or is pushed to a client; its rows name the folder that says how (`queues`, `jobs`, `event-bus`, `realtime`), and that is opened too",
       where: code/be/mechanism, missing: stop }
   - { know: "which file each part lies in. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
@@ -22,7 +22,8 @@ steps:
       write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
-  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word: it is edited in the same change, by `flows/docs`"
+  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is
+      edited in the same change, by `flows/docs`"
   - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`: `starci npm exec -- jest --selectProjects
       unit --findRelatedTests <files>`"
   - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm

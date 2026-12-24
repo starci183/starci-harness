@@ -1,7 +1,7 @@
 ask: "How is the password of a database login changed on a cluster?"
 answer: >-
   On the server, which makes the password, sets it and restarts what reads it; no person and no agent sees it. A URL that logs in as another role
-  than the changed one is refused unless the rename is asked for. It is for a database login only: any other secret is `project/secrets/rotation`.
+  than the changed one is refused unless the rename is asked for. The keys of the Secret keep their names. It is for a database login only: any other secret is `project/secrets/rotation`.
 never: ["a migration that sets the password of a role (`code/be/migration/shape`)"]
 held: ["`packages/hfs/stack/rotate-login.mts`"]
 see: [code/be/database/helm-passwords, project/secrets/rotation]

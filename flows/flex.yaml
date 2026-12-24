@@ -1,6 +1,6 @@
 when: the `when` of no other flow fits the task
 guideline:
-  - { know: "how a rule is looked for, and what to do when there is none", where: every-task, missing: stop }
+  - { know: "how a rule is looked for, and what to do when there is none; for a check of the app's own under `ext/`, `lane/lint/own-rules`", where: every-task, missing: stop }
   - { know: "whether your role may do it, or the owner has to say yes first", where: every-task, missing: stop }
 steps:
   - do: "say in the plan why no other flow fits. A file that lies in the `paths` of another flow is worked on by that flow, not here"

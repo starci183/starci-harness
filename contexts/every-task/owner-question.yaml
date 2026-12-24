@@ -2,6 +2,8 @@ ask: In which form do I ask the owner?
 rows:
   - { when: "the answer depends on how something looks or fits together: options, a flow, an architecture, before and after", then: "a picture: the options side by side, the one you
       recommend marked, then one short question. A widget or an Artifact in Claude, an attached image or a small HTML page in Codex or ChatGPT" }
+  - { when: "it is only how a drawn screen looks", then: "none: it is built, and the owner says on dev what to change (`media/canvas/owner-word`)" }
+  - { when: "the owner's own request changes a rule or a concept", then: "none: the request is the answer. The concept is edited in the same change (`project/concept/contradiction`); a rule of the harness is changed first, in a stage of its own" }
   - { when: "a yes or no, a go-ahead, a step with a credential", then: words are enough }
 why: An owner decides faster and more surely on a picture than on its description.
 held: [review]

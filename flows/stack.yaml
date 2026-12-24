@@ -32,7 +32,8 @@ steps:
       <target>` for a file outside the stack; `starci app secret init --env <dev unit> --execute` for the values dev makes up; `starci app ci secret set <NAME> --from-custody --execute`
       for one CI needs. Another name for a key: `starci app secret rename --env <unit> <member> <OLD> <NEW>`, dry, then with `--execute`"
   - do: "who may open a unit's secrets: `starci app secret recipients --env <unit>`; the server's own identity: `starci app secret server-key --env <unit>`. A member that mixes owners:
-      `starci app secret split --env <unit> <member>`. Each is dry until `--execute`. Bringing an old set to the standard (`project/secrets/adopt-standard`) also takes `recipients` with
+      `starci app secret split --env <unit> <member>`, with `--into-existing` when the member the keys belong to stands already; the `secrets:` entries of the moved keys change in the
+      same commit (`project/secrets/adopt-standard`). Each is dry until `--execute`. Bringing an old set to the standard (`project/secrets/adopt-standard`) also takes `recipients` with
       `--add` or `--remove`, `split` with `--group <KEY>=<member>` and `--into-existing`, and `starci app secret remove --env <unit> <member> --force-nonempty` for a member nothing
       opens; at the end `starci app secret verify --env <unit>` opens every member"
   - run: starci app secret audit

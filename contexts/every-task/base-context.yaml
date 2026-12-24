@@ -8,7 +8,7 @@ do:
   - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
   - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one. Search the concepts in English and in Vietnamese and open every hit: the bell may stand in the concept of the frame."
   - "`.starcistacks/brand/brand.md`, when a reader sees the result: the name, the voice, the colours by their token (`media/brand/sheet`)."
-  - "The code as it runs today: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
+  - "The code as `origin/dev` has it after `git fetch`, since a checkout may lie behind: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
   - "It is clear when you can name the repository, the files and the business rules the change rests on, each with the place you read it. Something open sends you round again; when no place is left, ask the
     owner and say that the business is what is missing."
 never:

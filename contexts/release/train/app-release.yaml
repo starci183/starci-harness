@@ -1,6 +1,6 @@
 ask: "How is an app released?"
 answer: >-
-  A lane raises the version of its root `package.json`; that is the request, and all the lane does for it. The release is the stage after that lane, once the change is on `dev` (`every-task/stage`). When the CI of that commit on `dev` is green, the watcher on
+  A lane raises the version in its root `package.json` and the lockfile beside it, by hand; that is the request, and all the lane does for it. The release is the stage after that lane, once the change is on `dev` (`every-task/stage`). When the CI of that commit on `dev` is green, the watcher on
   this machine releases it: the full check, the release record, the annotated tag, then `main` and the tag in one push. The tag's CI builds the
   images and deploys every unit with `deploy.auto`.
 why: No human step stands between a green `dev` and production. A `dev` whose version has a tag already releases nothing.

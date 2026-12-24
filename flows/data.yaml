@@ -14,11 +14,15 @@ steps:
       from `starci app add table <name>`"
   - do: make the entity map what the migration makes
   - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration"
+  - do: "new content of a standard the app pins, or a field it does not carry yet: a stage in the repository of the standard comes first, then the pin moves in the app, by `flows/stack`
+      (`project/data/pin-move`)"
   - do: "a long chain to one: first on a rehearsal database, `starci app db migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --stamp
-      <ts14> --seed-tables <tables>`; read the report and repeat with `--execute`. Migrations written on another branch come after it: `starci app db restamp --map <restamp.yaml>
-      --execute`"
-  - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, `starci app db adopt --database <name>
-      --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
+      <ts14> --seed-tables <tables>`; read the report and repeat with `--execute`"
+  - do: "a migration from another branch stands before one that is on `dev`, or shares its stamp: `starci app db restamp --map <restamp.yaml>`, dry, then with `--execute`. The map gives
+      each old stamp `{ to: <new stamp>, applied: false }`, `to` after the last file of the chain; without `to` it moves by a second only, and without `applied` it is recorded as run.
+      `applied: true` only where the database of `DATABASE_URL` ran it already. Then `starci app check --gate db`"
+  - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, name how far it stands when nobody
+      recorded that (`code/be/database/adopt`), then `starci app db adopt --database <name> --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
   - do: "a database that goes to a new major of Postgres: stop its environment, `starci app stack standby --env <unit>` on a server and `starci app stack down --env <unit>` for dev, then
       `starci app stack db-upgrade --env <unit>`, on a server with `--image <image>@sha256:<digest>`; each dry, then with `--execute`. What brings the new one into service says
       `project/data/db-upgrade-switch`"

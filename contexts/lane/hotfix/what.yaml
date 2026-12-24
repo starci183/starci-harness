@@ -2,6 +2,6 @@ ask: "When is a small fix made without a lane?"
 answer: >-
   When the coordinator can make it from the chat, in the app's dev checkout, without having to think it through: a word, a CSS value, a one-line
   bug, a typo in a seed, a value of the configuration. It lands on `dev` and restarts at once. A subagent never makes one, and a fix that needs
-  thought is a lane.
+  thought is a lane; so is a line that gives the app a new behaviour, as a poll or a limit, since a rule has to be looked up for it.
 held: ["the roles owner and coordinator of its verbs, `cli/src/core/hotfix`"]
 see: [lane/hotfix/limits]
