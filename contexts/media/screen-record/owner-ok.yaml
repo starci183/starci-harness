@@ -1,5 +1,5 @@
 ask: When is screen.yaml written for a screen?
 answer: >-
-  Only after the owner approves the screen as it renders: land, dev test, a QA polish pass, the owner's OK on the look, then `screen.yaml` and the
+  In a gallery that still has screens (a gallery of shapes keeps `shape.yaml`, written before the code), only after the owner approves the screen as it renders: land, dev test, a QA polish pass, the owner's OK on the look, then `screen.yaml` and the
   first audit cycle. One written before is a draft the lane redoes.
 held: [review]

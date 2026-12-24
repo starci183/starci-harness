@@ -1,7 +1,7 @@
 ask: How is a landed UI change looked at before the gallery is shot?
 do:
   - "After the lane lands and the dev sync ran, open every screen the change reaches on the dev workspace with real data (a demo as full as a customer's), at 1440 and 390, in every state the data reaches: `starci app look --env dev --paths <route,…>` signs in as `gallery/look.json` declares, shoots the running stack and never starts a server."
-  - "Judge each shot with the lenses tech-leak, truth and business (`media/screen-record/lenses`), and check: rows of a list share one left edge; buttons are 40 (md) or 32 (sm) (`contexts/ui/presentation.md`, P7 and PHONE-1); every truncation is deliberate."
+  - "Judge each shot with the lenses tech-leak, truth and business (`media/screen-record/lenses`), and check: rows of a list share one left edge; every control has the one control height (`grammar/token/size`); every truncation is deliberate."
   - "Fix, land, sync and look again until clean. Put the shots and their `index.json` in the lane's evidence bundle (`reports/look/` or `--out`)."
 why: Green gates and shots of clean demo data prove nothing about the page the owner opens next.
 held: [review]
