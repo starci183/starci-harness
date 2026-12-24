@@ -17,6 +17,7 @@
 - Which part of a drawn screen's note is which part of explain.md? `contexts/media/canvas/note-markup.yaml`
 - What does the note of a drawn screen say? `contexts/media/canvas/note.yaml`
 - How does the gate know a shot is newer than its drawing? `contexts/media/canvas/order-proof.yaml`
+- Who draws when a canvas has several pages to draw? `contexts/media/canvas/page-lanes.yaml`
 - How is a screen that cannot be built yet marked? `contexts/media/canvas/pending.yaml`
 - What is the design canvas for? `contexts/media/canvas/purpose.yaml`
 - With which classes does a fragment draw the elements of the Grammar? `contexts/media/canvas/role-classes.yaml`

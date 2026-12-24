@@ -590,7 +590,7 @@ export const CATALOG = {
     "test": {
       "verbs": {
         "ui-audit": {
-          "summary": "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/when-used.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
+          "summary": "prepare the next UI audit round of a gallery screen (contexts/media/screen-record/run.yaml): record the shot sha256 of 1440.png and 390.png, write the next round as ten open lenses into gallery/pages/<area>/<screen>/screen.yaml and print the brief (shots at full size, the ten lenses, the laws) that an auditor agent other than the builder reads and fills; --builder and --auditor name the agents, --out writes the brief to a file",
           "flags": [],
           "positional": [
             {
@@ -614,7 +614,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ui-review": {
-          "summary": "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+          "summary": "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review-commands.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
           "flags": [],
           "positional": [
             {
@@ -755,7 +755,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (contexts/media/ui-change/applies-to.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
