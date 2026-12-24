@@ -1,4 +1,4 @@
-ask: Which one-off commands does an app declare for its units on a server?
+ask: Which one-off commands does an app declare for its units?
 answer: "Those an operator needs at once and may not improvise. Each is a command of the ops `cli` (`code/be/cli/ops-app`), declared in every unit on a server that it applies to."
 rows:
   - { when: "the app declares a `seed-backup` set for the unit", then: "the one that has a fresh copy of that set made now, beside the scheduled ones (`project/data/backup-job`)" }
@@ -7,6 +7,7 @@ rows:
   - { when: "the unit runs on k3s", then: "it stands in `deploy.k3s.commands.<name>`; an argument, as the id of one job, is declared in its `args`" }
   - { when: "the k3s command reads a password, as the first account does", then: "it declares `stdin: generated-password` and the age `recipients` who may read it, always both" }
   - { when: "the k3s command reads no password, as `queues resume`", then: "it declares neither `stdin` nor `recipients`: nothing is made, stored or sent" }
+  - { when: "the unit is a dev stack", then: "none is declared: the command runs by hand, as `project/dev-stack/ops-command` says" }
 why: Without the declaration the day it is needed ends in a hand-made command on the server.
 held: [review]
 paths: ["<app>/.starcistacks/application-stacks.yaml"]
