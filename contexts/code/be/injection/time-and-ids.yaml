@@ -1,0 +1,12 @@
+code: BE-TEMPORAL-1
+ask: How does code read the time or make an id?
+answer: "Through `Clock.now()` (`@InjectClock()`) and `Ids.next()` (`@InjectIds()`); nothing else reads them, a spec included: no `Date.now`, `new
+  Date()` without a value, `performance.now`, `randomUUID` or a library for ids."
+rows:
+  - { when: a service, then: takes `this.clock.now()` once for an operation and passes it down }
+  - { when: a date from a value in hand, then: "`new Date(value)` is fine" }
+  - { when: a spec, then: "`FakeClock` and `fakeIds()`" }
+  - when: a root package whose host cannot hand them over
+    then: 'one file declared in its manifest, `"starci": { "runtime": { "name", "file" } }`, may build them; every other file gets them injected'
+why: Only what is injected can be set to a chosen moment in a spec.
+held: [ "no-ambient-clock: R79", "no-ambient-id: R142" ]

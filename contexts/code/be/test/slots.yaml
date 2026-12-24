@@ -1,0 +1,17 @@
+code: BE-TEST-17
+ask: How many spec files of a world kind run at once?
+answer: As many as the app declares in `.starcistacks/application-stacks.yaml`, from 1 to 8 for each kind, 1 when nothing is said. Each file runs in a
+  process of its own on a data slot of its own.
+data:
+  lang: yaml
+  code: |
+    tests:
+      integration: { workers: 3 }
+      e2e: { workers: 3 }
+rows:
+  - { when: one run needs another number, then: "`starci test <kind> --workers <n>`; jest's `--maxWorkers` is not read" }
+  - when: "a spec measures time: a latency budget, a soak, a load"
+    then: "`useTestWorld({ apps, exclusive: true })`, a literal the runner reads; it runs alone after the others"
+why: The app knows how much of the real stack its machine holds, and a spec that measures time cannot share it.
+held: [ "HFS_STACKS_SHAPE, the `tests` property of `starci/application-stacks`" ]
+see: [ code/shared/test/world-run, code/be/test/cache ]

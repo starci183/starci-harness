@@ -1,0 +1,8 @@
+ask: Which correlation id does an event carry?
+answer: The one given to `publish`; it is checked before the write and counts in the metadata sent out.
+rows:
+  - when: a delivery has no metadata at all
+    then: a root id may be made from a bounded, safe event id, only when the envelope has its basic shape, and becomes metadata before anything runs
+  - { when: metadata is there but malformed, then: the delivery is refused }
+held: [ "review: `@starci/bus` does it" ]
+see: [ code/be/logging/correlation ]

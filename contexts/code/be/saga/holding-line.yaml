@@ -1,0 +1,11 @@
+code: BE-SAGA-6
+ask: What does a customer hear when their run stops before it answered?
+answer: "One honest line through the channel the message came from, in the language of the run (the customer's, else that of the workspace): the
+  message arrived, and a person or the system will answer. It promises nothing more."
+rows:
+  - { when: it is sent once, then: "claimed in the inbox as `<runId>:holding-line`, in the transaction that parks the run" }
+  - { when: sending it fails, then: "the run stays parked as it is: the line is a side step" }
+  - { when: "the run has answered already, or no customer started it", then: no line }
+why: The owner gets the alert; the person who waits would otherwise hear nothing.
+held: [ "review: R391 is planned; the spec that parks a customer's run reads the line back" ]
+see: [ code/be/saga/side-step, code/be/messages/locale ]

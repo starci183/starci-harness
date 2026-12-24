@@ -1,0 +1,8 @@
+ask: What happens to a provider key that is spent or refused?
+answer: It is out until its quota window ends or its secret changes. That is kept in a durable store, so a restart does not try a dead key again.
+rows:
+  - { when: one process serves, then: "`openSqliteStateStore`" }
+  - { when: several processes serve, then: "`redisStateStore`" }
+  - { when: every key a profile could use is out, then: the gateway answers 503 with `Retry-After` }
+held: [ "review: the app chooses the store, `@starci/ai-router` does the rest" ]
+see: [ code/be/infra/library-owner ]

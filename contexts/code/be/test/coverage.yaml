@@ -1,0 +1,16 @@
+code: BE-TEST-13
+ask: What does coverage measure, and which bar holds?
+answer: "The logic of the modules: each file with a logic role in `domain`, `integrations` and `platform` without `errors/`, `messages/` and
+  `persistence/`, each file a slot lists under `logic`, and the logic of root packages. `features/` and the front end are not measured. The bars (each
+  file, each tier, the patch, the project against its base commit) stand in `knowledge/sonar-gate.yaml` of `@starci/hfs`."
+rows:
+  - { when: a file has logic but no role in its name, then: its slot lists it under `logic`; no new role is made }
+  - when: a module lies below its bar
+    then: cover it, or move it to the tier that fits; no waiver, and no ignore comment in a file
+  - when: "`jest.config.js`, `codecov.yml`, `sonar-project.properties`"
+    then: rendered from the same scope and bars, never edited
+  - when: the app declares its `test` or `coverage` gate off
+    then: "it is not judged, and every run says `off (declared: <reason>)`"
+why: One denominator everywhere shows a gap wherever it is read, and a bar nobody can reach is no bar.
+held: [ "coverage-below: R273", "coverage-scope-drift: R204", "sonar-config: R11" ]
+see: [ code/be/test/tier, project/package/specs, lane/lint/gate-off ]

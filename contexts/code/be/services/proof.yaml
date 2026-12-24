@@ -1,0 +1,7 @@
+code: BE-SERVICES-4
+ask: What proves a consumed event between services?
+answer: Each entry of `consumes.ts` is named by an e2e spec that boots the apps with `useTestWorld`, publishes the event, reads the stored effect back
+  and delivers it again without a second effect. A delivery that uses up its tries is covered too.
+why: Such a flow fails between the processes; a unit spec of one side shows nothing of it.
+held: [ "inbox-dedupe-required: R80", "review: that each entry has its spec" ]
+see: [ code/be/saga/proof, code/be/test/place ]

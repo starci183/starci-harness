@@ -1,0 +1,4 @@
+ask: What can the environment reader read?
+answer: "`string`, `int`, `bool`, `url`, `enum`, `duration`, `secret`, `optional`, `has` and `anyDeclared`; a missing or malformed key is named in a
+  `ConfigError`. A declared `<KEY>_FILE` gives the exact content of `<KEY>`, and a path that cannot be read stops the boot."
+held: [ "review: the specs of `platform/config`" ]

@@ -1,0 +1,8 @@
+ask: Which model does a call name?
+answer: A profile or an alias of the pool, never the id of a provider's model in code.
+rows:
+  - { when: "`work`", then: may fall back to other models and providers }
+  - { when: "`embed`", then: "is pinned to one embedding model; its keys and providers may change, its model never" }
+why: A second embedding model writes vectors of another space, and they cannot be compared.
+held: [ review ]
+see: [ code/be/ai/client ]

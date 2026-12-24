@@ -1,0 +1,10 @@
+code: BE-SAGA-5
+ask: Which step may fail without stopping the run?
+answer: "One that only informs: a notice to the owner, a report, analytics, an echo of the message. It is declared non-blocking beside the step, on a
+  branch the flow does not wait for; its failure is recorded with one item, and the run goes on."
+rows:
+  - { when: "a step changes what another reads, or the outcome depends on it", then: it blocks }
+  - { when: "the step answers the customer, or that step needs it", then: it never comes after a side step }
+why: A notice that fails must not leave a customer without an answer.
+held: [ "review: R390 is planned and has no checker yet" ]
+see: [ code/be/jobs/person-item ]

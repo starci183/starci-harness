@@ -1,0 +1,8 @@
+code: BE-AI-5
+ask: Where does a grounded answer get its context?
+answer: "From a `BaseRetriever` in `<name>.adapter.ts` of `integrations/ai`, built over a `retrieve(query)` function that the calling domain service
+  hands in. The domain owns the knowledge, its pgvector query and the check: what it hands in already sees only what the caller may read. The
+  integration imports no domain and keeps no store of vectors."
+why: What is fetched outside the caller's rights leaks through the answer.
+held: [ "tier-direction: R26", "infra-import-owner: R90, no `@langchain/community`", "review: the scope" ]
+see: [ code/be/api-auth/resource, code/be/architecture/tiers ]

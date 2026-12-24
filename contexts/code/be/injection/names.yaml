@@ -1,0 +1,15 @@
+code: BE-INJECTION-3
+ask: What is the injector of a port called?
+rows:
+  - { when: the database, then: '`InjectEntityManagerOf("<db>")`, `InjectAfterCommit`' }
+  - { when: "time, ids, logs", then: "`InjectClock`, `InjectIds`, `InjectLogger`" }
+  - { when: HTTP, then: "`InjectHttpClient`" }
+  - when: work and deliveries
+    then: "`InjectQueueOutbox`, `Inject<Queue>Queue`, `InjectJobClaims`, `InjectJobProcessorRegistry`, `InjectInbox`, `InjectEntityInbox`"
+  - { when: the realtime hub, then: "`InjectRealtimeHub`" }
+  - { when: texts and language, then: "`InjectMessageCatalog`, `InjectRequestLocale`" }
+  - { when: the buses, then: "`InjectCommandBus`, `InjectQueryBus`" }
+  - { when: the options of a capability, then: "`Inject<Cap>Options`" }
+  - { when: the client of a provider, then: "`Inject<Provider>`" }
+why: With fixed names a reader finds a port without opening its module.
+held: [ "injector-shape: R85", "review: the names" ]

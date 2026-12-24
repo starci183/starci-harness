@@ -1,0 +1,2 @@
+holds: "a flow with an undo: when it is one, its files, its state, side steps, a waiting customer, proof"
+slots: [be.feature.saga, be.feature.saga.steps, be.feature.saga.compensations]

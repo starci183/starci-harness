@@ -1,0 +1,11 @@
+ask: With which key does a client reach the gateway?
+answer: "With `STARCI_AI_KEY`, one for each app and environment, `sk-starci-<app>-<48 hex>`: made at random, sealed in the `ai` member beside the
+  upstream keys, mounted by the gateway (`mountedKeys`, profiles `work` and `embed`). The app's own integration and the agent runtime use the same
+  one."
+rows:
+  - { when: it must change, then: seal a new one and deploy; the app gives the gateway no admin token }
+  - { when: another environment, then: its own key }
+  - { when: usage must be told apart by caller, then: the app's own usage events say it }
+why: A leaked client key is replaced without touching a provider, and both callers live in one stack and trust.
+held: [ review ]
+see: [ code/be/config/secret ]

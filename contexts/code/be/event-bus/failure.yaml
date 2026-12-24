@@ -1,0 +1,10 @@
+ask: What happens to an event its consumer cannot handle?
+rows:
+  - { when: the failure is transient, then: the event stays and is delivered again }
+  - when: any other failure, more than `maxDeliveries` deliveries (5 when nothing is said), or a malformed envelope or dedupe key
+    then: the dead letters of that consumer, with its class, a log line and one item for a person
+  - when: a person has mended it
+    then: read with `eventBus.deadLetters(queue, limit)`, hand back with `eventBus.requeue(queue, id)`, from a cli command or the page of stopped work
+why: Kept for each consumer, a poisoned event blocks no other one.
+held: [ "review: `@starci/bus` does it; the budget of tries fits what the consumer does outside" ]
+see: [ code/be/resilience/failure-class, code/be/jobs/person-item ]

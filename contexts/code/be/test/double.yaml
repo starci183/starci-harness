@@ -1,0 +1,16 @@
+code: BE-TEST-4
+ask: Which double stands for a dependency?
+answer: One of `@starci/jest-preset`; the table from token to double is `ruleParams.be.specDoubles` (`mockEntityManager`, `fakeTransaction`,
+  `FakeClock`, `recordingQueueOutbox`, `fakeInbox` and others), ids come from `fakeIds()`, and `mock<T>()` stands for everything else. No cast, no
+  manager made by hand, no ambient clock, `process.env` or reading of source in a spec.
+why: A typed double makes an old spec fail to compile, and a strict one turns an unexpected call into a failure instead of a silent `undefined`.
+held:
+  [
+    "spec-infra-double-from-kit: R281",
+    "spec-typed-entity-manager: R48",
+    "no-return-only-generic: R48",
+    "spec-no-source-read: R48",
+    "no-ambient-clock: R79",
+    "no-direct-env-read: R43"
+  ]
+see: [ code/be/persistence/doubles, code/be/injection/time-and-ids ]

@@ -1,0 +1,2 @@
+holds: "calls of a language or embedding model: the gateway, its keys, a chain or the agent runtime, retrieval"
+slots: [be.integrations, be.integrations.model]

@@ -1,0 +1,8 @@
+ask: What proves that the app can start?
+answer: "`starci app check --gate wiring`: it compiles the real AppModule graph after it scanned it for rings. A pattern the app declares is proven by
+  integration specs besides."
+rows:
+  - when: a module that boots the app on stubbed ports, declared in `sides.be.apps[].boot`
+    then: it stays in the app; the managed `be/tsconfig.build.json` leaves it out of the image, and no app edits that file or removes it in a Dockerfile
+held: [ "boot-proof: R272", "di-ring: R401", "proof-lane: R155" ]
+see: [ code/be/injection/ring, code/be/injection/boot-entry ]

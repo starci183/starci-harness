@@ -1,0 +1,7 @@
+code: BE-SAGA-7
+ask: Which ladder does a run have that a customer waits for?
+answer: "`waited`, named in the declaration of its jobs; every other run has `background`. After the last try it is a dead letter with its one item,
+  and a new build hands it back at once."
+why: Most causes are gone within minutes, and the end of the ladder keeps a run that cannot succeed from trying forever.
+held: [ "review: R392 is planned; a job without a ladder does not compile" ]
+see: [ code/be/resilience/ladder, code/be/jobs/hand-back ]

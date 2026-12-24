@@ -1,0 +1,2 @@
+holds: the environment and its reader, the parser of a capability, defaults, secrets
+slots: [be.app, be.app.api, be.app.worker, be.app.cli, be.app.client-cli, be.platform]

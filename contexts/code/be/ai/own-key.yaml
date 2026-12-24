@@ -1,0 +1,8 @@
+ask: When may code use a provider's own SDK?
+answer: "Only for a chat that is streamed with the workspace's own key: `integrations/ai-byok` alone imports `openai` and `@anthropic-ai/sdk`, to
+  build a client from that key. The key is read from the sealed provider account of the workspace when the call is made and held as a `Secret`; it is
+  never logged, put into an error, a span or a row, or used for another workspace."
+rows:
+  - { when: "a key of the platform, an embedding, a chain", then: the gateway }
+held: [ "infra-import-owner: R90", "no-secret-in-log: R71", "review: where the key comes from" ]
+see: [ code/be/config/secret-type ]

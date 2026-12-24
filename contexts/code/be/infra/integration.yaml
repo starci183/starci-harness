@@ -1,0 +1,13 @@
+code: BE-INFRA-3
+ask: What stands in the folder of a provider?
+answer: "`modules/integrations/<provider>/`; it imports platform only, never a domain. It is designed from the provider's current documentation, and
+  what stays true of the provider is its concept."
+rows:
+  - { when: its settings, then: "`<provider>.config.ts` (`parse<Provider>Config`) and `<provider>.options.ts`" }
+  - when: its injectors
+    then: "`<provider>.decorators.ts`: the token of the client, `Inject<Provider>`, `Inject<Provider>Options`"
+  - { when: its protocol, then: "`<provider>.client.ts`, the only file that speaks it" }
+  - { when: the rest, then: "its contracts, pure policies, `errors/`, `messages/`, module files, `index.ts`" }
+why: A provider can be replaced only when nothing above this folder knows its shapes.
+held: [ "third-party-import-owner: R279", "tier-direction: R26", http-client-only-in-integrations ]
+see: [ code/be/infra/client, project/work/integration-research ]

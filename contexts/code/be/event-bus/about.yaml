@@ -1,0 +1,2 @@
+holds: "events between contexts: the class and its contract, publishing, consumers, dead letters, reactors, proof"
+slots: [be.transport.message, be.feature.reactors, be.events, be.platform.event-bus, be.domain.messages]

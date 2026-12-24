@@ -1,0 +1,11 @@
+ask: Over which transport do events travel?
+answer: Over `@starci/bus`; both adapters keep one contract, so moving from one to the other changes no domain code.
+rows:
+  - when: one `server` holds all domains
+    then: "`EventEmitterTransportAdapter`: a committed outbox row is handed to every subscribed consumer in the process"
+  - when: several services
+    then: "`NatsJetStreamTransportAdapter`, with `nats` a declared backing: each row is published once to its subject, and each consumer has a durable
+      subscription of its own"
+  - { when: a job, then: "never on the bus: it stays on BullMQ" }
+held: [ "infra-import-owner: R90", review ]
+see: [ code/be/background/app-kind, code/be/services/place, code/be/queues/producer ]

@@ -1,0 +1,11 @@
+code: BE-SERVICES-2
+ask: How is the image of a service pinned?
+answer: By a digest or an exact version. No missing tag, `latest`, name of a branch, or tag with only a major or minor.
+rows:
+  - when: an own image
+    then: "`<repo>/<service>:<x.y.z>`, built from the Dockerfile of the app; a new version is one change that also builds and publishes it"
+  - when: a service of others that the app adapts
+    then: an own image too, from `.starcistacks/images/<name>/`, with no code mounted into it
+why: With a tag that moves, two runs of one commit differ.
+held: [ "services-image-pins: R164", "stacks-service-images: R374" ]
+see: [ project/stacks/service-images ]

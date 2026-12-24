@@ -1,0 +1,10 @@
+code: BE-NAMING-2
+ask: How is a back-end class named?
+answer: "The subject of its file and its role, in PascalCase: `GetOrderHandler`, `OrdersReadService`, `TelegramClient`, `SendReceiptStep`,
+  `MigrateCli`. No `I` in front, except `ICQRSHandler`."
+rows:
+  - { when: the module of a capability, then: "`OrdersModule`" }
+  - { when: the application module of a feature, then: "`OrdersApiModule`" }
+  - { when: the module of a transport, then: "`OrdersGraphqlModule`" }
+why: One set of roles keeps a search and an error of injection readable.
+held: [ "source-names: R89" ]

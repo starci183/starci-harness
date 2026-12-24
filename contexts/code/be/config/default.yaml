@@ -1,0 +1,9 @@
+code: BE-CONFIG-3
+ask: Which settings may have a default?
+rows:
+  - { when: "a secret, token, key, host, URL, bucket or name of a database", then: none of any kind }
+  - { when: "a value to tune: a timeout, a size, the public address of a provider", then: "yes, inside its `<c>.config.ts`" }
+  - { when: an optional integration with none of its keys, then: "it parses to `null`, and the app composes nothing for it" }
+  - { when: an optional integration with some of its keys, then: the boot stops and names the missing ones }
+why: A default secret goes to production unseen, and a default address points at the wrong system.
+held: [ "no-secret-default: R44", "env-parity: R248" ]

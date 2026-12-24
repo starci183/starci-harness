@@ -1,0 +1,13 @@
+code: BE-INFRA-1
+ask: Who may import a raw library?
+answer: Exactly one owner; everybody else uses its port.
+rows:
+  - when: the queue, Redis, the Postgres driver, sockets, timers, loggers, dates, `node:async_hooks`
+    then: the platform capability the table `ruleParams.be.infraOwners` names; an entry `slot:<slot id>` makes every file of that slot an owner
+  - { when: any other dependency outside the allowed framework and pure libraries, then: its one provider integration }
+  - { when: a model library, then: "`code/be/ai/gateway`, `code/be/ai/client`" }
+  - { when: a package of the app itself (`@<project>/sdk`), then: "own source, no library; its own files are judged by this rule" }
+  - { when: "Redis, Qdrant or NATS", then: only when `sides.be.backing` declares it; without Qdrant vectors are pgvector }
+why: A library used in two places has two configurations, two ways to fail and two upgrades.
+held: [ "infra-import-owner: R90", "third-party-import-owner: R279" ]
+see: [ code/be/infra/package-glue, code/be/infra/no-library ]

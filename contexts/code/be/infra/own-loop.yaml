@@ -1,0 +1,5 @@
+ask: May an app write its own outbox, claim or retry loop?
+answer: "No: the outbox of jobs belongs to `platform/jobs` and `platform/queue`, that of events to `@starci/bus`. Code that must run something later
+  enqueues a job; on a schedule it is a scheduler of the queue or a command of the cluster."
+held: [ "infra-import-owner: R90", "no-hand-rolled-retry: R81" ]
+see: [ code/be/queues/producer, code/be/queues/schedule, code/be/resilience/retry ]

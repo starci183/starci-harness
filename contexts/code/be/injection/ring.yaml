@@ -1,0 +1,13 @@
+code: BE-INJECTION-5
+ask: What do I do when providers need each other in a ring?
+answer: "Put the port on a provider of its own: an adapter or a registry that holds only what the port answers and does not inject the consumer of the
+  token. The service that needs both injects that provider by class. Never break the ring with `forwardRef` or a lazy lookup."
+rows:
+  - when: what closes a ring
+    then: "everything Nest awaits before it builds: a parameter of a constructor, an `@Inject` property, an entry of `inject` in a factory, the target of
+      `useExisting`, an `@Optional` that something provides"
+  - when: the usual shape
+    then: "a consumer injects the token of a port, the token is `useExisting: B`, and `B` injects the consumer"
+why: Nest names a ring of two; on a ring of three every member waits, and the app hangs at boot without a line.
+held: [ "di-ring: R401, the wiring check names each ring with its files" ]
+see: [ code/be/test/wiring ]

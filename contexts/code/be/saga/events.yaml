@@ -1,0 +1,7 @@
+code: BE-SAGA-3
+ask: Where are the events of a saga declared?
+answer: 'Each step and each compensation has `readonly event = "<name>"`, and both events stand in `be/contracts/<service>/events.json`; that of the
+  compensation says `compensates: "<event of the step>"`. A consumer lists what it reads in `consumes.ts`.'
+why: The pair can be reviewed at the provider and is judged at the consumer.
+held: [ "services-event-contract: R166" ]
+see: [ code/be/services/contract ]

@@ -1,0 +1,2 @@
+holds: the Logger port, what a log line is, Loki, the correlation id
+slots: [be.platform.logging]

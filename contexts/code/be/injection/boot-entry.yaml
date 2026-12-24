@@ -1,0 +1,16 @@
+code: BE-INJECTION-6
+ask: How is the wiring of a command that boots its own root proven?
+answer: "The app declares it in `sides.be.apps[].boot` of `hfs.json`, and the gate composes it for real: no doubles, the network shut, every lifecycle
+  hook silent. It judges only the wiring."
+rows:
+  - when: "`module`, `export` or `factory`"
+    then: the file under `be/` and the root in it; `apps/<name>/src/app.module.ts` and `AppModule` when nothing is said, `factory` for a root the command
+      builds itself
+  - { when: "`env`", then: "committed stub values, never secret, that the parsers need" }
+  - { when: "`timeoutMs`", then: 1000 to 300000; 15000 when nothing is said }
+  - { when: Nest cannot wire it, then: "`BE_BOOT_ENTRY_FAILED`, with the message of Nest" }
+  - when: something else fails, such as an import or a parser
+    then: "the warning `BE_BOOT_ENTRY_UNJUDGED`: it says nothing about the wiring"
+why: A token that its module does not export passes the types and a compile with doubles, and fails only when the command starts.
+held: [ "boot-entry: R448, in `starci app check --gate hfs`; an app without `boot` runs nothing" ]
+see: [ code/be/injection/ring, code/be/test/wiring ]

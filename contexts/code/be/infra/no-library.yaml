@@ -1,0 +1,8 @@
+ask: Which libraries does no back end import?
+rows:
+  - { when: "`@nestjs/config`, `dotenv`", then: "the environment has one reader: `code/be/config/env`" }
+  - { when: "`@nestjs/event-emitter`", then: "no events inside the process: `code/be/api/bus`" }
+  - { when: a scheduler or a cron library, then: "`code/be/queues/schedule`" }
+  - { when: "`minio`", then: the S3 client of `@starci/object-storage` }
+  - { when: "`jsonwebtoken`, `jwks-rsa`, `jwt-decode`, `openid-client`", then: "`@starci/auth`" }
+held: [ "third-party-import-owner: R279", "infra-import-owner: R331" ]

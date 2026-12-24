@@ -1,0 +1,18 @@
+ask: Which coverage tier is a module in?
+answer: The one `sides.be.coverageTiers` of `hfs.json` gives it, as `<layer>/<module>` with a `*` allowed in the name, or `packages/<name>`; a module
+  not named is in B.
+data:
+  lang: json
+  code: |
+    "coverageTiers": {
+      "A": ["domain/billing", "domain/identity", "platform/outbox"],
+      "C": ["integrations/*", "platform/*"]
+    }
+rows:
+  - { when: "money, rights, the core of the engine", then: A }
+  - { when: the domain of the product, then: B }
+  - { when: "integrations, the rest of the platform, modules that only read", then: C }
+  - { when: two entries fit, then: "the one without `*` wins, then the longer pattern, then the stricter tier" }
+why: A bar asks most where an error costs money or access.
+held: [ "coverage-below: R273" ]
+see: [ code/be/test/coverage ]

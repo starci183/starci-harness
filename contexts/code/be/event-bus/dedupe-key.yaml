@@ -1,0 +1,6 @@
+ask: What makes an event the same event?
+answer: "Its payload's `dedupeKey`: the identity of the fact in the business, such as an order id or a receipt id, the same on every redelivery and
+  replay. The service that a consumer reaches claims `(delivery.consumer, delivery.dedupeKey)`."
+why: The id of a transport message does not survive a replay.
+held: [ "event-dedupe-key: R336", "inbox-dedupe-required: R80" ]
+see: [ code/be/idempotency/claim ]

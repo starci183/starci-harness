@@ -1,0 +1,22 @@
+code: BE-TEST-16
+ask: Where does test data come from?
+answer: "From `builder<T>(defaults)` of the kit: a function that answers valid, fixed defaults and takes overrides."
+data: |
+  const orderOf = builder<OrderEntity>({ id: "order-1", workspaceId: "ws-1", status: "confirmed", createdAt: NOW })
+
+  orders.find.mockResolvedValue(orderOf({ status: "draft" }))
+rows:
+  - { when: one spec uses it, then: it may stand in that spec }
+  - { when: "several use it, or it writes rows", then: "`src/tests/fixtures/builders/<area>.builder.ts`" }
+  - when: a row inserted by hand, the same row literal twice, a builder that asserts, a constraint dropped under `src/tests`
+    then: refused
+why: A row written in each spec drifts from the schema and hides which value matters.
+held:
+  [
+    "persisting-builder-in-builders-slot: R98",
+    "spec-no-raw-insert: R99",
+    "spec-no-repeated-row-literal: R99",
+    "builder-arranges-only: R101",
+    "tests-keep-constraints: R100"
+  ]
+see: [ code/be/persistence/world-sql ]

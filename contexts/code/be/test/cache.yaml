@@ -1,0 +1,11 @@
+ask: When is a world spec not run again?
+answer: "When nothing it can reach has changed since its last green run: the report says `cached`. The records lie in `.starcistacks/cache/test/` and
+  are committed. What counts as an input stands in the README of `@starci/jest-preset`."
+rows:
+  - { when: run it all the same, then: "`--full` for every file, `--spec <path>` for some" }
+  - { when: "it was red, boots a live provider (`useSandbox`), or is a contract spec", then: never cached }
+  - { when: the run filtered by the name of a test (`-t`), then: nothing is recorded }
+  - { when: all files of a kind are cached, then: no world is started }
+why: A world spec costs up to minutes, and a green file with the same inputs proves nothing new.
+held: [ "review: `@starci/jest-preset` does it, with specs of its own" ]
+see: [ code/be/test/slots, code/be/test/run ]
