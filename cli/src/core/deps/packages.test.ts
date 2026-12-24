@@ -96,7 +96,7 @@ void test("the output of a failed npm run leads with the lines that name a cause
 
 void test("a failed npm run says on its first line how it ended and why: its exit code, a kill past its budget, its first cause, or that it printed nothing", () => {
     const killed = npmFailure("dev sync: npm ci", "D:/app", { exitCode: 124, stdout: "", stderr: "timed out after 900s; the process tree was killed", timedOut: true })
-    assert.match(killed.split("\n")[0] ?? "", /^dev sync: npm ci in D:\/app exited 124: killed past its time budget \(heavy\.timeoutMinutes/u)
+    assert.match(killed.split("\n")[0] ?? "", /^dev sync: npm ci in D:\/app exited 124: killed past its time budget \(timeoutMinutes of \.config\/heavy\.yaml/u)
     const silent = npmFailure("dev sync: npm ci", "D:/app", { exitCode: 3_221_225_477, stdout: "", stderr: "", timedOut: false })
     assert.equal(silent, "dev sync: npm ci in D:/app exited 3221225477: npm printed nothing (ended from outside, or out of memory)")
     const full = npmFailure("dev sync: npm ci", "D:/app", { exitCode: 228, stdout: "", stderr: "npm error code ENOSPC\nnpm error syscall write\nnpm error A complete log of this run can be found in: C:/npm/_logs/debug-0.log", timedOut: false }, (file) => (file === "C:/npm/_logs/debug-0.log" ? "1 verbose cli\n2 error code ENOSPC\n3 error errno -28\n" : undefined))

@@ -43,6 +43,8 @@ export interface DoorHost {
     readonly ledger: Ledger
     readonly log: (id: string, kind: Kind | CoordinatorKind) => RunLog
     readonly capture: typeof captureCommand
+    /** Follows the memory of a child's tree from its spawn. */
+    readonly probe: typeof peakProbe
     /** Marks the lost rows and deletes the logs whose row is gone; done beside a run, never before it. */
     readonly tidy: () => Promise<void>
 }
@@ -69,6 +71,7 @@ const liveDoor = (): DoorHost => {
         ledger,
         log: (id, kind) => runLogOn({ runtimeDir: host.runtimeDir, silent: heavyPorts().silent() }, id, kind),
         capture: captureCommand,
+        probe: peakProbe,
         tidy: async () => {
             if (tidied) return
             tidied = true
@@ -174,7 +177,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     const { request, rules, limits, program } = prepared
     const inherited = request.env?.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? ""
     const heaps = limits.test === undefined ? { NODE_OPTIONS: withHeap(inherited, limits.heapMb) } : testRunEnv(limits.test, inherited)
-    const probe = peakProbe(rules.sampleIntervalMs)
+    const probe = host.probe(rules.sampleIntervalMs)
     let watch: SmokeWatch | undefined
     const timeoutMs = request.timeoutMs ?? kindTimeoutMs(rules, request.kind) ?? (smoking ? rules.smoke.maxSeconds * 1000 + SMOKE_SLACK_MS : undefined)
     const options: RunOptions = {
@@ -416,7 +419,7 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
         throw error
     }
     recorded(() => ledger.start(id))
-    const probe = peakProbe(rules.sampleIntervalMs)
+    const probe = host.probe(rules.sampleIntervalMs)
     // Its process is measured once: a check nested in another verb's process shares that one's RSS.
     if (parents.length === 0) probe.start(process.pid)
     const before = Date.now()
