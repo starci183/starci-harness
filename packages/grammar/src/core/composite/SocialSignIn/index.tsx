@@ -30,7 +30,6 @@ const isBrand = (id: string): id is BrandMarkName => id === "google" || id === "
  * COMPOSITE - `SocialSignIn`: sign in with an identity provider, the one block every app uses. A full-width border `Button` per provider with the provider's
  * logo at its start (`startBrand`: Google's four-colour "G", GitHub's monochrome mark) and the app's label; the pressed provider shows a spinner and the app's
  * `pendingLabel`, and every button is disabled while one is pending; then the labelled divider that leads to the credential form. All words come from the app.
- * Contract: MEASURE-2 (fill buttons), A11Y-2 (the logo is silent; the label names the provider).
  */
 export const SocialSignIn = ({ providers, dividerLabel, pendingId, pendingLabel, isDisabled = false, onChoose }: SocialSignInProps) => (
     <div className="starci-core-social-sign-in" data-component="SocialSignIn" data-tier="composite">

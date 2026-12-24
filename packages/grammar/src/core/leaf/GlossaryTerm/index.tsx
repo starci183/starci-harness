@@ -21,7 +21,6 @@ const OPEN_DELAY_MS = 250
  * pointer, on keyboard focus and on a tap (a phone has no hover; a tap again, Escape or leaving closes it). The bubble is a portal
  * overlay, so it never covers the line below or pushes the text. The trigger is an inline span with the button role, so the term
  * stays in the sentence; React Aria ties the bubble to it as its description.
- * Contract: A11Y-2 (named by its words, described by the definition), FOCUS-1.
  */
 export const GlossaryTerm = ({ children, definition }: GlossaryTermProps) => {
     const { anchor, container } = useOverlayContainer("Tooltip")

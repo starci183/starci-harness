@@ -39,7 +39,6 @@ export type ChangelogEntryProps = NoChildren & {
 
 /**
  * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
- * Contract: HIERARCHY-3 (structured release article), STATE-8 (loading skeleton parity).
  */
 const ChangelogEntryInner = ({
     id,
@@ -109,6 +108,5 @@ const ChangelogEntryInner = ({
 
 /**
  * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
- * Contract: HIERARCHY-3 (structured release article), STATE-8 (loading skeleton parity).
  */
 export const ChangelogEntry = withRegionLoading(ChangelogEntryInner)

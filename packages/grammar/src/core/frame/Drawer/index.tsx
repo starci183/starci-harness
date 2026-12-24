@@ -55,7 +55,6 @@ export type DrawerProps = OverlayOpenState & {
  * Same modal rules as `Dialog` (focus trap and return, Escape/outside dismiss, scroll lock, inert
  * page, scoped portal). Placement is echoed on `data-placement` so anatomy and families can shape the
  * sheet edge; the slide motion is removed under reduced motion.
- * Contract: surface FOCUS-3 LAYOUT-4 BOUNDARY-6 (as `Dialog`); sliding content MOTION-2.
  */
 export const Drawer = ({
     title,

@@ -62,7 +62,6 @@ const RibbonButton = ({ item, isActive, onSelect }: { readonly item: RibbonItem;
  * and tools of the page (files, search, graph, a command), each a 40 square button with its name in a tooltip after it, the current one on
  * the selected fill, a count on its top end. The `bottomItems` stand at the foot of the column. A list of buttons for assistive technology,
  * each named by its label (and its count).
- * Contract: A11Y-2 (every glyph-only button named), FOCUS-1.
  */
 export const Ribbon = withRegionInert(({ items, bottomItems = [], activeId, onSelect, label = "Ribbon" }: RibbonProps) => (
     <nav className="starci-core-ribbon" data-tier="composite" data-component="Ribbon" aria-label={label}>

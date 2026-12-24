@@ -90,8 +90,8 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
  * HeroUI `Chip`, and `isLive` makes it the state of a live feed. `muted` uses HeroUI's tertiary Chip (transparent
  * fill) with the muted ink on its content, so no vendor rule is overridden.
  *
- * The glyph and its words share one status owner. Contract: TRUTH-1 (the tone is stated, never
- * inferred, and defaults to neutral).
+ * The glyph and its words share one status owner. The tone is stated, never
+ * inferred, and defaults to neutral.
  */
 const BadgeInner = (props: BadgeProps) => {
     const { children: words, isLoading = false, kind = "status" } = props
@@ -202,7 +202,7 @@ const BadgeInner = (props: BadgeProps) => {
  * HeroUI `Chip`, and `isLive` makes it the state of a live feed. `muted` uses HeroUI's tertiary Chip (transparent
  * fill) with the muted ink on its content, so no vendor rule is overridden.
  *
- * The glyph and its words share one status owner. Contract: TRUTH-1 (the tone is stated, never
- * inferred, and defaults to neutral).
+ * The glyph and its words share one status owner. The tone is stated, never
+ * inferred, and defaults to neutral.
  */
 export const Badge = withRegionLoading(BadgeInner)

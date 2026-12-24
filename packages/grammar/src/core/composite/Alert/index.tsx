@@ -148,7 +148,6 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
- * Contract: root FEEDBACK-3 (status/alert urgency on the owner); actions FEEDBACK-2 (recovery in place).
  */
 /**
  * The status mark of each meaning: the original Heroicons 24
@@ -261,6 +260,5 @@ const AlertInner = (props: AlertProps) => {
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
- * Contract: root FEEDBACK-3 (status/alert urgency on the owner); actions FEEDBACK-2 (recovery in place).
  */
 export const Alert = withRegionLoading(AlertInner)

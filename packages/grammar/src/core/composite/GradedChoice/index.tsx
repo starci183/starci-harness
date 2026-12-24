@@ -92,7 +92,6 @@ type OptionState = "open" | "wrong" | "correct" | "spent" | "pending"
  * answer) or, with `grading="server"`, the server's: the app passes the verdicts it received, so no answer key is in the browser before a
  * pick. Each answer is a real button (a locked one `aria-disabled`, its verdict and reason part of its name): Tab and the arrow keys move
  * between them, Enter or Space picks, and the verdict is announced politely.
- * Contract: A11Y-2 (the group is named, each answer by its words), FOCUS-1, STATE-7 (controlled picks or verdicts).
  */
 const GradedChoiceInner = (props: GradedChoiceProps) => {
     const { label, options, keys = KEYS, labels } = props

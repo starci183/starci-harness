@@ -444,7 +444,6 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
  * shown as text (a comment is dropped); a link or image whose scheme is not http(s), mailto, tel or relative is shown as its words.
  * `terms` (optional) marks the first place of each glossary term in the prose as a `SidenoteTerm` (inside `Sidenotes`).
  * `renderCode` (optional) draws the code body of a fence (syntax highlighting supplied by the app); the frame, language label and Copy stay here.
- * Contract: overflow OVERFLOW-4 (tables and code scroll inline inside their frames).
  */
 export const Markdown = ({ source, measure, kind = "note", ariaLabel, labels, isExternal = isExternalUrl, renderCode, renderDiagram, terms = NO_TERMS }: MarkdownProps) => {
     const tree = useMemo(() => parse(source), [source])

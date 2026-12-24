@@ -127,7 +127,6 @@ export type ListBoxProps = NoChildren & ListBoxContent & {
  * A list of selectable or actionable rows (`role="listbox"`). Arrow keys, Home/End and typeahead
  * move between rows; Space/Enter select. A row is HeroUI's own item: its `Label` (with a `Description` under it), then the vendor
  * selection indicator at the end of the row; the selected row carries the vendor `aria-selected`.
- * Contract: list FOCUS-2 STATE-1, empty STATE-3, leading and title-line glyphs A11Y-2.
  */
 export const ListBox = ({
     label,

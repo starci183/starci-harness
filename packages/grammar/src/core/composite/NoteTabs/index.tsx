@@ -39,7 +39,6 @@ export type NoteTabsProps = NoChildren & {
  * close button; the current tab stands on the editor's ground with the accent line under it, the others on the secondary surface. Too many
  * tabs scroll sideways (the current one scrolled into view), the `trailing` slot staying in place after them. A middle click closes a tab,
  * Delete closes the focused one, the arrows move between tabs. A tab with unsaved changes shows a dot; a pinned one a pin and no close.
- * Contract: A11Y-2, FOCUS-1, OVERFLOW-4.
  */
 export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, label = "Tabs", closeLabel = (title) => `Close ${title}`, pinnedLabel = "Pinned", trailing }: NoteTabsProps) => {
     const list = useRef<HTMLDivElement>(null)

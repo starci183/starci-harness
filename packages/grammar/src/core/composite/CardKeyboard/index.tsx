@@ -105,7 +105,6 @@ const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly ki
  * foreground. `list`: one key per row, the label at the start and its `meta` at the end. `input`: the app's field and the primary send key on one row at
  * the card's inset. `settled`: the answered card, one muted line in the keyboard's place. `placement="attached"`: the reply keyboard under the card face,
  * the face's bottom corners squared and the keyboard's rounded, one shared edge.
- * Contract: BOUNDARY-3 (the seams), A11Y-2 (the group is named by `label`), TARGET-1 (the 44 key).
  */
 export const CardKeyboard = (props: CardKeyboardProps) => {
     const placement = props.placement ?? "inside"

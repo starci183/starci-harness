@@ -39,7 +39,6 @@ export type PaginationProps = NoChildren & {
  * The current page carries `aria-current="page"`. Below 30rem the previous/next labels and the
  * non-adjacent page numbers leave the paint (the first, last and current page stay), so the strip
  * fits a 360px viewport without horizontal scroll.
- * Contract: list FOCUS-2 (tab order = page order), steps A11Y-2 FOCUS-1, pages FOCUS-1 STATE-1.
  */
 const PaginationInner = ({
     label,
@@ -120,6 +119,5 @@ const PaginationInner = ({
  * The current page carries `aria-current="page"`. Below 30rem the previous/next labels and the
  * non-adjacent page numbers leave the paint (the first, last and current page stay), so the strip
  * fits a 360px viewport without horizontal scroll.
- * Contract: list FOCUS-2 (tab order = page order), steps A11Y-2 FOCUS-1, pages FOCUS-1 STATE-1.
  */
 export const Pagination = withRegionInert(PaginationInner)

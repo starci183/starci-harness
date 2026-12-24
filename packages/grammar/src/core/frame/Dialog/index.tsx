@@ -70,7 +70,6 @@ const clampProgress = (value: number): number => {
  * hidden from assistive tech, and focus returns to the trigger on close. The portal lands inside the
  * nearest `.grammar-common-root` (see `useOverlayContainer`), so the family scope still applies.
  * Enter in the dialog's only typed field presses the footer's one primary button, unless it is locked or busy; a `Form` in the body submits itself.
- * Contract: surface FOCUS-3 (modal trap/return) LAYOUT-4 (portalled) BOUNDARY-6 (shadow); container MOTION-2.
  */
 export const Dialog = ({
     title,

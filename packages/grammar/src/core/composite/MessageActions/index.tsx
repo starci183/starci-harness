@@ -63,7 +63,6 @@ const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
  * focus inside the message, with a 120ms opacity fade that does not move under reduced motion. React opens a floating popover pill above its
  * button (popover shadow, no border, fully rounded) with six emoji and a "+"; an outside press or Esc closes it. More opens the app's menu.
  * Place it in `MessageBubble messageActions`, or in any row marked `data-grammar-message-actions-host`. It draws nothing while its region loads.
- * Contract: A11Y-2 (every button named by the app's label); picker FOCUS-3 MOTION-2.
  */
 const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onMenuAction, reaction, isVisible = false, emoji = MESSAGE_REACTION_PICKER_EMOJI }: MessageActionsProps) => {
     const { isPicking } = useOutgoingBubble()

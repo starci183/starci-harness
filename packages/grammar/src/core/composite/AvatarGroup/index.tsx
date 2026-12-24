@@ -208,8 +208,6 @@ const MemberList = ({ id, label, items, agentLabel }: { readonly id: string; rea
 /**
  * A group of round items, people and marks together: an overlapping `row` or one Zalo-style `grid` identity. Items past `max - 1` collapse into one "+N" tile.
  * The group shows alone (no member names beside it); hover, focus or a tap opens the member list.
- * Contract: each item and the count A11Y-2 (named once; initials, marks and "+N" silent); the group is named by `label` or `describe`, and it controls the member
- * list (`aria-expanded`, `aria-controls`).
  */
 const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, overflowLabel, describe, agentLabel, hasMemberList = true }: AvatarGroupProps) => {
     const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
@@ -326,6 +324,5 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
 
 /**
  * A group of round items, people and marks together, in two sizes (`md` 40px, `sm` 24px); hover, focus or a tap opens the list of every member.
- * Contract: each item and the count A11Y-2; the group is named by `label` or `describe` and controls its member list.
  */
 export const AvatarGroup = withRegionGeometry(AvatarGroupInner)

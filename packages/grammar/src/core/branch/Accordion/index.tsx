@@ -53,7 +53,6 @@ export type AccordionProps = NoChildren & {
  * A generic, unframed stack of disclosures (FAQ, setup steps, settings groups); a section of them is `Section` + `Accordion`, never a card.
  * Up/Down/Home/End move between section triggers; each section exposes
  * `data-grammar-disclosure-state`. Pass `allowsMultipleExpanded` for independent open/close sections.
- * Contract: group FOCUS-2 (peer keys), item STATE-7 (controlled open set), trigger FOCUS-1, indicator MOTION-2.
  */
 const AccordionInner = ({
     label,
@@ -134,6 +133,5 @@ const AccordionInner = ({
  * A generic, unframed stack of disclosures (FAQ, setup steps, settings groups); a section of them is `Section` + `Accordion`, never a card.
  * Up/Down/Home/End move between section triggers; each section exposes
  * `data-grammar-disclosure-state`. Pass `allowsMultipleExpanded` for independent open/close sections.
- * Contract: group FOCUS-2 (peer keys), item STATE-7 (controlled open set), trigger FOCUS-1, indicator MOTION-2.
  */
 export const Accordion = withRegionInert(AccordionInner)

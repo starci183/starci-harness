@@ -81,7 +81,6 @@ export type ImageProps = NoChildren & AssetSlotProps & ImageFacts & MediaSourceR
  * until the picture decodes, and a neutral glyph on the plate stands in it when the file fails. `renditions` and `sizes`
  * become `srcset` and `sizes`, so a phone fetches the small file and a wide screen the large one. The picture is lazy and
  * async-decoded by default. `alt` is required by type; `""` marks it decorative. The corner is the Grammar's one radius.
- * Contract: img MOTION-2 (load choreography preserves the final frame under reduced motion).
  */
 const ImageInner = ({
     src,

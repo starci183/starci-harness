@@ -125,7 +125,6 @@ const ResizeHandle = ({ side, label, width, onWidth, onSettle }: HandleProps) =>
  * At desktop width the side panes are resizable (drag the edge, or focus it and use the arrows) and each collapses with its button in the head
  * row (`isLeftOpen`, `isRightOpen`, `onSideOpenChange`, or kept by the frame). Below 48rem the side panes leave the row and become sheets
  * (`Drawer`, the left one holding the ribbon too), opened by the same two buttons, named `leftLabel` and `rightLabel`.
- * Contract: A11Y-2, OVERFLOW-3, RESPONSIVE-1, DNA-COMMON-ONE-SCROLL-OWNER (each pane owns its scroll).
  */
 export const VaultFrame = ({
     ribbon,

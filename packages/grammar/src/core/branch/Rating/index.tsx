@@ -35,7 +35,6 @@ const fillFor = (position: number, value: number): "full" | "half" | "empty" => 
 /**
  * A 1..max rating. Interactive ratings are a native radio set, so arrow keys, form submission and
  * the radiogroup semantics come from the platform; read-only ratings are one labelled image.
- * Contract: read-only A11Y-3; radiogroup A11Y-3 FOCUS-2 STATE-1; option FOCUS-1; glyph A11Y-2.
  */
 const RatingControl = ({
     label,
@@ -118,7 +117,6 @@ const RatingControl = ({
 /**
  * A 1..max rating. Interactive ratings are a native radio set, so arrow keys, form submission and
  * the radiogroup semantics come from the platform; read-only ratings are one labelled image.
- * Contract: read-only A11Y-3; radiogroup A11Y-3 FOCUS-2 STATE-1; option FOCUS-1; glyph A11Y-2.
  */
 const RatingRegion = ({ isLoading = false, ...props }: RatingProps) => isLoading
     ? <FieldSkeletonScope component="Rating" field={props} control={{ kind: "marks", count: props.max ?? 5 }} />

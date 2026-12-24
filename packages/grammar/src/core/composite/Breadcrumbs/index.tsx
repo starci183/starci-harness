@@ -48,7 +48,6 @@ const phoneCrumb = (index: number, count: number, isLong: boolean): "parent" | "
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
  * keeps one line: on a phone a long trail folds every ancestor before the parent into "…", the parent stays whole and the current page is cut with an ellipsis.
- * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProps) => (
     <nav
@@ -102,6 +101,5 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
  * keeps one line: on a phone a long trail folds every ancestor before the parent into "…", the parent stays whole and the current page is cut with an ellipsis.
- * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 export const Breadcrumbs = withRegionInert(BreadcrumbsInner)

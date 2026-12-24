@@ -19,7 +19,6 @@ export type BrandMarkProps = NoChildren & {
  * whose brand colour is black (GitHub, OpenAI, X) follows the foreground (`currentColor`), so it reads in light and dark. The mark is decorative: the words beside
  * it name it. `Button` draws it through `startBrand`, `RadioGroup` and `Select` through an option's `logo`; it is never placed by hand. The marks belong to
  * their owners and are drawn only to name them.
- * Contract: A11Y-2 (hidden from a screen reader).
  */
 export const BrandMark = ({ name }: BrandMarkProps) => {
     const logo = typeof name === "string" ? CORE_LOGOS[name] : name

@@ -466,7 +466,6 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
  * forces: GraphView's own panel) open in a Popover from the settings button at the top end; node size and forces are only reported
  * (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
- * Contract: A11Y-2 (the canvas named, each node a named button), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY.
  */
 export const KnowledgeGraph = (props: KnowledgeGraphProps): ReactElement => (
     <ReactFlowProvider>

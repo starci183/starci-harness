@@ -25,7 +25,6 @@ export type DocsFrameProps = {
  *
  * The track geometry follows purely from which content rails are present (`both`, `navigation`, `aside`, `none`):
  * no caller passes column widths, breakpoints or sticky flags.
- * Contract: LAYOUT-2, GAP-4, RESPONSIVE-1, A11Y-2.
  */
 export const DocsFrame = ({
     children,

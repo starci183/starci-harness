@@ -164,7 +164,6 @@ export type ToastProps = NoChildren & {
  * white surface with the muted mark. Anatomy: the bare 24px status glyph, a one-line title, at most one description line, at most one
  * bordered action, the close button. Escape dismisses a focused toast. The timer counts only while not paused, and restarts when the toast is
  * updated. Tone is echoed on `data-grammar-tone`, the ground on `data-grammar-toast-ground`.
- * Contract: A11Y-4 (decisions never time out) FOCUS-5 (Escape = close button) BOUNDARY-6 MOTION-2.
  */
 const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
     [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
@@ -355,6 +354,5 @@ export const ToastRegionView = ({
  * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`); the visible toasts
  * are a labelled region of ordinary, keyboard-reachable content.
- * Contract: region LAYOUT-4 (fixed); each live region FEEDBACK-3 (one announcement owner per urgency).
  */
 export const Toaster = (props: ToasterProps) => <ToastRegionView {...props} rank={1} />

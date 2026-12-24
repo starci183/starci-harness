@@ -134,7 +134,6 @@ const RenameField = ({ node, label, onRename, onCancel }: { readonly node: FileT
  *
  * A tree for assistive technology: one row in the tab order, the arrows move (Right opens a folder or enters it, Left closes it or goes to
  * its folder), Home and End jump, Enter opens. The expanded folders are controlled (`expandedIds`) or kept by the tree (`defaultExpandedIds`).
- * Contract: A11Y-2, FOCUS-1, STATE-3, STATE-8, DNA-COMMON-DISCLOSURE-CHEVRON-END.
  */
 export const FileTree = (props: FileTreeProps) => {
     const { nodes, label, selectedId, expandedIds, defaultExpandedIds, onExpandedChange, onOpen, onMove, menuFor, onMenuAction, renamingId, onRename, onRenameCancel, moveLabel, menuLabel = "More", renameLabel = "Name", empty } = props

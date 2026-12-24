@@ -321,6 +321,5 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
 /**
  * An uploaded image, else two initials from DiceBear's Initials style on a colour the seed always gets (the rule and palette are in `identity.ts`), or a MARK (an
  * icon on a brand-colour circle). It carries no AI badge: an agent's "AI" is the Chip after its name (`AgentName`).
- * Contract: A11Y-2 (named once; the initials and the mark are silent).
  */
 export const Avatar = withRegionLoading(AvatarInner)

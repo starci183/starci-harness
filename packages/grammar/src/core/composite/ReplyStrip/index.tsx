@@ -28,7 +28,6 @@ export type ReplyStripProps = NoChildren & {
  * words muted and ellipsized. No label with a colon, no quotation marks, no box in a box. With `onPress` it is a button that takes the reader to the original
  * (the thread scrolls there and rings it); its accessible name is the app's `label`. The thread decides when it shows: an answer to the message right above it
  * needs none.
- * Contract: A11Y-2 (the glyph is decorative; the label names the strip), FOCUS-1 (a visible focus ring when it is a button).
  */
 export const ReplyStrip = ({ author, text, label, tone = "neutral", onPress }: ReplyStripProps) => {
     const { onAccent } = useOutgoingBubble()

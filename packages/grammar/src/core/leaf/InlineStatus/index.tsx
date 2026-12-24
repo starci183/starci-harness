@@ -36,7 +36,6 @@ export type InlineStatusProps = NoChildren & {
  * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, ellipsis-circle for a person under way, clock needs you, pause-circle
  * pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a
  * cell, a legend, a graph edge label, and the status that trails a (B) or (C) tile in a row: glyph, then words, then time.
- * Contract: TRUTH-1 (the words state the fact), A11Y-2 (the glyph is decorative).
  */
 export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: InlineStatusProps) => {
     const isLoading = useIsLoading(ownLoading)

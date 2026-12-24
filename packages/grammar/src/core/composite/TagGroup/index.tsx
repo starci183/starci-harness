@@ -125,7 +125,6 @@ const tagIdOf = (target: EventTarget | null, root: HTMLElement): string | undefi
  * Reordering (`onReorder`) is Grammar's own layer: the vendor TagGroup has no drag-and-drop collection hooks, so the group
  * wires native drag events for pointer users and Alt+arrow keys for keyboard users on top of the vendor tags, and announces
  * each move through a live region.
- * Contract: root STATE-1, list FOCUS-2, chip FOCUS-1, remove A11Y-2, empty STATE-3.
  */
 const TagGroupInner = (props: TagGroupProps) => props.isLoading === true
     ? <FieldSkeletonScope component="TagGroup" field={props} control={{ kind: "pills", count: props.items.length }} />
@@ -329,6 +328,5 @@ const TagGroupControl = ({
  * Reordering (`onReorder`) is Grammar's own layer: the vendor TagGroup has no drag-and-drop collection hooks, so the group
  * wires native drag events for pointer users and Alt+arrow keys for keyboard users on top of the vendor tags, and announces
  * each move through a live region.
- * Contract: root STATE-1, list FOCUS-2, chip FOCUS-1, remove A11Y-2, empty STATE-3.
  */
 export const TagGroup = withRegionLoading(TagGroupInner)

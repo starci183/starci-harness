@@ -69,8 +69,6 @@ const isPromiseLike = (value: unknown): value is PromiseLike<unknown> => (
  * Dismiss rules differ from `Dialog` on purpose: an outside press never dismisses (the decision must
  * be explicit), Escape cancels, and the cancel action is first in focus order so initial focus lands
  * on the safe choice. Focus trap/return, scroll lock and the scoped portal are the `Dialog` rules.
- * Contract: confirm CTA-4 ACTION-2 FEEDBACK-3 (explicit destructive authority, pending on the initiator,
- * closes only on settlement); surface and container as `Dialog`.
  */
 export const AlertDialog = ({
     title,

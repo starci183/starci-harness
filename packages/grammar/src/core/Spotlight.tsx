@@ -28,7 +28,6 @@ export type SpotlightProps = {
  * "Look here": rings its target with the accent for about three seconds, then settles and calls `onEnd`. The frame is an
  * inline-block (a block with `isBlock`) hugging the target's box, so the ring follows it; `display: contents` has no box to ring.
  * The frame is not interactive and adds no role or name (the target keeps its own). Exported from `@starci/grammar/common`.
- * Contract: MOTION-2 (reduced motion keeps the ring, drops the pulse).
  */
 export const Spotlight = ({ children, isActive, onEnd, shape = "rounded", isBlock = false }: SpotlightProps) => {
     const [settled, setSettled] = useState(false)

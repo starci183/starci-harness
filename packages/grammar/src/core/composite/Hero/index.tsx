@@ -82,7 +82,6 @@ const renderAction = (action: HeroAction, variant: "primary" | "border", isLoadi
 /**
  * The opening or closing hero of a page: a display headline, supporting copy and actions, paired with optional
  * media in a responsive split or centred automatically when no media is present.
- * Contract: FONT-6 GAP-3 GAP-4 GAP-5 STATE-8.
  */
 export const Hero = ({
     headingLevel = 1,

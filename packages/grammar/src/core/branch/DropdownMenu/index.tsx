@@ -130,8 +130,6 @@ const collectItems = (entries: readonly DropdownMenuEntry[], into = new Map<stri
  * React Aria owns the keyboard model (arrow keys, Home/End, typeahead, Enter/Space, ArrowRight into
  * a submenu, Escape and outside press dismiss, focus returns to the trigger). The menu and every
  * submenu portal into the nearest Grammar root so the family scope still applies.
- * Contract: menu FOCUS-2 FOCUS-5; popover LAYOUT-4 BOUNDARY-6 MOTION-2; item FOCUS-1 CTA-2 (ring,
- * link vs command); a selectable section STATE-1 (app-owned selectedIds).
  */
 export const DropdownMenu = ({
     trigger,

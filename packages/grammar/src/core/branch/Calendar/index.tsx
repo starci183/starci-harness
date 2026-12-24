@@ -49,7 +49,6 @@ export type CalendarProps = NoChildren & {
  * A standalone month calendar (not a date field). Arrow keys move by day/week, Page Up/Down by
  * month, Home/End to the week edges; today, the selected date and unavailable dates are exposed by
  * the vendor as `data-*` states on each cell, with `aria-selected` on the chosen day.
- * Contract: root STATE-1 (app-owned date), grid FOCUS-2, nav A11Y-2, day TRUTH-2.
  */
 const CalendarInner = ({
     label,
@@ -124,6 +123,5 @@ const CalendarInner = ({
  * A standalone month calendar (not a date field). Arrow keys move by day/week, Page Up/Down by
  * month, Home/End to the week edges; today, the selected date and unavailable dates are exposed by
  * the vendor as `data-*` states on each cell, with `aria-selected` on the chosen day.
- * Contract: root STATE-1 (app-owned date), grid FOCUS-2, nav A11Y-2, day TRUTH-2.
  */
 export const Calendar = withRegionLoading(CalendarInner)

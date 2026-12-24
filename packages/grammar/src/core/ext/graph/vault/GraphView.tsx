@@ -204,7 +204,6 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
  * node and link that is not it or a neighbour. Dragging a node moves it and pins it where it is dropped (a double click puts it back); a
  * press opens it (`onOpen`). The settings panel (top end, folding) filters, colours by group, shows labels and arrows, and reports the size
  * and the forces through `onSettingsChange`, which the app answers with a new layout. `compact` is the small local graph of a side panel.
- * Contract: A11Y-2 (the canvas named, each node a named button), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY.
  */
 export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: GraphViewProps): ReactElement => {
     const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)

@@ -42,6 +42,5 @@ const SpeakerTagInner = ({ name, src, time, isAgent = false, agentLabel, isLoadi
 /**
  * COMPOSITE - `SpeakerTag` (Offset Pop): the face and name standing under the tail of the last `SpeechBubble` of a run, in place of an avatar column, so the
  * words get the whole width. The reader's own run has none.
- * Contract: A11Y-2 (the face is decorative beside the name), STATE-8 by `isLoading`.
  */
 export const SpeakerTag = withRegionLoading(SpeakerTagInner)

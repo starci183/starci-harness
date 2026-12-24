@@ -127,7 +127,6 @@ const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, gro
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut`; a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 const SearchPalette = ({ closeLabel, footer, ...rest }: CommandPaletteSearchProps) => {
     const { isOpen, defaultOpen, onOpenChange, items: _items, onSelect: _onSelect, ...body } = rest
@@ -228,7 +227,6 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut` (Ctrl K) or `useHotkey` (any chord); a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 export const CommandPalette = (props: CommandPaletteProps) => (props.items === undefined ? <SearchPalette {...props} /> : <ListPalette {...props} />)
 

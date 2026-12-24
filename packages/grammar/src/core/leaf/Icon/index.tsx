@@ -56,8 +56,8 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
 /**
  * Product-neutral icon carrier; semantic glyph names and libraries remain app authority.
  *
- * The app resolves the glyph and Common owns its usage box. Contract: A11Y-2 (named once when it
- * carries meaning, `aria-hidden` when it does not).
+ * The app resolves the glyph and Common owns its usage box. It is named once when it
+ * carries meaning, `aria-hidden` when it does not.
  */
 export const Icon = ({ source: Source, usage = "control", ariaLabel, isLoading = false }: IconProps) => {
     if (isLoading) {

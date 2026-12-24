@@ -80,7 +80,6 @@ const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADIN
  * presentation states and `data-grammar-current`; the connector line is drawn by the stylesheet.
  * Each marker is one round 20 tile (0.64.64, the step-progress design): a check, an x, the turning info dot or a grey dot; the 2px connector
  * under a done step is the success tone, under any other the separator. The title names the step; one muted meta line follows it.
- * Contract: list HIERARCHY-3, entry STATE-1 TRUTH-1 (closed presentation states, neutral default), marker A11Y-2.
  */
 export const Timeline = ({ label, items, isLoading: ownLoading, error }: TimelineProps) => {
     const isLoading = useIsLoading(ownLoading)

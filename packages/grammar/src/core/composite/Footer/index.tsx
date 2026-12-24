@@ -50,7 +50,6 @@ export type FooterProps = NoChildren & {
  * The page footer (`<footer>`, the contentinfo landmark at page level): brand, grouped link
  * directories that reflow from columns to one column at narrow widths, free content and a legal
  * row. Links are Common `Link`s of `variant="plain"` (0.37.22, the red budget: a standalone navigation link is the foreground colour, never the accent), so the current page keeps `aria-current="page"`.
- * Contract: directory HIERARCHY-3 (reflow keeps source order), link list A11Y-4 CTA-2 (named list of destinations).
  */
 export const Footer = ({ label, brand, groups = [], legal, externalHint, columns, brandPlacement = "start", linkTone = "default" }: FooterProps) => {
     const idPrefix = useId()

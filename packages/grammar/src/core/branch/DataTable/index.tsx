@@ -412,7 +412,6 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
  * `data-grammar-selected`), empty and loading states, an optional sticky header, and its own
  * horizontal scroll so a wide table never widens a 360px page. It has one flat look and is never a card: it stands under its
  * `Section` (head, `filter` row, caption) with its pager in `footer`.
- * Contract: scroll LAYOUT-3, grid FOCUS-2 STATE-1, row FOCUS-1, empty STATE-3.
  */
 export const DataTable = <Row extends DataTableRow>({
     label,

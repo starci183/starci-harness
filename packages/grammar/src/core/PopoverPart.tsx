@@ -42,7 +42,6 @@ export type PopoverPartProps = PopoverProps & { readonly stamp?: "frame" }
  * Unlike `Tooltip` (a description), a popover holds focusable content. React Aria moves focus into
  * the panel, contains Tab while open, dismisses on Escape or an outside press, and returns focus to
  * the trigger. The panel portals into the nearest Grammar root so the family scope still applies.
- * Contract: panel LAYOUT-4 BOUNDARY-6 MOTION-2 (portal, shadow, reduced motion); dialog FOCUS-3.
  */
 export const PopoverPart = ({
     trigger,

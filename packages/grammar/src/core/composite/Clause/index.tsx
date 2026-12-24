@@ -29,7 +29,6 @@ export type ClauseProps = NoChildren & {
 
 /**
  * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
- * Contract: HIERARCHY-3 (structured document prose), STATE-8 (loading skeleton parity).
  */
 const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading = false }: ClauseProps) => {
     if (isLoading) {
@@ -85,6 +84,5 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
 
 /**
  * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
- * Contract: HIERARCHY-3 (structured document prose), STATE-8 (loading skeleton parity).
  */
 export const Clause = withRegionLoading(ClauseInner)

@@ -49,7 +49,6 @@ export type ChoiceCardCell = { readonly kind: "option"; readonly index: number; 
  * answer is the danger ink only (a cell, never a danger button) and asks once more before it is chosen.
  * Keyboard: one cell is in the tab order; the arrow keys move within the grid (left and right in order, up and down by row), Home and End to the ends, Enter
  * and Space press; Escape takes back a confirmation. Each answer cell carries `aria-pressed` (true on the chosen one).
- * Contract: A11Y-2 (the check is decorative; the cell's words name it), FOCUS-1 (a visible focus ring on the cell).
  */
 export const ChoiceCard = ({ question, options, other, chosen = null, pending = null, isDisabled = false, onChoose, labels, id }: ChoiceCardProps) => {
     const cells = choiceCardCellsOf(options, other !== undefined)

@@ -164,7 +164,6 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
  *
  * Landmark rule: a page has ONE banner, and the app bar owns it. Hosted in `WorkspaceShell`'s
  * `header` slot, the shell yields (its wrapper becomes a plain `div`) so the banner is never nested.
- * Contract: menu trigger A11Y-2 STATE-7 (named glyph button, app-owned aria-expanded).
  */
 export const TopBar = ({ brand, navigation, actions, customButtons, menu, search, startInset = "page", measure = "full", subnavigation, subnavigationLabel, fit, position = "sticky", density = "default", ...headerProps }: TopBarProps) => (
     <>

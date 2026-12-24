@@ -40,7 +40,7 @@ export type DropzoneProps = NoChildren & {
  * EXT - `Dropzone`: the one upload of the core grammar (`@starci/grammar/core/ext/dropzone`). A zone with a 1px dashed edge that takes
  * files and folders by drag and drop or by its pickers, says in words why a drop was refused (too big, wrong type, too many), and lists
  * the app's uploads with a file-type icon, an info Progress bar and an inline status. Keyboard: the zone is a tab stop, Enter or Space
- * opens the picker. Contract: A11Y-1 (named, reachable), FEEDBACK-1 (every state answers in words, announced politely), FOCUS-5.
+ * opens the picker. Every state answers in words, announced politely.
  */
 export const Dropzone = ({ isLoading: own, ...props }: DropzoneProps) => {
     const isLoading = useIsLoading(own)

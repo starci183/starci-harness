@@ -33,7 +33,6 @@ export type QuoteProps = {
  * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. Drawn as a pull quote: the quote mark
  * in the accent, the words one step larger than the body, a straight accent rule on the start edge and square corners. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`) and never a replied-to chat message (that is `ReplyStrip`).
- * Contract: INSET-NESTED by `--grammar-inset-nested`, STATE-8 by `isLoading`.
  */
 const QuoteInner = ({ children, text, source, byline, isLoading = false }: QuoteProps) => {
     const isNested = useNestedQuote()
@@ -81,6 +80,5 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
  * COMPOSITE - `Quote`: words taken from a source, as a `<blockquote>`. The block is a pull quote: the quote mark
  * in the accent, the words one step larger than the body, a straight accent rule on the start edge and square corners. It is not a surface: no shadow, no outline and no action, so it stands in a pane, a card or a
  * drawer without nesting a surface in a surface. Use it to show what was said or stored, never an outcome (that is `Alert`).
- * Contract: INSET-NESTED by `--grammar-inset-nested`, STATE-8 by `isLoading`.
  */
 export const Quote = withRegionLoading(QuoteInner)

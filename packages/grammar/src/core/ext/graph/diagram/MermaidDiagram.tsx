@@ -1057,7 +1057,6 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
  * Mermaid tooltip `click O call note() "..."`, its tech, port and tables); pressing it keeps the card open. Loading keeps the canvas box with a Skeleton; a
  * source Mermaid refuses is an error inside the same region, the title then the source as code. A visually hidden text version (the nodes and links, or
  * the messages in order) follows the canvas. Import `@starci/grammar/core/ext/graph.css` once.
- * Contract: overflow OVERFLOW-4; loading and failure keep the anatomy STATE-8.
  */
 export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "This diagram could not be drawn.", sourceLabel, isLoading = false, tones, messageTones, edgeTones, legend, icons, caption, labels }: MermaidDiagramProps): ReactElement => {
     const frame = useRef<HTMLElement | null>(null)

@@ -59,7 +59,6 @@ const nameProps = ({ label, badge, badgeLabel, badgeMax }: Place): { readonly "a
  *
  * The sheet is a bottom `Drawer` holding a `Sidebar presentation="drawer"` of the places, so a place has one look in the drawer, the rail
  * and the sheet, and its count takes the same tones.
- * Contract: FE-APP-SHELL-4 (compact navigation), A11Y-2 (every place has a name), `aria-current` on the current place.
  */
 export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps) => {
     const places = items.length + (more === undefined ? 0 : 1)

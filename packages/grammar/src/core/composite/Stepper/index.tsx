@@ -85,7 +85,6 @@ export type StepperProps = MarkerStepperProps | BarStepperProps
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
  * (darker grey after a completed step); when they do not all fit whole it names only the current step.
- * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 const StepperInner = (props: StepperProps) => {
     if (props.kind === "bar") return <StepperBar {...props} states={props.steps.map((_, index) => stepStateFor(props.steps, props.currentStepId, index))} />
@@ -271,6 +270,5 @@ const StepperMarkers = ({
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
  * (darker grey after a completed step); when they do not all fit whole it names only the current step.
- * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 export const Stepper = withRegionInert(StepperInner)

@@ -63,7 +63,6 @@ export type LinkProps = (TextLinkContent | MediaLinkContent) & {
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 const LinkInner = ({
     children,
@@ -132,6 +131,5 @@ const LinkInner = ({
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 export const Link = withRegionInert(LinkInner)

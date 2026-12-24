@@ -12,9 +12,6 @@ export type StateMarkProps = {
 
 /**
  * Draw the check mark used by successful neutral states by composing `IconTile` inside `MarkerContext` (A13-02).
- *
- * Contract: STATE-1 (the carrier is chosen from the named state through `treatmentFor`) and A11Y-2
- * (the mark is decorative, so it is always `aria-hidden`; the state's words carry the meaning).
  */
 export const StateMark = (props: StateMarkProps) => {
     const treatment = treatmentFor(props.state)
