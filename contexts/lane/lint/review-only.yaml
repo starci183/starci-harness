@@ -1,0 +1,8 @@
+ask: "Which facts does a reviewer look for because no check asks?"
+rows:
+  - { when: the pins of an app, then: "the harness gate does not compare them; `starci app check` does, with the copy `@starci/hfs` bundles" }
+  - { when: a published contract, then: whether an older copy of it is pinned (R177) }
+  - { when: a published package, then: whether the change stands in its CHANGELOG }
+  - { when: a change of the interface, then: whether the gallery has its shot (R395) }
+  - { when: a folder a task touches, then: whether a concept covers it }
+held: [review]

@@ -1,0 +1,6 @@
+ask: "Does work on `dev` wait for a release, or a release for `dev`?"
+answer: Neither. They share no checkout and no lock.
+rows:
+  - { when: "`dev`", then: "each lane lands itself, harness packages come from the local registry, the dev stack follows by the sync" }
+  - { when: prod, then: "one fixed commit on `main`, packages from npm, the full checks, staging before prod" }
+see: [release/dev-sync/what-it-does, release/deploy/promotion]

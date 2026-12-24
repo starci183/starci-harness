@@ -1,0 +1,4 @@
+ask: "How does a process of the stack start that is not needed always?"
+answer: >-
+  `starci app stack up --with <name>`, for each process the declaration marks `onDemand: true`, such as the gallery. Without it, only the processes
+  of every day start.

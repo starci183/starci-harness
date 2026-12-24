@@ -1,0 +1,5 @@
+ask: "Where is an exception to a harness check written?"
+answer: >-
+  Only in `lane/data/loosening` or `lane/data/security`, never beside the code. They name files of the harness repository; a run over an app has
+  none, and an app has no file of its own for them. An exception that covers nothing any more is a finding.
+held: [EXCEPTION_STALE, EXCEPTION_KIND_REFUSED]

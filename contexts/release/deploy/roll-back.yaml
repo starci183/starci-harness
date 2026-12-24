@@ -1,0 +1,6 @@
+ask: "How do I take a release back?"
+answer: >-
+  `starci app stack rollback --env <env>/<stack>`, for Swarm and for k3s; it redeploys the previous accepted release from its own record, or the one
+  `--release` names. Services come back, data never does.
+held: ["STACK_ROLLBACK_CONTRACT: a contract migration ran since; only the owner passes `--data-acknowledged`, from their machine"]
+see: [project/stacks/rollback, release/migration/way-back]

@@ -1,0 +1,5 @@
+ask: "What does the CI of an app with a distribution install itself?"
+answer: >-
+  helm, kubeconform, terraform and shellcheck: the managed workflow does not install them yet. Without one of them CI is red; on a desk it is a
+  warning.
+held: [R453]

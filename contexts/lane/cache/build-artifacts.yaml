@@ -1,0 +1,6 @@
+ask: "Does the output of a dev server or a build change a verdict?"
+answer: >-
+  No. What git ignores and no declared code generation wrote is no input: `.next/types`, `next-env.d.ts`, a `dist`. An app that relies on types a
+  framework generates declares them in a tracked file.
+why: "A clean checkout has none of them, so a verdict that read them would hold only here."
+held: ["`packages/hfs/runtime/scripts/hfs/program-artifacts.mts`"]

@@ -1,0 +1,13 @@
+ask: "What does the Master Plan of a project hold?"
+answer: >-
+  `.starcistacks/master-plan.yaml`, schema `starci/master-plan`: `layers`, exactly nine in a fixed order, and an optional `project`. The scaffold
+  writes the skeleton with nothing decided. A decision changes in this file first, then in the code, and a later layer never contradicts an earlier
+  one.
+why: >-
+  Nine fixed layers put the same questions in the same place, and a rule as data can be handed to the task it binds and matched to the gate that
+  holds it.
+held:
+  - "R449: HFS_MASTER_PLAN_INVALID for another shape, a repeated rule id or an unknown hfs rule; HFS_MASTER_PLAN_MISSING only warns"
+  - "review: whether a decision is right"
+paths: [<app>/.starcistacks/master-plan.yaml]
+code: PROJECT-MASTER-PLAN-1

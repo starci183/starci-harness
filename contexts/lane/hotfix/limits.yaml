@@ -1,0 +1,5 @@
+ask: "What may a hotfix change?"
+answer: >-
+  Any kind of file of one repository, a migration, a lockfile and a schema too, within the number of files and lines `lane/data/hotfix` allows. A
+  larger change is a lane.
+held: [HOTFIX_SCOPE]

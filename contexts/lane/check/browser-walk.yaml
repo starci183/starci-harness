@@ -1,0 +1,6 @@
+ask: "How is a screen walked by a machine?"
+answer: >-
+  With `starci uat run`, in the image and the bounds of `lane/data/uat`, on `127.0.0.1` with each port named by `--forward`, never
+  `host.docker.internal` or an address of the network, so cookies, CSRF and redirects behave as on the host. A test account reaches the script by
+  the name of a variable (`--env`); it is never in the script, a log or a picture.
+see: [cli/README.md]

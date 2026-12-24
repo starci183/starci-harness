@@ -1,0 +1,8 @@
+ask: "What does raising a dependency run again?"
+answer: Only what read it.
+rows:
+  - { when: "`@starci/hfs`", then: "the structure, secrets, boot and database checks" }
+  - { when: "a lint package, Prettier, Jest, TypeScript", then: the family that uses it }
+  - { when: a library, then: "the programs, specs and builds that loaded it" }
+  - { when: "the CLI, or the pin list of the canon", then: nothing of the cache }
+held: ["`packages/hfs/cache/fingerprint.mts`"]

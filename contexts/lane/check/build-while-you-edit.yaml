@@ -1,0 +1,3 @@
+ask: "Which build may a lane make before its gate?"
+answer: Only the one that publishes a package edit to the local registry.
+see: [package]

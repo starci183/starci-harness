@@ -1,0 +1,5 @@
+ask: "What does a lane look at before every commit?"
+answer: >-
+  `git diff --cached --stat`: only its own paths are in it. In a checkout another agent shares it commits through an index of its own
+  (`GIT_INDEX_FILE`), never the shared one.
+held: [review]

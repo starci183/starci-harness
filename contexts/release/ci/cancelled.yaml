@@ -1,0 +1,5 @@
+ask: "Which runs does a newer push cancel?"
+answer: >-
+  Every run of the same branch or pull request. Never one that deploys or publishes: a tag, `stack-deploy.yml`, a desktop release and the harness's
+  `publish.yml` run to their end.
+why: A half-made deploy is worse than a late one. A cancelled run is neither green nor red.

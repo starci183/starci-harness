@@ -1,0 +1,7 @@
+ask: "What does the fast level judge?"
+answer: >-
+  Every gate that only reads files (the hfs rules, secrets, format, database, declarations, managed files), the pins, the types with their code
+  generation and package builds, and the unit specs the diff reaches. It names what it leaves out. The command is `starci app check --env prod
+  --level dev`.
+why: The types and the lane's own tests are the two heavy gates whose red breaks `dev` for everybody at once.
+held: ["`packages/hfs/cache/fast-level.mts`"]

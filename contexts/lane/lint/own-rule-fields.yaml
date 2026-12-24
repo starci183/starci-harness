@@ -1,0 +1,6 @@
+ask: "What does the manifest say about each own rule?"
+answer: >-
+  Its `id`, its finding `code`, `severity` (`error` or `warning`), `doc` (a file below `ext/` or a link), `appliesTo` (globs from a named folder)
+  and exactly one engine. A check has `id`, `run` and `why`. The manifest also names `api`, the version of the extension API it is written for;
+  `starci app check` refuses another one.
+held: [HFS_EXT_API_MISMATCH, "`packages/hfs/runtime/scripts/lib/project-ext.mts`"]

@@ -1,0 +1,2 @@
+ask: "How is an automatic deploy stopped?"
+answer: Set `STARCI_DEPLOY_PAUSED=true` in the GitHub Environment of the unit. The job then ends green with a notice; a dispatch still deploys.

@@ -1,0 +1,5 @@
+ask: "From where does an app know its own version when it shows it?"
+answer: >-
+  From a value the deploy sets, never from the root `package.json` in the image: the release number is no part of the key, so a reused image holds
+  the old one.
+held: [review]

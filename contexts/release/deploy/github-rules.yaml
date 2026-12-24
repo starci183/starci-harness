@@ -1,0 +1,7 @@
+ask: "How are `main`, the tags and the Environments of an app protected?"
+rows:
+  - { when: "`main`", then: "no force push, no deletion, only the owner and the release; a pull request needs `verdict`" }
+  - { when: tags `v*`, then: "made by the same, never moved or deleted" }
+  - { when: each GitHub Environment, then: only refs `v*` }
+held: [review]
+see: [project/stacks/github-environment]

@@ -1,0 +1,5 @@
+ask: "What does it mean when a step did not complete?"
+answer: >-
+  No verdict, neither green nor red: the process was held back, killed or only measured for its memory. The run cannot be green; run it again, and
+  read the step that names the cause.
+held: [HFS_NODE_INCOMPLETE, HOST_HELD, HEAVY_DEFERRED, HEAVY_MEASURED]

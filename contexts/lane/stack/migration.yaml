@@ -1,0 +1,3 @@
+ask: "How does the migration of a lane reach the shared database?"
+answer: The dev sync applies it once the lane has landed. It is additive.
+see: [release/migration/shape]

@@ -1,0 +1,7 @@
+ask: "May an own runner use the Docker of its host?"
+answer: >-
+  Never: membership of the `docker` group is root on that host. The runner is a user of its own with an empty home and a rootless Docker. Only so
+  may it share a server with an app's stack, in a slice with a ceiling.
+why: "The machine outlives the job, unlike a hosted one."
+held: [review]
+see: [machine]

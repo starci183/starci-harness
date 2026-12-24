@@ -1,0 +1,8 @@
+ask: "Where do I start with a red CI?"
+do:
+  - "`gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it."
+  - "Run the same gate here: `starci app check --gate <name>`, or the whole."
+  - >-
+      Mend the cause in a lane; never lower the gate, and never rerun a job in the hope that it turns green, unless its log shows a failure of
+      the network.
+see: [lane/land/red-dev, release/image/retry, lane/lint/gate-off]

@@ -1,0 +1,5 @@
+ask: "What does a task's contract say beside the change itself?"
+answer: >-
+  The setup commands it needs, such as the generation of types or catalogs, which run before the check. That is its author's duty: a clean verify
+  only shows their absence as a red check.
+held: [review]

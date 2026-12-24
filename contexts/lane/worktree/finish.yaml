@@ -1,0 +1,11 @@
+ask: "What does a lane do at its end?"
+do:
+  - "Stop every process it started, by the pid it recorded."
+  - "Leave the folder. `kept: pid <n> ... works there` after a landing is nearly always the agent's own shell."
+  - Run `starci lane remove <worktree> --execute` from outside it. The branch stays.
+  - "When it changed a screen, look at it on the running dev stack with real data."
+  - >-
+      Report what landed (the sha on `dev`), what is open and what needs the owner; the worktree is gone, or the report says why it is not. A
+      changed screen without that look is reported "chưa xem trên dev", never as done.
+held: [review]
+see: [media/ui-change/look-on-dev, lane/worktree/processes]

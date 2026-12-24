@@ -1,0 +1,6 @@
+ask: "What is different when a lane lands on the integration branch?"
+answer: >-
+  The gate merges `origin/<branch>`, the landing takes the lock of that branch, and no dev sync is marked and no dev line of the harness is
+  published. All else is the landing on `dev`, its checks at the fast level included.
+held: ["`cli/src/core/lane/land-direct.ts`"]
+see: [lane/land/landing]

@@ -1,0 +1,2 @@
+ask: "May I edit files while a check runs?"
+answer: "Yes. A file that changed under it gets no record, and the next run judges it again, with what imports it."

@@ -1,0 +1,7 @@
+ask: "Which choices does an app make once for the whole project?"
+answer: >-
+  Those of `hfs.json`: its sides, the contract and the boot entry of each api app, the grammar of the front end, its documentation sites and its
+  policy profile. A value for `edition` is ignored with a warning (`HFS_EDITION_DEPRECATED`), because an app has one edition.
+held: [R212, R452]
+paths: [<app>/hfs.json]
+see: [contexts/hfs/README.md, code/be/transport/files, BE-INJECTION-6, grammar, project/docs, project/business-repo, project/desktop]

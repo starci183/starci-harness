@@ -1,0 +1,7 @@
+ask: "How do I release an app by hand?"
+do:
+  - "`starci app auto-release` without `--execute` says what it would release."
+  - "`starci app check --release` on a clean `HEAD` runs every row of the release; `--execute` writes the record and the tag."
+  - "`starci app release push --execute` pushes `main` and the tag through the push hook, never by force."
+  - "To release a fixed commit while `dev` goes on, do it in a worktree of that commit, never in the dev checkout."
+see: [release/train/cut]

@@ -1,0 +1,5 @@
+ask: "How does one app publish several images?"
+answer: >-
+  Each entry of `deploy.images` names its `image` and its `buildArgs`; the Dockerfile is built once for each different set of values. Names with the
+  same values are one build.
+held: [R294]

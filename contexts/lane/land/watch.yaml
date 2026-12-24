@@ -1,0 +1,6 @@
+ask: "Who waits for the CI of a landing?"
+answer: >-
+  Nobody: a detached watcher follows the runs of the pushed commit, at most `ciWatch.minutes`, and writes the verdict into the lane's status and
+  `<lanes>/_land-status/_dev-ci/<sha>.json`. It tells the coordinator's session of a red one, and starts the release of an app after a green one. It
+  never reverts anything.
+see: [lane/land/red-dev, release/train/app-release, lane/land/verdict]

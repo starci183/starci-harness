@@ -1,0 +1,5 @@
+ask: "What happens when an automatic release turns red?"
+answer: >-
+  It refuses `APP_RELEASE_AUTO_RED`, pushes nothing past the red step, and tells the owner's channel as a failure to mend, never as a question. It
+  is mended in a lane on `dev`, and the next green `dev` releases.
+see: [lane/land/red-dev]

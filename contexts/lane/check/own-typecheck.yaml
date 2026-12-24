@@ -1,0 +1,2 @@
+ask: "How is one package typechecked?"
+answer: Against its own `tsconfig.json`. The root of a workspace is never checked as one project.

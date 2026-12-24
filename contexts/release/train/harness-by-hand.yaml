@@ -1,0 +1,3 @@
+ask: "What if CI cannot run the harness train?"
+answer: >-
+  `starci release promote` without `--execute` says what it would do, and `starci release push --execute` on a workstation is the step in its place.

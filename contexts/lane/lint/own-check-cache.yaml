@@ -1,0 +1,5 @@
+ask: "When is the verdict of a project's own check reused?"
+answer: >-
+  Only when it declares what it reads: `reads`, tracked files or folders, and `refs`, published refs it compares with. A check that reads anything
+  untracked, or the network, declares neither and runs each time.
+see: [lane/cache/what-is-reused]

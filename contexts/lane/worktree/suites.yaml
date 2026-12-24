@@ -1,0 +1,5 @@
+ask: "Which tests does a lane write and run?"
+rows:
+  - { when: a new unit spec, then: only one the change needs to be proven; the existing ones stay green }
+  - { when: "integration, e2e and contract suites", then: only when the task asks for them (R12) }
+see: [lane/check/while-you-edit, lane/lint/lint-or-test]

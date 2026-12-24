@@ -1,0 +1,6 @@
+ask: "Is an unchanged image built again?"
+answer: >-
+  No. Each build has a key made of what its Dockerfile reads: the copied files, the base digests, the build arguments, the platforms. When the
+  registry holds that key, the image only gets its new names.
+held: ["`packages/hfs/cache/artifact-key.mts`"]
+see: [release/image/key-moves, release/image/rebuild]

@@ -1,0 +1,6 @@
+ask: "What is a lane?"
+answer: >-
+  One session that works one branch `lane/<lane>` in a worktree of its own, cut from `dev` or from the integration branch. Many lanes share one host
+  and one lanes folder; every step that has to agree with other lanes is a verb of `starci lane`, so no lane writes a lock or a landing script of
+  its own.
+see: [lane/branch/app-branches, lane/branch/integration-branch]

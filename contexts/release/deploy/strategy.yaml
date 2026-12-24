@@ -1,0 +1,4 @@
+ask: "How are the old and the new version of a service swapped?"
+answer: "Rolling, by health: the new one starts first; a service that mounts a volume of one host stops first. No blue and green."
+why: "Swarm has no switch of traffic, and on one server a second stack doubles the memory."
+held: [R266]

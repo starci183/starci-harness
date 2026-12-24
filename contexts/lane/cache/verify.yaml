@@ -1,0 +1,5 @@
+ask: "What proves that the committed records are right?"
+answer: >-
+  `cache-verify.yml`, every night on the default branch and by dispatch on any branch: every verdict is computed again without the cache, and a
+  record that differs turns it red. A run that was cancelled says nothing.
+held: ["`packages/hfs/release/cache-verify-lock.mts`"]

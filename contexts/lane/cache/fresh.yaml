@@ -1,0 +1,4 @@
+ask: "When do I use `--fresh`?"
+answer: >-
+  Only for a cache I suspect of being wrong: it judges everything again and rewrites the records. `--fresh-gate <family>` does it for one family.
+  The nightly verify runs so, and the full gate after a red verify; daily work never does.

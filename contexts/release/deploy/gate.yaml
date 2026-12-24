@@ -1,0 +1,6 @@
+ask: "What must be green before a unit is deployed?"
+answer: >-
+  Every required job of that commit's CI, read by `starci app stack deploy --ci-run` from the run itself, so skipping a job in a workflow gains
+  nothing. A job of a gate the app declares off is not required; `plan`, `fast`, `build`, `verdict` and the images always are.
+held: [CI_NOT_GREEN]
+see: [release/ci/verdict, lane/lint/gate-off]

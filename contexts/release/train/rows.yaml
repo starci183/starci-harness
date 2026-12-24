@@ -1,0 +1,5 @@
+ask: "Which rows does a release run itself?"
+answer: >-
+  Those the app check does not judge: the app's own rows, the scan of the main Sonar project, the CI evidence, the npm pins, the render of the prod
+  stack and the state of the tag. A row the check has judged on the same commit is taken over and marked `REUSED`.
+see: [lane/cache/red-verify, lane/check/full-level]

@@ -1,0 +1,5 @@
+ask: "How does an app get its first cache?"
+answer: >-
+  By its first run, which judges everything. The scaffold writes none, its first commit is pushed as it is, and the records are the first commit on
+  `dev`.
+see: [lane/branch/first-push]

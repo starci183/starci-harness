@@ -1,0 +1,6 @@
+ask: "How does a release go from staging to prod?"
+answer: >-
+  Unit by unit and as the same image: `staging/<stack>` deploys and its journeys are verified, then `prod/<stack>` takes the same digest. A stack
+  without a staging unit skips that step; no other stack's stands in for it.
+why: A build that differs between the two proves nothing about prod.
+see: [project/web-image/web-runtime-config, project/stacks/partial-stack]

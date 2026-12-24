@@ -1,0 +1,7 @@
+ask: "How does the harness reach `main`?"
+answer: >-
+  By itself, a train at a time: a green `ci` of `dev` starts `promote.yml`, which runs `starci check --release` on the tip, commits its records and
+  fast-forwards `main`. Then `publish.yml` publishes every raised version from the tarballs CI tested, and brings `main` back into `dev`.
+why: "A train takes along all that landed while the one before it ran, and a red tip is never released."
+held: ["`cli/src/core/release/promote.ts`", "`.github/workflows/promote.yml`"]
+see: [lane/branch/harness-branches, lane/land/version-of-a-package, package/registry/npm-publish]

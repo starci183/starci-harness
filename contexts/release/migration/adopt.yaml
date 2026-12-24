@@ -1,0 +1,5 @@
+ask: "What if a database was migrated by hand before?"
+answer: >-
+  It has tables and no ledger. Declare `database.databases.<name>.adopt.appliedThrough`, the last migration it has; the first run records the chain
+  up to there and runs none of it.
+held: [DB_ADOPT_HISTORY_MISMATCH]

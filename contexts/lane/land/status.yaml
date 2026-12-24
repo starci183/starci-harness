@@ -1,0 +1,5 @@
+ask: "Where does it say whether a lane has landed?"
+answer: >-
+  In `<lanes>/_land-status/<lane>.json`: `landed` with the `sha` on `dev`, the `migrations` it added, the branch (`into`) and the verdict of its
+  `ci`.
+see: [lane/worktree/lanes-folder]

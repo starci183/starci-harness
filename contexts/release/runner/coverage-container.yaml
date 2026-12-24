@@ -1,0 +1,2 @@
+ask: "What if an own runner cannot run the coverage uploader?"
+answer: "Set `ci.runner.containerizedCoverage: true`: the coverage job then runs in the pinned Node image, and the tests stay on the runner."

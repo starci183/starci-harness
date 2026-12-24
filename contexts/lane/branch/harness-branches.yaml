@@ -1,0 +1,8 @@
+ask: "Which branches does the harness repository have?"
+answer: >-
+  Two: `dev`, where finished harness work lands and is used on this machine, and `main`, what npm serves. `main` is always an ancestor of `dev` and
+  moves only by the release train. Lanes fork from `origin/dev` and land as an app's do, judged by the harness profile. Which of the two its
+  checkout stands on is the owner's choice; no verb switches it.
+held: [review, "the ruleset of `main`: no force push, no deletion"]
+see: [release/train/harness-train, lane/check/harness-gate]
+code: PROJECT-BRANCH-3

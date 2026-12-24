@@ -1,0 +1,5 @@
+ask: "By which name does a deploy know an image?"
+answer: >-
+  By its digest alone, `<service>=<repository>@sha256:<digest>`. The tags `sha-<commit>` and `v<version>` are for people; no moving tag such as
+  `production` exists.
+held: [HFS_RELEASE_TAG_MISMATCH]

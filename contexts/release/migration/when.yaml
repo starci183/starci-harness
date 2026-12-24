@@ -1,0 +1,5 @@
+ask: "When do the migrations of a deploy run?"
+answer: >-
+  The adding ones before the services change, the contract ones after the release is accepted. Both run inside the database's own container, so CI
+  holds no address of the database.
+see: [release/deploy/phases, release/migration/external]

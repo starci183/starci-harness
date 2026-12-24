@@ -1,0 +1,4 @@
+ask: "Where do I see what a check spent its time on?"
+answer: >-
+  In the table of steps at its end: how long each took, how much of it waited for memory, its peak, what was reused. The last runs stand in
+  `runs.jsonl` of the tool cache.

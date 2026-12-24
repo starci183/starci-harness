@@ -1,0 +1,4 @@
+ask: "How does a unit get a human gate?"
+answer: >-
+  `deploy.approval: reviewers`, with the reviewers set in its GitHub Environment. GitHub's free plans refuse reviewers on a private repository, so
+  there the pause and the list `deploy.dispatch.actors` do it.

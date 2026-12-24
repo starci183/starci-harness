@@ -1,0 +1,7 @@
+ask: "What does the CI of the harness run?"
+rows:
+  - when: "`dev`, and a pull request into it"
+    then: "the fast level: the light gates, and the packages the change reaches; no Sonar and no lint of the CLI"
+  - { when: "`main`", then: "the full level, whose tarballs `publish.yml` ships" }
+held: ["`.github/workflows/ci.yml`"]
+see: [lane/check/harness-gate]

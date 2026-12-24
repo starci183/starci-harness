@@ -1,0 +1,6 @@
+ask: "Is the database copied before a migration?"
+answer: >-
+  Yes, when one waits: encrypted, with its receipt, and decrypted once on the manager as a proof, or the deploy is refused. The copy stays on the
+  manager; taking it off the host is the owner's.
+held: [the `STACK_DEPLOY_BACKUP_*` codes]
+see: [project/data/backup-job]

@@ -1,0 +1,4 @@
+ask: "How is a red nightly verify cleared for a release?"
+answer: >-
+  By a newer green one of the default branch, or by a green one for the commit to release: dispatch `cache-verify.yml` on the branch that holds it.
+held: [HFS_CHECK_CACHE_VERIFY_LOCKED]

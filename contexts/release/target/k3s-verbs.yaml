@@ -1,0 +1,5 @@
+ask: "Which commands does a k3s unit know?"
+answer: >-
+  Those `starci app stack --help` lists for it: render, preflight, deploy, verify, status, rollback, seed, rotate-login, run-command. A Swarm verb
+  refuses `STACK_K3S_UNSUPPORTED`. A deploy is one atomic `helm upgrade`, which goes back by itself when a hook or a workload fails.
+held: ["`packages/hfs/stack/k3s.mts`"]

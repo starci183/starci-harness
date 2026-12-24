@@ -1,0 +1,9 @@
+ask: "To which registry do the images of a project go?"
+rows:
+  - when: one project's images and charts
+    then: "private, `registry.starci.org/<project>/...`, declared in `images.registry` with the names of its push and pull secrets"
+  - when: what more than one project uses
+    then: "public, `ghcr.io/starci183/<name>` and `oci://ghcr.io/starci183/charts/<name>`, so a customer pulls it without a login"
+why: "Known gap: without `images.registry` the workflows fall back to ghcr.io and nothing refuses it."
+held: ["R294: STACKS_IMAGES_REGISTRY_INVALID"]
+paths: [<app>/.starcistacks/application-stacks.yaml]

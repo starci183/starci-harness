@@ -1,0 +1,7 @@
+ask: "When does the harness train release nothing?"
+rows:
+  - { when: "`dev` moved past the commit", then: the train of the newer tip does it }
+  - { when: "`main` holds commits `dev` lacks", then: "they are brought back first, and the green `ci` of that `dev` starts the next train" }
+  - { when: "`dev` holds nothing new but check records", then: nothing to release }
+  - when: "the full check is red, `RELEASE_PROMOTE_RED`, or a version, a pin or a peer range does not fit"
+    then: refused and reported as a failure to mend

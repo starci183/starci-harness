@@ -1,0 +1,3 @@
+ask: "Does a front end need an image of its own?"
+answer: "No, it may be hosted without one. The back end always has one."
+held: [slot `repo.app-image`]

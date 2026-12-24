@@ -1,0 +1,7 @@
+ask: "How does a harness change reach the apps on this machine before npm?"
+answer: >-
+  Each landing that changed a published package publishes the dev line to the local registry: `X.Y.Z-dev.N` of every changed package and of every
+  one that pins it, exact among each other. The setting `devSync.local` then names those versions, and every app's dev checkout is synced. No
+  committed file changes, so `dev` never holds a `-dev` pin.
+held: ["`starci npm publish-dev`"]
+see: [release/dev-sync/local-packages, package/registry/route]

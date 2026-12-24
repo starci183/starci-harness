@@ -1,0 +1,11 @@
+ask: "When is a verdict reused?"
+answer: While everything its check read is unchanged.
+rows:
+  - { when: "it judges one file by itself (format, secrets, markers, stylelint)", then: the hash of that file }
+  - when: "it judges a file with the types it sees (ESLint), or a spec with what it loads"
+    then: "the closure of what they import, and the packages they loaded"
+  - { when: "it judges a whole program or side (types, architecture, boot proof, a build)", then: every input of that side or program }
+  - when: "it reads the clock, a service, the network, git's state or a list of the tree (audit, integration and e2e, managed files, slots)"
+    then: never
+held: ["`packages/hfs/cache/`", "`check-cache-determinism.spec.mts`"]
+see: [lane/cache/invalidated-by, lane/cache/machine-local]

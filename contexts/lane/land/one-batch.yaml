@@ -1,0 +1,5 @@
+ask: "How do many ready lanes land together?"
+answer: >-
+  `starci lane batch --push --land`: one merge commit a lane on one branch, one version bump for each changed package, one gate, and a red batch is
+  halved until the failing lanes stand alone. It is off until `devSync.laneBatch.enabled` of the machine's settings is true.
+held: ["`cli/src/core/lane/batch.ts`"]

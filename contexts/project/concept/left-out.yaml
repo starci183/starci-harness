@@ -1,0 +1,4 @@
+ask: "What never stands in a concept?"
+answer: >-
+  History, a log of decisions, progress, status or a file path: they go stale with every commit and bury what stays true. History is in git; a
+  question that awaits the owner is in the result of its task.

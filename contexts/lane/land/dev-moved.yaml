@@ -1,0 +1,4 @@
+ask: "What is checked again when `dev` moved after the gate?"
+answer: >-
+  Only the types of the merged tree, and the package versions of a harness lane. The whole gate never runs twice; when `dev` stands still, nothing
+  is checked again.

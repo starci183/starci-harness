@@ -1,0 +1,7 @@
+ask: "Which verdicts are kept but never committed?"
+answer: >-
+  Those that depend on more than the commit: the database rules and drift, measured from what this checkout has fetched of `main`; the nivoos
+  package checks; a project check that names `refs`; the scan against the Sonar server. They stay in the tool cache of this machine, and CI judges
+  them each time.
+why: "Two checkouts of one commit write the same bytes, or the committed cache would never come to rest."
+see: [lane/cache/build-artifacts]

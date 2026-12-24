@@ -1,0 +1,2 @@
+ask: "How do I force every image to be built again?"
+answer: Run `ci.yml` by hand on the `release/candidate-*` ref with `force_rebuild`.

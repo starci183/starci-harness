@@ -1,0 +1,5 @@
+ask: "How do I check an app?"
+answer: >-
+  `starci app check`, with no selector: every gate, against the cache, with what the app's CI runs besides. Run `npm ci` first when a pin moved, so
+  the install matches the pins. It is the one command; there is no lint verb of its own.
+see: [lane/app-check/env, lane/app-check/one-gate, lane/cache/what, lane/app-check/reads-ci]

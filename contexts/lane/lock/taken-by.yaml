@@ -1,0 +1,5 @@
+ask: "Who takes the locks?"
+answer: >-
+  The verbs themselves: `npm ci`, `npm install`, `lane gate` and the landing. By hand a lane takes only the stack, `starci lane lock stack --
+  <command>`, for exactly the life of that command. A script of an app calls `starci npm ci`, `npm install`, `npm run` or `npm exec`, so its locks
+  and its memory are booked too.

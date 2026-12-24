@@ -1,0 +1,4 @@
+ask: "How do I run a part of the app check?"
+answer: >-
+  With `--gate <name>`, repeated for several, and `--side be|fe|packages` for the lint of one side. It judges those alone and gives no verdict on
+  the cache or on the parity with CI. The jobs of CI use it; an agent that wants a verdict runs the whole.

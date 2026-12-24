@@ -1,0 +1,8 @@
+ask: "Where do I read what was deployed and what runs?"
+rows:
+  - when: "`starci app stack status --env <env>/<stack>`"
+    then: "what runs against the accepted release: `rolled back by swarm`, `updated outside a release`"
+  - { when: "`/srv/<stack>/deploys/<attempt>.json` on the manager", then: "one attempt: who or what started it, its phases, its outcome" }
+  - { when: "`releases/<id>/release.json` there", then: "one release, with every image by digest" }
+held: ["`packages/hfs/stack/journal.mts`", "`packages/hfs/stack/status.mts`"]
+see: [release/target/k3s-gaps]

@@ -1,0 +1,16 @@
+ask: "How is an app moved off `.starciwork`?"
+answer: "This is what an app does that `starci app check` refuses `HFS_STARCIWORK_FORBIDDEN`, because its Work is still in `.starciwork/`."
+do:
+  - >-
+      Move `concepts/`, `brand/` and `master-plan.yaml` to `.starcistacks/`, names kept, and `prompts/` to `.starcistacks/writing/`. Where a
+      file is there already with other content, read both and merge them.
+  - Turn each link to `../prompts/` into `../writing/`.
+  - >-
+      Carry what `workspace.yaml` says beyond the project's name and sides into the README or a concept, then delete it with `.gitignore` and
+      `evidence/look/`.
+  - "Of anything else, turn what is still true into a concept and delete the rest."
+  - "Correct every path that names the old folder: README, code, scripts, comments, `.dockerignore`, `.prettierignore`."
+  - Delete `.starciwork/`.
+never: ["an edit of a landed migration that names the folder in a comment: it is immutable"]
+held: [R212]
+see: [every-task]

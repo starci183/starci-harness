@@ -1,0 +1,3 @@
+ask: "How do I see which rules no machine holds?"
+answer: They say `review` under `held`. No list of them is kept beside the rules.
+see: [lane/lint/review-only]

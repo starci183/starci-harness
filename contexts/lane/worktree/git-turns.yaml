@@ -1,0 +1,5 @@
+ask: "What if two processes add or remove worktrees at once?"
+answer: >-
+  The CLI runs `git worktree add`, `remove` and `prune` one at a time per repository, since git fails on a folder another git is still writing. A
+  wait that lasts too long fails `WORKTREE_TURN_BUSY` with the pid that holds the turn. A git typed by hand takes no turn.
+held: ["`cli/src/core/worktree/worktree-turn.ts`"]

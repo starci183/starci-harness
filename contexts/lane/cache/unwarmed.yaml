@@ -1,0 +1,2 @@
+ask: "Is a run red because its records are not committed yet?"
+answer: "No. `HFS_CHECK_CACHE_UNWARMED` is information: the run judged everything and wrote what was missing. CI would only compute it again."

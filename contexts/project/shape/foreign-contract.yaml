@@ -1,0 +1,5 @@
+ask: "How does a front end read the contract of a back end in another repository?"
+answer: >-
+  As a pinned copy of that repository's committed contract file, kept in the app and refreshed by a command, never typed by hand. Known gap: no
+  slot, command or check holds this yet.
+held: [review]

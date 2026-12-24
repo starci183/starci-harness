@@ -1,0 +1,4 @@
+ask: "What if the app check itself is wrong?"
+answer: "It is mended in the harness: a false finding, a path it breaks on. Never by a workaround in the app."
+held: [review]
+see: [update]

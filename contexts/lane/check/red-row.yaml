@@ -1,0 +1,3 @@
+ask: "What do I run again after a red check?"
+answer: The affected rows and what depends on them. A green row whose inputs have not changed stays green.
+held: [review]

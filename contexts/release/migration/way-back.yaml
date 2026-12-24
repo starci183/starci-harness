@@ -1,0 +1,5 @@
+ask: "How is a migration undone?"
+answer: >-
+  Not by a down migration: an app has none. The backup made before it is the way back, and restoring it waits for the owner's yes, asked with the
+  time of data it loses.
+held: [review]

@@ -1,0 +1,11 @@
+ask: "What does a concept of a product hold?"
+answer: >-
+  One topic of what stays true across the whole source: the words it defines, the shapes of its data, how its things are named, the business rules
+  it keeps, and the folders that hold them. It is Markdown without a schema, `.starcistacks/concepts/<topic>.md`, at most about sixty lines.
+why: >-
+  An agent that opens the code first rebuilds the words and rules from the files it happened to read, and two agents rebuild them differently. A
+  short page a topic, read first, gives every reader the same frame.
+held: [review]
+paths: [<app>/.starcistacks/concepts/**]
+see: [project/work/read-first]
+code: PROJECT-WORK-7

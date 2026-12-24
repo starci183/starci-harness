@@ -1,0 +1,5 @@
+ask: "How is a command or a lock holder that must stop ended?"
+answer: >-
+  As a last resort, `starci lane kill <id>`: it prints what it would end, and `--execute` ends that process tree, drops the row and logs the
+  evidence. A waiting command names the id of each row it waits for. Never the work of a live lane you were not asked to stop.
+held: ["LANE_KILL_REUSED: the pid runs another program now", "LANE_KILL_UNPROVEN: its start cannot be matched"]

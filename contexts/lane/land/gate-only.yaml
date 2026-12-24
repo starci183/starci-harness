@@ -1,0 +1,2 @@
+ask: "What does `lane gate` do without `--push`?"
+answer: It runs the fast level on the merged tree and reports the findings. It pushes and lands nothing.

@@ -1,0 +1,7 @@
+ask: "What does a dev sync restart?"
+rows:
+  - { when: a change under `be/`, then: the api }
+  - { when: under `fe/`, then: the web }
+  - { when: "in what both read (root manifests, `packages/`, `db/`, the stack declaration)", then: both }
+  - { when: "a new migration, or a file a compose service mounts", then: the stack is brought up again before anything runs on the new code }
+  - { when: docs and check records, then: nothing }

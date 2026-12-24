@@ -1,0 +1,7 @@
+ask: "What may the migrations of a release do to the database?"
+answer: >-
+  Only add: tables, columns that are nullable or have a default, indexes built concurrently, functions. What removes or narrows is a migration
+  `*_contract_*` of a later release, when no accepted code uses the target any more.
+why: "The release before keeps running on the wider schema, so going back after a migration is safe."
+held: ["`app check --gate db`"]
+see: [BE-PERSISTENCE-19, release/migration/when]

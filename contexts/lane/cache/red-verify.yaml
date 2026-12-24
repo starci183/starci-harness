@@ -1,0 +1,11 @@
+ask: "What does a red nightly verify do to the next release?"
+answer: It never refuses it; it takes the reuse away.
+rows:
+  - when: "its verdict names the steps or families that failed, and no record was forged or rewritten"
+    then: "those run fresh, and what reads their records; the rest is reused"
+  - { when: "a record was forged, or a run left other records than the commit holds", then: nothing is reused }
+  - { when: "the verdict is missing, unreadable, of another commit, or does not explain the red", then: nothing is reused }
+why: >-
+  A failing check says nothing about the records beside it, since each key holds all that its check read; a forged one says that any may be wrong.
+held: ["`packages/hfs/release/cache-verify-verdict.mts`", "`trustOf` of `cli/src/core/release/check-cache.ts`"]
+see: [lane/cache/clear-red-verify]

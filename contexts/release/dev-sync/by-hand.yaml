@@ -1,0 +1,5 @@
+ask: "How do I start or read a dev sync?"
+rows:
+  - { when: its state, then: "`starci dev sync-runner --status --dir <checkout>`: `waiting`, `syncing`, `synced`, or `failed` with the reason" }
+  - { when: to mark and start it, then: "`starci dev sync-runner --request --dir <checkout>`" }
+  - { when: to see what it would do, then: "`starci dev sync --dir <checkout>` without `--execute`" }

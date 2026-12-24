@@ -1,0 +1,6 @@
+ask: "Where are images built?"
+rows:
+  - { when: nothing declared, then: on the runner of the job }
+  - { when: "`ci.imageBuilder: remote`", then: "on the BuildKit of a managed server, and on the runner when that does not answer" }
+  - { when: "`ci.imageBuilder: buildkit-host`", then: "on the daemon the own runner names in `BUILDKIT_HOST`, with nothing in its place" }
+see: [machine]

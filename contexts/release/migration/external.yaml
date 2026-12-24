@@ -1,0 +1,2 @@
+ask: "What differs when the database is outside the stack?"
+answer: "The unit declares `database.target: external` and names a sealed URL with `--db-url-env`; its backup is made where the deploy runs."

@@ -1,0 +1,8 @@
+ask: "What can a project's own rule never do?"
+answer: >-
+  Lower or switch off a rule of the harness, or use one of its codes: a manifest with any other key, a code declared twice, a file declared but
+  missing or present but undeclared refuses the whole extension, and the check is red.
+why: >-
+  An extension only adds. Its findings follow the same policy as the harness's: an hfs rule or a check blocks on every branch, a lint rule follows
+  the lint gate and its ratchet.
+held: ["R381: HFS_EXT_INVALID"]

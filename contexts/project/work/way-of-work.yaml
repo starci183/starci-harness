@@ -1,0 +1,7 @@
+ask: "How does a piece of work travel in a project?"
+answer: >-
+  Goal, lane, check, land. What the owner asked is read against the concepts of the folders it touches; the change is made in a worktree of its own;
+  the changed scope is checked; the lane is gated and squashed into `dev`. A change that moves a term, a shape or a rule the product keeps edits its
+  concept in the same change, and code and tests follow the concept.
+see: [lane/land/land-a-lane, project/concept/what-it-holds, project/work/writers]
+code: PROJECT-2

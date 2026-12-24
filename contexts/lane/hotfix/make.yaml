@@ -1,0 +1,8 @@
+ask: "How is a hotfix made?"
+do:
+  - "Edit the files in the dev checkout. The CLI that runs is the machine's `_cli-current`, never the checkout's own build."
+  - "Read the edit with `git status` and `git diff --stat`: its size, and tracked changes that are not of the hotfix. Read whether a dev sync runs."
+  - "`starci hotfix land --message \"<what it fixes>\" [--only <path>...] [--health-url <url>]`; `--dry-run` says what would restart."
+  - "To give it up, `starci hotfix abort --execute`: tracked files return to `HEAD`, the new files it named are deleted."
+never: ["a new file without `--only`: it is not taken and stays behind"]
+see: [lane/hotfix/paths, lane/hotfix/after]

@@ -1,0 +1,7 @@
+ask: "How does a project fix the folders of one of its packages?"
+answer: >-
+  In `packages` of `ext/manifest.json`: for each `packages/<name>` its `slots` (what an instance requires and allows) and whether it is `closed`,
+  which is the default: every file below `src/` then belongs to a slot. A slot may say `lint: "fe"`, and `coverage: { none: "<reason>" }`. The first
+  slot that holds a file decides, so a contract without React inside a front-end folder is a slot declared before it.
+held: [R382]
+see: [project/package/lint, project/package/specs]

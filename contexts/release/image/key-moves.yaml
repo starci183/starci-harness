@@ -1,0 +1,6 @@
+ask: "Why is an image built again at every commit?"
+answer: >-
+  Its Dockerfile copies too much, or a whole side: every tracked file it copies is part of the key. Copy the manifests one line each and only the
+  folders the build reads. `starci app artifact key --kind image --json` lists them.
+held: ["R461: HFS_IMAGE_INPUT_MISSING, a file the build needs and the image does not copy"]
+paths: [<app>/.starcistacks/images/**, <app>/**/Dockerfile]

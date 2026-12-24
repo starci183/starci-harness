@@ -1,0 +1,5 @@
+ask: "What if the suite that should prove a behaviour is switched off?"
+answer: >-
+  The declaration stays, and the gap is reported. A business assertion is never moved into a project check to get around it, and an existing one
+  goes only when its replacement is verified and runs.
+held: [review]

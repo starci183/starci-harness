@@ -1,0 +1,6 @@
+ask: "Which failure of an image job is tried again?"
+answer: >-
+  Only a passing one of the network, the builder's connection or the registry, twice more after a pause; the closed list is
+  `TRANSIENT_FAILURE_PATTERNS` of `packages/hfs/managed/stack-images.mts`. A new message of that kind is added there. Any other failure ends the job
+  at once.
+held: ["`stack-image-retry.spec.mts`"]

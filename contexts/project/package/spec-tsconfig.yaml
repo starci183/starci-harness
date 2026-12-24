@@ -1,0 +1,7 @@
+ask: "With which TypeScript options is a root package compiled for its specs?"
+rows:
+  - { when: it has `packages/<name>/tsconfig.json`, then: "with that file and its `extends` chain, the path options dropped" }
+  - { when: it has none, then: "with the back end's, `@starci/tsconfig/be.json`" }
+  - { when: "another file, `tsconfig.build.json` or `tsconfig.spec.json`", then: never read }
+why: >-
+  A package that writes standard decorators compiles in its specs as it does under `tsc`, and the rendered jest config is the same for both kinds.

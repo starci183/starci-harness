@@ -1,0 +1,4 @@
+ask: "How far does a change of a shared configuration reach?"
+answer: >-
+  To the whole package of each side, when it is a file every side reads: the declaration of the app, a manifest, a lockfile, a tool's configuration,
+  or the configuration of lint, format or tests.

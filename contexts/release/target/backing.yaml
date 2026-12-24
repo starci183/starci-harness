@@ -1,0 +1,11 @@
+ask: "Which backing services may an app have?"
+rows:
+  - when: PostgreSQL
+    then: "always: the StarCi image pinned by digest, the same in development, in the drift checks and in production; no app builds one"
+  - when: "Redis, Qdrant, NATS"
+    then: "each when `sides.be.backing` declares it; NATS only for an app of several services, since one service talks to itself in process"
+  - { when: vectors, then: "pgvector in PostgreSQL, unless Qdrant is declared" }
+  - { when: MinIO, then: when it has media or its back end stores files }
+  - { when: "another database, a broker nobody declared, a client library of an undeclared one", then: refused }
+held: [R212, R276, HFS_BACKING_UNDECLARED]
+see: [project/dev-stack/dev-services, media/statics/storage-condition]

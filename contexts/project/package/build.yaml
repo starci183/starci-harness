@@ -1,0 +1,5 @@
+ask: "How is a root package built?"
+answer: >-
+  By the managed script `build:modules`, which builds every library workspace hfs admits (`fe/packages/*`, `packages/*`), its dependencies first. An
+  edit of that script by hand is drift.
+see: [release/ci/root-packages]

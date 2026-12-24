@@ -1,0 +1,10 @@
+ask: "Which lint judges a root package?"
+rows:
+  - { when: "a `.tsx` file, or a slot the project declares `lint: \"fe\"`", then: the front-end canon and the Grammar lint }
+  - { when: any other file below `src/`, then: the back-end canon }
+  - { when: a package under `sides.nivoos`, then: "the authoring profile of the nivoos SDK, `project/business-repo/lint-profile`" }
+why: >-
+  The root `eslint.config.mjs` is rendered whenever a root package exists and runs as a scope of its own (`app check --gate lint --side packages`),
+  so a side whose linter breaks hides nothing here. The first slot that holds a file decides. The rules over the project graph judge the sides and
+  not the packages.
+see: [lane/lint/own-rules]

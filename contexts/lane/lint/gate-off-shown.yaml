@@ -1,0 +1,5 @@
+ask: "How does one see that a gate is off?"
+answer: >-
+  Every run prints it with its reason, `starci app check` lists it at the end and never as passed, and the release record carries it. The managed CI
+  leaves the step out for a declared gate; the same step removed without a declaration is refused.
+held: [R13, R269, R301, R303]

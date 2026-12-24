@@ -1,0 +1,2 @@
+holds: "from a green `dev` to a tag, CI, images and production, and the sync of the dev stack"
+not: "the server itself (machine), what a unit declares about its services and secrets (project)"

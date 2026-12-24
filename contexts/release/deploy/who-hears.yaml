@@ -1,0 +1,5 @@
+ask: "Who hears how a deploy ended?"
+answer: >-
+  The one who pushed, from GitHub, with the phases in the summary of the run. `deploy.notify` sends a message to a webhook whose URL is a sealed
+  key; it is off until declared, and a webhook that fails never fails a deploy.
+see: [machine/monitoring/alert-rules]

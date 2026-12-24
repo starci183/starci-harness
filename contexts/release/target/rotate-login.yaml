@@ -1,0 +1,5 @@
+ask: "How is the password of a database login changed on a cluster?"
+answer: >-
+  `starci app stack rotate-login --env <env>/<stack> --role <login> --secret <name> --keys <KEYS> --db-service <statefulset>`, a dry run until
+  `--execute`. The server makes the password, sets it and restarts what reads it; no person and no agent sees it.
+held: ["`packages/hfs/stack/rotate-login.mts`"]

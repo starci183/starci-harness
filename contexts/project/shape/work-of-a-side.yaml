@@ -1,0 +1,6 @@
+ask: "Where does the Work of a front end in its own repository live?"
+answer: >-
+  In the app root's `.starcistacks`, concepts and brand included, never in the front-end repository. A side repository is a harness project of its
+  own, with its own ledger, so one task changes one repository: a change of front-end code and the change of the concept that goes with it are two
+  tasks.
+see: [harness/state]

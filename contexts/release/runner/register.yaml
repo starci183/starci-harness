@@ -1,0 +1,13 @@
+ask: "How are an app's own runners set up?"
+answer: >-
+  They live on a managed server as its service `ci.gh-runners`. Registering changes the repository's settings, so the owner does it, or says yes to
+  it.
+do:
+  - "Once a server: `starci vps bootstrap <name> --execute` and `starci vps set <name> --roles +ci`."
+  - >-
+      `starci vps set <name> --setting ci.gh-runners.repos=<owner>/<repo>`, then `starci vps up <name> --execute`. `count` and `labels` are
+      settings beside it; a count of 0 retires them.
+  - "`starci host doctor --host <name>` shows every runner online with its labels."
+  - Move the jobs over.
+never: ["a registration token printed, stored or put on a command line"]
+see: [machine, release/runner/switch]

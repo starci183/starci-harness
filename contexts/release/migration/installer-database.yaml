@@ -1,0 +1,6 @@
+ask: "How does an installer measure, copy and restore the database?"
+answer: >-
+  With the `cli` image, `npx --no-install starci app db size|dump|restore`, never `psql` in its script. The passphrase of a copy comes from a
+  variable, never from an argument.
+held: ["R250: HFS_DEPLOY_NO_LOGIC"]
+see: [release/migration/restore, project/stacks/installer-scripts]

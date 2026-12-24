@@ -1,0 +1,4 @@
+ask: "What proves that a reused image is what its source would build?"
+answer: >-
+  The nightly `cache-verify.yml` builds one deployed image again without a cache and compares its files with the registry's. A difference means the
+  key misses an input.

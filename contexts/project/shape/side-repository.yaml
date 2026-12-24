@@ -1,0 +1,5 @@
+ask: "May a side of a project have a repository of its own?"
+answer: >-
+  Yes. The app root is then the repository that holds `.starcistacks/`; the repository of the side has its own `hfs.json`, whose `work.root` names
+  the app root, and the canon, but no `.starcistacks`. Most projects keep all sides in one.
+see: [project/anatomy, contexts/hfs/slots.yaml, project/stacks/manifest]
