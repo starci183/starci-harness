@@ -32,7 +32,8 @@ const measured = async (laws: readonly LawFile[], page: string): Promise<readonl
     for (const [id, text] of laws) writeFileSync(join(folder, "grammar", "law", `${id}.yaml`), text)
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await checkDnaVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: folder, widths: "1280", routes: "index.html" })
+    const result = await checkDnaVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: "60", out: undefined, contract: folder, widths: "1280", routes: "index.html" })
+    assert.deepEqual(result.data.problems, [], "every theme of the page was measured")
     return result.data.laws
 }
 
