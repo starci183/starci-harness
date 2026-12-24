@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react"
 import type { GapRole } from "../../../common/spacing.js"
 
-/** The rule id each gap role carries (contexts/ui/presentation.md, space.choose.gap). */
+/** The rule id each gap role carries (contexts/ui/structure/space/space.choose.gap.yaml). */
 export const GAP_CONTRACT: Readonly<Record<GapRole, string>> = Object.freeze({
     identity: "GAP-1",
     inline: "GAP-2",

@@ -177,7 +177,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
 
 /**
  * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
- * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/components/identity-mark.md "Status marks");
+ * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/use/identity-mark/status-marks.yaml);
  * with `step` the step tile (D), its number on the identity plate.
  */
 export const IconTile = (props: IconTileProps) => {

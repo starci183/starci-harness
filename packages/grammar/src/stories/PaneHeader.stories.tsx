@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { EllipsisGlyph, Matrix, SettingsGlyph, State, noop } from "./fixtures.js"
 
 /*
- * The head of a pane (contexts/ui/components/pane-grid.md): the heads of a grid row share one height, the back control
+ * The head of a pane (contexts/ui/use/pane-grid/use.yaml): the heads of a grid row share one height, the back control
  * appears only where one pane shows at a time, a long title truncates, and a loading head keeps its box. The PaneGrid
  * below is drawn in its own width, so the three-pane row shows the wide arrangement and the narrow story the phone's.
  */

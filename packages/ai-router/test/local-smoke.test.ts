@@ -5,7 +5,7 @@ import type { LocalProbe } from "../src/local.ts"
 import { createRouter } from "../src/router.ts"
 
 /**
- * An opt-in check against a real Ollama on this machine, run on request only (contexts/project/cicd.md R12: no default row of
+ * An opt-in check against a real Ollama on this machine, run on request only (contexts/release/train/rows.yaml R12: no default row of
  * the release gate touches the host's servers): `LOCAL_AI_SMOKE=1 node --test test/local-smoke.test.ts`. It then runs only when
  * a server answers on the base URL (default `http://localhost:11434/v1`, or LOCAL_AI_BASE_URL), and each part only when the
  * model it needs is already pulled: it never pulls a model and never fails for a machine that has none.

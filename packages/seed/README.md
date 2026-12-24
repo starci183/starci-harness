@@ -6,7 +6,7 @@ The data standard of a StarCi project: what an app or a harness job needs to kee
 
 In the owner's standard everything this package does is one of the two kinds of seed: `seed-standard` (loaded once by the bring-up) and `seed-backup` (written by the scheduled job, brought back by a sync); sync is only one verb of the backup kind.
 
-The law is [contexts/project/data.md](../../contexts/project/data.md), PROJECT-STACKS-13 (what a copy holds, the two purposes, sealing, the size limits) and PROJECT-STACKS-14 (every store has an adapter, every copy goes through a driver).
+The law is [contexts/project/data/seed-copies.yaml](../../contexts/project/data/seed-copies.yaml) and its neighbours (what a copy holds, the two purposes, sealing, the size limits) and [store-adapters](../../contexts/project/data/store-adapters.yaml) (every store has an adapter, every copy goes through a driver).
 
 ## Entries
 
