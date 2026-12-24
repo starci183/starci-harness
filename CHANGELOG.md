@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.32 - 2026-12-25
 
+- Changed: the CLI requires @starci/hfs@6.18.82, @starci/seed@0.3.5, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Fixed: two findings of the Sonar gate on main, for which 1.0.31 was not published: the gate's plan calls its filter with the two arguments it means, and a truth's row is held as `when` and `outcome` in code, while the file goes on saying `when` and `then`. Neither 1.0.30 nor 1.0.31 was ever on npm: an app comes from 1.0.28 and takes the two entries below with this one. App follow-up: none.
 
 ## 1.0.31 - 2026-12-25
