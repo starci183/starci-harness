@@ -7,7 +7,7 @@ rows:
     then: "`grant select on table <schema>.<table> to <migrator role>;`"
   - { when: it must end, then: "`revoke ... from <role>;`; deleting the line takes nothing away" }
   - when: the role or the object is not there yet
-    then: the line waits (`grant waits`); on Helm the bootstrap therefore runs before the migrate job and once more after it. When the owner has its newest migration, a
-      missing object fails (`DB_GRANT_SHAPE`)
+    then: the line waits (`grant waits`) for the bootstrap after the migrations (`code/be/database/deploy-login`). When the owner has its newest migration, a missing
+      object fails (`DB_GRANT_SHAPE`)
 held: [ "db-app-role: R255" ]
 see: [ code/be/api-auth/account-tables ]

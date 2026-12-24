@@ -9,7 +9,7 @@ rows:
   - when: "`jest.config.js`, `codecov.yml`, `sonar-project.properties`"
     then: rendered from the same scope and bars, never edited
   - when: the app declares its `test` or `coverage` gate off
-    then: "only the judging stops, and every run says `off (declared: <reason>)`; the specs of the change are owed and written all the same (`lane/lint/gate-off`)"
+    then: "every run says `off (declared: <reason>)`; the specs are owed (`lane/lint/gate-off`)"
 why: One denominator everywhere shows a gap wherever it is read, and a bar nobody can reach is no bar.
 held: [ "coverage-below: R273", "coverage-scope-drift: R204", "sonar-config: R11" ]
 see: [ code/be/test/tier, project/package/specs, lane/lint/gate-off ]
