@@ -101,7 +101,7 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
 
 /**
  * `starci gallery shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
- * web server, the shared dev stack's (contexts/authority/lanes.md "Shots"): a lane never starts a web or api server of its own to shoot or look.
+ * web server, the shared dev stack's (contexts/lane/stack/servers.yaml): a lane never starts a web or api server of its own to shoot or look.
  * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
  * `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
  */

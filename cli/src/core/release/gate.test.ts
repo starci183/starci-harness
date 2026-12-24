@@ -229,6 +229,6 @@ void test("a family's context counts as the proof of its component's change", ()
     const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
     const read = () => "Ticket"
     assert.equal(grammarProofNotices(changed, read).length, 1)
-    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look.md"], read), [])
-    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look.md"], read).length, 1)
+    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look/card.tone.yaml"], read), [])
+    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look/card.tone.yaml"], read).length, 1)
 })

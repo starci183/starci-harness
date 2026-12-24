@@ -133,7 +133,7 @@ export const buildOrder = (start: string, edges: ReadonlyMap<string, ReadonlySet
 }
 
 /**
- * One CI node as the harness check cache keys it (contexts/harness/check-cache.md "The key"): `needs` are the sibling nodes whose files can reach its
+ * One CI node as the harness check cache keys it (contexts/lane/cache/harness.yaml): `needs` are the sibling nodes whose files can reach its
  * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
  * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
  * (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` from a package's spec), whose whole tracked tree joins its key.

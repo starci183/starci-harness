@@ -146,7 +146,7 @@ void test("a conflict with the newest dev stops with its files, lands nothing an
 
 void test("the check cache records the gate's push left uncommitted are committed with the lane before the merge, so a dev that moved lands instead of refusing", async (t) => {
     const { lane, pusher, dir, origin } = scratch(t)
-    // The app's committed cache (contexts/project/check-cache.md), merged as a union the way the managed .gitattributes marks it.
+    // The app's committed cache (contexts/lane/cache/what.yaml), merged as a union the way the managed .gitattributes marks it.
     const record = join(".starcistacks", "cache", "check", "types", "be.jsonl")
     mkdirSync(join(pusher, ".starcistacks", "cache", "check", "types"), { recursive: true })
     writeFileSync(join(pusher, ".gitattributes"), ".starcistacks/cache/** text eol=lf merge=union\n")

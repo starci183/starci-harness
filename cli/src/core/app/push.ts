@@ -211,9 +211,9 @@ const devTip = (ports: PushPorts): string => {
 }
 
 /**
- * The release's warm step, run by an executed `app check --release` before its rows (contexts/project/check-cache.md "The release"): the cut judges the warm
+ * The release's warm step, run by an executed `app check --release` before its rows (contexts/release/train/rows.yaml): the cut judges the warm
  * committed cache its commit carries, and the cache records a run writes are committed with the code it judged and land on dev, since main moves only to a
- * commit on dev (contexts/project/branches.md PROJECT-BRANCH-1). When HEAD is dev's tip, the warm round of `app push` runs (check, commit the records it wrote,
+ * commit on dev (contexts/lane/branch/app-branches.yaml). When HEAD is dev's tip, the warm round of `app push` runs (check, commit the records it wrote,
  * again until nothing changes); a cache commit it made is pushed to dev under the dev lock, so the release is cut from that one commit, which is on dev, and its
  * rows write nothing. A warm cache commits and pushes nothing. HEAD off dev's tip is not warmed (a cache commit on it could not land on dev): the check judges the
  * cache as committed. Refuses RELEASE_CACHE_WARM, with nothing pushed, when the tree holds work outside the cache, the check is red, or dev moved while it ran.

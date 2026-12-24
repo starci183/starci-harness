@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The ingest of the shared monitor (contexts/project/monitoring.md "Ingest from customer installs"): the installs of a registered app
+ * The ingest of the shared monitor (contexts/machine/monitoring/ingest.yaml): the installs of a registered app
  * (infra/vps/monitor/ingest.yaml) push their own metrics (Prometheus remote write) and logs (Loki push) to one public name, and every series and
  * stream they push is stored under the instance id the app's own verify URL answered for the push's Bearer token, never a value the client sent.
  *

@@ -58,7 +58,7 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
     }
 }
 
-/** The product's Work beside its stacks (contexts/project/work.md) and the design canvas: read by agents, never by a process. */
+/** The product's Work beside its stacks (contexts/project/work/tree.yaml) and the design canvas: read by agents, never by a process. */
 const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|writing)\/|master-plan\.yaml$)/
 
 /** Files no running process reads: a change of these alone restarts nothing. */
@@ -573,7 +573,7 @@ export const summaryLine = (data: DevSyncData): string => {
 
 /**
  * `starci dev sync`: brings an app's main dev checkout to the current origin/dev and its running dev stack onto that code, so the owner tests
- * dev the moment a lane lands (contexts/project/cicd.md "Dev and prod"). It never moves prod and never waits for it.
+ * dev the moment a lane lands (contexts/release/train/dev-and-prod.yaml). It never moves prod and never waits for it.
  */
 export const devSyncVerb = defineVerb({
     path: ["dev", "sync"],

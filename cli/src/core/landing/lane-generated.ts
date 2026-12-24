@@ -9,7 +9,7 @@ import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit, isCacheRecordPath, trac
 import type { LandProfileName } from "./land-profile.js"
 
 /**
- * The generated files of a harness lane (contexts/authority/lanes.md "Gate and land"): the slices of the anatomy, the section
+ * The generated files of a harness lane (contexts/lane/land/refused.yaml): the slices of the anatomy, the section
  * indexes and the `pick.md` of each grammar repeat the slot catalog, a document's headings and the pick files, so a lane that edits one of those makes them stale, and the full release
  * gate (`contexts anatomy`) goes red on the first stale line after forty minutes. `lane gate` of a harness lane therefore regenerates
  * them in its own worktree before it gates and commits what changed as part of the lane. A lane that changed nothing generated commits nothing.
@@ -62,7 +62,7 @@ export const commitGenerated = async (root: string, say: (line: string) => void 
     return { files, sha }
 }
 
-/** The committed check cache folder of each profile: an app's `.starcistacks/cache` (contexts/project/check-cache.md), the harness's `.cache` (contexts/harness/check-cache.md). */
+/** The committed check cache folder of each profile: an app's `.starcistacks/cache` (contexts/lane/cache/what.yaml), the harness's `.cache` (contexts/lane/cache/harness.yaml). */
 export const cacheFolderOf = (profile: LandProfileName): string => (profile === "harness" ? HARNESS_CACHE_DIR : CHECK_CACHE_DIR).replace(/[/]$/u, "")
 
 /** The message of the commit that carries the check cache records a lane's gate (or its landing's re-check) wrote. */

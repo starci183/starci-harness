@@ -17,7 +17,7 @@ import { projectOf, registeredRoots } from "../infra/alerts.js"
 import { laneIfAny, positiveInt } from "../lane/holder.js"
 import { appRootAbove, appStore } from "../app/hfs.js"
 
-/** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b). */
+/** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
 export const LOOK_CONFIG = "gallery/look.json"
 
 /** The widths of a look by default: the two of every gallery shot (PROJECT-GALLERY-1). */
@@ -53,7 +53,7 @@ export type LookEnv = z.infer<typeof envSchema>
 
 /** The look settings of one environment from the text of `gallery/look.json`; refused when the file or the environment is missing or malformed. */
 export const lookEnvOf = (text: string | null, env: string): LookEnv => {
-    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b)`)
+    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/media/ui-change/look-on-dev.yaml)`)
     let json: unknown
     try {
         json = JSON.parse(text)

@@ -9,7 +9,7 @@ import { loadLaneRules } from "./lanes.js"
 import type { LaneRules } from "./lanes.js"
 
 /**
- * The early disk warning of `lane gate` (contexts/authority/lanes.md "Slots"): the heavy-command governor refuses to start anything under the host's disk floor
+ * The early disk warning of `lane gate` (contexts/lane/lock/what-is-locked.yaml): the heavy-command governor refuses to start anything under the host's disk floor
  * (`host.diskFloorMb`, 15 GB), and by then every gate on the host stalls and somebody has to find what to delete. So a gate prints a warning while the drive
  * still has room, under `host.diskWarnMb` of settings.yaml (else `diskWarnMb` of .config/heavy.yaml, 50 GB; never under the floor), and lists the landed
  * lanes whose worktrees can be removed. It only lists: nothing is deleted here, `starci lane remove <worktree> --execute` is the owner's or the lane's call.

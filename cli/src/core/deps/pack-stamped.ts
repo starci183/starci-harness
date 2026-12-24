@@ -17,7 +17,7 @@ export const SOURCE_FIELD = "starciSource"
 /**
  * The manifest field that carries the source digest in parts, for a package that ships a pure-data file the check cache keys on its own: `core` (every tracked
  * file but the named ones) and one digest per named file. `starciSource` stays the digest of the whole. The cache keys `@starci/hfs` on `core` and its pin data
- * on its own part, so a Grammar-only release that moves `canon-pins.yaml` never re-runs the structure records (check-cache.md "The fingerprint").
+ * on its own part, so a Grammar-only release that moves `canon-pins.yaml` never re-runs the structure records (contexts/lane/cache/invalidated-by.yaml).
  */
 export const SOURCE_PARTS_FIELD = "starciSourceParts"
 

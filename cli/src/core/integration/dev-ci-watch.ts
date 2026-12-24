@@ -18,7 +18,7 @@ const RED = new Set(["failure", "timed_out", "startup_failure", "action_required
 /**
  * The verdict of the runs of one sha, pure. Only the runs that judge a landed commit count (`judgingRuns`). No run yet is
  * `none`; a run still going is `pending`; any red conclusion is `red`; a run cancelled with none red is `superseded` (a newer push cancels the run of
- * the commit it replaces, cicd.md "CI"); every run success, skipped or neutral is `green`.
+ * the commit it replaces, contexts/release/ci/cancelled.yaml); every run success, skipped or neutral is `green`.
  */
 export const devCiVerdict = (sha: string, runs: readonly DevCiRun[], at: string = new Date().toISOString()): DevCiVerdict => {
     const pushed = judgingRuns(runs)

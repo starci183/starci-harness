@@ -6,7 +6,7 @@ import { mainCheckout, repositoryRoot, samePath } from "../../shared/git.js"
 import { locateTree } from "../../shared/tree.js"
 import { ensureLedgerId, findLedgerId } from "../../shared/state/ledger.js"
 
-/** The folder of a repository that holds its product Work beside its stacks (concepts/, master-plan.yaml, brand/, writing/: contexts/project/work.md); the repository that has it is a Work root. */
+/** The folder of a repository that holds its product Work beside its stacks (concepts/, master-plan.yaml, brand/, writing/: contexts/project/work/tree.yaml); the repository that has it is a Work root. */
 export const WORK_DIR = ".starcistacks"
 
 /** The part of an app's hfs.json this module reads: where the project's Work root is, relative to that hfs.json. */

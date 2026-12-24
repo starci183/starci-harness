@@ -102,9 +102,9 @@ export const trackedChanges = async (cwd: string): Promise<string[]> => {
     return names === "" ? [] : names.split("\n")
 }
 
-/** The committed check cache of an app: the records a gate writes back when it judges (contexts/project/check-cache.md); `app push` commits them, never a lane by hand. */
+/** The committed check cache of an app: the records a gate writes back when it judges (contexts/lane/cache/what.yaml); `app push` commits them, never a lane by hand. */
 export const CHECK_CACHE_DIR = ".starcistacks/cache/"
-/** The harness repository's own committed check cache (contexts/harness/check-cache.md): the harness gate writes it, `lane gate --push` commits it. */
+/** The harness repository's own committed check cache (contexts/lane/cache/harness.yaml): the harness gate writes it, `lane gate --push` commits it. */
 export const HARNESS_CACHE_DIR = ".cache/"
 
 /** Whether a repository path is a gate's own cache record (an app's or the harness's), never a lane's work. */

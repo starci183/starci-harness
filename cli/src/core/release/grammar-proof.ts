@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 /**
- * The Grammar takes no tests and no shots (contexts/ui/proof.md GRAMMAR-NO-TESTS): a change to a component is proven by what the lane
+ * The Grammar takes no tests and no shots (contexts/ui/judge/grammar-no-tests.yaml): a change to a component is proven by what the lane
  * writes beside it, read in review (contexts/update/grammar/prove-and-review.yaml): a story under src/stories/ that names the
  * component, and the component's truths: its role, law, token or vendor file under contexts/grammar, or its family's look. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
  * the reviewer, never a finding: a rename or a comment fix moves no contract, and only a reader can tell. Pure but for reading the
