@@ -2,8 +2,7 @@ code: SHARED-TEST-2
 ask: Which tests does an author write and run?
 answer: >-
   It writes or updates the spec of every changed back-end file that owes one (`code/be/test/unit-owed`), though the goal does not say so, and runs only the
-  specs related to the changed files, at the app's per-file coverage (`cd be && npx jest --selectProjects unit
-  --findRelatedTests <files>`). CI runs the whole unit suite.
+  specs that reach the changed files, at the app's per-file coverage. CI runs the whole unit suite.
 rows:
   - { when: a fault is mended, then: "first the spec that shows it, seen red for exactly that cause; then the code, until it is green" }
   - { when: "integration, e2e and contract suites", then: "only on request, locally (R12), never in CI, a hook or a release gate" }
