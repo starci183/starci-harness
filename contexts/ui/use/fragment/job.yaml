@@ -2,4 +2,4 @@ ask: Which region is not a `Fragment`, though it looks like one?
 answer: 'A chart, a graph and long authored markdown, which the Grammar draws. A `Fragment` is only for another company''s product drawn on the page
   or its editor embedded in it. What the Grammar lacks is no `Fragment` either: the app waits for the Grammar to have it.'
 held: [review]
-see: [grammar/rule/change/app.gap, ui/pick/read/fragment.choose.region, grammar/rule/fragment/fragment.use, grammar/rule/fragment/fragment.graph]
+see: [grammar/rule/change/app.gap, ui/pick/read/fragment.choose.region, grammar/rule/fragment/fragment.use, grammar/rule/fragment/fragment.graph, grammar/rule/fragment/fragment.sheet]

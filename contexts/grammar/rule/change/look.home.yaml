@@ -1,4 +1,3 @@
 ask: Where is the look of a component written?
-answer: Only in its own CSS section, which sets its paint, edge, corner, type and shadow. A parent changes a child only through a context or a fact the child reads.
+answer: Only in its own CSS section, which sets its paint, edge, corner, type and shadow. A parent changes a child only through a context or a fact the child reads; it writes only where the child stands (`grammar/rule/host/host.owner`).
 held: ["starci-grammar/component-owns-look: `npm run lint` of the package"]
-see: [grammar/rule/host/host.owner]

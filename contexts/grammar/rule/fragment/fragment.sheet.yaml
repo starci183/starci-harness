@@ -1,6 +1,7 @@
 ask: Where does the CSS of a Fragment region live?
+answer: Beside the block whose region it is, or in the one sheet of the whole app; a route group has none.
 rows:
   - { when: "it belongs to one block", then: "`<block>.fragment.css` beside the block's TSX, imported only by a module that renders a Fragment" }
-  - { when: "it serves the whole app", then: "`src/app/site.fragment.css`, imported by the layout of the root segment" }
+  - { when: "several blocks share it, or the whole app", then: "`src/app/site.fragment.css`, imported by the layout of the root segment" }
 why: "`globals.css` keeps tokens only."
 held: [starci-grammar/fragment-css-import]

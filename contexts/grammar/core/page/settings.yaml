@@ -1,5 +1,7 @@
 ask: What does a page of settings hold?
-answer: Values, changed one at a time. Nothing on the page waits for a save, so what stands there already holds.
+answer: >-
+  Values, changed one at a time. Nothing on the page waits for a save, so what stands there already holds. Values that are filled in or true only together
+  are a form (`grammar/rule/shape/shape.settings`).
 data:
   title: Settings
   job: see and change values

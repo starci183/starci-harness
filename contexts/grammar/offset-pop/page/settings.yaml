@@ -1,4 +1,5 @@
 ask: What does a screen of settings hold?
+answer: Values, each changed alone. Values that are filled in or true only together are a form (`grammar/rule/shape/shape.settings`).
 data:
   title: Settings
   job: change a value

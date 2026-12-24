@@ -1,0 +1,8 @@
+ask: Where does a `Footer` stand?
+rows:
+- {when: 'a site page, a landing', then: 'after the `Page`, as the last thing of the document'}
+- {when: a page in an `EntryFrame`, then: in its `footer` slot}
+- when: a page inside a `WorkspaceShell`
+  then: 'the shell has no slot for one: its frame is the bar, the sidebar and, on a phone, the bottom bar'
+held: [types]
+see: [ui/use/entry-frame/slots, ui/structure/shell/phone-bar]

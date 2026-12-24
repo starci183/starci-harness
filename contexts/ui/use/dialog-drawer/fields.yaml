@@ -1,6 +1,6 @@
 ask: How many fields may an overlay hold?
 rows:
-- {when: it is a large form, then: 'none: a page'}
+- {when: 'they stand under headed sections or in steps, or one of them opens a further layer', then: 'none: a page (`dialog-drawer.choose.role`, row `page`)'}
 - {when: up to five, then: a `Dialog`}
 - {when: more, then: a `Drawer`}
 held: [review]
