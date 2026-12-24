@@ -62,9 +62,7 @@ export const judgeContent = (facts: ContentFacts): Verdict => {
     const raise = `${next} is the next free number: raise ${name} to ${next}`
     if (held !== undefined && compareVersions(held.version, version) > 0) return { action: "refused", reason: `${version} is below the ${held.version} on ${held.holder}; ${raise}` }
     if (served === undefined) {
-        if (tagged?.copy.content === undefined) {
-            return { action: "publish", reason: tagged === undefined ? "version not on npm; nothing published before to compare with" : `version not on npm; ${tagged.version} carries no content digest to compare with` }
-        }
+        if (tagged === undefined) return { action: "publish", reason: "version not on npm; nothing published before to compare with" }
         if (tagged.copy.content === content) {
             return {
                 action: "unchanged",

@@ -2,6 +2,14 @@
 
 Earlier history is in git.
 
+## 1.0.33 - 2026-12-25
+
+- Breaking: `starci doctor` is gone, no alias. `starci host doctor` judges the tools of this computer (Node 24 or newer, git, npm; gh is optional) with its services. App follow-up: none, no app calls it.
+- Breaking: `release publish --base` is gone, and with it every judgement of a published number by its commit: the content of the package alone decides. A copy on npm without a content digest refuses its number; every newest version of our packages has one, `@starci/prettier-config` from 1.1.2 on. App follow-up: none.
+- Changed: `cli/src/core` is empty and refused by `starci check shape`. A command lies in its group under `command/`, what several commands need in `shared/`. App follow-up: none, the names of the commands stay.
+- Changed: the lint of the CLI runs the bug rules of Sonar's default profile (`eslint-plugin-sonarjs`, `eslint-plugin-unicorn`, development only), and `structure/array-callback` refuses a function passed by its name to an array method when it takes more than the value (Sonar S7727). Sonar judges the CLI on main alone, where such a finding costs a release. App follow-up: none.
+- Fixed: a spec run of this repository was green when the process of a spec file was ended with code 0 before its last test, or when the file held no test at all. The file is red and named now, in the CLI and in every package whose specs load `.github/scripts/spec-temp.mts`. App follow-up: none.
+
 ## 1.0.32 - 2026-12-25
 
 - Fixed: two findings of the Sonar gate on main, for which 1.0.31 was not published: the gate's plan calls its filter with the two arguments it means, and a truth's row is held as `when` and `outcome` in code, while the file goes on saying `when` and `then`. Neither 1.0.30 nor 1.0.31 was ever on npm: an app comes from 1.0.28 and takes the two entries below with this one. App follow-up: none.

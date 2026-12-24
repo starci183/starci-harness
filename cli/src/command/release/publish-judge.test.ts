@@ -34,9 +34,8 @@ void test("a new version whose content differs from the newest on npm is publish
     assert.equal(judgeContent(facts({ tagged: tagged("1.0.0", "d".repeat(64)) })).action, "publish")
 })
 
-void test("a new version with nothing to compare with is published, even when the newest copy has no digest", () => {
+void test("a new version with nothing to compare with is published", () => {
     assert.equal(judgeContent(facts({})).action, "publish")
-    assert.equal(judgeContent(facts({ tagged: tagged("1.0.0", undefined) })).action, "publish")
 })
 
 void test("a version on npm with the same content is published already", () => {
