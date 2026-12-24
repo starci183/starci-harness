@@ -134,8 +134,6 @@ export const oneOwnerGaps = (catalog: Pick<Catalog, "rules" | "sharedEnforcers">
     return red
 }
 
-const sortedSet = (values: readonly string[]): string => [...new Set(values)].sort((a, b) => a.localeCompare(b)).join(", ")
-
 const validated = <T>(file: string, raw: unknown, schema: z.ZodType<T>): T => {
     const result = schema.safeParse(raw)
     if (!result.success) throw new Refusal("KNOWLEDGE_INVALID", `${file} is invalid: ${z.prettifyError(result.error)}`)

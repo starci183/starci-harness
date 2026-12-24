@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
-import { parse } from "yaml"
 import { pickFaults } from "../../command/contexts/pick-files.js"
 import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
 
@@ -12,9 +11,6 @@ export interface KnowledgeFinding {
 }
 
 const read = (file: string): string => readFileSync(file, "utf8").replaceAll("\r\n", "\n")
-const object = (value: unknown): Record<string, unknown> => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {})
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
-const text = (value: unknown): string => (typeof value === "string" ? value : "")
 
 const walk = (dir: string, accept: (name: string) => boolean, skip: (path: string) => boolean = () => false, into: string[] = []): string[] => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

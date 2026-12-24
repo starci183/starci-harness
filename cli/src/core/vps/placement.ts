@@ -1,4 +1,3 @@
-import { resolve } from "node:path"
 import { placementPath, readAppPlacement, readPlacement } from "../infra/placement-files.js"
 import { planVpsPlacement } from "../infra/placement-plan.js"
 import { UsageError } from "../../shared/errors.js"

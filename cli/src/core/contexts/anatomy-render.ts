@@ -5,7 +5,6 @@ import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
 
 const presenceSchema = z.enum(["required", "optional", "opt-in", "forbidden"])
-type Presence = z.infer<typeof presenceSchema>
 
 const slotSchema = z.object({
     id: z.string(),
@@ -27,9 +26,8 @@ const ruleSchema = z.object({
 })
 type Rule = z.infer<typeof ruleSchema>
 
-/** The sides the anatomy is rendered for, in this order. */
-const SIDES = ["app", "be", "fe"] as const
-export type Side = (typeof SIDES)[number]
+/** A side the anatomy is rendered for. */
+export type Side = "app" | "be" | "fe"
 
 /** The slots of hfs/slot/ with the app kinds of each side, and the pattern topics that declare them. */
 export interface SlotCatalog {

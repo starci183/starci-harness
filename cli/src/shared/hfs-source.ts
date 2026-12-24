@@ -4,9 +4,7 @@ import { parse } from "yaml"
 import { runtimeRoot } from "./state/ledger.js"
 
 /** A rule or a slot as its file states it; each reader validates the fields it reads. */
-export interface HfsDocument {
-    readonly [key: string]: unknown
-}
+export type HfsDocument = Readonly<Record<string, unknown>>
 
 interface Assembler {
     readonly readSlotSource: (dir: string, parseYaml: (text: string) => unknown) => HfsDocument
