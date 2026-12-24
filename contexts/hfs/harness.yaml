@@ -459,7 +459,7 @@ slots:
       # generated modules
       - "packages/**/*.generated.*"
       # the lint bundles' runtime copies: runtime/bundle.json names each file, generated from hfs's build output or kept as its own
-      - "packages/{eslint-canon-be,eslint-canon-fe,eslint-grammar}/runtime/**"
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/**"
     presence: forbidden
     holds: hand-written JavaScript or hand-written declarations in a package; a package is TypeScript in src/ built to dist/
     rule: every package is TypeScript source built to JavaScript

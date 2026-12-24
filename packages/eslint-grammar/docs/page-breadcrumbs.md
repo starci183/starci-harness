@@ -1,6 +1,6 @@
 # Every console page states its trail
 
-Law module: `page-breadcrumbs.ts`. Knowledge: `knowledge/ui/presentation/grammar-laws.yaml#PAGE-BREADCRUMBS`. Finding code: `FE_PAGE_BREADCRUMBS`.
+Law module: `page-breadcrumbs.ts`. Knowledge: `contexts/ui/components/page-header.md#rules`. Finding code: `FE_PAGE_BREADCRUMBS`.
 
 Every page of the app console gives the reader a way up. The root page of a console says so with `breadcrumbs: "root"`, which draws no trail.
 

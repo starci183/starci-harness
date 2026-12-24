@@ -55,7 +55,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "outline-icons-only": outlineIconsOnly,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#ICONS-OUTLINE")
+defineFamilyRules(rules, "contexts/ui/components/card.md#icons-are-outline-icons-outline")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

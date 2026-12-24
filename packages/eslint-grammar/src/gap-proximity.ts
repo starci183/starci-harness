@@ -194,7 +194,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "gap-proximity": gapProximity,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#GAP-PROXIMITY")
+defineFamilyRules(rules, "contexts/ui/presentation.md#laws")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

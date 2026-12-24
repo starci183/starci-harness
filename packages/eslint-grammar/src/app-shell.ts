@@ -9,7 +9,7 @@ import { visitVisible } from "./lib/app-shell-visible.ts"
 import type { Visit } from "./lib/app-shell-visible.ts"
 import type { ReaderContext, Resolved } from "./lib/types.ts"
 
-const CANON = "knowledge/ui/composition/app-shell.yaml"
+const CANON = "contexts/ui/composition.md#fe-app-shell-16-app-chrome"
 
 const meta = (code: string, description: string, messages: Record<string, string>): Rule.RuleMetaData => ({
   type: "problem",
@@ -90,7 +90,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "navbar-control-size": navbarControlSize,
 }
 
-defineFamilyRules(rules, "knowledge/ui/composition/app-shell.yaml")
+defineFamilyRules(rules, "contexts/ui/composition.md#fe-app-shell-16-app-chrome")
 
 /** Every rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

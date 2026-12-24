@@ -1,6 +1,6 @@
 # A section head is one row with at most one thing at its end
 
-Law module: `section-head-action.ts`. Finding code: `FE_SECTION_HEAD_ACTION`. Knowledge: `knowledge/ui/presentation/grammar-laws.yaml#SECTION-HEAD-ACTION`.
+Law module: `section-head-action.ts`. Finding code: `FE_SECTION_HEAD_ACTION`. Knowledge: `contexts/ui/components/list-table.md#section-head`.
 
 A `Section` head is ONE row: the label (14, weight 500) and an optional count chip at the start, and at the end at most ONE thing: a navigation `Link variant="head"` (the label then an arrow that slides about 3px on hover), an info `IconButton`, or a neutral text `Button` at the one control size (40, ONE-CONTROL-SIZE). A `description` is not under the label: it is a caption below the body.
 

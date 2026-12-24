@@ -46,7 +46,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raw-scroll": noRawScroll,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#NO-RAW-SCROLL")
+defineFamilyRules(rules, "contexts/ui/presentation.md#overflow")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

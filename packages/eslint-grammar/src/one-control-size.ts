@@ -62,7 +62,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "one-control-size": oneControlSize,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#ONE-CONTROL-SIZE")
+defineFamilyRules(rules, "contexts/ui/scale.md#one-control-size")
 
 /** Controls below the one control size are an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/one-control-size": "error" }

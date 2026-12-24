@@ -1,6 +1,6 @@
 # Type nesting
 
-Law module: `type-nesting.ts`. Finding code: `FE_TYPE_NESTING`. Knowledge: `runtime/knowledge/ui/presentation/grammar-laws.yaml#TYPE-NESTING`.
+Law module: `type-nesting.ts`. Finding code: `FE_TYPE_NESTING`. Knowledge: `contexts/ui/presentation.md#nesting-and-siblings`.
 
 Type steps down, or stays equal, as blocks nest ([presentation](../../../contexts/ui/presentation.md) "Nesting and siblings"): text inside a
 block is never larger than the block's own heading, blocks of one level share their type, and the reading and lead sizes are the page's

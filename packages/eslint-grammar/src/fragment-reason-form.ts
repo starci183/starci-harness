@@ -91,7 +91,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fragment-reason-form": fragmentReasonForm,
 }
 
-defineFamilyRules(rules, "knowledge/patterns/fe/ui.yaml#FE-UI")
+defineFamilyRules(rules, "contexts/code/fe/ui.md#fe-ui-1-compose-the-selected-grammar-the-app-makes-no-visual-choice")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

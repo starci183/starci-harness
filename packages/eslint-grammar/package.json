@@ -44,7 +44,6 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "runtime/**",
     "docs/*.md",
     "LICENSE",
     "CHANGELOG.md",

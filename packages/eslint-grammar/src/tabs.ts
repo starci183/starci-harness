@@ -71,7 +71,7 @@ export const tabsSwitchZone: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A pill (Tabs appearance=\"primary\") stands only as the `action` of a Section or as the value of a row `control`; written in JSX anywhere else it is a finding.",
-      url: "knowledge/ui/presentation/grammar-laws.yaml#TABS-SWITCH-ZONE",
+      url: "contexts/ui/components/tabs.md#rules",
     },
     schema: [],
     messages: {
@@ -117,7 +117,7 @@ export const tabsDepth: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A page stacks at most two underline Tabs layers (page tabs and one region set).",
-      url: "knowledge/ui/presentation/grammar-laws.yaml#TABS-DEPTH",
+      url: "contexts/ui/components/page-header.md#rules",
     },
     schema: [],
     messages: {
@@ -183,7 +183,7 @@ export const tabsInWell: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row; never loose in the page body or a pane body.",
-      url: "knowledge/ui/presentation/grammar-laws.yaml#TABS-IN-WELL",
+      url: "contexts/grammar/contract.md#tabs",
     },
     schema: [],
     messages: {
@@ -220,7 +220,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "tabs-in-well": tabsInWell,
 }
 
-defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#TABS-SWITCH-ZONE")
+defineFamilyRules(rules, "contexts/ui/components/tabs.md#rules")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
