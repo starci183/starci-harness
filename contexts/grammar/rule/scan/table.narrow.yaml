@@ -1,0 +1,13 @@
+id: table.narrow
+ask: What does a DataTable become on a narrow screen?
+scope: every grammar
+answer: What its `phone` says.
+rows:
+  - when: "`list`"
+    then: compact rows; each value but the title and the status says its column's name before it
+  - when: "`cards`"
+    then: a card for each row, its header cell as the title and every other column under its label; also inside a narrow container
+  - when: "`table`"
+    then: the table, scrolled sideways, with `scrollHint` shown while it overflows
+why: A `low`-priority column folds first, as a second line in the first column.
+view: { page: contract.md, heading: List, order: 40 }

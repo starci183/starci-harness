@@ -1,0 +1,5 @@
+id: pane-grid.dividers
+ask: What separates the panes of a grid?
+scope: every grammar
+answer: "One divider between neighbours and no gap, at the weight of every other divider: none on an outer edge."
+view: { page: contract.md, heading: PaneGrid, order: 10 }

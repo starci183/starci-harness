@@ -1,0 +1,8 @@
+id: dropzone.states
+ask: What does the drop zone say while a file is over it?
+scope: every grammar
+answer: A folder flattens into its files, each with its relative path, and every upload that runs is a row with its progress.
+rows:
+  - { when: the file is welcome, then: the `info` soft ground }
+  - { when: it is refused, then: "the `danger` soft ground and the reason in words: too big, wrong type, too many" }
+view: { page: contract.md, heading: Upload, order: 10 }

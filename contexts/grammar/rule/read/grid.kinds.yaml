@@ -1,0 +1,23 @@
+id: grid.kinds
+ask: What does each `kind` of Grid promise?
+scope: every grammar
+answer: A track layout named by what stands in it, never by a breakpoint or a column count. The DOM and focus order stay the reading order.
+rows:
+  - when: "`cards`"
+    then: equal peers; `size="tile"` lowers the track so small peers stand two to a row on a phone, and the controls inside keep their own floors
+  - when: "`form`"
+    then: fields on shared tracks
+  - when: "`main-rail`"
+    then: the main column beside its rail, a region step apart; `isDivided` draws the one rule between two columns that are separate subjects
+  - when: "`sections`"
+    then: working regions that stay independent
+  - when: "`pair`"
+    then: two portions, equal or `narrative-media`, copy beside a wider picture
+  - when: "`featured`"
+    then: one focus between symmetric support
+  - when: "`week`"
+    then: seven day regions, an agenda in a narrow container and seven tracks from the medium width
+  - when: "`week-summary`"
+    then: the figures of seven days, in one, four, then seven tracks
+see: [ grid.choose.content, field.row ]
+view: { page: contract.md, heading: Grid, order: 10 }

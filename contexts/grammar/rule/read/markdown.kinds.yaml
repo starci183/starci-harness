@@ -1,0 +1,9 @@
+id: markdown.kinds
+ask: What does the `kind` of Markdown say about its words?
+scope: every grammar
+rows:
+  - { when: "`note`", then: "a comment or an inline document of the console, in the UI's text step" }
+  - { when: "`article`", then: "a long published text, on the reading ramp, its headings under the page's title" }
+why: The kind is a fact, so no app overrides a size.
+held: [ DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE ]
+view: { page: contract.md, heading: Markdown, order: 10 }

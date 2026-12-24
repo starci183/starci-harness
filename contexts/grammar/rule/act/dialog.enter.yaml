@@ -1,0 +1,10 @@
+id: dialog.enter
+ask: When does Enter press the primary button of a Dialog?
+scope: every grammar
+answer: In its only typed field, while the button is free.
+rows:
+  - when: the button is locked or busy, the field is a `Textarea`, or a second typed field stands in the body
+    then: Enter presses nothing
+  - when: the body is a `Form`
+    then: the form submits itself
+view: { page: contract.md, heading: Dialog, order: 20 }

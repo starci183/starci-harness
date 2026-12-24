@@ -1,0 +1,5 @@
+id: avatar.fallback
+ask: What does an avatar draw without a picture?
+scope: every grammar
+answer: "Initials, coloured by a stable seed that the Grammar computes itself: nothing is fetched and no name leaves the page."
+view: { page: contract.md, heading: Avatar, order: 10 }

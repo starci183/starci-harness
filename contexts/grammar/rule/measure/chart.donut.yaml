@@ -1,0 +1,5 @@
+id: chart.donut
+ask: How many parts does a donut show?
+scope: every grammar
+answer: Six at most; the rest fold into one part under the app's own label. Its values and shares stand as words beside the picture.
+view: { page: contract.md, heading: Charts, order: 20 }

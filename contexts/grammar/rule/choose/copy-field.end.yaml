@@ -1,0 +1,5 @@
+id: copy-field.end
+ask: Which part of a value too long for a CopyField is cut?
+scope: every grammar
+answer: "Its middle: the end is what tells two keys or URLs apart. The whole value stands in a tooltip on hover and focus."
+view: { page: contract.md, heading: CopyField, order: 10 }

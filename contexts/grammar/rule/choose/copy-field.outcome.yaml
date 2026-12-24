@@ -1,0 +1,5 @@
+id: copy-field.outcome
+ask: How does a CopyField say what the copy did?
+scope: every grammar
+answer: A copy swaps the glyph and the name for about two seconds and is announced politely; a refused copy is the field's error.
+view: { page: contract.md, heading: CopyField, order: 30 }

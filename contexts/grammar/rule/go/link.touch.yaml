@@ -1,0 +1,6 @@
+id: link.touch
+ask: How does a text link meet the touch size?
+scope: every grammar
+answer: On a coarse pointer it takes `--grammar-touch-size` of height by itself, with no prop.
+see: [ token.target ]
+view: { page: contract.md, heading: Link, order: 30 }

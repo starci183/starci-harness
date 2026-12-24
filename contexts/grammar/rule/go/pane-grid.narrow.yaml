@@ -1,0 +1,6 @@
+id: pane-grid.narrow
+ask: What decides the arrangement of a pane grid?
+scope: every grammar
+answer: The width of the grid itself, by container query. A pane whose area is not arranged there becomes a drawer, and its back control stands only
+  where one pane shows at a time.
+view: { page: contract.md, heading: PaneGrid, order: 30 }

@@ -1,0 +1,6 @@
+id: menu.danger
+ask: What gives a menu item the danger tone?
+scope: every grammar
+answer: Its consequence, not its label.
+held: [ DNA-COMMON-MENU-DANGER ]
+view: { page: contract.md, heading: Menu, order: 10 }

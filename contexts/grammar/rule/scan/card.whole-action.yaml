@@ -1,0 +1,5 @@
+id: card.whole-action
+ask: Why does a card with `wholeAction` take no action or menu inside?
+scope: every grammar
+answer: Because a control inside a pressable card is a target inside a target. The type refuses the pair.
+view: { page: contract.md, heading: Card, order: 30 }

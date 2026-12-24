@@ -1,0 +1,6 @@
+id: contract.dna-shape
+ask: Why has every DNA module the same keys?
+scope: every grammar
+answer: So grammars compare and a generator reads any of them. They name a family's defaults, which an app may replace; colour stands per theme,
+  because dark is a palette of its own.
+view: { page: contract.md, heading: What a grammar provides, order: 40 }

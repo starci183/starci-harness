@@ -1,0 +1,5 @@
+id: hero.centred
+ask: When does a Hero stand centred?
+scope: every grammar
+answer: When it holds no `media`; with one, copy and media stand side by side and stack on a narrow screen. It takes no `align`.
+view: { page: contract.md, heading: Hero, order: 10 }

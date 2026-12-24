@@ -1,0 +1,7 @@
+id: page.inset
+ask: Who owns the inset and the rhythm of a page?
+scope: every grammar
+answer: "The `Page` alone: band, body and the body's sections stand a region step apart, and nothing in the body reaches across the gutter. A layout
+  frame places regions and never insets a page."
+held: [ DNA-COMMON-PAGE-CONTAINER-INSET ]
+view: { page: contract.md, heading: Page, order: 10 }

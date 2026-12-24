@@ -1,0 +1,6 @@
+id: card.tile-tone
+ask: What does a status `tone` do to a tile?
+scope: every grammar
+answer: It paints the whole tile with the tone's soft pair, in every family. The badge still says the status in words.
+see: [ tone.by-ground ]
+view: { page: contract.md, heading: Card, order: 60 }

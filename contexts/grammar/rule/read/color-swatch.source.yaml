@@ -1,0 +1,9 @@
+id: color-swatch.source
+ask: What does a ColorSwatch show, a value or a token?
+scope: every grammar
+rows:
+  - when: a colour that is content (a customer's brand colour)
+    then: "`color`, over a checkerboard where it is transparent"
+  - when: a colour of the theme
+    then: "`token`, painted from the active theme, so an app writes no hex; with `copiedLabel` a press copies the computed colour and says so politely"
+view: { page: contract.md, heading: ColorSwatch, order: 10 }

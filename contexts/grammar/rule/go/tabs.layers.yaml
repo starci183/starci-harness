@@ -1,0 +1,6 @@
+id: tabs.layers
+ask: How does the reader tell the second row of tabs from the first?
+scope: every grammar
+answer: "By its place and by the separator, never by type size: every tab label is one size in every layer, so a second row never reads as a footnote
+  of the first."
+view: { page: contract.md, heading: Tabs, order: 20 }

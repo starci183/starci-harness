@@ -1,0 +1,5 @@
+id: illustration.decorative
+ask: What does a screen reader hear of an Illustration?
+scope: every grammar
+answer: "Nothing, unless its `alt` names it: it says nothing that the words beside it do not."
+view: { page: contract.md, heading: Illustration, order: 10 }

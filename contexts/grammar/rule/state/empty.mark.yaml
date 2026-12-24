@@ -1,0 +1,9 @@
+id: empty.mark
+ask: Which mark leads an empty state?
+scope: every grammar
+rows:
+  - { when: nothing is there, then: "the subject's own icon, or the tray, on a neutral circle" }
+  - { when: a read failed, then: "the icon of its reason, from the Grammar's closed set: failed, offline, forbidden, missing" }
+  - { when: the 404 and the 500 page, then: an `Illustration`; the type refuses one without its `systemPage` }
+why: A picture that fails to load keeps the stack and its actions.
+view: { page: contract.md, heading: EmptyState, order: 20 }

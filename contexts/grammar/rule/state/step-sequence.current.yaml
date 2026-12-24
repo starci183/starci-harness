@@ -1,0 +1,7 @@
+id: step-sequence.current
+ask: What does a narrated StepSequence light?
+scope: every grammar
+answer: "The step in `currentStepId`: accent number and edge, while the others fade. Without it no step fades; `focalStepId` only names the one that
+  matters most."
+held: [ DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE, DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT, DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED ]
+view: { page: contract.md, heading: Step sequence, order: 20 }

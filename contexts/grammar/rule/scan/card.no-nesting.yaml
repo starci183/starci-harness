@@ -1,0 +1,6 @@
+id: card.no-nesting
+ask: May a surface stand inside a card?
+scope: every grammar
+answer: No. A card has one depth, so no edge is ever doubled. A `Dialog`, `Drawer` or `Popover` may host an object card, drawn as anywhere else.
+held: [ DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, starci-grammar/no-raised-surface-in-surface ]
+view: { page: contract.md, heading: Card, order: 20 }

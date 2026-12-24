@@ -1,0 +1,6 @@
+id: tabs.end
+ask: Where does a command at the end of a strip of tabs stand?
+scope: every grammar
+answer: In the strip's `end` slot, inside its frame, so the strip's line spans the whole column under it. A `Cluster` beside the strip would cut the line.
+held: [ review ]
+view: { page: contract.md, heading: Tabs, order: 40 }

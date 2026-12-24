@@ -1,0 +1,6 @@
+id: field.row
+ask: How do fields side by side stay level?
+scope: every grammar
+answer: '`Grid kind="form"` gives label, control, description and error shared tracks, so neighbouring controls stand on one line whatever their
+  neighbours carry. Its columns come from its own width.'
+view: { page: contract.md, heading: Input, order: 20 }

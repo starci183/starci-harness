@@ -1,0 +1,5 @@
+id: figures.narrow
+ask: How do key figures wrap?
+scope: every grammar
+answer: "By the strip's own width, and never into a hole: four become two by two, three stand in one row or one column."
+view: { page: contract.md, heading: Section, order: 80 }

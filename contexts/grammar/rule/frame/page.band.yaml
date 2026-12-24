@@ -1,0 +1,7 @@
+id: page.band
+ask: Where do the tabs of a page stand?
+scope: every grammar
+answer: On the separator that ends the page's band, drawn with or without tabs, so they read as the switch of everything below. The band is a surface
+  across the region, never a card.
+held: [ DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-ONE-H1 ]
+view: { page: contract.md, heading: Page, order: 20 }

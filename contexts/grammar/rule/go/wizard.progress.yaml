@@ -1,0 +1,8 @@
+id: wizard.progress
+ask: How does a Wizard show where the reader is?
+scope: every grammar
+rows:
+  - { when: the steps are read in order, then: a bar }
+  - { when: "`allowStepSelect` lets the reader jump", then: a `Stepper` of pressable markers }
+held: [ DNA-COMMON-WIZARD-STEPPER-PRESENT, DNA-COMMON-WIZARD-SURFACE-RADIUS ]
+view: { page: contract.md, heading: Wizard, order: 10 }

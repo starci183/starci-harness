@@ -1,0 +1,6 @@
+id: message.status
+ask: Where does a message say that it was sent or seen?
+scope: every grammar
+answer: "In its footer, by a `MessageStatus`, never by a prop of the bubble: a `receipt` once a send, delivery or read is acknowledged, a `transport`
+  for the outcome the network reports. Its words stay visible beside the mark and are announced politely."
+view: { page: contract.md, heading: MessageBubble, order: 20 }

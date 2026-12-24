@@ -1,0 +1,5 @@
+id: figure-frame.crop
+ask: Which figure never crops what it holds?
+scope: every grammar
+answer: "`FigureFrame`: it gives any Grammar content a required caption and never clips or re-frames it, where an `Image` crops a picture to its ratio."
+view: { page: contract.md, heading: "Editorial primitives (`Clause`, `FigureFrame`, `ChangelogEntry`)", order: 20 }

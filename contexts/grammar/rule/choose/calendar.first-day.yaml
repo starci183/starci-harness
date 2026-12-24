@@ -1,0 +1,5 @@
+id: calendar.first-day
+ask: Which day opens the week in a Calendar?
+scope: every grammar
+answer: The `locale` decides it, Monday for Vietnamese; `firstDayOfWeek` overrides it.
+view: { page: contract.md, heading: Data views, order: 70 }

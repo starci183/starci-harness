@@ -1,0 +1,8 @@
+id: section.filter
+ask: What does the `filter` of a section narrow?
+scope: every grammar
+answer: "It is one flat row that wraps: tabs, search and selects on one bottom edge, each on its own line where the container is narrow."
+rows:
+  - { when: '`kind="list"`', then: its rows }
+  - { when: '`kind="region"`', then: everything it holds }
+view: { page: contract.md, heading: Section, order: 30 }

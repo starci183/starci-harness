@@ -1,0 +1,5 @@
+id: contract.reason
+ask: Why does every grammar implement one contract?
+scope: every grammar
+answer: So a new grammar is added without touching the others, and two apps on one grammar come out the same.
+view: { page: contract.md, heading: What a grammar provides, order: 10 }

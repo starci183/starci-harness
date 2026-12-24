@@ -1,0 +1,5 @@
+id: video.autoplay
+ask: May a video start by itself?
+scope: every grammar
+answer: Only muted and in place, and never under reduced motion. `CompositionPlayer` keeps the same rule and shows its `initialFrame` still.
+view: { page: contract.md, heading: Video, order: 20 }

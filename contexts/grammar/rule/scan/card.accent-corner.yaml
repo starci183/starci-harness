@@ -1,0 +1,6 @@
+id: card.accent-corner
+ask: How does one corner of a card stand out?
+scope: every grammar
+answer: The `SurfaceCard` names it in `accentCorner`, a logical corner. The Grammar draws that one at its own radius and leaves the others the
+  family's; an app rounds no single corner itself.
+view: { page: contract.md, heading: Card, order: 50 }

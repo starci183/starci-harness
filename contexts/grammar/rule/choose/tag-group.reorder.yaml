@@ -1,0 +1,5 @@
+id: tag-group.reorder
+ask: How does a tag move in its group?
+scope: every grammar
+answer: By drag and by Alt with an arrow key, and each move is announced.
+view: { page: contract.md, heading: Chip, order: 50 }

@@ -1,0 +1,7 @@
+id: pane-grid.inset
+ask: Who insets the content of a pane?
+scope: every grammar
+answer: Its `PaneSection` bands. The pane publishes the clearance of each side and never pads itself, so dividers, nested grids and scrollbars reach
+  its edges and every band starts at the same edge. Neither takes a class or a style.
+held: [ starci-grammar/no-pane-section-padding, starci-grammar/pane-children, starci-grammar/pane-grid-children ]
+view: { page: contract.md, heading: PaneGrid, order: 20 }

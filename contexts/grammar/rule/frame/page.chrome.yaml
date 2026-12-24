@@ -1,0 +1,15 @@
+id: page.chrome
+ask: What does each `chrome` do with the body of a page?
+scope: every grammar
+rows:
+  - when: "`standard`"
+    then: insets it, a region step under the band
+  - when: "`bleed`"
+    then: "an app surface: no gutter, no padding, no clip, as tall as the room left"
+  - when: "`panes`"
+    then: one pane grid attached to the band's separator, to both edges and the foot of the window
+  - when: "`document`"
+    then: "a long page or a site page: as tall as its content, with no gutter and no measure, since its sections own theirs; without a band the page draws
+      no box at all"
+see: [ page-header.choose.head ]
+view: { page: contract.md, heading: Page, order: 30 }

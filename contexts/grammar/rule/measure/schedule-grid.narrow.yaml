@@ -1,0 +1,6 @@
+id: schedule-grid.narrow
+ask: What does a ScheduleGrid become in a narrow container?
+scope: every grammar
+answer: An agenda in which each entry names its column and empty cells are not drawn. Wide, it is a real table with a caption and a heading for each
+  row and column.
+view: { page: contract.md, heading: Data views, order: 30 }

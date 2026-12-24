@@ -1,0 +1,7 @@
+id: contract.names
+ask: What does a Grammar name say?
+scope: every grammar
+answer: Its job in a layout or a UI (`PaneGrid`, `SurfaceCard`, `PrimaryRailLayout`), never a product feature (chat, customer, order, invoice).
+why: Any product can then reach for it.
+held: [ review ]
+view: { page: contract.md, heading: What a grammar provides, order: 20 }

@@ -1,0 +1,10 @@
+id: contract.departure
+ask: What does a grammar do when it departs from a rule of every grammar?
+scope: every grammar
+rows:
+  - when: the rule is a UI rule id
+    then: it accounts for the id with evidence that names the mechanism, and gives the reason in its own file
+  - when: the rule is a common DNA law
+    then: "the law is not deleted: it moves from `common` to the grammars that keep it"
+why: Accounting for an id does not prove behaviour, so a departure also needs its reason.
+view: { page: contract.md, heading: What a grammar provides, order: 60 }

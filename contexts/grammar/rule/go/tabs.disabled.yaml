@@ -1,0 +1,6 @@
+id: tabs.disabled
+ask: What can a disabled tab still do?
+scope: every grammar
+answer: "Nothing: the keyboard skips it, and it neither selects nor follows its `href`. The controlled `selectedKey` still owns the panel shown, even
+  while every tab is disabled."
+view: { page: contract.md, heading: Tabs, order: 60 }

@@ -1,0 +1,6 @@
+id: calendar.unavailable
+ask: How does a Calendar show a day that cannot be picked?
+scope: every grammar
+answer: The day stays, disabled, and says why (`unavailableReason`) on hover and to a screen reader. A taken time is a disabled option of the `Select`
+  of times, with its `disabledReason`.
+view: { page: contract.md, heading: Data views, order: 60 }

@@ -1,0 +1,5 @@
+id: overlay-root.app
+ask: Where does an app's own portal mount?
+scope: every grammar
+answer: In `overlayRootOf(element)`, the nearest Grammar root around it, so the overlay keeps the family's tokens and sheet.
+view: { page: contract.md, heading: VisuallyHidden, order: 20 }

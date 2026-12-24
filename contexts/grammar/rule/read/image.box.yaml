@@ -1,0 +1,7 @@
+id: image.box
+ask: Why does a picture never move the page as it loads?
+scope: every grammar
+answer: "Its box claims the ratio before the bytes arrive, and loading and failure stand in the same box: a shimmer, then a neutral glyph named by its
+  `alt`."
+see: [ STATE-8 ]
+view: { page: contract.md, heading: Image, order: 10 }

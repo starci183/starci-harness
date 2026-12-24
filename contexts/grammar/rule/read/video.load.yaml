@@ -1,0 +1,6 @@
+id: video.load
+ask: When does a Video ask for its stream?
+scope: every grammar
+answer: Not before it nears the screen; until then the poster stands in a box that holds the ratio. It plays the first source the browser can, and
+  loads a player library only when that source needs one.
+view: { page: contract.md, heading: Video, order: 10 }

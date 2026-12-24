@@ -1,0 +1,10 @@
+id: button.disabled-reason
+ask: Where does a disabled Button say why?
+scope: every grammar
+answer: In one description, `disabledReason`, that is also the button's accessible description.
+rows:
+  - { when: a pointer can hover, then: "a tooltip, on hover and on keyboard focus" }
+  - { when: nothing can hover (a touch phone), then: "a helper line under the button, since a tooltip cannot open there" }
+why: A disabled control is otherwise mute.
+held: [ DNA-COMMON-DISABLED-REASON ]
+view: { page: contract.md, heading: Button, order: 10 }

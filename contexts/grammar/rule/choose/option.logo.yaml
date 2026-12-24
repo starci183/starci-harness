@@ -1,0 +1,7 @@
+id: option.logo
+ask: How does an option show the logo of a tool, a provider or a channel?
+scope: every grammar
+answer: "As data: `logo` names one of the Grammar's closed registry (`src/core/logos`), drawn beside the name and hidden from a screen reader, because
+  the name says it. A few common ones go by name; any other is given as its own constant, so only the page that names it carries its weight."
+why: A mark whose brand colour is black takes the ink of the words, so it reads in the dark.
+view: { page: contract.md, heading: Input, order: 50 }
