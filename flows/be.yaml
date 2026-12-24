@@ -19,7 +19,8 @@ guideline:
 steps:
   - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
-  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them. The files of a reactor, a saga, a projection or a
+  - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them;
+      an api, a webhook and a cli group also name the domain service they call, `--service <Class>=<its module>`, such as `OrdersService=@modules/domain/orders`. The files of a reactor, a saga, a projection or a
       realtime channel you write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door

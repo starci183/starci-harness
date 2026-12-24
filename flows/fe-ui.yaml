@@ -24,7 +24,7 @@ steps:
       too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
   - do: write or change the record of each page, block, layout and overlay the change touches, before the code
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
-      block; where any other file lies says `starci app slot <path>`"
+      block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
