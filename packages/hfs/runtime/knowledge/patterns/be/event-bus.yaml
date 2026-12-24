@@ -1,108 +1,36 @@
-# What `starci app add` lays down for this topic, and nothing else: the path of each file, its slot and its body under templates/be/patterns/.
+# The files of this topic and their slots. `starci app add webhook` lays platform/event-bus down from templates/be/inbox; the rest is written by hand.
 # How the code is written is in contexts/code/be/event-bus/.
 pattern: event-bus
-# The verb refuses the topic until ADAPTED_TOPICS of scaffold/add-queue.mts names it: until then its files are written by hand.
 adapter: true
 files:
-  - path: src/modules/platform/outbox/index.ts
-    slot: be.platform
-    template: outbox/platform/index.ts.tpl
-  - path: src/modules/platform/outbox/outbox.log-events.ts
-    slot: be.platform
-    template: outbox/platform/outbox.log-events.ts.tpl
-  - path: src/modules/platform/outbox/outbox-relay.policy.ts
-    slot: be.platform
-    template: outbox/platform/outbox-relay.policy.ts.tpl
-  - path: src/modules/platform/outbox/outbox-relay.policy.spec.ts
-    slot: be.platform
-    template: outbox/platform/outbox-relay.policy.spec.ts.tpl
-  - path: src/modules/platform/event-bus/errors/event-bus.error.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/errors/event-bus.error.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.config.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.config.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.contracts.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.contracts.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.decorators.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.decorators.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.log-events.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.log-events.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.module-definition.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.module-definition.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.module.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.module.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.options.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.options.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.port.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.port.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.service.spec.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.service.spec.ts.tpl
-  - path: src/modules/platform/event-bus/event-bus.service.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-bus.service.ts.tpl
-  - path: src/modules/platform/event-bus/event-envelope.policy.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-envelope.policy.ts.tpl
-  - path: src/modules/platform/event-bus/event-envelope.policy.spec.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-envelope.policy.spec.ts.tpl
-  - path: src/modules/platform/event-bus/event-relay.service.spec.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-relay.service.spec.ts.tpl
-  - path: src/modules/platform/event-bus/event-relay.service.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-relay.service.ts.tpl
-  - path: src/modules/platform/event-bus/event-runner.service.spec.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-runner.service.spec.ts.tpl
-  - path: src/modules/platform/event-bus/event-runner.service.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-runner.service.ts.tpl
-  - path: src/modules/platform/event-bus/event-transport.port.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event-transport.port.ts.tpl
-  - path: src/modules/platform/event-bus/event.policy.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event.policy.ts.tpl
-  - path: src/modules/platform/event-bus/event.policy.spec.ts
-    slot: be.platform.event-bus
-    template: event-bus/platform/event.policy.spec.ts.tpl
   - path: src/modules/platform/event-bus/index.ts
     slot: be.platform.event-bus
-    template: event-bus/platform/index.ts.tpl
-  - path: src/modules/platform/event-bus/kafka-event-transport.client.ts
+  - path: src/modules/platform/event-bus/event-bus.contracts.ts
     slot: be.platform.event-bus
-    template: event-bus/platform/kafka-event-transport.client.ts.tpl
-  - path: src/modules/platform/event-bus/kafka-event-transport.client.spec.ts
+  - path: src/modules/platform/event-bus/event-bus.decorators.ts
     slot: be.platform.event-bus
-    template: event-bus/platform/kafka-event-transport.client.spec.ts.tpl
+  - path: src/modules/platform/event-bus/event-bus.log-events.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.module-definition.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.module.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.options.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.port.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.service.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-bus.service.spec.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-consumer.service.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/event-consumer.service.spec.ts
+    slot: be.platform.event-bus
+  - path: src/modules/platform/event-bus/errors/event-bus.error.ts
+    slot: be.platform.event-bus
   - path: src/modules/platform/event-bus/messages/event-bus.messages.ts
     slot: be.domain.messages
-    template: event-bus/platform/messages/event-bus.messages.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/connection.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/connection.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/entities/event-outbox.entity.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/entities/event-outbox.entity.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/event-bus.rows.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/event-bus.rows.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/event-bus.sql.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/event-bus.sql.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/migrations/<epochMs13>-create-event-outbox.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/migrations/1789800009000-create-event-outbox.ts.tpl
   - path: src/modules/events/<service>/index.ts
     slot: be.events
   - path: src/modules/events/<service>/<event>.event.ts

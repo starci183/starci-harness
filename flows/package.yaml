@@ -12,6 +12,7 @@ steps:
       --execute` in the worktree of the repository that makes the package"
   - do: "any other library: `starci npm install <package>@<version>` in the folder of the `package.json` that needs it, with `--dev` for one only the build uses"
   - do: "generate before you judge, when the app has the script: `starci npm run codegen --kind build`. Without it every use of a generated type is red"
+  - do: "a dependency of production came or went up: `starci app audit --omit-dev`. A finding is mended by the raise that fixes it"
   - run: starci app check
   - do: "red: each finding names the file, what is wrong and what is expected. Edit the code by hand until it is green; a file the app has to match is copied from the text the finding prints"
   - do: "a version of the Grammar: `starci test shoot` for the shapes it can reach, then `starci test ui-review --all --out <folder>`; open each picture that differs, and let
