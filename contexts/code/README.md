@@ -12,7 +12,7 @@ restating what it flags, and cites another rule's id instead of restating its la
 A side topic's front matter lists the slots it teaches (`slots`; `files` for scaffolded trees in be), which is how an
 agent and the anatomy generator map a slot to its topics. Shared topics apply to every slot and carry none. A fact
 both sides hold in the same words lives once in `shared/`; how a rule changes is the house rules of
-[contexts/README.md](../README.md#house-rules-for-editing-contexts).
+[CONTRIBUTING.md](../../CONTRIBUTING.md#house-rules-for-editing-contexts).
 
 ## Read for a coding task
 
