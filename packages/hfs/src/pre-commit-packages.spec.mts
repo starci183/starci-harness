@@ -9,7 +9,7 @@ const blocking = hook.slice(hook.indexOf('if [ "$lint" = blocking ]; then'), hoo
 test('the blocking lint step lints staged packages files through the root config, with no warning allowed', () => {
   assert.match(blocking, /--relative=be/u, 'be is linted there');
   assert.match(blocking, /--relative=fe/u, 'fe is linted there');
-  const step = /^\s*git diff --cached --name-only --diff-filter=ACMR -z -- 'packages\/\*\.ts'[^\n]*\n[^\n]*xargs[^\n]*$/mu.exec(blocking)?.[0] ?? '';
+  const step = /^\s*staged --no-relative 'packages\/\*\.ts'[^\n]*\n[^\n]*xargs[^\n]*$/mu.exec(blocking)?.[0] ?? '';
   assert.notEqual(step, '', 'a packages step is in the blocking branch');
   for (const extension of ['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs']) assert.ok(step.includes(`'packages/*.${extension}'`), extension);
   assert.match(step, /\[ -f eslint\.config\.mjs \]/u, 'the root config is the managed one');

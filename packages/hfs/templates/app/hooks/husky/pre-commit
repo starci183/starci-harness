@@ -9,17 +9,29 @@
 # gains a lint finding over HEAD, a new one carries none); where it is off, nothing. An app can declare gates off for every branch (`gates` of the declaration,
 # contexts/lane/lint/gate-off.yaml): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
 # of `app check --staged` follows the test gate. hfs, secrets and db are never off.
+# A merge commit (MERGE_HEAD): lint, the ratchet and prettier take only the staged files that differ from BOTH parents; a file taken unchanged from either side
+# was linted when it landed. The guards of `app check --staged` stay on every staged file.
+# staged <--relative=side | --no-relative> <pathspec>...: the staged files the lint and format steps take, NUL-delimited.
+staged() {
+  relative=$1; shift
+  if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    git diff --cached --name-only --diff-filter=ACMR -z -- "$@" |
+      xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then git --literal-pathspecs diff --cached --name-only --diff-filter=ACMR -z "$0" MERGE_HEAD -- "$@"; fi' "$relative"
+  else
+    git diff --cached --name-only --diff-filter=ACMR -z "$relative" -- "$@"
+  fi
+}
 npx --no-install starci app check --staged || exit $?
 lint=$(npx --no-install starci app check --profile --gate lint) || exit $?
 if [ "$lint" = blocking ]; then
   # NUL-delimited paths keep filenames intact; bounded batches fit the Windows command line.
-  git diff --cached --name-only --diff-filter=ACMR -z --relative=be -- '*.ts' '*.mts' '*.cts' '*.js' '*.mjs' '*.cjs' |
+  staged --relative=be '*.ts' '*.mts' '*.cts' '*.js' '*.mjs' '*.cjs' |
     xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd be && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
-  git diff --cached --name-only --diff-filter=ACMR -z --relative=fe -- '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' |
+  staged --relative=fe '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' |
     xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then if [ -d fe/packages ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./fe/packages/*" --output-logs=errors-only || exit $?; fi; cd fe && npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
-  git diff --cached --name-only --diff-filter=ACMR -z -- 'packages/*.ts' 'packages/*.tsx' 'packages/*.mts' 'packages/*.cts' 'packages/*.js' 'packages/*.jsx' 'packages/*.mjs' 'packages/*.cjs' |
+  staged --no-relative 'packages/*.ts' 'packages/*.tsx' 'packages/*.mts' 'packages/*.cts' 'packages/*.js' 'packages/*.jsx' 'packages/*.mjs' 'packages/*.cjs' |
     xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ] && [ -f eslint.config.mjs ]; then npx --no-install starci npm exec --kind build -- turbo run build --filter="./packages/*" --output-logs=errors-only || exit $?; npx --no-install starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "$@"; fi' sh || exit $?
-  git diff --cached --name-only --diff-filter=ACMR -z --relative=fe -- '*.css' |
+  staged --relative=fe '*.css' |
     xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then cd fe && npx --no-install starci npm exec -- stylelint "$@"; fi' sh || exit $?
 elif [ "$lint" = report ]; then
   npx --no-install starci app check --ratchet || exit $?
@@ -30,6 +42,6 @@ format=$(npx --no-install starci app check --profile --gate format) || exit $?
 if [ "$format" = off ]; then
   echo "format: off by declaration (gates of .starcistacks/application-stacks.yaml; starci app check --profile lists the reason), not run" || exit $?
 else
-  git diff --cached --name-only --diff-filter=ACMR -z |
+  staged --no-relative |
     xargs -0 -n 50 sh -c 'if [ "$#" -gt 0 ]; then npx prettier --check --ignore-unknown -- "$@"; fi' sh || exit $?
 fi || exit $?
