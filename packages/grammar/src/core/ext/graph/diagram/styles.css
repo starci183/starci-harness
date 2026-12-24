@@ -613,6 +613,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: Graph */
     .starci-graph-diagram > .starci-graph {
         outline: none !important;
     }

@@ -233,6 +233,7 @@
     }
     /* @grammar-owner: Dropzone */
     /* The wide zone for many files: a quiet dashed field, the title and the pick button on one line, the rows bare under it. */
+    /* @grammar-owner: FileDropzone */
     .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone {
         flex-flow: row wrap !important;
         align-content: center !important;

@@ -6465,6 +6465,7 @@
 
     /* A code answer (`Textarea isCode`): indentation must line up, so the mono face, and a long line scrolls sideways. */
     /* The face is set on Grammar's box and inherited: the vendor's textarea is not restyled. */
+    /* @grammar-owner: Textarea */
     .starci-core-textarea-box:has(> [data-grammar-textarea-code="true"]) { font-family: var(--font-mono); }
 
     .starci-core-textarea-control[data-grammar-textarea-code="true"] {
@@ -9021,8 +9022,10 @@
 
     /* A phone shows one pane, so no neighbouring head has to stay level: the title takes a second line before it is cut. */
     @media (max-width: 47.999rem) {
+        /* @grammar-owner: PaneHeader */
         .starci-core-pane-header-title{ white-space: normal !important; }
 
+        /* @grammar-owner: Heading */
         [data-component="Heading"][data-grammar-in-pane-header]{
             display: -webkit-box;
             -webkit-box-orient: vertical;

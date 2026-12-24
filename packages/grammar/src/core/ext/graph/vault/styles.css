@@ -162,6 +162,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: Graph */
     .starci-graph-view {
         background: var(--background) !important;
     }

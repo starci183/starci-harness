@@ -55,11 +55,13 @@
     /* @grammar-owner: Input */
     /* Common locks these fills, which flattened HeroUI's hover. */
     @media (hover: hover) {
+        /* @grammar-owner: SearchField */
         .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:hover:not(:focus-within, [data-invalid="true"]),
         .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:hover:not(:focus-within, [data-invalid="true"]),
         .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
             background-color: var(--field-hover) !important;
         }
+        /* @grammar-owner: Select */
         .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:hover {
             background: var(--starci-core-plate, var(--field-hover)) !important;
         }
@@ -127,6 +129,7 @@
         font-weight: var(--grammar-weight-regular) !important;
     }
 
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="core"] .starci-core-input-error {
         color: var(--danger-soft-foreground) !important;
     }

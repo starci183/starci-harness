@@ -549,6 +549,7 @@
 
 @layer starci-grammar-lock-ext{
 
+    /* @grammar-owner: Graph */
     .starci-graph-node,
     .starci-graph-entity{
         background: var(--surface) !important;
@@ -764,6 +765,7 @@
         fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface)) !important;
     }
 
+    /* @grammar-owner: StepCard */
     .starci-step-card-kind{
         color: var(--muted) !important;
         white-space: nowrap !important;

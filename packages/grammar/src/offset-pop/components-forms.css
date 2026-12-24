@@ -151,6 +151,7 @@
         font-weight: var(--grammar-weight-extrabold) !important;
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-error],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-error {
         color: var(--offset-pop-error) !important;
@@ -175,6 +176,7 @@
         background: var(--field-background) !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: ComboBox */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] .starci-core-combo-box-input {
         border: 0 !important;
         border-radius: inherit !important;

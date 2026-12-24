@@ -201,6 +201,7 @@
 
     /* @grammar-owner: Board */
     /* Cards in a lane are raised, not edged, with the corner concentric to the lane's (24 minus its 8 inset). */
+    /* @grammar-owner: ListRow, Board */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-board-card], .grammar-common-root[data-grammar-family="core"] .starci-core-board-slot { border-radius: var(--grammar-radius-item) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-board-card]:not([data-grammar-board-card="ghost"], [data-grammar-row-lifted="true"], [data-grammar-row-origin="true"], [data-grammar-tone-edge]) { box-shadow: var(--surface-shadow) !important; }
     @media (forced-colors: none) {
@@ -211,6 +212,7 @@
     /* Core's alert: no tinted ground anywhere. The title is ink, the words muted, only the glyph keeps the tone. Outside a surface it is a white raised card; on a card (a surface card, a list card, an accordion card, a table, a board card) it has no box at all, only the glyph and the words; inside an overlay it is a neutral grey box (`--default`). */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert { gap: var(--grammar-inset-card) !important; padding: 0.75rem var(--grammar-inset-card) !important; --_alert-muted: var(--muted); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, .starci-core-data-table, .starci-core-data-table-list, .starci-core-data-table-card, .starci-core-list-row[data-grammar-board-card], :is(.starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])), .starci-core-generic-accordion):not(:is(.starci-core-pane:where(:not([data-grammar-pane-alone])), .starci-core-pane-section:where(:not([data-grammar-pane-alone] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) *, [data-grammar-overlay-surface] *) { --_alert-soft: var(--surface) !important; box-shadow: var(--surface-shadow) !important; }
+    /* @grammar-owner: Alert, SurfaceCard, ListRow, Section */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, .starci-core-data-table, .starci-core-data-table-list, .starci-core-data-table-card, .starci-core-list-row[data-grammar-board-card], :is(.starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])), .starci-core-generic-accordion):not(:is(.starci-core-pane:where(:not([data-grammar-pane-alone])), .starci-core-pane-section:where(:not([data-grammar-pane-alone] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) *):not([data-grammar-overlay-surface] *) { --_alert-soft: transparent !important; padding: 0 !important; border-radius: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is([data-grammar-overlay-surface] *) {
         --_alert-soft: var(--default) !important;
@@ -303,6 +305,7 @@
     /* @grammar-owner: Skeleton */
     /* HeroUI's bone corner is 4; a field or block bone takes the field's 12. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-skeleton:is([data-shape="field"], [data-radius="md"]) { border-radius: var(--grammar-radius-field) !important; }
+    /* @grammar-owner: Text, Heading, Section */
     .grammar-common-root[data-grammar-family="core"] .starci-core-text-skeleton,
     .grammar-common-root[data-grammar-family="core"] [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label) { border-radius: calc(var(--grammar-radius-chip) * 2 / 3) !important; }
 

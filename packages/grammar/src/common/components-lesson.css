@@ -373,6 +373,7 @@
         line-height: var(--grammar-type-body-line) !important;
         white-space: pre !important;
     }
+    /* @grammar-owner: FencedCodeBlock */
     .starci-core-code-block-code [data-grammar-line-numbers="true"] .starci-core-code-line::before { font-variant-numeric: tabular-nums !important;
     }
     .starci-core-code-block-code .starci-core-code-line[data-grammar-line-highlighted="true"]::before { color: var(--grammar-code-fg) !important; font-weight: var(--grammar-weight-medium) !important;
@@ -394,6 +395,7 @@
         font-size: var(--grammar-type-body-size) !important;
         line-height: var(--grammar-type-body-line) !important;
     }
+    /* @grammar-owner: GradedChoice */
     .starci-core-graded-option {
         border: var(--grammar-border-edge) !important;
         border-radius: var(--grammar-radius-surface) !important;

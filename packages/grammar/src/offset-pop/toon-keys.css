@@ -26,6 +26,7 @@
     }
 
     /* ---------- KEY: a face over a wall. --_d is the wall (rank), --_lift how much of it still shows. ---------- */
+    /* @grammar-owner: Button, IconButton */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]) {
         --_d: var(--offset-pop-wall);
@@ -116,6 +117,7 @@
     }
 
     /* a destructive key stands on a hazard wall: readable without colour */
+    /* @grammar-owner: Button, IconButton */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"] {
         --_d: var(--offset-pop-wall);
@@ -223,6 +225,7 @@
 
     /* ---------- CARVED: you put something in ---------- */
     /* An Input with an end action is one box: the line stands round the value and the action, the value inside draws nothing. */
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-control > :is(.starci-core-input-field, .input-group),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
@@ -243,6 +246,7 @@
         outline-offset: 2px !important;
         box-shadow: var(--offset-pop-dent) !important;
     }
+    /* @grammar-owner: SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] .starci-core-search-field-input {
         border: 0 !important;
         background: transparent !important;
@@ -255,6 +259,7 @@
         block-size: var(--offset-pop-touch) !important;
     }
     /* a code slot is typed into and a pressable field stands for one: both take the ink line, or they vanish on a white card */
+    /* @grammar-owner: PressableField */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="OtpInput"] .input-otp__slot,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pressable-field {
         border: var(--offset-pop-line) solid var(--foreground) !important;
@@ -614,6 +619,7 @@
         flex-direction: column !important;
         align-items: stretch !important;
     }
+    /* @grammar-owner: RadioGroup, GradedChoice, ChoiceCard */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
@@ -944,6 +950,7 @@
     }
 
     /* ---------- TAG: only read, so flat; never a wall ---------- */
+    /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
         position: relative !important;
         isolation: isolate !important;
@@ -1018,6 +1025,7 @@
         border-style: dashed !important;
     }
     /* On a wire or a node's edge the layout has measured the words: a plain outlined pill in that box, with no point and no hole. */
+    /* @grammar-owner: Badge, Graph */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-grammar-on-edge="true"], .starci-graph-edge-pill *) {
         border-color: var(--foreground) !important;
         border-radius: var(--grammar-radius-pill) !important;
@@ -1026,6 +1034,7 @@
     }
 
     /* ---------- PickRow ---------- */
+    /* @grammar-owner: PickRow */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"] {
         display: flex !important;
         box-sizing: border-box !important;
@@ -1240,6 +1249,7 @@
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: Button, IconButton, PickRow, RadioGroup, GradedChoice, ChoiceCard */
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]),
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"],
