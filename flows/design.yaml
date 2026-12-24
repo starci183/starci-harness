@@ -10,8 +10,8 @@ guideline:
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader, and which names, numbers and claims may stand there (`ui/judge/truth`)", where: ui/words, missing: leave }
 steps:
-  - do: "read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read what is drawn already. Before you call an element new,
-      search the frames of the page at every width and their notes for it: the plan names the frame it was found in, or what you searched"
+  - do: "read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read what is drawn already. An element is
+      called new only after the search `media/ui-change/applies-to` asks for"
   - do: "a change of a page that stands: draw only the frames of the states it touches (`media/canvas/states`), in the fragment the page has, or in a new one with just these, and add to
       brief and note what is new"
   - do: "a new page, or one redrawn as a whole: write its parts, each with its place and its reason, before any frame; then its brief, then its fragment, each state `media/canvas/states`
