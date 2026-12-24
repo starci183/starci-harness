@@ -1,0 +1,9 @@
+when: "the stage changes files of a repository, and `hooks/start/small` does not hold"
+steps:
+  - run: starci lane into                     # prints <branch>, the one the work lands into
+  - do: "`git fetch origin` in the repository, so that the worktree starts from the newest state"
+  - run: git worktree add <lanes>/<lane> -b lane/<lane> origin/<branch>      # <lanes>: contexts/lane/worktree/lanes-folder.yaml; <lane> says the change
+  - run: starci lane hooks                    # in the worktree, as everything from here on
+  - run: starci npm ci                        # in the root of an app; in the harness in the folder of each package you will build
+  - do: "until that install stands `starci` is the CLI of the harness checkout; from then on an app is judged by the one its install brought (`contexts/lane/worktree/which-cli.yaml`)"
+closes: worktree

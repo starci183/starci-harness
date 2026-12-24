@@ -3,7 +3,7 @@ paths: ["packages/grammar/**", "packages/eslint-grammar/**", "contexts/grammar/*
 guideline:
   - { know: "whether the Grammar is the place to mend it, and who decides", where: grammar/rule/change, missing: stop }
   - { know: "the job of the component, and whether one that exists does it", where: grammar/role, missing: stop }
-  - { know: "the measured laws it has to keep", where: grammar/law, missing: stop }
+  - { know: "the measured laws it has to keep", where: grammar/law, missing: stop, cli: starci dna check storybook-static --stories <component> }
   - { know: "how Core shows it", where: grammar/core, missing: stop }
   - { know: "how Offset Pop shows it", where: grammar/offset-pop, missing: stop }
   - { know: "what each kind of change to the Grammar asks for, and what proves it", where: update/grammar, missing: stop }
@@ -14,14 +14,12 @@ steps:
   - do: "what is taste goes to the owner before it is built, with a picture"
   - do: change the component where its truth says, and draw every state the change adds or moves in `src/stories/`
   - do: "look at the stories, `starci npm run storybook --kind build` in `packages/grammar`: 390 wide first, then wide; both families; light and dark; the longest text, an empty value, a
-      large count; in a card, a pane and a
-      row. Stop it when you are done"
+      large count; in a card, a pane and a row. Stop it when you are done"
   - do: "rewrite its role, the laws it owns and what each family says of it, to what it does now"
   - run: starci npm run test                  # in packages/grammar, and in packages/eslint-grammar when a rule changed
-  - do: "a DNA law changed: `starci npm run build-storybook --kind build`, then `starci dna check storybook-static --stories <component>`; `not-exercised` asks for a story"
+  - do: "a DNA law changed: `starci npm run build-storybook --kind build`, then measure it; `not-exercised` asks for a story"
   - run: starci contexts anatomy --execute
-  - do: "in a worktree of the app that reported it: `starci npm publish-local --execute` here, `starci npm install-local grammar --execute` there, then `starci gallery shoot`. A shape that
-      got worse stops the change"
+  - do: "in a worktree of the app that reported it: `starci npm publish-local --execute` here, `starci npm install-local grammar --execute` there, then `starci gallery shoot`. A shape
+      that got worse stops the change"
   - do: "another agent reads the code, the stories, the role with its laws and the truths of the families against each other"
   - do: "the last commit raises the patch of each package that changed and writes its one CHANGELOG section: `Look:`, `Added:`, `Fixed:`, `App follow-up:`"
-end: dev

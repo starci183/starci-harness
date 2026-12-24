@@ -1,7 +1,8 @@
-when: the task asked for an answer or a judgement, and no file of a repository changed
+when: the stage asked for an answer or a judgement, and changed no file of a repository
 steps:
   - do: "list what you found, the worst first. Each names the place, what is wrong and the truth that proves it; what no truth proves is an opinion and stands apart"
   - do: name what is right too, so that nobody touches it
   - do: "what only the owner can choose goes last, one question each, with a picture when it is about looks"
   - do: "say what you did not look at. `git status` shows no change of yours"
+stopped: report what was looked at so far, and what was not
 done: the list stands in the report, and nothing was changed

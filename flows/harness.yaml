@@ -1,25 +1,21 @@
-when: "you change the harness: a command, a rule, a check, a flow, a truth of `contexts/`, a setting, a package, a workflow, what is put on a machine"
-paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**", "flows/**", "skills/**", AGENTS.md]
+when: "you change the harness: a command, a rule, a check, a flow or hook, a truth of `contexts/`, a setting, a package, a workflow, what is put on a machine"
+paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**", "flows/**", "hooks/**", "skills/**", AGENTS.md]
 guideline:
   - { know: "what each kind of change asks for; a change is often two or three kinds at once", where: update/harness, missing: stop }
-  - { know: "the laws every change keeps: proof, one home, no old form, what waits for the owner", where: update/rule, missing: stop }
-  - { know: "which file owns that fact or that capability today", where: harness/repository, missing: stop }
+  - { know: "the laws every change keeps: proof, one home, no old form, what waits for the owner", where: update/rule, missing: stop, cli: starci check loosening }
+  - { know: "which file owns that fact or that capability today, and what each folder holds", where: harness/repository, missing: stop, cli: starci check shape }
 steps:
-  - do: "search the whole tree for what you change, by every spelling: importers, specs, truths, flows, skills, hooks, workflows, templates. Search the apps too, and edit nothing there"
+  - do: "search the whole tree for what you change, by every spelling: importers, specs, truths, flows, hooks, skills, workflows, templates. Search the apps too, and edit nothing there"
   - do: "write the spec that fails, see it fail, then change the one place that owns the behaviour. Run that one spec again"
   - do: "typecheck and lint what you touched, in the folder of its `package.json`: `starci npm exec -- tsc --noEmit`, `starci npm exec -- eslint <files>`"
   - do: "a truth or a flow: change the file that answers the question; a new question gets a new file, and a job that needs it gets a line in the `guideline` of its flow"
-  - run: starci contexts anatomy --execute    # judges contexts/ and flows/, and writes contexts/index/
+  - run: starci contexts anatomy --execute    # judges contexts/, flows/ and hooks/, and writes contexts/index/
   - run: starci contexts anchor
-  - run: starci check shape
-  - run: starci check loosening
-  - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message says
-      which codes turn red and how often"
+  - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message
+      says which codes turn red and how often"
   - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
-  - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`, and
-      its rows in
-      `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
+  - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
+      and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
   - do: "something was renamed or removed: search the tree for the old name again; the empty result, or why a hit stays, goes into the report"
   - do: "a key of the settings: the code lands first; `starci config set <key> <value>` writes it once every copy of the CLI on this computer knows it"
   - do: "landing applies nothing to a machine: a file of `infra/` or the pin of an image is put there by the flow `computer` or `server`; name in the report what still has to be"
-end: dev
