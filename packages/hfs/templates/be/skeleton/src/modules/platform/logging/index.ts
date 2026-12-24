@@ -1,4 +1,3 @@
-export { createCommandFailureHandler } from "./command-failure.service"
 export { createJsonLogger } from "./json-logger.service"
 export { InjectLogger, LOGGER } from "./logging.decorators"
 export { applyCorrelation } from "./correlation-request.policy"
