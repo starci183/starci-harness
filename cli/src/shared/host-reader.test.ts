@@ -91,7 +91,8 @@ const { run } = await import(${heavy("index.js")})
 const { connectHeavy, heavyRules } = await import(${heavy("host.js")})
 const rules = { ...heavyRules(), sampleSeconds: 1, pollSeconds: 0.2, commitFloorMb: 0, diskFloorMb: 0, commitRampSeconds: 0 }
 connectHeavy({ rules: () => rules, silent: () => true })
-const one = (at) => run({ kind: "eslint", label: "sleeper " + at, cwd: process.cwd(), argv: [process.execPath, "-e", "setTimeout(() => {}, 1500)"] })
+// Each lives through several readings: on a busy host one reading takes longer than the second between two.
+const one = (at) => run({ kind: "eslint", label: "sleeper " + at, cwd: process.cwd(), argv: [process.execPath, "-e", "setTimeout(() => {}, 8000)"] })
 const ended = await Promise.all(Array.from({ length: 20 }, (_, at) => one(at)))
 console.log(JSON.stringify({ shells, passed: ended.filter((each) => each.state === "passed").length, measured: ended.filter((each) => each.peakMb !== null).length }))
 `)
