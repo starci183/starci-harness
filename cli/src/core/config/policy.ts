@@ -282,7 +282,7 @@ const worktreeRepository = (root: string): string | undefined => {
 
 /**
  * Whether `repositoryRoot` is a checkout, any linked worktree included, of the git repository whose worktree root holds the
- * runtime's data folder `dir` (`<root>/contexts/checks`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
+ * runtime's data folder `dir` (`<root>/contexts/lane/data`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
  * the root above `contexts/lane/data/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
  */
 const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
