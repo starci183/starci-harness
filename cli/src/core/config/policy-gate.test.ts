@@ -5,11 +5,11 @@ import { join } from "node:path"
 import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
-import { loadPolicy, locateChecks } from "./policy.js"
+import { loadPolicy, locateLaneData } from "./policy.js"
 
 const copyOfPolicy = (): string => {
     const folder = mkdtempSync(join(tmpdir(), "starci-policy-"))
-    cpSync(locateChecks(), folder, { recursive: true })
+    cpSync(locateLaneData(), folder, { recursive: true })
     return folder
 }
 
@@ -27,7 +27,7 @@ void test("a quality.yaml that sets gate.errorLimit is refused with a message th
     const folder = copyOfPolicy()
     try {
         const file = join(folder, "quality.yaml")
-        writeFileSync(file, `${readFileSync(file, "utf8")}\ngate:\n  errorLimit: 20\n`)
+        writeFileSync(file, `${readFileSync(file, "utf8")}\n  gate:\n    errorLimit: 20\n`)
         assert.throws(() => loadPolicy(undefined, folder), (error: unknown) => {
             assert.ok(error instanceof Refusal)
             assert.equal(error.code, "POLICY_INVALID")
@@ -39,9 +39,9 @@ void test("a quality.yaml that sets gate.errorLimit is refused with a message th
     }
 })
 
-/** A committed git repository at `root` holding a copy of the runtime checks under `contexts/checks/`. */
+/** A committed git repository at `root` holding a copy of the runtime checks under `contexts/lane/data/`. */
 const repositoryWithChecks = (root: string): void => {
-    cpSync(locateChecks(), join(root, "contexts", "checks"), { recursive: true })
+    cpSync(locateLaneData(), join(root, "contexts", "lane", "data"), { recursive: true })
     assert.equal(captureGitSync(["init", "-q", "-b", "dev", root], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "add", "-A", "-f"], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], root).exitCode, 0)
@@ -57,7 +57,7 @@ void test("a linked worktree of the runtime repository is the runtime and keeps 
     repositoryWithChecks(runtime)
     const worktree = join(base, "release-main")
     assert.equal(captureGitSync(["-C", runtime, "worktree", "add", "-q", "-b", "main", worktree], runtime).exitCode, 0)
-    const checks = join(runtime, "contexts", "checks")
+    const checks = join(runtime, "contexts", "lane", "data")
     const own = loadPolicy(runtime, checks)
     const linked = loadPolicy(worktree, checks)
     assert.ok(own.loosening.exceptions.length > 0)

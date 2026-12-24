@@ -27,7 +27,7 @@ test('the manifest gives @starci/bus to platform/event-bus and integrations/bus,
 
 test('the stack pins @starci/bus at the version declared in packages/bus/package.json', () => {
   const manifestOf = readJson(path.join(REPOSITORY, 'packages', 'bus', 'package.json'));
-  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).pins;
+  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).pins;
   assert.equal(stack['@starci/bus'].version, manifestOf.version);
 });
 

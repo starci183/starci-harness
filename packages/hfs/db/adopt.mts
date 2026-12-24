@@ -89,7 +89,7 @@ const privilegeSql = (entries: readonly DumpEntry[]): string[] => entries.filter
 /** The major version of the PostgreSQL server of a database (`server_version_num` 170011 is 17). */
 const majorOf = (ctx: VerbContext, target: DbTarget): number => Math.floor(Number(queryRows(ctx, target, "select current_setting('server_version_num')::int as num", { withhold: true })[0]?.num ?? 0) / 10000);
 
-/** The pinned postgres image of a major (contexts/stack/pins.yaml: StarCi PostgreSQL and the previous majors db-upgrade uses), or null when none is pinned. */
+/** The pinned postgres image of a major (contexts/package/stack/pins.yaml: StarCi PostgreSQL and the previous majors db-upgrade uses), or null when none is pinned. */
 export function pinnedImageOf(major: number): string | null {
   if (DB_BASE_MAJOR === major) return DB_BASE_IMAGE;
   return PREVIOUS_MAJOR_IMAGES[String(major)]?.debian ?? null;

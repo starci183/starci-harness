@@ -2,9 +2,9 @@
 # Host ports come from the local.ports of the dev/app environment through STACK_PORT_<NAME>, which derive from the project base port (R389, PROJECT-STACKS-10);
 # every credential is read from a file through the least grant of its service (STACK_GRANT_<NAME>, a directory holding only that service's
 # keys), never from the environment. Every port publishes on loopback only.
-# `mail` is the dev mail sink (Mailpit, an unmodified upstream image pinned by digest in contexts/stack/pins.yaml): the api sends the
+# `mail` is the dev mail sink (Mailpit, an unmodified upstream image pinned by digest in contexts/package/stack/pins.yaml): the api sends the
 # confirmation and reset mails to its SMTP port, over a plain channel that exists on loopback only, and a person reads them in its web UI.
-# `db` and `storage` run the digest-pinned StarCi PostgreSQL and MinIO images directly (contexts/stack/pins.yaml). Once `storage` is healthy,
+# `db` and `storage` run the digest-pinned StarCi PostgreSQL and MinIO images directly (contexts/package/stack/pins.yaml). Once `storage` is healthy,
 # `starci app stack up` runs the one-shot `storage-init`, which mirrors the repo-owned `statics/` into the bucket through S3 (PROJECT-STATICS-2): its root
 # credentials are the dev `storage` member's keys, the same keys the api signs with. The api and web run natively against these containers.
 name: {{project}}-dev-app

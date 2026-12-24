@@ -305,7 +305,7 @@ export const renderService = (service: SharedService, selected: readonly string[
     return { files, keyed }
 }
 
-/** The images of the selected components, pinned by contexts/stack/pins.yaml. */
+/** The images of the selected components, pinned by contexts/package/stack/pins.yaml. */
 export const serviceImages = (service: SharedService, selected: readonly string[], infraDir: string): Record<string, string> =>
     resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), infraDir)
 

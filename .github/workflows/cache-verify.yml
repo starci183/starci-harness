@@ -19,7 +19,7 @@ on:
       - "packages/eslint-*/package.json"
       - "packages/stylelint-*/package.json"
       - "packages/hfs/runtime/knowledge/hfs/canon-pins.yaml"
-      - "contexts/stack/pins.yaml"
+      - "contexts/package/stack/pins.yaml"
 
 permissions:
   contents: read

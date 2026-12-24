@@ -50,7 +50,7 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
 | `contexts/machine/host-stack/what.yaml` | what is put on a machine: roles, host services, the addon catalog and the server stacks |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
+| [contexts/lane/data/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |

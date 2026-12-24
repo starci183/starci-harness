@@ -25,7 +25,7 @@ import { helper, measureVolume, volumeEmpty, volumeExists } from './volume.mjs';
 import type { VolumeMeasure } from './volume.mjs';
 
 /**
- * The Docker Official postgres images of the majors before the managed db image's (contexts/stack/pins.yaml `postgres-16`, `postgres-16-alpine`): the
+ * The Docker Official postgres images of the majors before the managed db image's (contexts/package/stack/pins.yaml `postgres-16`, `postgres-16-alpine`): the
  * old-major server of an upgrade when the image the database last ran is gone or is already the new major. A data directory owned by uid 70 was made by an
  * alpine image, one owned by uid 999 by a Debian one; the same family reads it.
  */

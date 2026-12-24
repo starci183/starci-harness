@@ -2,5 +2,5 @@ ask: Why is no real server tracked in the harness repository?
 answer: >-
   The repository is public: an address and login are a map for an attacker, and a sealed file there stays decryptable by whoever holds the owner
   key, for all history. `.config/` is gitignored and left out of the npm package; the secret scan refuses a forced inventory file
-  (`vps-inventory` in `contexts/checks/security.yaml`). The owner backs it up as he backs up `SOPS_AGE_KEY`.
+  (`vps-inventory` in `contexts/lane/data/security.yaml`). The owner backs it up as he backs up `SOPS_AGE_KEY`.
 held: [review]

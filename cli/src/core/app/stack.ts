@@ -10,7 +10,7 @@ import { judgeHostServices } from "./check.js"
 import { argSet, argValue, FORWARDED, leadingOperands, runHfs, withoutArg } from "./hfs.js"
 
 /**
- * Waits for a green CI (or the urgent record) before an executed production deploy, as contexts/checks/quality.yaml requireCi asks. A commit whose
+ * Waits for a green CI (or the urgent record) before an executed production deploy, as contexts/lane/data/quality.yaml requireCi asks. A commit whose
  * CI reading is red is still accepted when one of its CI runs is evidence by the run judgement (verdict and images green): the reading counts
  * the run's conclusion, which a failed auto-deploy after the verdict turns red, and that must not block the manual deploy that repairs it.
  */
@@ -63,7 +63,7 @@ const judgeNamedRun = async (context: VerbContext, args: readonly string[], depl
 
 /**
  * `starci app stack`: Swarm deploy tooling of an app (prepare to rollback, dry runs without --execute); @starci/hfs runs it in-process in the app with the caller's role. Before it forwards, an
- * executed production deploy of built images waits for a green CI when contexts/checks/quality.yaml lists deploy.prod in requireCi, or,
+ * executed production deploy of built images waits for a green CI when contexts/lane/data/quality.yaml lists deploy.prod in requireCi, or,
  * with --urgent, for the commit's urgent record to stand in; a red reading is still accepted when a CI run of the commit is evidence by the run
  * judgement below (a failed auto-deploy turns the run red after its verdict). `--ci-run <run>` (the CI deploy, inside the run that is still in progress, or on the run
  * a reused candidate verdict names) replaces that lookup: the CLI itself reads the run's jobs from GitHub and accepts only when every job the CI

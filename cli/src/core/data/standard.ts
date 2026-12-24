@@ -16,7 +16,7 @@ import { cliPackageName, packageVersion } from "../version.js"
  * A file that exists is kept, never overwritten, and listed; `--force` rewrites the managed files.
  */
 
-/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/stack/pins.yaml). */
+/** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/package/stack/pins.yaml). */
 export const SEED_PIN = "0.3.5"
 /** The commit hook and workflow paths R434 checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"

@@ -11,7 +11,7 @@
 # (`services: {embeddings: {model: <variant>}}`), never as the default, and `vps up` refuses it without --acknowledge-reindex.
 #
 # Per component (the same contract as infra/vps/monitor/components.yaml): its toggle (`default`, `requires`), its image (a pin of
-# contexts/stack/pins.yaml, digests only), its limits and reservations, its own update_config and rollback_config, its retention, its volumes
+# contexts/package/stack/pins.yaml, digests only), its limits and reservations, its own update_config and rollback_config, its retention, its volumes
 # and configs, and its service: the compose service without image, deploy and configs, which the plan adds. Tokens in `{{...}}` are filled by
 # the plan: {{stack}}, {{network}}, {{key.file}}, {{model.name}}, {{model.digest}}, {{model.id}}, {{model.manifest}}, {{app.alias}} and
 # {{retention.<key>}} of the same component. A `$` the container shell must see is written `$$` (stack deploy interpolates the file once).

@@ -151,7 +151,6 @@ files:
     slot: be.tests.e2e
     suffix: e2e-spec
     role: One spec per compensation path that names the compensation event and injects a failure through the world (an infra or app outage, a fake's failNext), then reads the compensated state back; plus one spec from the api call to the final state.
-    rules: [R167]
     optional: true
 rules:
   - id: BE-SAGA-1
@@ -236,7 +235,7 @@ rules:
   - id: BE-SAGA-4
     title: Every compensation path has an e2e spec that injects a failure
     kind: mandatory
-    hfsRules: [R167]
+    hfsRules: [R155]
     requirement: |-
       For each compensation, `be/src/tests/e2e/<area>/*.e2e-spec.ts` boots the real apps through `useTestWorld`, names the
       compensation's event, injects a failure through the world (`during`, `cut` or `latency` of an infra service or an app, a

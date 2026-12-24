@@ -1,0 +1,259 @@
+# The front-end stack of every app: for each concern the ONE library, its home (slot ids of
+# hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond the choice, and the
+# alternatives a front end never depends on. Versions are package/stack/pins.yaml only. `core` packages are installed by every
+# scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
+# R288 refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages.
+ask: Which one library serves each concern of a front end, and which are never used for it?
+data:
+  concerns:
+    - id: framework
+      tier: core
+      packages: [next, react, react-dom, typescript]
+      home: [fe.route, fe.source-root-pinned]
+      pattern: FE-ROUTE
+      forbids: []
+      why: App Router with thin routes; the front end serves no API.
+    - id: graphql
+      tier: core
+      packages: ['@apollo/client', graphql]
+      home: [fe.modules.api, fe.transport.client, fe.transport.outcome]
+      pattern: FE-API-GRAPHQL
+      forbids: [urql, graphql-request, '@urql/core', graphql-hooks, apollo-boost]
+      why: one link chain and one file per operation.
+    - id: graphql-subscriptions
+      tier: opt
+      packages: [graphql-ws]
+      home: [fe.transport.client, fe.package.api.client]
+      pattern: FE-REALTIME
+      forbids: []
+      why: the GraphQL subscription door, imported only by the Apollo clients folder.
+    - id: codegen
+      tier: core
+      packages: ['@graphql-codegen/cli', '@graphql-codegen/client-preset']
+      home: [fe.modules.api]
+      pattern: FE-WIRE-GENERATED
+      forbids: []
+      why: wire types are generated from the back-end contract, never typed by hand.
+    - id: rest
+      tier: core
+      packages: [axios]
+      home: [fe.modules.api]
+      pattern: FE-API-REST
+      forbids: [ky, superagent, node-fetch, cross-fetch, isomorphic-fetch]
+      why: one HTTP client, only for what GraphQL cannot carry.
+    - id: data
+      tier: core
+      packages: [swr, '@starci/next-data']
+      home: [fe.hooks.swr]
+      pattern: FE-DATA-SWR
+      forbids: ['@tanstack/react-query', react-query]
+      why: one cache with one hook per operation; the polling-restart middleware, the key helpers and the viewer cache come from @starci/next-data, never written in the app.
+    - id: toast
+      tier: core
+      packages: ['@starci/grammar']
+      home: [fe.modules.toast]
+      pattern: FE-TOAST
+      forbids: [sonner, react-toastify, react-hot-toast, notistack]
+      why: the grammar's toast, reported through modules/toast.
+    - id: forms
+      tier: core
+      packages: [react-hook-form, '@hookform/resolvers', zod]
+      home: [fe.hooks.rhf]
+      pattern: FE-FORM
+      forbids: [formik, yup, final-form, react-final-form]
+      why: one form hook shape with translated zod messages and contract-derived bounds.
+    - id: state-global
+      tier: core
+      packages: ['@reduxjs/toolkit', react-redux]
+      home: [fe.redux]
+      pattern: FE-STATE-1
+      forbids: [mobx, mobx-react, mobx-react-lite, recoil, jotai, valtio, redux-saga]
+      why: state several features share.
+    - id: state-local
+      tier: core
+      packages: [zustand]
+      home: [fe.hooks.zustand]
+      pattern: FE-STATE-1
+      forbids: []
+      why: one feature's UI, wizard or editor state.
+    - id: realtime
+      tier: opt
+      packages: [socket.io-client, eventemitter2]
+      home: [fe.hooks.socketio]
+      pattern: FE-REALTIME
+      forbids: [subscriptions-transport-ws, '@supabase/realtime-js', pusher-js, ably]
+      why: the two-way message door; one socket per namespace and one side-effect component.
+    - id: event-stream
+      tier: opt
+      packages: ['@starci/event-stream']
+      home: [fe.transport.stream]
+      pattern: FE-REALTIME
+      forbids: ['@microsoft/fetch-event-source', eventsource, event-source-polyfill, eventsource-parser, reconnecting-eventsource, 'sse.js', 'fetch-sse', 'sse-ts']
+      why: the one server-sent-events client; no hand-written stream reader.
+    - id: auth
+      tier: core
+      packages: ['@starci/auth']
+      home: [fe.modules.auth]
+      pattern: FE-AUTH
+      forbids: ['@supabase/supabase-js', '@supabase/ssr', '@supabase/auth-js', jose, jwt-decode, next-auth, '@auth/core', keycloak-js, oidc-client-ts]
+      why: the session issuer's client of the app (one @starci/auth client over the app's own back-end auth doors); identity only, never data.
+    - id: i18n
+      tier: core
+      packages: [next-intl, '@starci/next-i18n']
+      home: [fe.modules.i18n]
+      pattern: FE-I18N-1
+      forbids: [i18next, react-i18next, next-i18next, react-intl, '@lingui/react']
+      why: one catalog, plural syntax and formatter per locale; the routing, the proxy, the navigation, the request config and the locale read of the layout come from @starci/next-i18n, never written in the app.
+    - id: ui
+      tier: core
+      packages: ['@starci/grammar', '@heroui/react', '@heroui/styles', react-aria-components, tailwindcss]
+      home: [fe.components, fe.feature]
+      pattern: FE-UI-1
+      forbids: ['@mantine/core', '@mui/material', '@chakra-ui/react', antd, styled-components, '@emotion/react', '@emotion/styled']
+      why: the grammar over HeroUI and Tailwind; the vendor packages are its required peers, never imported by app code.
+    - id: icons
+      tier: core
+      packages: ['@heroicons/react', '@starci/heroicons']
+      home: [fe.components]
+      pattern: FE-ICON
+      forbids: ['@phosphor-icons/react', react-icons, lucide-react, '@iconify/react', '@gravity-ui/icons', '@tabler/icons-react', '@fortawesome/react-fontawesome']
+      why: the one glyph set of grammar/rule/icon/icon.set (contexts/grammar/rule/icon/icon.set.yaml).
+    - id: visual-effects
+      tier: opt
+      packages: ['@starci/visual-effects']
+      home: [fe.components]
+      pattern: FE-UI-1
+      forbids: [canvas-confetti, react-confetti, js-confetti, party-js, tsparticles, '@tsparticles/react', react-rewards]
+      why: one effect library over the Grammar theme (confetti first), on an overlay of its own, skipped for reduced motion; no app draws its own.
+    - id: avatar-illustration
+      tier: opt
+      packages: ['@starci/grammar']
+      home: [fe.components]
+      pattern: FE-UI-1
+      forbids: ['@dicebear/*', boring-avatars, 'react-nice-avatar', multiavatar]
+      why: the grammar owns avatar generation; it writes DiceBear's Initials drawing itself and ships no DiceBear package.
+    - id: theme
+      tier: core
+      packages: [next-themes]
+      home: [fe.components.providers]
+      forbids: []
+      why: one theme provider in components/providers keeps the grammar tokens and the theme class in step.
+    - id: motion
+      tier: opt
+      packages: [framer-motion]
+      home: [fe.components]
+      forbids: [react-spring, '@react-spring/web', gsap]
+      why: motion beyond the grammar's CSS transitions, imported only inside a Fragment region (`starci-grammar/fragment-only-library`), honouring reduced motion.
+    - id: dates
+      tier: core
+      packages: [dayjs]
+      home: [fe.modules]
+      pattern: FE-I18N-5
+      forbids: [moment, moment-timezone, date-fns, luxon]
+      why: date math in modules/dayjs; display through next-intl, live time through the grammar.
+    - id: numbers
+      tier: opt
+      packages: [decimal.js]
+      home: [fe.modules]
+      pattern: FE-I18N-5
+      forbids: [big.js, bignumber.js, numeral]
+      why: money arithmetic in modules/utils; display through next-intl.
+    - id: storage
+      tier: core
+      packages: [superjson]
+      home: [fe.modules]
+      pattern: FE-STORAGE
+      forbids: [localforage, store2]
+      why: modules/storage serializes through modules/superjson.
+    - id: utils
+      tier: opt
+      packages: [lodash, usehooks-ts]
+      home: [fe.modules, fe.hooks.reuseables]
+      forbids: [underscore, ramda, lodash-es]
+      why: per-method lodash in modules/utils and generic hooks in hooks/reuseables.
+    - id: charts
+      tier: opt
+      packages: [recharts]
+      home: [fe.components]
+      forbids: [chart.js, react-chartjs-2, '@nivo/core', d3, echarts, echarts-for-react]
+      why: "one chart library, drawn on the grammar's tokens by @starci/grammar/core/ext/recharts; an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/recharts (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+    - id: flow
+      tier: opt
+      packages: ['@xyflow/react', elkjs, d3-force]
+      home: [fe.components]
+      forbids: [reactflow, cytoscape]
+      why: "a node graph (a run's flow, a data ERD, a knowledge map) is drawn by @starci/grammar/core/ext/graph; an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/graph (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+    - id: markdown
+      tier: opt
+      packages: [react-markdown, remark-gfm, remark-directive, mdast-util-from-markdown, mdast-util-gfm, micromark-extension-gfm, unified, remark-parse, mdast-util-directive, shiki, beautiful-mermaid]
+      home: [fe.components]
+      forbids: [marked, markdown-it, showdown]
+      why: "markdown renders to grammar elements, never as injected HTML; a long authored document is drawn by @starci/grammar/core/ext/markdown (unified, remark-parse, remark-gfm, remark-directive, mdast-util-directive, shiki, beautiful-mermaid are its optional peers): an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/markdown (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+    - id: code
+      tier: opt
+      packages: [react-shiki, '@monaco-editor/react']
+      home: [fe.components]
+      forbids: [prismjs, react-syntax-highlighter, highlight.js, '@uiw/react-codemirror', codemirror]
+      why: one highlighter and one editor, the editor loaded lazily.
+    - id: diagrams
+      tier: opt
+      packages: [mermaid]
+      home: [fe.components]
+      forbids: []
+      why: the graph ext's MermaidDiagram parses mermaid text with it (loaded lazily) and draws it on the graph canvas, Mermaid's own SVG only for the kinds the canvas does not lay out; apps never import it.
+    - id: media
+      tier: opt
+      packages: [hls.js, dashjs]
+      home: [fe.components]
+      forbids: [video.js, shaka-player, react-player, plyr, '@vidstack/react']
+      why: the grammar's Video plays HLS through hls.js and MPEG-DASH through dash.js, each loaded by dynamic import only when a source needs it; apps never import a player.
+    - id: upload
+      tier: opt
+      packages: [react-dropzone]
+      home: [fe.components, fe.modules.api]
+      pattern: FE-UPLOAD
+      forbids: [react-dropzone-uploader, filepond, react-filepond, uppy]
+      why: "every upload is the Dropzone of @starci/grammar/core/ext/dropzone and a presigned PUT straight to storage; react-dropzone: an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/dropzone (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+    - id: ai-chat
+      tier: opt
+      packages: ['@assistant-ui/react']
+      home: [fe.components]
+      forbids: []
+      why: "a chat with an assistant (streaming answers, tool calls, a proposed result to approve) is the AiChatThread of @starci/grammar/core/ext/chat over assistant-ui's headless primitives and external store runtime; @assistant-ui/react: an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/chat (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+    - id: device-id
+      tier: opt
+      packages: ['@fingerprintjs/fingerprintjs']
+      home: [fe.transport.client]
+      pattern: FE-API-GRAPHQL
+      forbids: []
+      why: the device id link of the Apollo chain.
+    - id: observability
+      tier: opt
+      packages: ['@sentry/nextjs']
+      home: [fe.source-root-pinned]
+      forbids: [logrocket, bugsnag-js, '@bugsnag/js', '@datadog/browser-rum']
+      why: errors reported from the instrumentation files, settings from modules/config.
+    - id: lint
+      tier: core
+      packages: [eslint, prettier, '@starci/eslint-canon-fe', '@starci/prettier-config']
+      home: [fe.tool-config]
+      forbids: []
+      why: the canon configuration; a missing rule is added to the canon, never locally.
+    - id: grammar-lint
+      tier: core
+      packages: ['@starci/eslint-grammar']
+      home: [fe.tool-config]
+      forbids: []
+      why: the selected grammar's API lint beside the universal canon (grammar/index.yaml names the package).
+    - id: framework-support
+      tier: opt
+      packages: [server-only, rxjs]
+      home: [fe.source-root-pinned]
+      forbids: []
+      why: the Next server-boundary marker and an Apollo peer.
+    - id: tool-support
+      tier: opt
+      packages: ['@types/node', '@types/react', '@types/react-dom', '@starci/tsconfig', '@starci/stylelint-canon', '@tailwindcss/postcss', postcss-value-parser, stylelint, eslint-plugin-react-hooks]
+      home: [fe.tool-config]
+      forbids: []
+      why: compiler, CSS and lint support of the canon configs.

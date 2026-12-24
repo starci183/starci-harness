@@ -31,7 +31,7 @@
  * Inject*() token or a param type the entry exports, and the world wires the same capabilities the apps do. An integration
  * spec (slot be.tests.integration, `src/tests/integration/<capability>/*.integration-spec.ts`) counts as a consumer of exactly one
  * owner: the integration (slot be.integrations, `src/modules/integrations/<provider>/`) whose provider folder is its capability
- * folder, because R112 makes that spec register the integration module and reference its ErrorCode enum. Specs of any other kind,
+ * folder, because that spec registers the integration module and references its ErrorCode enum. Specs of any other kind,
  * an integration spec importing another owner, and e2e specs still do not count. A consumer inside the owner is
  * skipped like any inside consumer.
  */

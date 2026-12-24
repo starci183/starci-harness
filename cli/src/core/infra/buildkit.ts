@@ -80,7 +80,7 @@ export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService 
     return { ...service, folder, composeTemplate: readText(join(folder, "compose.yaml")), tomlTemplate: readText(join(folder, "buildkitd.toml")) }
 }
 
-/** The image by digest from contexts/stack/pins.yaml; its tag must be the buildctl release, rootless. */
+/** The image by digest from contexts/package/stack/pins.yaml; its tag must be the buildctl release, rootless. */
 export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
     const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))

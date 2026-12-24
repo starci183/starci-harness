@@ -57,8 +57,8 @@ test('the canon packages carry no copy of the pins: they read them from the inst
   }
 });
 
-test('contexts/stack/pins.yaml names every @starci package at its bundled pin and pins no command line either', () => {
-  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).pins;
+test('contexts/package/stack/pins.yaml names every @starci package at its bundled pin and pins no command line either', () => {
+  const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).pins;
   assert.equal(Object.hasOwn(stack, HARNESS_PACKAGE), false);
   for (const [name, pin] of Object.entries(bundledPins()).filter(([, row]) => row.group === 'starci')) assert.deepEqual([stack[name]?.version, stack[name]?.range], [pin.version, pin.range], name);
 });

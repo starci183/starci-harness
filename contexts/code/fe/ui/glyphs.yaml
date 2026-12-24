@@ -4,7 +4,7 @@ answer: >-
   Through `components/leaves/Icon`, the only importer of the glyph sets: it maps a semantic name to its glyph cuts and
   hands the grammar `Icon` a source, so a caller passes a name (`<Icon props={{ name: "moduleChatbot" }} />`).
 rows:
-  - { when: a meaning the base set lacks, then: "add it to the extension set (`stack/fe.yaml` `icons`), never inline" }
+  - { when: a meaning the base set lacks, then: "add it to the extension set (`package/stack/fe.yaml` `icons`), never inline" }
   - { when: an original brand mark, then: its own declared leaf }
 why: One map keeps stroke, size and metaphor consistent, and the call site decides only the meaning.
 held: ["no-vendor-icon-outside-icon-leaf: R93", "heroicons-is-the-glyph-vendor: R93", "no-icon-size-class: R93",

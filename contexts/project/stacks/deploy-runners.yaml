@@ -1,4 +1,4 @@
 ask: Who runs the deploy of an app's unit?
-answer: "The owner, a `deliver` worker or CI. `deploy.prod` waits for a green CI (`requireCi` in `contexts/checks/quality.yaml`)."
+answer: "The owner, a `deliver` worker or CI. `deploy.prod` waits for a green CI (`requireCi` in `contexts/lane/data/quality.yaml`)."
 held: [review]
 see: [release/train/needs-a-yes]

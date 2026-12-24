@@ -61,12 +61,12 @@ const fileValue = (key: string, file: string = secretEnvPath()): string | undefi
  * The one reader of host secrets: `key` from the process environment, else from the first secret.env of secretEnvFiles(cwd) that
  * sets it (this CLI's own, then the harness home's of the working folder, so an installed CLI run from D:/.claude reads
  * D:/.claude/.config/secret.env as SOPS_AGE_KEY is found), or undefined when
- * neither sets it (an empty value is unset). Only the keys contexts/checks/security.yaml `secretKeys` lists are read; any other is
+ * neither sets it (an empty value is unset). Only the keys contexts/lane/data/security.yaml `secretKeys` lists are read; any other is
  * refused SECRET_KEY_UNLISTED before a file is opened. No other key of the file is kept, and no message carries a value.
  */
 export const lookupSecret = (key: string, root: string = cliRoot()): Secret | undefined => {
     const listed = loadPolicy().security.secretKeys
-    if (!listed.includes(key)) throw new Refusal("SECRET_KEY_UNLISTED", `${key} is not a secret key the harness reads; contexts/checks/security.yaml secretKeys lists ${listed.join(", ")}`)
+    if (!listed.includes(key)) throw new Refusal("SECRET_KEY_UNLISTED", `${key} is not a secret key the harness reads; contexts/lane/data/security.yaml secretKeys lists ${listed.join(", ")}`)
     const fromEnv = (process.env[key] ?? "").trim()
     if (fromEnv !== "") return { value: fromEnv, source: "environment" }
     for (const file of secretEnvFiles(process.cwd(), root)) {
@@ -146,7 +146,7 @@ export const secretEnvFiles = (cwd: string, root: string = cliRoot()): string[] 
  * The host's SOPS_AGE_KEY as @starci/hfs's last age identity source (after the environment and the app's own `.claude/secret.env`):
  * the process environment, else the first of secretEnvFiles(`cwd`) that sets it. Its label names the files it looks in, and once
  * read the one that held the key; the value is read only when nothing before it selects an identity, is never put in a label,
- * and is handed to the sops child alone. SOPS_AGE_KEY is listed in contexts/checks/security.yaml `secretKeys` (lookupSecret's guard).
+ * and is handed to the sops child alone. SOPS_AGE_KEY is listed in contexts/lane/data/security.yaml `secretKeys` (lookupSecret's guard).
  */
 export const hostAgeIdentity = (cwd: string = process.cwd(), root: string = cliRoot()): { readonly label: string; readonly read: () => string | undefined } => {
     const files = secretEnvFiles(cwd, root)

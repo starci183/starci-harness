@@ -37,7 +37,7 @@ test('an ESM-only dependency the detector cannot see (no signal in its package.j
 
 test('every ESM-only @starci package of this repository is loadable through jest once installed (the publish check of an ESM-only package)', (t) => {
   // a back end's unit suite imports the back-end packages: those the pins do not mark as front-end, and none of the lint, style and config tooling
-  const pins = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8');
+  const pins = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8');
   const frontEnd = new Set([...pins.matchAll(/^\s*'@starci\/([a-z0-9-]+)':\s*\{[^}]*side: fe/gm)].map((match) => match[1]));
   const files: Files = {};
   const ids: string[] = [];

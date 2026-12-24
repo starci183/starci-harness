@@ -25,7 +25,7 @@ slots:
       - "**/{.env,*.env}.example"
     presence: forbidden
     holds: an env or secret file; secrets stay on the machine, read only by the CLI's secret loader for the keys secretKeys lists
-    rule: contexts/checks/security.yaml neverRead; .gitignore
+    rule: contexts/lane/data/security.yaml neverRead; .gitignore
   - id: never.examples
     path: "**/examples/"
     presence: forbidden
@@ -477,12 +477,12 @@ slots:
       - .config.example/telegram.yaml
       - .config.example/vps/server.example.yaml
     holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, where the lanes lie with what is cleaned up after them, the Telegram channel and an example server file
-    rule: contexts/checks/security.yaml secretKeys; contexts/machine/settings/files.yaml
+    rule: contexts/lane/data/security.yaml secretKeys; contexts/machine/settings/files.yaml
   - id: root.sonar
     path: sonar-project.properties
     presence: optional
     holds: the Sonar scope of the repository
-    rule: contexts/checks/quality.yaml sonarNewCode
+    rule: contexts/lane/data/quality.yaml sonarNewCode
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
@@ -565,13 +565,12 @@ slots:
     path: "contexts/**/*.{md,yaml,html}"
     presence: required
     requires:
-      - contexts/checks/README.md
-      - contexts/checks/loosening.yaml
-      - contexts/checks/quality.yaml
-      - contexts/checks/security.yaml
-      - contexts/checks/uat.yaml
-      - contexts/authority/hotfix.yaml
-    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammar, stack, project), product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
+      - contexts/lane/data/loosening.yaml
+      - contexts/lane/data/quality.yaml
+      - contexts/lane/data/security.yaml
+      - contexts/lane/data/uat.yaml
+      - contexts/lane/data/hotfix.yaml
+    holds: every piece of knowledge an agent loads, product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
     rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
   - id: contexts.model-page-pictures
     path: "contexts/grammar/*/pages/*.webp"
@@ -755,10 +754,10 @@ slots:
     presence: optional
     generated:
       from:
-        - contexts/stack/pins.yaml
+        - contexts/package/stack/pins.yaml
         - contexts/hfs/slots.yaml
         - contexts/hfs/rules.yaml
-        - contexts/stack/fe.yaml
+        - contexts/package/stack/fe.yaml
       how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
     holds: generated runtime copies and generated modules a package ships
     rule: CONTRIB-4 one owner per fact (a copy is generated from its owner)

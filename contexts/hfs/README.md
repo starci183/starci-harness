@@ -102,14 +102,14 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R12 | the world layers run on a local machine only | Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either. |
 | R13 | no commit skips the gate | Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`. |
 | R14 | one version per dependency | Align the versions or the root overrides; use npm only. |
-| R15 | canon packages match their pins | Change the pin in `contexts/stack/pins.yaml` or the dependency, not both silently. |
+| R15 | canon packages match their pins | Change the pin in `contexts/package/stack/pins.yaml` or the dependency, not both silently. |
 | R24 | the architecture machine reads the repository | Fix `hfs.json` so the machine sees files; zero analysed files is red. |
 | R104 | findings are fixed, not hidden | Delete the suppression file, script or option and fix the finding in code. |
 | R143 | the monorepo shape | Declare the workspaces, an exact `packageManager`, the pinned turbo and one root lockfile. |
 | R146 | each workspace declares what it imports | Add the import to that workspace's `package.json`; the app root declares no workspace package. |
 | R187 | image builds are reproducible | Build from the app root and copy only from inside the build context. |
 | R189 | image entry | Start the built entry in exec form with the port, exposure and HEALTHCHECK of the app kind. |
-| R190 | base images are pinned | Use a prior stage, the canon node base from `stack/pins.yaml`, or a digest-pinned image. |
+| R190 | base images are pinned | Use a prior stage, the canon node base from `package/stack/pins.yaml`, or a digest-pinned image. |
 | R191 | no secret in an image | Remove the copied file, URL or credential-named ARG or ENV; pass secrets at run time. |
 | R220 | secret custody | Keep secrets only in the sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members. |
 | R249 | environment values parse | Fix the stored value so it parses as the type its `EnvSource` reader declares. |

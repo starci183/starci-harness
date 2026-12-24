@@ -6,7 +6,7 @@ rows:
   - { when: "R12, the world layers run on a local machine only", then: "Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either." }
   - { when: "R187, image builds are reproducible", then: "Build from the app root and copy only from inside the build context." }
   - { when: "R189, image entry", then: "Start the built entry in exec form with the port, exposure and HEALTHCHECK of the app kind." }
-  - { when: "R190, base images are pinned", then: "Use a prior stage, the canon node base from `stack/pins.yaml`, or a digest-pinned image." }
+  - { when: "R190, base images are pinned", then: "Use a prior stage, the canon node base from `package/stack/pins.yaml`, or a digest-pinned image." }
   - { when: "R191, no secret in an image", then: "Remove the copied file, URL or credential-named ARG or ENV; pass secrets at run time." }
   - { when: "R220, secret custody", then: "Keep secrets only in the sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members." }
   - { when: "R249, environment values parse", then: "Fix the stored value so it parses as the type its `EnvSource` reader declares." }

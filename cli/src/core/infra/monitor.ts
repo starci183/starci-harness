@@ -535,6 +535,6 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
     }
 }
 
-/** The images of the selected components (of either stack), pinned by contexts/stack/pins.yaml. */
+/** The images of the selected components (of either stack), pinned by contexts/package/stack/pins.yaml. */
 export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], infraDir: string): Record<string, string> =>
     resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), infraDir)

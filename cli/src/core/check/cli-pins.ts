@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { meetsPin } from "../release/pin-range.js"
 
 /** The stack pins, the one owner of every shared dependency's version, relative to the repository root. */
-export const STACK_PINS = "contexts/stack/pins.yaml"
+export const STACK_PINS = "contexts/package/stack/pins.yaml"
 
 /** The CLI's manifest and lockfile, relative to the repository root. */
 const CLI_MANIFEST = "cli/package.json"
@@ -48,7 +48,7 @@ const readParsed = <T>(root: string, path: string, schema: z.ZodType<T>, parseTe
 }
 
 /**
- * Every place the CLI of the repository at `root` takes a @starci package at another version than contexts/stack/pins.yaml
+ * Every place the CLI of the repository at `root` takes a @starci package at another version than contexts/package/stack/pins.yaml
  * pins: a requirement of cli/package.json (any dependency field) and each copy cli/package-lock.json resolves. Empty when they
  * agree. The CLI runs the packages its lockfile installs, so a pin raised without the CLI's requirement and lockfile leaves
  * every CLI verb on the old package.

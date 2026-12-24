@@ -1,6 +1,6 @@
 # The plugins of the jenkins component of the CI stack (the CI stack's components file, entry jenkins), every one pinned: the five the
 # stack asks for (configuration-as-code, git, github-branch-source, workflow-aggregator, nodejs) and the whole closure of their required
-# dependencies, at the versions the update center lists for the pinned Jenkins LTS (contexts/stack/pins.yaml `jenkins`, core 2.580.3;
+# dependencies, at the versions the update center lists for the pinned Jenkins LTS (contexts/package/stack/pins.yaml `jenkins`, core 2.580.3;
 # https://updates.jenkins.io/update-center.actual.json?version=2.580.3). The container installs exactly this list with
 # `jenkins-plugin-cli --latest false` when the file changed since its last install, so a restart downloads nothing. Raise the list with the
 # image pin, from the same update center, never one plugin alone.

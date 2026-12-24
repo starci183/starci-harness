@@ -2,13 +2,13 @@
 
 These hold for every role and every task. A rule with a gate names it; the others are held by review.
 
-1. **No secret is read, printed or committed.** Never open a file that `contexts/checks/security.yaml` `neverRead` lists
+1. **No secret is read, printed or committed.** Never open a file that `contexts/lane/data/security.yaml` `neverRead` lists
    (`.env`, `secret.env`, keys, credentials); judge it by name.
    A verb that needs a credential gets it from the CLI's secret loader, which alone reads the keys
    `secretKeys` lists (`cli/src/core/config/secret-env.ts`). Never echo a token. `starci check secrets` and
    `release push` scan for leaks; this repository is public and tracks no secret envelope.
 2. **No loosening.** No inline disable, `ts-ignore`, `NOSONAR`, skipped or focused test, `|| true`, `--no-verify` or
-   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `contexts/checks/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
+   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `contexts/lane/data/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
    and so does the one exception that lowers a gate: its `branchProfiles`, the polish gates (lint, sonar, codecov) an app's
    branch profile may report or turn off on the branches it names, never main and never a safety gate
    ([contexts/project/lint.md](../project/lint.md) PROJECT-LINT-2).
@@ -52,7 +52,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    only its brief. A rule that was written down and still missed is mended as [mend-a-miss](../update/harness/mend-a-miss.yaml) says. Held by review.
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
-   [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product
+   [contexts/lane/data/uat.yaml](../lane/data/uat.yaml) and keeps the playwright package inside that image, never in the product
    ([A browser walk](../checks/README.md#a-browser-walk)).
 9. **The harness holds no app's business.** No source of this repository (`cli/`, `infra/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product

@@ -94,6 +94,6 @@ export const describeLoosening = (report: LooseningReport): string[] => [
     `loosening: ${report.verdict}; ${String(report.scanned)} file(s) read, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted`,
     ...report.findings.map((finding) => `${finding.file}:${String(finding.line)} ${finding.marker} (${finding.label})`),
     ...report.excepted.map((finding) => `excepted ${coverageLabel(finding)}: ${finding.file}:${String(finding.line)} ${finding.marker}`),
-    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match ${JSON.stringify(entry.match)} covers no finding; remove it from contexts/checks/loosening.yaml`),
+    ...report.stale.map((entry) => `EXCEPTION_STALE: ${entry.path} ${entry.rule} (${entry.kind}) match ${JSON.stringify(entry.match)} covers no finding; remove it from contexts/lane/data/loosening.yaml`),
     ...report.unjudged.map((file) => `unjudged: ${file} is larger than scan.maxFileBytes; split it, the gate cannot read it`),
 ]

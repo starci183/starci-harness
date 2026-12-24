@@ -1,6 +1,6 @@
 ask: What do I do when I change a rule, a check, a finding code, its message or a template?
 answer: The rule, its check, its spec and its message change together, and every app that turns red is told what to edit.
-paths: ["contexts/checks/**", "contexts/hfs/**", "cli/src/command/check/**", "packages/hfs/runtime/**", "packages/hfs/templates/**", "packages/eslint-canon-*/**",
+paths: ["contexts/lane/data/**", "contexts/hfs/**", "cli/src/command/check/**", "packages/hfs/runtime/**", "packages/hfs/templates/**", "packages/eslint-canon-*/**",
   "packages/stylelint-canon/**"]
 do:
   - "Take the first that can hold it: a type, a form that cannot be written wrong, an existing check made wider, a new check. A new one needs the owner (`update/rule/new-check`). A rule

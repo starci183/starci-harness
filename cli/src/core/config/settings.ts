@@ -87,10 +87,13 @@ const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file,
 /** Each file of the tree: its folder below the root, and its path in that folder. */
 const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {
     host: ["infra", "host/services.yaml"],
-    uat: ["contexts/checks", "uat.yaml"],
+    uat: ["contexts/lane/data", "uat.yaml"],
     vps: ["infra", "vps/policy.yaml"],
-    hotfix: ["contexts/authority", "hotfix.yaml"],
+    hotfix: ["contexts/lane/data", "hotfix.yaml"],
 }
+
+/** The files whose settings lie under `data`, since they are truths of contexts/. */
+const TRUTHS: ReadonlySet<string> = new Set(["uat", "hotfix"])
 
 /** The folder a file's loader reads, below `root`; a private file reads none. */
 const folderOf = (root: string, file: string): string => join(root, TREE_FILES[file]?.[0] ?? ".")
@@ -157,13 +160,14 @@ export const setSetting = (key: string, value: unknown, root: string = dirname(l
     const doc = documentOf(filePath, text)
     if (doc.toString(PRINT) !== text) throw new Refusal("CONFIG_UNPRESERVED", `${filePath} does not reprint byte for byte, so a write would reformat it; edit it by hand`)
     const current = name ? effective(root, file) : doc
-    const previous = current.getIn(path, true)
+    const at = TRUTHS.has(file) ? ["data", ...path] : path
+    const previous = current.getIn(at, true)
     if (name && previous === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key + " is not in " + name)
     if (name) copyList(doc, current, path)
     const before = previous === undefined ? null : jsonOf(previous)
-    if (previous === undefined && !isMap(doc.getIn(path.slice(0, -1), true))) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
+    if (previous === undefined && !isMap(doc.getIn(at.slice(0, -1), true))) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
     if (name && isMap(doc.contents) && doc.contents.items.length === 0) doc.contents.flow = false
-    doc.setIn(path, value)
+    doc.setIn(at, value)
     const next = doc.toString(PRINT)
     if (name) {
         validatePrivate(root, file, name, key, path, doc.toJS() as Record<string, unknown>)

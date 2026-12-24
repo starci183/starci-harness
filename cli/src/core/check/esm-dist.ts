@@ -132,7 +132,7 @@ export const checkEsmDistVerb = defineVerb({
     flags: {},
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)
-        const pins = readFileSync(join(root, "contexts", "stack", "pins.yaml"), "utf8")
+        const pins = readFileSync(join(root, "contexts", "package", "stack", "pins.yaml"), "utf8")
         const frontEnd = frontEndPackages(pins)
         const folders = readdirSync(join(root, "packages")).filter((folder) => existsSync(join(root, "packages", folder, "package.json")) && isBackEndEsmPackage(folder, readJson(join(root, "packages", folder, "package.json")), frontEnd))
         const lacking = missing(root, folders)

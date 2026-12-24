@@ -11,10 +11,10 @@ interface SecretsData extends SecretReport {
     readonly profile: string
 }
 
-/** `starci check secrets`: the secret scan of the changed files as they stand (the whole tree with --all), per contexts/checks/security.yaml. */
+/** `starci check secrets`: the secret scan of the changed files as they stand (the whole tree with --all), per contexts/lane/data/security.yaml. */
 export const checkSecretsVerb = defineVerb({
     path: ["check", "secrets"],
-    summary: "scan the changed files (every file with --all) for secrets per contexts/checks/security.yaml; red with file:line and rule, never the value",
+    summary: "scan the changed files (every file with --all) for secrets per contexts/lane/data/security.yaml; red with file:line and rule, never the value",
     effect: "read",
     judges: true,
     roles: EVERYONE,

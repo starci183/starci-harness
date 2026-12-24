@@ -50,7 +50,7 @@ const serviceSchema = z.strictObject({
             detach: z.boolean().default(false),
             // Plain environment for the started process, on top of this process's session-free one.
             env: z.record(z.string().regex(/^[A-Za-z_]\w*$/), z.string()).optional(),
-            // Secret keys (contexts/checks/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
+            // Secret keys (contexts/lane/data/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
             secrets: z.array(z.string().regex(/^[A-Za-z_]\w*$/)).optional(),
         })
         .optional(),

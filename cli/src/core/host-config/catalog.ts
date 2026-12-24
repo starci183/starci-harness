@@ -26,7 +26,7 @@ export const CATALOG_PLATFORMS = ["swarm", "docker", "k3s"] as const
 export type CatalogPlatform = (typeof CATALOG_PLATFORMS)[number]
 
 const limits = z.strictObject({ cpus: z.number().positive().max(64), memory: z.string().regex(SIZE, "a size in m or g (256m, 2g)") })
-const image = z.strictObject({ image: z.string().regex(/^[a-z0-9._/-]+$/, "a repository without tag"), pin: z.string().regex(PIN, "a key of contexts/stack/pins.yaml images") })
+const image = z.strictObject({ image: z.string().regex(/^[a-z0-9._/-]+$/, "a repository without tag"), pin: z.string().regex(PIN, "a key of contexts/package/stack/pins.yaml images") })
 
 /** One container of a stack or of a containers install: a compose-like service, rendered with the addon's names and limits. */
 const service = z.strictObject({

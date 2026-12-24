@@ -1,0 +1,15 @@
+# How `starci uat run` runs a Playwright script: the image and the bounds of one run.
+# The image's tag and digest are its pin of contexts/package/stack/pins.yaml; the playwright npm package installed beside the browsers
+# takes the version of that tag (v<version>-<distro>), so the two never drift. uat.ts reads every key here.
+ask: In which image and within which bounds does `starci uat run` run a script?
+data:
+  # The official Playwright image; its browsers match the package version of its tag.
+  image: {image: mcr.microsoft.com/playwright, pin: playwright}
+  # A run's deadline when --timeout is not given; the container is killed and removed at the deadline.
+  timeoutMs: 300000
+  # The one-time preparation (base pull plus the playwright package install) is bounded on its own.
+  prepareTimeoutMs: 1200000
+  # Chromium needs more shared memory than Docker's 64 MB default.
+  shmSize: 1g
+  # How many trailing lines of the script's stdout and stderr the result keeps.
+  tailLines: 40

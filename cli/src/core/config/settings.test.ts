@@ -54,7 +54,7 @@ void test("a setting of a file of the tree or of telegram.yaml goes to the file 
     process.env.STARCI_LOCAL_ROOT = root
     try {
         const tree = dirname(locateInfra())
-        for (const [name, owner] of [["host", "infra/host/services.yaml"], ["vps", "infra/vps/policy.yaml"], ["uat", "contexts/checks/uat.yaml"], ["hotfix", "contexts/authority/hotfix.yaml"]] as const) {
+        for (const [name, owner] of [["host", "infra/host/services.yaml"], ["vps", "infra/vps/policy.yaml"], ["uat", "contexts/lane/data/uat.yaml"], ["hotfix", "contexts/lane/data/hotfix.yaml"]] as const) {
             assert.throws(() => setSetting(`${name}.nowhere.key`, 1, tree), (error: Error) => error.message.replaceAll("\\", "/").includes(`${owner} holds no setting`), owner)
         }
         const written = setSetting("telegram.pollSeconds", 7, tree)

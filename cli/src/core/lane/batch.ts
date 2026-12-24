@@ -192,7 +192,7 @@ const today = (): string => new Date().toISOString().slice(0, 10)
 
 /**
  * Bump once (step 3): each published package the batch changes gets ONE version step above `base` (`planBumps`), set in its package.json and its own lockfile's
- * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: contexts/stack/pins.yaml, each canon-pins.yaml,
+ * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: contexts/package/stack/pins.yaml, each canon-pins.yaml,
  * the manifests that pin it exactly, and a step of each published dependent whose pin moved); and its changelog folded into one section; then committed on
  * the batch branch. Returns the bumps, those steps included (empty when the batch changes no published package).
  */

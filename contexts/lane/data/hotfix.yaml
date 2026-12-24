@@ -6,7 +6,8 @@
 # maxLines: the most lines it changes (added plus deleted; a binary file counts as over the limit).
 # healthWaitSeconds: how long `hotfix land --health-url <url>` waits for the url to answer 200 after the restart.
 # Read by cli/src/core/hotfix/rules.ts (`starci hotfix`).
-schema: starci/hotfix
-maxFiles: 5
-maxLines: 200
-healthWaitSeconds: 120
+ask: How large may a hotfix be, and how long is its health waited for?
+data:
+  maxFiles: 5
+  maxLines: 200
+  healthWaitSeconds: 120

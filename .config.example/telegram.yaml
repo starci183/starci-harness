@@ -1,5 +1,5 @@
 # The owner's Telegram channel, read by cli/src/core/integration/telegram.ts (`starci connect telegram`, `starci connect telegram bridge`).
-# The bot token is read by name through the CLI's secret loader (`tokenVariable`, listed in contexts/checks/security.yaml secretKeys).
+# The bot token is read by name through the CLI's secret loader (`tokenVariable`, listed in contexts/lane/data/security.yaml secretKeys).
 schema: starci/telegram
 # The key that holds the bot token, in the environment or the harness .config/secret.env.
 tokenVariable: TELEGRAM_BOT_TOKEN

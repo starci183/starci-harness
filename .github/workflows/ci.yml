@@ -122,16 +122,16 @@ jobs:
           - gate: anatomy drift (contexts/project/anatomy-*.md)
             scope: harness
             run: contexts anatomy
-          - gate: loosening (contexts/checks/loosening.yaml)
+          - gate: loosening (contexts/lane/data/loosening.yaml)
             scope: repo
             run: check loosening
-          - gate: secret scan of the whole tree (contexts/checks/security.yaml)
+          - gate: secret scan of the whole tree (contexts/lane/data/security.yaml)
             scope: repo
             run: check secrets --all
           - gate: harness shape (contexts/hfs/harness.yaml)
             scope: repo
             run: check shape
-          - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/stack/pins.yaml)
+          - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/package/stack/pins.yaml)
             scope: harness
             run: check pins
           - gate: publish shape (no file, link or workspace specifier in a publishable package's dependencies or peerDependencies, no private sibling)
@@ -276,7 +276,7 @@ jobs:
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
-      - name: Sonar (new-code gate, contexts/checks/quality.yaml sonarNewCode)
+      - name: Sonar (new-code gate, contexts/lane/data/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

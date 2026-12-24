@@ -6,6 +6,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
 import type { RefusalRules } from "../../shared/secrets.js"
+import { truthData } from "../../shared/truth-data.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { ruleBookIds } from "../quality/rule-book.js"
 
@@ -35,7 +36,6 @@ export const LOOSENING_MARKERS = [
 export type LooseningMarker = (typeof LOOSENING_MARKERS)[number]
 
 const qualitySchema = z.strictObject({
-    schema: z.literal("starci/quality-policy"),
     requireCi: z.array(z.enum(CI_GATED_ACTIONS)),
     defaults: z.object({ none: z.string().min(1), app: z.string().min(1), runtime: z.string().min(1) }),
     /** Each profile a project may name, with what it is for. */
@@ -129,7 +129,6 @@ export type OptionalGatesPolicy = z.infer<typeof optionalGates>
 export type BranchProfilePolicy = z.infer<typeof branchProfiles>
 
 const looseningSchema = z.object({
-    schema: z.literal("starci/loosening-policy"),
     banned: z.array(z.enum(LOOSENING_MARKERS)).min(1),
     scan: z.object({ maxFileBytes: z.number().int().positive() }),
     branchProfiles,
@@ -148,7 +147,6 @@ export type SecurityException = z.infer<typeof securityException>
 const envelopeMode = z.enum(["allowed", "refused"])
 
 const securitySchema = z.object({
-    schema: z.literal("starci/security-policy"),
     sopsEnvelopes: z.object({ default: envelopeMode, profiles: z.record(z.string(), envelopeMode).optional() }),
     neverRead: z.array(z.string().min(1)),
     secretKeys: z.array(z.string().regex(/^[A-Z_][A-Z0-9_]*$/)),
@@ -223,7 +221,7 @@ const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: Op
     if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule id of contexts/ or CONTRIBUTING.md`)
 }
 
-/** The policy files of contexts/checks/, validated. */
+/** The policy files of contexts/lane/data/, validated. */
 export interface Policy {
     readonly dir: string
     readonly quality: QualityPolicy
@@ -244,13 +242,13 @@ export interface ProfileChoice {
 export const locateContexts = (): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
     const candidates = [join(packageRoot, "contexts"), join(packageRoot, "..", "contexts")]
-    const found = candidates.find((path) => existsSync(join(path, "checks", "quality.yaml")))
-    if (found === undefined) throw new Refusal("POLICY_NOT_FOUND", `no contexts/ folder with checks/quality.yaml (looked in ${candidates.join(", ")})`)
+    const found = candidates.find((path) => existsSync(join(path, "lane", "data", "quality.yaml")))
+    if (found === undefined) throw new Refusal("POLICY_NOT_FOUND", `no contexts/ folder with lane/data/quality.yaml (looked in ${candidates.join(", ")})`)
     return found
 }
 
-/** The contexts/checks/ folder: quality.yaml, loosening.yaml and security.yaml. */
-export const locateChecks = (): string => join(locateContexts(), "checks")
+/** The contexts/lane/data/ folder, the data of a lane that code reads: quality.yaml, loosening.yaml, security.yaml, uat.yaml and hotfix.yaml. */
+export const locateLaneData = (): string => join(locateContexts(), "lane", "data")
 
 const readYaml = <T>(file: string, schema: z.ZodType<T>): T => {
     let raw: unknown
@@ -284,12 +282,12 @@ const worktreeRepository = (root: string): string | undefined => {
 
 /**
  * Whether `repositoryRoot` is a checkout, any linked worktree included, of the git repository whose worktree root holds the
- * runtime's checks folder `dir` (`<root>/contexts/checks`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
- * the root above `contexts/checks/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
+ * runtime's data folder `dir` (`<root>/contexts/checks`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
+ * the root above `contexts/lane/data/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
  */
 const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
-    if (sameDir(join(repositoryRoot, "contexts", "checks"), dir)) return true
-    const runtime = worktreeRepository(dirname(dirname(dir)))
+    if (sameDir(join(repositoryRoot, "contexts", "lane", "data"), dir)) return true
+    const runtime = worktreeRepository(dirname(dirname(dirname(dir))))
     if (runtime === undefined) return false
     const project = worktreeRepository(repositoryRoot)
     return project !== undefined && sameDir(runtime, project)
@@ -303,13 +301,13 @@ const checkCrossReferences = (dir: string, quality: QualityPolicy, security: Sec
 }
 
 /**
- * Loads and validates the policy of contexts/checks/. The declared exceptions name the runtime repository's own files, so any
+ * Loads and validates the policy of contexts/lane/data/. The declared exceptions name the runtime repository's own files, so any
  * other `repositoryRoot` starts with none; a project picks its profile in hfs.json and carries no policy file of its own.
  */
-export const loadPolicy = (repositoryRoot?: string, dir: string = locateChecks()): Policy => {
-    const quality = readYaml(join(dir, "quality.yaml"), qualitySchema)
-    let loosening = readYaml(join(dir, "loosening.yaml"), looseningSchema)
-    let security = readYaml(join(dir, "security.yaml"), securitySchema)
+export const loadPolicy = (repositoryRoot?: string, dir: string = locateLaneData()): Policy => {
+    const quality = readYaml(join(dir, "quality.yaml"), truthData(qualitySchema))
+    let loosening = readYaml(join(dir, "loosening.yaml"), truthData(looseningSchema))
+    let security = readYaml(join(dir, "security.yaml"), truthData(securitySchema))
     refuseUnqualified(join(dir, "loosening.yaml"), loosening.exceptions)
     refuseUnqualified(join(dir, "security.yaml"), security.exceptions)
     refuseUncited(join(dir, "loosening.yaml"), loosening.branchProfiles, loosening.optionalGates)

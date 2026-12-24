@@ -7,7 +7,7 @@
 # socket, never host PID, IPC or network. The render refuses any of those (BUILDKIT_RENDER_UNSAFE), and the preflight stops with the exact
 # reason when the kernel cannot run it rootless; there is no privileged fallback (that would be an owner decision).
 #
-# The folder is self-contained: this file, compose.yaml and buildkitd.toml. The image digest is contexts/stack/pins.yaml images.buildkit;
+# The folder is self-contained: this file, compose.yaml and buildkitd.toml. The image digest is contexts/package/stack/pins.yaml images.buildkit;
 # buildctl (the host binary sshd runs for `buildctl dial-stdio`) is the same release, pinned here by the sha256 of its release tarball.
 # Tokens in `{{...}}` of the two templates are filled from this file: {{image}}, {{project}}, {{daemon.uid}}, {{socket.dir}},
 # {{socket.path}}, {{limits.cpus}}, {{limits.memory}}, {{limits.pids}}, {{limits.parallelism}}, {{storage.volume}},

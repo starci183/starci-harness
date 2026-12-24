@@ -4,9 +4,9 @@
 #
 # This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
 # any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
-# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/checks/security.yaml `refusedPaths`).
+# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/lane/data/security.yaml `refusedPaths`).
 # A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
-# refused anywhere (contexts/checks/security.yaml `refusedKeys`).
+# refused anywhere (contexts/lane/data/security.yaml `refusedKeys`).
 schema: starci/vps
 # Where the private inventory lives: `dir` and `cloudflare` resolve under `.config/` (gitignored), while `example` is tracked under `.config.example/`.
 inventory:
@@ -73,7 +73,7 @@ bootstrap:
     banTimeMinutes: 60
   # Security updates install by themselves: unattended-upgrades on debian, dnf-automatic (security only) on rhel.
   autoUpdates: true
-# Docker Engine from download.docker.com at the version contexts/stack/pins.yaml `hosts.<pin>` holds.
+# Docker Engine from download.docker.com at the version contexts/package/stack/pins.yaml `hosts.<pin>` holds.
 docker:
   pin: docker-ce
   repository:
@@ -208,7 +208,7 @@ runner:
       url: https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz
       sha256: cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
   # Docker in rootless mode for the runner's user (Docker's dockerd-rootless-setuptool.sh): docker-ce-rootless-extras at the engine pin
-  # (contexts/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
+  # (contexts/package/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
   # (~/.local/share/docker) lies on the runner's disk image. The box needs cgroup v2 and unprivileged user namespaces; a kernel that restricts
   # them (Ubuntu 24.04's kernel.apparmor_restrict_unprivileged_userns) is a host security setting the deploy names and never changes.
   rootless:

@@ -296,7 +296,7 @@ const pinsSchema = z.looseObject({
     hosts: z.record(z.string(), z.looseObject({ version: z.string().min(1) })).optional(),
 })
 
-/** The versions the policy takes from contexts/stack/pins.yaml: every image by `repo:tag@digest`, the docker engine by version. */
+/** The versions the policy takes from contexts/package/stack/pins.yaml: every image by `repo:tag@digest`, the docker engine by version. */
 export interface VpsPins {
     readonly docker: string
     readonly uiServer: string
@@ -305,10 +305,10 @@ export interface VpsPins {
     readonly edge: string
 }
 
-/** contexts/stack/pins.yaml beside the infra folder. */
-const pinsFile = (infraDir: string): string => join(dirname(infraDir), "contexts", "stack", "pins.yaml")
+/** contexts/package/stack/pins.yaml beside the infra folder. */
+const pinsFile = (infraDir: string): string => join(dirname(infraDir), "contexts", "package", "stack", "pins.yaml")
 
-/** Resolves image refs of a policy file by contexts/stack/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
+/** Resolves image refs of a policy file by contexts/package/stack/pins.yaml: each as `repo:tag@digest`; a pin without a digest, or one the file lacks, is refused by name. */
 export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, infraDir: string = locateInfra()): Record<K, string> => {
     const file = pinsFile(infraDir)
     const parsed = pinsSchema.safeParse(readYaml(file))

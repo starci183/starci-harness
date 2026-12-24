@@ -18,7 +18,7 @@ node cli/dist/main.js check loosening
 node cli/dist/main.js check secrets
 ```
 
-Which checks you run, and when, is [contexts/checks/](contexts/checks/README.md): a branch runs at most a typecheck
+Which checks you run, and when, is [contexts/lane/data/](contexts/checks/README.md): a branch runs at most a typecheck
 or lint of the files it touched, the merged batch runs one scoped round (the typecheck and lint of each package the round's diff
 changed, `starci check secrets` and `starci check loosening`), and CI the rest. A package under
 `packages/` is installed and built inside its own folder ([packages/README.md](packages/README.md) says how, including
@@ -40,7 +40,7 @@ rule change in a canon comes with the spec that holds it. The Grammar is exempt:
 ### CONTRIB-3 Test only what you changed
 
 An edit runs no tests. The lane's gate runs the `npm test` of each package the lane changed and of its dependents, a wave round the tests its scope decision
-names, and CI the rest after the push, the CLI's specs included ([contexts/checks/](contexts/checks/README.md),
+names, and CI the rest after the push, the CLI's specs included ([contexts/lane/data/](contexts/checks/README.md),
 [contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-3).
 
 ## CONTRIB-4 One owner per fact
@@ -52,10 +52,10 @@ A second copy is a defect even while both agree.
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
 | every other non-secret setting of one installation | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. A new setting extends the block or the file that owns its subject; it brings no file and no environment variable of its own. Credentials and server inventories follow `contexts/machine/settings/files.yaml`. |
-| the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
+| the bounds of a UAT run and the image it runs in | `contexts/lane/data/uat.yaml`, `contexts/package/stack/pins.yaml` |
 | heavy work, and where the lanes lie with what is cleaned up after them | `heavy.yaml` and `lanes.yaml`: tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
 | what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in `contexts/machine/host-stack/what.yaml` |
-| gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |
+| gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/lane/data/](contexts/checks/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/shared/state/ledger.ts` |
 | the structure of the CLI: folders, imports, tools and orchestrators | [contexts/harness/cli.md](contexts/harness/cli.md) |
@@ -63,7 +63,7 @@ A second copy is a defect even while both agree.
 | what to read for a job | [contexts/index/main.md](contexts/index/main.md); what the job must have settled, [contexts/constraints/](contexts/README.md) |
 | what to do at the moment of a change | one page each in [contexts/update/](contexts/update/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
-| which tier runs which check, and what each gate judges | [contexts/checks/](contexts/checks/README.md) |
+| which tier runs which check, and what each gate judges | [contexts/lane/data/](contexts/checks/README.md) |
 | axes, roles, where state lives and how a project is found, the host environment, hard rules | one file each in [contexts/harness/](contexts/harness/README.md) |
 | what the harness is, how it works, how to install it, the verb groups, CI | [README.md](README.md) |
 | how a release is published and the secret it needs | CONTRIB-20 below |
@@ -118,7 +118,7 @@ code or remove the claim.
 
 ### CONTRIB-9 Data is data
 
-`infra/` and `contexts/checks/` hold declarative YAML the CLI validates; a key no code reads is
+`infra/` and `contexts/lane/data/` hold declarative YAML the CLI validates; a key no code reads is
 deleted. Numbers live there once and are never repeated in prose.
 
 ### CONTRIB-10 General checks only
@@ -166,7 +166,7 @@ go to the product's `.starcistacks`. What is specific to contexts:
 
 ESLint `strictTypeChecked` plus `stylisticTypeChecked` with `noInlineConfig`. Never `eslint-disable`, `ts-ignore`,
 `as any`, `NOSONAR`, a skipped check, `|| true` or `--no-verify`. Change the code, not the gate; an unavoidable marker
-is an exception in `contexts/checks/loosening.yaml` with its reason, never inline.
+is an exception in `contexts/lane/data/loosening.yaml` with its reason, never inline.
 
 ### CONTRIB-12 One verb, one file
 
@@ -201,7 +201,7 @@ for each addition: what it searched and why nothing existing fit. Held by review
 
 Whenever a new technical or runtime concept arises, apply the generality test ([contexts/harness/rules.md](contexts/harness/rules.md) rule 9): *"Could a second, unrelated app or microservice use this mechanism unchanged?"*
 
-- **If yes (product-agnostic capability — mail, object storage, identity, event bus, data seeding, AI routing, Nest module helpers, shared front-end data or i18n primitives, protocol/transport adapters, or future cross-app runtime mechanisms):** birth it directly in `packages/<name>` as a reusable `@starci/<name>` package ([packages/README.md](packages/README.md), [contexts/authority/packages.md](contexts/authority/packages.md)) with its own `node:test` specs (`CONTRIB-2`), a `./testing` double where applicable, and an exact pin in [contexts/stack/pins.yaml](contexts/stack/pins.yaml) and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Consume it through a thin glue module in each app (`integrations/<name>` or `platform/<name>` that parses settings and registers the module). Never implement a general mechanism inside one app "first and extract later", never duplicate general runtime boilerplate across app repositories, and never patch a package gap with a per-app copy.
+- **If yes (product-agnostic capability — mail, object storage, identity, event bus, data seeding, AI routing, Nest module helpers, shared front-end data or i18n primitives, protocol/transport adapters, or future cross-app runtime mechanisms):** birth it directly in `packages/<name>` as a reusable `@starci/<name>` package ([packages/README.md](packages/README.md), [contexts/authority/packages.md](contexts/authority/packages.md)) with its own `node:test` specs (`CONTRIB-2`), a `./testing` double where applicable, and an exact pin in [contexts/package/stack/pins.yaml](contexts/package/stack/pins.yaml) and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Consume it through a thin glue module in each app (`integrations/<name>` or `platform/<name>` that parses settings and registers the module). Never implement a general mechanism inside one app "first and extract later", never duplicate general runtime boilerplate across app repositories, and never patch a package gap with a per-app copy.
 - **If no (specific to one product's business domain):** keep it in that app (or in that business repository's own `packages/*` via `hfs.json` `"publishes"` when shared only across that product's SDK/CLI).
 
 Held by review.
@@ -277,7 +277,7 @@ takes its own cut. `packages/hfs/src/canon-pins.spec.mts` holds each canon's pee
 (the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary, in the last commit of the lane that makes it; a package and the sibling version it requires
 move in one commit. The CLI is the one exception, held for the second phase: `cli/package-lock.json` installs its
 siblings from npm, so its commit requires each at a version npm serves, and it requires every `@starci` package
-(`cli/package.json` and each copy its lockfile resolves) at its pin in [contexts/stack/pins.yaml](contexts/stack/pins.yaml),
+(`cli/package.json` and each copy its lockfile resolves) at its pin in [contexts/package/stack/pins.yaml](contexts/package/stack/pins.yaml),
 refused `CLI_PIN_SKEW` by the `check pins` gate on every push and by `release publish` before the CLI publishes. A pin
 of a package the CLI requires is therefore raised together with the CLI's requirement and lockfile, in the same commit when npm
 already serves the new version, else in the next one once the first phase published it. In between, `check pins` is

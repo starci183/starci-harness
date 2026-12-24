@@ -1,7 +1,7 @@
 ask: What do I do when a check stands in my way?
 answer: "Change the code, not the check: no inline disable, `ts-ignore`, `NOSONAR`, skipped or focused test, `|| true`, `--no-verify` or widened allowlist."
 rows:
-  - { when: "the line is a fixture, a template, a detector, or a rule of the rule book covers its file", then: "one entry in `contexts/checks/loosening.yaml`, pinned to the exact lines" }
+  - { when: "the line is a fixture, a template, a detector, or a rule of the rule book covers its file", then: "one entry in `contexts/lane/data/loosening.yaml`, pinned to the exact lines" }
   - { when: "a polish gate (lint, sonar, codecov) on a branch that is not main", then: "`branchProfiles` of that file may report it or turn it off" }
   - { when: anything else, then: mend the cause }
 held: ["starci check loosening: the tree as it stands"]
