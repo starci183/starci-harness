@@ -36,7 +36,7 @@ Xung đột: <source A says, source B says, follow which and why>
 operations it names in `be/`, `tokens.css` and `canvas.css`. Write only `.starcistacks/canvas/pages/<NN>-<slug>.html`:
 one section per screen (the base screen, then each state of the brief), each with its 1440 and 390 frames and its note,
 which is the screen's explain.md. Mark each gap as item 3 says. Preview with `node <harness>/skills/design/kit/build.mjs <app> "<Title>"` from
-`.starcistacks/canvas/` (other lanes' fragments may be present), open the board in the built-in browser, read your
+`.starcistacks/canvas/` (other lanes' fragments may be present), open the canvas in the built-in browser, read your
 frames at full size and fix what looks off. Report your screen ids, the operations each uses, every `cần Grammar` and
 `cần API` item, and any business question for the owner. No commit, no npm install, no python, no other lane's files."
 
@@ -62,5 +62,5 @@ Fix by editing the fragment or the kit, rebuild, record each drawn screen's stat
 ## After the drawing
 
 The statuses of a screen, who sets each and what each records are [PROJECT-GALLERY-6](../../../contexts/project/gallery.md#project-gallery-6-an-area-can-be-drawn-before-code-the-design-canvas-mirrors-the-gallery-and-records-each-screens-design-status)
-item 5. The review of the built screen is [PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review)
+item 5. The review of the built screen is [PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once)
 item 4; its steps are [a visible change](../../starci/references/screen.md).

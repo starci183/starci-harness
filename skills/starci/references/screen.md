@@ -1,7 +1,7 @@
 # The extra steps of a visible change
 
 A change a reader of the app can see adds these steps to [`/starci`](../SKILL.md). The order and what each step must hold are
-[PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review).
+[PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once).
 
 1. **Read the brand** ([PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)).
 2. **Draw** or adjust the screen's canvas page with [`/design`](../../design/SKILL.md).

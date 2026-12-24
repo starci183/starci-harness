@@ -12,7 +12,7 @@ The app's canvas, `.starcistacks/canvas/`, is the one drawing surface. Where it 
 `design.json` and who sets each status are
 [PROJECT-GALLERY-6](../../contexts/project/gallery.md#project-gallery-6-an-area-can-be-drawn-before-code-the-design-canvas-mirrors-the-gallery-and-records-each-screens-design-status);
 when a change is drawn is
-[PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review).
+[PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once).
 
 ## Read
 
@@ -36,7 +36,7 @@ has the brief, the lane prompt and the lead's review.
    (`canvas.css` copied from [kit/](kit/), `tokens.css` written from the app's brand) and writes one brief per page.
 2. **Lanes:** one page each, one fragment each, in parallel. A single page needs no lane: the lead draws it.
 3. **Assemble:** [kit/build.mjs](kit/build.mjs), run in the canvas folder.
-4. **Lead:** reviews the board at full size, records the status of each drawn screen, publishes the board as an Artifact and
+4. **Lead:** reviews the canvas at full size, records the status of each drawn screen, publishes the canvas as an Artifact and
    records its link.
 5. The later statuses follow PROJECT-GALLERY-6 item 5.
 

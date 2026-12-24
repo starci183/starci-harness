@@ -132,7 +132,6 @@ export interface Labels {
     readonly openScreen: string
     readonly clear: string
     readonly back: string
-    readonly boardView: string
     readonly shapesView: string
     readonly shapeKinds: Readonly<Record<"block" | "page" | "layout" | "overlay", string>>
     readonly shapeParts: string
@@ -172,16 +171,6 @@ export interface Labels {
     readonly shapePlaces: Readonly<Record<string, string>>
     readonly shapeFindings: string
     readonly shapeFindingsSummary: string
-    readonly boardRevision: string
-    readonly boardApproved: string
-    readonly boardUnapproved: string
-    readonly boardPlanned: string
-    readonly boardNeedsApi: string
-    readonly boardNoModule: string
-    readonly boardOpenScreen: string
-    readonly boardEmpty: string
-    readonly boardSkipped: string
-    readonly boardState: string
 }
 
 export const LABELS = Object.freeze({
@@ -306,7 +295,7 @@ export const LABELS = Object.freeze({
         problemUnclear: "{field} is unclear or wrong",
         intro: "Overview",
         openDev: "Open on dev",
-        board: "Design board",
+        board: "Design canvas",
         route: "Route",
         galleryId: "Gallery id",
         noFlows: "No flow yet. Name flows in gallery/flows.json and mark hotspots in a screen links.json.",
@@ -314,7 +303,6 @@ export const LABELS = Object.freeze({
         openScreen: "Open {to}",
         clear: "Clear",
         back: "Back to screens",
-        boardView: "Board",
         shapesView: "Shapes",
         shapeKinds: { block: "Blocks", page: "Pages", layout: "Layouts", overlay: "Overlays" },
         shapeParts: "Made of: {parts}",
@@ -353,16 +341,6 @@ export const LABELS = Object.freeze({
         shapePlaces: { frame: "Frame", open: "Open", setting: "A row with its value", accordion: "Folded", dialog: "In a dialog", drawer: "In a drawer", page: "Its own page", omitted: "Left out" },
         shapeFindings: "Review",
         shapeFindingsSummary: "{n} findings, {rounds} rounds",
-        boardRevision: "revision {n}",
-        boardApproved: "approved {at}",
-        boardUnapproved: "waiting for the owner",
-        boardPlanned: "not coded yet",
-        boardNeedsApi: "needs API: {op}",
-        boardNoModule: "no module {file}",
-        boardOpenScreen: "Open the screen",
-        boardEmpty: "The board has no section yet. Add sections to gallery/board/board.yaml.",
-        boardSkipped: "skipped: {list}",
-        boardState: "State {state}",
     },
     vi: {
         title: "Thư viện ảnh {app}",
@@ -485,7 +463,7 @@ export const LABELS = Object.freeze({
         problemUnclear: "{field} chưa rõ hoặc sai",
         intro: "Tổng quan",
         openDev: "Mở trên dev",
-        board: "Bảng thiết kế",
+        board: "Canvas thiết kế",
         route: "Route",
         galleryId: "Mã gallery",
         noFlows: "Chưa có luồng. Đặt tên luồng trong gallery/flows.json và đánh dấu vùng bấm trong links.json của màn hình.",
@@ -493,7 +471,6 @@ export const LABELS = Object.freeze({
         openScreen: "Mở {to}",
         clear: "Xóa",
         back: "Về danh sách màn",
-        boardView: "Board",
         shapesView: "Shape",
         shapeKinds: { block: "Block", page: "Trang", layout: "Layout", overlay: "Overlay" },
         shapeParts: "Gồm: {parts}",
@@ -532,16 +509,6 @@ export const LABELS = Object.freeze({
         shapePlaces: { frame: "Khung trang", open: "Mở sẵn", setting: "Một dòng kèm giá trị", accordion: "Gấp lại", dialog: "Trong hộp thoại", drawer: "Trong ngăn kéo", page: "Trang riêng", omitted: "Đã bỏ" },
         shapeFindings: "Phản biện",
         shapeFindingsSummary: "{n} điều tìm thấy, {rounds} vòng",
-        boardRevision: "bản {n}",
-        boardApproved: "chủ duyệt {at}",
-        boardUnapproved: "chờ chủ duyệt",
-        boardPlanned: "chưa code",
-        boardNeedsApi: "cần API: {op}",
-        boardNoModule: "thiếu tệp vẽ {file}",
-        boardOpenScreen: "Mở màn hình",
-        boardEmpty: "Board chưa có mục nào. Thêm mục vào gallery/board/board.yaml.",
-        boardSkipped: "bỏ qua: {list}",
-        boardState: "Trạng thái {state}",
     },
 } satisfies Record<string, Labels>)
 

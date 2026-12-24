@@ -46,7 +46,6 @@ lint rule or gate enforces a rule is in [hfs/rules.yaml](../hfs/rules.yaml) and 
   - `routes.json` — **app.gallery-routes** optional · R395
   - `look.json` — **app.gallery-look** optional
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
-  - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395
   - `shapes/**/shape.yaml` — **app.gallery-shapes** optional · R395
   - `data/**` — **app.gallery-data** optional
 - `scripts/`

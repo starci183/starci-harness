@@ -111,7 +111,7 @@ test("the canvas frames are served per width, and the note of a fragment parses 
     const { root } = fixture()
     const loaded = loadGallery({ root, pages: "pages", canvas: "../.starcistacks/canvas" })
     assert.deepEqual(loaded.frames.map((frame) => frame.file), ["customers__list__1440.html", "customers__list__390.html", "billing__invoices__1440.html", "billing__plans__1440.html"])
-    assert.ok(!loaded.frames[0]?.html.includes("zoom"), "the board's 50% zoom is dropped")
+    assert.ok(!loaded.frames[0]?.html.includes("zoom"), "the canvas's 50% zoom is dropped")
     assert.equal(loaded.raw.frames["customers/list"]?.heights["1440"], 900)
     const explain = parseExplain(loaded.raw.frames["customers/list"].noteMarkdown ?? "")
     assert.deepEqual(explain.meta, { title: "Khách hàng", route: "/customers", area: "customers" })

@@ -1298,18 +1298,6 @@ slots:
     tier: none
     tests: none
     rules: []
-  - id: app.gallery-board
-    profiles:
-      - app
-    path: gallery/board/{board.yaml,**/*.tsx}
-    presence: optional
-    tracked: tracked
-    tier: none
-    tests: none
-    rules:
-      - HFS_APP_GALLERY_BOARD_INVALID
-      - HFS_APP_GALLERY_BOARD_ROUTE_MISSING
-      - HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED
   - id: app.gallery-shapes
     profiles:
       - app

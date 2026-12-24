@@ -13,12 +13,11 @@ gallery/
   flows.json                 optional named flows (ordered page ids)
   routes.json                optional route exclusions, each with its reason (PROJECT-GALLERY-4)
   shoot.json                 optional declarative shooter config (`@starci/gallery/shooter`, slot `app.gallery-shoot`)
-  board/board.yaml           optional: the design board of the app, one module per section beside it (PROJECT-GALLERY-9)
   .session/                  git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
 ```
 
 **Everything the gallery keeps is a shape**. A gallery written before that has screens: `pages/<area>/<screen>/` (`1440.png`, `390.png`,
-`screen.yaml` or `explain.md`, `links.json`), `screens/<area>/<screen>.state.json` and `fixtures/`. They are still read, PROJECT-GALLERY-1 to -10 say how, and
+`screen.yaml` or `explain.md`, `links.json`), `screens/<area>/<screen>.state.json` and `fixtures/`. They are still read, PROJECT-GALLERY-1 to -8 and -10 say how, and
 an agent turns them into shapes by hand (PROJECT-GALLERY-12). A gallery with no screens left writes none again.
 
 ## PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it
@@ -54,9 +53,9 @@ an agent turns them into shapes by hand (PROJECT-GALLERY-12). A gallery with no 
    dependencies once, waits for it to answer and records it with them; `stack down` stops it. An environment that declares its own
    process named `gallery` keeps it.
    **What an address serves is the built gallery**: `npm run dev` of `gallery/` is `vite build && vite preview`, a folder of pictures and
-   their names. The build leaves out the routes, source paths, samples, reviews, reasons, design canvas and board (`publicCut` of `@starci/gallery`), since anyone with the
+   their names. The build leaves out the routes, source paths, samples, reviews, reasons and design canvas (`publicCut` of `@starci/gallery`), since anyone with the
    address can open it; `vite build --mode full` keeps them, for a copy only its owner opens. `npm run live` is the live server of a developer (it reads files off the
-   disk, `/@fs/`), so it answers localhost only; the board (PROJECT-GALLERY-9) is seen there. After a new shot, start the gallery again to build it in.
+   disk, `/@fs/`), so it answers localhost only. After a new shot, start the gallery again to build it in.
    The dev server binds the IPv4 loopback (`server.host` `127.0.0.1` of the managed `vite.config.js`), the address the dev tunnel's ingress
    rule reaches (an IPv6-only bind answers 502 there; `localhost` in a browser still works). A public host for the gallery is declared once,
    as a route of the environment's `local.tunnel` named `gallery` with `port: gallery` (the derived port, not a `local.ports` entry; it needs
@@ -119,7 +118,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
 
 ## PROJECT-GALLERY-4 Every route of the front end has a screen
 
-0. **A route is keyed by its app.** Two front-end apps can serve the same path (a landing and the product both serve `/`), so every match of a screen to a route, a source, an exclusion, a board section or the UI-audit reach uses `<app>:<route key>`. A screen's app is, in order, the optional `app` of its `screen.yaml` (or its `explain.md` front matter), then the app whose route tree serves its route, then the single front-end app. Two apps serving the route and no `app` is `HFS_APP_GALLERY_ROUTE_AMBIGUOUS` (a warning in `--env local`, an error in `--env prod`): the harness never picks one. An entry of `gallery/routes.json` may carry `app` to exclude one app's route; without it, every app's route of that path is excluded. A board section takes `app` the same way. A project with one front-end app judges as before.
+0. **A route is keyed by its app.** Two front-end apps can serve the same path (a landing and the product both serve `/`), so every match of a screen to a route, a source, an exclusion or the UI-audit reach uses `<app>:<route key>`. A screen's app is, in order, the optional `app` of its `screen.yaml` (or its `explain.md` front matter), then the app whose route tree serves its route, then the single front-end app. Two apps serving the route and no `app` is `HFS_APP_GALLERY_ROUTE_AMBIGUOUS` (a warning in `--env local`, an error in `--env prod`): the harness never picks one. An entry of `gallery/routes.json` may carry `app` to exclude one app's route; without it, every app's route of that path is excluded. A board section takes `app` the same way. A project with one front-end app judges as before.
 
 1. **The rule.** Every user-facing route of the app's front end has at least one screen folder in `gallery/pages/` whose `explain.md`
    front matter `route` matches it. A route is a Next app router `page.tsx` under `fe/apps/<app>/src/app` (the slot `fe.route`, the
@@ -168,10 +167,10 @@ the gate judges.
    never an environment) holds the whole design and is committed:
    ```
    .starcistacks/canvas/
-     tokens.css  canvas.css         the shared kit: the app's Grammar look as tokens, and the board (frames, labels, notes)
+     tokens.css  canvas.css         the shared kit: the app's Grammar look as tokens, and the look of the canvas (frames, labels, notes)
      briefs/<NN>-<slug>.md          one brief per page, written by the lead
-     pages/<NN>-<slug>.html         one fragment per page, written by its lane; NN is the board order
-     <app>-design.html              the assembled board, the assembler's output
+     pages/<NN>-<slug>.html         one fragment per page, written by its lane; NN is its order on the canvas
+     <app>-design.html              the assembled canvas, the assembler's output
      design.json                    the status of every designed screen (item 4)
    ```
    `<slug>` is the gallery id of the page's base screen with `/` written `-` (`04-customers-list.html` for `customers/list`). The canvas is outside
@@ -216,10 +215,10 @@ the gate judges.
    }
    ```
    `areas` lists the areas whose screens are designed before code; every page id is in one of them. `board` is the https link of the published
-   board. `approvedAt` (a full ISO timestamp with its zone, never a bare date) is set from `approved` on and absent before. `shots` holds the lowercase sha256 of the 1440 and 390 PNGs
+   canvas. `approvedAt` (a full ISO timestamp with its zone, never a bare date) is set from `approved` on and absent before. `shots` holds the lowercase sha256 of the 1440 and 390 PNGs
    from `built` on and is absent before. `matchedAt` is set with `matches` and is absent before. `pending` is optional (item 9). No other key.
 5. **The lifecycle, and who sets each status.**
-   - `drafted`: the lead, when the screen is drawn on the board. A redraw of an approved screen returns it to `drafted` and drops `approvedAt` and
+   - `drafted`: the lead, when the screen is drawn on the canvas. A redraw of an approved screen returns it to `drafted` and drops `approvedAt` and
      `shots`.
    - `approved`: optional, the lead, when the drawing is settled (the owner's "đẹp" is welcome, never required). It sets
      `approvedAt` and drops any `shots`, and the area goes into `areas` once all its screens are approved. A `drafted` page may be built without it: the code lane goes `drafted` to `built`.
@@ -229,6 +228,9 @@ the gate judges.
      ```
      node -e "const c=require('crypto'),f=require('fs');for(const w of ['1440','390'])console.log(w,c.createHash('sha256').update(f.readFileSync('gallery/pages/<area>/<screen>/'+w+'.png')).digest('hex'))"
      ```
+     In a gallery of shapes nothing is saved in `gallery/pages/`. The page is `built` when it is coded and its record `gallery/shapes/pages/<Name>/shape.yaml`, whose
+     `at` covers the page's route, holds the drawn states as its shapes and their reasons from the note. The entry records no `shots`: the record's review keeps the
+     sha256 of the pictures (PROJECT-GALLERY-12), and the page is `matches` when that review is `ok` and the pictures were compared with the frames.
    - `matches` (final): the lead or a reviewer, never the lane that built it, after the final critique of PROJECT-GALLERY-7 item 3 and after comparing
      the shots with the approved frames; it records the sha256 of the shots it compared and `matchedAt` (a full ISO timestamp with its zone, `matches`
      only). It requires the section `## Phương án đã cân nhắc` in the screen's `explain.md`: a screen without that record is not final.
@@ -241,7 +243,7 @@ the gate judges.
    item 4 of PROJECT-GALLERY-4.
 
 8. **The gallery is where the canvas is reviewed too.** Every page of the canvas shows in the gallery's tree, drafted or approved and not coded yet, with
-   no `gallery/pages` folder needed: its frames at 1440 and 390 and its note (what the board shows on claude.ai; whoever does not open the board there reads
+   no `gallery/pages` folder needed: its frames at 1440 and 390 and its note (what the published canvas shows; whoever does not open it there reads
    it here) with the chip of its status (`Bản vẽ, chưa code`, `Đã duyệt, chưa code`). The gallery only reads: the status is recorded in
    `design.json` by the lead or the lane (item 5), and no button of the gallery writes it.
 9. **A screen not buildable yet is `pending`.** A screen that waits on data or an API often lives on a query state of a route the code really
@@ -254,7 +256,7 @@ the gate judges.
    `Chờ: <reason>` (`pending: <reason>` in English) instead of hiding it, and it needs no folder in `gallery/pages` (the reason is the
    note). It is not a silent bypass: `reason` is required and non-empty, and only `drafted` or `approved` may carry it (a `built` page is judged like any
    other); every run lists each pending screen with its reason, and a pending screen whose shots exist in the work tree is nudged to drop `pending`
-   (`HFS_APP_GALLERY_DESIGN_PENDING`, level info, never failing). A board section (PROJECT-GALLERY-9) carries the same `pending: { reason }`.
+   (`HFS_APP_GALLERY_DESIGN_PENDING`, level info, never failing).
 
 There is no finding for a screen without an approved design: a screen of a listed area with no entry, or only `drafted`, is built like any other.
 
@@ -272,6 +274,7 @@ There is no finding for a screen without an approved design: a screen of a liste
   folder's.
 - `HFS_APP_GALLERY_DESIGN_MANIFEST` (PROJECT-GALLERY-6): `.starcistacks/canvas/design.json` is not JSON or not the shape of its item 4.
 - `HFS_APP_GALLERY_DESIGN_PAGE_MISSING` (a tracker code: info in `--env local`, never blocking): a `built` or `matches` page has no `gallery/pages/<area>/<screen>/explain.md`.
+  This code, `_SHOT_MISSING` and `_CRITIQUE_MISSING` are not judged in a gallery of shapes: a built page is judged by its record there.
 - `HFS_APP_GALLERY_DESIGN_SHOT_MISSING` (a tracker code: info in `--env local`, never blocking): a `built` or `matches` page records no sha256 of its 1440 or 390 shot, or the work tree
   holds shots of the screen without one of those widths.
 - `HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING` (`rules/gallery-design.mts`; not `localOnly`): a `matches` page whose `explain.md` has no non-empty section
@@ -283,19 +286,17 @@ There is no finding for a screen without an approved design: a screen of a liste
 
 The shots are the author's work in every UI round; a reviewer compares the screens, and reads their explanation, in the gallery.
 
-## PROJECT-GALLERY-7 A UI change goes board first, then code, then the gallery, then one review
+## PROJECT-GALLERY-7 A UI change is drawn, coded, shot, then reviewed once
 
 Any change that a user can see on a screen (a new screen, a redesign, a fix round, a moved region, a changed copy or state) follows one order. The
 drawing is where the owner decides how the app looks; the code copies the decision, the gallery is shot from the code, and one review judges the
-whole gallery. An app with a design board (PROJECT-GALLERY-9) draws on the board; an app without one keeps its canvas (PROJECT-GALLERY-6) in the
-same order until it adopts a board. In a gallery of shapes the record is written before the code, and steps 3 and 4 are those of PROJECT-GALLERY-11 and -12.
+whole gallery. The drawing is the canvas (PROJECT-GALLERY-6). In a gallery of shapes the record is written before the code, and steps 3 and 4 are those of PROJECT-GALLERY-11 and -12.
 
-1. **Board first, no approval gate.** Draw or revise the app's board (`gallery/board`): one task per app or per board revision
-   draws every screen it changes in every named state at 1440 and 390, from the Grammar's components and the app's tokens, raises `revision` and
-   drops `approvedAt`. The owner may look at the revision on the board (the gallery's `#/board`) and fixes it later if needed; nothing waits for an approval, so the lead may set `approvedAt` (a full ISO timestamp with its zone) when the revision is settled, and the code lane starts at once. In an app
-   with a canvas, the screen's page is drawn with `/design` and set `drafted` (PROJECT-GALLERY-6 item 5).
-2. **Then the code, copying the board.** The code lane builds the screens of the drawn revision, each state with the components its section
-   draws; a section's `planned` mark goes once its route is coded. In an app with a canvas the same commit records the page's build in `design.json` (`built`).
+1. **Drawn first, no approval gate.** The screen's canvas page is drawn or revised with `/design`: every state the change touches at 1440 and 390, from the
+   Grammar's components and the app's tokens, set `drafted` (PROJECT-GALLERY-6 item 5). The owner may look at it and have it fixed later; nothing waits
+   for an approval, so the code lane starts at once.
+2. **Then the code, copying the drawing.** The code lane builds each drawn state with the components its frame draws. The same commit records the page's build in
+   `design.json` (`built`).
 2b. **Look on dev with real data.** Green gates and gallery shots from clean demo data prove nothing about the page the owner opens next, and
    the gallery (3) and review (4) wait for the owner's OK on dev (PROJECT-GALLERY-10), so this is the look between land and the owner. After the
    lane lands and the app's dev sync has run, open every screen the change reaches on the app's dev workspace with its real data (a demo
@@ -312,14 +313,14 @@ same order until it adopts a board. In a gallery of shapes the record is written
    code, never drawn.
 4. **Finally one review of the whole gallery.** The drawing is a decision of direction, and grammar compliance alone is not enough: the screens
    must also be sensible UX, which only the render shows. So one review, by an agent other than the builder, runs the critique
-   and the audit once over every screen the change reaches, comparing the shots, the gallery and the board, in two rounds that each span all of
+   and the audit once over every screen the change reaches, comparing the shots, the gallery and the canvas, in two rounds that each span all of
    them:
    - **Round 1, the desktop compositions (1440).** Compare each with real products of the same archetype (a collection with Airtable, Notion,
      Shopify or Linear; a form, a detail, a dashboard each with their own): what they put in one row, what they leave out, where the action sits.
    - **Round 2, the 390 frames and the states.** Check the phone frames and the empty, loading and error states (and no-match, first-visit,
      editing where a page has them).
    Each round fills the ten lenses of every touched screen's `screen.yaml` audit (PROJECT-GALLERY-8 item 2); the fixes of a round land in the
-   code and the shots are taken again before the next. When both rounds are done the board (or the canvas page) is synced to the code.
+   code and the shots are taken again before the next. When both rounds are done the canvas page is synced to the code.
    **The record** is `considered` in each touched `screen.yaml` (`## Phương án đã cân nhắc` in an `explain.md` not migrated yet, and the canvas
    page's note): each option weighed, including the ones the builder and the drawing chose, with why it was chosen or rejected. An option that was
    not weighed is not a final screen. In an app with a canvas, only then does the reviewer move the page `built` → `matches`, setting `matchedAt`.
@@ -404,63 +405,6 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
    round 2 or later has no open lens. Its record of options is `considered`.
 
 **Enforced by** `packages/hfs/cache/uiaudit-family.mts` and `runtime/scripts/hfs/screen-yaml.mts` (the local UI audit list, never blocking: `check-env.mts` `trackedForEnv`; the schema, the round skeleton, the baseline and the new cycle), `rules/gallery.mts` (`HFS_APP_GALLERY_SCREEN_INVALID`), `rules/gallery-coupling.mts` (`HFS_APP_GALLERY_REGION_LOST`), `uiaudit/cli.mts` (`starci audit run|cycle|status`, `starci gallery`).
-
-## PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar
-
-The board is the app's one drawing: every screen of the app, in every named state, at 1440 and 390, composed only of the app's Grammar and
-its tokens, so that what the owner looks at is already what the code renders. The code copies it (PROJECT-GALLERY-7 item 2); the gallery's
-shots come from the code.
-
-1. **Where it lives.** `gallery/board/` (slot `app.gallery-board`), committed:
-   ```
-   gallery/board/
-     board.yaml                    the record (item 2)
-     <area>/<screen>.tsx           one module per section: its default export draws the screen in the state it is given
-   ```
-   A section module imports the Grammar (`@starci/grammar/core` or the app's grammar) and nothing of the app's `fe/`: no feature component, no
-   class of its own, data written in the module as the screen really shows it. A missing Grammar capability is marked "cần Grammar" and drawn
-   with what exists, never invented.
-2. **The record.** `board.yaml`:
-   ```yaml
-   schema: 1
-   revision: 3                            # raised by every change the owner reviews
-   approvedAt: null                       # optional: when the revision is settled, a full ISO timestamp with its zone; gates nothing
-   tokens: [fe/apps/web/src/modules/brand/brand.css]   # app-root relative stylesheets, loaded after the Grammar's
-   sections:
-     - id: customers/list                 # the gallery screen id it becomes: gallery/pages/customers/list/screen.yaml
-       title: Khách hàng
-       route: /customers                  # the route it becomes
-       states: [default, empty, loading, error]   # default first; the suffixes of PROJECT-GALLERY-6 item 2, or the screen's own
-       needsApi: [customers.list]         # "cần API" marks, built with the page
-     - id: customers/import
-       title: Nhập khách hàng
-       route: /customers/import
-       planned: true                      # drawn, not coded yet
-   ```
-   Approval is the revision's, set only from the owner's words, by the lead; a new revision drops it.
-3. **How it renders.** The gallery app shows it as the view "Board" (`#/board`): sections area by area, each with its route, the screen.yaml it
-   becomes, its "cần API" and planned marks and a link to its gallery screen, and each state as two frames, 1440 and 390, side by side at one
-   scale. A frame is a page of its own (`/__board/frame.html`), so a 390 frame is a 390 viewport and the Grammar's responsive rules see the real
-   width. The board renders in the gallery's dev server (`starci app stack up`, the gallery port). **Known gap**: `vite build` of the gallery
-   leaves the board out, so a static export of the gallery holds no board.
-4. **Coverage.** Every coded route has a section, and every section has a coded route or is marked `planned`; a coded route excluded in
-   `gallery/routes.json` needs none. A section for a state of a coded route that waits on data or an API (`/premium?step=qr`) carries `pending: { reason: <what it waits on> }`
-   (the same record as PROJECT-GALLERY-6 item 9; the reason is required and non-empty) and is then neither unmapped nor "planned while coded"; the gallery shows it as `pending: <reason>`.
-5. **Review copy for the owner.** The repository board is the source. A Claude Artifact of it is a review copy for the owner's comments only:
-   open `#/board`, take its 1440 and 390 frames at full size and publish them with the revision number; a comment returns as a new revision,
-   never as an edit of the copy.
-
-**Enforced by** (R395, `rules/gallery-board.mts`; only where `gallery/board/board.yaml` exists):
-
-- `HFS_APP_GALLERY_BOARD_INVALID`: the record is not YAML or not the shape of item 2 (unknown keys, a section id that is no `<area>/<screen>`,
-  states not starting with `default`, a token file that does not exist), or a section has no module `gallery/board/<area>/<screen>.tsx`.
-- `HFS_APP_GALLERY_BOARD_ROUTE_MISSING` (`localOnly`): a `page.tsx` route of the front end (PROJECT-GALLERY-4 item 1) has no section whose
-  `route` matches it and no reasoned exclusion in `gallery/routes.json`.
-- `HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED` (`localOnly`): a section's `route` is no route of the front end and the section is not `planned`,
-  or it is `planned` while its route is coded.
-
-**Known gap**: the gate reads the record and the files, never the render: that a section module imports only the Grammar, and that the
-code matches its section, is held by the one review of PROJECT-GALLERY-7 item 4. A board revision's `approvedAt` gates no code change.
 
 ## PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK
 

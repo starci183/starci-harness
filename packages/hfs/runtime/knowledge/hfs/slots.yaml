@@ -887,17 +887,6 @@ slots:
     tier: none
     tests: none
     rules: []
-  - id: app.gallery-board
-    since: 6.15.0
-    profiles: [app]
-    # The design board of the app (contexts/project/gallery.md PROJECT-GALLERY-9): board.yaml records every screen with its states, route and "cần API" marks;
-    # one module per section, composed only of Grammar components, which the gallery renders at 1440 and 390. Written by the design op, never rendered by sync.
-    path: "gallery/board/{board.yaml,**/*.tsx}"
-    presence: optional
-    tracked: tracked
-    tier: none
-    tests: none
-    rules: [HFS_APP_GALLERY_BOARD_INVALID, HFS_APP_GALLERY_BOARD_ROUTE_MISSING, HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED]
   - id: app.gallery-shapes
     since: 6.18.61
     profiles: [app]
@@ -1329,7 +1318,7 @@ slots:
   - id: app.starcistacks.canvas
     profiles: [app]
     # The design canvas of the app (contexts/project/gallery.md PROJECT-GALLERY-6): the gallery drawn before code, one fragment per page, the shared kit, the
-    # briefs, the assembled board and design.json, the status of every designed gallery screen. Written by the /design lanes, never rendered by sync;
+    # briefs, the assembled canvas and design.json, the status of every designed gallery screen. Written by the /design lanes, never rendered by sync;
     # outside every lint and format scope (.prettierignore ignores .starcistacks/, eslint and stylelint judge the sides only).
     path: ".starcistacks/canvas/"
     presence: optional

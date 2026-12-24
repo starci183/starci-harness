@@ -4,8 +4,6 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { parse as parseYaml } from "yaml"
-import { BOARD_DIR, BOARD_FILE, readBoard } from "./board.ts"
-import type { Board } from "./board.ts"
 import { noteToMarkdown, SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
 import { frameFile } from "./frames.ts"
@@ -20,8 +18,6 @@ export interface LoadOptions {
     readonly pages: string
     /** The folder of the design canvas, relative to the root. */
     readonly canvas: string
-    /** The folder of the design board, relative to the root (PROJECT-GALLERY-9). Default `board`. */
-    readonly board?: string
 }
 
 /** One thing's shapes with the pictures that exist (`<shape>.1440.png`). */
@@ -38,11 +34,9 @@ export interface FrameDoc {
 
 export interface Loaded {
     readonly raw: RawGallery
-    /** The stylesheet every frame shares: the canvas tokens, the board and every fragment's own style. */
+    /** The stylesheet every frame shares: the canvas tokens, the look of the canvas and every fragment's own style. */
     readonly frameCss: string
     readonly frames: readonly FrameDoc[]
-    /** The design board, or null when the gallery keeps no board.yaml. */
-    readonly board: Board | null
     /** The things of gallery/shapes, kind by kind (PROJECT-GALLERY-11). */
     readonly shapes: readonly LoadedShapes[]
 }
@@ -209,11 +203,11 @@ export function loadGallery(options: LoadOptions): Loaded {
     const sprite = [...sprites].join("\n")
     const frameDocs = docs.map(({ id, width, element }) => ({
         file: frameFile(id, width),
-        // A frame is shown at real pixels by the viewer, which scales it: the board's `.zoom` (50%) would shrink it twice.
+        // A frame is shown at real pixels by the viewer, which scales it: the canvas's `.zoom` (50%) would shrink it twice.
         html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="frames.css"></head><body>${sprite}${element.replace(/^(<div class=")([^"]*)"/u, (_all, head: string, classes: string) => `${head}${classes.split(/\s+/u).filter((one) => one !== "zoom").join(" ")}"`)}</body></html>`,
     }))
     const flows = readJson(path.join(options.root, "flows.json"))
-    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs, board: loadBoard(options), shapes: loadShapes(options.root) }
+    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs, shapes: loadShapes(options.root) }
 }
 
 /** The things of `gallery/shapes/<kind>s/<Name>/shape.yaml`, in the order of the kinds, each with the pictures on the disk. */
@@ -235,13 +229,5 @@ export function loadShapes(root: string): LoadedShapes[] {
     return found
 }
 
-/** The design board of the gallery: board.yaml read leniently, each section told whether its module exists; null when there is no board.yaml. */
-export function loadBoard(options: LoadOptions): Board | null {
-    const dir = path.resolve(options.root, (options.board ?? BOARD_DIR))
-    const text = read(path.join(dir, BOARD_FILE))
-    if (text === null) return null
-    return readBoard(parseScreenYaml(text), (id) => fs.existsSync(path.join(dir, ...id.split("/")) + ".tsx"))
-}
-
-/** The files the loader reads, for the watcher: the pages folder, the canvas folder, the flows file, the board record and the shapes. */
-export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json"), path.resolve(options.root, (options.board ?? BOARD_DIR), BOARD_FILE), path.resolve(options.root, SHAPES_DIR)]
+/** The files the loader reads, for the watcher: the pages folder, the canvas folder, the flows file and the shapes. */
+export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json"), path.resolve(options.root, SHAPES_DIR)]

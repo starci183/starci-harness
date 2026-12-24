@@ -11,8 +11,7 @@
 // and the coverage of the front end (PROJECT-GALLERY-4), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
 //                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
-// and the design pass drawn before code (PROJECT-GALLERY-6, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE;
-// and the design board of the app (PROJECT-GALLERY-9, rules/gallery-board.mts): HFS_APP_GALLERY_BOARD_INVALID, _ROUTE_MISSING, _SECTION_UNMAPPED.
+// and the design pass drawn before code (PROJECT-GALLERY-6, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -21,7 +20,6 @@ import { declaredBasePort, galleryParams, galleryPort } from '../gallery.mjs';
 import type { GalleryParams } from '../gallery.mjs';
 import { flowList, linkTargets, missingFrontMatter, SHOT_FILES } from '../gallery-explain.mjs';
 import { excludedKeys, feRoutes, resolveScreenRoute, routeExclusions, staleExclusions, type FeRoute } from '../gallery-routes.mjs';
-import { boardFindings } from './gallery-board.mjs';
 import { shapeFindings, shapeRecords } from './gallery-shapes.mjs';
 import { designFindings } from './gallery-design.mjs';
 import { parseScreen, screenSource, SCREEN_FILE, SCREEN_SCHEMA } from '../screen-yaml.mjs';
@@ -217,7 +215,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.
   if (missing.length < GALLERY_FILES.length) {
     const { screens } = galleryScreens(repoRoot, params);
-    findings.push(...routeFindings(repoRoot, params, screens), ...designFindings(repoRoot, params, screens), ...boardFindings(repoRoot, params), ...shapeFindings(repoRoot, params));
+    findings.push(...routeFindings(repoRoot, params, screens), ...designFindings(repoRoot, params, screens, screens.length === 0 && shapeRecords(repoRoot, params).length > 0), ...shapeFindings(repoRoot, params));
   }
   return findings;
 }
