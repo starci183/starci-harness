@@ -7200,6 +7200,10 @@
 
     .starci-core-message-status[data-grammar-message-status="transport"] {
         display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline-start: auto;
+        text-align: end;
     }
     /* @grammar-owner: Calendar */
 
@@ -10650,9 +10654,12 @@
         overflow-wrap: anywhere !important;
     }
 
-    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--accent) !important;
+    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--danger) !important;
     }
     /* @grammar-owner: Calendar */
+
+    .starci-core-calendar-nav{ color: var(--accent) !important;
+    }
 
     .starci-core-calendar-day-label{
         color: var(--muted) !important;
