@@ -1,12 +1,12 @@
 ask: What must a screen reader hear at a command that every row of a list repeats?
 answer: >-
   What it does and to which thing, "Xoá đơn DH0123", the word seen first and then the name of the row; what is seen stays short. It fails on a list of buttons that all
-  read "Xoá", "Xem" or "Tuỳ chọn".
+  read "Xoá", "Xem" or "Tuỳ chọn", except where the last row below lets one pass.
 rows:
   - { when: "the \"...\" of a row", then: "the `label` of the row's `menu`, or of the `IconButton` that opens a `DropdownMenu`, names the thing. The menu takes its name from that button, so its entries stay short" }
   - { when: "a command drawn as a glyph", then: "the `label` of the `IconButton`, and the tooltip as `ui/use/button/icon-alone` says" }
   - { when: "a checkbox or an expander of a table row", then: "`selectRowLabel(row)` of the `DataTable`, `label` of the `RowExpander`" }
   - { when: "a `Switch` or `Tabs` at the end of a row", then: "its own `label` (`ui/use/list-table/row-control`), of a `Switch` with `isLabelHidden`" }
-  - { when: "a button or a row's `action` with a word on it", then: "no prop takes a longer name: `Button` and `action` are heard as they are written. In a list the command goes into the row's menu, or becomes an `IconButton` where its glyph is known by everyone. One that has to stay in sight as a word keeps the word; the app writes no hidden text and no `aria-label`" }
+  - { when: "a button or a row's `action` with a word on it", then: "no prop takes a longer name: `Button` and `action` are heard as they are written. So the command goes into the row's menu, or becomes an `IconButton` where its glyph is known by everyone. One that can do neither passes as a known gap of the Grammar, and the report names it: no hidden text, no `aria-label`, no longer word on the screen" }
 held: [review, 'UAT: computed tree']
 see: [ui/use/list-table/row-opens, ui/pick/act/menu.choose.placement, ui/judge/accessibility/icon-name]
