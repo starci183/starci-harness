@@ -1,0 +1,7 @@
+ask: What refuses a nivoos package that hfs.json and the tree disagree about?
+answer: The declaration and the tree are judged each way.
+rows:
+  - { when: "a folder of `packages/` depends on the nivoos SDK (`@nivoos-lite/nivoos-sdk`, `@nivoos/sdk`) or its CLI (`nivoos`) and is not declared", then: "`HFS_NIVOOS_UNDECLARED`" }
+  - { when: "a declared package does not track its `package.json`, `tsconfig.json` or entry", then: "`HFS_NIVOOS_PACKAGE_MISSING`" }
+  - { when: "a package stands at the app root, outside `packages/`", then: "refused as any folder with a manifest of its own: `HFS_ROOT_ENTRY_FORBIDDEN`, `HFS_SERVICE_PLACEMENT`, `HFS_SLOT_UNDECLARED`" }
+held: [R436]

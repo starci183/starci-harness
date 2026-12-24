@@ -1,0 +1,7 @@
+ask: Which lint profile judges a nivoos package's source?
+answer: >-
+  The SDK authoring profile of `@starci/eslint-canon-be`: the back-end canon less what an SDK package cannot satisfy (Vietnamese is expected,
+  the entry has a default export). The slot `app.nivoos-package` chooses it by `lintProfile: nivoos`, never a comment in a file; the same code
+  in an undeclared folder is judged by the whole canon. What it relaxes, and why each, is in `packages/eslint-canon-be/src/lib/nivoos-profile.ts`. Everything else is an error.
+held: ["eslint-canon-be: lintProfile nivoos of the slot"]
+paths: ["<app>/packages/*/src/**"]

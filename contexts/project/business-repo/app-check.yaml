@@ -1,0 +1,8 @@
+ask: How does the app check prove a nivoos package?
+answer: >-
+  In its `checks` step (and wherever the hfs gate runs) it runs `nivoos package check <entry> --out <out>` from each package folder, through the heavy
+  governor. The nivoos CLI type-checks the entry, builds the seed in memory and fails when the committed seed or secrets template differs.
+rows:
+  - { when: "the package fails", then: "`HFS_NIVOOS_PACKAGE_CHECK` names the package, the exit and the last output lines; never cached" }
+  - { when: "the CLI (the package's devDependency `nivoos`, looked for in the package then at the app root) is not installed", then: "the finding says how to add it and nothing runs" }
+held: [R436, "starci app check: cache/nivoos-package-check.mts"]

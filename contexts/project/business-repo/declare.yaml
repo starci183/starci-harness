@@ -1,0 +1,21 @@
+ask: How does hfs.json declare a nivoos package?
+answer: >-
+  As `{ name, entry?, out? }` under `sides.nivoos.packages`, which implies the packages side; nothing else of the declaration changes, and a
+  business with no package declares none.
+rows:
+  - { when: "`name`", then: "the folder `packages/<name>/`, kebab case, one entry per folder" }
+  - { when: "`entry`", then: "the package entry the SDK builds, relative to the package (default `src/<name>.package.ts`)" }
+  - { when: "`out`", then: "the folder its seed is built into, relative to the package (default `seed`)" }
+why: "`nivoos` is a declaration over `packages/` and no folder of its own; the name follows the SDK, as `be` and `fe` follow their folders."
+example:
+  lang: json
+  code: |
+    {
+      "hfs": 3, "kind": "app", "project": "shop-web",
+      "sides": {
+        "be": { "apps": [{ "name": "api", "kind": "api", "contract": "rest" }], "kinds": ["api"] },
+        "nivoos": { "packages": [{ "name": "shop" }] }
+      }
+    }
+held: [R436]
+paths: ["<app>/hfs.json"]

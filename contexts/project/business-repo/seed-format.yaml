@@ -1,0 +1,6 @@
+ask: May a formatter rewrite the seed a nivoos package builds?
+answer: >-
+  No: the seed is committed exactly as `nivoos package build` writes it. The managed templates list each declared package's `<out>/` in the
+  managed `.prettierignore`, which `HFS_FORMAT` and `npm run format` read.
+why: One reformatted character and the check sees a difference.
+held: [HFS_FORMAT]

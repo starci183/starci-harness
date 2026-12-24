@@ -1,0 +1,6 @@
+ask: Is a nivoos package built and scanned like a library package?
+answer: >-
+  No: it is no `build:modules` or `dev:be` watch entry of `package.json` and no `sonar.sources`, `sonar.tests` or tsconfig path of
+  `sonar-project.properties`, since a Sonar analysis needs the SDK installed. Its source stays linted and `nivoos package check` proves its seed.
+why: CI cannot resolve an SDK that is only linked.
+held: ["managed templates: libraryPackageFolders"]

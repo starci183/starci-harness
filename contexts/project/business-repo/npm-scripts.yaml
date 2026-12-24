@@ -1,0 +1,4 @@
+ask: Which npm scripts does a nivoos package declare?
+answer: "`typecheck`, `check` and `seed`. A script named `build` would be run by `build:modules` and rewrite the seed on every build."
+held: [review]
+paths: ["<app>/packages/*/package.json"]
