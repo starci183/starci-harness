@@ -1,7 +1,6 @@
 import { doctorVerb } from "./core/doctor.js"
 import { explainVerb } from "./core/explain.js"
 import { releaseAffectedVerb } from "./core/release/affected.js"
-import { releaseCutVerb } from "./core/release/cut.js"
 import { releasePublishVerb } from "./core/release/publish.js"
 import { releasePushVerb } from "./core/release/push.js"
 import { checkVerb, releaseGateVerb } from "./core/release/gate.js"
@@ -121,7 +120,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     explainVerb,
     doctorVerb,
     releasePushVerb,
-    releaseCutVerb,
     releasePublishVerb,
     releaseAffectedVerb,
     checkVerb,

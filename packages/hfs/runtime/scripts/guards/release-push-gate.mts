@@ -6,7 +6,7 @@
 //                     (local and origin: BRANCH_MAIN_NOT_ON_DEV) and is the checked-out HEAD, the commit the `app check` of the hook judges under the full gate
 //                     (BRANCH_MAIN_NOT_CHECKED_OUT); the hook runs that check with STARCI_JUDGED_BRANCH=main, so a dev checkout never lends main its branch profile
 //   refs/heads/dev    not deleted, and `main` (local, origin and a main pushed with it) is an ancestor of the pushed dev (BRANCH_DEV_NOT_ON_MAIN)
-//   refs/tags/v*      not deleted and annotated (its message is the release notes); the release definition is judged by `starci release cut`, which makes the tag
+//   refs/tags/v*      not deleted and annotated (its message is the release notes); the release definition is judged by `starci app check --release`, which makes the tag
 //   any other ref     allowed (a lane or feature branch, refs/backup/*, a tag that is not a release tag)
 // No release record and no L4 row is asked for. A refusal prints `RIGHTS_PUSH_NOT_RELEASE: <ref> is closed: <why>` per ref and exits 1 (the code keeps its name: the hfs rules and the
 // failure-code catalogue cite it; its meaning is "the pre-push gate refused the push"). There is no switch that opens it and no --no-verify.

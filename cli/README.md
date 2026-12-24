@@ -332,7 +332,7 @@ mechanism in the doc comment of `core/deps/packages.ts`; nothing is linked or co
 runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
-`@starci/hfs`), `release push`, `release cut` and an executed `app release`.
+`@starci/hfs`), `release push` and an executed `app release`.
 Use a [harness lane](../contexts/authority/packages.md) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):

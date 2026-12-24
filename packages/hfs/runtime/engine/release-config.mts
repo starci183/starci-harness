@@ -5,12 +5,12 @@ import {invalid} from './invalid-config.mjs';
 export interface ReleaseBlock { suite?: string | null }
 /** The keys of the release block. */
 export const RELEASE_KEYS=Object.freeze(['suite']);
-/** Where the full test suite of a release is judged: `local` (the release cut also runs the L4 rows before it tags, the shipped default) or `ci` (the GitHub workflows judge EVERY row on each push to main; the cut runs none). */
+/** Where the full test suite of a release is judged: `local` (the release check also runs the L4 rows before it tags, the shipped default) or `ci` (the GitHub workflows judge EVERY row on each push to main; the release check runs none). */
 export const SUITE_MODES=Object.freeze(['local','ci']);
 const RELEASE_DEFAULTS=Object.freeze({suite:'local'});
 
 /**
- * config.yaml `release` - {suite?: local | ci}: who judges the full suite of a release (docs/releasing.md "Where the suite runs"). `local` is the shipped default: `starci release cut` also runs the
+ * config.yaml `release` - {suite?: local | ci}: who judges the full suite of a release (docs/releasing.md "Where the suite runs"). `local` is the shipped default: `starci app check --release` also runs the
  * L4 rows on this host before it tags. With `ci` the full suite runs on GitHub only, on every push
  * to main; the cut runs no row and the verdict is read with `starci check ci`. The push of main needs neither mode: it needs a green scoped check.
  * `none` is refused: the suite does not vanish, it moves to CI, and the value says so.

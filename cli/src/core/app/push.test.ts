@@ -222,7 +222,7 @@ const releaseHarness = (script: Script, tips: readonly string[]): { ports: Relea
 
 const COLD = [{ exitCode: 0, findings: [UNWARMED], writes: true }, { exitCode: 0, findings: [] }] as const
 
-void test("a release cut on dev's tip with a cold cache commits the records and lands them on dev under the dev lock before its rows", async () => {
+void test("a release on dev's tip with a cold cache commits the records and lands them on dev under the dev lock before its rows", async () => {
     const { ports, log } = releaseHarness({ checks: COLD }, ["sha0"])
     const warm = await warmReleaseCut(ports)
     assert.deepEqual(log, ["check", "add", "commit chore(cache): warm the check cache for sha0", "check", "lock", "push origin HEAD:refs/heads/dev", "unlock"])
@@ -230,14 +230,14 @@ void test("a release cut on dev's tip with a cold cache commits the records and 
     assert.match(warm.line, /cut from sha1/u)
 })
 
-void test("a release cut on dev's tip with a warm cache commits nothing, pushes nothing and takes no lock", async () => {
+void test("a release on dev's tip with a warm cache commits nothing, pushes nothing and takes no lock", async () => {
     const { ports, log } = releaseHarness({ checks: [{ exitCode: 0, findings: [] }] }, ["sha0"])
     const warm = await warmReleaseCut(ports)
     assert.deepEqual(log, ["check"])
     assert.deepEqual(warm.landed, [])
 })
 
-void test("a release cut off dev's tip is not warmed: no check, no commit, no push", async () => {
+void test("a release off dev's tip is not warmed: no check, no commit, no push", async () => {
     const { ports, log } = releaseHarness({ checks: COLD }, ["sha9"])
     const warm = await warmReleaseCut(ports)
     assert.deepEqual(log, [])
