@@ -1,0 +1,17 @@
+ask: What does slot fe.package.ui hold?
+data:
+
+  order: 1960
+  profiles: [fe]
+  path: "packages/<family>-ui/"
+  presence: opt-in
+  tracked: tracked
+  tier: package
+  owner: true
+  kinds: [frames, composites, branches, leaves] # the layer folders under src/ (a package owns no blocks)
+  roles: {entry: index.tsx, drawing: component.tsx, styles: classNames.ts}
+  requires: [package.json, src/index.ts, tsconfig.json]
+  tests: none
+  budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}
+  why: built to dist with explicit named exports; only frames, composites, branches and leaves; no unused export; no colour literal
+  rules: [FE_PACKAGE_SHAPE, HFS_UNUSED_EXPORT, FE_STYLE_TOKEN_ONLY]

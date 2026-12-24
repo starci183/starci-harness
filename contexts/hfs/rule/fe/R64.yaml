@@ -1,0 +1,8 @@
+ask: What does FE_APP_ISOLATION require?
+answer: Apps never import apps; ui-screen declares `app`.
+data:
+  code: "FE_APP_ISOLATION"
+  failureCodes: ["FE_APP_ISOLATION"]
+  enforcers:
+    - {kind: eslint-fe, id: app-isolation}
+  covers: code/fe-app-isolation

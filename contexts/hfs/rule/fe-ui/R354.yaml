@@ -1,0 +1,9 @@
+ask: What does FE_HEADING_ABOVE_CARD require?
+answer: "A card has a label by design, so a heading over it is wrong: a Section (not kind=\"list\") whose only child is one SurfaceCard, and a card whose ariaLabel is the Section title, are refused; the title moves to the label, the count to fact, the action to labelEnd and a note to the card's note. Several cards under one Section stay legal."
+data:
+
+  code: "FE_HEADING_ABOVE_CARD"
+  failureCodes: ["FE_HEADING_ABOVE_CARD"]
+  enforcers:
+    - {kind: eslint-fe, id: no-heading-above-card}
+  covers: code/fe-heading-above-card

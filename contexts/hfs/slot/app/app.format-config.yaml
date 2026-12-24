@@ -1,0 +1,13 @@
+ask: What does slot app.format-config hold?
+data:
+  order: 90
+  profiles: [app]
+  # The one formatter configuration of the app (prettier walks up from every file of both sides to it): .prettierrc names
+  # @starci/prettier-config, .prettierignore is the template.
+  path: "{.prettierrc,.prettierignore}"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: tool-config
+  rules: [HFS_MANAGED_FILE_DRIFT, HFS_TOOL_CONFIG_LOCAL]

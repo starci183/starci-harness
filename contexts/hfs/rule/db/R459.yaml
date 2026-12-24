@@ -1,0 +1,8 @@
+ask: What does DB_CROSS_SCHEMA_REFERENCE require?
+answer: "A migration of one declared database (hfs.json `databases`) never names an object in the schema of another declared database: no foreign key `references b.x`, no `from b.x` or `join b.x` in a view or function, no trigger `on b.x`, no `insert into b.x`, no qualified function or type of schema b. Each database owns one schema and stays splittable into its own service (a pg_dump of its schema plus a new URL); modules talk through APIs or queue events. The shared schemas are exempt: those the superuser bootstrap makes for every database (auth, storage, extensions, read from db/roles-sql.mts), pg_catalog, information_schema and `db.sharedSchemas`. A schema a module's own migration creates (`private` included) belongs to that module, so another module calling `private.set_updated_at()` is a finding: a helper function lives in each module's own schema. A migration that creates a shared schema is a finding too. `public` counts only when another declared database lives in it, comments are stripped and the archive is not judged."
+data:
+  code: "DB_CROSS_SCHEMA_REFERENCE"
+  failureCodes: ["DB_CROSS_SCHEMA_REFERENCE"]
+  enforcers:
+    - {kind: hfs, id: db-cross-schema, at: scripts/hfs/rules/database-cross-schema.mjs}
+  covers: repo/db-cross-schema-reference

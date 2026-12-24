@@ -1,0 +1,9 @@
+ask: What does harness slot contexts.harness-shape hold?
+data:
+
+  # --- knowledge: only in contexts/
+  order: 360
+  path: contexts/hfs/harness-slot
+  presence: required
+  holds: this manifest, the harness repository's own shape
+  rule: update/rule/new-check

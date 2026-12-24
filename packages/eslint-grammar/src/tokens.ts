@@ -129,7 +129,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-unresolved-token-class": noUnresolvedTokenClass,
 }
 
-defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R61")
+defineFamilyRules(rules, "contexts/hfs/rule#R61")
 
 /** Every family scale rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

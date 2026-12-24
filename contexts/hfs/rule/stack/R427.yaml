@@ -1,0 +1,8 @@
+ask: What does DATA_SET_INVALID require?
+answer: Every `data.sets[]` entry of the stack declaration has a purpose seed-standard or seed-backup, declared stores and declared environments, a destination whose driver is git or s3, a git repository named `<name>-seed-standard` for a standard and, with `{env}`, `<name>-seed-backup-<label>` for a backup, where `<label>` is the unit's declared `short` name (lowercase kebab, at most 12 characters, unique across the units), else its slug `<env>-<stack>` (DATA_COPY_NAME); a standard is pinned by a 40-hex `commit`, `force` and `commit` belong to a standard and `everyMinutes` and `maxAgeMinutes` to a backup; `completeness` is `ext:<id>` of a check of ext/manifest.json; no seeds.yaml entry of any level, nor document it names, mentions a -seed-backup repository.
+data:
+  code: "DATA_SET_INVALID"
+  failureCodes: ["DATA_SET_INVALID", "DATA_COPY_NAME"]
+  enforcers:
+    - {kind: hfs, id: data-sets, at: runtime/scripts/hfs/rules/data-sets.mjs}
+  covers: repo/data-set-invalid

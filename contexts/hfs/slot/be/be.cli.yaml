@@ -1,0 +1,24 @@
+ask: What does slot be.cli hold?
+data:
+  order: 1260
+  profiles: [be]
+  # The cli feature root: every one-off action of the back end, compiled only into apps/cli. A group is a nest-commander
+  # @Command (<group>/<group>.cli.ts) whose sub-commands are @SubCommand classes extending CommandRunner
+  # (<group>/subs/<name>.cli.ts), each with its unit spec beside it (<name>.cli.spec.ts): a command is an action runner, not a
+  # thin transport (BE_CLI_COMMAND_SHAPE). `.cli.ts` because `.command.ts` is the CQRS message (HFS delta 3). Every module of
+  # the root has a module definition beside it and no register override: cli.module.ts imports each
+  # group module as <Group>Module.register({}), a group module provides its commands, and a command takes its inputs from a platform capability (the connections and their opener
+  # from platform/database) or from a command-line @Option.
+  path: "src/features/cli/"
+  presence: optional
+  trigger: cli # the ops cli feature root: a one-off action never imports a feature of another kind (BE_KIND_ISOLATION)
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, cli.module.ts]
+  # A composed root: an app of kind cli lists cli.module.ts, never a group module (BE_MODULE_SHAPE).
+  composedBy: [cli]
+  allows: [index.ts, cli.module.ts, "cli.module-definition.ts", "cli.options.ts", "<group>/<group>.cli.ts", "<group>/<group>.cli.spec.ts", "<group>/<group>.module.ts", "<group>/<group>.module-definition.ts", "<group>/<group>.options.ts", "<group>/subs/<name>.cli.ts", "<group>/subs/<name>.cli.spec.ts"]
+  tests: unit-beside
+  coverage: none
+  rules: [BE_CLI_COMMAND_SHAPE, BE_CLI_OWNER, BE_CLI_REQUIRED, BE_MODULE_SHAPE, BE_SCHEMA_AUTHORITY]

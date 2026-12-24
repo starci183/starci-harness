@@ -1,0 +1,8 @@
+ask: What does BE_RETURN_TYPE require?
+answer: Handlers and public methods of an Injectable, Resolver or Controller declare their return type.
+data:
+  code: "BE_RETURN_TYPE"
+  failureCodes: ["BE_RETURN_TYPE"]
+  enforcers:
+    - {kind: eslint-be, id: explicit-handler-return-type}
+  covers: code/be-return-type

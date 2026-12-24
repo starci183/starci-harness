@@ -1,0 +1,7 @@
+ask: What does harness slot infra.vps-monitor hold?
+data:
+  order: 460
+  path: "infra/vps/monitor/**"
+  presence: optional
+  holds: the shared monitoring stack of a managed VPS (components.yaml with each component's toggle, pin, limits and retention, and the Prometheus, Alertmanager, Loki, Alloy, Tempo, Pyroscope, blackbox and Grafana provisioning files), as data the bring-up of the server renders and deploys
+  rule: update/rule/data

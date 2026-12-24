@@ -186,7 +186,7 @@ const declaredVietnameseFieldsOf = (rel: string): DeclaredVietnameseFields | nul
 /**
  * The slots whose files may carry another language, and why: a catalog is product copy in two languages, and an i18n
  * fixture reproduces a real localized string a parser or formatter must accept. Placement is the whole marker - there is no
- * comment pragma and no path pattern. The slots are declared in knowledge/hfs/slots.yaml.
+ * comment pragma and no path pattern. The slots are declared in contexts/hfs/slot.
  */
 const LOCALIZED_TEXT_SLOTS = Object.freeze([
   'be.domain.messages', 'be.feature.messages', 'be.tests.fixtures.i18n',

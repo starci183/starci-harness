@@ -1,0 +1,10 @@
+ask: What does HFS_INLINE_SUPPRESSION require?
+answer: No inline suppression of any kind.
+data:
+  code: "HFS_INLINE_SUPPRESSION"
+  failureCodes: ["HFS_INLINE_SUPPRESSION"]
+  enforcers:
+    - {kind: eslint-be, id: no-inline-suppression}
+    - {kind: eslint-fe, id: no-inline-lint-config}
+    - {kind: stylelint, id: no-inline-lint-config}
+  covers: code/hfs-inline-suppression

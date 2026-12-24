@@ -1,0 +1,7 @@
+ask: What does harness slot github.meta hold?
+data:
+  order: 280
+  path: ".github/{dependabot.yml,pull_request_template.md,ISSUE_TEMPLATE/*.yml}"
+  presence: optional
+  holds: dependency updates, the pull request template and the issue forms
+  rule: open source repository

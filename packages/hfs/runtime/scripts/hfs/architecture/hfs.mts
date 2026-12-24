@@ -14,7 +14,7 @@ import type { ArchitectureViolation } from './hfs-graph.mjs';
 import { checkRepoPresentationImpl } from './presentation.mjs';
 import { e2eInAutomaticGate, testTreesOutOfDefaultProgram } from './automatic-gates.mjs';
 /**
- * HFS repository-tree check (knowledge/hfs/slots.yaml): every StarCi repository is an
+ * HFS repository-tree check (contexts/hfs/slot): every StarCi repository is an
  * apps/<app>/ monorepo on npm with a fixed root-entry allowlist; backend composition lives in
  * apps/<app>/src and shared source under src/{features,modules,tests} with the three module tiers
  * domain/platform/integrations; frontend source lives only under apps/<app>/src. The judged tree is

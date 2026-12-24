@@ -1,4 +1,4 @@
-// A loosening is always red, and the tree is judged as it stands (R236). The state check
+// A loosening is always red, and the tree is judged as it stands (R303). The state check
 // (scripts/lib/loosening-state.mts, the runtime's loosening-state self-check) reads files, never history: a deleted file and its spec, a re-pointed
 // row, reworded text or a removed obsolete validation are not loosenings because nothing records what was there before. These specs prove the
 // forms it refuses, the look-alikes it leaves alone, the lists it holds to the canon and the manifest, the thresholds, the exception files and the
@@ -76,7 +76,7 @@ test('an ignore that duplicates a broad glob is red unless the manifest lists it
   const tree = { 'codecov.yml': 'ignore:\n  - "be/**"\n  - "be/src/a.ts"\n' };
   const derived = scan(tree, { canon: CANON('coverage-scope', ['be/**']) });
   assert.deepEqual(derived.map((entry) => entry.detail), ['ignore: be/src/a.ts']);
-  const listing = withTruths({ id: 'x', cite: { rule: 'R236' }, says: 'x', allows: [{ list: 'coverage-exclusions', file: 'codecov.yml', entries: ['be/src/a.ts'] }] });
+  const listing = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ list: 'coverage-exclusions', file: 'codecov.yml', entries: ['be/src/a.ts'] }] });
   assert.deepEqual(scan(tree, { truths: listing, canon: CANON('coverage-scope', ['be/**']) }), []);
   assert.equal(scan({ 'examples/a/codecov.yml': tree['codecov.yml'] as string }, { truths: listing, canon: CANON('coverage-scope', ['be/**']) }).length, 1, 'the entry holds for the file the manifest names, not for another');
 });
@@ -124,7 +124,7 @@ test('settings: the design truth requireCi false is allowed because the manifest
 test('exception files: one the manifest lists holds only the entries it allows, any other is red', () => {
   assert.deepEqual(scan({ 'modules/kernel/allowlist.yaml': 'export-used: []\nsonar-rules: []\n' }), []);
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals: []\n' }).map((entry) => entry.kind), ['exception-file']);
-  const listed = withTruths({ id: 'x', cite: { rule: 'R236' }, says: 'x', allows: [{ exceptionFile: 'modules/kernel/approvals.yaml', maxEntries: 1 }] });
+  const listed = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ exceptionFile: 'modules/kernel/approvals.yaml', maxEntries: 1 }] });
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n' }, { truths: listed }), []);
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n  - two\n' }, { truths: listed }).map((entry) => entry.kind), ['exception-file']);
 });
@@ -207,7 +207,7 @@ test('citations: a truth, a group, a budget pin or the gate limits that cites an
   assert.deepEqual(kinds(scan({}, { truths: bySource })), ['truths']);
   const group = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { decision: 'design-truths-confirmed' }, entries: ['x'] }] };
   assert.deepEqual(kinds(scan({}, { truths: group })), ['truths']);
-  const ruled = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'R236' }, entries: ['x'] }] };
+  const ruled = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'R303' }, entries: ['x'] }] };
   assert.deepEqual(scan({}, { truths: ruled }), [], 'a group citing a rule is well-formed');
   const notAnId = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'design-truths-confirmed' }, entries: ['x'] }] };
   assert.deepEqual(kinds(scan({}, { truths: notAnId })), ['truths']);
@@ -220,7 +220,7 @@ test('allowances are bound to files: an entry listed for one file does not hold 
   assert.deepEqual(kinds(scan({ 'be/tsconfig.json': '{"exclude": ["src/stories/**"]}' })), ['list-extra']);
   assert.deepEqual(scan({ 'be/tsconfig.json': '{"exclude": ["src/tests", "**/*.spec.ts"]}' }), []);
   assert.deepEqual(kinds(scan({ 'be/eslint.config.mjs': 'export default [{ ignores: ["**/*.spec.ts"] }];' })), ['list-extra']);
-  const unbound = withTruths({ id: 'x', cite: { rule: 'R236' }, says: 'x', allows: [{ list: 'path-ignores', entries: ['src/hard'] }] });
+  const unbound = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ list: 'path-ignores', entries: ['src/hard'] }] });
   assert.deepEqual(kinds(scan({}, { truths: unbound })), ['truths']);
 });
 
@@ -258,36 +258,44 @@ test('every truth of the manifest names its cite, a sentence and what it allows'
   for (const group of TRUTHS.outsideTheGates) assert.ok(Object.keys(group.cite).length > 0 && group.entries.length > 0, group.id);
 });
 
-const SLOTS_TEXT = fs.readFileSync(new URL('../runtime/knowledge/hfs/slots.yaml', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
+const SLOTS_TEXT = fs.readFileSync(new URL('../runtime/knowledge/hfs/slots.json', import.meta.url), 'utf8');
 const RUNTIME_SLOTS = 'knowledge/hfs/runtime-slots.yaml';
 const runtimeSlots = (soft: number) => `ruleParams:\n  runtime:\n    fileLines: {soft: ${soft}, hardGrowth: true}\n`;
-const SLOTS = 'knowledge/hfs/slots.yaml';
+const SLOTS = 'knowledge/hfs/slots.json';
 
 /** The details of the budget findings of the slot manifest `text` at `file`. */
 const budgetsOf = (file: string, text: string) => scan({ [file]: text }).filter((entry) => entry.kind === 'budget').map((entry) => entry.detail);
+/** The bundled manifest after `change`, as the text of the file. */
+const changed = (change: (manifest: Parsed) => void): string => {
+  const manifest = JSON.parse(SLOTS_TEXT);
+  change(manifest);
+  return JSON.stringify(manifest);
+};
+const common = (manifest: Parsed) => manifest.ruleParams.common;
+/** The first slot whose budget is `budget`. */
+const budgeted = (manifest: Parsed, budget: Record<string, number>) => manifest.slots.find((slot: Parsed) => JSON.stringify(slot.budget) === JSON.stringify(budget));
 
 test('budgets: the slot manifests of the canon equal their pins', () => {
-  assert.ok(SLOTS_TEXT.includes('fileLines: {soft: 2000, hardGrowth: true}'), 'the file line budget of the canon is 2000');
+  assert.equal(common(JSON.parse(SLOTS_TEXT)).fileLines.soft, 2000, 'the file line budget of the canon is 2000');
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT), []);
   assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(2000)), []);
 });
 
 test('budgets: a ceiling raised, a floor lowered, a slot budget raised or removed, and a hardGrowth turned off are red', () => {
-  const raised = SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 2001, hardGrowth: true}');
-  assert.deepEqual(budgetsOf(SLOTS, raised), ['fileLines.soft 2001, the ceiling is 2000']);
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('functionLines: 80', 'functionLines: 120')), ['functionLines 120, the ceiling is 80']);
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('duplicateBlock: {lines: 8, tokens: 60}', 'duplicateBlock: {lines: 8, tokens: 30}')), ['duplicateBlock.tokens 30, the floor is 60']);
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 2000, hardGrowth: false}')), ['fileLines.hardGrowth false, the canon says true']);
-  assert.ok(budgetsOf(SLOTS, SLOTS_TEXT.replace('budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}', 'budget: {component.tsx: 900, index.tsx: 200, dataHooks: 6, useState: 6}')).some((detail) => detail.includes('component.tsx 900')));
-  assert.ok(budgetsOf(SLOTS, SLOTS_TEXT.replace('budget: {file: 400}', 'budget: {}')).some((detail) => detail.includes('missing')));
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('featureFiles: 250\n', '')), ['featureFiles missing, the ceiling is 250']);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).fileLines.soft = 2001; })), ['fileLines.soft 2001, the ceiling is 2000']);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).functionLines = 120; })), ['functionLines 120, the ceiling is 80']);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).duplicateBlock.tokens = 30; })), ['duplicateBlock.tokens 30, the floor is 60']);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).fileLines.hardGrowth = false; })), ['fileLines.hardGrowth false, the canon says true']);
+  assert.ok(budgetsOf(SLOTS, changed((m) => { budgeted(m, { 'component.tsx': 300, 'index.tsx': 200, dataHooks: 6, useState: 6 }).budget['component.tsx'] = 900; })).some((detail) => detail.includes('component.tsx 900')));
+  assert.ok(budgetsOf(SLOTS, changed((m) => { budgeted(m, { file: 400 }).budget = {}; })).some((detail) => detail.includes('missing')));
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { delete common(m).featureFiles; })), ['featureFiles missing, the ceiling is 250']);
   assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(2400)), ['fileLines.soft 2400, the ceiling is 2000']);
   assert.deepEqual(budgetsOf(SLOTS, '{{'), ['the file is not readable YAML, so its budgets cannot be judged']);
 });
 
 test('budgets: a tightened budget is no loosening', () => {
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('functionLines: 80', 'functionLines: 60')), []);
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 500, hardGrowth: true}')), []);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).functionLines = 60; })), []);
+  assert.deepEqual(budgetsOf(SLOTS, changed((m) => { common(m).fileLines.soft = 500; })), []);
   assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(500)), []);
 });
 

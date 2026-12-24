@@ -1,0 +1,8 @@
+ask: What does BE_SSE_DOOR_PLACEMENT require?
+answer: An SSE door (an `@Sse(` method or a `text/event-stream` content type) of back-end source exists only under `be/src/features/realtime/<channel>/transport/sse/`.
+data:
+  code: "BE_SSE_DOOR_PLACEMENT"
+  failureCodes: ["BE_SSE_DOOR_PLACEMENT"]
+  enforcers:
+    - {kind: hfs, id: sse-door-placement, at: scripts/hfs/rules/kinds.mjs}
+  covers: repo/be-sse-door-placement

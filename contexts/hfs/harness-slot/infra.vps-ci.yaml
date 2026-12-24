@@ -1,0 +1,7 @@
+ask: What does harness slot infra.vps-ci hold?
+data:
+  order: 470
+  path: "infra/vps/ci/**"
+  presence: optional
+  holds: the CI stack of a managed VPS that hosts the role ci (components.yaml in the monitoring components' shape, and the shared Jenkins's configuration as code and pinned plugin list), a stack of its own beside the monitoring stack, as data the bring-up of the server renders and deploys
+  rule: update/rule/data

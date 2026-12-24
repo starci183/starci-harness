@@ -3,7 +3,7 @@
 //
 // An app is one repository: its root holds the one package.json (all dependencies, all scripts), the lockfile, the hfs.json of
 // kind app, CI, the hooks, the formatter and Sonar configuration and .starcistacks; its sides be/ and fe/ hold each side's tool
-// configuration. The managed set is read from the slot manifest (knowledge/hfs/slots.yaml): every slot that names `managedBy`
+// configuration. The managed set is read from the slot manifest (contexts/hfs/slot): every slot that names `managedBy`
 // lists, in its `path`, the whole files rendered here, and `managedBy` names the template directory they are rendered from:
 // templates/<scope or common>/<managedBy>/<file path with each leading dot dropped>, with dotted skeleton paths tried when no
 // undotted template exists. The scope is app for a root slot and the
@@ -81,7 +81,7 @@ export class ManagedError extends Error {
 export type AppSide = RepoView;
 /** The app declaration hfs.json resolves to (resolveRepoDeclaration): the project, the optional slots and both sides. */
 export type ResolvedApp = AppRepo;
-/** A slot of the slot manifest (knowledge/hfs/slots.yaml). */
+/** A slot of the slot manifest (contexts/hfs/slot). */
 type ManifestSlot = Slot;
 export type { SlotManifest };
 /** A managed file, before it is rendered: its path (relative to its scope), template and mode. */

@@ -1,0 +1,7 @@
+ask: What does harness slot github.workflows hold?
+data:
+  order: 270
+  path: ".github/workflows/*.yml"
+  presence: optional
+  holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled)
+  rule: harness/publish/order

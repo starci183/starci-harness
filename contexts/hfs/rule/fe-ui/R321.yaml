@@ -1,0 +1,9 @@
+ask: What does FE_GRAMMAR_SHIM require?
+answer: An app imports a Grammar component where it renders it and never re-exports a Grammar export under its own name; a Grammar defect is reported to the Grammar.
+data:
+
+  code: "FE_GRAMMAR_SHIM"
+  failureCodes: ["FE_GRAMMAR_SHIM"]
+  enforcers:
+    - {kind: eslint-fe, id: no-grammar-shim}
+  covers: code/fe-grammar-shim

@@ -1,0 +1,15 @@
+ask: What does harness slot evals.sets hold?
+data:
+
+  # --- the exams of the harness: evals/
+  order: 490
+  path:
+    - "evals/pick/{README.md,*.yaml}"
+    - "evals/screens/README.md"
+    - "evals/screens/{open,held}/questions.yaml"
+    - "evals/screens/{open,held}/answers/*.yaml"
+    - "evals/screens/eyes/*.yaml"
+    - "evals/screens/eyes/pictures/*.png"
+  presence: optional
+  holds: requests, accepted answers and pictures that measure whether an agent who reads contexts/ picks the right shape; no package ships them and no rule quotes them
+  rule: evals/screens/README.md

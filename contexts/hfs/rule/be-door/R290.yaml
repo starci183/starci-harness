@@ -1,0 +1,7 @@
+ask: What does BE_PUBLIC_REASON_CLOSED require?
+answer: "`PublicReason` is a closed enum, its members in `code/be/api-auth/public-reason`; an app-defined reason is refused: API-key, run-token and tool-token routes authenticate with their own credential guard (@Credential, R278), and an anonymous route without a listed reason fails."
+data:
+  code: "BE_PUBLIC_REASON_CLOSED"
+  failureCodes: ["BE_PUBLIC_REASON_CLOSED"]
+  enforcers: []
+  covers: review/be-public-reason-closed

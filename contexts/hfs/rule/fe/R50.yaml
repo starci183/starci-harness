@@ -1,0 +1,15 @@
+ask: What does FE_TRANSPORT_OWNER require?
+answer: "A front end has one transport: the auth and no-auth Apollo clients with their link chain plus one axios instance for uploads and auth endpoints, read by components only through SWR hooks."
+data:
+  code: "FE_TRANSPORT_OWNER"
+  failureCodes: ["FE_TRANSPORT_OWNER", "FE_EFFECT_FETCH", "FE_SWR_KEY_IDENTITY", "FE_SWR_MUTATION_RESOURCE_IDENTITY"]
+  enforcers:
+    - {kind: eslint-fe, id: fetch-only-in-api-client}
+    - {kind: eslint-fe, id: client-fetch-has-signal}
+    - {kind: eslint-fe, id: no-shared-transport-state}
+    - {kind: eslint-fe, id: no-data-fetch-in-effect}
+    - {kind: eslint-fe, id: transport-owner}
+    - {kind: eslint-fe, id: api-client-attaches-the-locale}
+    - {kind: eslint-fe, id: locale-header-belongs-to-the-link}
+    - {kind: eslint-fe, id: swr-data-lifecycle}
+  covers: code/fe-transport-owner

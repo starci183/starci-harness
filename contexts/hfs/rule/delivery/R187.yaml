@@ -1,0 +1,8 @@
+ask: What does HFS_DOCKER_BUILD_CONTEXT require?
+answer: Every app image builds from the app root, no COPY or ADD source leaves the build context, and a Next image copies be/contracts only when the back end holds it. Every image copies hfs.json (the repository root marker a package reads a shared folder from) and statics/brand when the repository holds it, before its build step.
+data:
+  code: "HFS_DOCKER_BUILD_CONTEXT"
+  failureCodes: ["HFS_DOCKER_BUILD_CONTEXT"]
+  enforcers:
+    - {kind: hfs, id: docker, at: scripts/hfs/rules/docker.mjs}
+  covers: repo/hfs-docker-build-context

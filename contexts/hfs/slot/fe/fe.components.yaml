@@ -1,0 +1,16 @@
+ask: What does slot fe.components hold?
+data:
+  order: 1710
+  profiles: [fe]
+  path: "apps/<app>/src/components/{blocks,frames,composites,branches,leaves}/<name>/"
+  presence: optional
+  tracked: tracked
+  tier: components
+  owner: true
+  layers: [blocks, frames, composites, branches, leaves] # a layer imports only the layers after it
+  requires: [index.tsx]
+  allows: [index.tsx, component.tsx, classNames.ts, "blocks:<kebab-name>.fragment.css"]
+  roles: {entry: index.tsx, drawing: component.tsx, styles: classNames.ts} # the connected entry, the pure drawing half and the styling declarations of a component owner
+  tests: none
+  budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}
+  rules: [FE_CONNECTED_BLOCK_RENDER_PAIR, FE_I18N_LITERAL, FE_NATIVE_FORM_CONTROL, FE_CLIENT_BOUNDARY]

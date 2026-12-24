@@ -1,0 +1,8 @@
+ask: What does BE_CONTEXT_OWNER require?
+answer: Each `hfs.json` connection is a bounded context owned by one api or worker app; an app composes only its own contexts, and the migrate and cli apps compose all.
+data:
+  code: "BE_CONTEXT_OWNER"
+  failureCodes: ["BE_CONTEXT_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: context-owner}
+  covers: code/be-context-owner

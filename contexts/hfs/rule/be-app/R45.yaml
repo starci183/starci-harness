@@ -1,0 +1,21 @@
+ask: What does BE_MODULE_SHAPE require?
+answer: "`@Global` nowhere and `isGlobal: true` only at app roots; no cross-owner module imports; typed options; one module per transport, each module with its own module definition beside it (R295); every handler and provider registered exactly once."
+data:
+  code: "BE_MODULE_SHAPE"
+  failureCodes: ["BE_MODULE_SHAPE", "BE_MODULE_HANDLER_REGISTRATION", "BE_MODULE_PROVIDER_REREGISTRATION"]
+  enforcers:
+    - {kind: eslint-be, id: no-global-decorator}
+    - {kind: eslint-be, id: is-global-only-in-app}
+    - {kind: eslint-be, id: no-cross-owner-module-import}
+    - {kind: eslint-be, id: capability-module-shape}
+    - {kind: eslint-be, id: typed-module-definition}
+    - {kind: eslint-be, id: static-module-register}
+    - {kind: eslint-be, id: no-new-injectable}
+    - {kind: eslint-be, id: no-module-let}
+    - {kind: eslint-be, id: one-module-per-file}
+    - {kind: eslint-be, id: register-once}
+    - {kind: eslint-be, id: module-per-transport}
+    - {kind: eslint-be, id: module-registration}
+    - {kind: eslint-be, id: empty-options-type}
+    - {kind: eslint-be, id: no-shared-mutable-state}
+  covers: code/be-module-shape

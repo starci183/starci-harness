@@ -1,0 +1,8 @@
+ask: What does BE_TEST_BUILDER_ARRANGES require?
+answer: A test data builder only arranges data, imports no assertion or test framework, and has deterministic defaults.
+data:
+  code: "BE_TEST_BUILDER_ARRANGES"
+  failureCodes: ["BE_TEST_BUILDER_ARRANGES"]
+  enforcers:
+    - {kind: eslint-be, id: builder-arranges-only}
+  covers: code/be-test-builder-arranges

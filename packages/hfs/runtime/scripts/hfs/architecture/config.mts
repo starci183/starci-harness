@@ -409,7 +409,7 @@ function derivedGrammar(root: string, packageRoot: string, workspaces: string[],
 }
 
 /**
- * Resolve the layout contract from hfs.json and the slot manifest (knowledge/hfs/slots.yaml). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
+ * Resolve the layout contract from hfs.json and the slot manifest (contexts/hfs/slot). A repository carries only hfs.json. Owners, roots and the tier of every path come from slots; the contract
  * has no ignore, waiver or baseline field.
  */
 export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: ArchitectureConfig['hfs'] | undefined } = {}): ArchitectureConfig {

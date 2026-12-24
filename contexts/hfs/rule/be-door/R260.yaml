@@ -1,0 +1,10 @@
+ask: What does BE_JWT_ALG_PINNED require?
+answer: Every back-end JWT verifier pins a literal subset of asymmetric algorithms and reads its issuer from typed configuration; it binds the principal by an audience read from typed configuration (an OIDC client such as Keycloak, or the app's own Passport tokens) or, where every token of the issuer shares one audience (Supabase-style), admits only the authenticated role.
+data:
+  code: "BE_JWT_ALG_PINNED"
+  failureCodes: ["BE_JWT_ALG_PINNED"]
+  enforcers:
+    - {kind: eslint-be, id: jwt-alg-pinned}
+    - {kind: machine, id: jwt-policy, at: scripts/hfs/architecture/identity.mjs}
+  covers: split/be-jwt-alg-pinned
+  split: eslint-be jwt-alg-pinned reads the verify call of one source file; the machine jwt-policy reads the identity code across the program.

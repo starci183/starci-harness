@@ -1,6 +1,0 @@
-ask: When are the anatomy slices regenerated?
-answer: >-
-  In the commit that changes a slot, a rule or a pattern's front matter. The harness writes them, and its check is red on a difference. A slice is
-  never edited by hand.
-held: [cli/src/core/contexts/anatomy.ts]
-paths: ["contexts/hfs/slots.yaml", "contexts/hfs/rules.yaml"]

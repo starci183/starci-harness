@@ -3,7 +3,7 @@ do:
   - "Its slot: `contexts/hfs/` says which place takes the file and which rules judge it there."
   - "What both sides share: `code/shared`."
   - "Its side, `code/be` or `code/fe`: the folder of each thing the file does, as reading data, a form, an error."
-  - "For each `R<n>` a truth names, what the rule demands (`contexts/hfs/rules.yaml`) and the page of its lint, in `packages/eslint-canon-fe/docs/`, the head of the rule in `packages/eslint-canon-be/`, or
+  - "For each `R<n>` a truth names, what the rule demands (`hfs/rule`) and the page of its lint, in `packages/eslint-canon-fe/docs/`, the head of the rule in `packages/eslint-canon-be/`, or
     `packages/eslint-grammar/docs/`."
   - "Name the truths you applied in your report."
 why: The edit hook names those with a path that fits; it does not know the ones that depend on what the file does.

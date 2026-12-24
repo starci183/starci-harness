@@ -1,0 +1,8 @@
+ask: What does HFS_SCHEDULE_UNDECLARED require?
+answer: Every BullMQ job scheduler in a worker app, pg_cron schedule and replicated job of a deployed server component matches a top-level jobs declaration that invokes a named back-end CLI action; api apps serve doors only and own no background schedules. An app of kind `client-cli` runs on the member's own machine, so its own timers are its process schedule and are not judged.
+data:
+  code: "HFS_SCHEDULE_UNDECLARED"
+  failureCodes: ["HFS_SCHEDULE_UNDECLARED"]
+  enforcers:
+    - {kind: hfs, id: stacks-release, at: scripts/hfs/rules/stacks-release.mjs}
+  covers: repo/hfs-schedule-undeclared

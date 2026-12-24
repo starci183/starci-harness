@@ -1,0 +1,10 @@
+ask: What does BE_INPUT_BOUNDED require?
+answer: "Input is bounded: cursor-only pagination, depth and rate limits, `class-validator` decorators on every input property (a JSON scalar field bounded by `@MaxJsonBytes` of `platform/graphql`), the strict rate tier on auth-handshake and signed-webhook doors, and the per-identity tier (`RateTier.Account`) on pod-bearer doors."
+data:
+  code: "BE_INPUT_BOUNDED"
+  failureCodes: ["BE_INPUT_BOUNDED"]
+  enforcers:
+    - {kind: eslint-be, id: input-bounded}
+    - {kind: eslint-be, id: no-offset-pagination}
+    - {kind: eslint-be, id: auth-door-strict-rate-tier}
+  covers: code/be-input-bounded

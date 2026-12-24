@@ -1,0 +1,3 @@
+ask: Which bannedSuffixes parameters do the be rules read?
+data:
+  bannedSuffixes: [use-case, repository, fixture, factory, store, worker, scheduler, cron, job, listener, dto, util, utils, helper, helpers, rules, types, constants, int-spec, harness-spec, test]

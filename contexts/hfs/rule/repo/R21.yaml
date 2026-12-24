@@ -1,0 +1,13 @@
+ask: What does HFS_DUPLICATE_CODE require?
+answer: No duplicated blocks or twice-defined helpers.
+data:
+  code: "HFS_DUPLICATE_CODE"
+  failureCodes: ["HFS_DUPLICATE_CODE", "HFS_DUPLICATE_SYMBOL", "FE_CROSS_APP_DUPLICATE"]
+  enforcers:
+    - {kind: eslint-be, id: duplicate-code}
+    - {kind: eslint-fe, id: duplicate-code}
+    - {kind: eslint-be, id: duplicate-symbol}
+    - {kind: eslint-fe, id: duplicate-symbol}
+    - {kind: eslint-fe, id: cross-app-duplicate}
+    - {kind: sonar, id: duplicated-lines-density, at: knowledge/sonar-gate.yaml}
+  covers: code+quality/hfs-duplicate-code

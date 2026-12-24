@@ -1,0 +1,12 @@
+ask: What does slot app.dist-terraform hold?
+data:
+  order: 250
+  profiles: [app]
+  # The Terraform of a self-hosted distribution (R453): the vendor's own infrastructure (terraform/<vendor>/) and the customer examples (terraform/customer/<module>/).
+  # A root module is any folder holding .tf files; `terraform fmt -check` and `terraform validate` judge each (cache/distribution-checks.mts).
+  path: "terraform/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED]

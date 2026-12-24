@@ -1,0 +1,8 @@
+ask: What does BE_SAGA_SIDE_STEP_BLOCKING require?
+answer: "A saga or graph step that only informs (an owner notice, a report, analytics, an echo into team chat) is declared non-blocking: its failure is recorded and alerted once and the run continues to its next step, and no step that answers the customer is ordered after a side step, so a failed notice never parks the run that serves the customer."
+data:
+  code: "BE_SAGA_SIDE_STEP_BLOCKING"
+  failureCodes: ["BE_SAGA_SIDE_STEP_BLOCKING"]
+  enforcers:
+    - {kind: hfs, id: saga-side-step, status: planned}
+  covers: repo/be-saga-side-step-blocking

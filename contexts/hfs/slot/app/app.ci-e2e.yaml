@@ -1,0 +1,12 @@
+ask: What does slot app.ci-e2e hold?
+data:
+  order: 160
+  profiles: [app]
+  # No workflow runs a world layer (R12): a tracked one is deleted.
+  path: ".github/workflows/e2e.yml"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "the local machine, on request only: npm run test:e2e; CI and the release gate run no integration, e2e or contract spec"
+  rules: [HFS_E2E_IN_AUTOMATIC_GATE]

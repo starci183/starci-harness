@@ -1,4 +1,0 @@
-ask: What does "CODE (no rule)" in a slice mean?
-answer: >-
-  A finding code a slot cites that rules.yaml does not define: a defect of hfs, mended in `contexts/hfs/slots.yaml` or `contexts/hfs/rules.yaml`,
-  never in the slice.

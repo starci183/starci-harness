@@ -1,0 +1,9 @@
+ask: What does slot app.github-meta hold?
+data:
+  order: 430
+  profiles: [app]
+  path: ".github/{CODEOWNERS,pull_request_template.md,ISSUE_TEMPLATE/**}"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none

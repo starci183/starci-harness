@@ -1,0 +1,8 @@
+ask: What does FE_GRAPHQL_CONTRACT require?
+answer: Every GraphQL operation a front end keeps in a `.graphql` file validates against the back-end contract snapshot that declares its root field.
+data:
+  code: "FE_GRAPHQL_CONTRACT"
+  failureCodes: ["FE_GRAPHQL_CONTRACT"]
+  enforcers:
+    - {kind: hfs, id: fe-contract-documents, at: scripts/hfs/rules/fe-contract-documents.mjs}
+  covers: repo/fe-graphql-contract

@@ -1,0 +1,9 @@
+ask: What does FE_SURFACE_CARD_KIND require?
+answer: "A SurfaceCard is one component whose kind the compiler checks, and what a kind draws is not drawn by hand around it: a card of the body kind holds no raw ul, ol, li or dl, no Divider, and no Heading standing as a second title, and a Section whose only child is one SurfaceCard frames one subject twice."
+data:
+
+  code: "FE_SURFACE_CARD_KIND"
+  failureCodes: ["FE_SURFACE_CARD_KIND"]
+  enforcers:
+    - {kind: eslint-grammar, id: surface-card-kind}
+  covers: code/fe-surface-card-kind

@@ -1,0 +1,12 @@
+ask: What does slot be.nest-cli hold?
+data:
+  order: 800
+  profiles: [be]
+  # The Nest monorepo of the back end: `monorepo: true` and one project per declared be app (apps/<app>, even for one service).
+  path: nest-cli.json
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  rules: [HFS_MONO_NEST_PROJECTS]

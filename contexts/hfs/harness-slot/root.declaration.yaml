@@ -1,0 +1,9 @@
+ask: What does harness slot root.declaration hold?
+data:
+
+  # --- the repository root
+  order: 150
+  path: hfs.json
+  presence: required
+  holds: the tree declaration (hfs 1, kind runtime) a tree is recognised by
+  rule: harness/state/kind-of-tree

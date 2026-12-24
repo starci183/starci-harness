@@ -1,0 +1,11 @@
+ask: What does harness slot packages.source hold?
+data:
+  order: 580
+  path: "packages/<name>/src/"
+  presence: required
+  per: "packages/<name>/"
+  exempt:
+    - path: packages/tsconfig/
+      why: the tsconfig package is JSON presets; it has nothing to build
+  holds: a package's TypeScript source and its specs beside it, built to dist/ (ignored)
+  rule: every package is TypeScript source built to JavaScript

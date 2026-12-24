@@ -18,4 +18,4 @@ rows:
   - { when: "`managedBy`, `managedWhenSides`, `managedOnly`", then: "the template it is rendered from, where a difference is drift; the sides a project must declare for that; true when the slot only
       lists rendered files and another slot judges them" }
   - { when: "`rules`", then: "the finding codes that judge it" }
-held: [the reader of `contexts/hfs/slots.yaml` in packages/hfs]
+held: [the reader of `contexts/hfs/slot` in packages/hfs]

@@ -1,5 +1,5 @@
 /**
- * HFS check 4, dead code (knowledge/hfs/rules.yaml R25, both profiles, errors in every gate):
+ * HFS check 4, dead code (contexts/hfs/rule R25, both profiles, errors in every gate):
  *   HFS_UNUSED_EXPORT  an export of an owner's public entry that no production file outside the owner imports is dead.
  *   HFS_UNUSED_FILE    a production source file that no root reaches is dead. Roots: the files an app slot requires
  *                      (main.ts, app.module.ts), every route file (slot tier `route`), the public entry of every package,
@@ -249,7 +249,7 @@ function deadFiles(graph: HfsGraph, config: ArchitectureConfig, context: CheckCo
 /** The unit spec of a webhook, gateway, subscription or SSE controller door: a door has no service of its own, so its spec is the only unit spec of its kind. */
 const DOOR_SPEC = /^src\/features\/(?:webhooks|realtime)\/.+\.(?:webhook|gateway|subscription|controller)\.spec\.ts$/u;
 const BUILDER_CONSUMER = /^src\/tests\/fixtures\/builders\/.+\.builder\.ts$/u;
-/** The test world slots (knowledge/hfs/slots.yaml): their files wire the real capabilities of the e2e run. */
+/** The test world slots (contexts/hfs/slot): their files wire the real capabilities of the e2e run. */
 const WORLD_SLOTS = new Set(['be.tests.world', 'be.tests.world.kit']);
 
 /** Whether `rel` is a test file that counts as a consumer of any owner: a unit role spec, a fixture builder, a world file. */
@@ -262,7 +262,7 @@ function testConsumer(graph: HfsGraph, rel: string): boolean {
   const classified = graph.resolver.classifyPath(rel);
   return classified.slot !== undefined && WORLD_SLOTS.has(classified.slot) && classified.status !== 'forbidden' && /\.tsx?$/u.test(rel);
 }
-/** The slot of integration specs and the slot of the integrations they pair with by folder (knowledge/hfs/slots.yaml). */
+/** The slot of integration specs and the slot of the integrations they pair with by folder (contexts/hfs/slot). */
 const INTEGRATION_SPEC_SLOT = 'be.tests.integration';
 const INTEGRATION_SLOT = 'be.integrations';
 

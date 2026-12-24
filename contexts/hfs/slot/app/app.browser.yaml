@@ -1,0 +1,15 @@
+ask: What does slot app.browser hold?
+data:
+  order: 290
+  profiles: [app]
+  # The browser journey of the product (Playwright: one minimal journey per example app, run manually): the config, its
+  # journeys and the script that provisions the stack it runs against. It is the product's, never the front end's (FE_NO_TESTS keeps
+  # refusing any test or test tooling inside fe/). Declared by `browser: true` in hfs.json; the managed script `test:browser` exists only then.
+  path: "browser/"
+  presence: opt-in
+  goesTo: "no browser journey: a flow through the app's external doors is src/tests/e2e/<flow>/*.e2e-spec.ts"
+  tracked: tracked
+  tier: none
+  tests: none
+  requires: [playwright.config.ts, journeys/]
+  allows: [playwright.config.ts, stack.mts, "journeys/*.ts"]

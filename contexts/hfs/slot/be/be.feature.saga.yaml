@@ -1,0 +1,16 @@
+ask: What does slot be.feature.saga hold?
+data:
+  order: 1110
+  profiles: [be]
+  path: "src/features/saga/<saga>/"
+  pattern: saga # enabled by `patterns: ["saga"]` in hfs.json sides.be; an undeclared saga folder is HFS_SLOT_NOT_ENABLED
+  presence: opt-in # a saga: the orchestrator of a business flow that crosses services, started and advanced only by events (contexts/code/be/saga/)
+  trigger: saga
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, "<saga>.module.ts", "<saga>.saga.service.ts", "<saga>.saga-state.ts", steps/, compensations/, transport/]
+  allows: [index.ts, "<saga>.module.ts", "<saga>.module-definition.ts", "<saga>.options.ts", "<saga>.saga.service.ts", "<saga>.saga.service.spec.ts", "<saga>.saga-state.ts", "<saga>.saga.log-events.ts", application/, steps/, compensations/, transport/] # the orchestrator is a `*.service.ts` because a handler injects only services; unit-tested beside it
+  tests: unit-beside # <saga>.saga.service.spec.ts beside the orchestrator; the state machine and its fence are platform/saga's service; each compensation path has an e2e spec
+  coverage: none
+  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE, BE_FEATURE_NOT_COMPOSED]

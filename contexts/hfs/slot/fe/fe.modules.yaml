@@ -1,0 +1,16 @@
+ask: What does slot fe.modules hold?
+data:
+
+  order: 1810
+  profiles: [fe]
+  path: "apps/<app>/src/modules/<capability>/"
+  presence: required
+  tracked: tracked
+  tier: modules
+  owner: true
+  requiredInstances: {capability: [config, i18n, routes]}
+  # A populated fe.modules instance with no .ts or .tsx files (CSS/assets only) needs no index.ts.
+  requires: [index.ts]
+  tests: none
+  budget: {file: 400}
+  rules: [FE_ENV_OWNER, FE_TRANSPORT_OWNER]

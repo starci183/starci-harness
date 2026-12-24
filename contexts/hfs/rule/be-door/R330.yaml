@@ -1,0 +1,9 @@
+ask: What does BE_AUTH_REFRESH_COOKIE require?
+answer: A refresh token travels only in the httpOnly, Secure cookie that @starci/auth sets, rotates (with a reuse grace window and reuse detection) and clears; no app file writes that cookie, and the token never appears as a field of a request or response body.
+data:
+
+  code: "BE_AUTH_REFRESH_COOKIE"
+  failureCodes: ["BE_AUTH_REFRESH_COOKIE"]
+  enforcers:
+    - {kind: eslint-be, id: refresh-token-cookie-only}
+  covers: code/be-auth-refresh-cookie

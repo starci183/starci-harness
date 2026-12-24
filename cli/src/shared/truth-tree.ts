@@ -141,7 +141,7 @@ export const grammarFamilies = (grammar: string): readonly string[] => {
 }
 
 /** Every file of contexts/ that is yaml and no truth, since code reads it whole and it holds many. */
-const MACHINE_DATA: ReadonlySet<string> = new Set(["hfs/rules.yaml", "hfs/slots.yaml", "hfs/harness.yaml", "package/stack/pins.yaml"])
+const MACHINE_DATA: ReadonlySet<string> = new Set(["package/stack/pins.yaml"])
 
 /** Where a truth of the Grammar stands: its kind, or its family and kind. */
 const GRAMMAR_FILE = new RegExp(`^grammar/(?:(${SHARED_KINDS.join("|")})|([^/]+)/(${FAMILY_KINDS.join("|")}))/(?:[^/]+/)?[^/]+\\.yaml$`)

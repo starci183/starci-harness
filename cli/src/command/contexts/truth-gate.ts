@@ -218,7 +218,7 @@ const readerFindings = (knowledge: string, isThere: (name: string) => boolean): 
         })
 }
 
-/** What the gate needs beside the tree: the flows and hooks, the commands of this build, and the rules hfs/rules.yaml still holds in one file. */
+/** What the gate needs beside the tree: the flows and hooks, the commands of this build, and the ids of the rules (a `see` or `held` may name one). */
 export interface TruthContext {
     readonly flows: FlowTree
     readonly verbs: readonly AnyVerb[]

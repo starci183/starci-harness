@@ -1,0 +1,8 @@
+ask: What does BE_WEBHOOK_SHAPE require?
+answer: A webhook door is one public signed-webhook controller whose POST verifies, then makes one durable domain intake and returns nothing, a declared literal ack or the unchanged result of its declared combined verifier, with no bus or handler dispatch.
+data:
+  code: "BE_WEBHOOK_SHAPE"
+  failureCodes: ["BE_WEBHOOK_SHAPE"]
+  enforcers:
+    - {kind: eslint-be, id: webhook-shape}
+  covers: code/be-webhook-shape

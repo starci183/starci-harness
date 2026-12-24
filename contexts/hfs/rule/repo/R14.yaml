@@ -1,0 +1,9 @@
+ask: What does HFS_DEP_VERSION_SKEW require?
+answer: Each dependency has one version in the workspace, root overrides included, and npm is the only package manager.
+data:
+  code: "HFS_DEP_VERSION_SKEW"
+  failureCodes: ["HFS_DEP_VERSION_SKEW", "HFS_PACKAGE_MANAGER_MIXED"]
+  enforcers:
+    - {kind: hfs, id: dep-version-skew, at: scripts/hfs/rules/deps.mjs}
+    - {kind: machine, id: package-manager, at: scripts/hfs/architecture/hfs.mjs}
+  covers: repo/hfs-dep-version-skew

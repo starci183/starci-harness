@@ -1,0 +1,9 @@
+ask: What does STACK_PENDING_MIGRATIONS require?
+answer: "The local check compares the migration files of the repository with the history the running dev database recorded (supabase_migrations.schema_migrations) and fails on every file the database has not applied, naming the files and the command that brings the stack up; a stack that is not running is not judged, and the prod check does not ask."
+data:
+
+  code: "STACK_PENDING_MIGRATIONS"
+  failureCodes: ["STACK_PENDING_MIGRATIONS"]
+  enforcers:
+    - {kind: hfs, id: pending-migrations, at: packages/hfs/stack/local-live-checks.mjs}
+  covers: repo/stack-pending-migrations

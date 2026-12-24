@@ -1,0 +1,9 @@
+ask: What does BE_ENTITY_IN_CONTRACT require?
+answer: No ORM entity in a contract or transport type.
+data:
+
+  code: "BE_ENTITY_IN_CONTRACT"
+  failureCodes: ["BE_ENTITY_IN_CONTRACT"]
+  enforcers:
+    - {kind: eslint-be, id: no-entity-in-contract}
+  covers: code/be-entity-in-contract

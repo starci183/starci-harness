@@ -1,0 +1,9 @@
+ask: What does HFS_CI_MISSING_CANON require?
+answer: CI runs the lint gate of the pinned CLI (unless the app's stack declaration switches lint off, PROJECT-LINT-4, whose render has no lint step), and every checkout keeps the installed pre-commit hooks active, so no commit lands without the pre-commit gate.
+data:
+  code: "HFS_CI_MISSING_CANON"
+  failureCodes: ["HFS_CI_MISSING_CANON", "HFS_HOOKS_PATH_REDIRECTED", "HFS_HOOKS_NOT_INSTALLED"]
+  enforcers:
+    - {kind: machine, id: hooks-path-not-redirected, at: scripts/hfs/architecture/hfs.mjs}
+    - {kind: hfs, id: ci-missing-canon, at: scripts/hfs/rules/pipeline.mjs}
+  covers: repo/hfs-ci-missing-canon

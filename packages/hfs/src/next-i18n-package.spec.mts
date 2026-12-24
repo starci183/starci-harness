@@ -54,8 +54,7 @@ test('the pin of @starci/next-i18n names the folder and the version of the packa
 });
 
 test('R59 lists the rule that refuses an app-built stack, and the i18n concern of the stack names the package', () => {
-  const rules = fs.readFileSync(path.join(REPOSITORY, 'packages', 'hfs', 'runtime', 'knowledge', 'hfs', 'rules.yaml'), 'utf8');
-  const r59 = rules.slice(rules.indexOf('- id: R59'), rules.indexOf('- id: R60'));
+  const r59 = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'hfs', 'rule', 'fe', 'R59.yaml'), 'utf8');
   assert.match(r59, /id: i18n-stack-in-one-module/u);
   assert.match(r59, /@starci\/next-i18n/u);
   const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'fe.yaml'), 'utf8');

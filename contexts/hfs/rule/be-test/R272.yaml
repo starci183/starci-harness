@@ -1,0 +1,8 @@
+ask: What does BE_APP_BOOT_PROOF_MISSING require?
+answer: Every back-end app proves its real AppModule composition by compiling the dependency graph with fixture options and infrastructure doubles, in the app check and in the fast job of the app's CI (in its hfs gate, whatever the wiring gate says), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot.
+data:
+  code: "BE_APP_BOOT_PROOF_MISSING"
+  failureCodes: ["BE_APP_BOOT_PROOF_MISSING", "BOOT_PROOF_TIMEOUT"]
+  enforcers:
+    - {kind: hfs, id: boot-proof, at: scripts/hfs/rules/boot-proof.mjs}
+  covers: repo/be-app-boot-proof-missing

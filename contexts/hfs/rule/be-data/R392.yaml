@@ -1,0 +1,9 @@
+ask: What does BE_SAGA_INTERACTIVE_RESUME_LADDER require?
+answer: A flow a customer waits on declares the `waited` ladder (minutes, such as 1, 2, 4 and 8) in the declaration of its jobs and every other flow `background` (seconds, such as 5, 10 and 20), each ladder declared once per class of flow by the jobs platform's ladder policy; after the last rung the run is a dead letter with one item for a person, and a new build hands it back at once.
+data:
+
+  code: "BE_SAGA_INTERACTIVE_RESUME_LADDER"
+  failureCodes: ["BE_SAGA_INTERACTIVE_RESUME_LADDER"]
+  enforcers:
+    - {kind: hfs, id: saga-resume-ladder, status: planned}
+  covers: repo/be-saga-interactive-resume-ladder

@@ -1,0 +1,11 @@
+ask: What does FE_HOOKS_ARE_HOOKS require?
+answer: "`hooks/` holds hooks only, in its declared sub-folders, and a product hook is defined only there and imported through its index."
+data:
+
+  code: "FE_HOOKS_ARE_HOOKS"
+  failureCodes: ["FE_HOOKS_ARE_HOOKS", "FE_CUSTOM_HOOK_LOCATION", "FE_BLOCK_PRODUCT_HOOK_DEFINITION", "FE_COMPONENT_DEEP_HOOK_IMPORT"]
+  enforcers:
+    - {kind: eslint-fe, id: hooks-folder-holds-hooks-only}
+    - {kind: eslint-fe, id: hooks-are-hooks}
+    - {kind: eslint-fe, id: hook-location}
+  covers: code/fe-hooks-are-hooks

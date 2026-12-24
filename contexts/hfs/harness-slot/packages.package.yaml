@@ -1,0 +1,13 @@
+ask: What does harness slot packages.package hold?
+data:
+  order: 560
+  path: "packages/<name>/{package.json,package-lock.json,README.md,LICENSE,CHANGELOG.md,.gitignore,.npmrc}"
+  presence: required
+  per: "packages/<name>/"
+  requires:
+    - package.json
+    - package-lock.json
+    - README.md
+    - LICENSE
+  holds: one npm package per folder, its manifest, lockfile, readme, license and changelog
+  rule: update/rule/proof; harness/publish/order

@@ -9,4 +9,4 @@ rows:
   - { when: "`infra/`", then: "what is put on a machine: roles, services, catalog, server stacks" }
   - { when: "`.config.example/`", then: "examples of the built-in settings" }
   - { when: "`charts/` and `images/`", then: "Helm charts and service images" }
-held: ["SHAPE_UNPLACED: `contexts/hfs/harness.yaml` says which file may lie where"]
+held: ["SHAPE_UNPLACED: `contexts/hfs/harness-slot` says which file may lie where"]

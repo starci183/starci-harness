@@ -1,0 +1,12 @@
+ask: What does slot repo.tool-cache hold?
+data:
+
+  # ----- never in the working tree: caches, scratch, agent output ----------------------------------------
+  order: 920
+  profiles: [be, fe]
+  path: "{.eslintcache,.turbo/,.scannerwork/,.sonar/,.jest-cache/,.cache/,.tools/}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "${STARCI_CACHE_HOME:-%LOCALAPPDATA%/StarCi/cache}/<repo>/<tool>/ (the canon presets set eslint --cache-location, jest cacheDirectory, turbo cacheDir, sonar.working.directory)"

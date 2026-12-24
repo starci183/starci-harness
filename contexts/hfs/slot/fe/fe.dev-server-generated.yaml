@@ -1,0 +1,11 @@
+ask: What does slot fe.dev-server-generated hold?
+data:
+  order: 910
+  profiles: [fe]
+  path: "apps/*/AGENTS.md"
+  presence: optional
+  tracked: ignored
+  rewrittenBy: next dev
+  tier: none
+  tests: none
+  why: the agent notes `next dev` writes at a Next app's root each time it starts; never committed, and never a dirty tree for the release gate

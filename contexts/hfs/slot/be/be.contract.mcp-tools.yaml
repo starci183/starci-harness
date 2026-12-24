@@ -1,0 +1,13 @@
+ask: What does slot be.contract.mcp-tools hold?
+data:
+
+  order: 1020
+  profiles: [be]
+  path: "contracts/<app>/<contract>.tools.json"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: the MCP tool catalog an app's MCP server publishes at one contract major (`<server>@<major>`), the `tools/list` result its clients rely on, committed as a cross-repo interface; the canon emits no MCP catalog, so its shape is judged (R302 HFS_MCP_TOOLS_SNAPSHOT)
+  rules: [HFS_MCP_TOOLS_SNAPSHOT]

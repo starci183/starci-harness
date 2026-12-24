@@ -7,6 +7,6 @@ rows:
 why: >-
   It is product content and is committed with the app. The state of the harness never lies there, and the name and sides of the project stand in
   `hfs.json` alone.
-held: [R10, contexts/hfs/slots.yaml]
+held: [R10, contexts/hfs/slot]
 paths: [<app>/.starcistacks/**]
 see: [media/brand, project/stacks, harness/state]

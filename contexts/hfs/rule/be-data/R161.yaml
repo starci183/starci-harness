@@ -1,0 +1,8 @@
+ask: What does BE_PROJECTION_WRITE_OWNER require?
+answer: A projection's entity is written only by the `<name>.projection.ts` of its folder.
+data:
+  code: "BE_PROJECTION_WRITE_OWNER"
+  failureCodes: ["BE_PROJECTION_WRITE_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: projection-write-owner}
+  covers: code/be-projection-write-owner

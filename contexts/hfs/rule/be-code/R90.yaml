@@ -1,0 +1,9 @@
+ask: What does BE_INFRA_OWNER require?
+answer: Each raw infrastructure library (HTTP, cache, queue, scheduler, logger, date, config, events, model SDKs) is imported or referenced only by its one owning platform or integration capability, and the `HttpClient` port of `platform/http` is called only by an `integrations` capability.
+data:
+  code: "BE_INFRA_OWNER"
+  failureCodes: ["BE_INFRA_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: infra-import-owner}
+    - {kind: eslint-be, id: http-client-only-in-integrations}
+  covers: code/be-infra-owner

@@ -1,0 +1,12 @@
+ask: What does slot app.desktop hold?
+data:
+  order: 530
+  profiles: [app]
+  # What the desktop app owns beside the rendered files: the icons `tauri icon` writes (a build bundles them), Cargo.lock (the shell's dependencies, tracked so a
+  # release builds what was tested) and the capability files of the Tauri permissions. No signing key or
+  # certificate is ever a tracked file: the keys are CI secrets.
+  path: "desktop/src-tauri/{icons/**,capabilities/*.json,Cargo.lock}"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none

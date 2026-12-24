@@ -1,0 +1,8 @@
+ask: What does HFS_IMAGE_UNPINNED require?
+answer: In a multi-service product every stack component image is pinned by digest or exact version.
+data:
+  code: "HFS_IMAGE_UNPINNED"
+  failureCodes: ["HFS_IMAGE_UNPINNED"]
+  enforcers:
+    - {kind: hfs, id: services-image-pins, at: scripts/hfs/rules/services.mjs}
+  covers: repo/hfs-image-unpinned

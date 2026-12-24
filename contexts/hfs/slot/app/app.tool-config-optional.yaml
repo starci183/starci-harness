@@ -1,0 +1,9 @@
+ask: What does slot app.tool-config-optional hold?
+data:
+  order: 100
+  profiles: [app]
+  path: "{.npmrc,.npmignore}" # .npmignore: npm reads the nearest ignore file instead of the root files negations, so an app that ships inside another package keeps its sealed credentials out of the tarball here
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none

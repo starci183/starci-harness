@@ -1,0 +1,14 @@
+ask: What does slot be.platform.database.entities hold?
+data:
+  order: 1350
+  profiles: [be]
+  path: "src/modules/platform/database/entities.ts"
+  presence: optional
+  tracked: tracked
+  tier: inherit
+  role: entity-registry
+  importedBy: ["apps/*/src/compose/*.ts", "apps/*/src/app.module.ts", "src/tests/world/**"]
+  tests: none
+  coverage: none
+  why: "the entity registry (persistence.md BE-PERSISTENCE-3): it lists every capability's <c>Entities array by name, no glob, in the <NAME>_ENTITIES list of each database (CORE_ENTITIES for the database core), the list the connection of that database maps, and exports nothing else. It is the one platform file that imports domain and platform capabilities, each import naming only that capability's <c>Entities from its index.ts (BE_TIER_DIRECTION, ARCH_OWNER_EXPORT_BYPASS); DatabaseModule and the platform/database index never import it, and only the files importedBy names (app composition and the test world) import it, by the deep path @modules/platform/database/entities (BE_PUBLIC_SURFACE), since database.module, this list and the capability indexes would otherwise form a cycle that fails at boot"
+  rules: [BE_TIER_DIRECTION, BE_PUBLIC_SURFACE, BE_SCHEMA_OWNER]

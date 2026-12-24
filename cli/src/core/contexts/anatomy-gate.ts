@@ -3,9 +3,10 @@ import { join, posix } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
+import { readHfsRules } from "../../shared/hfs-source.js"
 import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeDnaIds, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgePicks, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
 import { judgeIndex } from "../../command/contexts/truth-index.js"
 import { judgeTruths } from "../../command/contexts/truth-gate.js"
@@ -18,7 +19,6 @@ export const GAP_CODES = {
     "slot-rule-unknown": "ANATOMY_SLOT_RULE_UNKNOWN",
     "enforcer-kind-unknown": "ANATOMY_ENFORCER_KIND_UNKNOWN",
     "law-path-unresolved": "ANATOMY_LAW_PATH_UNRESOLVED",
-    "rule-no-doc": "ANATOMY_RULE_NO_DOC",
     "ui-names-family": "ANATOMY_UI_NAMES_FAMILY",
     "truth-form": "ANATOMY_TRUTH_FORM",
     "truth-twice": "ANATOMY_TRUTH_TWICE",
@@ -36,7 +36,6 @@ export const GAP_CODES = {
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
     "code-two-rules": "ANATOMY_CODE_TWO_RULES",
     "enforcer-two-rules": "ANATOMY_ENFORCER_TWO_RULES",
-    "catalog-drift": "ANATOMY_CATALOG_DRIFT",
     "capability-reimplemented": "ANATOMY_CAPABILITY_REIMPLEMENTED",
     "capability-known-stale": "ANATOMY_CAPABILITY_KNOWN_STALE",
     "pick-file": "ANATOMY_PICK_FILE",
@@ -82,15 +81,6 @@ const catalogSchema = z.object({
 })
 type Catalog = z.infer<typeof catalogSchema>
 type CatalogRule = Catalog["rules"][number]
-
-/** The runtime's own rule catalog, as far as the one-owner gate compares it: ids, codes and enforcers. */
-const runtimeCatalogSchema = z.object({
-    enforcerKinds: z.record(z.string(), z.unknown()).optional(),
-    rules: z.array(z.object({ id: z.string(), code: z.string(), failureCodes: z.array(z.string()).optional(), enforcers: z.array(z.object({ kind: z.string(), id: z.string() })).optional() })),
-})
-
-/** The runtime catalog, beside the knowledge folder in the harness checkout (absent in a bare knowledge tree). */
-export const RUNTIME_CATALOG = join("packages", "hfs", "runtime", "knowledge", "hfs", "rules.yaml")
 
 /** The engine of an enforcer kind: the lint engines judge code inside one file, hfs and the machine the repository, Sonar its gate. */
 const engineOf = (kind: string): "code" | "repo" | "quality" => (/^(?:eslint-|stylelint$|grammar-lint$)/.test(kind) ? "code" : kind === "sonar" ? "quality" : "repo")
@@ -146,44 +136,7 @@ export const oneOwnerGaps = (catalog: Pick<Catalog, "rules" | "sharedEnforcers">
 
 const sortedSet = (values: readonly string[]): string => [...new Set(values)].sort((a, b) => a.localeCompare(b)).join(", ")
 
-/**
- * Where this catalog and the runtime's disagree: a rule only one of them holds (the runtime's rules judged only by runtime-only kinds aside),
- * its code, its failure codes, or its lint enforcers. Two hand-kept catalogs that drift let a removed check live on in one of them.
- */
-export const catalogDrift = (catalog: Pick<Catalog, "rules" | "enforcerKinds">, runtime: z.infer<typeof runtimeCatalogSchema>): Gap[] => {
-    const red: Gap[] = []
-    const ours = new Map(catalog.rules.map((rule) => [rule.id, rule]))
-    const theirs = new Map(runtime.rules.map((rule) => [rule.id, rule]))
-    const judgedHere = (kind: string): boolean => kind in catalog.enforcerKinds
-    // A lint kind only one catalog declares (the Grammar package's own lint is the contexts catalog's) is compared by neither.
-    const judgedByBoth = (kind: string): boolean => judgedHere(kind) && (runtime.enforcerKinds === undefined || kind in runtime.enforcerKinds)
-    const lint = (list: readonly { readonly kind: string; readonly id: string }[] | undefined): string => sortedSet((list ?? []).filter((one) => judgedByBoth(one.kind) && engineOf(one.kind) === "code").map((one) => `${one.kind}:${one.id}`))
-    for (const [id, rule] of theirs) {
-        const enforcers = rule.enforcers ?? []
-        const runtimeOnly = enforcers.length > 0 && enforcers.every((one) => !judgedHere(one.kind))
-        if (!ours.has(id) && !runtimeOnly) red.push(gap("catalog-drift", id, `${id} (${rule.code}) is in the runtime catalog and not in hfs/rules.yaml`))
-    }
-    for (const [id, rule] of ours) {
-        const other = theirs.get(id)
-        if (other === undefined) {
-            red.push(gap("catalog-drift", id, `${id} (${rule.code}) is in hfs/rules.yaml and not in the runtime catalog`))
-            continue
-        }
-        if (other.code !== rule.code) red.push(gap("catalog-drift", id, `${id} is ${rule.code} here and ${other.code} in the runtime catalog`))
-        if (sortedSet([rule.code, ...(rule.failureCodes ?? [])]) !== sortedSet([other.code, ...(other.failureCodes ?? [])])) red.push(gap("catalog-drift", id, `${id}'s failure codes differ: [${sortedSet(rule.failureCodes ?? [])}] here, [${sortedSet(other.failureCodes ?? [])}] in the runtime catalog`))
-        if (lint(rule.enforcers) !== lint(other.enforcers)) red.push(gap("catalog-drift", id, `${id}'s lint enforcers differ: [${lint(rule.enforcers)}] here, [${lint(other.enforcers)}] in the runtime catalog`))
-    }
-    return red
-}
-
-const readParsed = <T>(file: string, schema: z.ZodType<T>): T => {
-    if (!existsSync(file)) throw new Refusal("KNOWLEDGE_INVALID", `${file} does not exist`)
-    let raw: unknown
-    try {
-        raw = parse(readFileSync(file, "utf8"))
-    } catch (error: unknown) {
-        throw new Refusal("KNOWLEDGE_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
-    }
+const validated = <T>(file: string, raw: unknown, schema: z.ZodType<T>): T => {
     const result = schema.safeParse(raw)
     if (!result.success) throw new Refusal("KNOWLEDGE_INVALID", `${file} is invalid: ${z.prettifyError(result.error)}`)
     return result.data
@@ -225,10 +178,9 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
 }
 
 /** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
-const truthGaps = (knowledge: string, catalog: Catalog, verbs: readonly AnyVerb[]): Gap[] => {
+const truthGaps = (knowledge: string, verbs: readonly AnyVerb[], rules: ReadonlySet<string>): Gap[] => {
     const tree = readTruthTree(knowledge)
     const flows = readFlowTree(join(knowledge, ".."))
-    const rules = new Set(catalog.rules.map((rule) => rule.id))
     return [...judgeTruths(knowledge, tree, { flows, verbs, isRule: (id) => rules.has(id) }), ...judgeIndex(tree, flows)].map((found) => {
         const file = found.file === "" ? "contexts" : posix.join("contexts", found.file)
         return gap(found.kind, file, `${file} ${found.detail}`)
@@ -241,12 +193,12 @@ const truthGaps = (knowledge: string, catalog: Catalog, verbs: readonly AnyVerb[
  * enforcer (it is held by review); `verbs` is the registry of this build, against which the commands the truths name are judged; a rule whose every enforcer is `status: planned` is not a gap either: it is listed in `planned`.
  */
 export const judgeAnatomy = (knowledge: string, verbs: readonly AnyVerb[] = []): GateVerdict => {
-    const catalog = readParsed(join(knowledge, "hfs", "rules.yaml"), catalogSchema)
+    const catalog = validated(join(knowledge, "hfs", "rule"), readHfsRules(knowledge), catalogSchema)
     const red: Gap[] = []
     const planned: PlannedRule[] = []
     for (const [code, slots] of slotRuleGaps(knowledge)) {
         const named = slots.length === 1 ? `slot ${slots.join("")} names` : `slots ${slots.join(", ")} name`
-        red.push(gap("slot-rule-unknown", code, `${named} ${code}, which no rule of hfs/rules.yaml carries as its code or a failure code`))
+        red.push(gap("slot-rule-unknown", code, `${named} ${code}, which no rule of hfs/rule carries as its code or a failure code`))
     }
     for (const rule of catalog.rules) {
         const enforcers = rule.enforcers ?? []
@@ -260,11 +212,9 @@ export const judgeAnatomy = (knowledge: string, verbs: readonly AnyVerb[] = []):
         }
     }
     red.push(...oneOwnerGaps(catalog))
-    const runtimeFile = join(knowledge, "..", RUNTIME_CATALOG)
-    if (existsSync(runtimeFile)) red.push(...catalogDrift(catalog, readParsed(runtimeFile, runtimeCatalogSchema)))
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
+    const knowledgeFindings: KnowledgeFinding[] = [...judgeUiFamilies(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
-    red.push(...truthGaps(knowledge, catalog, verbs))
+    red.push(...truthGaps(knowledge, verbs, new Set(catalog.rules.map((rule) => rule.id))))
     return { red, planned }
 }

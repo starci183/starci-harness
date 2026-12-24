@@ -1,0 +1,16 @@
+ask: What does slot app.db.bootstrap hold?
+data:
+  order: 770
+  profiles: [app]
+  # The managed pre-migration bootstrap (templates/app/db-bootstrap): the extensions schema every allowed extension is created in, the
+  # auth and storage schemas, auth.users with the GoTrue column set, auth.uid/role/jwt stubs and the NOLOGIN browser roles, so migrations
+  # written for a hosted Supabase apply to the db service's official postgres image (nothing else of Supabase: no supabase_admin or
+  # realtime publication). the migration run applies it before the first migration of an empty database; sync renders all of it
+  # but the one marked section a squashed baseline writes (the source's app roles and the grants a per-database dump loses).
+  path: "db/bootstrap.sql"
+  presence: required
+  tracked: tracked
+  managedBy: db-bootstrap
+  tier: none
+  tests: none
+  rules: [HFS_MANAGED_FILE_DRIFT]

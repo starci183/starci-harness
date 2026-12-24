@@ -1,0 +1,21 @@
+ask: What does slot be.client-cli hold?
+data:
+  order: 1270
+  profiles: [be]
+  # The feature root of one client cli, compiled only into apps/<client>: the same layout as the ops root (a group @Command in
+  # <group>/<group>.cli.ts, its @SubCommand classes in <group>/subs/<name>.cli.ts, each with its unit spec beside it), under a
+  # root module named after the app (<client>.module.ts). Its folder is named after a declared app of kind client-cli
+  # (BE_CLI_CLIENT); it imports no feature of another kind, the ops root included (BE_KIND_ISOLATION), and nothing of the
+  # domain or the database (BE_CLI_CLIENT_BOUNDARY).
+  path: "src/features/client-cli/<client>/"
+  presence: optional
+  trigger: client-cli
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, "<client>.module.ts"]
+  composedBy: [client-cli]
+  allows: [index.ts, "<client>.module.ts", "<client>.module-definition.ts", "<client>.options.ts", "<group>/<group>.cli.ts", "<group>/<group>.cli.spec.ts", "<group>/<group>.module.ts", "<group>/<group>.module-definition.ts", "<group>/<group>.options.ts", "<group>/subs/<name>.cli.ts", "<group>/subs/<name>.cli.spec.ts"]
+  tests: unit-beside
+  coverage: none
+  rules: [BE_CLI_COMMAND_SHAPE, BE_CLI_OWNER, BE_CLI_CLIENT, BE_CLI_CLIENT_BOUNDARY, BE_MODULE_SHAPE]

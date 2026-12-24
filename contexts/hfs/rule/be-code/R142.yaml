@@ -1,0 +1,8 @@
+ask: What does BE_AMBIENT_ID require?
+answer: Random id generators are used only inside `platform/ids` and a root package's one declared composition root (`starci.runtime` of its manifest); code uses the injected `Ids` port and specs use `fakeIds()`.
+data:
+  code: "BE_AMBIENT_ID"
+  failureCodes: ["BE_AMBIENT_ID"]
+  enforcers:
+    - {kind: eslint-be, id: no-ambient-id}
+  covers: code/be-ambient-id

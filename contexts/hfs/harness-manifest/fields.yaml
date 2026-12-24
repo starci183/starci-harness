@@ -1,0 +1,20 @@
+ask: Which header does the harness shape carry?
+data:
+  # The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where. It is the
+  # runtime's counterpart of slots.yaml, in the same field vocabulary; the shape check reads it and places every file
+  # of the tree as it stands (tracked and untracked, never what .gitignore ignores). Field meanings are in hfs/harness-fields.yaml
+  # ("The harness's own shape"); the code that judges them is cli/src/core/check/shape-scan.ts.
+  #
+  # Order: forbidden gate slots judge first, then forbidden target slots, then a file goes to the first other slot whose
+  # path holds it. A target slot is red outside its dated exceptions; an exception that covers nothing, or is past its
+  # date, is red too, so the list only shrinks.
+  schema: starci/harness-slots
+  version: 1.2.0
+  kind: runtime
+  presenceValues:
+    - required
+    - optional
+    - forbidden
+  enforceValues:
+    - gate
+    - target

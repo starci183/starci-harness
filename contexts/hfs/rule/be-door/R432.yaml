@@ -1,0 +1,8 @@
+ask: What does BE_FAILURE_CLASS_BY_TEXT require?
+answer: "Whether a failure is transient or permanent is decided only by `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first: no back-end source (src/**, not a spec) matches an error's code or message text against a transient failure code (ECONNRESET, ETIMEDOUT, EAI_AGAIN, 40001, 40P01, 57P01 and their siblings), as a quoted literal or inside a regular expression literal; code that knows a class throws its error with `failureClass`, and a back end's job runner applies that one judge."
+data:
+  code: "BE_FAILURE_CLASS_BY_TEXT"
+  failureCodes: ["BE_FAILURE_CLASS_BY_TEXT"]
+  enforcers:
+    - {kind: hfs, id: failure-class, at: scripts/hfs/rules/failure-class.mjs}
+  covers: repo/be-failure-class-by-text

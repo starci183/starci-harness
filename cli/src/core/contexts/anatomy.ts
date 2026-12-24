@@ -2,12 +2,12 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, relative, resolve } from "node:path"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
-import { Refusal, UsageError } from "../../shared/errors.js"
+import { Refusal } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
-import { SLICE_SIDES, renderSlice, sliceFile, slotRuleGaps } from "./anatomy-render.js"
+import { slotRuleGaps } from "./anatomy-render.js"
 import { indexPages } from "../../command/contexts/truth-index.js"
 import { readFlowTree } from "../../shared/flow-tree.js"
 import { readTruthTree } from "../../shared/truth-tree.js"
@@ -22,7 +22,7 @@ interface GeneratedFile {
 interface AnatomyData {
     readonly file: string
     readonly mode: "print" | "check" | "write"
-    readonly verdict: "green" | "drift" | "gap" | "written" | "printed"
+    readonly verdict: "green" | "drift" | "gap" | "written" 
     readonly dangling: readonly string[]
     readonly files: readonly GeneratedFile[]
     /** The completeness gaps that make the dry run red: a slot rule code with no rule, an enforcer of an undeclared kind, a knowledge finding. */
@@ -35,12 +35,12 @@ interface AnatomyData {
 export const knowledgeDir = (root: string = runtimeRoot()): string => join(root, "contexts")
 
 /**
- * The harness checkout a run works on: the nearest harness checkout at or above `cwd` that holds `contexts/hfs/slots.yaml` (so `--cwd <dir>` and a
+ * The harness checkout a run works on: the nearest harness checkout at or above `cwd` that holds `contexts/hfs/slot` (so `--cwd <dir>` and a
  * lane worktree write into themselves, never into the checkout the CLI was built in), else the runtime root of the running CLI. Pure over the disk.
  */
 export const harnessRootOf = (cwd: string): string => {
     for (let at = resolve(cwd); ; at = dirname(at)) {
-        if (isHarnessCheckout(at) && existsSync(join(at, "contexts", "hfs", "slots.yaml"))) return at
+        if (isHarnessCheckout(at) && existsSync(join(at, "contexts", "hfs", "slot"))) return at
         if (dirname(at) === at) return runtimeRoot()
     }
 }
@@ -64,10 +64,9 @@ const firstDifference = (actual: string, expected: string): number | null => {
     return (index < 0 ? left.length : index) + 1
 }
 
-/** The files the generator writes, each whole: contexts/index/ and one slice per side. */
+/** The files the generator writes, each whole: contexts/index/. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => [
     ...indexPages(readTruthTree(knowledge), readFlowTree(join(knowledge, ".."))).map(({ file, text }) => ({ file: join(knowledge, file), text })),
-    ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
 ]
 
 /** The pages of contexts/index/ the generator does not write any more: a folder of truths that is gone, renamed or shorter. */
@@ -99,13 +98,13 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, stale:
         const lines = drifted.map((item) => `drift: ${item.file} differs from the generator at line ${String(item.firstDifference)}`)
         return { data: data("drift"), message: `${lines.join("\n")}\nrun \`starci contexts anatomy --execute\`${note}`, exitCode: 1 }
     }
-    const matched = `the ${String(files.length)} generated file(s) (the slices, contexts/index/) match the generator`
+    const matched = `the ${String(files.length)} generated file(s) of contexts/index/ match the generator`
     if (gate.red.length > 0) return { data: data("gap"), message: `red: ${matched}; ${String(gate.red.length)} completeness gap(s)${note}`, exitCode: 1 }
     return { data: data("green"), message: `green: ${matched}${note}`, exitCode: 0 }
 }
 
 /**
- * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, contexts/index/), deletes the
+ * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (contexts/index/), deletes the
  * pages of the index that list nothing any more and leaves the others untouched, so a lane's gate commits only real changes: what `--execute`
  * does. Returns the changed files, relative to the harness root with forward slashes.
  */
@@ -127,10 +126,9 @@ const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
 }
 
 /**
- * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates contexts/index/ from the truths and the flows (truth-index.ts) and the slices
- * of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from hfs/slots.yaml and rules.yaml. Its dry run (the default) exits
+ * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates contexts/index/ from the truths and the flows (truth-index.ts). Its dry run (the default) exits
  * 1 when a generated file differs from the generator or the gate finds a gap, and lists the rules judged only by planned enforcers
- * (information, never red); `--execute` rewrites them; `--slice` prints one slice. Runtime only.
+ * (information, never red); `--execute` rewrites them. Runtime only.
  */
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
@@ -140,22 +138,14 @@ export const contextsAnatomyVerb = defineVerb({
     roles: WRITERS,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "write contexts/index/ and the slices (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },
-        slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },
+        execute: { kind: "boolean", summary: "write contexts/index/ (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)" },
         only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file" },
-        side: { kind: "string", summary: "the side of --slice: be or fe" },
     },
     run: (context, flags) => {
         // The harness checkout of the caller's folder (`--cwd`, a lane worktree), never the checkout the CLI itself was built in.
         const knowledge = knowledgeDir(harnessRootOf(context.cwd))
-        const file = join(knowledge, "project", "anatomy.md")
-        if (!existsSync(join(knowledge, "hfs", "slots.yaml"))) throw new Refusal("CONTEXTS_NOT_FOUND", `no hfs/slots.yaml under ${knowledge}`)
-        if (flags.slice) {
-            if (flags.execute) throw new Refusal("FLAGS_EXCLUSIVE", "--slice prints one slice; --execute writes every slice")
-            if (flags.side === undefined) throw new UsageError("--slice needs --side <be|fe>")
-            const text = renderSlice(knowledge, flags.side)
-            return Promise.resolve({ data: { file: join(knowledge, "project", sliceFile(flags.side)), mode: "print", verdict: "printed", dangling: [], files: [], gaps: [], planned: [] } satisfies AnatomyData, message: text })
-        }
+        const file = join(knowledge, "index")
+        if (!existsSync(join(knowledge, "hfs", "slot"))) throw new Refusal("CONTEXTS_NOT_FOUND", `no hfs/slot under ${knowledge}`)
         const dangling = [...slotRuleGaps(knowledge).keys()]
         const gate = gapsOf(judgeAnatomy(knowledge, context.verbs), flags.only)
         if (flags.execute && flags.only !== undefined) throw new Refusal("FLAGS_EXCLUSIVE", "--only judges one folder; the index is written whole")

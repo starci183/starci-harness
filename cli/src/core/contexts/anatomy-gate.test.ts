@@ -3,21 +3,22 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { RUNTIME_CATALOG, judgeAnatomy } from "./anatomy-gate.js"
+import { putHfs } from "../../shared/hfs-fixture.js"
+import { judgeAnatomy } from "./anatomy-gate.js"
+import { regenerateContexts } from "./anatomy.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), content)
 }
 
-const judge = (rules: string, runtime?: string): { kinds: string[]; planned: string[] } => {
+const judge = (rules: string): { kinds: string[]; planned: string[] } => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-gate-"))
     try {
-        put(root, "contexts/hfs/rules.yaml", rules)
-        put(root, "contexts/hfs/slots.yaml", "slots: []\n")
-        if (runtime !== undefined) put(root, RUNTIME_CATALOG, runtime)
+        putHfs(root, { rules })
         put(root, "contexts/code/about.yaml", "holds: how code is written\n")
         put(root, "contexts/code/page.yaml", "ask: What is a page?\nanswer: A route.\nwhy: R100, R101 and R102 hold it.\n")
+        regenerateContexts(join(root, "contexts"))
         const verdict = judgeAnatomy(join(root, "contexts"))
         return { kinds: verdict.red.map((gap) => gap.kind), planned: verdict.planned.map((rule) => rule.id) }
     } finally {
@@ -62,13 +63,4 @@ void test("one check, one rule: an enforcer under two rules is red unless shared
     assert.deepEqual(judge(`${declared}${rules}`).kinds, [])
     const stale = HEAD.replace("rules:\n", 'sharedEnforcers:\n  "eslint-be:gone": no longer shared\nrules:\n')
     assert.deepEqual(judge(`${stale}  - id: R100\n    code: HFS_A\n    covers: review/a\n`).kinds, ["enforcer-two-rules"])
-})
-
-void test("the two catalogs agree: a rule, a code or a lint enforcer only one of them holds is drift; a runtime-only rule is not", () => {
-    const rules = `${HEAD}  - id: R100\n    code: HFS_A\n    covers: code/a\n    enforcers:\n      - {kind: eslint-be, id: a}\n`
-    const same = "rules:\n  - {id: R100, code: HFS_A, failureCodes: [HFS_A], enforcers: [{kind: eslint-be, id: a}]}\n  - {id: R200, code: RT_ONLY, enforcers: [{kind: runtime, id: r}]}\n"
-    assert.deepEqual(judge(rules, same).kinds, [])
-    assert.deepEqual(judge(rules, "rules:\n  - {id: R100, code: HFS_A, enforcers: [{kind: eslint-be, id: other}]}\n").kinds, ["catalog-drift"])
-    assert.deepEqual(judge(rules, "rules:\n  - {id: R100, code: HFS_A, failureCodes: [HFS_A, HFS_Z], enforcers: [{kind: eslint-be, id: a}]}\n").kinds, ["catalog-drift"])
-    assert.deepEqual(judge(rules, `${same}  - {id: R101, code: HFS_B, enforcers: [{kind: hfs, id: b}]}\n`).kinds, ["catalog-drift"])
 })

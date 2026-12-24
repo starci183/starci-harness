@@ -1,0 +1,14 @@
+ask: What does slot app.ext hold?
+data:
+  order: 570
+  profiles: [app]
+  # R381: ext/manifest.json declares HFS rules and programs separately from lint rules.
+  # R103 refuses undeclared programs in all program folders. R402 runs the declared ones.
+  path: "ext/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  requires: [manifest.json]
+  allows: [manifest.json, README.md, "rules/**", "hfs/**", "lint/**", "checks/**", "docs/**"]
+  rules: [HFS_EXT_INVALID, HFS_PLAINTEXT_SECRET, HFS_REPO_LOCAL_CHECK, HFS_PROJECT_CHECK_FAILED]

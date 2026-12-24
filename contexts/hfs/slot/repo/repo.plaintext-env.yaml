@@ -1,0 +1,11 @@
+ask: What does slot repo.plaintext-env hold?
+data:
+  order: 950
+  profiles: [be, fe]
+  path: "{.env,.env.*,.secrets/,**/*.pem,**/*.key}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: ".starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml (at the app root); decrypted values only in memory or under %LOCALAPPDATA%/StarCi/secrets/<project>/<env>/<stack>/ via *_FILE"
+  rules: [HFS_PLAINTEXT_SECRET]

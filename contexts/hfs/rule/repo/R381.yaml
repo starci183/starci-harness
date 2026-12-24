@@ -1,0 +1,8 @@
+ask: What does HFS_EXT_INVALID require?
+answer: "A project adds its own laws only in its ext/ folder at the app root, declared in ext/manifest.json (starci/project-ext, with the extension API version it targets): every rule carries an id, a finding code, a severity, its doc, the app-relative globs it applies to and exactly one engine (an HFS rule under ext/rules/hfs/, or an ESLint rule under ext/rules/eslint/), and project programs are declared separately (R402). The loader keeps programs out of rule imports. An extension only adds, so a rule or manifest with any other key, a code the harness reports, an id or code declared twice, a declared file that is not there, a rule file no rule declares, a rule that throws, a finding without a path or a manifest of another API version refuses the extension, which then lends nothing while the check is red; its findings go through the harness's policy (a machine rule and a project check block like hfs, an ESLint rule follows the lint gate, its branch profile and the ratchet)."
+data:
+  code: "HFS_EXT_INVALID"
+  failureCodes: ["HFS_EXT_INVALID", "HFS_EXT_API_MISMATCH"]
+  enforcers:
+    - {kind: hfs, id: project-ext, at: scripts/hfs/rules/app-extension-findings.mjs}
+  covers: repo/hfs-ext-invalid

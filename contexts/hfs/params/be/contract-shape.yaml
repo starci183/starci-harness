@@ -1,0 +1,5 @@
+ask: Which contractShape parameters do the be rules read?
+data:
+  # R47 BE_CONTRACT_UNGUARDED: the world's shape vocabulary. `helper` names the function a contract spec imports to erase the values of a JSON
+  # payload (`shapeOf`); a contract spec proves a fake's fixtures by asserting helper(real) equals helper(fixture).
+  contractShape: {helper: shapeOf}

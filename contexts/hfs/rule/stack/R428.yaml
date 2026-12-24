@@ -1,0 +1,8 @@
+ask: What does STORAGE_PUBLIC_ROUTE_CONSOLE require?
+answer: "A dev environment that runs an object store (a `local.services[]` entry of `kind: object-store`, or the `component` of a `data.stores[]` of kind storage) publishes its S3 API port only: no `tunnel.routes[]` entry reaches the store's declared admin `console` port (STORAGE_PUBLIC_ROUTE_CONSOLE). The rest of PROJECT-STACKS-15 is a convention held by review and the app's specs: a `tunnel.routes[]` entry whose port is the store's S3 port; every process that sets STORAGE_ENDPOINT, the internal address of its writes, also sets STORAGE_PUBLIC_URL to `https://<the host of a route to the store>`, so a link the app builds is never a loopback address, localhost or a container name; the statics base (`NEXT_PUBLIC_STATICS_URL`, `VITE_STATICS_URL`, PROJECT-STATICS-4) of a process in an environment with a tunnel starts with `https://<the host of a route to the store>/`; stored data holds a bucket and a key, never a host. Bringing the stack up makes the ingress rule and the DNS record of each declared route, verifying the stack reads the public side. Production is not judged here."
+data:
+  code: "STORAGE_PUBLIC_ROUTE_CONSOLE"
+  failureCodes: ["STORAGE_PUBLIC_ROUTE_CONSOLE"]
+  enforcers:
+    - {kind: hfs, id: stacks-storage-public, at: runtime/scripts/hfs/rules/stacks-storage-public.mjs}
+  covers: repo/storage-public-route-console

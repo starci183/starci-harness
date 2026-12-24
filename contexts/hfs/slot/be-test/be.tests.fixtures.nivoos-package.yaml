@@ -1,0 +1,13 @@
+ask: What does slot be.tests.fixtures.nivoos-package hold?
+data:
+  order: 1600
+  profiles: [be]
+  path: "src/tests/fixtures/e2e/packages/"
+  lintProfile: nivoos
+  presence: optional
+  tracked: tracked
+  tier: fixtures
+  tests: none
+  coverage: none
+  why: >-
+    positive nivoos SDK package fixtures for e2e tests (src/tests/fixtures/e2e/packages/**); judged by the nivoos SDK authoring lint profile (lintProfile: nivoos) instead of NestJS BE rules

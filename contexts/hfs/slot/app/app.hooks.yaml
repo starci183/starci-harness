@@ -1,0 +1,11 @@
+ask: What does slot app.hooks hold?
+data:
+  order: 140
+  profiles: [app]
+  path: ".husky/{pre-commit,pre-push}"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: hooks
+  rules: [HFS_E2E_IN_AUTOMATIC_GATE, HFS_MANAGED_FILE_DRIFT]

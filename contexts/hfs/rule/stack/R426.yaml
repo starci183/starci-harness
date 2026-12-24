@@ -1,0 +1,8 @@
+ask: What does DATA_STORE_INVALID require?
+answer: Every stateful component or declared backing of the stack is the `component` of a store or of a `derived` entry of the `data:` declaration; a store has a kind of the closed list (database, storage) and a level logical or physical, an `adapter.module` that is a tracked source file holding a class that `implements StoreAdapter` (or a factory whose declared return type is `StoreAdapter`) and, for a store of a seed-backup set or a store a seed-standard without a project `completeness` fills, an `adapter.command` argv of the app command that serves it over starci/data-entries, the door the app's data commands and the bring-up's seed step reach it through; a derived entry has a non-empty `rebuild` and, when it names a `from`, a declared store (`from` is optional for a source outside the project); a project with no stateful component and no `data:` member is green.
+data:
+  code: "DATA_STORE_INVALID"
+  failureCodes: ["DATA_STORE_INVALID"]
+  enforcers:
+    - {kind: hfs, id: data-stores, at: runtime/scripts/hfs/rules/data-stores.mjs}
+  covers: repo/data-store-invalid

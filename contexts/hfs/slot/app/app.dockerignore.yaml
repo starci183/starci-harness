@@ -1,0 +1,12 @@
+ask: What does slot app.dockerignore hold?
+data:
+  order: 220
+  profiles: [app]
+  # The one build-context filter of every image (the context is the app root): rendered from the managed templates; it keeps secrets and build output out.
+  path: .dockerignore
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: docker-ignore
+  rules: [HFS_MANAGED_FILE_DRIFT]

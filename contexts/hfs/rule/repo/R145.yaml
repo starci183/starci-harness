@@ -1,0 +1,8 @@
+ask: What does HFS_MONO_NEST_PROJECTS require?
+answer: The back end is a Nest monorepo of `be/apps/<app>` whose `nest-cli.json` projects are exactly the apps `hfs.json` declares, defaulting to an api app.
+data:
+  code: "HFS_MONO_NEST_PROJECTS"
+  failureCodes: ["HFS_MONO_NEST_PROJECTS"]
+  enforcers:
+    - {kind: hfs, id: monorepo, at: scripts/hfs/rules/monorepo.mjs}
+  covers: repo/hfs-mono-nest-projects

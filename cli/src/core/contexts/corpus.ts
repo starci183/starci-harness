@@ -2,7 +2,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { fileLinks, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
 import { namesOf, readTruthTree, rowKeys } from "../../shared/truth-tree.js"
 import type { Truth } from "../../shared/truth-tree.js"
 
@@ -51,10 +50,9 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
               .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
         : []
 
-const SLICES: ReadonlySet<string> = new Set(SLICE_SIDES.map((side) => `project/${sliceFile(side)}`))
 
-/** Whether a file, relative to contexts/, repeats another one: the anatomy slices (slots.yaml), and contexts/index/. */
-const isRepeating = (file: string): boolean => SLICES.has(file) || file.startsWith("index/")
+/** Whether a file, relative to contexts/, repeats another one: contexts/index/. */
+const isRepeating = (file: string): boolean => file.startsWith("index/")
 
 /** The files of the corpus, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */
 export const corpusFiles = (root: string): string[] => {

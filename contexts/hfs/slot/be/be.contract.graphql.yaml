@@ -1,0 +1,14 @@
+ask: What does slot be.contract.graphql hold?
+data:
+
+  # ----- contract snapshots (the committed machine-emitted files, because they are a cross-repo interface) --
+  order: 970
+  profiles: [be]
+  path: "contracts/<app>/schema.graphql"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: emitted by `npm run contract:emit` (generated, never written by hand); CI fails when the emitted file differs (a contract, not a build artefact)
+  rules: [HFS_CONTRACT_SNAPSHOT_DRIFT]

@@ -1,0 +1,18 @@
+ask: What does slot be.app.client-cli.package hold?
+data:
+  order: 1080
+  parent: be.app.client-cli
+  profiles: [be]
+  # The npm package of a client cli, the one back-end app with a manifest of its own: package.json (name and bin as hfs.json
+  # declares them, files [dist], its runtime dependencies at the app root's pins) and tsconfig.build.json, which emits the
+  # import closure of src/main.ts into apps/<app>/dist/ (`npm run build:<app>`); README.md is the package's page.
+  # bundle.mts only when hfs.json declares the client cli's `bundle`: it bundles that output into dist/bundle/<bin>.cjs (R397).
+  path: "apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mts}"
+  appKind: client-cli
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: "the npm package of a client cli, the one back-end app with a manifest of its own; its build emits apps/<app>/dist/"
+  rules: [BE_CLI_CLIENT]

@@ -1,0 +1,10 @@
+ask: What does BE_KIND_ISOLATION require?
+answer: A feature of one trigger kind never imports a feature of another kind; kinds meet only through the event bus.
+data:
+  code: "BE_KIND_ISOLATION"
+  failureCodes: ["BE_KIND_ISOLATION"]
+  enforcers:
+    - {kind: eslint-be, id: kind-isolation}
+    - {kind: machine, id: tiers, at: scripts/hfs/architecture/tiers.mjs}
+  covers: split/be-kind-isolation
+  split: the machine judges kind isolation over the import graph; on a source file the lint's kind-isolation reports and app check drops its own copy (LINT_ENFORCERS).

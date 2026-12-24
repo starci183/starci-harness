@@ -1,7 +1,7 @@
 schema: starci/fe-stack
 purpose: >-
   The front-end stack of every app (R212): for each common front-end concern the
-  ONE canonical library, its HFS home (slot ids of knowledge/hfs/slots.yaml), the pattern id that teaches it
+  ONE canonical library, its HFS home (slot ids of contexts/hfs/slot), the pattern id that teaches it
   (knowledge/patterns/fe/*.yaml) and the alternatives a front end never depends on or imports. Versions live in
   knowledge/hfs/canon-pins.yaml only. `tier: core` packages are installed by every scaffold; `opt` packages are added when a feature
   needs the concern. This file decides.

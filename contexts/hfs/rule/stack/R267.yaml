@@ -1,0 +1,8 @@
+ask: What does STACKS_RELEASE_UNDECLARED require?
+answer: Each Swarm environment declares an immutable images lock, release pointers, health assertions and backup with a restore proof for every stateful dependency.
+data:
+  code: "STACKS_RELEASE_UNDECLARED"
+  failureCodes: ["STACKS_RELEASE_UNDECLARED", "BACKUP_UNDECLARED", "BACKUP_PROOF_MISSING", "STACKS_MODEL_UNAVAILABLE"]
+  enforcers:
+    - {kind: hfs, id: stacks-release, at: scripts/hfs/rules/stacks-release.mjs}
+  covers: repo/stacks-release-undeclared

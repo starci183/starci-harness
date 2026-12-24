@@ -1,0 +1,8 @@
+ask: What does BE_REALTIME_TOPIC_SCOPE require?
+answer: A realtime handler subscribes only to topics built from its `@CurrentPrincipal()`, and a call to a stream read service passes that principal.
+data:
+  code: "BE_REALTIME_TOPIC_SCOPE"
+  failureCodes: ["BE_REALTIME_TOPIC_SCOPE"]
+  enforcers:
+    - {kind: eslint-be, id: realtime-topic-scope}
+  covers: code/be-realtime-topic-scope

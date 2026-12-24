@@ -101,7 +101,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle-catalog.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "prepack": "npm run build",

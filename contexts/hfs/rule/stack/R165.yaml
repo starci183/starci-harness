@@ -1,0 +1,8 @@
+ask: What does HFS_SERVICE_STACK_DECLARATION require?
+answer: "In a multi-service product every api or worker app is a `role: service` component of the application stacks."
+data:
+  code: "HFS_SERVICE_STACK_DECLARATION"
+  failureCodes: ["HFS_SERVICE_STACK_DECLARATION"]
+  enforcers:
+    - {kind: hfs, id: services-stack-declaration, at: scripts/hfs/rules/services.mjs}
+  covers: repo/hfs-service-stack-declaration

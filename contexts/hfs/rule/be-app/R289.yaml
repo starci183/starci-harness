@@ -1,0 +1,11 @@
+ask: What does BE_APP_ENV_REQUIRED require?
+answer: Every back-end app owns a typed `<app>.env.ts` reader that `main.ts` delegates to, and `app.module.ts` only spreads the compose groups and binds app-wide guards and filters.
+data:
+  code: "BE_APP_ENV_REQUIRED"
+  failureCodes: ["BE_APP_ENV_REQUIRED", "BE_APP_MODULE_LIST_INLINE"]
+  enforcers:
+    - {kind: hfs, id: app-env-required, at: scripts/hfs/rules/app-env-required.mjs}
+    - {kind: eslint-be, id: app-env-required}
+    - {kind: eslint-be, id: app-module-list-inline}
+  covers: split/be-app-env-required
+  split: hfs judges that the app env file exists; eslint-be judges its shape and the inline module list.

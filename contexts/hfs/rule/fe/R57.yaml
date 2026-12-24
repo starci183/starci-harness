@@ -1,0 +1,9 @@
+ask: What does FE_OWNER_REACHABLE require?
+answer: Every owner is mounted; every href resolves to a route.
+data:
+  code: "FE_OWNER_REACHABLE"
+  failureCodes: ["FE_OWNER_REACHABLE", "FE_ROUTE_HARDCODED", "FE_HREF_RESOLVES"]
+  enforcers:
+    - {kind: eslint-fe, id: no-hardcoded-route}
+    - {kind: eslint-fe, id: owner-reachable}
+  covers: code/fe-owner-reachable

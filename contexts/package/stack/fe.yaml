@@ -1,5 +1,5 @@
 # The front-end stack of every app: for each concern the ONE library, its home (slot ids of
-# hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond the choice, and the
+# hfs/slot), the pattern rule that teaches its use when there is a decision beyond the choice, and the
 # alternatives a front end never depends on. Versions are package/stack/pins.yaml only. `core` packages are installed by every
 # scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
 # R288 refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages.

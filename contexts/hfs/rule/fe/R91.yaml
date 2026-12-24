@@ -1,0 +1,22 @@
+ask: What does FE_SOURCE_FORM require?
+answer: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and fixtures.
+data:
+  code: "FE_SOURCE_FORM"
+  failureCodes: ["FE_SOURCE_FORM", "FE_SOURCE_LAYOUT_INVALID"]
+  enforcers:
+    - {kind: eslint-fe, id: require-export-jsdoc}
+    - {kind: eslint-fe, id: no-emoji-in-source}
+    - {kind: eslint-fe, id: no-vietnamese-in-source}
+    - {kind: eslint-fe, id: source-tier-marker-matches-folder}
+    - {kind: eslint-fe, id: surface-folder-two-files-only}
+    - {kind: eslint-fe, id: route-tree-holds-routes-only}
+    - {kind: eslint-fe, id: route-slot-fixed-name}
+    - {kind: eslint-fe, id: no-helper-folder-in-components}
+    - {kind: eslint-fe, id: export-matches-folder}
+    - {kind: eslint-fe, id: no-runtime-namespace}
+    - {kind: eslint-fe, id: monorepo-tier-belongs-to-its-side}
+    - {kind: eslint-fe, id: prefer-arrow-export}
+    - {kind: eslint-fe, id: handler-on-prefix}
+    - {kind: eslint-fe, id: no-direct-const-alias}
+    - {kind: eslint-fe, id: frontend-source-layout}
+  covers: code/fe-source-form

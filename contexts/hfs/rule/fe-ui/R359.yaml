@@ -1,0 +1,9 @@
+ask: What does FE_ONE_HIGHLIGHT require?
+answer: A render states one highlighted thing; a second isHighlight is refused.
+data:
+
+  code: "FE_ONE_HIGHLIGHT"
+  failureCodes: ["FE_ONE_HIGHLIGHT"]
+  enforcers:
+    - {kind: eslint-grammar, id: one-highlight-per-render}
+  covers: code/fe-one-highlight

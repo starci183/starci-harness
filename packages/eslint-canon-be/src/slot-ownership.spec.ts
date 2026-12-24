@@ -33,12 +33,12 @@ const isMapping = (value: unknown): value is Readonly<Record<string, unknown>> =
 
 /** The shipped manifest as parsed: a mapping with its `slots` list (anything else stops the spec, as reading `.slots` of it would). */
 const manifestOf = (value: unknown) => {
-    if (!isMapping(value) || !Array.isArray(value.slots)) throw new TypeError("the shipped slots.yaml has no slots list")
+    if (!isMapping(value) || !Array.isArray(value.slots)) throw new TypeError("the shipped slots.json has no slots list")
     const slots: readonly unknown[] = value.slots
     return { manifest: value, slots }
 }
 
-const { manifest: SHIPPED, slots: SHIPPED_SLOTS } = manifestOf(parseYaml(fs.readFileSync(path.join(RUNTIME_ROOT, "knowledge", "hfs", "slots.yaml"), "utf8")))
+const { manifest: SHIPPED, slots: SHIPPED_SLOTS } = manifestOf(parseYaml(fs.readFileSync(path.join(RUNTIME_ROOT, "knowledge", "hfs", "slots.json"), "utf8")))
 const TEMPLATE = SHIPPED_SLOTS.filter(isMapping).find((slot) => slot.id === "repo.build-output")
 
 /** The shipped manifest with two be slots of the same specificity over `src/twin/<name>/`. */

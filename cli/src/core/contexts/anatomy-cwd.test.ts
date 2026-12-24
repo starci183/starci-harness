@@ -5,23 +5,22 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { contextsAnatomyVerb, harnessRootOf, regenerateContexts } from "./anatomy.js"
 import type { VerbContext } from "../../shared/verb.js"
+import { putHfs } from "../../shared/hfs-fixture.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), content)
 }
 
-/** A minimal harness checkout: the slot catalog, the rule catalog, the marks of a checkout and a stale slice. */
+/** A minimal harness checkout: the slot catalog, the rule catalog, the marks of a checkout and a stale index page. */
 const harness = (): string => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-cwd-"))
     put(root, "cli/package.json", "{}")
     put(root, "hfs.json", '{ "kind": "runtime" }')
-    put(root, "contexts/hfs/slots.yaml", "slots: []\n")
-    put(root, "contexts/hfs/rules.yaml", "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n")
+    putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
     put(root, "contexts/ui/about.yaml", "holds: what a screen holds\n")
     put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
     put(root, "contexts/index/part/gone.md", "a page of a domain that is gone\n")
-    put(root, "contexts/project/anatomy-be.md", "stale\n")
     return root
 }
 
@@ -32,8 +31,6 @@ void test("contexts anatomy --execute writes into the harness of --cwd, never in
     try {
         const result = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
         assert.equal(result.exitCode ?? 0, 0)
-        const slice = readFileSync(join(root, "contexts/project/anatomy-be.md"), "utf8")
-        assert.ok(!slice.includes("stale"), "the stale slice of the --cwd tree was regenerated")
         assert.match(readFileSync(join(root, "contexts/index/part/ui.md"), "utf8"), /- What stands first\? `contexts\/ui\/order\.yaml`/)
         assert.ok(!existsSync(join(root, "contexts/index/part/gone.md")), "a page the generator does not write any more is deleted")
         assert.ok(!(result as { message: string }).message.includes("starci-harness"), "no path of another checkout")
@@ -47,7 +44,7 @@ void test("harnessRootOf finds the harness above a sub folder and regenerateCont
     try {
         mkdirSync(join(root, "contexts", "project", "deeper"), { recursive: true })
         assert.equal(harnessRootOf(join(root, "contexts", "project", "deeper")), root)
-        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/main.md", "contexts/index/part/gone.md", "contexts/index/part/ui.md", "contexts/project/anatomy-be.md", "contexts/project/anatomy-fe.md"])
+        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/main.md", "contexts/index/part/gone.md", "contexts/index/part/hfs.md", "contexts/index/part/ui.md"])
         assert.deepEqual(regenerateContexts(join(root, "contexts")), [], "a second run changes nothing")
         // Stale again: only the page that drifted is reported.
         put(root, "contexts/index/part/ui.md", "stale\n")

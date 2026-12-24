@@ -1,0 +1,11 @@
+ask: What does HFS_STACKS_SHAPE require?
+answer: "`.starcistacks` has the standard shape (`.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>`; the one-level layout is refused, STACKS_LEGACY_LAYOUT): dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
+data:
+  code: "HFS_STACKS_SHAPE"
+  failureCodes: ["HFS_STACKS_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: stacks-shape, at: scripts/hfs/rules/stacks.mjs}
+    - {kind: hfs, id: stacks-runtime, at: scripts/hfs/rules/stacks-runtime.mjs}
+    - {kind: hfs, id: stacks-evidence-runtime, at: scripts/hfs/stacks-gate.mjs}
+    - {kind: hfs, id: starcistacks-runtime, at: scripts/hfs/starcistacks-runtime.mjs}
+  covers: repo/hfs-stacks-shape

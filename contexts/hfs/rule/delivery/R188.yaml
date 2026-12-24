@@ -1,0 +1,8 @@
+ask: What does HFS_DOCKER_STAGES require?
+answer: An app Dockerfile is multi-stage with `build` and `runtime` stages, installs with `npm ci`, and its runtime stage builds nothing and runs as `node`.
+data:
+  code: "HFS_DOCKER_STAGES"
+  failureCodes: ["HFS_DOCKER_STAGES"]
+  enforcers:
+    - {kind: hfs, id: docker, at: scripts/hfs/rules/docker.mjs}
+  covers: repo/hfs-docker-stages

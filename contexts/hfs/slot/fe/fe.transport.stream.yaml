@@ -1,0 +1,13 @@
+ask: What does slot fe.transport.stream hold?
+data:
+  order: 1850
+  renders: false
+  profiles: [fe]
+  path: "apps/<app>/src/modules/api/sse/clients/"
+  presence: optional
+  tracked: tracked
+  tier: transport
+  allows: ["*.ts"]
+  tests: none
+  why: "the event-stream client of the one app that calls the back end, the stream half of the transport client layer (FE-REALTIME): event-stream.ts creates the app's one @starci/event-stream instance (createEventStream with the bearer access token source, which opens the stream with fetch, parses the events and reopens it with Last-Event-ID after a capped, doubling wait); a stream operation (sse/<area>/stream-<channel>.ts) follows on it and a useSubscribe hook of hooks/swr reads that operation; no hand-written reader lives here and only a stream operation imports this folder (FE_TRANSPORT_OWNER); a repository where several apps stream keeps one instance in each of them"
+  rules: [FE_TRANSPORT_OWNER]

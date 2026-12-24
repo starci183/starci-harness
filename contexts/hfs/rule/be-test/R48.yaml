@@ -1,0 +1,19 @@
+ask: What does BE_SPEC_QUALITY require?
+answer: A spec asserts exact results or state without type escapes, ambient time or environment, builds unit subjects through a compiled testing module with the canon doubles, enters e2e through transport, and never skips, focuses or marks a test todo.
+data:
+  code: "BE_SPEC_QUALITY"
+  failureCodes: ["BE_SPEC_QUALITY"]
+  enforcers:
+    - {kind: eslint-be, id: spec-no-source-read}
+    - {kind: eslint-be, id: e2e-uses-production-transport}
+    - {kind: eslint-be, id: no-branch-in-flow-step}
+    - {kind: eslint-be, id: no-sleep-in-flow}
+    - {kind: eslint-be, id: no-wiring-in-flow-spec}
+    - {kind: eslint-be, id: e2e-asserts-persisted-state}
+    - {kind: eslint-be, id: no-call-only-spec}
+    - {kind: eslint-be, id: no-model-call-in-e2e}
+    - {kind: eslint-be, id: spec-typed-entity-manager}
+    - {kind: eslint-be, id: no-return-only-generic}
+    - {kind: eslint-be, id: spec-no-skip}
+    - {kind: eslint-be, id: unit-spec-providers}
+  covers: code/be-spec-quality

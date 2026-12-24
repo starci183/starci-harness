@@ -1,0 +1,10 @@
+ask: What does slot app.lockfile hold?
+data:
+  order: 50
+  profiles: [app]
+  path: package-lock.json
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PACKAGE_MANAGER_MIXED, HFS_DEP_VERSION_SKEW]

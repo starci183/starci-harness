@@ -1,0 +1,7 @@
+ask: What does harness slot root.community hold?
+data:
+  order: 200
+  path: "{CHANGELOG.md,CODE_OF_CONDUCT.md,SECURITY.md}"
+  presence: optional
+  holds: the CLI changelog, the conduct expected and how to report a vulnerability
+  rule: update/rule/one-home

@@ -1,0 +1,23 @@
+ask: What does slot be.platform hold?
+data:
+  order: 1340
+  profiles: [be]
+  path: "src/modules/platform/<capability>/"
+  presence: required
+  tracked: tracked
+  tier: platform
+  owner: true
+  # config = EnvSource reader only; logging = LoggerPort + adapter; errors = DomainError base + one filter + GraphQL
+  # formatError with masking; primitives = isRecord, hashing, ids, cookies; clock = the injected Clock port
+  # (now()), with a FakeClock test double from @starci/jest-preset; i18n = the MessageCatalog port, a keyed
+  # lookup with named interpolation over the vi/en catalogs a capability or feature carries in its messages/,
+  # resolved through the RequestLocale provider (request: stored user preference, else Accept-Language, else
+  # vi; non-request: recipient's stored preference, else vi - see contexts/code/be/messages/);
+  # database when a connection exists.
+  requiredInstances: {capability: [config, errors, primitives, clock, i18n]}
+  requires: [index.ts]
+  forbids: [common/, utils/, shared/, testing/] # primitives live in platform/primitives
+  tests: unit-beside # <name>.service.spec.ts beside each <name>.service.ts, nothing else
+  coverage: required
+  budget: {indexExports: 60}
+  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_MODULE_SHAPE]

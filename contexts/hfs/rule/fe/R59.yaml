@@ -1,0 +1,15 @@
+ask: What does FE_I18N_PLACEMENT require?
+answer: Front-end i18n uses `next-intl` with a `[locale]` segment; its stack (routing, proxy, navigation, request config, the layout's locale read) is built by `@starci/next-i18n` over the app's `defineI18n` description, kept in `modules/i18n` or in the shared i18n package, and no product source builds a layer of it; the proxy never evaluates navigation runtime.
+data:
+
+  code: "FE_I18N_PLACEMENT"
+  failureCodes: ["FE_I18N_PLACEMENT", "FE_I18N_NAVIGATION", "FE_I18N_FORMATTER"]
+  enforcers:
+    - {kind: eslint-fe, id: no-second-i18n-stack}
+    - {kind: eslint-fe, id: i18n-stack-in-one-module}
+    - {kind: eslint-fe, id: navigation-from-intl}
+    - {kind: eslint-fe, id: no-native-anchor}
+    - {kind: eslint-fe, id: use-intl-formatter}
+    - {kind: hfs, id: i18n-placement, at: scripts/hfs/rules/frontend-tree.mjs}
+  covers: split/fe-i18n-placement
+  split: eslint-fe judges the use of the i18n stack inside source; hfs i18n-placement judges where the catalogs and the i18n module sit in the tree.

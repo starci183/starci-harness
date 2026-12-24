@@ -1,0 +1,8 @@
+ask: What does BE_HAND_ROLLED_RETRY require?
+answer: Retry-with-wait goes through the shared `platform/retry` helper, never a hand-written loop.
+data:
+  code: "BE_HAND_ROLLED_RETRY"
+  failureCodes: ["BE_HAND_ROLLED_RETRY"]
+  enforcers:
+    - {kind: eslint-be, id: no-hand-rolled-retry}
+  covers: code/be-hand-rolled-retry

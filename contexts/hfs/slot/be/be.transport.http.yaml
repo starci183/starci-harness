@@ -1,0 +1,14 @@
+ask: What does slot be.transport.http hold?
+data:
+  order: 1150
+  profiles: [be]
+  path: "src/features/api/<feature>/transport/http/"
+  presence: optional
+  tracked: tracked
+  tier: feature
+  requires: ["<feature>-http.module.ts"]
+  allows: ["<action>.controller.ts", "dto/<action>.{request,response}.ts", "<action>.mapper.ts", "<feature>-http.module-definition.ts", "<feature>-http.options.ts"]
+  tests: none
+  coverage: none
+  composedBy: [api]
+  rules: [BE_DEFAULT_DENY, BE_INPUT_BOUNDED, BE_TRANSPORT_SHAPE]

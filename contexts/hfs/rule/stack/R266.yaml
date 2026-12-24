@@ -1,0 +1,9 @@
+ask: What does STACKS_SECRET_NOT_EXTERNAL require?
+answer: Rendered Swarm deployments use versioned external secrets, publish ports only through the declared ingress, and declare placement, healthchecks and rollout policies.
+data:
+  code: "STACKS_SECRET_NOT_EXTERNAL"
+  failureCodes: ["STACKS_SECRET_NOT_EXTERNAL", "STACKS_SECRET_UNVERSIONED", "STACKS_SECRET_ENV_LITERAL", "STACKS_PORT_PUBLISHED", "STACKS_SERVICE_POLICY_MISSING"]
+  enforcers:
+    - {kind: hfs, id: stacks-swarm, at: scripts/hfs/rules/stacks-swarm.mjs}
+    - {kind: hfs, id: stacks-second-ingress, at: scripts/hfs/rules/stacks-ingress.mjs}
+  covers: repo/stacks-secret-not-external

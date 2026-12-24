@@ -1,0 +1,9 @@
+ask: What does HFS_BYPASS_MARKER require?
+answer: "A product repository holds no bypass marker: no inline disable, type-check ignore, coverage ignore, skipped test, swallowed failure or constant false condition on a check; a job of the managed ci.yml that the app's gate declaration idles (PROJECT-LINT-4) is the render of that declaration, not a bypass."
+data:
+  code: "HFS_BYPASS_MARKER"
+  failureCodes: ["HFS_BYPASS_MARKER"]
+  enforcers:
+    - {kind: hfs, id: bypass-markers, at: scripts/hfs/rules/bypass-markers.mjs}
+    - {kind: hfs, id: bypass-guard, at: packages/hfs/managed/hygiene.mjs}
+  covers: repo/hfs-bypass-marker

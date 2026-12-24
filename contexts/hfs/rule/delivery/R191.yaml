@@ -1,0 +1,8 @@
+ask: What does HFS_DOCKER_SECRETS require?
+answer: No secret enters an image through a copied file, a URL, or a credential-named ARG or ENV other than `NEXT_PUBLIC_*`.
+data:
+  code: "HFS_DOCKER_SECRETS"
+  failureCodes: ["HFS_DOCKER_SECRETS"]
+  enforcers:
+    - {kind: hfs, id: docker, at: scripts/hfs/rules/docker.mjs}
+  covers: repo/hfs-docker-secrets

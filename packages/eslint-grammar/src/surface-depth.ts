@@ -89,7 +89,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raised-surface-in-surface": noRaisedSurfaceInSurface,
 }
 
-defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R340")
+defineFamilyRules(rules, "contexts/hfs/rule#R340")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

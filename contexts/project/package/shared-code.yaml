@@ -4,5 +4,5 @@ answer: >-
   the app's own code; the harness writes none. The sides import it by its package name through the `exports` of its manifest and never past them.
 held: [ARCH_INTERNAL_IMPORT_OUTSIDE]
 paths: [<app>/packages/**]
-see: [contexts/hfs/slots.yaml]
+see: [contexts/hfs/slot]
 code: PROJECT-3

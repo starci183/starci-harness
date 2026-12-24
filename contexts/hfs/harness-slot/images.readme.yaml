@@ -1,0 +1,9 @@
+ask: What does harness slot images.readme hold?
+data:
+
+  # --- StarCi service images, each built in its own starci183 repository
+  order: 300
+  path: images/README.md
+  presence: optional
+  holds: which StarCi service images exist, where each is built, how one is changed and how an app uses it
+  rule: update/rule/one-home; images/README.md

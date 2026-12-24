@@ -1,0 +1,8 @@
+ask: What does DB_APP_ROLE require?
+answer: The declared back-end database role holds only the privileges it needs, none of them on schema `auth` (accounts are reached through the identity account doors), and the tables it owns force row level security unless exempted with a reason. A grant between databases is a statement of `db/grants/<name>.sql`, in one of three narrow forms.
+data:
+  code: "DB_APP_ROLE"
+  failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT", "DB_ROLE_NAME", "DB_GRANT_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: db-app-role, at: scripts/hfs/rules/database-access.mjs}
+  covers: repo/db-app-role

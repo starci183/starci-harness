@@ -1,0 +1,21 @@
+ask: What does slot be.app.client-cli hold?
+data:
+  order: 1070
+  profiles: [be]
+  # A command line a user installs from npm and runs on their own machine (hfs.json { name, kind: client-cli, package, bin }), the
+  # client of a server app of the back end. main.ts boots with CommandFactory.run (BE_CLI_BOOTSTRAP); app.module.ts composes
+  # the platform and integration modules its commands need and its own feature root (src/features/client-cli/<app>/). It
+  # reaches no domain module, no persistence or database module, no other feature and no database library
+  # (BE_CLI_CLIENT_BOUNDARY), and it has no image: apps/<app>/package.json is the manifest it is published with (BE_CLI_CLIENT).
+  path: "apps/<app>/src/"
+  appKind: client-cli
+  presence: opt-in
+  tracked: tracked
+  tier: app
+  owner: true
+  requires: [main.ts, app.module.ts, "<app>.env.ts"]
+  allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts"]
+  tests: none
+  coverage: none
+  budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
+  rules: [BE_CLI_CLIENT, BE_CLI_CLIENT_BOUNDARY, BE_CLI_BOOTSTRAP, BE_CLI_OWNER, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_APP_ENV_REQUIRED]

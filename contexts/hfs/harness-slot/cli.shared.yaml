@@ -1,0 +1,9 @@
+ask: What does harness slot cli.shared hold?
+data:
+  order: 540
+  path:
+    - "cli/src/shared/*.ts"
+    - "cli/src/shared/<module>/*.ts"
+  presence: required
+  holds: what several command groups use (verb standard, errors, git, exec, output, role, tree), one file or one folder per module (heavy, state, orchestrate)
+  rule: harness/cli/top-folders, harness/cli/imports; update/rule/code-style

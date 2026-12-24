@@ -1,0 +1,34 @@
+ask: What does slot fe.route hold?
+data:
+  order: 1670
+  profiles: [fe]
+  path: "apps/<app>/src/app/"
+  presence: required
+  tracked: tracked
+  tier: route
+  # R212: routes are thin and the front end serves no API - health/live is the one
+  # route handler of this slot, the OAuth callback is a back-end door, and no file holds a Server Action
+  # (FE_ROUTE_HANDLER_FORBIDDEN, FE_SERVER_ACTION_FORBIDDEN).
+  allows:
+    [
+      "[locale]/**/{page,layout,template,loading,error,not-found,default}.tsx",
+      "[locale]/providers.tsx",
+      global-error.tsx,
+      page.tsx, # the root page.tsx only redirects (FE_ROUTE_FILES_THIN)
+      not-found.tsx,
+      layout.tsx, # next-intl: a request outside every locale renders the root not-found inside a root layout
+      health/live/route.ts,
+      "_*/**",
+      providers.tsx,
+      globals.css,
+      site.fragment.css,
+      "{icon,favicon,apple-icon,opengraph-image,twitter-image}.*",
+      robots.ts,
+      sitemap.ts,
+      manifest.ts,
+      "[locale]/**/{icon,apple-icon,opengraph-image,twitter-image}*.*"
+    ] # Next metadata files of a route segment (a per-page share image)
+  # providers.tsx (root or [locale]) is the client wrapper the server layout renders around its children to host context providers.
+  roles: {page: page.tsx, layout: layout.tsx, template: template.tsx, loading: loading.tsx, error: error.tsx, not-found: not-found.tsx, default: default.tsx, route: route.ts, global-error: global-error.tsx, providers: providers.tsx}
+  tests: none
+  rules: [FE_ROUTE_FILES_THIN, FE_CLIENT_BOUNDARY, FE_OWNER_REACHABLE, FE_ROUTE_HANDLER_FORBIDDEN, FE_SERVER_ACTION_FORBIDDEN]

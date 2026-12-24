@@ -1,0 +1,12 @@
+ask: What does slot app.ci-images hold?
+data:
+  order: 170
+  profiles: [app]
+  # The reusable workflow ci.yml calls: builds every image of the app once per commit beside the checks, pushes the deployed ones to the registry by sha-<sha> with SBOM and provenance. Rendered from the managed templates.
+  path: ".github/workflows/images.yml"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: ci-workflows
+  rules: [HFS_MANAGED_FILE_DRIFT]

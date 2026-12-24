@@ -1,0 +1,10 @@
+ask: What does slot app.worktrees hold?
+data:
+  order: 630
+  profiles: [app]
+  path: "{.worktrees/,worktrees/,.starcistacks/worktrees/}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "<lanes root>/<project>/<lane>/ (outside every repository) for a lane"

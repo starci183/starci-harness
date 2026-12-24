@@ -1,0 +1,8 @@
+ask: What does HFS_DEPENDABOT_MISSING require?
+answer: Dependabot schedules npm, Actions and Docker updates with minor-and-patch groups, CI gates on the production audit (judged against owner-approved, time-boxed exceptions, PROJECT-LINT-7; unless the app's stack declaration switches audit off, PROJECT-LINT-4), and release images carry an SBOM and provenance.
+data:
+  code: "HFS_DEPENDABOT_MISSING"
+  failureCodes: ["HFS_DEPENDABOT_MISSING", "HFS_AUDIT_STEP_MISSING", "HFS_SBOM_MISSING", "AUDIT_HIGH", "AUDIT_EXCEPTION_INVALID", "AUDIT_EXCEPTION_EXPIRED", "AUDIT_EXCEPTION_TOO_LONG", "AUDIT_EXCEPTION_FIX_AVAILABLE", "AUDIT_EXCEPTION_UNUSED", "AUDIT_EXCEPTION_ACTIVE", "AUDIT_REPORT_UNREADABLE"]
+  enforcers:
+    - {kind: hfs, id: supply-chain, at: scripts/hfs/rules/supply-chain.mjs}
+  covers: repo/hfs-dependabot-missing

@@ -1,0 +1,9 @@
+ask: What does HFS_IMPORTS_FIRST require?
+answer: 'Every import of a module comes before its other statements: the directive prologue first, then every import (an `import x = require("y")` counts as one), then the code. A module compiled to CommonJS keeps source order, so a statement above an import reads its binding before it exists. The fix moves the imports up and never moves another statement.'
+data:
+  code: "HFS_IMPORTS_FIRST"
+  failureCodes: ["HFS_IMPORTS_FIRST"]
+  enforcers:
+    - {kind: eslint-be, id: imports-first}
+    - {kind: eslint-fe, id: imports-first}
+  covers: code/hfs-imports-first

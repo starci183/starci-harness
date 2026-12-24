@@ -1,0 +1,11 @@
+ask: Which enforcers report the codes of several rules?
+data:
+  sharedEnforcers:
+    "eslint-be:infra-import-owner": "one rule over the ruleParams.be.infraOwners table: each library row reports its own rule's code (R90 the infrastructure libraries, R328 the identity libraries, R331 the S3 libraries)"
+    "hfs:monorepo": "one module of the monorepo shape that reports each rule's own code"
+    "hfs:cli": "one module of the cli feature that reports each rule's own code"
+    "hfs:docker": "one module of the Docker files that reports each rule's own code"
+    "hfs:supply-chain": "one module of the supply chain that reports each rule's own code"
+    "hfs:stacks-release": "one module of the release declaration that reports each rule's own code"
+    "hfs:ci-custody": "one module of CI custody that reports each rule's own code"
+    "hfs:stacks-local": "one module of the local stack declaration that reports each rule's own code"

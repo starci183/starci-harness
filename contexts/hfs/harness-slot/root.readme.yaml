@@ -1,0 +1,7 @@
+ask: What does harness slot root.readme hold?
+data:
+  order: 160
+  path: README.md
+  presence: required
+  holds: what the harness is, how it works, how to install it, the verb groups and CI
+  rule: update/rule/one-home

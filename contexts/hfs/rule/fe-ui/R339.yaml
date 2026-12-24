@@ -1,0 +1,9 @@
+ask: What does FE_ILLUSTRATION_ASSET_SLOT_MISSING require?
+answer: Every Grammar Illustration names its assetSlot (a non-empty value), tying the rendered art to the asset workflow's request; an element with a spread attribute is not judged.
+data:
+
+  code: "FE_ILLUSTRATION_ASSET_SLOT_MISSING"
+  failureCodes: ["FE_ILLUSTRATION_ASSET_SLOT_MISSING"]
+  enforcers:
+    - {kind: eslint-grammar, id: illustration-asset-slot-required}
+  covers: code/fe-illustration-asset-slot-missing

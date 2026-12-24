@@ -1,0 +1,10 @@
+ask: What does DB_MIGRATION_PATH require?
+answer: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`, the grants files `db/grants/<name>.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375). A listed database function the back end calls by name is created by an active migration.
+data:
+
+  code: "DB_MIGRATION_PATH"
+  failureCodes: ["DB_MIGRATION_PATH", "DB_FUNCTION_MISSING"]
+  enforcers:
+    - {kind: hfs, id: db-path, at: scripts/hfs/rules/database.mjs}
+    - {kind: hfs, id: db-function-created, at: scripts/hfs/rules/database-functions.mjs}
+  covers: repo/db-migration-path

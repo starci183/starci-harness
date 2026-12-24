@@ -1,0 +1,8 @@
+ask: What does HFS_COVERAGE_SCOPE_DRIFT require?
+answer: The back-end coverage scope is derived once from the slot manifest (its coverage fields, logic roles and the logic files slots declare), and the jest, Sonar and Codecov configurations are its render.
+data:
+  code: "HFS_COVERAGE_SCOPE_DRIFT"
+  failureCodes: ["HFS_COVERAGE_SCOPE_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: coverage-scope-drift, at: packages/hfs/managed/managed.mjs}
+  covers: repo/hfs-coverage-scope-drift

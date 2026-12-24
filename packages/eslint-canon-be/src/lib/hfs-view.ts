@@ -1,7 +1,7 @@
 /**
  * The shapes of the HFS view `runtime/scripts/hfs/view.mjs` builds (a bundled copy of @starci/hfs's runtime, untyped JavaScript):
  * the frozen object a lint factory puts in `settings.starci.hfs` and every path-scoped rule reads. The shapes are the slot
- * manifest's (`runtime/knowledge/hfs/slots.yaml`) as this package reads them; this module is emitted, so the published
+ * manifest's (`runtime/contexts/hfs/slot`) as this package reads them; this module is emitted, so the published
  * declarations of `loadHfs` and `starciBeConfig` name a declared type.
  */
 /** One app of a side (`hfs.json` sides.<side>.apps). */

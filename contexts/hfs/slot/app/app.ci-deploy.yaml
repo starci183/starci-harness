@@ -1,0 +1,11 @@
+ask: What does slot app.ci-deploy hold?
+data:
+  order: 270
+  profiles: [app]
+  # Product-owned delivery workflows; the literal app.ci-db path remains the managed database workflow's more specific slot.
+  path: ".github/workflows/<app>-deploy.yml"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET]

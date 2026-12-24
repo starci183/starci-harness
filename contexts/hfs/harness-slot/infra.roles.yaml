@@ -1,0 +1,9 @@
+ask: What does harness slot infra.roles hold?
+data:
+
+  # --- machine rules: infra/ and the data of contexts/
+  order: 410
+  path: infra/roles.yaml
+  presence: required
+  holds: the roles a machine can host and the services each turns on, as data cli/src/core/services/host-roles.ts validates
+  rule: update/rule/data

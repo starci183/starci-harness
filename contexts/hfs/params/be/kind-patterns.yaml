@@ -1,0 +1,13 @@
+ask: Which kindPatterns parameters do the be rules read?
+data:
+  # BE_KIND_DECLARATION: the patterns an app that uses a trigger kind declares in hfs.json sides.be.patterns; the platform capabilities of those
+  # patterns (the slots of tier platform that name the pattern) must exist.
+  kindPatterns:
+    api: []
+    webhooks: []
+    realtime: []
+    saga: [saga]
+    reactors: [event-bus]
+    jobs: [fenced-job, queue]
+    cli: []
+    client-cli: []

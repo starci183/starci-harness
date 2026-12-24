@@ -1,0 +1,8 @@
+ask: What does BE_SERVICE_ISOLATION require?
+answer: A service app imports no file of a sibling service app; services meet only through the `be/src` libraries and the wire.
+data:
+  code: "BE_SERVICE_ISOLATION"
+  failureCodes: ["BE_SERVICE_ISOLATION"]
+  enforcers:
+    - {kind: eslint-be, id: service-isolation}
+  covers: code/be-service-isolation

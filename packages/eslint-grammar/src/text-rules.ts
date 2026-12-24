@@ -66,7 +66,7 @@ const meaningful = (children: readonly TSESTree.JSXChild[]): TSESTree.JSXChild[]
 const textInlineOnly: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R357: Text holds a run of words; a block component inside it is refused.", url: "knowledge/hfs/rules.yaml#R357" },
+    docs: { description: "R357: Text holds a run of words; a block component inside it is refused.", url: "contexts/hfs/rule#R357" },
     schema: [],
     messages: { block: "`{{name}}` is a block, and `Text` is a run of words: a block inside it is a layout drawn in a paragraph. Close the `Text` and place the block beside it, or use the component that owns that layout." },
   },
@@ -90,7 +90,7 @@ const textInlineOnly: Rule.RuleModule = defineRule({
 const noTextHeading: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R358: a strong Text alone heading a group of blocks is a hand heading.", url: "knowledge/hfs/rules.yaml#R358" },
+    docs: { description: "R358: a strong Text alone heading a group of blocks is a hand heading.", url: "contexts/hfs/rule#R358" },
     schema: [],
     messages: { heading: "This strong `Text` only titles the blocks that follow it, which is a heading written by hand: it has no level in the outline and each page spaces it differently. Give the group a `Section` title, a card `label`, or `Heading`." },
   },
@@ -114,7 +114,7 @@ type FunctionLike = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression |
 const oneHighlightPerRender: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R359: a render states one highlighted thing; a second isHighlight is refused.", url: "knowledge/hfs/rules.yaml#R359" },
+    docs: { description: "R359: a render states one highlighted thing; a second isHighlight is refused.", url: "contexts/hfs/rule#R359" },
     schema: [],
     messages: { second: "A second `isHighlight` in one render: when two things are highlighted neither is, and the eye has no first place to land. Keep the one that matters now and give the other its plain state." },
   },
@@ -154,7 +154,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "one-highlight-per-render": oneHighlightPerRender,
 }
 
-defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R357")
+defineFamilyRules(rules, "contexts/hfs/rule#R357")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

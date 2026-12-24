@@ -1,0 +1,8 @@
+ask: What does HFS_WORKFLOW_CONTEXT require?
+answer: GitHub Actions expressions use only contexts available at their workflow key.
+data:
+  code: "HFS_WORKFLOW_CONTEXT"
+  failureCodes: ["HFS_WORKFLOW_CONTEXT"]
+  enforcers:
+    - {kind: hfs, id: workflow-contexts, at: scripts/hfs/rules/workflow-contexts.mjs}
+  covers: repo/hfs-workflow-context

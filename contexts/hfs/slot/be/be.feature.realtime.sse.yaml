@@ -1,0 +1,15 @@
+ask: What does slot be.feature.realtime.sse hold?
+data:
+  order: 1250
+  profiles: [be]
+  path: "src/features/realtime/<channel>/transport/sse/"
+  presence: opt-in # a server-sent-events door: one @Sse method, the default door for one-way push
+  pattern: realtime
+  tracked: tracked
+  tier: feature
+  requires: ["<channel>-sse.module.ts", "<channel>.controller.ts", "<channel>.controller.spec.ts"]
+  allows: ["<channel>-sse.module.ts", "<channel>-sse.module-definition.ts", "<channel>-sse.options.ts", "<channel>.controller.ts", "<channel>.controller.spec.ts"]
+  tests: unit-beside # the door's own spec beside the door (an SSE controller has no service of its own)
+  coverage: none
+  composedBy: [api]
+  rules: [BE_REALTIME_SHAPE, BE_REALTIME_WRITES, BE_REALTIME_TOPIC_SCOPE, BE_DEFAULT_DENY, BE_REST_DOOR_EVIDENCE]

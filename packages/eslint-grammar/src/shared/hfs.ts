@@ -4,7 +4,7 @@
  * A consuming `eslint.config.mjs` is the managed one-liner `export default starciFeConfig({ hfs: loadHfs(import.meta.url) })`.
  * The config lives in the fe/ side folder of an app; `loadHfs` finds the app-root `hfs.json` one level up and gives every file
  * linted under that folder the view of the fe side (paths relative to fe/), with the slot manifest this package ships in
- * `runtime/` (a byte copy of the runtime's `knowledge/hfs/slots.yaml`, `scripts/hfs/slots.mjs` and
+ * `runtime/` (a byte copy of the runtime's `contexts/hfs/slot`, `scripts/hfs/slots.mjs` and
  * `scripts/hfs/view.mjs`, refreshed by `scripts/hfs/sync-runtime.mjs`), and returns the view the factory puts
  * in `settings.starci.hfs`.
  *

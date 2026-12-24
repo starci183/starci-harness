@@ -1,0 +1,8 @@
+ask: What does LINT_NEW_CODE_FINDING require?
+answer: "On a branch whose profile reports lint or sonar, a profile lowers old debt only and never new code: an ESLint error finding on a line the branch changed since its merge-base with main (the diff the Sonar new-code prediction reads) is a blocking LINT_NEW_CODE_FINDING at any count while a finding on an untouched line stays report-only, and the predicted new-code coverage of the changed lines below the minimum `newCode.coverage.minPercent` of the Sonar gate main enforces is a blocking COVERAGE_NEW_CODE_BELOW; the Sonar server's quality gate and the Codecov upload stay report-only, the lint ratchet (R379) stays, and main always runs the full gate."
+data:
+  code: "LINT_NEW_CODE_FINDING"
+  failureCodes: ["LINT_NEW_CODE_FINDING", "COVERAGE_NEW_CODE_BELOW"]
+  enforcers:
+    - {kind: hfs, id: new-code, at: cache/new-code.mjs}
+  covers: repo/lint-new-code-finding

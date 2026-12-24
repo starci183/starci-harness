@@ -1,0 +1,8 @@
+ask: What does BE_WEBHOOK_UNVERIFIED require?
+answer: A webhook POST starts with an unconditional signature or domain verification before any other work, and an optional GET challenge echoes only its verifier's result.
+data:
+  code: "BE_WEBHOOK_UNVERIFIED"
+  failureCodes: ["BE_WEBHOOK_UNVERIFIED"]
+  enforcers:
+    - {kind: eslint-be, id: webhook-verify-first}
+  covers: code/be-webhook-unverified

@@ -1,0 +1,15 @@
+ask: What does slot be.projections hold?
+data:
+  order: 1460
+  profiles: [be]
+  path: "src/modules/projections/<name>/"
+  presence: opt-in
+  pattern: projection # a read model: only its projection writes its table; recompute is idempotent and replayable; readers use get*
+  tracked: tracked
+  tier: projections
+  owner: true
+  requires: [index.ts, "<name>.module.ts", "<name>.projection.ts"]
+  allows: [index.ts, "<name>.module.ts", "<name>.module-definition.ts", "<name>.options.ts", "<name>.projection.ts", "<name>.contracts.ts", persistence/]
+  tests: unit-beside # a measured slot: <name>.projection.spec.ts beside its projection is legal (the file owes its coverage bar per file; a spec of its own is optional)
+  coverage: required
+  rules: [BE_PROJECTION_WRITE_OWNER, BE_PROJECTION_SHAPE, BE_TIER_DIRECTION, BE_CONTEXT_COUPLING]

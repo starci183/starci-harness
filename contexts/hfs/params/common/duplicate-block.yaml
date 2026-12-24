@@ -1,0 +1,5 @@
+ask: Which duplicateBlock parameters do the common rules read?
+data:
+  # R21 HFS_DUPLICATE_CODE: the one threshold of duplicate code of both sides (the architecture machine reads it here;
+  # no other file states it): a token-normalised block of at least `lines` source lines and `tokens` tokens that appears twice.
+  duplicateBlock: {lines: 8, tokens: 60}

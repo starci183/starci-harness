@@ -1,0 +1,10 @@
+ask: What does slot repo.worktrees hold?
+data:
+  order: 940
+  profiles: [be, fe]
+  path: "{.worktrees/,worktrees/,.starcistacks/worktrees/}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "<lanes root>/<project>/<lane>/ (outside every repository)"

@@ -1,0 +1,8 @@
+ask: What does HFS_TEXT_CORRUPT require?
+answer: Every message catalog and locale file is valid UTF-8 and carries no lossy re-encode marks.
+data:
+  code: "HFS_TEXT_CORRUPT"
+  failureCodes: ["HFS_TEXT_CORRUPT"]
+  enforcers:
+    - {kind: hfs, id: text-integrity, at: scripts/hfs/rules/text-integrity.mjs}
+  covers: repo/hfs-text-corrupt

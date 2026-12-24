@@ -1,0 +1,8 @@
+ask: What does HFS_PROJECT_CHECK_FAILED require?
+answer: The checks step runs the programs in ext/manifest.json checks when selected by the full HFS gate and enabled by the app. Each entry declares a unique kebab-case id, a unique run path (ext/rules/project/<id>.mts, with ext/hfs/project/<id>.mts and ext/checks/<name>.mts accepted for API 1) and why it runs. R381 validates the declaration and file. Node runs each program from the app root through the heavy governor. A missing program or unsuccessful exit blocks with HFS_PROJECT_CHECK_FAILED. Reuse requires declared tracked reads, resolved optional refs and an unchanged verdict key (PROJECT-LINT-3).
+data:
+  code: "HFS_PROJECT_CHECK_FAILED"
+  failureCodes: ["HFS_PROJECT_CHECK_FAILED"]
+  enforcers:
+    - {kind: hfs, id: project-checks, at: cache/project-checks.mjs}
+  covers: repo/hfs-project-check-failed

@@ -1,0 +1,18 @@
+ask: What does slot fe.hooks hold?
+data:
+  order: 1730
+  profiles: [fe]
+  path: "apps/<app>/src/hooks/<domain>/"
+  presence: optional
+  tracked: tracked
+  tier: hooks
+  owner: true # a domain is an owner: other domains import it through index.ts only
+  requires: [index.ts]
+  # React hooks only; <domain>.shared.ts = sanctioned non-hook helpers; <name>.server.ts = one guest read for the document head and the preview
+  # image of a page (R285), imported by its own path and never through index.ts, which is client code.
+  allows: [index.ts, "use<name>.ts", "<domain>.shared.ts", "*.server.ts"]
+  roles: {entry: index.ts, shared: "<domain>.shared.ts", server: "*.server.ts"}
+  entries: ["*.server.ts"]
+  tests: none
+  budget: {file: 200, barrel: 400, dataHooks: 6, useState: 6} # barrel: index.ts containing only export ... from statements
+  rules: [FE_HOOKS_ARE_HOOKS, FE_TRANSPORT_OWNER]

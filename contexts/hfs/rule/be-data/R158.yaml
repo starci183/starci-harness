@@ -1,0 +1,8 @@
+ask: What does BE_JOB_FENCE_REQUIRED require?
+answer: Every `JobClaims` method that takes a job requires an expected fencing token, no caller casts around it, and a catch around a claims write rethrows.
+data:
+  code: "BE_JOB_FENCE_REQUIRED"
+  failureCodes: ["BE_JOB_FENCE_REQUIRED"]
+  enforcers:
+    - {kind: eslint-be, id: job-fence-required}
+  covers: code/be-job-fence-required

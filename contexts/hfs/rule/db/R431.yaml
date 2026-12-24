@@ -1,0 +1,8 @@
+ask: What does DB_PRIMARY_KEY_SHAPE require?
+answer: "Every table an app creates in its schema has the primary key `id uuid` (DB_PRIMARY_KEY_SHAPE; a natural key is a unique constraint beside it); a one-column foreign key is named `<referenced table singular>_id` or `<role>_<referenced table singular>_id`, or is the table's own `id` when the table shares the key of the row it extends (DB_FOREIGN_KEY_NAME), the singular being a fixed rule set on the last word of the table name with the app's map of irregular plurals, hfs.json `db.singulars`, first; every foreign key has an index, primary key or unique constraint of its table whose leading columns are its columns somewhere in the migration set (DB_FOREIGN_KEY_INDEX). A table hfs.json `db.keyExceptions` lists with a reason is not judged for its key shape or foreign key names. The rule binds every new migration: a migration already on the base unchanged is the backlog, its findings reported as known items, never blocking, and so is a source of a declared reset baseline unchanged from its migration on the base (R213)."
+data:
+  code: "DB_PRIMARY_KEY_SHAPE"
+  failureCodes: ["DB_PRIMARY_KEY_SHAPE", "DB_FOREIGN_KEY_NAME", "DB_FOREIGN_KEY_INDEX"]
+  enforcers:
+    - {kind: hfs, id: db-key-shape, at: scripts/hfs/rules/database-keys.mjs}
+  covers: repo/db-primary-key-shape

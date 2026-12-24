@@ -128,7 +128,7 @@ jobs:
           - gate: secret scan of the whole tree (contexts/lane/data/security.yaml)
             scope: repo
             run: check secrets --all
-          - gate: harness shape (contexts/hfs/harness.yaml)
+          - gate: harness shape (contexts/hfs/harness-slot)
             scope: repo
             run: check shape
           - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/package/stack/pins.yaml)

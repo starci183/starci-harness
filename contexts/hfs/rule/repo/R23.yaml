@@ -1,0 +1,8 @@
+ask: What does HFS_CONTRACT_SNAPSHOT_DRIFT require?
+answer: The be side commits its contract snapshot and it equals the emit; the fe side reads it in place (be/contracts/).
+data:
+  code: "HFS_CONTRACT_SNAPSHOT_DRIFT"
+  failureCodes: ["HFS_CONTRACT_SNAPSHOT_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: contract-snapshot-drift, at: scripts/hfs/rules/contract.mjs}
+  covers: repo/hfs-contract-snapshot-drift

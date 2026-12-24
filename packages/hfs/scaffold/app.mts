@@ -1,5 +1,5 @@
 // starci app scaffold <name> - the first app tree, rendered from its canonical declaration, skeleton and managed targets.
-// The app root and its be/fe sides follow knowledge/hfs/slots.yaml.
+// The app root and its be/fe sides follow contexts/hfs/slot.
 //
 // The skeleton files are written once from templates/<app|be|fe>/skeleton ({{project}}, {{app}} and {{appPascal}} filled). Path
 // variables: a `__app__` folder is written once per app of the side, named after it (on the fe side: once per product app, every

@@ -1,0 +1,13 @@
+ask: What does slot app.package-manifest hold?
+data:
+  order: 30
+  profiles: [app]
+  # The one package.json of the app, at the app root: be's dependencies and every tool, and every script; npm workspaces are
+  # exactly fe/apps/* and fe/packages/* (HFS_MONO_WORKSPACES), each with its own package.json. be has no package.json of its own.
+  path: package.json
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: package-scripts # the `scripts` block only; the rest of the file is the repository's
+  rules: [HFS_PACKAGE_MANAGER_MIXED, HFS_DEP_VERSION_SKEW, HFS_CANON_PIN_DRIFT, HFS_MANAGED_FILE_DRIFT, HFS_MONO_WORKSPACES, HFS_MONO_WORKSPACE_DEP]

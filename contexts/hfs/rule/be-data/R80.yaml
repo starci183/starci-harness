@@ -1,0 +1,8 @@
+ask: What does BE_INBOX_DEDUPE_MISSING require?
+answer: Every service method that takes a delivery first claims its `eventId` on the `Inbox` port (`claim`, or `claimRow` on its `EntityInbox` extension, which inserts the receipt row only for the winning claim) and returns early on a duplicate (`false`, or no receipt id); consumers stay thin doors.
+data:
+  code: "BE_INBOX_DEDUPE_MISSING"
+  failureCodes: ["BE_INBOX_DEDUPE_MISSING"]
+  enforcers:
+    - {kind: eslint-be, id: inbox-dedupe-required}
+  covers: code/be-inbox-dedupe-missing

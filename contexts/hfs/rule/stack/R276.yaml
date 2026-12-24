@@ -1,0 +1,8 @@
+ask: What does STACKS_BACKING_UNDECLARED_STORE require?
+answer: An app runs no database but its own `db` service (the digest-pinned StarCi PostgreSQL image used directly with pgvector for vectors and pgmq for messages), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check.
+data:
+  code: "STACKS_BACKING_UNDECLARED_STORE"
+  failureCodes: ["STACKS_BACKING_UNDECLARED_STORE"]
+  enforcers:
+    - {kind: hfs, id: stacks-backing, at: scripts/hfs/rules/stacks-backing.mjs}
+  covers: repo/stacks-backing-undeclared-store

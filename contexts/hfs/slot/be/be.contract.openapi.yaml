@@ -1,0 +1,12 @@
+ask: What does slot be.contract.openapi hold?
+data:
+  order: 980
+  profiles: [be]
+  path: "contracts/<app>/openapi.json"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: emitted by `npm run contract:emit` (generated, never written by hand) from the app's typed operation table `apps/<app>/src/operations.ts` (canon BE-OPERATIONS-1), or, for an app whose contract is rest, from its controllers and the head `apps/<app>/src/openapi.ts` (BE-TRANSPORT-4); CI fails when the emitted file differs
+  rules: [HFS_CONTRACT_SNAPSHOT_DRIFT, BE_REST_OPERATION_ID, BE_REST_UNTYPED, BE_REST_ERROR_SHAPE, BE_REST_SECURITY]

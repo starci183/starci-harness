@@ -1,0 +1,11 @@
+ask: What does BE_AUTH_JWT_OWN_JWKS require?
+answer: A back-end principal comes only from the app's own access token, verified by @starci/auth (EdDSA pinned, issuer and audience checked, a local key set that may hold several keys), never from a remote JWKS, a token decoded without its signature check, a jwtVerify call in the app or a body claim.
+data:
+
+  code: "BE_AUTH_JWT_OWN_JWKS"
+  failureCodes: ["BE_AUTH_JWT_OWN_JWKS"]
+  enforcers:
+    - {kind: machine, id: own-jwks-principal, at: scripts/hfs/architecture/identity.mjs}
+    - {kind: eslint-be, id: own-jwks-only}
+  covers: split/be-auth-jwt-own-jwks
+  split: eslint-be own-jwks-only reads one source file; the machine own-jwks-principal reads where the principal comes from across the program.

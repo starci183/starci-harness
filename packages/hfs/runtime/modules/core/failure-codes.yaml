@@ -1660,26 +1660,6 @@ CI_STANDARD:
   nextStep_vi: "App: chạy `starci app check` và sửa tay theo nội dung nó in ra cho tới khi CI đúng chuẩn; runtime: sửa workflow theo mục được nêu. Với [no-world-layers]: xóa bước chạy integration/e2e khỏi workflow; muốn chạy thì gọi tay npm run test:e2e trên máy cục bộ."
   kind: check-finding
 
-CI_UPLOAD_NOT_SILENT:
-  title: "Coverage upload can skip or fail silently"
-  title_vi: "Bước tải coverage có thể bị bỏ qua hoặc lỗi mà không báo"
-  meaning_vi: "Một bước codecov/codecov-action trong workflow CI (gốc, ví dụ hoặc template của packages/hfs) không xác thực bằng OIDC (use_oidc: true cùng permissions id-token: write), không đặt fail_ci_if_error: true, có continue-on-error: true, hoặc bị chặn bởi điều kiện đọc một secret hay CODECOV_TOKEN. Khi đó thiếu secret hay tải lỗi chỉ làm bước bị bỏ qua và job vẫn xanh, coverage thôi được báo mà không ai hay."
-  causes_vi:
-    - "Dùng token trong repository secret và đặt điều kiện if theo secret đó"
-    - "Để continue-on-error hoặc quên fail_ci_if_error cho bước tải"
-  nextStep_vi: "Đặt use_oidc: true và fail_ci_if_error: true cho bước, cấp permissions id-token: write cho job, bỏ continue-on-error và điều kiện theo secret, theo nội dung `starci app check` in ra."
-  kind: check-finding
-
-CLI_ONLY_ENTRY:
-  title: "A tracked file runs a runtime script directly"
-  title_vi: "Một file được theo dõi chạy trực tiếp script của runtime"
-  meaning_vi: "Một prompt, tài liệu, skill, file knowledge, cấu hình, CI, hook hoặc đăng ký tác vụ chạy node scripts/..., chạy trực tiếp ui/harness-verbs.mjs hoặc npm run bọc script runtime thay vì starci <group> <verb>."
-  causes_vi:
-    - "Vi phạm luật R201: mọi hành động phải đi qua starci <group> <verb>."
-  nextStep_vi: "Đổi lời gọi thành lệnh starci mà bộ kiểm tra gợi ý; nếu script chưa có verb thì thêm file catalog hoặc khai báo nội bộ trong modules/cli/commands/_internal.yaml."
-  kind: check-finding
-
-
 DB_FUNCTION_MISSING:
   title: "The back end calls a database function no migration creates"
   title_vi: "Back end gọi một hàm database mà không migration nào tạo"
@@ -3002,16 +2982,6 @@ FE_WORLD_OWNER_RENDER_BOUNDARY:
   nextStep_vi: "Tách phần hiển thị sang thành phần thuần và giao cho nó."
   kind: check-finding
 
-GENERATED_UNTRACKED:
-  title: "Tracked path under a generated root"
-  title_vi: "Đường dẫn được git theo dõi dưới một gốc sinh tự động"
-  meaning_vi: "Một tệp được git theo dõi nằm dưới một gốc sinh tự động của ruleParams.runtime.generated (knowledge/hfs/runtime-slots.yaml). Một gốc như vậy chỉ chứa thứ generatedBy của nó ghi ra (scripts/hfs/sync-runtime.mjs cho các bản sao runtime/ của gói) và đã được gitignore, nên index không bao giờ được giữ một bản sao cũ."
-  causes_vi:
-    - "Commit các tệp runtime/ của gói như mã nguồn thay vì để sync-runtime.mjs tái tạo"
-    - "git add -f qua một mục .gitignore"
-  nextStep_vi: "Chạy git rm -r --cached trên gốc sinh tự động đó và giữ mục .gitignore của nó; chỉ generatedBy ghi vào đó."
-  kind: check-finding
-
 HFS_AGENT_DATA_TRACKED:
   title: "The Work in `.starcistacks/` holds product records only"
   title_vi: "Dữ liệu của agent bị track"
@@ -3563,7 +3533,7 @@ HFS_COVERAGE_BELOW:
 HFS_COVERAGE_SCOPE_DRIFT:
   title: "A file states a coverage scope the slot manifest does not derive"
   title_vi: "Tệp nêu phạm vi độ phủ khác với phạm vi suy ra từ slot manifest"
-  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong knowledge/hfs/slots.yaml cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
+  meaning_vi: "Phạm vi độ phủ (những tệp nào bị đo 100% từng tệp) chỉ có một nguồn: trường `coverage: required|none` của từng slot be trong contexts/hfs/slot cùng ruleParams.be.logicRoles, qua scripts/hfs/coverage-scope.mjs. Ba nơi dùng phạm vi đó đều theo template: be/jest.config.js (ngưỡng từng tệp), dòng sonar.coverage.exclusions của sonar-project.properties và codecov.yml (đường dẫn cùng các component theo từng service app và platform). `<detail>` nêu tệp đã lệch khỏi bản sinh; không ai được sửa tay phạm vi này."
   causes_vi:
     - "Sửa tay be/jest.config.js, codecov.yml hoặc dòng sonar.coverage.exclusions để đo ít tệp hơn hoặc thêm ngoại lệ"
     - "Đổi trường coverage của slot hoặc ruleParams.be.logicRoles nhưng chưa sửa các tệp theo `starci app check`"
@@ -3734,13 +3704,13 @@ HFS_DOC_RULE_UNKNOWN:
   meaning_vi: "Mã R được dẫn không có trong catalog luật HFS hiện hành của runtime."
   causes_vi:
     - "Dẫn sai mã luật hoặc dùng mã chưa được đăng ký theo luật R270."
-  nextStep_vi: "Dùng đúng mã luật hiện có trong knowledge/hfs/rules.yaml và cập nhật đoạn tài liệu liên quan."
+  nextStep_vi: "Dùng đúng mã luật hiện có trong contexts/hfs/rule và cập nhật đoạn tài liệu liên quan."
   kind: check-finding
 
 HFS_DUPLICATE_CODE:
   title: "Duplicated code block"
   title_vi: "Mã trùng lặp"
-  meaning_vi: "Một đoạn mã (bỏ qua khác biệt về tên biến và giá trị chữ hoặc số) xuất hiện hai lần trong mã sản phẩm: ở hai chủ sở hữu, ở hai tệp của một chủ sở hữu, hoặc hai lần trong một tệp. Ngưỡng số dòng và số token là một định nghĩa duy nhất trong ruleParams.<profile>.duplicateBlock của knowledge/hfs/slots.yaml; lời nhắn của bộ kiểm tra ghi rõ ngưỡng và hai vị trí."
+  meaning_vi: "Một đoạn mã (bỏ qua khác biệt về tên biến và giá trị chữ hoặc số) xuất hiện hai lần trong mã sản phẩm: ở hai chủ sở hữu, ở hai tệp của một chủ sở hữu, hoặc hai lần trong một tệp. Ngưỡng số dòng và số token là một định nghĩa duy nhất trong ruleParams.<profile>.duplicateBlock của contexts/hfs/slot; lời nhắn của bộ kiểm tra ghi rõ ngưỡng và hai vị trí."
   causes_vi:
     - "Mã mới cần một hàm hỗ trợ đã có ở nơi khác nhưng chép lại thay vì dùng chung"
     - "Hai nơi cùng tự viết một logic giống nhau vì chưa ai đưa nó vào chỗ dùng chung"
@@ -4089,12 +4059,12 @@ HFS_MANAGED_FILE_DRIFT:
 HFS_MANIFEST_INVALID:
   title: "HFS slot manifest invalid"
   title_vi: "Bảng kê ô HFS sai định dạng"
-  meaning_vi: "Tệp knowledge/hfs/slots.yaml của bộ chạy không đọc được hoặc vi phạm lược đồ của nó, nên mọi kiểm tra HFS bị từ chối chứ không chạy trên một bảng kê hỏng."
+  meaning_vi: "Tệp contexts/hfs/slot của bộ chạy không đọc được hoặc vi phạm lược đồ của nó, nên mọi kiểm tra HFS bị từ chối chứ không chạy trên một bảng kê hỏng."
   causes_vi:
     - "Một ô thiếu trường bắt buộc, dùng giá trị ngoài danh sách cho phép hoặc trùng mã với ô khác"
     - "Ma trận hướng import nhắc tới một tầng không tồn tại"
     - "Hai ô cùng khai một mẫu đường dẫn, hoặc một ô đã ngừng dùng mà không chỉ ra ô kế nhiệm"
-  nextStep_vi: "Đây là lỗi của bộ chạy, không phải của sản phẩm; người bảo trì HFS sửa knowledge/hfs/slots.yaml qua một nhánh đã được duyệt, sản phẩm không tự sửa."
+  nextStep_vi: "Đây là lỗi của bộ chạy, không phải của sản phẩm; người bảo trì HFS sửa contexts/hfs/slot qua một nhánh đã được duyệt, sản phẩm không tự sửa."
   kind: check-finding
 
 HFS_MANIFEST_MAJOR_MISMATCH:
@@ -4468,7 +4438,7 @@ HFS_SLOT_UNDECLARED:
   title_vi: "Đường dẫn không thuộc ô nào"
   meaning_vi: "Một tệp hoặc thư mục trong kho không thuộc ô nào trong bảng kê; mọi đường dẫn được theo dõi phải khớp đúng một ô. Bộ kiểm tra báo kèm ô gần nhất để biết tệp lẽ ra thuộc đâu."
   causes_vi:
-    - "Vi phạm luật R01: mọi path được track phải khớp đúng một slot trong `knowledge/hfs/slots.yaml` (thay allowlist gốc)."
+    - "Vi phạm luật R01: mọi path được track phải khớp đúng một slot trong `contexts/hfs/slot` (thay allowlist gốc)."
     - "Tệp đặt sai chỗ, ví dụ một tệp không phải *.e2e-spec.ts nằm trong thư mục kiểm thử e2e"
     - "Thư mục do kho tự đặt ở gốc hoặc trong src mà HFS không có ô cho nó"
     - "Tên tệp hoặc thư mục viết sai so với mẫu của ô gần nhất"
@@ -4881,16 +4851,6 @@ HFS_WORK_IN_FE:
   nextStep_vi: "Bộ kiểm kiến trúc từ chối; chuyển hồ sơ về .starcistacks ở gốc app rồi chạy lại."
   kind: check-finding
 
-RELEASE_NOTES:
-  title: "Release tag without finished release notes"
-  title_vi: "Tag phát hành chưa có ghi chú phát hành hoàn chỉnh"
-  meaning_vi: "HEAD mang tag phát hành v<phiên bản> nhưng CHANGELOG.md không có mục ## [<phiên bản>], hoặc mục đó còn TODO, PENDING, TBD hay dấu in preparation. Thông điệp của tag và GitHub Release chính là mục này nên không được cắt tag khi nó chưa xong."
-  causes_vi:
-    - "Tạo tag trước khi viết xong mục CHANGELOG"
-    - "Còn sót dấu PENDING hoặc TBD của lane chưa land"
-  nextStep_vi: "Hoàn tất mục CHANGELOG của phiên bản (xóa mọi dấu TODO, PENDING, TBD), commit rồi mới tạo lại tag chú thích trên commit phát hành; không dời hay xóa tag đã đẩy."
-  kind: check-finding
-
 RIGHTS_PUSH_NOT_RELEASE:
   title: "Pre-push gate refused the push"
   title_vi: "Cổng pre-push từ chối lần đẩy"
@@ -4902,29 +4862,6 @@ RIGHTS_PUSH_NOT_RELEASE:
     - "Đẩy thẻ v* không phải thẻ annotated"
   nextStep_vi: "Gỡ hoặc mã hóa ứng viên bí mật, fetch main rồi đẩy lại bằng starci release push; thẻ thì tạo bằng git tag -a trên commit đã lên main."
   kind: verb-refusal
-
-RT_LOOSENING_STATE:
-  title: "The tree holds a loosened gate"
-  title_vi: "Cây mã đang giữ một cổng kiểm bị nới lỏng"
-  meaning_vi: "Cây mã hiện tại có một cách bỏ qua kiểm tra (chú thích tắt luật, bỏ qua kiểu hoặc độ phủ, test bị bỏ qua hoặc chỉ chạy một phần, lỗi bị nuốt trong script hay workflow), một mục ignore hoặc exclude mà canon không sinh ra và bảng design-truths không cho phép, một ngưỡng bị hạ, một công tắc nới lỏng, một luật bị tắt, hoặc một tệp ngoại lệ không có trong bảng. Kiểm tra đọc trạng thái cây, không đọc lịch sử; không có phê duyệt nào cho nới lỏng đi qua, kể cả của chủ."
-  causes_vi:
-    - "Một lane thêm chú thích tắt luật, bỏ qua test hoặc nuốt lỗi để workflow chạy qua"
-    - "Một mục ignore, exclude hoặc ngưỡng độ phủ bị sửa tay thay vì sinh từ canon"
-    - "Một tệp allowlist, approval hoặc baseline được thêm mà bảng design-truths không liệt kê"
-  nextStep_vi: "Sửa nguyên nhân để kiểm tra được thỏa rồi xoá phần nới lỏng; một ngoại lệ có thật chỉ vào được knowledge/hfs/design-truths.yaml bằng quyết định của chủ."
-  owner: owner
-  kind: check-finding
-
-RT_SECRET_TRACKED:
-  title: "A secret is tracked in the public runtime repository"
-  title_vi: "Một bí mật được theo dõi trong repository runtime công khai"
-  meaning_vi: "Một tệp *.enc hoặc secret.env/.env được git theo dõi trong repository runtime, vốn là public và không giữ vật liệu bí mật nào, kể cả bản mã hóa. Mọi bí mật của máy chủ nằm trong .claude/secret.env chưa theo dõi, chỉ đọc qua engine/secrets.mjs; các tên được liệt kê trong secret.env.example."
-  causes_vi:
-    - "Một bí mật mới được niêm phong và commit thay vì thêm tên vào secret.env"
-    - "Tệp bí mật bị gitignore sót nên bị git add"
-  nextStep_vi: "git rm tệp, thêm tên biến vào secret.env.example và danh mục env, owner đặt giá trị vào secret.env; bản mã hóa đã nằm trong lịch sử git chỉ mất khi xoay (rotate) bí mật."
-  owner: owner
-  kind: check-finding
 
 SCAN_SMELL:
   title: "Code carries a smell SonarCloud measures"
@@ -4949,7 +4886,7 @@ SEALED_CUSTODY_LOCATION:
   nextStep_vi: "Đây là lỗi bị từ chối; sửa custody.sealed thành .starcistacks/<môi-trường>/secrets/<slug>.enc và chuyển tệp mã hoá (nếu có) tới đó bằng git mv, không đọc nội dung."
   kind: check-finding
 
-# --- HFS rule catalog (knowledge/hfs/rules.yaml): one code per rule, from R01 up ---
+# --- HFS rule catalog (contexts/hfs/rule): one code per rule, from R01 up ---
 
 STACKS_LOCAL_CONFIG_INVALID:
   title: "The dev environment declaration of an app (local block, runnable dev environment, base port layout) is not coherent"

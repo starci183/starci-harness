@@ -1,0 +1,8 @@
+ask: What does BE_EVENT_CLASS_CONTRACT require?
+answer: Every typed event class under `be/src/modules/events/<service>/` matches an entry of the vendored `events.json` contract by name and version, and every contract entry has its class.
+data:
+  code: "BE_EVENT_CLASS_CONTRACT"
+  failureCodes: ["BE_EVENT_CLASS_CONTRACT"]
+  enforcers:
+    - {kind: hfs, id: event-class-contract, at: scripts/hfs/rules/event-bus.mjs}
+  covers: repo/be-event-class-contract

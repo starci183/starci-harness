@@ -1,0 +1,9 @@
+ask: What does BE_TEST_ROW_BY_BUILDER require?
+answer: A spec never hand-builds rows through SQL or EntityManager writes; rows come from the area's builder.
+data:
+  code: "BE_TEST_ROW_BY_BUILDER"
+  failureCodes: ["BE_TEST_ROW_BY_BUILDER"]
+  enforcers:
+    - {kind: eslint-be, id: spec-no-raw-insert}
+    - {kind: eslint-be, id: spec-no-repeated-row-literal}
+  covers: code/be-test-row-by-builder

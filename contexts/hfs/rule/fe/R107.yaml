@@ -1,0 +1,8 @@
+ask: What does FE_COOKIE_ATTRIBUTES require?
+answer: A cookie the front end writes states `httpOnly` literally, carries `secure` and has `sameSite` `lax` or `strict`.
+data:
+  code: "FE_COOKIE_ATTRIBUTES"
+  failureCodes: ["FE_COOKIE_ATTRIBUTES"]
+  enforcers:
+    - {kind: eslint-fe, id: response-cookie-attributes}
+  covers: code/fe-cookie-attributes

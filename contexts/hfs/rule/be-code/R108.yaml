@@ -1,0 +1,8 @@
+ask: What does BE_ERROR_CAUSE_DROPPED require?
+answer: A `throw` escaping a `catch` rethrows the caught value or carries it as the new error's `cause`.
+data:
+  code: "BE_ERROR_CAUSE_DROPPED"
+  failureCodes: ["BE_ERROR_CAUSE_DROPPED"]
+  enforcers:
+    - {kind: eslint-be, id: replacement-throw-carries-cause}
+  covers: code/be-error-cause-dropped

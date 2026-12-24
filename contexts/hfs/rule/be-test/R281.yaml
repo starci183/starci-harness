@@ -1,0 +1,14 @@
+ask: What does BE_SPEC_FORM_ALL_ROLES require?
+answer: Every declared logic role has a unit spec in the canon form, its subject obtained from a compiled testing module, except value roles whose spec parses the value directly.
+data:
+  code: "BE_SPEC_FORM_ALL_ROLES"
+  failureCodes: ["BE_SPEC_FORM_ALL_ROLES"]
+  enforcers:
+    - {kind: eslint-be, id: spec-builds-with-testing-module}
+    - {kind: eslint-be, id: spec-no-new-subject}
+    - {kind: eslint-be, id: spec-module-definition-only-providers}
+    - {kind: eslint-be, id: spec-no-module-mock}
+    - {kind: eslint-be, id: spec-behavior-assertion}
+    - {kind: eslint-be, id: spec-infra-double-from-kit}
+    - {kind: eslint-be, id: spec-exact-values}
+  covers: code/be-spec-form-all-roles

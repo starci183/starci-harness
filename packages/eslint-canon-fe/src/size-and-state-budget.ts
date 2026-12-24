@@ -39,7 +39,7 @@ const slotField = (context: AnyContext, id: string, field: string): unknown => {
 }
 
 /**
- * The budget the slot of the linted file states (`budget` in knowledge/hfs/slots.yaml), or an empty one when no slot owns the file
+ * The budget the slot of the linted file states (`budget` in contexts/hfs/slot), or an empty one when no slot owns the file
  * or the slot states none. The numbers live in the manifest only: a rule that kept its own copy would drift from it.
  */
 const budgetOf = (context: AnyContext): Readonly<Record<string, unknown>> => {

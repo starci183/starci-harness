@@ -1,0 +1,8 @@
+ask: What does ENV_VALUE_SHAPE require?
+answer: Every stored environment value parses as the type its `EnvSource` reader declares, verified without revealing values.
+data:
+  code: "ENV_VALUE_SHAPE"
+  failureCodes: ["ENV_VALUE_SHAPE"]
+  enforcers:
+    - {kind: hfs, id: env-value-shape, at: scripts/hfs/rules/env-value-shape.mjs}
+  covers: repo/env-value-shape

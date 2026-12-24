@@ -1,0 +1,8 @@
+ask: What does FE_NAVBAR_CONTROL_SIZE require?
+answer: Navbar controls share one height and icons one size per region from the selected Grammar scale.
+data:
+  code: "FE_NAVBAR_CONTROL_SIZE"
+  failureCodes: ["FE_NAVBAR_CONTROL_SIZE"]
+  enforcers:
+    - {kind: eslint-grammar, id: navbar-control-size}
+  covers: code/fe-navbar-control-size

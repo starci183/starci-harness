@@ -1,0 +1,22 @@
+ask: Which schema and version is the rule catalog?
+data:
+  # contexts/hfs/rule - the machine-readable catalog of the HFS rules (count the rules, never type the count).
+  #
+  # One entry per rule: its id, its finding code, the law in one line, how a violation is fixed
+  # (`kinds`), the gates it runs at, the failure codes it reports, and every enforcer that judges it. The prose of each
+  # rule is knowledge/hfs/README.md (section 12 lists the same ids and codes); this file is the data behind it. Read it only
+  # through scripts/hfs/slots.mjs (loadRuleCatalog, rules); its shape is modules/schemas/hfs-rules.schema.yaml.
+  #
+  # An enforcer is a check that exists or one still owed. `status: planned` marks one owed: the architecture machine, the
+  # hfs CLI, stylelint and Sonar lanes fill them, and the entry's `status` is removed the day the check ships (the check
+  # refuses a planned enforcer that already exists). An existing eslint enforcer is a rule id of the plugin
+  # the backend, universal frontend or selected Grammar family lint package; an existing machine, hfs or work-validate enforcer names the file
+  # (`at`) that emits one of the rule's codes. scripts/checks/check-hfs-rules.mjs holds all of this to the packages, the
+  # scripts and modules/core/failure-codes.yaml.
+  #
+  # Every rule is an error, except the warning-level codes a law names (R389 STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product. The runtime gate
+  # (the StarCi runtime repository judged by knowledge/hfs/runtime-slots.yaml) has exactly one, the shrink-only sections of
+  # modules/kernel/allowlist.yaml, held by RT_ALLOWLIST_SPRAWL. Codes are quoted: the failure-code
+  # scanner reads this file as an emitter of every code it names.
+  schema: starci/hfs-rules
+  version: 3.1.0
