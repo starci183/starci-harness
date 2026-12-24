@@ -122,7 +122,10 @@ test(`HFS_BYPASS_MARKER: the tree rule and the staged guard accept a clean front
 
 test('the pre-commit hook ends on every failing step: the stylelint step cannot be skipped', () => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  const commands = hook.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
+  // A function the steps read their files from is no step of its own; it may only ask git, so no lint hides in it.
+  const FUNCTION = /^\w+\(\) \{\r?\n[^]*?^\}\r?\n/gmu;
+  for (const [body] of hook.matchAll(FUNCTION)) assert.doesNotMatch(body, /\bstarci\b|\bnp[mx]\b|\beslint\b|\bstylelint\b|\bprettier\b|\|\| *(?:true|:)/u);
+  const commands = hook.replace(FUNCTION, '').split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
   const pipelines = commands.join('\n').split(/\n(?=\S)/);
   assert.ok(pipelines.length >= 6, 'the staged guard, eslint per side, stylelint, prettier');
   for (const pipeline of pipelines) assert.match(pipeline, /\|\| exit \$\?\s*$/, `${pipeline.split('\n')[0]} ends the hook when it fails`);

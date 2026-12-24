@@ -172,11 +172,11 @@ void test("npmRun returns a script's output and exit code the same way", async (
 })
 
 void test("both commands declare that a command which does not say its kind needs --kind", () => {
-    const run = (script: string, kind?: string): string | undefined => npmRunVerb.demands?.({ script, kind })
-    const exec = (command: readonly string[], kind?: string): string | undefined => npmExecVerb.demands?.({ command, kind })
-    assert.match(run("codegen") ?? "", /"npm run codegen" does not say what kind of work it is/)
-    assert.match(run("build", "test") ?? "", /is build/)
-    assert.match(run("codegen", "much") ?? "", /--kind takes one of/)
-    assert.match(exec(["playwright", "test"]) ?? "", /"npm exec playwright" does not say/)
-    for (const right of [run("build"), run("codegen", "build"), exec(["node", "--test", "a.js"]), exec(["playwright", "test"], "uat")]) assert.equal(right, undefined)
+    const askedOfRun = (script: string, kind?: string): string | undefined => npmRunVerb.demands?.({ script, kind })
+    const askedOfExec = (command: readonly string[], kind?: string): string | undefined => npmExecVerb.demands?.({ command, kind })
+    assert.match(askedOfRun("codegen") ?? "", /"npm run codegen" does not say what kind of work it is/)
+    assert.match(askedOfRun("build", "test") ?? "", /is build/)
+    assert.match(askedOfRun("codegen", "much") ?? "", /--kind takes one of/)
+    assert.match(askedOfExec(["playwright", "test"]) ?? "", /"npm exec playwright" does not say/)
+    for (const right of [askedOfRun("build"), askedOfRun("codegen", "build"), askedOfExec(["node", "--test", "a.js"]), askedOfExec(["playwright", "test"], "uat")]) assert.equal(right, undefined)
 })
