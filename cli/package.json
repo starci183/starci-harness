@@ -49,6 +49,22 @@
     "packages/jest-preset/README.md",
     "CONTRIBUTING.md"
   ],
+  "starci": {
+    "builtFrom": [
+      ".config.example",
+      "infra",
+      "contexts",
+      "flows",
+      "hooks",
+      "skills",
+      "packages/README.md",
+      "packages/jest-preset/README.md",
+      "packages/hfs/runtime/engine/hfs-source.mjs",
+      "CONTRIBUTING.md",
+      "LICENSE",
+      "README.md"
+    ]
+  },
   "engines": {
     "node": ">=24"
   },
@@ -65,8 +81,8 @@
     "start": "node dist/main.js",
     "prepare": "node -e \"if (require('node:fs').existsSync('src') && !['pack', 'publish'].includes(process.env.npm_command)) require('node:child_process').execSync('npm run build', {stdio: 'inherit'})\"",
     "prepublishOnly": "npm run typecheck && npm run lint",
-    "prepack": "npm run build && node -e \"const fs = require('node:fs'); for (const d of ['.config.example','infra','contexts','flows','hooks','skills','packages/README.md','packages/jest-preset/README.md','packages/hfs/runtime/engine/hfs-source.mjs','CONTRIBUTING.md','LICENSE']) fs.cpSync('../'+d, d, {recursive: true}); if (!fs.existsSync('cli/README.md')) fs.cpSync('README.md', 'cli/README.md'); fs.cpSync('../README.md', 'README.md')\"",
-    "postpack": "node -e \"const fs = require('node:fs'); fs.cpSync('cli/README.md', 'README.md'); for (const d of ['.config.example','infra','contexts','flows','hooks','skills','packages','cli','CONTRIBUTING.md','LICENSE']) fs.rmSync(d, {recursive: true, force: true})\""
+    "prepack": "npm run build && node -e \"const fs = require('node:fs'); if (!fs.existsSync('cli/README.md')) fs.cpSync('README.md', 'cli/README.md'); for (const d of require('./package.json').starci.builtFrom) fs.cpSync('../'+d, d, {recursive: true})\"",
+    "postpack": "node -e \"const fs = require('node:fs'); fs.cpSync('cli/README.md', 'README.md'); for (const d of ['cli', ...require('./package.json').starci.builtFrom.map((d) => d.split('/')[0])]) if (d !== 'README.md') fs.rmSync(d, {recursive: true, force: true})\""
   },
   "dependencies": {
     "@starci/common": "1.0.4",

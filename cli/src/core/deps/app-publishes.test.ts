@@ -14,7 +14,7 @@ import { npmPublishLocalVerb, planOne } from "../../command/npm/publish-local.js
 
 const refusal = (code: string) => (error: unknown) => error instanceof Error && "code" in error && error.code === code
 
-const member = (name: string, dir: string, extra: Partial<WorkspacePackage> = {}): WorkspacePackage => ({ dir: `/app/${dir}`, relativeDir: dir, name, version: "0.1.0", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false, ...extra })
+const member = (name: string, dir: string, extra: Partial<WorkspacePackage> = {}): WorkspacePackage => ({ dir: `/app/${dir}`, relativeDir: dir, name, version: "0.1.0", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false, ...extra })
 
 const all = [
     member("@starci/nivoos-cli", "packages/nivoos-cli", { dependsOn: ["@starci/nivoos-sdk"] }),

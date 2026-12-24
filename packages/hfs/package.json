@@ -15,6 +15,12 @@
     "url": "https://github.com/starci183/starci-harness/issues"
   },
   "private": false,
+  "starci": {
+    "builtFrom": [
+      "contexts/hfs",
+      "contexts/code/fe/folder/framework-pinned.yaml"
+    ]
+  },
   "exports": {
     ".": {
       "types": "./src/main.d.mts",

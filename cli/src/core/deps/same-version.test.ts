@@ -58,7 +58,7 @@ const harnessCheckout = (t: Cleanup): { root: string; pkg: WorkspacePackage } =>
     assert.equal(captureGitSync(["init", "-q", "-b", "main", root], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "add", "."], root).exitCode, 0)
     assert.equal(captureGitSync(["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], root).exitCode, 0)
-    return { root, pkg: { dir, relativeDir: "packages/x", name: "@starci/x", version: "1.2.3", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false } }
+    return { root, pkg: { dir, relativeDir: "packages/x", name: "@starci/x", version: "1.2.3", private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false } }
 }
 
 void test("publish-local plans the committed version, never a -local one, and judges it against npm", async (t) => {

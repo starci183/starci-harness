@@ -333,7 +333,8 @@ void test("the packages a harness hotfix changes are read from its files: packag
     const nodes = devNodes(listPackages(HARNESS))
     assert.deepEqual(consumedPackages(nodes, ["packages/hfs/stack/local-edge.mts"]), ["@starci/hfs"], "hfs is published: the edge probe fix reaches the apps through its dev build")
     assert.deepEqual(consumedPackages(nodes, ["contexts/code/be/cli/client.yaml"]), [], "a rule's wording restarts and syncs no app, though the CLI's tarball carries contexts/")
-    assert.deepEqual(consumedPackages(nodes, ["contexts/hfs/rule/be-app/R156.yaml", "flows/be.yaml", "hooks/end/worktree.yaml", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
+    assert.deepEqual(consumedPackages(nodes, ["contexts/code/fe/folder/about.yaml", "flows/be.yaml", "hooks/end/worktree.yaml", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
+    assert.deepEqual(consumedPackages(nodes, ["contexts/hfs/rule/be-app/R156.yaml"]), ["@starci/hfs"], "hfs ships the catalog it is built from, so the apps get a changed rule")
     assert.deepEqual(consumedPackages(nodes, ["cli/src/main.ts", "contexts/code/be/cli/client.yaml"]), ["starci-harness"], "a CLI change still names the CLI beside a docs file")
 })
 

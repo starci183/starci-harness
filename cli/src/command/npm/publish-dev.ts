@@ -10,7 +10,7 @@ import { captureNpm } from "../../shared/exec.js"
 import { captureGit, isAncestor, refExists, repositoryRoot, resolveSha } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb } from "../../shared/verb.js"
-import { listPackages } from "../../shared/workspace.js"
+import { coveredBy, listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { affectedBy } from "../../core/release/affected.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
@@ -35,9 +35,6 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
  * and the lane pull after a landing installs them into the app's dev checkout. Nothing reaches npm; main and every release stay plain versions.
  */
 
-/** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */
-const CLI_TREES = ["contexts/", "flows/", "hooks/", "infra/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
-
 /** A package of the dev line: published to npm by a release, never private, a folder under packages/ or the CLI. */
 export const shipsOnDevLine = (pkg: Pick<WorkspacePackage, "private" | "relativeDir">): boolean => !pkg.private && (pkg.relativeDir.startsWith("packages/") || pkg.relativeDir === CLI_DIR)
 
@@ -56,6 +53,8 @@ export interface DevNode {
     readonly dir: string
     readonly version: string
     readonly requires: ReadonlySet<string>
+    /** What it is built from outside its folder (workspace.ts WorkspacePackage). */
+    readonly builtFrom: readonly string[]
 }
 
 /**
@@ -67,19 +66,14 @@ export const devNodes = (packages: readonly WorkspacePackage[], dataOf: (pkg: Wo
         const manifest: unknown = JSON.parse(readFileSync(join(pkg.dir, "package.json"), "utf8"))
         const pins = typeof manifest === "object" && manifest !== null ? siblingSpecs(manifest as Record<string, unknown>) : new Map<string, string>()
         const rendered = dataOf(pkg).flatMap((text) => pinDataRows(text).map((row) => row.name)).filter((name) => name !== pkg.name)
-        return { name: pkg.name, dir: pkg.relativeDir, version: pkg.version, requires: new Set([...pins.keys(), ...rendered]) }
+        return { name: pkg.name, dir: pkg.relativeDir, version: pkg.version, requires: new Set([...pins.keys(), ...rendered]), builtFrom: pkg.builtFrom }
     })
 
-/** The dev-line packages owning a changed file: the package whose folder holds it, and the CLI for a tree its tarball carries. Pure. */
+/** The dev-line packages a changed file belongs to: the package whose folder holds it, and each that is built from it (the CLI ships `contexts/`, `flows/` and `hooks/`). Pure. */
 export const changedNodes = (nodes: readonly DevNode[], files: readonly string[]): Set<string> => {
     const changed = new Set<string>()
     for (const file of files) {
-        const owner = nodes.find((node) => file.startsWith(`${node.dir}/`))
-        if (owner !== undefined) changed.add(owner.name)
-        if (CLI_TREES.some((tree) => file === tree || file.startsWith(tree))) {
-            const cli = nodes.find((node) => node.dir === CLI_DIR)
-            if (cli !== undefined) changed.add(cli.name)
-        }
+        for (const node of nodes) if (coveredBy([node.dir], file) || coveredBy(node.builtFrom, file)) changed.add(node.name)
     }
     return changed
 }
@@ -91,11 +85,12 @@ export const isDocsFile = (file: string): boolean => {
 }
 
 /**
- * The dev-line packages the apps consume that `files` change: changedNodes of the files that are not docs or contexts. `packages/hfs/stack/local-edge.mts`
+ * The dev-line packages the apps consume that `files` change: changedNodes of the files that are not docs or contexts, and the
+ * package beside the CLI that is built from one. `packages/hfs/stack/local-edge.mts`
  * names `@starci/hfs`; `contexts/code/be/cli/` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
  */
 export const consumedPackages = (nodes: readonly DevNode[], files: readonly string[]): string[] =>
-    [...changedNodes(nodes, files.filter((file) => !isDocsFile(file)))].toSorted((left, right) => left.localeCompare(right))
+    [...new Set([...changedNodes(nodes, files.filter((file) => !isDocsFile(file))), ...nodes.filter((node) => node.dir !== CLI_DIR && files.some((file) => coveredBy(node.builtFrom, file))).map((node) => node.name)])].toSorted((left, right) => left.localeCompare(right))
 
 /**
  * The closure of a set of changed packages: they, and every package that requires one of the closure, transitively. A dev build of a package is a

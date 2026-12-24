@@ -14,6 +14,7 @@ import { installHazard } from "../dependencies/install-guard.js"
 import { captureGit, git, nulPaths } from "../../shared/git.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
+import { builtFromOf, coveredBy } from "../../shared/workspace.js"
 import { cliPackageName } from "../version.js"
 
 /**
@@ -180,10 +181,30 @@ interface SourceLine {
     readonly line: string
 }
 
-/** The tracked files of a package folder, each with the line its digest holds (see sourceDigest), in digest order. */
+/** The git paths of a package's source: its folder and what its manifest says it is built from, which git counts from the top of the repository. */
+const sourcePaths = (relativeDir: string, manifest: string | undefined): string[] => {
+    let parsed: unknown
+    try {
+        parsed = manifest === undefined ? undefined : JSON.parse(manifest)
+    } catch {
+        parsed = undefined
+    }
+    return [relativeDir, ...builtFromOf(parsed).map((path) => `:(top)${path}`)]
+}
+
+const textOf = (file: string): string | undefined => {
+    try {
+        return readFileSync(file, "utf8")
+    } catch {
+        return undefined
+    }
+}
+
+/** The tracked files of a package's source, each with the line its digest holds (see sourceDigest), in digest order. */
 const sourceLines = async (root: string, relativeDir: string): Promise<SourceLine[]> => {
-    const staged = nulPaths(await git(root, ["ls-files", "-s", "-z", "--", relativeDir]))
-    const modified = new Set(nulPaths(await git(root, ["ls-files", "-m", "-z", "--", relativeDir])))
+    const paths = sourcePaths(relativeDir, textOf(join(root, relativeDir, "package.json")))
+    const staged = nulPaths(await git(root, ["ls-files", "-s", "-z", "--", ...paths]))
+    const modified = new Set(nulPaths(await git(root, ["ls-files", "-m", "-z", "--", ...paths])))
     return staged
         .map((entry) => {
             const tab = entry.indexOf("\t")
@@ -200,7 +221,7 @@ const sourceLines = async (root: string, relativeDir: string): Promise<SourceLin
 }
 
 /**
- * The digest of a package's source: every tracked file of its folder by path and content. A file the work tree holds as git does is named by its blob, so a clean
+ * The digest of a package's source: every tracked file of its folder, and of what it is built from outside it, by path and content. A file the work tree holds as git does is named by its blob, so a clean
  * tree digests to the same value on every host for one commit; a file the work tree changed (or removed) is named by its bytes, so a dirty build never claims
  * the digest of the commit it started from.
  */
@@ -236,19 +257,13 @@ const versionless = (text: string): string => {
 export const contentDigest = async (root: string, relativeDir: string): Promise<string> => {
     const folder = relativeDir.replaceAll("\\", "/").replace(/\/+$/u, "")
     const manifest = `${folder}/package.json`
-    let text: string | undefined
-    try {
-        text = readFileSync(join(root, manifest), "utf8")
-    } catch {
-        text = undefined
-    }
-    return digestContent(folder, await sourceLines(root, relativeDir), text)
+    return digestContent(folder, await sourceLines(root, relativeDir), textOf(join(root, manifest)))
 }
 
 /** The digest of the content lines of a package folder, its manifest's version blanked (contentDigest); a manifest nobody could read keeps its own line. */
 const digestContent = (folder: string, entries: readonly SourceLine[], manifest: string | undefined): string => {
     const lines = entries
-        .filter((entry) => isContent(entry.file.slice(folder.length + 1)))
+        .filter((entry) => !coveredBy([folder], entry.file) || isContent(entry.file.slice(folder.length + 1)))
         .map((entry) => (entry.file === `${folder}/package.json` && manifest !== undefined ? `${entry.file}\0${sha256(versionless(manifest))}` : entry.line))
     return sha256(lines.join("\n"))
 }
@@ -263,7 +278,7 @@ export interface CommittedContent {
 export const committedContent = async (root: string, commit: string, relativeDir: string): Promise<CommittedContent | undefined> => {
     const manifest = await captureGit(["show", `${commit}:${relativeDir}/package.json`], root)
     if (manifest.exitCode !== 0) return undefined
-    const entries = nulPaths(await git(root, ["ls-tree", "-r", "-z", commit, "--", relativeDir]))
+    const entries = nulPaths(await git(root, ["ls-tree", "-r", "-z", commit, "--", ...sourcePaths(relativeDir, manifest.stdout)]))
         .map((entry): SourceLine => {
             const tab = entry.indexOf("\t")
             const file = entry.slice(tab + 1)

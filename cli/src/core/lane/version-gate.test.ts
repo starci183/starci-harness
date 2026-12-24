@@ -82,7 +82,7 @@ void test("a README-only change without a raise is refused, naming the package, 
     const root = scratch(t)
     const npm = await npmOf(root)
     commit(root, { "packages/a/README.md": "a, reworded\n" })
-    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "@s/a@1.0.0", "raise @s/a to 1.0.1", "packages/a: README.md"))
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "@s/a@1.0.0", "raise @s/a to 1.0.1", "packages/a/README.md changed, so @s/a needs a new version"))
 })
 
 void test("the same change with a raised version npm does not serve yet passes", async (t) => {
@@ -112,7 +112,7 @@ void test("a package dev already held unraised reminds and does not block a lane
     const said = await gate(root, npm)
     assert.equal(said.filter((line) => /^REMINDER: RELEASE_VERSION_NOT_BUMPED @s\/b@2\.0\.0: .*raise @s\/b to 2\.0\.1/u.test(line)).length, 1)
     commit(root, { "packages/b/index.js": "1\n" })
-    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "@s/b@2.0.0", "packages/b: index.js"))
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "packages/b/index.js changed, so @s/b needs a new version: @s/b@2.0.0"))
 })
 
 void test("specs, the changelog and a private package are no change of a published package", async (t) => {
@@ -132,11 +132,41 @@ void test("two lanes with the same number: the later one is refused after mergin
     const first = await contentDigest(root, "packages/a")
     git(root, "switch", "-q", "lane/x")
     git(root, "merge", "-q", "dev", "-m", "merge")
-    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "1.0.1 on dev (not on npm yet)", "raise @s/a to 1.0.2", "packages/a: two.js"))
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "1.0.1 on dev (not on npm yet)", "1.0.2 is the next free number: raise @s/a to 1.0.2", "packages/a/two.js"))
     const published = await npmOf(root, [], { "@s/a@1.0.1": first })
     await assert.rejects(gate(root, published), refusedWith("RELEASE_VERSION_NOT_BUMPED", "1.0.1 on npm", "raise @s/a to 1.0.2"))
     commit(root, { "packages/a/package.json": manifest("@s/a", "1.0.2") })
     assert.match((await gate(root, published)).join("\n"), /@s\/a@1\.0\.2 may land/u)
+})
+
+void test("a lane whose number the branch has passed is told the first number after the one the branch holds", async (t) => {
+    const root = scratch(t)
+    const npm = await npmOf(root)
+    commit(root, { "packages/a/two.js": "2\n" })
+    git(root, "switch", "-q", "dev")
+    commit(root, { "packages/a/one.js": "1\n", "packages/a/package.json": manifest("@s/a", "1.0.3") })
+    git(root, "switch", "-q", "lane/x")
+    git(root, "merge", "-q", "dev", "-m", "merge")
+    commit(root, { "packages/a/package.json": manifest("@s/a", "1.0.1") })
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "1.0.1 is below the 1.0.3 on dev", "raise @s/a to 1.0.4"))
+    commit(root, { "packages/a/package.json": manifest("@s/a", "1.0.4") })
+    assert.match((await gate(root, npm)).join("\n"), /@s\/a@1\.0\.4 may land/u)
+})
+
+void test("a lane that changes only what a package is built from has to raise that package", async (t) => {
+    const root = scratch(t)
+    const built = (version: string): string => JSON.stringify({ name: "@s/a", version, starci: { builtFrom: ["truths"] } })
+    git(root, "switch", "-q", "dev")
+    commit(root, { "packages/a/package.json": built("1.0.0"), "truths/one.yaml": "one: 1\n" })
+    git(root, "switch", "-q", "lane/x")
+    git(root, "merge", "-q", "dev")
+    const npm = await npmOf(root)
+    commit(root, { "truths/one.yaml": "one: 2\n" })
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "truths/one.yaml changed, which @s/a ships (starci.builtFrom of packages/a/package.json), so @s/a needs a new version: @s/a@1.0.0", "raise @s/a to 1.0.1"))
+    commit(root, { "packages/a/package.json": built("1.0.1") })
+    assert.match((await gate(root, npm)).join("\n"), /@s\/a@1\.0\.1 may land/u)
+    commit(root, { "packages/b/package.json": JSON.stringify({ name: "@s/b", version: "2.0.0", starci: { builtFrom: ["truths"] } }) })
+    await assert.rejects(gate(root, npm), refusedWith("RELEASE_VERSION_NOT_BUMPED", "truths/one.yaml changed, which @s/b ships", "raise @s/b to 2.0.1"), "a truth two packages ship asks both for a version")
 })
 
 void test("npm unreachable: a lane that changed a published package is refused and told the comparison did not run; any other lane is reminded", async (t) => {

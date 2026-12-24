@@ -16,6 +16,8 @@ export interface WorkspacePackage {
     readonly peers: Readonly<Record<string, string>>
     /** The folders its `file:` dependencies (of any kind) name, repository-relative: siblings built before it is installed. */
     readonly fileDependencies: readonly string[]
+    /** The repository paths outside its folder that its build turns into files it ships (`starci.builtFrom` of its manifest): a change of one is a change of the package. */
+    readonly builtFrom: readonly string[]
     /** The name of every package it depends on, of any kind (`dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`). */
     readonly dependsOn: readonly string[]
     /** The files its manifest names as what a consumer resolves (`exports` targets without a `*`, `main`, `module`, `types`, `typings`), package-relative. */
@@ -91,6 +93,16 @@ export const workspacePatterns = (dir: string): readonly string[] | undefined =>
     return Array.isArray(list) ? list.filter((each): each is string => typeof each === "string") : []
 }
 
+/** The paths a manifest names in `starci.builtFrom`; none for a value that is no manifest or names nothing. */
+export const builtFromOf = (manifest: unknown): readonly string[] => {
+    const own = isRecord(manifest) ? manifest.starci : undefined
+    const named = isRecord(own) ? own.builtFrom : undefined
+    return Array.isArray(named) ? named.filter((path): path is string => typeof path === "string") : []
+}
+
+/** Whether `file` is one of `paths` or lies below one. */
+export const coveredBy = (paths: readonly string[], file: string): boolean => paths.some((path) => file === path || file.startsWith(`${path}/`))
+
 const readPackage = (root: string, dir: string): WorkspacePackage | undefined => {
     const parsed: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
     if (!isRecord(parsed) || typeof parsed.name !== "string" || typeof parsed.version !== "string") return undefined
@@ -109,6 +121,7 @@ const readPackage = (root: string, dir: string): WorkspacePackage | undefined =>
                 .filter((spec) => spec.startsWith("file:"))
                 .map((spec) => toSlash(relative(root, resolve(dir, spec.slice("file:".length))))),
         )],
+        builtFrom: builtFromOf(parsed),
         dependsOn: [...new Set(DEPENDENCY_FIELDS.flatMap((field) => Object.keys(stringRecord(parsed[field]))))].sort((left, right) => left.localeCompare(right)),
         entries: entriesOf(parsed),
         hasTsconfig: tsconfigsOf(dir).length > 0,
@@ -134,8 +147,9 @@ export const listPackages = (root: string): WorkspacePackage[] => {
     return found.sort((left, right) => left.relativeDir.localeCompare(right.relativeDir))
 }
 
-/** The package that owns a repository-relative file: the deepest package whose folder contains it. */
-export const ownerOf = (packages: readonly WorkspacePackage[], file: string): WorkspacePackage | undefined =>
-    packages
-        .filter((candidate) => candidate.relativeDir === "." || file === candidate.relativeDir || file.startsWith(`${candidate.relativeDir}/`))
-        .sort((left, right) => right.relativeDir.length - left.relativeDir.length)[0]
+/** The packages a repository-relative file belongs to: the deepest one whose folder contains it and each that is built from it, else the repository's own. */
+export const ownersOf = (packages: readonly WorkspacePackage[], file: string): WorkspacePackage[] => {
+    const holder = packages.filter((candidate) => coveredBy([candidate.relativeDir], file)).sort((left, right) => right.relativeDir.length - left.relativeDir.length)[0]
+    const owners = packages.filter((candidate) => candidate === holder || coveredBy(candidate.builtFrom, file))
+    return owners.length > 0 ? owners : packages.filter((candidate) => candidate.relativeDir === ".")
+}

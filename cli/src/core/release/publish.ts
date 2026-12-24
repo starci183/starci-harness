@@ -61,6 +61,8 @@ export interface PublishQuestions {
     readonly served: (name: string, version: string) => Promise<NpmCopy | undefined>
     /** The newest version npm serves under a dist-tag. */
     readonly tagged: (name: string, tag: string) => Promise<TaggedCopy | undefined>
+    /** The number the land branch holds for a package; only a lane is judged against one. */
+    readonly held?: (name: string) => Promise<{ readonly version: string; readonly holder: string } | undefined>
     /** The content digest of the package folder at this commit (packages.ts contentDigest). */
     readonly content: (pkg: WorkspacePackage) => Promise<string>
 }
@@ -263,8 +265,8 @@ const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string)
     return new Map(stale.filter((line): line is readonly [string, string] => line !== undefined))
 }
 
-/** The row of each package of `chosen` (default: all), judged among `packages`, which name its dependents. */
-const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestions, chosen: readonly WorkspacePackage[] = packages): Promise<PlanRow[]> =>
+/** The row of each package of `chosen`, each judged by its own content. */
+const planOf = async (ask: PublishQuestions, chosen: readonly WorkspacePackage[]): Promise<PlanRow[]> =>
     Promise.all(
         chosen.map(async (pkg): Promise<PlanRow> => {
             const row = { package: pkg.name, version: pkg.version, dir: pkg.relativeDir, distTag: distTagOf(pkg.version) }
@@ -272,8 +274,9 @@ const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestio
             const served = await ask.served(pkg.name, pkg.version)
             // The repository's own package (dir ".") has no folder of its own to digest: on npm or not is all that is said of it.
             if (pkg.relativeDir === ".") return served === undefined ? { ...row, action: "publish", reason: "version not on npm" } : { ...row, action: "published", reason: "on npm" }
-            const dependents = packages.filter((other) => !other.private && other.name !== pkg.name && other.requires[pkg.name] !== undefined).map((other) => other.name)
-            const verdict = judgeContent({ name: pkg.name, version: pkg.version, content: await ask.content(pkg), served, tagged: served === undefined ? await ask.tagged(pkg.name, row.distTag) : undefined, dependents })
+            const content = await ask.content(pkg)
+            const tagged = served === undefined || (served.content !== undefined && served.content !== content) ? await ask.tagged(pkg.name, row.distTag) : undefined
+            const verdict = judgeContent({ name: pkg.name, version: pkg.version, content, served, tagged, held: await ask.held?.(pkg.name) })
             return { ...row, ...verdict }
         }),
     )
@@ -292,8 +295,8 @@ const withStale = async (rows: readonly PlanRow[], root: string, base: string | 
 }
 
 /** The version step of judgePlan alone, for the packages of `chosen`: a `refused` row is changed content under a number already taken. The lane gate asks it (core/lane/version-gate.ts). */
-export const judgeVersions = async (root: string, packages: readonly WorkspacePackage[], chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
-    withStale(await planOf(packages, ask, chosen), root, base)
+export const judgeVersions = async (root: string, chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
+    withStale(await planOf(ask, chosen), root, base)
 
 /** What a `refused` row says: the package, its number and why. */
 export const refusedLine = (row: PlanRow): string => `${row.package}@${row.version}: ${row.reason}`
@@ -303,7 +306,7 @@ export const refusedLine = (row: PlanRow): string => `${row.package}@${row.versi
  * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
  */
 export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
-    const rows = await planOf(packages, ask)
+    const rows = await planOf(ask, packages)
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
     const unserved = await unservedPins(rows, pins, (name, version) => versionOnRegistry(name, version, root))

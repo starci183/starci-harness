@@ -40,6 +40,7 @@
   },
   "devDependencies": {
     "@starci/eslint-grammar": "file:../eslint-grammar",
+    "@starci/hfs": "file:../hfs",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "24.19.2",
     "postcss": "8.5.28",

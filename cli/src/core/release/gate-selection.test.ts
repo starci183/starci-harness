@@ -93,6 +93,33 @@ void test("a change to a leaf package tests that package alone", async () => {
     }
 })
 
+void test("a change to a truth a package is built from tests that package and every one that needs it", async () => {
+    const repo = harnessLike()
+    try {
+        const built = JSON.stringify({ name: "@starci/grammar", version: "1.0.0", scripts: { build: "tsc", test: "node --test" }, starci: { builtFrom: ["contexts/grammar"] } })
+        repo.commit({ "packages/grammar/package.json": built, "contexts/grammar/one.yaml": "one: 1\n", "contexts/grammars.yaml": "one: 1\n" })
+        assert.deepEqual(await testedFor(repo, { "contexts/grammar/one.yaml": "one: 2\n" }), ["packages/eslint-grammar", "packages/grammar"])
+        assert.deepEqual(await testedFor(repo, { "contexts/grammars.yaml": "one: 2\n" }), [])
+    } finally {
+        repo.done()
+    }
+})
+
+void test("a truth, a flow or a hook plans the CLI that ships it, and so does a root file its specs read; the manifest of this checkout names every tree its pack copies", async () => {
+    const repo = harnessLike()
+    try {
+        const shipped = ["contexts", "flows", "hooks"]
+        repo.commit({ "cli/package.json": JSON.stringify({ name: "starci-harness", version: "1.0.0", starci: { builtFrom: shipped } }), "notes.md": "one\n" })
+        const planned = async (file: string): Promise<boolean> => (await affectedBy(repo.root, repo.commit({ [file]: "two\n" }), undefined)).harness
+        const answers = [await planned("contexts/a/b.yaml"), await planned("flows/be.yaml"), await planned("hooks/end/one.yaml"), await planned("AGENTS.md"), await planned("notes.md")]
+        assert.deepEqual(answers, [true, true, true, true, false])
+        const own = listPackages(join(import.meta.dirname, "..", "..", "..", "..")).find((pkg) => pkg.relativeDir === "cli")
+        assert.deepEqual(shipped.filter((tree) => own?.builtFrom.includes(tree) !== true), [])
+    } finally {
+        repo.done()
+    }
+})
+
 void test("a change to contexts or the CLI alone tests no package, and a package without a test script is never tested", async () => {
     const repo = harnessLike()
     try {

@@ -7,7 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { SOURCE_FIELD, SOURCE_PARTS_FIELD, SOURCE_SPLITS, sourceDigest, withSource } from "./pack-stamped.js"
-import { sourceDigestParts } from "./packages.js"
+import { committedContent, contentDigest, sourceDigestParts } from "./packages.js"
 
 const repository = (t: { after: (fn: () => void) => void }, files: Record<string, string>): string => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), "starci-source-digest-")))
@@ -34,6 +34,20 @@ void test("one source digests the same in two checkouts, whatever sits beside th
     assert.match(digest, /^[0-9a-f]{64}$/u)
     assert.equal(await sourceDigest(second, "packages/x"), digest)
     assert.notEqual(await sourceDigest(third, "packages/x"), digest)
+})
+
+void test("what a package is built from outside its folder is its source and its content, at a commit too", async (t) => {
+    const manifest = '{\n  "name": "@starci/x",\n  "version": "1.0.0",\n  "starci": { "builtFrom": ["truths/x", "truths/one.yaml"] }\n}\n'
+    const files = { ...SOURCE, "packages/x/package.json": manifest, "truths/x/test/a.yaml": "a: 1\n", "truths/one.yaml": "one: 1\n", "truths/xy.yaml": "xy: 1\n" }
+    const read = async (root: string): Promise<string[]> => [await sourceDigest(root, "packages/x"), await contentDigest(root, "packages/x"), await sourceDigest(join(root, "packages/x"), ".")]
+    const root = repository(t, files)
+    const first = await read(root)
+    assert.equal((await committedContent(root, "HEAD", "packages/x"))?.content, first[1])
+    assert.deepEqual(await read(repository(t, { ...files, "truths/xy.yaml": "xy: 2\n" })), first, "a file beside them is none of its own")
+    for (const file of ["truths/x/test/a.yaml", "truths/one.yaml"]) {
+        const moved = await read(repository(t, { ...files, [file]: "moved: 1\n" }))
+        moved.forEach((digest, at) => { assert.notEqual(digest, first[at], `${file} moves digest ${String(at)}`) })
+    }
 })
 
 void test("a file the work tree changed never claims the digest of the commit it started from", async (t) => {

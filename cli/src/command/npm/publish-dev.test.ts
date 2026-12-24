@@ -8,10 +8,10 @@ import test from "node:test"
 import { parse, stringify } from "yaml"
 import { loadDevSettings, writeDevSyncLocal } from "../../core/services/machines.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { causeLine, changedNodes, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "./publish-dev.js"
+import { causeLine, changedNodes, consumedPackages, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "./publish-dev.js"
 import type { DevNode, DevQuestions } from "./publish-dev.js"
 
-const node = (name: string, dir: string, version: string, requires: readonly string[] = []): DevNode => ({ name: `@starci/${name}`, dir, version, requires: new Set(requires.map((one) => `@starci/${one}`)) })
+const node = (name: string, dir: string, version: string, requires: readonly string[] = []): DevNode => ({ name: `@starci/${name}`, dir, version, requires: new Set(requires.map((one) => `@starci/${one}`)), builtFrom: [] })
 
 /** The shape of the harness's real graph: requirements in dependencies or peerDependencies (devDependencies and file: specs never count). */
 const NODES: DevNode[] = [
@@ -25,7 +25,7 @@ const NODES: DevNode[] = [
     node("grammar", "packages/grammar", "0.55.0"),
     node("gallery", "packages/gallery", "0.1.20", ["grammar"]),
     node("jest-preset", "packages/jest-preset", "2.12.0"),
-    { name: "starci-harness", dir: "cli", version: "1.1.0-alpha.194", requires: new Set(["@starci/hfs", "@starci/seed"]) },
+    { name: "starci-harness", dir: "cli", version: "1.1.0-alpha.194", requires: new Set(["@starci/hfs", "@starci/seed"]), builtFrom: ["contexts", "flows", "hooks"] },
 ]
 const ORDER = NODES.map((one) => one.dir)
 
@@ -43,6 +43,9 @@ void test("a changed file names its package, and a tree the CLI's tarball carrie
     assert.deepEqual([...changedNodes(NODES, ["packages/grammar/src/a.ts", "packages/hfs/README.md"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/grammar", "@starci/hfs"])
     for (const read of ["contexts/release/ci/events.yaml", "flows/be.yaml", "hooks/start/worktree.yaml"]) assert.deepEqual([...changedNodes(NODES, [read])], ["starci-harness"], read)
     assert.equal(changedNodes(NODES, [".github/workflows/ci.yml"]).size, 0)
+    const built = NODES.map((one) => (one.dir === "packages/hfs" ? { ...one, builtFrom: ["contexts/hfs"] } : one))
+    assert.deepEqual([...changedNodes(built, ["contexts/hfs/slot/app/a.yaml"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/hfs", "starci-harness"])
+    assert.deepEqual(consumedPackages(built, ["contexts/hfs/slot/app/a.yaml", "packages/hfs/src/a.mts", "contexts/hfsx/a.yaml"]), ["@starci/hfs"], "a truth hfs is built from reaches the apps, one beside it does not")
 })
 
 void test("a dev build is the next release with a monotonic dev number", () => {
@@ -94,7 +97,7 @@ void test("a plan publishes the closure in dependency order, keeps the overlay's
 })
 
 const workspacePackage = (dir: string, root: string, one: DevNode): WorkspacePackage => ({
-    dir: join(root, dir), relativeDir: dir, name: one.name, version: one.version, private: false, scripts: { build: "tsc" }, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: true, hasEslintConfig: false, workspaceRoot: false,
+    dir: join(root, dir), relativeDir: dir, name: one.name, version: one.version, private: false, scripts: { build: "tsc" }, requires: {}, peers: {}, fileDependencies: [], builtFrom: [], dependsOn: [], entries: [], hasTsconfig: true, hasEslintConfig: false, workspaceRoot: false,
 })
 
 void test("an executed plan builds the prerequisites, publishes edited copies (never the committed files), counts each build and writes devSync.local exactly", async () => {
