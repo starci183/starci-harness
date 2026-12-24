@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
+
 - Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
 
 - Changed: one pool for all heavy work, in MiB and cores, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.
