@@ -9,34 +9,48 @@ guideline:
   - { know: "how the secrets of an environment are declared, who may open them, and when a renamed one is made", where: project/secrets, missing: stop }
   - { know: "what CI runs for which event, and how a red run is read", where: release/ci, missing: stop }
 steps:
-  - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at
-      that tag"
+  - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at that tag"
   - do: "`git fetch origin --tags`, then `gh run list --commit <sha>`: take over what is done for this same commit, follow what already runs, start neither a second time"
-  - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins
-      of this computer: those go back to npm first, a stage with the flow `package`. `starci app auto-release` without `--execute` says what it would release; its log is
-      `<lanes>/_land-status/_dev-ci/<sha>.log`"
+  - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins of this computer: those go
+      back to npm first, a stage with the flow `package`. `starci app auto-release` without `--execute` says what it would release; its log is `<lanes>/_land-status/_dev-ci/<sha>.log`"
   - do: "the harness: its train releases by itself after a green `ci` of `dev`: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`"
-  - do: "a k3s unit with `deploy.dispatch`: whatever changes it (deploy, rollback, rotate-login, run-command) is an operation of one workflow, and only one of its `actors` starts it: `gh
-      workflow run k3s-deploy.yml --ref <tag> -f environment=<env> -f stack=<stack> -f tag=<tag> -f operation=<operation>`, for a rollback with `-f revision=<number>`, for run-command
-      with `-f command=<name> -f args=\"<key>=<value>\"`. Your `gh` login is none of them: the owner starts it. What stands below as `starci app stack … --execute` is for the other
-      units; on this one no command refuses it, and you do not run it (`release/target/k3s-who-deploys`)"
-  - do: "a release must not go out, or not yet: `STARCI_DEPLOY_PAUSED` holds a Swarm unit only. On k3s cancel the run of the tag before its deploy job begins, `gh run cancel <id>`
-      (`release/deploy/pause`)"
-  - do: "a unit with `deploy.auto` is deployed by the run of the tag: follow it. Any other first shows its tag green, its images there, the unit before it proven and, on Swarm, no pause
-      set. Swarm, in a checkout of the tag: `starci app stack deploy --env <env>/<stack> --image <service>=<repository>@sha256:<digest> --sha <sha>`, one `--image` a service, read the
-      plan, then with `--execute`. k3s with neither `deploy.auto` nor `deploy.dispatch`: from a machine that reaches it `starci app stack preflight --env <env>/<stack> --tag <tag>
-      --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read, then with `--execute`"
+  - do: "the watcher of `dev` cannot run the release of an app: only then by hand (`release/train/by-hand`). A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the pins,
+      and that no tag of this version exists. In it `starci npm ci`, `starci npm run codegen --kind build`, `starci npm run build:modules --kind build` (skip a script the app lacks, stop at a failure), `npx --no-install
+      starci app check --release --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`, and from outside it `starci lane remove
+      <worktree> --execute`. A refusal is mended on `dev`, and the commit is chosen again"
+  - do: "CI cannot run the train of the harness: only then by hand (`harness/publish/by-hand`). In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it
+      runs the whole check, commits the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is green. `starci release publish`
+      prints the plan: the owner says yes to those packages and versions, then with `--execute`. Last `starci release back-merge --execute`"
+  - do: "a k3s unit with `deploy.dispatch`: whatever changes it (deploy, rollback, rotate-login, run-command) is an operation of one workflow, and only one of its `actors` starts it: `gh workflow run k3s-deploy.yml
+      --ref <tag> -f environment=<env> -f stack=<stack> -f tag=<tag> -f operation=<operation>`, for a rollback with `-f revision=<number>`, for run-command with `-f command=<name> -f args=\"<key>=<value>\"`. Your `gh`
+      login is none of them: the owner starts it. What stands below as `starci app stack … --execute` is for the other units; on this one no command refuses it, and you do not run it (`release/target/k3s-who-deploys`)"
+  - do: "a release must not go out, or not yet: `STARCI_DEPLOY_PAUSED` holds a Swarm unit only. On k3s cancel the run of the tag before its deploy job begins, `gh run cancel <id>` (`release/deploy/pause`)"
+  - do: "a unit with `deploy.auto` is deployed by the run of the tag: follow it. Any other first shows its tag green, its images there, the unit before it proven and, on Swarm, no pause set. Swarm, in a checkout of
+      the tag: `starci app stack deploy --env <env>/<stack> --image <service>=<repository>@sha256:<digest> --sha <sha>`, one `--image` a service, read the plan, then with `--execute`. k3s with neither `deploy.auto` nor
+      `deploy.dispatch`: from a machine that reaches it `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read,
+      then with `--execute`"
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
+  - do: "production on Swarm is down and CI cannot be waited for (a k3s unit refuses `--urgent`: it goes back to its last good release, or waits for a new tag): the owner runs `starci app stack deploy --env
+      <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by the CI of its tag or `starci app check --release --backfill <tag> --execute`"
   - do: "the first release of a Swarm stack that got another name goes by the steps of `project/data/rename-window`, in their order"
-  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, keep what stands there now with `starci app db dump --passphrase-env <NAME> --out <folder>`,
-      then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
-  - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first
-      account too), dry, then with `--execute`. The data it is born with once more: `starci app stack seed --env <env>/<stack>`, dry, then with `--execute`; `deploy.dispatch` has no
-      operation for it, there it comes with the next deploy. What the app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the
-      flow `stack`; which ones it owes says `project/stacks/one-off-commands`. Jobs of its queues, on Swarm: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app
-      stack jobs retry <id> --env <env>/<stack>`, dry, then with `--execute`, sends one again; what a parked one takes says `code/be/jobs/resume`. On a dev stack: `node
-      be/dist/apps/cli/src/main.js queues resume --job <id>`, with the environment `project/dev-stack/ops-command` names"
-  - do: "an integration branch goes to `dev` when the owner asks: `starci lane promote --dir <app> --from <branch>` lists what would arrive, then with `--execute`. Any other branch of an
-      app that is neither `dev` nor a lane is pushed with `starci app push origin HEAD:<branch>`"
-  - do: "a red pipeline: `gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it. Run the same gate here, `starci app check --gate <name>`, mend
-      the cause in a stage of its own on `dev`, and let the newer commit release"
+  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, keep what stands there now with `starci app db dump --passphrase-env <NAME> --out <folder>`, then `starci app db restore
+      <file> --passphrase-env <NAME>`, dry, then with `--execute`"
+  - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first account too), dry, then with
+      `--execute`. The data it is born with once more: `starci app stack seed --env <env>/<stack>`, dry, then with `--execute`; `deploy.dispatch` has no operation for it, there it comes with the next deploy. What the
+      app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the flow `stack`; which ones it owes says `project/stacks/one-off-commands`. Jobs of its queues, on
+      Swarm: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app stack jobs retry <id> --env <env>/<stack>`, dry, then with `--execute`, sends one again; what a parked one takes says
+      `code/be/jobs/resume`. On a dev stack: `node be/dist/apps/cli/src/main.js queues resume --job <id>`, with the environment `project/dev-stack/ops-command` names"
+  - do: "an integration branch goes to `dev` when the owner asks: `starci lane promote --dir <app> --from <branch>` lists what would arrive, then with `--execute`. Any other branch of an app that is neither `dev`
+      nor a lane is pushed with `starci app push origin HEAD:<branch>`"
+  - do: "a red pipeline: `gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it. Run the same gate here, `starci app check --gate <name>`, mend the cause in a stage of its own
+      on `dev`, and let the newer commit release"
+  - do: "only `dev` moved, by `starci lane promote`: `git ls-remote origin dev` prints the commit it pushed. An app: `starci lane pull-runner --status --dir <dev checkout>` says `synced`, then what the lanes that
+      arrived changed is seen to work on dev, as the `end` of `hooks/worktree.yaml` says. Its CI stands in `<lanes>/_land-status/_dev-ci/<sha>.json`; red is mended on `dev` by a new stage. The steps below are for a
+      version that went out"
+  - do: "follow the run of this tag, by its commit and who started it, to its verdict: `gh run list --commit <sha>`, then `gh run watch <id>`; the preflight, the images and the job of each unit count too. `git
+      ls-remote origin main \"refs/tags/<tag>^{}\"` prints one commit twice, the one you released"
+  - do: "every unit it was meant for (`release/deploy/proof`): `starci app stack status --env <env>/<stack>` shows what runs against the release that was accepted, `starci app stack verify --env <env>/<stack>` walks
+      the declared journeys, from outside and inside. Read the migration and seed steps, the revision, how the services were swapped, and the name and version of every workload"
+  - do: "the harness: every run of the commit of `main` is green, `npm view <package> version` answers the new version, and `main` stands in `dev` again"
+  - do: "red: read first what stands now, the release that was taken back to and the state of the migrations, and only then try again. The cause is mended in a stage of its own on `dev`"
+  - do: the report also names the commit, the tag, the links of the runs, the revision that runs, the answer of each address, and whether a migration or a backup ran

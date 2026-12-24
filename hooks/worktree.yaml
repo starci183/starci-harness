@@ -1,0 +1,36 @@
+when: "the stage changes files of a repository, and `hooks/small.yaml` does not hold"
+start:
+  - do: "look at your table (`contexts/every-task/needs.yaml`): a line of a flow without a row, a row that names a folder, its `about.yaml` or no result, a plan without the list of its files, or a flow in that
+      list you did not choose goes back to step 5 or 6 of `AGENTS.md` before anything here is run"
+  - do: "`<branch>` is the one the work lands into: `dev`, unless `devSync.repos.<repo>.landInto` in `.config/settings.yaml` of the harness checkout names another (`contexts/lane/branch/integration-branch.yaml`)"
+  - do: "`git fetch origin` in the repository, so that the worktree starts from the newest state"
+  - run: git worktree add <lanes>/<lane> -b lane/<lane> origin/<branch>      # <lanes>: contexts/lane/worktree/lanes-folder.yaml; <lane> says the change
+  - run: starci lane hooks                    # in the worktree, as everything from here on
+  - run: starci npm ci                        # in the root of an app; in the harness in the folder of each package you will build
+  - run: starci npm run build:modules --kind build    # only in an app whose root `package.json` has the script: its own packages, before any lint or types
+  - do: "until that install stands `starci` is the CLI of the harness checkout; from then on an app is judged by the one its install brought (`contexts/lane/worktree/which-cli.yaml`)"
+end:
+  - do: "open this file again, before the first step below: what you read at the start is long gone by now, and closing from memory leaves something open"
+  - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator names
+      (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
+  - do: "fill `kept` as `contexts/every-task/report.yaml` says, while what is not done yet can still be done"
+  - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
+  - do: "the stage drew a screen: `git log --reverse --stat --format=%h origin/<branch>..` shows the canvas in a commit before the first one of that screen's code. It does not: hold the code against each frame now,
+      mend what differs, and say in the report that it was coded before it was drawn"
+  - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
+  - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
+  - do: "you coordinate and several worktrees are ready: `starci lane batch --push --land` puts them on dev together instead, and names those that are red"
+  - do: "refused or red: the line says why. Mend it in the flow it belongs to; what a linter can repair, `starci app check --gate lint --fix` does. A conflict: merge `origin/dev`, resolve, and when a `package.json` or
+      lockfile came with it, `starci npm ci` and `starci npm run build:modules --kind build` once more. Commit and run the same command again. Never past it, never by force"
+  - do: "wait until dev runs it: `starci lane pull-runner --status --dir <dev checkout>` says `synced` (`contexts/release/dev-sync/settings.yaml` says where that checkout is named; a repository without an entry there
+      has no dev stack to wait for). Nobody syncs, installs or restarts by hand"
+  - do: "the landing printed `kept: <reason>`: end the processes you started, by the pid you noted, and leave the folder, which is nearly always the reason. Then from outside it, once dev is synced,
+      `starci lane remove <worktree> --execute`"
+  - do: "see it work on dev. A screen: `starci test look --env <dev unit> --paths <route,...>` over every route and state it reaches, judged as `flows/review` does. An operation: call it as its caller does, and read
+      the answer. What is wrong there opens a new stage, since this worktree is gone: mended, landed and looked at again, until nothing is. A screen is through only with the owner's OK on what dev shows; the pictures of
+      its gallery and the review come after that, a stage of their own (`contexts/media/ui-change/order.yaml`). Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it
+      says `not looked at on dev`"
+  - do: "read `ci` in `<lanes>/_land-status/<lane>.json` before the last word. Red: a new stage mends exactly those checks, forward. Not settled: the report says `pending`"
+  - do: "report as `contexts/every-task/report.yaml` says, with the sha on dev"
+stopped: "commit what stands and leave the worktree; the report names its path and its last commit"
+done: the change stands on dev and was seen to work there, its worktree is gone, and the report names the sha

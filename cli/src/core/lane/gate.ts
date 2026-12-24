@@ -222,7 +222,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
 }
 
 /**
- * `starci lane gate [lane]`: the local gate a lane runs before it lands (hooks/end/worktree.yaml). It merges the base ref
+ * `starci lane gate [lane]`: the local gate a lane runs before it lands (hooks/worktree.yaml). It merges the base ref
  * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
  * install), then, under the lane's gate lock, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
  * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (core/landing/supersede.ts). --land then lands the

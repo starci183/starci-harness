@@ -1,0 +1,20 @@
+when: "you are the coordinator, the change is small as `contexts/lane/hotfix/what.yaml` says, and it stays within `contexts/lane/hotfix/limits.yaml`"
+start:
+  - do: "in this hook `starci` is `node <lanes>/_cli-current/cli/dist/main.js`, never the one of the checkout you edit; `<lanes>` is `root` of `.config/lanes.yaml` in the harness checkout
+      (`contexts/lane/worktree/lanes-folder.yaml`)"
+  - do: "stand in the dev checkout of the repository (`checkout` of its entry under `devSync` in `.config/settings.yaml`). No worktree, no flow and no table, but every rule holds: open the truth of what you change first;
+      its file and what it says for this change go into the report"
+  - do: "`git status` shows no change of somebody else in the files you will touch, and `starci lane pull-runner --status --dir <checkout>` shows no sync at work"
+  - do: "it grows past the limits or needs thinking while you work: it becomes a lane. Save the edit first, open the lane by the `start` of `hooks/worktree.yaml`, put the edit in there, and only then take it out here, in
+      the order of `contexts/lane/worktree/move-edit.yaml`"
+end:
+  - do: "open this file again, before the first step below: closing from memory leaves something open"
+  - do: "read the edit with `git status` and `git diff --stat`: its size, and that nothing of somebody else is in it"
+  - do: "write `kept` for each truth you went by, as `contexts/every-task/report.yaml` says, while what is not done yet can still be done"
+  - run: starci lane hotfix --message "<what it fixes>" --only <path>      # one --only a path; it lands on dev and restarts what changed
+  - do: "refused: the line says why, and the edit is still there. Mend it and run the command again; too large: it moves into a lane as `contexts/lane/worktree/move-edit.yaml` says"
+  - do: "see it work on dev. A screen: `starci test look --env <dev unit> --paths <route,...>`, and open the pictures. An operation: call it as its caller does, and read the answer. What fails there opens a new stage.
+      Nothing to see, as after a rename or a text of the documentation: the report says so"
+  - do: "report as `contexts/every-task/report.yaml` says, with the sha on dev. The CI judges after the landing; a red one is mended forward by the next change"
+stopped: "unless it landed, the edit leaves the dev checkout, but is kept: a patch first, then only your own hunks out, as `contexts/lane/worktree/move-edit.yaml` says. The report names the patch"
+done: the hotfix is on dev, dev runs it, and somebody saw it work there

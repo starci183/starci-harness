@@ -15,3 +15,4 @@ steps:
   - do: take the phone scenes with the owner
   - do: put the camera on every clip, then the voice on each, then cut
   - do: "an app plays it: a webm and an mp4 of the cut, and a captions file for what is spoken (`ui/use/video`); where the film lies and how large it may be says `media/statics`"
+  - do: "the cut is looked at from its first second to its last, held against what is true, and shown to whoever asked for it, as `media/ready` says; on their yes it lies where `media/film/home` names"

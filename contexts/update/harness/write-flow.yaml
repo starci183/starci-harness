@@ -1,5 +1,5 @@
 ask: How do I write or change a flow or a hook?
-answer: "A flow says what must be known, what is done and which command does it, for one kind of job; a hook opens or closes a stage. Neither holds a rule or the business: it names the folder that does."
+answer: "A flow says what must be known, what is done and which command does it, for one kind of job; a hook opens something for a stage and closes it again. Neither holds a rule or the business: it names the folder that does."
 paths: ["flows/**", "hooks/**"]
 do:
   - "Take the flow whose `when` fits. A new one only for a kind of job that came back and fits none. Mending a bug, making something better, adding a feature and testing are no flows: they are how a task is split."
@@ -7,10 +7,10 @@ do:
     starting, `missing: leave` lets the rest go on. `cli` names the command that does or checks exactly that thing."
   - "`steps`: `do` is work, `run` is one command with the flags that decide what the step means. Take the order from the code of the command and its `--help`, never from memory."
   - "`paths`: the files that belong to the job; they choose the flow and wake the edit hook. `after`: the flows it follows when a task needs both."
-  - "A start and an end hook of one name are a pair; its `when` stands in the start file only. An end hook without a start file has its own `when`. An end hook says in `done` when it is through, in `stopped` what is
-    left behind when the work stops halfway."
+  - "A flow ends with the steps that prove its work. A proof two flows share is a truth both name, as `machine/proof`; filling `kept` and reporting stand in `every-task/report` alone."
+  - "A new hook only for work that opens something somebody has to close: `start` opens it, `end` closes it, `stopped` says what is left behind when the work stops halfway, `done` when it is through."
 never:
-  - a flow that names a hook, a rule copied into a step, a table of flags
+  - a flow that says which hook runs, a hook for work that opens nothing, a rule copied into a step, a table of flags
   - a command that changes something and that no flow or hook calls
 held:
   - "ANATOMY_FLOW, ANATOMY_COMMAND_UNKNOWN, ANATOMY_COMMAND_UNNAMED: the form, a command or flag that does not exist, one nobody calls"

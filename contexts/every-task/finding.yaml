@@ -1,0 +1,7 @@
+ask: How do I report what I found when I was only asked to look?
+answer: "As a list, the worst first. Each finding names the place, what is wrong and its proof: a truth, or for a cause the file and line, the row or the log line. What nothing proves is an opinion and stands apart. What is
+  right is named too, so that nobody touches it."
+never:
+  - "a file changed on the way: `git status` shows nothing of yours, and what you would mend is a stage of its own"
+held: [review]
+see: [every-task/report, ui/judge/finding]

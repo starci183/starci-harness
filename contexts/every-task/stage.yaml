@@ -1,13 +1,13 @@
 ask: How is a task cut into stages?
-answer: "A stage is one hook with its flows between its start and its end. What was opened is closed, also when the work fails or stops halfway. The first two rows begin another stage."
+answer: "A stage has its flows, and a hook round them when it changes files of a repository: the hook opens something, and closes it also when the work fails or stops halfway. The first two rows begin another stage."
 rows:
   - { when: "another repository, or another goal in the same one", then: a stage of its own with its own worktree }
   - { when: "something can only begin once the change is on dev, as a release", then: the stage after that one }
   - { when: "a screen changes for its reader: new, redrawn, put in another order, another colour of the brand", then: "after the stage that builds it one with the flow `review`, by an agent that did not build it, once the owner has said yes on dev (`media/ui-change/order`); it stands in the plan from the start" }
-  - { when: "a review", then: "of an app's gallery: the hook `worktree`, since its records, and the shots of a gallery of screens, are files that land; one that only answers a question, or judges a screen or a picture: the end `report`" }
-  - { when: "no file of a repository changes: an answer, mending a server, a release", then: "a stage whose hook has only an end" }
-  - { when: "something is wrong and nobody knows where it comes from", then: "first a stage that only finds the cause (the flow `cause`, the end `report`), then one that mends it with the flow of that place" }
+  - { when: "a review", then: "of an app's gallery: the hook `worktree`, since its records, and the shots of a gallery of screens, are files that land; one that only answers a question, or judges a screen or a picture: no hook" }
+  - { when: "no file of a repository changes: an answer, mending a server, a release", then: "a stage without a hook: nothing is opened. The last steps of its flow prove the work, and it ends as `every-task/report` says" }
+  - { when: "something is wrong and nobody knows where it comes from", then: "first a stage that only finds the cause (the flow `cause`), then one that mends it with the flow of that place" }
   - { when: "you are the coordinator and the change is small (`lane/hotfix/what`)", then: "the hook `small` and no flow; every rule still holds. It grows, or needs thinking: the edit moves into a worktree (`lane/worktree/move-edit`)" }
   - { when: a file belongs to a flow the stage did not choose, then: "the same stage, with that flow and its guideline added; so also the concept of the app that the change makes untrue (`flows/docs`)" }
 held: [review]
-see: [every-task/improve, every-task/build-new, lane/worktree/lane]
+see: [every-task/report, every-task/improve, every-task/build-new, lane/worktree/lane]

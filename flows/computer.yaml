@@ -31,3 +31,4 @@ steps:
       shows; the owner copies `.config.example/secret.env.example` to `.config/secret.env` and fills it; its servers by the flow `server`; the alerts: the owner writes to the bot, then
       `starci host telegram discover-chat`"
   - do: "no command does a step: write it as a script and run `starci host exec --script <file>`; with `--execute` only on the owner's yes"
+  - do: "once more `starci host doctor`, and measure again what was short: what has to answer, and what red means, says `machine/proof`"

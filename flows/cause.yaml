@@ -20,5 +20,5 @@ steps:
       (`contexts/lane/check/browser-walk.yaml`). It only looks, and it goes when you are done"
   - do: "name the cause with its proof: file and line, row, log line or commit. It is the cause when it explains everything you saw, and when the fault goes away without it: another
       input, another account, the version before"
-  - do: "do not mend it here. The report names the place and the flow it belongs to; the next stage takes that flow, and in a back end begins with a spec that is red for exactly this cause"
+  - do: "do not mend it here. Report as `every-task/finding` says, and name the place and the flow it belongs to; the next stage takes that flow, and in a back end begins with a spec that is red for exactly this cause"
   - do: "no cause found: report what is ruled out and by what, what is still possible, and the one reading that would decide it, with who can make it"

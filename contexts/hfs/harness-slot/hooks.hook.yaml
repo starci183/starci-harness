@@ -1,7 +1,7 @@
 ask: What does harness slot hooks.hook hold?
 data:
   order: 400
-  path: "hooks/{start,end}/*.yaml"
+  path: "hooks/*.yaml"
   presence: required
-  holds: "how a stretch of work is opened and closed, once however many flows it runs: a worktree, a small fix, a picture, a report, a release, a server"
+  holds: "how a stage that changes files is opened and closed, once however many flows it runs: in a worktree, or as a small fix"
   rule: harness/cli/reading

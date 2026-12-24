@@ -334,7 +334,7 @@ runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
 `@starci/hfs`), `release promote` and an executed `app release`.
-Use a [worktree of the harness](../hooks/start/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
+Use a [worktree of the harness](../hooks/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real

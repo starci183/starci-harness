@@ -334,7 +334,7 @@ void test("the packages a harness hotfix changes are read from its files: packag
     const nodes = devNodes(listPackages(HARNESS))
     assert.deepEqual(consumedPackages(nodes, ["packages/hfs/stack/local-edge.mts"]), ["@starci/hfs"], "hfs is published: the edge probe fix reaches the apps through its dev build")
     assert.deepEqual(consumedPackages(nodes, ["contexts/code/be/cli/client.yaml"]), [], "a rule's wording restarts and syncs no app, though the CLI's tarball carries contexts/")
-    assert.deepEqual(consumedPackages(nodes, ["contexts/code/fe/folder/about.yaml", "flows/be.yaml", "hooks/end/worktree.yaml", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
+    assert.deepEqual(consumedPackages(nodes, ["contexts/code/fe/folder/about.yaml", "flows/be.yaml", "hooks/worktree.yaml", "skills/starci/SKILL.md", "packages/hfs/README.md", "README.md"]), [])
     assert.deepEqual(consumedPackages(nodes, ["contexts/hfs/rule/be-app/R156.yaml"]), ["@starci/hfs"], "hfs ships the catalog it is built from, so the apps get a changed rule")
     assert.deepEqual(consumedPackages(nodes, ["cli/src/main.ts", "contexts/code/be/cli/client.yaml"]), ["starci-harness"], "a CLI change still names the CLI beside a docs file")
 })
@@ -424,7 +424,7 @@ void test("tracked changes outside --only stop the hotfix, a named path with no 
 
 void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is built from; a failed build leaves _cli-current alone; the junction is repointed whole", async (t) => {
     assert.equal(cliCopyNeeded(["cli/src/a.ts"]), true)
-    for (const read of ["contexts/lane/land/landing.yaml", "flows/be.yaml", "hooks/end/worktree.yaml"]) assert.equal(cliCopyNeeded([read]), true, read)
+    for (const read of ["contexts/lane/land/landing.yaml", "flows/be.yaml", "hooks/worktree.yaml"]) assert.equal(cliCopyNeeded([read]), true, read)
     assert.equal(cliCopyNeeded(["packages/grammar/src/a.ts", "README.md"]), false)
     const base = realpathSync(mkdtempSync(join(tmpdir(), "starci-cli-copy-")))
     t.after(() => {

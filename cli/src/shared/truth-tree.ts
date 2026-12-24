@@ -11,19 +11,20 @@ import { issues, readForm, readText, wordList, words, yamlUnder } from "./yaml-f
  *
  *   <domain>/about.yaml              what the domain is about and what not; a folder below it may have one with its line for the index
  *   <domain>/<folders>/<name>.yaml   one truth: a question, and `answer`, `rows`, `free`, `do` or `data`
+ *   creative/<name>.yaml             what may be chosen: a question, `choose`, the bounds in `within`, `never`, and in `write` what the plan says of the choice
  *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,page,part}/, whose `data` code reads
  *   <any>/pick/                      the choices between components, in the form of command/contexts/pick-files.ts
  */
 
 /** The folders of contexts/ that answer something; index/ answers nothing. */
-export const DOMAINS = ["every-task", "ui", "grammar", "code", "project", "hfs", "media", "lane", "package", "release", "machine", "harness", "update"] as const
+export const DOMAINS = ["every-task", "creative", "ui", "grammar", "code", "project", "hfs", "media", "lane", "package", "release", "machine", "harness", "update"] as const
 export type Domain = (typeof DOMAINS)[number]
 
 /** The folders of grammar/ every family shares, and the folders one family holds: each is the kind of its truths. */
 const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
 const FAMILY_KINDS = ["why", "look", "page", "part"] as const
-/** A `moment` is a truth that says what to do, a `choice` a file of a pick/ folder; a `rule` is any other truth outside the Grammar. */
-export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "choice"
+/** A `moment` is a truth that says what to do, a `choice` a file of a pick/ folder; a `rule` is any other truth outside the Grammar and creative/. */
+export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "choice" | "creative"
 
 /** The role a law names for what every grammar mounts. */
 export const ROOT_ROLE = "root"
@@ -51,8 +52,11 @@ const truth = z.strictObject({
     paths: wordList.optional(),
     edits: wordList.optional(),
 })
-/** What a truth says; only a family's answers to a shared choice ask nothing. */
-export type TruthDoc = Omit<z.infer<typeof truth>, "ask"> & { readonly ask?: string | undefined }
+/** The form of a truth of creative/, the one place that leaves something to whoever makes the thing; all else in contexts/ is a rule. */
+const creative = z.strictObject({ ask: words, choose: words, within: wordList, never: wordList, write: words, why: words.optional(), held: wordList.optional(), see: wordList.optional() })
+
+/** What a truth says; only a family's answers to a shared choice ask nothing, and only a truth of creative/ has `choose`, `within` and `write`. */
+export type TruthDoc = Omit<z.infer<typeof truth>, "ask"> & Partial<Pick<z.infer<typeof creative>, "choose" | "within" | "write">> & { readonly ask?: string | undefined }
 
 /** A choice of a pick/ folder, as far as an index shows it; pick-files.ts holds its form. A family's answers to a shared choice ask nothing. */
 const choice = z.looseObject({ ask: words.optional(), see: z.union([wordList, words.transform((one) => [one])]).optional() })
@@ -171,13 +175,19 @@ const take = <T>(into: Gathered, file: string, schema: z.ZodType<T>, use: (data:
 /** What a truth is by its place alone; undefined for a file of the Grammar in no folder of it. */
 const placeOf = (file: string, domain: Domain, families: readonly string[]): { readonly kind: TruthKind; readonly family: string | undefined } | undefined => {
     if (isPick(file)) return { kind: "choice", family: domain === "grammar" ? file.split("/")[1] : undefined }
-    if (domain !== "grammar") return { kind: "rule", family: undefined }
+    if (domain !== "grammar") return { kind: domain === "creative" ? "creative" : "rule", family: undefined }
     const [whole, shared, family, own] = GRAMMAR_FILE.exec(file) ?? []
     if (whole === undefined || (family !== undefined && !families.includes(family))) return undefined
     return { kind: (shared ?? own) as TruthKind, family }
 }
 
 const hasData = (kind: TruthKind): kind is keyof typeof DATA => kind in DATA
+
+/** The form a truth of this kind has. */
+const formOf = (kind: TruthKind): z.ZodType<TruthDoc> => {
+    if (kind === "choice") return choice
+    return kind === "creative" ? creative : truth
+}
 
 /** Reads one yaml file of a domain by its place. */
 const takeFile = (into: Gathered, domain: Domain, file: string): void => {
@@ -192,7 +202,7 @@ const takeFile = (into: Gathered, domain: Domain, file: string): void => {
         return
     }
     const name = file.replace(/\.yaml$/, "")
-    take(into, file, place.kind === "choice" ? (choice as unknown as z.ZodType<TruthDoc>) : truth, (doc, lines) => {
+    take(into, file, formOf(place.kind), (doc, lines) => {
         const wanted = hasData(place.kind) && (doc.data !== undefined || MUST_HAVE_DATA.has(place.kind))
         const data = wanted && hasData(place.kind) ? DATA[place.kind].safeParse(doc.data) : undefined
         if (data?.success === false) into.faults.push({ file, detail: `data: ${issues(data.error)}` })

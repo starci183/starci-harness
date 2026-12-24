@@ -42,7 +42,7 @@ const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
 
 /** What is wrong with the way a truth answers. */
 const answerFault = ({ doc, kind }: Truth): string | undefined => {
-    if (kind === "choice") return undefined
+    if (kind === "choice" || kind === "creative") return undefined
     // a text in `data` is the thing itself, to copy: it stands beside the rows or steps that explain it
     const ways = (["rows", "free", "do", "data"] as const).filter((way) => doc[way] !== undefined && !(way === "data" && typeof doc.data === "string" && (doc.rows ?? doc.do) !== undefined))
     if (ways.length > 1) return `answers by ${ways.map((way) => `\`${way}\``).join(" and ")}: a truth answers one question in one way, so split it`
@@ -118,8 +118,8 @@ const answeredTwice = (truths: readonly Truth[]): TruthFinding[] => {
 const DOMAIN_NAMES = DOMAINS.join("|")
 /** Not the folder contexts/ of the CLI's own code, `core/contexts/` or a relative `./contexts/`. */
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
-/** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch. */
-const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows|hooks/(?:start|end))(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
+/** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch, and a hook is named with its `.yaml`, since `hooks/` is a folder of a front end too. */
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows)(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?|hooks/[\\w-]+\\.yaml)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
 const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
 
 /** Every name `NAMED` finds in a text, once. */
@@ -143,6 +143,12 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
     }
 }
 
+/** The bounds of a free choice are rules: each names the truth that sets it, outside creative/. */
+const boundFindings = (tree: TruthTree): TruthFinding[] =>
+    tree.truths
+        .filter(({ kind }) => kind === "creative")
+        .flatMap(({ file, doc }) => (doc.within ?? []).filter((bound) => !namedIn(bound).some((name) => !name.startsWith("creative/"))).map((bound) => finding("truth-form", file, `has the bound "${bound}", which names no truth: a bound says in backticks which rule of contexts/ sets it, and a rule nobody wrote is written there first`)))
+
 /** `see` and the paths in a truth's words name what is there; `held` names a law or a rule only when it exists. */
 const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
     tree.truths.flatMap((truth) => {
@@ -157,8 +163,8 @@ const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRul
     })
 
 /** What a flow, a hook or the head of a folder names in any of its words or comments is there. */
-const wordFindings = (knowledge: string, { abouts }: TruthTree, { flows, opens, closes }: FlowTree, isThere: (name: string) => boolean): TruthFinding[] =>
-    [...[...flows, ...opens, ...closes].map(({ file }) => posix.join("..", file)), ...[...abouts.keys()].map((folder) => `${folder}/about.yaml`)].flatMap((file) =>
+const wordFindings = (knowledge: string, { abouts }: TruthTree, { flows, hooks }: FlowTree, isThere: (name: string) => boolean): TruthFinding[] =>
+    [...[...flows, ...hooks].map(({ file }) => posix.join("..", file)), ...[...abouts.keys()].map((folder) => `${folder}/about.yaml`)].flatMap((file) =>
         namedIn(readFileSync(join(knowledge, file), "utf8")).filter((one) => !isThere(one)).map((one) => finding("truth-see", file, `names ${one}, which is no truth and no file`)),
     )
 
@@ -213,7 +219,7 @@ const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
     ["packages", /(?<!\.spec|\.test|\.d|CHANGELOG)\.(?:ts|mts|tsx|css|md|ya?ml|json)$/],
 ]
 const READER_FILES = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md"]
-const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]|(?<![\\w/-])(?:(?:\\.\\./)+)?(?:flows|hooks/(?:start|end))/[\\w-]+\\.yaml`, "g")
+const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]|(?<![\\w/-])(?:(?:\\.\\./)+)?(?:flows|hooks)/[\\w-]+\\.yaml`, "g")
 
 /** The names of contexts/, flows/ and hooks/ other files of the harness use that lead nowhere; one cut off before a `<side>` and an import are no names. */
 const readerFindings = (knowledge: string, isThere: (name: string) => boolean): TruthFinding[] => {
@@ -244,6 +250,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
         ...nameFindings(tree, isThere, isRule),
+        ...boundFindings(tree),
         ...wordFindings(knowledge, tree, flows, isThere),
         ...lawFindings(tree, isThere),
         ...lookFindings(tree),

@@ -1,0 +1,13 @@
+ask: How does a stage end, whatever it made?
+do:
+  - "Fill the column `kept` of your table: open each file it names once more, and write for each act of the row where it stands in what you made, or `not done` and why (`every-task/needs`). What can still be done is
+    done first. A stage with the hook `small` does the same for the truth it went by."
+  - "Report in this order: what you made and where it is or runs; what you saw of it working; the whole table; where the work went against a truth; what you did not look at; what is open, and what only the owner can do.
+    What only the owner can choose goes last, one question each, with a picture when it is about looks (`every-task/owner-question`)."
+  - "Red is reported as red, a run that has not ended as pending, and what you could not read as missing, never as green."
+  - "The work failed or stops halfway: change, push and deploy nothing further. Close what you opened as the hook says in `stopped`, and report the step it stopped at with what that printed, what stands or runs now, the way
+    back, `kept` as far as it goes, and whose decision is missing."
+never:
+  - "a last report with an empty `kept`"
+held: [review]
+see: [every-task/needs, every-task/stage]

@@ -111,7 +111,7 @@ void test("a truth, a flow or a hook plans the CLI that ships it, and so does a 
         const shipped = ["contexts", "flows", "hooks"]
         repo.commit({ "cli/package.json": JSON.stringify({ name: "starci-harness", version: "1.0.0", starci: { builtFrom: shipped } }), "notes.md": "one\n" })
         const planned = async (file: string): Promise<boolean> => (await affectedBy(repo.root, repo.commit({ [file]: "two\n" }), undefined)).harness
-        const answers = [await planned("contexts/a/b.yaml"), await planned("flows/be.yaml"), await planned("hooks/end/one.yaml"), await planned("AGENTS.md"), await planned("notes.md")]
+        const answers = [await planned("contexts/a/b.yaml"), await planned("flows/be.yaml"), await planned("hooks/one.yaml"), await planned("AGENTS.md"), await planned("notes.md")]
         assert.deepEqual(answers, [true, true, true, true, false])
         const own = listPackages(join(import.meta.dirname, "..", "..", "..", "..")).find((pkg) => pkg.relativeDir === "cli")
         assert.deepEqual(shipped.filter((tree) => own?.builtFrom.includes(tree) !== true), [])

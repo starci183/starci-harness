@@ -41,7 +41,7 @@ npx starci-harness explain lane                 # lane commands and flags
 An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages, and each stage has a hook that opens and closes it and the flows between:
 
 - [flows/](flows) say how each kind of job is done: what must be known, the steps, their commands.
-- [hooks/](hooks) say how a stage begins and ends: a change gets a [worktree of its own](hooks/start/worktree.yaml) and [lands on dev](hooks/end/worktree.yaml) through one gate.
+- [hooks/](hooks) say how a stage that changes files is opened and closed: a change gets a [worktree of its own](hooks/worktree.yaml) and lands on dev through one gate.
 - [contexts/](contexts/index/main.md) hold the rules, one question a file, and name no command.
 - [cli/](cli/README.md) holds the commands, each a small tool.
 
@@ -56,7 +56,7 @@ An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages, and each s
 | [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
-| [flows/](flows) and [hooks/](hooks) | the order of steps and their commands: a job, and the start and end of a stage |
+| [flows/](flows) and [hooks/](hooks) | the order of steps and their commands: a job, and what a stage opens and closes |
 | `skills/` | doors called by name, each leading to a flow |
 
 ## Build from source

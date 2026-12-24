@@ -45,3 +45,5 @@ steps:
   - do: "ask the owner once for this server: the lines of the check that matter and the numbered commands, one yes or no"
   - do: "on the yes run them in that order with `--execute`. Stop at the first that fails; report what it printed and its way back"
   - do: "what a command wrote into an app (a sealed key, a recipient, a bot) is committed there by a stage of that app, with the flow `stack`"
+  - do: "once more `starci host doctor --host <id>` and `starci vps doctor <id>`, and open every address under `verify`: what has to answer, and what red means, says `machine/proof`. The report holds each command
+      with what it did, and the answer of each address"

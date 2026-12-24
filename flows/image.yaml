@@ -18,6 +18,5 @@ steps:
   - do: "read the prompt it prints: where two painters would paint two different pictures and it matters, the shot says more"
   - run: starci app draw <name> --execute    # through the Codex signed in on this computer; without one stop and say so, there is no other road
   - do: "look at the picture at full size against the list the command prints. One item fails: change the shot or the brand, then `starci app draw <name> --execute --redraw`"
-  - do: "show it to a person who may say yes: `approvedBy` in its prompt file takes the name of who looked, on their word and never yours; until then it stays `null`, a draft
-      (`media/brand/look`)"
-  - do: "commit the `.webp` with its prompt file, never the large PNG beside it (`media/brand/picture-files`)"
+  - do: "its names and claims, and the yes, as `media/ready` says: `approvedBy` in its prompt file takes the name of who looked, on their word and never yours; until then it stays `null`"
+  - do: "it lies under its key in `statics/`: commit the `.webp` with its prompt file, never the large PNG beside it (`media/brand/picture-files`)"

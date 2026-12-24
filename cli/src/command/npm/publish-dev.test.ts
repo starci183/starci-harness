@@ -41,7 +41,7 @@ void test("the closure of a change is the changed packages and every package tha
 
 void test("a changed file names its package, and a tree the CLI's tarball carries names the CLI", () => {
     assert.deepEqual([...changedNodes(NODES, ["packages/grammar/src/a.ts", "packages/hfs/README.md"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/grammar", "@starci/hfs"])
-    for (const read of ["contexts/release/ci/events.yaml", "flows/be.yaml", "hooks/start/worktree.yaml"]) assert.deepEqual([...changedNodes(NODES, [read])], ["starci-harness"], read)
+    for (const read of ["contexts/release/ci/events.yaml", "flows/be.yaml", "hooks/worktree.yaml"]) assert.deepEqual([...changedNodes(NODES, [read])], ["starci-harness"], read)
     assert.equal(changedNodes(NODES, [".github/workflows/ci.yml"]).size, 0)
     const built = NODES.map((one) => (one.dir === "packages/hfs" ? { ...one, builtFrom: ["contexts/hfs"] } : one))
     assert.deepEqual([...changedNodes(built, ["contexts/hfs/slot/app/a.yaml"])].toSorted((left, right) => left.localeCompare(right)), ["@starci/hfs", "starci-harness"])

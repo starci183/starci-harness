@@ -25,9 +25,7 @@ const GREEN: Files = {
     "code/be/data/about.yaml": "holds: what is stored\n",
     ...Object.fromEntries(Array.from({ length: 45 }, (_, at) => [`code/be/error/e${String(at)}.yaml`, truth(`Is ${String(at)} an error?`)])),
     ...Object.fromEntries(Array.from({ length: 45 }, (_, at) => [`code/be/data/d${String(at)}.yaml`, truth(`Is ${String(at)} stored?`)])),
-    [`${BESIDE}/hooks/start/worktree.yaml`]: "when: files change\nsteps: [{ do: open it }]\n",
-    [`${BESIDE}/hooks/end/worktree.yaml`]: "steps: [{ do: close it }]\ndone: it is gone\nstopped: leave it\n",
-    [`${BESIDE}/hooks/end/report.yaml`]: "when: nothing changes\nsteps: [{ do: say it }]\ndone: it is said\nstopped: say how far\n",
+    [`${BESIDE}/hooks/worktree.yaml`]: "when: files change\nstart: [{ do: open it }]\nend: [{ do: close it }]\nstopped: leave it\ndone: it is gone\n",
     [`${BESIDE}/flows/back-end.yaml`]: "when: you write a server\nguideline:\n  - { know: what is thrown, where: code/be/error, missing: stop }\n  - { know: what is stored, where: code/be/data, missing: leave }\n  - { know: the states, where: ui/state, missing: leave }\nsteps: [{ do: write }]\n",
 }
 
@@ -51,7 +49,7 @@ const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeI
 
 void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
-    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Begins and ends a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/start\/worktree\.yaml\), then \[its end\]\(\.\.\/\.\.\/hooks\/end\/worktree\.yaml\), when files change\n- Only ends one: \[report\]\(\.\.\/\.\.\/hooks\/end\/report\.yaml\) when nothing changes\n## By domain\n/)
+    assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(part\/code\.md\), \[ui\]\(part\/ui\.md\)\n## Hooks\n- Opens and closes a stage: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
     assert.match(main, /- \[ui\]\(part\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
@@ -59,6 +57,12 @@ void test("a job that leaves a name to the task reads one folder of the domain, 
     const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
     const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("where: code/be/error", "where: code/be/<concern>") }).get("index/main.md") ?? ""
     assert.match(main, /then \[code\]\(part\/code\.md\) \(`code\/be\/<concern>`: one of them, not all\), \[ui\]\(part\/ui\.md\)\n/)
+})
+
+void test("a flow that leaves a choice shows by which truths of creative/ it is made", () => {
+    const flow = GREEN[`${BESIDE}/flows/back-end.yaml`] ?? ""
+    const main = pagesOf({ [`${BESIDE}/flows/back-end.yaml`]: flow.replace("steps:", "creative: [creative/wording, creative/film]\nsteps:") }).get("index/main.md") ?? ""
+    assert.match(main, /\[ui\]\(part\/ui\.md\); choose by \[creative\/wording\]\(\.\.\/creative\/wording\.yaml\), \[creative\/film\]\(\.\.\/creative\/film\.yaml\)\n/)
 })
 
 void test("a small domain lists its truths on its part, a large one its folders, and no page gives an answer", () => {

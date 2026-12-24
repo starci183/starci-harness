@@ -154,11 +154,11 @@ const spokenFindings = (knowledge: string, { truths, abouts }: TruthTree, verbs:
 }
 
 /** What is wrong between the commands of `verbs`, the registry of this build, the flows and the truths. */
-const commandFindings = (knowledge: string, tree: TruthTree, { flows, opens, closes }: FlowTree, verbs: readonly AnyVerb[]): TruthFinding[] => {
+const commandFindings = (knowledge: string, tree: TruthTree, { flows, hooks }: FlowTree, verbs: readonly AnyVerb[]): TruthFinding[] => {
     if (verbs.length === 0) return []
     const known = new Map(verbs.map((verb) => [spellingOf(verb), verb]))
     const inFlows = [
-        ...[...flows, ...opens, ...closes].flatMap(({ file, steps }) => steps.flatMap((step) => callsOfStep(beside(file), step))),
+        ...[...flows, ...hooks.map(({ file, start, end }) => ({ file, steps: [...start, ...end] }))].flatMap(({ file, steps }) => steps.flatMap((step) => callsOfStep(beside(file), step))),
         ...flows.flatMap(({ file, guideline }) => guideline.flatMap(({ cli }) => callsOfLine(beside(file), cli ?? ""))),
     ]
     const ofTheCli = tree.truths.filter(({ file }) => file.startsWith(OF_THE_CLI)).flatMap(({ file, doc }) => quotedCalls(file, JSON.stringify(doc)))
@@ -170,14 +170,20 @@ const commandFindings = (knowledge: string, tree: TruthTree, { flows, opens, clo
     return [...[...inFlows, ...ofTheCli].flatMap((call) => callFindings(call, known)), ...spokenFindings(knowledge, tree, known), ...unnamed]
 }
 
+const isCreative = (name: string): boolean => name.split("/")[0] === "creative"
+
 /** Whether a `where` leads to a truth; its domain is never left to the task. */
 const holds = (tree: TruthTree, where: string): boolean => fixedPart(where) !== "" && tree.truths.some(({ file }) => fits(where, file))
 
-/** The needs of a flow no truth can answer, and the flows it names that are not there. */
+/** The needs of a flow no truth can answer, the truths of creative/ it names for them or that are not there, and the flows it names that are not there. */
 const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
     [
         ...flow.guideline
-            .filter(({ where }) => !holds(tree, where))
+            .filter(({ where }) => isCreative(where))
+            .map(({ know, where }) => `looks for "${know}" in ${where}: what may be chosen stands in \`creative\` of the flow, and a guideline leads to a rule`),
+        ...flow.creative.filter((one) => !isCreative(one) || !tree.truths.some(({ name }) => name === one)).map((one) => `may choose by ${one}, which is no truth of creative/`),
+        ...flow.guideline
+            .filter(({ where }) => !isCreative(where) && !holds(tree, where))
             .map(({ know, where }) =>
                 isOpen(where) && holds(tree, fixedPart(where))
                     ? `looks for "${know}" in ${where}, and nothing in ${fixedPart(where)} fits: name a folder its folders have`
@@ -193,27 +199,15 @@ const circles = (flows: readonly Flow[]): TruthFinding[] => {
     return flows.filter(({ name, after: own }) => !own.includes(name) && reaches(name, name)).slice(0, 1).map((flow) => finding("flow", beside(flow.file), "stands after a flow that stands after it: one of them comes first"))
 }
 
-/** What is opened is closed by the end hook of its name, which says `when` only if nothing opens it. An end hook with a fault of its own is there. */
-const pairFindings = (opens: FlowTree["opens"], closes: FlowTree["closes"], faults: FlowTree["faults"]): TruthFinding[] => {
-    const opened = new Set(opens.map(({ name }) => name))
-    const ends = new Set([...closes, ...faults].map(({ file }) => file))
-    return [
-        ...opens.filter(({ name }) => !ends.has(`hooks/end/${name}.yaml`)).map(({ file, name }) => finding("flow", beside(file), `opens a stage, and hooks/end/${name}.yaml is not there: the end hook of the same name closes it`)),
-        ...closes.filter(({ name, when }) => opened.has(name) && when !== undefined).map(({ file, name }) => finding("flow", beside(file), `has a \`when\`, and it closes what hooks/start/${name}.yaml opened: leave the \`when\` out`)),
-        ...closes.filter(({ name, when }) => !opened.has(name) && when === undefined).map(({ file, name }) => finding("flow", beside(file), `has no \`when\`, and no hooks/start/${name}.yaml: say when it runs`)),
-    ]
-}
-
 /** Everything wrong with flows/ and hooks/, and with the commands the truths of `tree`, read from `knowledge`, name. */
 export const judgeFlows = (knowledge: string, tree: TruthTree, flowTree: FlowTree, verbs: readonly AnyVerb[]): TruthFinding[] => {
-    const { flows, opens, closes, faults } = flowTree
+    const { flows, hooks, faults } = flowTree
     const names = new Set(flows.map((flow) => flow.name))
     return [
         ...faults.map((fault) => finding("flow", beside(fault.file), fault.detail)),
         ...flows.flatMap((flow) => nameFindings(tree, flow, names)),
         ...circles(flows),
-        ...pairFindings(opens, closes, faults),
-        ...[...flows, ...opens, ...closes].filter(({ lines }) => lines > MAX_LINES).map(({ file, lines }) => finding("flow", beside(file), `has ${String(lines)} lines and may have ${String(MAX_LINES)}: it is more than one job, or it holds what a truth says`)),
+        ...[...flows, ...hooks].filter(({ lines }) => lines > MAX_LINES).map(({ file, lines }) => finding("flow", beside(file), `has ${String(lines)} lines and may have ${String(MAX_LINES)}: it is more than one job, or it holds what a truth says`)),
         ...commandFindings(knowledge, tree, flowTree, verbs),
     ]
 }

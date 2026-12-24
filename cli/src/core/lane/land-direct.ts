@@ -16,7 +16,7 @@ import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
 
 /**
- * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (hooks/end/worktree.yaml). Under the repository's dev lock (the one a
+ * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (hooks/worktree.yaml). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
  * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
  * runs, so no commit carried them yet: core/landing/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)

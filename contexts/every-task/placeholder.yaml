@@ -8,9 +8,9 @@ rows:
   - { when: "`<app>` elsewhere, as in the build of the canvas", then: "`project` in `hfs.json`" }
   - { when: "`<unit>`, `<env>/<stack>`, `<dev unit>`", then: "a unit under `environments` of `.starcistacks/application-stacks.yaml`; the dev one is of the environment `dev`" }
   - { when: "`<member>`, `<KEY>`", then: "`member` and one of `keys` under the `secrets` of that unit" }
-  - { when: "`<branch>`", then: "the branch the work lands into, by the second step of `hooks/start/worktree`" }
+  - { when: "`<branch>`", then: "the branch the work lands into, by the second step of `hooks/worktree.yaml`" }
   - { when: "`<lanes>`", then: "`lane/worktree/lanes-folder`" }
-  - { when: "`<harness>`, `<build>`", then: "the checkout of the harness; the one its CLI runs from, by the first step of `hooks/end/worktree`" }
+  - { when: "`<harness>`, `<build>`", then: "the checkout of the harness; the one its CLI runs from, by the `end` of `hooks/worktree.yaml`" }
   - { when: "`<dev checkout>`, `<checkout>`", then: "the folder the running dev stack is built from (`release/dev-sync/settings`)" }
   - { when: "`<image>@sha256:<digest>`, `<tag>`, `<sha>`", then: "what the release or `git` printed for this very commit" }
 held: [review]

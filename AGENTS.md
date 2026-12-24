@@ -7,21 +7,22 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
    ([where, and when it is clear](contexts/every-task/base-context.yaml)).
 3. **Cut the task into stages** ([how](contexts/every-task/stage.yaml)): another repository, another goal, or something that can only begin once the change is on `dev` is another stage, as the release or the review
    of a changed screen by another agent. Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)), the next one mends it.
-4. **Choose for each stage** one hook of `hooks/` and the flows of `flows/`. Go by the files that will change (`paths`) and by `when`, not by the words of the prompt; often it is several flows. The `when` in
-   `hooks/start/` tells `worktree` from `small`; a stage that changes no file of a repository has only an end: `picture`, `report`, `release` or `healthy`. No flow fits: [flex](flows/flex.yaml).
+4. **Choose for each stage** the flows of `flows/` and, when it changes files, one hook of `hooks/`. Go by the files that will change (`paths`) and by `when`, not by the words of the prompt; often it is several flows. The `when` of
+   a hook tells `worktree` from `small`; a stage that changes no file of a repository has no hook. No flow fits: [flex](flows/flex.yaml).
    Whether a flow is needed may only show in the result of another, as `design` names the operations the code lacks: note it as possible, and take steps 5 and 6 for it when that result calls for it.
    **`small` has no flow**: skip 5, 6 and 8, but open the truth of what you change before you edit.
 5. **Settle the `guideline`** of every flow of the stage before you that is certain, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>`
    for you to fill in ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/part/code/be/error.md`, a folder without a page of its
    own stands in `contexts/index/part/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut;
    write the row, and only then take the next line. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or checks that very thing.
-6. **The table stands in your plan** ([its form](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result, and `kept`, empty until the end hook. Before the first edit each part
+6. **The table stands in your plan** ([its form](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result, and `kept`, empty until the end. Before the first edit each part
    of the base context and every line has its row. Its place is a yaml file you opened, or its `cli` as you ran it, never a folder or `about.yaml`; the result is each act it asks of the change, or the fact by which
    it is not touched. **The plan ends with the list of its files**, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml), as `hfs.json -> stack`. A flow you lack: step 5 for it.
-7. **Begin**: the steps of `hooks/start/<hook>.yaml`, once.
+7. **Begin**: the steps under `start` of `hooks/<hook>.yaml`, once.
 8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and a drawing is committed before the code of its screen. A result calls for
    another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
-9. **End**: the steps of `hooks/end/<hook>.yaml`, once. The work failed or stops halfway: do what it says in `stopped`.
+9. **End**: open the hook again and do the steps under `end`, once. Without a hook the last steps of the flows prove the work. Either way you close as [every-task/report](contexts/every-task/report.yaml) says, also when the
+   work failed or stops halfway.
 
 - **Something missing? Look on, never guess**: for a guideline the other domains, then a text search of `contexts/`; for the base context `.starcistacks`, then the code. When no place is left, ask the owner and say
   whether the business or the rule is missing.
