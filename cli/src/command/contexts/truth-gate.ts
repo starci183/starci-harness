@@ -139,14 +139,14 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
 }
 
 /** `see` and the paths in a truth's words name what is there; `held` names a law or a rule only when it exists. */
-const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean): TruthFinding[] =>
+const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
     tree.truths.flatMap((truth) => {
         const { doc, file, name } = truth
         const said = JSON.stringify({ ...doc, see: undefined })
         const inText = [...said.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? [])
-        const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one))
+        const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one) && !isRule(one))
         return [
-            ...(doc.see ?? []).filter((one) => !isThere(one)).map((one) => `see names ${one}, which is no truth and no file`),
+            ...(doc.see ?? []).filter((one) => !isThere(one) && !isRule(one)).map((one) => `see names ${one}, which is no truth and no file`),
             ...[...new Set(inText)].filter((one) => !isThere(one)).map((one) => `names ${one}, which is no truth and no file`),
             ...held.map((one) => `held names ${one}, which no file of contexts/ has`),
             ...((doc.see ?? []).includes(name) ? ["see names itself"] : []),
@@ -218,10 +218,11 @@ const readerFindings = (knowledge: string, isThere: (name: string) => boolean): 
         })
 }
 
-/** What the gate needs beside the tree: the flows and hooks, the commands of this build, and the rules hfs/rule still holds in one file. */
+/** What the gate needs beside the tree: the flows and hooks, the commands of this build, and the ids of the rules (a `see` or `held` may name one). */
 export interface TruthContext {
     readonly flows: FlowTree
     readonly verbs: readonly AnyVerb[]
+    readonly isRule: (id: string) => boolean
 }
 
 /** Everything wrong with the truths under `knowledge` (contexts/), with the flows and hooks beside it and with what the harness calls them. */
@@ -233,7 +234,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
         ...longFindings(tree),
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
-        ...nameFindings(tree, isThere),
+        ...nameFindings(tree, isThere, isRule),
         ...lawFindings(tree, isThere),
         ...lookFindings(tree),
         ...strayFindings(knowledge),
