@@ -1,0 +1,9 @@
+ask: What does STACK_PENDING_MIGRATIONS require?
+answer: "`starci app check --env local` compares the migration files of the repository with the history the running dev database recorded (supabase_migrations.schema_migrations) and fails on every file the database has not applied, naming the files and `starci app stack up --env <env> --execute`; a stack that is not running is not judged, and `--env prod` does not ask."
+data:
+
+  code: "STACK_PENDING_MIGRATIONS"
+  failureCodes: ["STACK_PENDING_MIGRATIONS"]
+  enforcers:
+    - {kind: hfs, id: pending-migrations, at: packages/hfs/stack/local-live-checks.mjs}
+  covers: repo/stack-pending-migrations

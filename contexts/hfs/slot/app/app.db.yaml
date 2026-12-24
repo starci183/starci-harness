@@ -1,0 +1,14 @@
+ask: What does slot app.db hold?
+data:
+
+  # ----- app root: the database of an app: a self-hosted PostgreSQL in the app's
+  # stack (the `db` service runs digest-pinned PostgreSQL with pgvector and pgmq directly), migrated by
+  # `starci app db migrate --db-url-env <NAME>`. No TypeORM migration lives under be/.
+  order: 650
+  profiles: [app]
+  # The one database directory, at the app root beside be/, fe/ and .starcistacks (never under a side).
+  path: "db/"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none

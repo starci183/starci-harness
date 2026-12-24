@@ -1,0 +1,9 @@
+ask: What does BE_CONTRACT_BREAKING require?
+answer: A published contract evolves only additively against its pinned previous copy; a breaking event change is a new versioned event key, and a breaking REST change raises the major of the document's info.version.
+data:
+  code: "BE_CONTRACT_BREAKING"
+  failureCodes: ["BE_CONTRACT_BREAKING"]
+  enforcers:
+    - {kind: hfs, id: contract-compat, at: scripts/hfs/rules/contract-compat.mjs}
+    - {kind: hfs, id: rest-contract-breaking, at: scripts/hfs/rules/rest-contract.mjs}
+  covers: repo/be-contract-breaking

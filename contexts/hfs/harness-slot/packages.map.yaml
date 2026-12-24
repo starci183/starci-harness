@@ -1,0 +1,9 @@
+ask: What does harness slot packages.map hold?
+data:
+
+  # --- packages: TypeScript in src/, built to dist/
+  order: 540
+  path: packages/README.md
+  presence: required
+  holds: the map of packages and their build and install convention
+  rule: update/rule/one-home

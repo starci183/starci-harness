@@ -4,7 +4,7 @@
  * named; the runtime objects carry more.
  */
 
-/** A slot definition of the manifest (knowledge/hfs/slots.yaml), the fields the canon reads. */
+/** A slot definition of the manifest (contexts/hfs/slot), the fields the canon reads. */
 export interface HfsSlot {
   readonly id: string
   readonly path: string

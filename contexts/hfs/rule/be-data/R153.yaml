@@ -1,0 +1,8 @@
+ask: What does BE_EVENT_CONSUMER_SHAPE require?
+answer: An `EventConsumer` is `transport/message/<event>.consumer.ts` named after its event and passes `delivery.eventId` on to the command it dispatches.
+data:
+  code: "BE_EVENT_CONSUMER_SHAPE"
+  failureCodes: ["BE_EVENT_CONSUMER_SHAPE"]
+  enforcers:
+    - {kind: eslint-be, id: event-consumer-shape}
+  covers: code/be-event-consumer-shape

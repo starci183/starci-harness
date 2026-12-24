@@ -1,0 +1,8 @@
+ask: What does CI_PARITY_STEP_FAILED require?
+answer: "A whole `starci app check` runs every command of the app's managed CI that no other family runs, as CI runs it, so a green run is not followed by a red CI on one of them: the build and audit families read their commands from the app's rendered .github/workflows/ci.yml (the fast job's production dependency audit and typecheck script, the build job's `npm run build:be`, each `build fe` step, a next build per front-end app with its own SWC cache root under the app's tool cache, and the database migration checks, `db:lint` and `app db drift`, which need Docker or an empty `--db-url-env` database and are reported as the warning CI_PARITY_DB_SKIPPED where the host has neither), and CI's coverage step (`starci app coverage verify`) runs on the lcov the test family merged from its records; a step that fails is CI_PARITY_STEP_FAILED."
+data:
+  code: "CI_PARITY_STEP_FAILED"
+  failureCodes: ["CI_PARITY_STEP_FAILED"]
+  enforcers:
+    - {kind: hfs, id: ci-parity, at: packages/hfs/cache/parity-family.mjs}
+  covers: repo/ci-parity-step-failed

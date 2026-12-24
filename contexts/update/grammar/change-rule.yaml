@@ -4,7 +4,7 @@ paths: ["packages/eslint-grammar/**", "packages/grammar/scripts/lint/**", "conte
 do:
   - Take the first that can hold it, a type, then a component that draws it right by itself, and only then a rule.
   - Put it where it is true, `grammar/rule/change/rule.choose.home`.
-  - Ship a lint rule whole, with a spec of a refused and an accepted form, its `why`, its doc page, its row in `contexts/hfs/rules.yaml`, and the truth that teaches it.
+  - Ship a lint rule whole, with a spec of a refused and an accepted form, its `why`, its doc page, its row in `contexts/hfs/rule`, and the truth that teaches it.
   - For a DNA law, name selector, metric and expected value, and see that a story exercises it. A law that matches nothing is not kept; it is not measured.
   - When a rule refuses a right form, mend the rule. An exception for one file is not a repair.
 never:

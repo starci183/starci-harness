@@ -1,0 +1,11 @@
+ask: What does slot app.tool-config hold?
+data:
+  order: 80
+  profiles: [app]
+  path: "{.editorconfig,.nvmrc}"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: skeleton
+  rules: [HFS_MANAGED_FILE_DRIFT]

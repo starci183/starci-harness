@@ -1,0 +1,9 @@
+ask: What does slot app.build-output hold?
+data:
+  order: 600
+  profiles: [app]
+  path: "{**/node_modules/,coverage/,reports/,test-results/,**/*.tsbuildinfo}"
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none

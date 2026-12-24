@@ -1,5 +1,5 @@
 /**
- * HFS check 5, one name one declaration (knowledge/hfs/rules.yaml R21 and R30, both profiles, errors in every gate):
+ * HFS check 5, one name one declaration (contexts/hfs/rule R21 and R30, both profiles, errors in every gate):
  *   HFS_DUPLICATE_SYMBOL  a name an owner's public entry exports, resolved to the file that declares it, that another
  *                         production file of the repository also declares and exports (function, class, const, enum,
  *                         type, interface). Two `InjectEntityManagerOf` declarations were this. A re-export of one

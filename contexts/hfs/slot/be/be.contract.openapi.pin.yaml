@@ -1,0 +1,12 @@
+ask: What does slot be.contract.openapi.pin hold?
+data:
+  order: 990
+  profiles: [be]
+  path: "contracts/<app>/openapi.pin.json"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: the previously published REST contract of a rest app, the same format as its openapi.json (copied over when the contract is published, never edited); the current openapi.json may only extend it additively unless its info.version raises the major (R177 BE_CONTRACT_BREAKING)
+  rules: [BE_CONTRACT_BREAKING]

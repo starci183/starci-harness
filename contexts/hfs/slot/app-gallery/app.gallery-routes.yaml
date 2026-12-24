@@ -1,0 +1,10 @@
+ask: What does slot app.gallery-routes hold?
+data:
+  order: 360
+  profiles: [app]
+  path: gallery/routes.json
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_APP_GALLERY_LINKS, HFS_APP_GALLERY_ROUTE_MISSING, HFS_APP_GALLERY_ROUTE_AMBIGUOUS]

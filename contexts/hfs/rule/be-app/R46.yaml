@@ -1,0 +1,8 @@
+ask: What does BE_BACKGROUND_UNOWNED require?
+answer: Every sweep, outbox or retry has a job or consumer composed by a worker app or a `server` app whose explicit `transports` include `queue` or `message`; api apps serve doors only.
+data:
+  code: "BE_BACKGROUND_UNOWNED"
+  failureCodes: ["BE_BACKGROUND_UNOWNED"]
+  enforcers:
+    - {kind: eslint-be, id: background-unowned}
+  covers: code/be-background-unowned

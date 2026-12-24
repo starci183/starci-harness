@@ -11,7 +11,7 @@ provenance:
   reviewedAt: 2026-09-29
   sources:
     - knowledge/hfs/README.md
-    - knowledge/hfs/slots.yaml
+    - contexts/hfs/slot
     - https://nextjs.org/docs/app/getting-started/project-structure
     - https://next-intl.dev/docs/routing
     - packages/grammar/src/**

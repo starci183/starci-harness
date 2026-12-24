@@ -1,0 +1,10 @@
+ask: What does BE_CLI_BOOTSTRAP require?
+answer: A cli app, the ops cli or a client cli, boots through nest-commander's `CommandFactory.run` and never serves; a command that fails ends the process non-zero.
+data:
+  code: "BE_CLI_BOOTSTRAP"
+  failureCodes: ["BE_CLI_BOOTSTRAP", "BE_CLI_FAILURE_EXIT"]
+  enforcers:
+    - {kind: eslint-be, id: cli-bootstrap}
+    - {kind: hfs, id: cli-failure, at: scripts/hfs/rules/cli-failure.mjs}
+  covers: split/be-cli-bootstrap
+  split: eslint-be cli-bootstrap refuses a cli entry that serves or boots without CommandFactory.run (BE_CLI_BOOTSTRAP); hfs cli-failure reads the same main.ts for the serviceErrorHandler that sets the exit code (BE_CLI_FAILURE_EXIT), a check of what nest-commander does at run time that no lint rule of the file holds.

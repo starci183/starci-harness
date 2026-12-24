@@ -2,7 +2,7 @@ schema: starci/design-truths
 id: hfs.design-truths
 title: The design truths - the one list of exceptions the loosening state check allows
 purpose: |
-  A loosening is always red (R236). The state check (scripts/lib/loosening-state.mts, self-check loosening-state,
+  A loosening is always red (R303). The state check (scripts/lib/loosening-state.mts, self-check loosening-state,
   also the app gate's bypass rule) reads the tree as it stands and refuses any bypass, any ignore or exclude entry, any lowered threshold and any
   exception file the canon does not derive. This file is where the canon says what it does derive and allow: every exception is here and nowhere
   else, each citing the rule that makes it a design truth rather than a loosening, and each list entry bound to the files it holds for.
@@ -24,11 +24,11 @@ vendored:
 # tree, never a glob that reaches a domain folder of that name).
 outsideTheGates:
   - id: build-output
-    cite: {rule: R236}
+    cite: {rule: R303}
     anyDepth: true
     entries: [node_modules, dist, build, coverage, .next, storybook-static, "*.tsbuildinfo", __generated__, .starci]
   - id: root-output-and-records
-    cite: {rule: R236}
+    cite: {rule: R303}
     entries: [reports, contracts, .starcistacks, package-lock.json]
 
 # The gate limits of the Sonar gate (knowledge/sonar-gate.yaml): a floor is a number that may not be lower, a ceiling a number that may not be higher.
@@ -36,15 +36,15 @@ outsideTheGates:
 # floors are the owner's tiers of 2026-11-25 (BE-TEST-13, R273): the patch 80, every measured file 50, tier A 85/80, B 75/65, C and a business package 60.
 gateLimits:
   file: knowledge/sonar-gate.yaml
-  cite: {rule: R236}
+  cite: {rule: R303}
   floors: {newCode.coverage.minPercent: 80, overall.coverage.minPercent: 50, tiers.A.lines: 85, tiers.A.branches: 80, tiers.B.lines: 75, tiers.B.branches: 65, tiers.C.lines: 60, business.lines: 60, minReviewedPercent: 100}
   ceilings: {maxPercent: 3, max: 0, unreviewedMax: 0, ignoreBelowChangedLines: 0}
 
 # The numeric budgets of the slot manifests, pinned: a ceiling raised, a floor lowered or a budget removed there is red. An app or example config
 # never states a budget (hfs.json keys, ESLint max-* options): the canon owns them.
 budgets:
-  - file: knowledge/hfs/slots.yaml
-    cite: {rule: R236}
+  - file: knowledge/hfs/slots.json
+    cite: {rule: R303}
     params:
       under: ruleParams.common
       ceilings: {fileLines.soft: 2000, functionLines: 80, featureFiles: 250}
@@ -75,13 +75,13 @@ budgets:
         fe.modules: {"file": 400}
         fe.package.ui: {"component.tsx": 300, "index.tsx": 200, "dataHooks": 6, "useState": 6}
   - file: knowledge/hfs/runtime-slots.yaml
-    cite: {rule: R236}
+    cite: {rule: R303}
     params:
       under: ruleParams.runtime
       ceilings: {fileLines.soft: 2000}
       equals: {fileLines.hardGrowth: true}
   - file: modules/core/hook-input.yaml
-    cite: {rule: R236}
+    cite: {rule: R303}
     params:
       under: ""
       ceilings: {maxBytes: 1048576, outputTimeoutMs: 1000, verdictTimeoutMs: 20000, teardownTimeoutMs: 1000, hookTimeoutSeconds: 30}
@@ -94,7 +94,7 @@ truths:
     allows:
       - {list: coverage-exclusions, file: "{**/codecov.yml,**/sonar-project.properties}", entries: ["fe/**"]}
   - id: runtime-has-no-specs
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The .claude runtime has no specs of its own (specs for bundled libraries live in packages/*), so Sonar analyses the runtime without a coverage report and its own specs are not analysed as source.
     allows:
       - {list: sonar-exclusions, derivedBy: runtime-coverage-scope, file: sonar-project.properties, entries: ["**/*.spec.mjs"]}
@@ -106,7 +106,7 @@ truths:
     allows:
       - {list: coverage-exclusions, derivedBy: coverage-scope}
   - id: app-config-renders-from-the-canon
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The ignore and exclude lists of a rendered app file (sonar.exclusions, sonar.cpd.exclusions, a tsconfig exclude, a prettier ignore, the jest excludes) are what the canon template renders for that file; an entry the render does not hold is a loosening.
     allows:
       - {list: sonar-exclusions, derivedBy: template-render}
@@ -120,27 +120,27 @@ truths:
       - {list: cpd-exclusions, file: "{**/sonar-project.properties,packages/hfs/templates/app/quality-config/*.properties}", entries: ["**/messages/*.messages.ts", "**/messages/*.json"]}
       - {list: path-ignores, file: "{**/.prettierignore,packages/hfs/templates/app/tool-config*/prettierignore}", entries: ["**/i18n/messages/**"]}
   - id: be-tests-have-their-own-tsconfig
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The app and build tsconfig of a back end exclude the test folders and the specs because src/tests/tsconfig.json compiles them, so every test is still type-checked.
     allows:
       - {list: path-ignores, file: "{**/be/tsconfig.json,**/be/tsconfig.build.json,packages/hfs/templates/be/tool-config/tsconfig*.json}", entries: [src/tests, src/tests/contract, src/tests/e2e, src/tests/integration, src/tests/world, "**/*.spec.ts"]}
   - id: grammar-stories-are-not-the-package
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The grammar package build leaves its stories out of the shipped bundle; the stories are compiled by their own tsconfig in the same script, so no story is unchecked.
     allows:
       - {list: path-ignores, file: packages/grammar/tsconfig.build.json, entries: ["src/**/*.stories.ts", "src/**/*.stories.tsx", "src/stories/**"]}
   - id: jest-preset-ignores-node-modules
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The jest preset skips the installed dependencies when it looks for tests; nothing else is skipped, and a jest pattern is compared as the exact text.
     allows:
       - {list: jest-patterns, file: packages/jest-preset/index.cjs, entries: [/node_modules/]}
   - id: require-ci-defaults-false
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: release.requireCi defaults to false; every local gate row runs either way, so a project that does not wait for its candidate CI loosens nothing.
     allows:
       - {setting: requireCi, value: false}
   - id: one-allowlist-holds-no-entries
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: The runtime has one allowlist file, with its reserved sections empty. An entry added to it is a loosening.
     allows:
       - {exceptionFile: modules/kernel/allowlist.yaml, maxEntries: 0}
@@ -150,7 +150,7 @@ truths:
     allows:
       - {exceptionFile: .starcistacks/security/audit-exceptions.yaml, maxEntries: 10}
   - id: skip-lib-check-skips-third-party-declarations
-    cite: {rule: R236}
+    cite: {rule: R303}
     says: skipLibCheck true skips type-checking of third-party declaration files only and never app code; it is a design truth of the canon base tsconfig and of no other file, so a tsconfig that sets it, or turns any other strictness option off, is red.
     allows:
       - {compilerOption: skipLibCheck, value: true, files: [packages/tsconfig/base.json]}

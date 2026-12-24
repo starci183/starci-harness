@@ -9,7 +9,7 @@ purpose: |-
 appliesTo:
   - backend
 family: be
-# The slot ids this topic teaches (knowledge/hfs/slots.yaml); scripts/gates/read-digest.mjs inverts these
+# The slot ids this topic teaches (contexts/hfs/slot); scripts/gates/read-digest.mjs inverts these
 # into the READ-step slot -> pattern-topic map (knowledge/op-gate.yaml kinds), each slot's topics in index.yaml order.
 slots: [be.transport.message, be.feature.reactors, be.integrations, be.feature.application, be.transport.graphql, be.transport.http, be.platform]
 pattern: idempotency
@@ -17,8 +17,8 @@ provenance:
   reviewedAt: 2026-10-24
   sources:
     - knowledge/hfs/README.md
-    - knowledge/hfs/slots.yaml
-    - knowledge/hfs/rules.yaml
+    - contexts/hfs/slot
+    - contexts/hfs/rule
     - knowledge/patterns/be/persistence.yaml
     - https://www.postgresql.org/docs/16/sql-insert.html (read 2026-10-24)
     - https://www.postgresql.org/docs/16/transaction-iso.html (read 2026-10-24)

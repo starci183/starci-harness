@@ -1,0 +1,8 @@
+ask: What does HFS_AGENT_DATA_TRACKED require?
+answer: The Work in `.starcistacks/` holds product records only; agent and session data never lives there.
+data:
+  code: "HFS_AGENT_DATA_TRACKED"
+  failureCodes: ["HFS_AGENT_DATA_TRACKED"]
+  enforcers:
+    - {kind: work-validate, id: agent-data-tracked, at: scripts/work/validate/check-example-work.mjs}
+  covers: repo/hfs-agent-data-tracked

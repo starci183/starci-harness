@@ -21,7 +21,7 @@
 //                                 eslint.config.*) are refused by hfs-check through the slot manifest under the same code.
 //   HFS_COVERAGE_SCOPE_DRIFT (R204)
 //                                 a file that states the coverage scope no longer states what the slot manifest derives (the `coverage` field of
-//                                 knowledge/hfs/slots.yaml through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
+//                                 contexts/hfs/slot through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
 //                                 `sonar.coverage.exclusions` line of sonar-project.properties. The scope is never edited by hand.
 //   HFS_SONAR_CONFIG (R11)        sonar-project.properties differs from its render (the render names no host URL, the source folders as
 //                                 `sonar.tests` too, the jest preset's test patterns as `sonar.test.inclusions` moved out of the sources by

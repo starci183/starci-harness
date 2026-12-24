@@ -1,0 +1,9 @@
+ask: What does FE_ENV_OWNER require?
+answer: Only `modules/config` reads the environment; no localhost fallback.
+data:
+  code: "FE_ENV_OWNER"
+  failureCodes: ["FE_ENV_OWNER"]
+  enforcers:
+    - {kind: eslint-fe, id: no-env-outside-config}
+    - {kind: eslint-fe, id: no-hardcoded-endpoint-fallback}
+  covers: code/fe-env-owner

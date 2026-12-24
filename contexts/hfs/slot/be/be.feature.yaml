@@ -1,0 +1,23 @@
+ask: What does slot be.feature hold?
+data:
+
+  # ----- BE: features ------------------------------------------------------------------------------------
+  # src/features/ is grouped by TRIGGER KIND: features/api/<feature>/ (a request: application/ and
+  # transport/<protocol>/, composed by the api apps), features/cli/ (a one-off action: the cli feature root, compiled only into
+  # apps/cli), features/client-cli/<client>/ (the commands of one client cli, compiled only into apps/<client>). Every kind imports only
+  # downward into modules/*; no kind imports another.
+  order: 1090
+  profiles: [be]
+  path: "src/features/api/<feature>/"
+  presence: required
+  trigger: api # a request-driven feature (graphql, http); the other trigger kinds have their own roots below
+  tracked: tracked
+  tier: feature
+  owner: true
+  minInstances: 1
+  requires: [index.ts, "<feature>.module.ts", application/]
+  allows: [index.ts, "<feature>.module.ts", "<feature>.module-definition.ts", "<feature>.options.ts", application/, transport/, messages/] # nothing else at feature root
+  tests: none
+  coverage: none
+  budget: {files: 250, indexExports: 60} # a feature above 250 source files must be split by product capability
+  rules: [BE_FEATURE_SHAPE, BE_FEATURE_IMPORTS_FEATURE, BE_PUBLIC_SURFACE, BE_FEATURE_NOT_COMPOSED]

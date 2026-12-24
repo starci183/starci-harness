@@ -1,0 +1,11 @@
+ask: What does FE_RAISED_SURFACE_IN_SURFACE require?
+answer: A `SurfaceCard` never stands inside another `SurfaceCard`, judged within one file; what may host a card is `grammar/rule/scan/card.no-nesting`.
+see:
+  - grammar/rule/scan/card.no-nesting
+data:
+
+  code: "FE_RAISED_SURFACE_IN_SURFACE"
+  failureCodes: ["FE_RAISED_SURFACE_IN_SURFACE"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-raised-surface-in-surface}
+  covers: code/fe-raised-surface-in-surface

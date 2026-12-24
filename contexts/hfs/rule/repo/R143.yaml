@@ -1,0 +1,8 @@
+ask: What does HFS_MONO_WORKSPACES require?
+answer: Every app is an npm monorepo with the declared workspaces, an exact `packageManager`, the pinned turbo, one root lockfile for the workspace (a docs site outside it keeps its own, R452) and the managed `turbo.json`.
+data:
+  code: "HFS_MONO_WORKSPACES"
+  failureCodes: ["HFS_MONO_WORKSPACES"]
+  enforcers:
+    - {kind: hfs, id: monorepo, at: scripts/hfs/rules/monorepo.mjs}
+  covers: repo/hfs-mono-workspaces

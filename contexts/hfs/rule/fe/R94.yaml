@@ -1,0 +1,8 @@
+ask: What does FE_SLOT_FILE_ROLE require?
+answer: A front-end file is owned and named by a slot, and a directory-owning slot holds only the files its `allows` list names inside a folder of its own.
+data:
+  code: "FE_SLOT_FILE_ROLE"
+  failureCodes: ["FE_SLOT_FILE_ROLE"]
+  enforcers:
+    - {kind: machine, id: fe-slot-allows, at: scripts/hfs/architecture/fe-slot-allows.mjs}
+  covers: repo/fe-slot-file-role

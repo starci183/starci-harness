@@ -1,0 +1,9 @@
+ask: What does FE_TEXT_BLOCK require?
+answer: Text holds a run of words; a block component or element inside it is refused.
+data:
+
+  code: "FE_TEXT_BLOCK"
+  failureCodes: ["FE_TEXT_BLOCK"]
+  enforcers:
+    - {kind: eslint-grammar, id: text-inline-only}
+  covers: code/fe-text-block

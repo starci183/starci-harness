@@ -1,0 +1,8 @@
+ask: What does ENV_REQUIRED_UNSET require?
+answer: The environment keys a back end reads, the sealed keys and the keys the stack declares are one set by name, a plain key a chart or its values pass to a container of the app is read by the code of that container, and no key name carries an environment (a leading DEV_, PROD_, PRODUCTION_, STAGING_, LOCAL_ or TEST_), since the environment of a key is its folder.
+data:
+  code: "ENV_REQUIRED_UNSET"
+  failureCodes: ["ENV_REQUIRED_UNSET", "ENV_SEALED_UNREAD", "ENV_DUPLICATE", "ENV_PUBLIC_SEALED", "ENV_EXAMPLE_DRIFT", "ENV_PLAIN_UNREAD"]
+  enforcers:
+    - {kind: hfs, id: env-parity, at: scripts/hfs/rules/env-parity.mjs}
+  covers: repo/env-required-unset

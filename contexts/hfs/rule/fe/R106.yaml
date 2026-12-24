@@ -1,0 +1,8 @@
+ask: What does FE_I18N_KEYS require?
+answer: "Front-end catalogs and source agree both ways: every literal key read through `next-intl` exists in every locale, and no catalog key is unread."
+data:
+  code: "FE_I18N_KEYS"
+  failureCodes: ["FE_I18N_KEYS"]
+  enforcers:
+    - {kind: eslint-fe, id: i18n-keys}
+  covers: code/fe-i18n-keys

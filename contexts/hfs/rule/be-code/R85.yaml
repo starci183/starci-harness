@@ -1,0 +1,17 @@
+ask: What does BE_RAW_INJECT require?
+answer: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token, with port parameters named as `ruleParams.be.paramNames` gives; a constructor cycle is broken only with `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, never with `ModuleRef`, a static, a module `let` or a forwarder.
+data:
+  code: "BE_RAW_INJECT"
+  failureCodes: ["BE_RAW_INJECT"]
+  enforcers:
+    - {kind: eslint-be, id: injector-only}
+    - {kind: eslint-be, id: injector-shape}
+    - {kind: eslint-be, id: injector-type-match}
+    - {kind: eslint-be, id: infra-needs-injector}
+    - {kind: eslint-be, id: provider-param-token}
+    - {kind: eslint-be, id: injected-param-name}
+    - {kind: eslint-be, id: no-module-ref}
+    - {kind: eslint-be, id: no-forward-ref}
+    - {kind: eslint-be, id: no-string-token}
+    - {kind: eslint-be, id: injection-token-exported}
+  covers: code/be-raw-inject

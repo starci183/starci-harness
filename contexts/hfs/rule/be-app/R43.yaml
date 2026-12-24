@@ -1,0 +1,9 @@
+ask: What does BE_CONFIG_OWNER require?
+answer: Only the `EnvSource` of `platform/config`, an app's `main.ts` and `<app>.env.ts`, and the test world read `process.env`; everything else receives typed options.
+data:
+  code: "BE_CONFIG_OWNER"
+  failureCodes: ["BE_CONFIG_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: no-direct-env-read}
+    - {kind: eslint-be, id: config-parsed-in-main}
+  covers: code/be-config-owner

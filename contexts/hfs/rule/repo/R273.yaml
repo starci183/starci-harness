@@ -1,0 +1,8 @@
+ask: What does HFS_COVERAGE_BELOW require?
+answer: "A supplied coverage report proves the coverage bar (BE-TEST-13): every back-end logic file (a logic-role file or one its slot declares) in the slot-derived measured scope reaches the per-file floor of lines, functions and branches, and each coverage tier (the modules hfs.json sides.be.coverageTiers puts in it, the default tier the rest) reaches its lines and branches bar as a whole, the numbers being knowledge/sonar-gate.yaml's; a root package's type module, which that scope leaves out, holds types only. These are test and coverage obligations: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged and the run reports `off (declared: <reason>)`."
+data:
+  code: "HFS_COVERAGE_BELOW"
+  failureCodes: ["HFS_COVERAGE_BELOW"]
+  enforcers:
+    - {kind: hfs, id: coverage-below, at: scripts/hfs/rules/coverage-below.mjs}
+  covers: repo/hfs-coverage-below

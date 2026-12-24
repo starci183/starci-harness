@@ -229,6 +229,7 @@ const hasData = (kind: TruthKind): kind is keyof typeof DATA => kind in DATA
 
 /** Reads one yaml file of a domain by its place. */
 const takeFile = (into: Gathered, domain: Domain, file: string): void => {
+    if (MACHINE_DATA.has(file)) return
     if (posix.basename(file) === "about.yaml") {
         take(into, file, about, (head) => void into.abouts.set(posix.dirname(file), head))
         return

@@ -44,7 +44,7 @@ test('the domain folder names the reader; a nested one and one in a family folde
 
 test('a tier restriction names slots and roles the manifest holds, and says from or to', () => {
   const load = (restriction: unknown) => {
-    const doc = parseYaml(fs.readFileSync(path.join(RUNTIME, 'knowledge', 'hfs', 'slots.yaml'), 'utf8'));
+    const doc = parseYaml(fs.readFileSync(path.join(RUNTIME, 'knowledge', 'hfs', 'slots.json'), 'utf8'));
     doc.tiers.fe.route.mayImportSlots = restriction;
     return () => loadSlotManifest({ text: JSON.stringify(doc) });
   };

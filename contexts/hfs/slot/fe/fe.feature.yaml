@@ -1,0 +1,16 @@
+ask: What does slot fe.feature hold?
+data:
+  order: 1700
+  profiles: [fe]
+  path: "apps/<app>/src/features/{pages,layouts,overlays}/<name>/"
+  presence: required
+  tracked: tracked
+  tier: feature
+  owner: true
+  kinds: [pages, layouts, overlays]
+  requires: [index.tsx]
+  allows: [index.tsx, component.tsx, classNames.ts]
+  roles: {entry: index.tsx, drawing: component.tsx, styles: classNames.ts} # the connected entry, the pure drawing half and the styling declarations of a component owner
+  tests: none
+  budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}
+  rules: [FE_SIZE_AND_STATE_BUDGET, FE_OWNER_REACHABLE, FE_I18N_LITERAL]

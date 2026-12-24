@@ -1,0 +1,8 @@
+ask: What does HFS_FORMAT require?
+answer: Prettier is the only formatter.
+data:
+  code: "HFS_FORMAT"
+  failureCodes: ["HFS_FORMAT"]
+  enforcers:
+    - {kind: hfs, id: format, at: packages/hfs/managed/format.mjs}
+  covers: repo/hfs-format

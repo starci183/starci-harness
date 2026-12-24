@@ -1,0 +1,7 @@
+ask: What does harness slot policy.cli-exceptions hold?
+data:
+  order: 470
+  path: "policy/cli.yaml"
+  presence: required
+  holds: the commands that break the CLI's structure today, by rule, until a date
+  rule: harness/cli/top-folders

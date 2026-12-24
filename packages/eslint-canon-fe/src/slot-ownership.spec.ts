@@ -57,7 +57,7 @@ const manifestOf = (document: unknown): Manifest => {
     return { ...document, slots }
 }
 
-const SHIPPED = manifestOf(parseYaml(fs.readFileSync(path.join(RUNTIME_ROOT, "knowledge", "hfs", "slots.yaml"), "utf8")))
+const SHIPPED = manifestOf(parseYaml(fs.readFileSync(path.join(RUNTIME_ROOT, "knowledge", "hfs", "slots.json"), "utf8")))
 const TEMPLATE = SHIPPED.slots.find((slot) => slot["id"] === "repo.build-output")
 const OWNED = "apps/web/src/modules/hooks/x.ts"
 

@@ -1,0 +1,14 @@
+ask: What does slot app.db.migrations hold?
+data:
+  order: 660
+  profiles: [app]
+  # The schema authority of an app: forward-only SQL migrations of one declared database (hfs.json `databases`, R454), named <timestamp14>_<kebab-name>.sql, one file per change,
+  # immutable once on origin/main, applied in order by `starci app db migrate` and recorded in the history table.
+  path: "db/migrations/<database>/<stamp>_<name>.sql"
+  declaredBy: databases
+  presence: required
+  minInstances: 1
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [DB_MIGRATION_SHAPE, DB_MIGRATION_PATH, DB_DATABASES_MISSING, DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING]

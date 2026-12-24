@@ -1,0 +1,9 @@
+ask: What does BE_SQL_INTERPOLATED require?
+answer: SQL text carries no runtime substitution; values are numbered parameters. The one exception is R334's call and LISTEN statements in platform/database/database.client.ts, which splice only the name parts and parameter list its own validator checked.
+data:
+
+  code: "BE_SQL_INTERPOLATED"
+  failureCodes: ["BE_SQL_INTERPOLATED"]
+  enforcers:
+    - {kind: eslint-be, id: no-interpolated-sql}
+  covers: code/be-sql-interpolated

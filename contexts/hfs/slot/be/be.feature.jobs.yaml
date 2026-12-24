@@ -1,0 +1,16 @@
+ask: What does slot be.feature.jobs hold?
+data:
+  order: 1420
+  profiles: [be]
+  path: "src/features/jobs/<job>/"
+  presence: opt-in
+  pattern: fenced-job # a background job: a processor with a fenced claim, steps and the application it dispatches to
+  trigger: jobs
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, "<job>.module.ts", steps/, transport/]
+  allows: [index.ts, "<job>.module.ts", "<job>.module-definition.ts", "<job>.options.ts", application/, steps/, transport/]
+  tests: none
+  coverage: none
+  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE, BE_FEATURE_NOT_COMPOSED]

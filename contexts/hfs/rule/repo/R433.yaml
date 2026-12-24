@@ -1,0 +1,8 @@
+ask: What does HFS_CONCEPT_CONVENTIONS_MISSING require?
+answer: "Every app keeps a `conventions` concept: `.starcistacks/concepts/conventions.md` is tracked and the catalog `.starcistacks/concepts/README.md` has a row linking it, and the catalog has one row per concept (every tracked `.starcistacks/concepts/<topic>.md` is linked by a row, and every row links a tracked concept); the check reads the tree and the catalog, never the concept's content, which is held by review."
+data:
+  code: "HFS_CONCEPT_CONVENTIONS_MISSING"
+  failureCodes: ["HFS_CONCEPT_CONVENTIONS_MISSING", "HFS_CONCEPT_UNCATALOGUED"]
+  enforcers:
+    - {kind: hfs, id: concept-conventions, at: scripts/hfs/rules/concepts-conventions.mjs}
+  covers: repo/hfs-concept-conventions-missing

@@ -1,0 +1,13 @@
+ask: What does slot fe.transport.outcome hold?
+data:
+  order: 1860
+  renders: false
+  profiles: [fe]
+  path: "apps/<app>/src/modules/api/graphql/types.ts"
+  presence: optional
+  tracked: tracked
+  tier: transport
+  outcomeHome: true
+  tests: none
+  why: the one GraphQLResponse union ({success, message, error, data}) of the one app that calls the back end; when several apps do, the shared union is fe.package.api.outcome
+  rules: [FE_HTTP_STATUS_COLLAPSE]

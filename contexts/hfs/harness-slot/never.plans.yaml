@@ -1,0 +1,10 @@
+ask: What does harness slot never.plans hold?
+data:
+  order: 30
+  path:
+    - "**/{PLAN,Plan,plan,MASTER,ROADMAP,TODO}*.md"
+    - "**/*{-plan,.plan,_plan}.md"
+    - "**/plans/"
+  presence: forbidden
+  holds: a plan, roadmap or master file; a decided plan is stated as rules, each fact in its owner
+  rule: update/rule/one-home; update/rule/present-tense

@@ -1,0 +1,8 @@
+ask: What does FE_CHIP_LABEL_CASE require?
+answer: The label of a status chip (a Badge, with or without its dot) starts with an uppercase letter, so every chip of an app reads in one vocabulary.
+data:
+
+  code: "FE_CHIP_LABEL_CASE"
+  failureCodes: ["FE_CHIP_LABEL_CASE"]
+  enforcers: []
+  covers: review/fe-chip-label-case

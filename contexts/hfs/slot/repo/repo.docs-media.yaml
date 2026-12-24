@@ -1,0 +1,11 @@
+ask: What does slot repo.docs-media hold?
+data:
+  order: 850
+  profiles: [be, fe]
+  path: "docs/**/*.{png,svg,webp}"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  budget: {bytes: 512000}

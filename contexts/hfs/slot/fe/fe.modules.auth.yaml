@@ -1,0 +1,17 @@
+ask: What does slot fe.modules.auth hold?
+data:
+
+  order: 1930
+  renders: false
+  profiles: [fe]
+  # The identity-provider client (fe-stack auth, FE-AUTH): the session, the access token the Apollo link attaches and the
+  # sign-in/sign-out calls. It talks only to the app's own back-end auth doors and holds no credential: the refresh token lives in
+  # the back end's httpOnly cookie and the access token in the memory of the one @starci/auth client.
+  path: "apps/<app>/src/modules/auth/"
+  presence: optional
+  tracked: tracked
+  tier: modules
+  owner: true
+  requires: [index.ts]
+  tests: none
+  rules: [FE_STACK_FORBIDDEN, FE_TRANSPORT_OWNER]

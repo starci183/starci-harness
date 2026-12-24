@@ -1,0 +1,12 @@
+ask: What does slot fe.package.api.client hold?
+data:
+  order: 1980
+  renders: false
+  profiles: [fe]
+  path: "packages/<family>-api/src/graphql/clients/"
+  presence: optional # enabled with its package (fe.package.api is the opt-in)
+  tracked: tracked
+  tier: package
+  tests: none
+  why: the repository's one pair of Apollo clients and their link chain
+  rules: [FE_TRANSPORT_OWNER]

@@ -1,0 +1,8 @@
+ask: What does HFS_SONAR_CONFIG require?
+answer: The Sonar configuration is generated, names no host URL and imports the back-end lcov over the slot-derived coverage scope only.
+data:
+  code: "HFS_SONAR_CONFIG"
+  failureCodes: ["HFS_SONAR_CONFIG"]
+  enforcers:
+    - {kind: hfs, id: sonar-config, at: packages/hfs/managed/managed.mjs}
+  covers: repo/hfs-sonar-config

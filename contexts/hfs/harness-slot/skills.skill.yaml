@@ -1,0 +1,12 @@
+ask: What does harness slot skills.skill hold?
+data:
+
+  # --- skills
+  order: 680
+  path: "skills/<skill>/{SKILL.md,references/*.md,kit/*.{css,mjs}}"
+  presence: required
+  per: "skills/<skill>/"
+  requires:
+    - SKILL.md
+  holds: a skill an agent host loads, with its references and, for a skill that ships one, its kit (stylesheets and node scripts it copies or runs)
+  rule: update/rule/one-home

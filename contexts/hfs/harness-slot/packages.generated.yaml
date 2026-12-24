@@ -1,0 +1,17 @@
+ask: What does harness slot packages.generated hold?
+data:
+
+  order: 630
+  path:
+    - "packages/hfs/runtime/"
+    - "packages/<name>/**/*.generated.*"
+  presence: optional
+  generated:
+    from:
+      - contexts/package/stack/pins.yaml
+      - contexts/hfs/slot
+      - contexts/hfs/rule
+      - contexts/package/stack/fe.yaml
+    how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
+  holds: generated runtime copies and generated modules a package ships
+  rule: update/rule/one-home

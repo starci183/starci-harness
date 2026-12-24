@@ -1,0 +1,11 @@
+ask: What does slot app.ci hold?
+data:
+  order: 150
+  profiles: [app]
+  path: ".github/workflows/ci.yml"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: ci-workflows
+  rules: [HFS_E2E_IN_AUTOMATIC_GATE, HFS_CI_MISSING_CANON, HFS_MANAGED_FILE_DRIFT]

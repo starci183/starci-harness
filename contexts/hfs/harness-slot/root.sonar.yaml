@@ -1,0 +1,7 @@
+ask: What does harness slot root.sonar hold?
+data:
+  order: 230
+  path: sonar-project.properties
+  presence: optional
+  holds: the Sonar scope of the repository
+  rule: contexts/lane/data/quality.yaml sonarNewCode

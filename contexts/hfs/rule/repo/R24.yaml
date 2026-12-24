@@ -1,0 +1,8 @@
+ask: What does HFS_ARCH_CONFIG_UNREAD require?
+answer: The machine reads `hfs.json`; zero files analysed is red.
+data:
+  code: "HFS_ARCH_CONFIG_UNREAD"
+  failureCodes: ["HFS_ARCH_CONFIG_UNREAD"]
+  enforcers:
+    - {kind: machine, id: arch-config-unread, at: scripts/hfs/architecture/config-unread.mjs}
+  covers: repo/hfs-arch-config-unread

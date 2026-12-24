@@ -106,7 +106,7 @@ overall:
   cognitiveComplexity:
     rule: typescript:S3776
     via: overall.issues
-# The Sonar enforcers of the rule catalog (knowledge/hfs/rules.yaml): the failure code each condition above is the gate of.
+# The Sonar enforcers of the rule catalog (contexts/hfs/rule): the failure code each condition above is the gate of.
 enforces:
   - {rule: R20, code: HFS_SIZE_GROWTH, enforcer: cognitive-complexity, condition: cognitiveComplexity}
   - {rule: R21, code: HFS_DUPLICATE_CODE, enforcer: duplicated-lines-density, condition: duplication}

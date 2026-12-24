@@ -1,0 +1,9 @@
+ask: What does FE_GROUPED_CHOICE_CONTROL require?
+answer: 'A view switch is never a row of Buttons carrying aria-pressed, isSelected or isActive: a switch between views or periods of one block is Tabs, and Tabs appearance="primary" holds two to four short, fixed options with no count, no href and no isAttention.'
+data:
+  code: "FE_GROUPED_CHOICE_CONTROL"
+  failureCodes: ["FE_GROUPED_CHOICE_CONTROL"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-button-view-switch}
+    - {kind: eslint-grammar, id: no-primary-tabs-misuse}
+  covers: code/fe-grouped-choice-control

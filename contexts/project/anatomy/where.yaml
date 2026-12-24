@@ -1,5 +1,4 @@
 ask: Where is the tree of an app written down?
 answer: >-
-  In two generated slices, `contexts/project/anatomy-be.md` and `contexts/project/anatomy-fe.md` (the app root and one side each). Every line comes
-  from `contexts/hfs/slots.yaml`: path, slot, presence, the pattern topics that teach it and the ids of the rules of `contexts/hfs/rules.yaml` that
-  judge it; what enforces a rule is in rules.yaml.
+  In `contexts/hfs/slot/`, one file a slot: path, presence, tier and the finding codes that judge it. `contexts/index/part/hfs.md` lists them;
+  what a code demands is in `contexts/hfs/rule/`.

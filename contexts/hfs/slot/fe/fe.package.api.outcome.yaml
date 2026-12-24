@@ -1,0 +1,13 @@
+ask: What does slot fe.package.api.outcome hold?
+data:
+  order: 1990
+  renders: false
+  profiles: [fe]
+  path: "packages/<family>-api/src/graphql/types.ts"
+  presence: optional # enabled with its package (fe.package.api is the opt-in)
+  tracked: tracked
+  tier: package
+  outcomeHome: true
+  tests: none
+  why: the repository's one GraphQLResponse union
+  rules: [FE_HTTP_STATUS_COLLAPSE]

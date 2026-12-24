@@ -1,0 +1,5 @@
+ask: Which valueRoles parameters do the be rules read?
+data:
+  # R281 BE_SPEC_FORM_ALL_ROLES. THE logic roles whose file declares values Nest never constructs (a zod schema): its spec parses the declared
+  # value directly and builds no testing module; every other logic role is built through `Test.createTestingModule`.
+  valueRoles: [schema]

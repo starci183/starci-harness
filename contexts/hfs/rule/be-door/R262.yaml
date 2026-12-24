@@ -1,0 +1,11 @@
+ask: What does BE_READY_REAL require?
+answer: Every back-end API serves distinct live and ready signals, readiness probes a required dependency with a bounded timeout, and the Docker HEALTHCHECK reaches the live route.
+data:
+  code: "BE_READY_REAL"
+  failureCodes: ["BE_READY_REAL", "BE_HEALTH_SIGNALS", "HFS_DOCKER_HEALTHCHECK_FAKE"]
+  enforcers:
+    - {kind: eslint-be, id: ready-real}
+    - {kind: eslint-be, id: health-signals}
+    - {kind: hfs, id: docker-health-reachability, at: scripts/hfs/rules/docker.mjs}
+  covers: split/be-ready-real
+  split: eslint-be judges the readiness and health code; hfs docker-health-reachability judges that the compose healthcheck reaches it.

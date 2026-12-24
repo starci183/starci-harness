@@ -1,0 +1,9 @@
+ask: What does FE_PANE_SECTION_PADDING require?
+answer: The outermost element a Grammar PaneSection renders, and the root of a same-file component returned as its child, carries no padding or margin utility (`p-*`, `px-*`, `py-*`, `ps/pe/pt/pb/pl/pr-*`, `m-*`, `mx/my/ms/me/mt/mb/ml/mr-*`, their negative forms, or an arbitrary padding or margin property; zero and auto values place or reset and are not one), because the Pane owns the content inset and the section applies it. A Grammar Fragment region is not judged.
+data:
+
+  code: "FE_PANE_SECTION_PADDING"
+  failureCodes: ["FE_PANE_SECTION_PADDING"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-pane-section-padding}
+  covers: code/fe-pane-section-padding

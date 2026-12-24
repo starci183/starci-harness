@@ -1,0 +1,13 @@
+ask: What does slot app.starcistacks.writing hold?
+data:
+  order: 740
+  profiles: [app]
+  # How the app's agents write its content (contexts/project/work.md "The tree"): the parts of an item, its words, diagrams and sources, as Markdown an agent
+  # reads only when its brief names it. Only an app that writes content has it. How the app looks and sounds is brand/, which writing/ links to.
+  path: ".starcistacks/writing/"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: ["**/*.md"]
+  rules: [HFS_STACKS_SHAPE]

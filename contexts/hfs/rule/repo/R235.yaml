@@ -1,0 +1,36 @@
+ask: What does SCAN_SMELL require?
+answer: Code carries none of the Sonar way smells a lint rule can decide, each on at error in both canons (a leftover `TODO` marker comment among them, written as the upper-case word or as `todo:` and `todo(`; the noun in prose or a name is no marker), outside the files specs name (the specs run the test-scoped rules of the profile), and no raw U+2028, U+2029, U+0085 or bidirectional control character in any file, which the scanner counts as a line break and the language does not (the scan aborts with "Line n is out of range"); the finding names the escape to write.
+data:
+  code: "SCAN_SMELL"
+  failureCodes: ["SCAN_SMELL"]
+  enforcers:
+    - {kind: eslint-be, id: no-await-in-loop}
+    - {kind: eslint-be, id: prefer-code-point}
+    - {kind: eslint-be, id: prefer-string-raw}
+    - {kind: eslint-be, id: no-nested-conditional}
+    - {kind: eslint-be, id: no-void-operator}
+    - {kind: eslint-be, id: no-unused-import}
+    - {kind: eslint-be, id: prefer-export-from}
+    - {kind: eslint-be, id: todo-tag}
+    - {kind: eslint-fe, id: no-await-in-loop}
+    - {kind: eslint-fe, id: prefer-code-point}
+    - {kind: eslint-fe, id: prefer-string-raw}
+    - {kind: eslint-fe, id: todo-tag}
+    - {kind: eslint-fe, id: no-nested-conditional}
+    - {kind: eslint-fe, id: no-void-operator}
+    - {kind: eslint-fe, id: no-unused-import}
+    - {kind: eslint-fe, id: prefer-export-from}
+    - {kind: eslint-fe, id: no-unused-prop-types}
+    - {kind: eslint-fe, id: media-has-caption}
+    - {kind: eslint-be, id: max-params}
+    - {kind: eslint-fe, id: max-params}
+    - {kind: eslint-be, id: no-bidirectional-character}
+    - {kind: eslint-fe, id: no-bidirectional-character}
+    - {kind: eslint-be, id: no-duplicate-import}
+    - {kind: eslint-fe, id: no-duplicate-import}
+    - {kind: eslint-fe, id: no-useless-fragment}
+    - {kind: eslint-fe, id: no-nested-component}
+    - {kind: eslint-fe, id: no-children-prop}
+    - {kind: eslint-fe, id: use-state-destructured}
+    - {kind: eslint-fe, id: prefer-tag-over-role}
+  covers: code/scan-smell

@@ -1,0 +1,8 @@
+ask: What does BE_AI_VIRTUAL_KEY require?
+answer: An app's ai-router gateway has one client key, `STARCI_AI_KEY`, and no admin token; `integrations/ai` reads exactly that secret name, and the gateway's custody owner passes no `adminToken`.
+data:
+
+  code: "BE_AI_VIRTUAL_KEY"
+  failureCodes: ["BE_AI_VIRTUAL_KEY"]
+  enforcers: []
+  covers: review/be-ai-virtual-key

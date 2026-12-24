@@ -1,0 +1,8 @@
+ask: What does BE_SQL_TABLE_OWNER require?
+answer: SQL writes only its own capability's tables, reads only tables of its own context, and bounds every multi-row SELECT. The engine-owned objects of hfs.json sides.be.engineOwned belong to the declared engine capability alone.
+data:
+  code: "BE_SQL_TABLE_OWNER"
+  failureCodes: ["BE_SQL_TABLE_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: sql-owner}
+  covers: code/be-sql-table-owner

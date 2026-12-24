@@ -1,0 +1,14 @@
+ask: What does slot app.ci-stack-deploy hold?
+data:
+  order: 190
+  profiles: [app]
+  # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered from the managed templates
+  # only while some environment runs docker-swarm (managedWhen: swarm); without one, sync retires it (a k3s environment deploys through k3s-deploy.yml, slot app.ci-k3s-deploy).
+  path: ".github/workflows/stack-deploy.yml"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: ci-workflows
+  managedWhen: [swarm]
+  rules: [HFS_MANAGED_FILE_DRIFT]

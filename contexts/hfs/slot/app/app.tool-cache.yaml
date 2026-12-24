@@ -1,0 +1,10 @@
+ask: What does slot app.tool-cache hold?
+data:
+  order: 610
+  profiles: [app]
+  path: "{.eslintcache,.turbo/,.scannerwork/,.sonar/,.jest-cache/,.cache/,.tools/}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "${STARCI_CACHE_HOME:-%LOCALAPPDATA%/StarCi/cache}/<repo>/<tool>/ (the canon presets set eslint --cache-location, jest cacheDirectory, turbo cacheDir, sonar.working.directory)"

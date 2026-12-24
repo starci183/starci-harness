@@ -1,0 +1,8 @@
+ask: What does HFS_MCP_TOOLS_SNAPSHOT require?
+answer: A back end that serves an MCP server (its source imports `@modelcontextprotocol/sdk/server`) commits its tool catalog, and a committed MCP tool catalog is the server's `tools/list` result at `be/contracts/<app>/<server>@<major>.tools.json`.
+data:
+  code: "HFS_MCP_TOOLS_SNAPSHOT"
+  failureCodes: ["HFS_MCP_TOOLS_SNAPSHOT", "HFS_MCP_TOOLS_SNAPSHOT_MISSING"]
+  enforcers:
+    - {kind: hfs, id: mcp-tools-snapshot, at: scripts/hfs/rules/mcp-tools.mjs}
+  covers: repo/hfs-mcp-tools-snapshot

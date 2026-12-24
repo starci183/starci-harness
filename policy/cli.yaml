@@ -1,6 +1,6 @@
 # The commands that break the structure of the CLI today (contexts/harness/cli/), by rule. cli/src/command/check/registry.test.ts reads them: a command
 # that breaks a rule and is not named here is red, so is a name that breaks its rule no more, and so is every name past `until`. The list only shrinks.
-# The files of cli/src/core are listed the same way in contexts/hfs/harness.yaml, slot never.cli-core. A flag is named after its command.
+# The files of cli/src/core are listed the same way in contexts/hfs/harness-slot, slot never.cli-core. A flag is named after its command.
 schema: starci/cli-structure
 until: "2027-01-31"
 owner: the move of cli/src/core

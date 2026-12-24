@@ -1,0 +1,10 @@
+ask: What does slot app.sops hold?
+data:
+  order: 590
+  profiles: [app]
+  # The sops custody rule of .starcistacks/<env>/<stack>/secrets/*.enc, at the app root beside the tree it seals.
+  path: .sops.yaml
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none

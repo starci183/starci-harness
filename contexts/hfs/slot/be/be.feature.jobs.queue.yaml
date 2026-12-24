@@ -1,0 +1,15 @@
+ask: What does slot be.feature.jobs.queue hold?
+data:
+  order: 1430
+  profiles: [be]
+  path: "src/features/jobs/<job>/transport/queue/"
+  presence: opt-in # the queue transport of the job: its module and the processor the job runner hands the fenced claim to
+  pattern: fenced-job
+  tracked: tracked
+  tier: feature
+  requires: ["<job>-queue.module.ts", "<job>.processor.ts"]
+  allows: ["<job>-queue.module.ts", "<job>-queue.module-definition.ts", "<job>-queue.options.ts", "<job>.processor.ts"]
+  tests: none
+  coverage: none
+  composedBy: [worker]
+  rules: [BE_BACKGROUND_UNOWNED]

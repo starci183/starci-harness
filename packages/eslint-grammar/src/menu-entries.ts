@@ -145,7 +145,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "destructive-menu-entry-needs-danger-tone": destructiveMenuEntryNeedsDangerTone,
 }
 
-defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R93")
+defineFamilyRules(rules, "contexts/hfs/rule#R93")
 
 /** Every rule is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

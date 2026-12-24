@@ -1,0 +1,9 @@
+ask: What does FE_PANE_GRID_CHILD_NOT_PANE require?
+answer: "A child of a Grammar PaneGrid is a literal Pane element, written directly or returned by a conditional (`cond ? <Pane/> : null`, `cond && <Pane/>`) or a `.map`; a wrapper component, a raw element, a fragment or a variable is refused, because PaneGrid places each child by the area of a Pane and drops the rest, leaving its cell blank. A Grammar Fragment region is not judged."
+data:
+
+  code: "FE_PANE_GRID_CHILD_NOT_PANE"
+  failureCodes: ["FE_PANE_GRID_CHILD_NOT_PANE"]
+  enforcers:
+    - {kind: eslint-grammar, id: pane-grid-children}
+  covers: code/fe-pane-grid-child-not-pane

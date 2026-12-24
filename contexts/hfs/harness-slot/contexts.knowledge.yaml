@@ -1,0 +1,13 @@
+ask: What does harness slot contexts.knowledge hold?
+data:
+  order: 370
+  path: "contexts/**/*.{md,yaml,html}"
+  presence: required
+  requires:
+    - contexts/lane/data/loosening.yaml
+    - contexts/lane/data/quality.yaml
+    - contexts/lane/data/security.yaml
+    - contexts/lane/data/uat.yaml
+    - contexts/lane/data/hotfix.yaml
+  holds: every piece of knowledge an agent loads, product-agnostic, and the data the CLI validates beside it (profiles, banned markers, the secret scan, the UAT and hotfix bounds)
+  rule: update/rule/one-home; update/rule/data; every-task/loosening

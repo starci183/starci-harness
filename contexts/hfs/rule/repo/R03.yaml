@@ -1,0 +1,9 @@
+ask: What does HFS_UNTRACKED_ROOT_ENTRY require?
+answer: No untracked or ignored entry outside an `ignored` slot.
+data:
+  code: "HFS_UNTRACKED_ROOT_ENTRY"
+  failureCodes: ["HFS_UNTRACKED_ROOT_ENTRY", "HFS_EMPTY_DIR", "HFS_GHOST_TREE"]
+  enforcers:
+    - {kind: hfs, id: untracked-root-entry, at: scripts/hfs/check.mjs}
+    - {kind: runtime, id: runtime-untracked, at: scripts/hfs/runtime-check.mjs}
+  covers: repo/hfs-untracked-root-entry

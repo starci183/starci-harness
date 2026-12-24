@@ -1,0 +1,8 @@
+ask: What does BE_KIND_EMPTY require?
+answer: A kind folder holds only instance folders, each with TypeScript source.
+data:
+  code: "BE_KIND_EMPTY"
+  failureCodes: ["BE_KIND_EMPTY"]
+  enforcers:
+    - {kind: hfs, id: kind-empty, at: scripts/hfs/rules/kinds.mjs}
+  covers: repo/be-kind-empty

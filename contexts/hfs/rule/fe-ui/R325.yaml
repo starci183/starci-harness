@@ -1,0 +1,9 @@
+ask: What does FE_ROUTE_PAGE_OUTSIDE_PAGE require?
+answer: A route draws exactly one Grammar Page, drawn by its page owner, the owner's pure half or the one connected block the owner renders as its root, or by the route segment layout whose owner draws a Page with header.tabs, the one Page of every route under it; that Page has nothing beside it and no second Page inside it, so a page owner under such a layout draws its body only; a page owner that draws no UI, sits under such a layout, or is mounted only under the (auth) route group whose layout frames it, needs none.
+data:
+
+  code: "FE_ROUTE_PAGE_OUTSIDE_PAGE"
+  failureCodes: ["FE_ROUTE_PAGE_OUTSIDE_PAGE"]
+  enforcers:
+    - {kind: eslint-grammar, id: route-page-is-one-page}
+  covers: code/fe-route-page-outside-page

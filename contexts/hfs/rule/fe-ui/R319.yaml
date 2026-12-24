@@ -1,0 +1,10 @@
+ask: What does FE_BUTTON_INTENT require?
+answer: An app Button takes one of four looks (variant primary, border, danger or link); a render holds at most one primary and a collection item none.
+data:
+
+  code: "FE_BUTTON_INTENT"
+  failureCodes: ["FE_BUTTON_INTENT", "FE_SINGLE_COMMIT_PER_RENDER", "FE_NO_COMMIT_IN_COLLECTION_ITEM"]
+  enforcers:
+    - {kind: eslint-fe, id: single-commit-per-render}
+    - {kind: eslint-fe, id: no-commit-in-collection-item}
+  covers: code/fe-button-intent

@@ -1,0 +1,10 @@
+ask: What does ARCH_OWNER_CYCLE require?
+answer: No owner cycles, type-only included.
+data:
+  code: "ARCH_OWNER_CYCLE"
+  failureCodes: ["ARCH_OWNER_CYCLE"]
+  enforcers:
+    - {kind: eslint-be, id: owner-cycle}
+    - {kind: eslint-fe, id: owner-cycle}
+    - {kind: runtime, id: runtime-cycles, at: scripts/hfs/runtime-rules/tier-direction.mjs}
+  covers: code/arch-owner-cycle

@@ -1,0 +1,16 @@
+ask: What does slot app.scripts.integration hold?
+data:
+  order: 470
+  profiles: [app]
+  # Product test-support scripts, run only by the integration harness (the integration suites call them; no package script, workflow, hook
+  # or deploy step does). A proof that must create a throwaway database that no migration has touched and run DDL on it keeps that work here,
+  # because the back-end lint refuses runtime DDL and raw query text in test sources. The folder is `integration`, not `test`:
+  # R252's script scan skips test folders, and a support script that creates databases must stay inside it. A spec or test is not a script
+  # (BE_SPEC_PLACEMENT), a check or lint source has no place (HFS_REPO_LOCAL_CHECK), and a script that reaches a host other than the private
+  # test stack is refused by its own connection guard, which the integration spec of the product proves.
+  path: "scripts/integration/*.mts"
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_PLAINTEXT_SECRET, HFS_SCRIPT_ONE_OFF, BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK]

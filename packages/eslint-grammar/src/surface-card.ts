@@ -184,7 +184,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-label-in-grid": noLabelInGrid,
 }
 
-defineFamilyRules(rules, "knowledge/hfs/rules.yaml#R355")
+defineFamilyRules(rules, "contexts/hfs/rule#R355")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

@@ -1,0 +1,9 @@
+ask: What does BE_AUTH_PASSPORT_OWNER require?
+answer: The identity libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, passport-oauth2, @nestjs/jwt, jose and bcryptjs) are the dependencies of @starci/auth, the one sign-in package, and are imported by no app file; @starci/auth and @starci/auth/server are imported only by integrations/passport, @starci/auth/oidc only by the integration that composes the issuer presets (the GitHub Actions CI attestation among them), @starci/auth/contracts and @starci/auth/testing only by those glues. bcrypt and every Supabase client are owned nowhere.
+data:
+
+  code: "BE_AUTH_PASSPORT_OWNER"
+  failureCodes: ["BE_AUTH_PASSPORT_OWNER"]
+  enforcers:
+    - {kind: eslint-be, id: infra-import-owner}
+  covers: code/be-auth-passport-owner

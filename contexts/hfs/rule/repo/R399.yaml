@@ -1,0 +1,8 @@
+ask: What does HFS_SIDE_UNDECLARED require?
+answer: "A project's sides are the ones hfs.json declares (a non-empty subset of be, fe, packages): each declared side tracks files under its folder, no tracked be/, fe/ or packages/ belongs to an undeclared side, and the stack declaration states the same sides with no component of a missing side."
+data:
+  code: "HFS_SIDE_UNDECLARED"
+  failureCodes: ["HFS_SIDE_UNDECLARED", "HFS_SIDE_FOLDER_MISSING", "STACKS_SIDES_UNDECLARED", "STACKS_SIDES_DRIFT", "STACKS_COMPONENT_SIDE"]
+  enforcers:
+    - {kind: hfs, id: project-sides, at: runtime/scripts/hfs/rules/project-sides.mjs}
+  covers: repo/hfs-side-undeclared

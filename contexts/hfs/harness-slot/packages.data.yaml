@@ -1,0 +1,11 @@
+ask: What does harness slot packages.data hold?
+data:
+  order: 640
+  path:
+    - "packages/<name>/fixtures/"
+    - "packages/<name>/migrations/*.sql"
+    - "packages/hfs/templates/"
+    - "packages/<name>/**/*.{fixture,partial}"
+  presence: optional
+  holds: data a package reads and never compiles (lint fixtures that keep their violations, app templates, emit partials, SQL migrations a package ships for the app to render)
+  rule: update/rule/data

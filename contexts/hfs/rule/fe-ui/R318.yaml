@@ -1,0 +1,9 @@
+ask: What does FE_NESTED_VARIANT require?
+answer: Apps compose the Grammar with layout-only CSS; paint and surface edges belong to the Grammar, and app styles never target Grammar internals.
+data:
+  code: "FE_NESTED_VARIANT"
+  failureCodes: ["FE_NESTED_VARIANT", "FE_LIST_PANEL_PADDING", "FE_GRAMMAR_LAYOUT_ONLY", "FE_DIVIDER_FULL_BLEED"]
+  enforcers:
+    - {kind: eslint-fe, id: no-app-surface-paint}
+    - {kind: eslint-fe, id: no-grammar-internal-selector}
+  covers: code/fe-nested-variant

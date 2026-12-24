@@ -1,0 +1,12 @@
+ask: What does slot app.docs-site-build hold?
+data:
+  order: 510
+  profiles: [app]
+  # What a declared site's build writes (Nextra: .next/, out/, public/_pagefind/; Docusaurus: build/, .docusaurus/): never tracked, ignored by the managed
+  # .gitignore lines the managed templates render from docs.sites (managed/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
+  path: "docs/<site>/{node_modules/,.next/,out/,public/_pagefind/,build/,.docusaurus/}"
+  declaredBy: docs
+  presence: optional
+  tracked: ignored
+  tier: none
+  tests: none

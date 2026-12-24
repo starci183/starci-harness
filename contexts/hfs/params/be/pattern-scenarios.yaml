@@ -1,0 +1,13 @@
+ask: Which patternScenarios parameters do the be rules read?
+data:
+  # BE_PATTERN_SPEC_MISSING: a declared pattern (hfs.json sides.be.patterns) is proven on the test world. Each id below needs a test titled
+  # "<pattern>/<id>: ..." in an e2e or integration spec (be/src/tests/e2e, be/src/tests/integration).
+  patternScenarios:
+    logging: [correlation-survives-queue]
+    event-bus: [atomic-with-transaction, relay-only-after-commit, redelivery-then-dead-letter, duplicate-delivery-is-a-noop]
+    queue: [enqueue-atomic-with-transaction, relay-job-id-is-outbox-id, scheduler-fires-once]
+    webhooks: [bad-signature-is-refused, replay-is-refused, accepted-delivery-publishes-once]
+    realtime: [subscriber-receives-push, foreign-topic-is-isolated, disconnect-releases-subscription, push-crosses-replicas, resume-after-reconnect]
+    fenced-job: [claim-bumps-token, zombie-fenced-out, redispatch-isolated]
+    projection: [recompute-is-idempotent, replay-rebuilds]
+    idempotency: [repeat-returns-same-outcome, reused-key-other-body-is-refused]

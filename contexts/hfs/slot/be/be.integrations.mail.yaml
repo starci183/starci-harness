@@ -1,0 +1,17 @@
+ask: What does slot be.integrations.mail hold?
+data:
+  order: 1520
+  profiles: [be]
+  # The glue of @starci/mail, the owner of the SMTP client (nodemailer): this folder parses the settings (the server, the sender and the
+  # link lifetimes of the confirmation and reset mails), registers the module and names the injectors; no app file imports nodemailer,
+  # and no other module imports the package. The words and layout of each mail belong to the domain that sends it.
+  path: "src/modules/integrations/mail/"
+  presence: required
+  tracked: tracked
+  tier: integrations
+  owner: true
+  requires: [index.ts, mail.config.ts, mail.options.ts, mail.decorators.ts, mail.module-definition.ts, mail.module.ts]
+  allows: [index.ts, mail.config.ts, mail.options.ts, mail.decorators.ts, mail.module-definition.ts, mail.module.ts, errors/]
+  tests: unit-beside
+  rules: [BE_TIER_DIRECTION, BE_ERROR_HOME, BE_SECRET_DEFAULT, BE_INFRA_OWNER]
+  coverage: required

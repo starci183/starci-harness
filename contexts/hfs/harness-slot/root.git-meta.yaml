@@ -1,0 +1,10 @@
+ask: What does harness slot root.git-meta hold?
+data:
+  order: 210
+  path: "{.gitignore,.gitattributes}"
+  presence: required
+  requires:
+    - .gitignore
+    - .gitattributes
+  holds: what git ignores (env files, build output, state) and the LF line endings
+  rule: update/rule/code-style

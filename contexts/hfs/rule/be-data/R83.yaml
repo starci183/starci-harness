@@ -1,0 +1,14 @@
+ask: What does BE_UNNAMED_DATA_ACCESS require?
+answer: The database is reached only through the shared EntityManager injected by `InjectEntityManagerOf("<database>")` of a database declared in hfs.json `databases`, and no repository, wrapper or other class hands out a connection object.
+data:
+  code: "BE_UNNAMED_DATA_ACCESS"
+  failureCodes: ["BE_UNNAMED_DATA_ACCESS"]
+  enforcers:
+    - {kind: eslint-be, id: named-entity-manager-only}
+    - {kind: eslint-be, id: no-injected-repository}
+    - {kind: eslint-be, id: must-inject-entity-manager}
+    - {kind: eslint-be, id: no-repository-class}
+    - {kind: eslint-be, id: no-eager-relation}
+    - {kind: eslint-be, id: no-outer-manager-in-transaction}
+    - {kind: eslint-be, id: require-entity-table-name}
+  covers: code/be-unnamed-data-access

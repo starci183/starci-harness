@@ -1,0 +1,12 @@
+ask: What does slot app.ci-cache-verify hold?
+data:
+  order: 210
+  profiles: [app]
+  # The nightly verify of the committed check cache: schedule and workflow_dispatch on the default branch, STARCI_APP_CHECK_CACHE=verify; rendered from the managed templates.
+  path: ".github/workflows/cache-verify.yml"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: ci-workflows
+  rules: [HFS_MANAGED_FILE_DRIFT]

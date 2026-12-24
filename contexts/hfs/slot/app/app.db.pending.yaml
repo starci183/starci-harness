@@ -1,0 +1,14 @@
+ask: What does slot app.db.pending hold?
+data:
+  order: 680
+  profiles: [app]
+  # A destructive migration whose readers still exist (project/production.md "Resetting the chain to one baseline", step 5): one kebab-named
+  # file per pending drop, never applied by `starci app db migrate` and judged by no migration rule until it enters db/migrations as a
+  # `<ts14>_contract_<name>.sql` stamped after the newest migration, once the previous release no longer reads its targets (R259).
+  path: "db/pending/<database>/<name>.sql"
+  declaredBy: databases
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [DB_MIGRATION_PATH]

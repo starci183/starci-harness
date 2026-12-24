@@ -1,0 +1,9 @@
+ask: What does BE_LOG_SECRET require?
+answer: No log call or constructed error carries a `Secret`, `Pii` or credential-named value; it logs an id or a masked form.
+data:
+  code: "BE_LOG_SECRET"
+  failureCodes: ["BE_LOG_SECRET"]
+  enforcers:
+    - {kind: eslint-be, id: no-secret-in-log}
+    - {kind: eslint-be, id: no-secret-in-error}
+  covers: code/be-log-secret

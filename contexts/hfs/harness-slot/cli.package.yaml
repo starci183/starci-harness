@@ -1,0 +1,16 @@
+ask: What does harness slot cli.package hold?
+data:
+
+  # --- the one CLI: cli/
+  order: 490
+  path: "cli/{package.json,package-lock.json,README.md,tsconfig.json,tsconfig.build.json,eslint.config.ts}"
+  presence: required
+  requires:
+    - cli/package.json
+    - cli/package-lock.json
+    - cli/README.md
+    - cli/tsconfig.json
+    - cli/tsconfig.build.json
+    - cli/eslint.config.ts
+  holds: the one CLI package (starci-harness), how it is built and linted
+  rule: the CLI is one package, cli/; every-task/loosening

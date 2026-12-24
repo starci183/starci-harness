@@ -7,6 +7,6 @@ needs:
   - { know: "how the data it is born with is declared, kept, copied and brought back", where: project/data, missing: stop }
   - { know: "what the server offers a unit to be watched with", where: machine/monitoring, missing: leave }
   - { know: "which shared services the server offers, and how a unit takes one", where: machine/shared-services, missing: leave }
-  - { know: "where each new file may lie", where: hfs, missing: stop }
+  - { know: "where each new file may lie", where: hfs/slot, missing: stop }
   - { know: "the steps and their commands: scaffold, add, check", where: project/shape, missing: stop }
   - { know: "the steps and their commands to dev", where: lane/land, missing: stop }

@@ -1,0 +1,11 @@
+ask: What does slot repo.docs hold?
+data:
+  order: 840
+  profiles: [be, fe]
+  path: "docs/{adr,runbooks,guides}/**/*.md"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  rules: [HFS_ROOT_MARKDOWN_FORBIDDEN]

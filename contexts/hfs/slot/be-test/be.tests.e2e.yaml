@@ -1,0 +1,13 @@
+ask: What does slot be.tests.e2e hold?
+data:
+  order: 1620
+  profiles: [be]
+  path: "src/tests/e2e/<flow>/*.e2e-spec.ts"
+  presence: optional
+  tracked: tracked
+  tier: e2e
+  tests: e2e
+  coverage: none
+  why: >-
+    optional: a flow through useTestWorld({ apps }) that boots the full app(s) on the local db service (`npm run db:start`), seeds a real package through the app's deploy door, drives the app only through its external doors (HTTP, a webhook, GraphQL), fakes only at the network edge (world.fake.<provider>) and asserts persisted state (world.db.<connection>); run only on request by test:e2e, never by CI, a hook or a release gate row (R12). One module or capability is an integration spec instead (useTestWorld({ modules }))
+  rules: [HFS_E2E_IN_AUTOMATIC_GATE, BE_TEST_TOPOLOGY, BE_SPEC_QUALITY]

@@ -1,0 +1,8 @@
+ask: What does HFS_MONO_WORKSPACE_DEP require?
+answer: A front-end workspace declares every package its files import in its own `package.json`, and the app root declares no workspace package.
+data:
+  code: "HFS_MONO_WORKSPACE_DEP"
+  failureCodes: ["HFS_MONO_WORKSPACE_DEP"]
+  enforcers:
+    - {kind: hfs, id: monorepo, at: scripts/hfs/rules/monorepo.mjs}
+  covers: repo/hfs-mono-workspace-dep

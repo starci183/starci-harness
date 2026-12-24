@@ -1,0 +1,15 @@
+ask: What does slot be.feature.realtime.graphql hold?
+data:
+  order: 1220
+  profiles: [be]
+  path: "src/features/realtime/<channel>/transport/graphql/"
+  presence: opt-in # a GraphQL subscription over graphql-ws, served (R212) and restricted: only when the client already uses GraphQL and needs the typed schema payload (knowledge/patterns/be/realtime.yaml)
+  pattern: realtime
+  tracked: tracked
+  tier: feature
+  requires: ["<channel>-graphql.module.ts", "<channel>.subscription.ts", "<channel>.subscription.spec.ts"]
+  allows: ["<channel>-graphql.module.ts", "<channel>-graphql.module-definition.ts", "<channel>-graphql.options.ts", "<channel>.subscription.ts", "<channel>.subscription.spec.ts", dto/]
+  tests: unit-beside # the door's own spec beside the door (a subscription has no service of its own)
+  coverage: none
+  composedBy: [api]
+  rules: [BE_REALTIME_SHAPE, BE_REALTIME_WRITES, BE_REALTIME_TOPIC_SCOPE, BE_DEFAULT_DENY]

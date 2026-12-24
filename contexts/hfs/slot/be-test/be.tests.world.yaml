@@ -1,0 +1,18 @@
+ask: What does slot be.tests.world hold?
+data:
+
+  # ----- BE: tests. Unit specs are <name>.service.spec.ts beside their service and nothing else; everything else
+  # lives under src/tests/, one folder per kind, and the folder and the file suffix always agree (a file whose suffix does
+  # not match its folder matches no slot: HFS_SLOT_UNDECLARED).
+  order: 1550
+  profiles: [be]
+  path: "src/tests/world/"
+  presence: optional
+  tracked: tracked
+  tier: e2e
+  why: >-
+    the world of the optional integration specs of an app: global-setup.ts connects to the local db service (`npm run db:start`, with the migrations applied by `npm run db:push`) and starts no container, no toxiproxy and no stack of its own; use-test-world.ts exports useTestWorld({ modules: [...] } | { apps: {...} }) -> world.db.<connection> (the shared EntityManager), world.apps.<name> (an e2e flow's booted app, its door and its listening port) and world.fake.<provider> (a network-edge fake of an external SaaS). There is no world.infra (no self-hosted service to cut)
+  allows: [global-setup.ts, global-teardown.ts, use-test-world.ts, "fakes/<provider>/server.ts", fakes/, "<name>.sql.ts"] # jest globalSetup/globalTeardown default-export (Jest API); fakes/<provider>/server.ts is the fake server of a provider, a literal file name BE_SOURCE_FORM reads as its role; plus root files with a role suffix (test-world-files, R47)
+  tests: none
+  coverage: none
+  rules: [BE_TEST_TOPOLOGY, BE_TEST_CONSTRAINTS_ON]

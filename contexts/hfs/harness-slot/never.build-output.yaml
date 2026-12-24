@@ -1,0 +1,9 @@
+ask: What does harness slot never.build-output hold?
+data:
+  order: 100
+  path:
+    - "cli/dist/"
+    - "packages/*/dist/"
+  presence: forbidden
+  holds: build output; dist is built from src and ignored, never committed
+  rule: .gitignore dist/

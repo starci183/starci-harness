@@ -1,0 +1,10 @@
+ask: What does slot app.declaration hold?
+data:
+  order: 10
+  profiles: [app]
+  path: hfs.json
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_ARCH_CONFIG_UNREAD]

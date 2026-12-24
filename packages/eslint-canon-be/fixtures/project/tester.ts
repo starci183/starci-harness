@@ -72,7 +72,7 @@ export const projectFixture = ({ profile = "be", files = {}, rootFiles = {}, dec
     resetProjectGraphs()
     const hfs = declaredHfsView({ runtimeRoot: RUNTIME, declaration: hfsJson, repoRoot: fs.realpathSync(root), side: profile })
     const runtimeRoot = manifestText === undefined ? undefined : fs.mkdtempSync(path.join(os.tmpdir(), `starci-manifest-${profile}-`))
-    if (runtimeRoot !== undefined && manifestText !== undefined) write(runtimeRoot, "knowledge/hfs/slots.yaml", manifestText)
+    if (runtimeRoot !== undefined && manifestText !== undefined) write(runtimeRoot, "knowledge/hfs/slots.json", manifestText)
     // ESLint's RuleTester declares ESLint's rule type; the canon's rules are typescript-eslint's, and at run time they are one object.
     const tester = new RuleTester({
         languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },

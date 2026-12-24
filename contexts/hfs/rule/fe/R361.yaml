@@ -1,0 +1,9 @@
+ask: What does FE_RENDER_PROP_ACROSS_SERVER require?
+answer: A function is not handed from a server file to a client component; pass data, or move the callback into the client branch that owns the interaction.
+data:
+
+  code: "FE_RENDER_PROP_ACROSS_SERVER"
+  failureCodes: ["FE_RENDER_PROP_ACROSS_SERVER"]
+  enforcers:
+    - {kind: machine, id: render-prop-across-server, at: scripts/hfs/architecture/render-prop-across-server.mjs}
+  covers: repo/fe-render-prop-across-server

@@ -1,5 +1,5 @@
 /**
- * HFS check 7, R21 duplicate code (knowledge/hfs/slots.yaml ruleParams.<profile>.duplicateBlock = {lines: N, tokens: T},
+ * HFS check 7, R21 duplicate code (contexts/hfs/slot ruleParams.<profile>.duplicateBlock = {lines: N, tokens: T},
  * the one definition of the threshold): a token-normalised block of at least N source lines and T tokens that appears
  * twice in the production program - in two owners, in two files of one owner, or twice in one file - is code copied
  * instead of shared.

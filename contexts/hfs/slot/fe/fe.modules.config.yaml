@@ -1,0 +1,12 @@
+ask: What does slot fe.modules.config hold?
+data:
+  order: 1870
+  renders: false
+  profiles: [fe]
+  path: "apps/<app>/src/modules/config/"
+  presence: required
+  tracked: tracked
+  tier: foundation
+  tests: none
+  why: the only reader of process.env and NEXT_PUBLIC_*; fails fast, no localhost fallback
+  rules: [FE_ENV_OWNER]

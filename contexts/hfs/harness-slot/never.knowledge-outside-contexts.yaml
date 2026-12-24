@@ -1,0 +1,10 @@
+ask: What does harness slot never.knowledge-outside-contexts hold?
+data:
+  order: 130
+  path:
+    - "docs/"
+    - "knowledge/"
+    - "notes/"
+  presence: forbidden
+  holds: knowledge outside contexts/; knowledge an agent loads lives only in contexts/
+  rule: update/rule/one-home; contexts/index/main.md

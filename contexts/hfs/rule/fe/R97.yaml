@@ -1,0 +1,8 @@
+ask: What does FE_NO_TESTS require?
+answer: "The front end has no tests: no spec files, test folders, runner configurations, test scripts or test dependencies."
+data:
+  code: "FE_NO_TESTS"
+  failureCodes: ["FE_NO_TESTS"]
+  enforcers:
+    - {kind: hfs, id: fe-no-tests, at: scripts/hfs/rules/fe-no-tests.mjs}
+  covers: repo/fe-no-tests

@@ -1,0 +1,8 @@
+ask: What does BE_REALTIME_WRITES require?
+answer: A realtime door only reads and pushes; it injects the `RealtimeHub` of `platform/realtime` and, in an SSE door, at most one stream read service whose public methods only answer an `Observable`.
+data:
+  code: "BE_REALTIME_WRITES"
+  failureCodes: ["BE_REALTIME_WRITES"]
+  enforcers:
+    - {kind: eslint-be, id: realtime-read-only}
+  covers: code/be-realtime-writes

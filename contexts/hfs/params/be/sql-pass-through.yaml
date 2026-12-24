@@ -1,0 +1,6 @@
+ask: Which sqlPassThrough parameters do the be rules read?
+data:
+  # R334: the only `.query(` outside platform/database's composer and the test world is the pass-through of a file listed here
+  # (or in hfs.json sides.be.sqlPassThrough), whose SQL text is not the app's own. Paths are relative to the side folder.
+  sqlPassThrough:
+    - {file: src/modules/platform/database/seed-runner.service.ts, reason: "the tracked seed files' text, run as it is (the sql/ entries of .starcistacks/seeds/, then of .starcistacks/<env>/<stack>/seeds/); the app writes no SQL there"}

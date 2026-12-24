@@ -1,0 +1,28 @@
+ask: What does FE_COMPONENT_API require?
+answer: A component exposes the canon surface of typed props and slots, a presentational twin for every connected block, status through the Grammar state renderer (a `DataSlot` drawn by `SlotView`, never a string union of a shape or a view type) and no styling doors, and a pure component reaches no hook, router, locale or API.
+data:
+  code: "FE_COMPONENT_API"
+  failureCodes: ["FE_COMPONENT_API", "FE_COMPONENT_WORLD_OWNERSHIP", "FE_WORLD_OWNER_RENDER_BOUNDARY", "FE_CONNECTED_BLOCK_RENDER_PAIR", "FE_PURE_REACHES_DATA", "FE_PURE_WORLD_HOOK", "FE_PURE_WORLD_IMPORT"]
+  enforcers:
+    - {kind: eslint-fe, id: no-inline-parameter-type}
+    - {kind: eslint-fe, id: public-component-signature}
+    - {kind: eslint-fe, id: no-per-part-classname-prop}
+    - {kind: eslint-fe, id: no-public-classname-prop}
+    - {kind: eslint-fe, id: no-public-frame-css-props}
+    - {kind: eslint-fe, id: no-css-door-type-laundering}
+    - {kind: eslint-fe, id: tier-children}
+    - {kind: eslint-fe, id: base-props-atom}
+    - {kind: eslint-fe, id: base-import-pair}
+    - {kind: eslint-fe, id: no-data-status-shape}
+    - {kind: eslint-grammar, id: slot-status-through-slotview}
+    - {kind: eslint-fe, id: presentational-purity}
+    - {kind: eslint-fe, id: connected-block-has-presentational-twin}
+    - {kind: eslint-fe, id: no-resting-twin-component}
+    - {kind: eslint-fe, id: no-view-data-status}
+    - {kind: eslint-fe, id: no-placeholder-prop}
+    - {kind: eslint-fe, id: no-resting-branch-at-call-site}
+    - {kind: eslint-fe, id: no-inline-class-name}
+    - {kind: eslint-fe, id: class-names-in-colocated-file}
+    - {kind: eslint-fe, id: cn-arguments-are-single-tokens}
+    - {kind: eslint-fe, id: component-purity}
+  covers: code/fe-component-api

@@ -1,0 +1,10 @@
+ask: What does FE_SPACING_UTILITY require?
+answer: "Every spacing value is the Grammar's, on its one scale 0 4 8 12 24 32 (every container holds its content 12 in; 16 is the card's own inset alone, the value of --grammar-inset-card, never a gap): an app names the relation between the blocks it places through a role prop (Stack and Cluster gap identity, inline, row, section or region; Grid kind cards, form or main-rail; PaneSection; Page) and writes no padding, margin, gap or space utility and no arbitrary spacing value in a class string; a Grammar stylesheet writes no spacing length off the scale and no fluid spacing value."
+data:
+
+  code: "FE_SPACING_UTILITY"
+  failureCodes: ["FE_SPACING_UTILITY", "FE_SPACING_OFF_SCALE"]
+  enforcers:
+    - {kind: eslint-fe, id: no-spacing-utility}
+    - {kind: stylelint, id: spacing-scale}
+  covers: code/fe-spacing-utility

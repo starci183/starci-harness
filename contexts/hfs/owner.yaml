@@ -1,7 +1,7 @@
 ask: Which file says where a file of an app may lie, and what a rule demands?
 rows:
-  - { when: "a place, its budget, the tiers and who may import whom", then: "`contexts/hfs/slots.yaml`; `starci app slot` answers from it" }
-  - { when: "a rule `R<n>` or a finding code: the law in one sentence, its codes, its enforcers", then: "`contexts/hfs/rules.yaml`; search it for the id" }
-  - { when: "a value a rule reads (a line budget, the closed file suffixes, a banned import)", then: "`ruleParams` in `contexts/hfs/slots.yaml`; a law names the parameter, never its value" }
-  - { when: a file of the harness itself, then: "`contexts/hfs/harness.yaml`" }
+  - { when: "a place, its budget, the tiers and who may import whom", then: "`contexts/hfs/slot/`; `starci app slot` answers from it" }
+  - { when: "a rule `R<n>` or a finding code: the law in one sentence, its codes, its enforcers", then: "`contexts/hfs/rule/<topic>/R<n>.yaml`" }
+  - { when: "a value a rule reads (a line budget, the closed file suffixes, a banned import)", then: "`contexts/hfs/params/`; a law names the parameter, never its value" }
+  - { when: a file of the harness itself, then: "`contexts/hfs/harness-slot/`" }
 held: ["the app checks, the canon lint factories, the architecture machine and the templates read these files"]

@@ -1,0 +1,7 @@
+ask: What does harness slot root.license hold?
+data:
+  order: 180
+  path: LICENSE
+  presence: required
+  holds: the license of the repository
+  rule: open source repository

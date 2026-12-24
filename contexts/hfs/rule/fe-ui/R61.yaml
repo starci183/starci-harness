@@ -1,0 +1,25 @@
+ask: What does FE_STYLE_TOKEN_ONLY require?
+answer: Application CSS uses the selected Grammar tokens and the declared brand owner, which sets HeroUI's tokens and may publish its own app palette, and every declaration resolves. A brand package declares the palette's prefix (`starci.brand.prefix` of its package.json, such as `--shop-`); only its own `modules/brand/brand.css` defines tokens under that prefix, as colour values in the theme blocks (`:root`, `.light`, `.dark`, `[data-theme]`), every other stylesheet reads them with `var()` (stylelint `theme-layer-shape`, `palette-owner`), and a HeroUI or Grammar token is never redefined (`no-token-redefinition`).
+data:
+  code: "FE_STYLE_TOKEN_ONLY"
+  failureCodes: ["FE_STYLE_TOKEN_ONLY", "FE_STYLE_SOURCE_UNRESOLVED"]
+  enforcers:
+    - {kind: stylelint, id: token-only}
+    - {kind: stylelint, id: raw-brand-value}
+    - {kind: stylelint, id: no-apply-raw}
+    - {kind: stylelint, id: no-important}
+    - {kind: stylelint, id: globals-shape}
+    - {kind: stylelint, id: no-token-redefinition}
+    - {kind: stylelint, id: no-grammar-private-token}
+    - {kind: stylelint, id: theme-layer-shape}
+    - {kind: stylelint, id: palette-owner}
+    - {kind: stylelint, id: no-css-module}
+    - {kind: stylelint, id: no-class-selector}
+    - {kind: stylelint, id: fragment-scope}
+    - {kind: stylelint, id: breakpoint-scale}
+    - {kind: stylelint, id: source-resolves}
+    - {kind: eslint-fe, id: no-raw-brand-value}
+    - {kind: eslint-grammar, id: no-fractional-step}
+    - {kind: eslint-fe, id: no-arbitrary-value}
+    - {kind: eslint-grammar, id: no-unresolved-token-class}
+  covers: code/fe-style-token-only

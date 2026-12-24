@@ -29,7 +29,7 @@ const APP_MANIFEST = loadSlotManifest({ root: RUNTIME });
 
 /** The shipped manifest plus two slots, copies of `app.build-output`, whose patterns `twin/<left>/` and `twin/<right>/` own the same paths at the same specificity. */
 function manifestWithGap() {
-  const doc = parseYaml(fs.readFileSync(path.join(RUNTIME, 'knowledge', 'hfs', 'slots.yaml'), 'utf8'));
+  const doc = parseYaml(fs.readFileSync(path.join(RUNTIME, 'knowledge', 'hfs', 'slots.json'), 'utf8'));
   const template = doc.slots.find((slot: { id: string }) => slot.id === 'app.build-output');
   doc.slots.push({ ...template, id: 'app.build-output.left', path: 'twin/<left>/' }, { ...template, id: 'app.build-output.right', path: 'twin/<right>/' });
   return loadSlotManifest({ text: JSON.stringify(doc) });

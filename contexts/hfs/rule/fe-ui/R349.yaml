@@ -1,0 +1,9 @@
+ask: What does FE_HAND_BUILT_PANES require?
+answer: A multi-pane frame is a Grammar PaneGrid of Panes, which draws the dividers between panes; a vertical Divider used as a column seam (among the plain columns of a flex row, or anywhere inside a SurfaceCard composition="joined") and a joined SurfaceCard that holds a flex row of two or more plain columns are a pane frame drawn by hand and are refused. A short vertical separator between controls and a row whose classes cannot be read in the file are not judged.
+data:
+
+  code: "FE_HAND_BUILT_PANES"
+  failureCodes: ["FE_HAND_BUILT_PANES"]
+  enforcers:
+    - {kind: eslint-fe, id: no-hand-built-panes}
+  covers: code/fe-hand-built-panes

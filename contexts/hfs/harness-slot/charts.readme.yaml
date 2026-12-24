@@ -1,0 +1,9 @@
+ask: What does harness slot charts.readme hold?
+data:
+
+  # --- the shared Helm charts, published public at oci://ghcr.io/starci183/charts/<chart>
+  order: 330
+  path: charts/README.md
+  presence: optional
+  holds: which shared charts exist, the rules every chart holds (Bitnami common, one replica, existing secrets only), how they are tested and published
+  rule: charts/README.md; contexts/project/production.md

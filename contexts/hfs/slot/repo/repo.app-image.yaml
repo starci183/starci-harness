@@ -1,0 +1,16 @@
+ask: What does slot repo.app-image hold?
+data:
+  order: 880
+  profiles: [be, fe]
+  # One image per app: every declared app has its own Dockerfile (apps/<app>/Dockerfile), built from the APP ROOT (the folder with
+  # the one package.json). It is app-owned (starci app scaffold writes it once from templates/<side>/image) and judged by the docker rules.
+  # A Dockerfile anywhere else is owned by no slot, and so is one of a client cli (exceptAppKinds): it ships as an npm package.
+  path: "apps/<app>/Dockerfile"
+  exceptAppKinds: [client-cli]
+  presence: required
+  sidePresence: {fe: optional} # a Next app may be built by its host (Netlify, Vercel); a be image stays required
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  rules: [HFS_DOCKER_BUILD_CONTEXT, HFS_DOCKER_STAGES, HFS_DOCKER_ENTRY, HFS_DOCKER_BASE_PIN, HFS_DOCKER_SECRETS]

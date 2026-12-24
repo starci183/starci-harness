@@ -1,0 +1,11 @@
+ask: What does slot app.agent-output hold?
+data:
+  order: 620
+  profiles: [app]
+  path: "{report*.json,*.tmp.json,%*%,nul,.artifacts/,.tmp-*,*-lint.json,lf.json,lt.json,*.log,design-plans/,.gitmounts/,.dat,vi-flat.txt}"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "agent scratchpad or the StarCi blob store (%LOCALAPPDATA%/StarCi/blobs), cited by {name, sha256}"
+  rules: [HFS_UNTRACKED_ROOT_ENTRY, HFS_AGENT_DATA_TRACKED]

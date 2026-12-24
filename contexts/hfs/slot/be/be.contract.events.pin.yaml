@@ -1,0 +1,12 @@
+ask: What does slot be.contract.events.pin hold?
+data:
+  order: 1010
+  profiles: [be]
+  path: "contracts/<app>/events.pin.json"
+  presence: opt-in
+  tracked: tracked
+  tier: none
+  tests: none
+  coverage: none
+  why: the previously published event contract of a service, the same format as its events.json (copied over when the contract is published, never edited); the current events.json may only extend it additively, a breaking change is a new `<event>.v2` key (R177 BE_CONTRACT_BREAKING)
+  rules: [BE_CONTRACT_BREAKING]

@@ -1,0 +1,20 @@
+ask: What does slot be.feature.webhooks hold?
+data:
+  # ----- BE: feature kinds that are not an api: a webhook door and a realtime door. Each kind is a folder of src/features/ named by
+  # the kind and holds one folder per provider or channel; a kind imports only modules/* (never another kind) and only an
+  # api-kind app composes it. Their doors answer to the same door laws as every transport (default deny, bounded input,
+  # no envelope), plus the kind laws of knowledge/patterns/be/webhooks.yaml and realtime.yaml.
+  order: 1180
+  profiles: [be]
+  path: "src/features/webhooks/<provider>/"
+  presence: opt-in # a provider webhook intake: verifies the signature and replay window, then hands the delivery to ONE domain intake method
+  pattern: webhooks # declaring the pattern (hfs.json sides.be.patterns) enables the kind (knowledge/patterns/be/webhooks.yaml)
+  trigger: webhooks
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, transport/]
+  allows: [index.ts, transport/]
+  tests: none
+  coverage: none
+  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE, BE_FEATURE_NOT_COMPOSED]

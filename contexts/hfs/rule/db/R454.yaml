@@ -1,0 +1,8 @@
+ask: What does DB_DATABASES_MISSING require?
+answer: An app's back end names every database it connects to in hfs.json `databases` (no default database, no `primary`); each declared database keeps its tracked migrations under `db/migrations/<name>/`, and every app that uses it declares its `<N>_DB_*` keys in its environments and their KEYS.md, with no PRIMARY_DB_* key left.
+data:
+  code: "DB_DATABASES_MISSING"
+  failureCodes: ["DB_DATABASES_MISSING", "DB_MIGRATIONS_LAYOUT", "DB_MIGRATIONS_MISSING", "DB_ENV_KEY_MISSING", "DB_ENV_KEY_UNDOCUMENTED", "DB_LEGACY_PRIMARY"]
+  enforcers:
+    - {kind: hfs, id: databases, at: runtime/scripts/hfs/rules/databases.mjs}
+  covers: repo/db-databases-missing

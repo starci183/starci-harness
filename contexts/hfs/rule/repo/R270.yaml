@@ -1,0 +1,8 @@
+ask: What does HFS_DOC_PATH_MISSING require?
+answer: Documentation cites only existing paths, scripts, CLI verbs and catalog rule ids.
+data:
+  code: "HFS_DOC_PATH_MISSING"
+  failureCodes: ["HFS_DOC_PATH_MISSING", "HFS_DOC_COMMAND_UNKNOWN", "HFS_DOC_RULE_UNKNOWN"]
+  enforcers:
+    - {kind: hfs, id: doc-fresh, at: scripts/hfs/rules/doc-fresh.mjs}
+  covers: repo/hfs-doc-path-missing

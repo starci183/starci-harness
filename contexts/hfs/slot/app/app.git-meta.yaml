@@ -1,0 +1,10 @@
+ask: What does slot app.git-meta hold?
+data:
+  order: 60
+  profiles: [app]
+  path: .gitignore
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_GITIGNORE_BLOCK_DRIFT] # the marked block of .gitignore is rendered from the managed templates (templates/app/gitignore)

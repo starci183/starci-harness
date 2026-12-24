@@ -1,0 +1,10 @@
+ask: What does FE_SERVER_ACTION_FORBIDDEN require?
+answer: 'The front end serves no API: no `"use server"` directive, and no route handler but the health route.'
+data:
+  code: "FE_SERVER_ACTION_FORBIDDEN"
+  failureCodes: ["FE_SERVER_ACTION_FORBIDDEN", "FE_ROUTE_HANDLER_FORBIDDEN"]
+  enforcers:
+    - {kind: machine, id: server-action-forbidden, at: scripts/hfs/architecture/server-action.mjs}
+    - {kind: eslint-fe, id: no-server-action}
+  covers: split/fe-server-action-forbidden
+  split: eslint-fe no-server-action reads one source file; the machine server-action-forbidden reads the program's import graph.

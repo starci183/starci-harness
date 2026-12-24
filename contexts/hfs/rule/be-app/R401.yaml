@@ -1,0 +1,8 @@
+ask: What does BE_DI_RING require?
+answer: No Nest provider of a back-end app reaches itself through its constructor, property, factory or `useExisting` injections (a `forwardRef` edge aside, which R85 refuses); the boot proof scans the real AppModule before it compiles and names every ring of two or more providers, since Nest refuses a ring of two and hangs at boot on a longer one.
+data:
+  code: "BE_DI_RING"
+  failureCodes: ["BE_DI_RING"]
+  enforcers:
+    - {kind: hfs, id: di-ring, at: runtime/scripts/hfs/di-ring.mjs}
+  covers: repo/be-di-ring

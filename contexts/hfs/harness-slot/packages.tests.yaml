@@ -1,0 +1,7 @@
+ask: What does harness slot packages.tests hold?
+data:
+  order: 610
+  path: "packages/<name>/test/"
+  presence: optional
+  holds: a package's tests kept apart from src/ (ai-router)
+  rule: update/rule/proof

@@ -1,0 +1,12 @@
+ask: What does slot app.ci-db hold?
+data:
+  order: 180
+  profiles: [app]
+  # The database deploy workflow: workflow_dispatch only. An app has none: the stack deploy backs up and migrates inside the database container.
+  path: ".github/workflows/db-deploy.yml"
+  presence: forbidden
+  tracked: external
+  tier: none
+  tests: none
+  goesTo: "the stack deploy: starci app stack deploy takes a verified backup, applies the expand migrations before the services update and the contract migrations after the accept"
+  rules: [HFS_MANAGED_FILE_DRIFT]

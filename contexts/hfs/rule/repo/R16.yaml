@@ -1,0 +1,9 @@
+ask: What does HFS_TOOL_CONFIG_LOCAL require?
+answer: Configs only call the factories; no local rules. A project's own lint rules come only through its ext/rules/eslint/ folder, declared in ext/manifest.json, which the canon factories load (R381, PROJECT-LINT-3).
+data:
+  code: "HFS_TOOL_CONFIG_LOCAL"
+  failureCodes: ["HFS_TOOL_CONFIG_LOCAL"]
+  enforcers:
+    - {kind: hfs, id: tool-config-local, at: packages/hfs/managed/managed.mjs}
+    - {kind: hfs, id: tool-config-forbidden, at: scripts/hfs/check.mjs}
+  covers: repo/hfs-tool-config-local

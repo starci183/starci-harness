@@ -1,0 +1,9 @@
+ask: What does HFS_IDENTITY_CUSTODY require?
+answer: An identity points its secret at `secrets/identity-<slug>.enc`; UAT chooses by role.
+data:
+  code: "HFS_IDENTITY_CUSTODY"
+  failureCodes: ["HFS_IDENTITY_CUSTODY", "SEALED_CUSTODY_LOCATION"]
+  enforcers:
+    - {kind: work-validate, id: sealed-custody-location, at: scripts/work/validate/check-work-artifacts.mjs}
+    - {kind: work-validate, id: identity-custody-role, at: scripts/work/validate/check-example-work.mjs}
+  covers: repo/hfs-identity-custody

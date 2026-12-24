@@ -1,0 +1,7 @@
+ask: What does harness slot infra.catalog hold?
+data:
+  order: 400
+  path: "infra/catalog/*.yaml"
+  presence: optional
+  holds: the addon catalog of a server, one file per category (schema starci/host-catalog), as data cli/src/core/host-config/catalog.ts validates
+  rule: update/rule/data

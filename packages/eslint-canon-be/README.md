@@ -1,6 +1,6 @@
 # @starci/eslint-canon-be
 
-**ESLint rules, grouped by law (the count is `Object.keys(rules)`; knowledge/hfs/rules.yaml names the HFS rule each one enforces), that hold a NestJS-shaped back end to one way of being written.**
+**ESLint rules, grouped by law (the count is `Object.keys(rules)`; contexts/hfs/rule names the HFS rule each one enforces), that hold a NestJS-shaped back end to one way of being written.**
 
 Not a style pack. These rules enforce *architecture*: which layer may import which, whether a
 failure carries its own identity, where a query is allowed to be built, what an end-to-end test is
@@ -21,7 +21,7 @@ export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
 ```
 
 That is the whole configuration. `loadHfs` reads the repository's `hfs.json` beside the config file and the slot
-manifest this package ships in `runtime/` (a byte copy of `knowledge/hfs/slots.yaml`, refreshed by
+manifest this package ships in `runtime/` (a byte copy of `contexts/hfs/slot`, refreshed by
 `scripts/hfs/sync-runtime.mjs`). `starciBeConfig` returns the flat config: typed linting
 (`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
 `node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
@@ -186,7 +186,7 @@ afresh, the second answers from the graph the process has already built, which i
 ## HFS rules and their why codes
 
 Every rule of this plugin is an enforcer of one HFS rule. The relation (rule id -> HFS rule -> catalogued Vietnamese why code)
-lives in exactly one place, `knowledge/hfs/rules.yaml` (`enforcers`), and `scripts/checks/check-hfs-rules.mjs` refuses a
+lives in exactly one place, `contexts/hfs/rule` (`enforcers`), and `scripts/checks/check-hfs-rules.mjs` refuses a
 rule of this plugin that no catalog entry names. There is no second table here.
 
 ## The runtime copy

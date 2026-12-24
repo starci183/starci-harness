@@ -1,0 +1,22 @@
+ask: What does BE_SOURCE_FORM require?
+answer: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs and fixtures (a string or template that decodes to a non-ASCII letter through a `\u`, `\u{...}` or `\x` escape counts as the letter itself; control, whitespace and zero-width escapes do not), named public contracts and no test doubles in production source.
+data:
+  code: "BE_SOURCE_FORM"
+  failureCodes: ["BE_SOURCE_FORM", "BE_PUBLIC_CONTRACT_FORM"]
+  enforcers:
+    - {kind: eslint-be, id: require-export-jsdoc}
+    - {kind: eslint-be, id: require-enum-member-jsdoc}
+    - {kind: eslint-be, id: no-non-ascii-source}
+    - {kind: eslint-be, id: no-restated-name-jsdoc}
+    - {kind: eslint-be, id: no-version-in-name}
+    - {kind: eslint-be, id: no-const-enum}
+    - {kind: eslint-be, id: no-inline-object-type}
+    - {kind: eslint-be, id: no-inline-param-type}
+    - {kind: eslint-be, id: no-test-double-in-source}
+    - {kind: eslint-be, id: no-default-export}
+    - {kind: hfs, id: source-suffix, at: scripts/hfs/check.mjs}
+    - {kind: eslint-be, id: source-suffix}
+    - {kind: eslint-be, id: source-names}
+    - {kind: eslint-be, id: public-contract-form}
+  covers: split/be-source-form
+  split: eslint-be judges names and forms inside a source file; hfs source-suffix judges file names over the tree, and on a TypeScript file the lint's source-suffix reports and app check drops its own copy (LINT_ENFORCERS).

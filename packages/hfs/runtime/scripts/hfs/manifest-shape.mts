@@ -14,7 +14,7 @@ export type SlotTracking = 'tracked' | 'ignored' | 'external' | 'generated';
 export type SlotTests = 'unit-beside' | 'e2e' | 'none';
 export type SlotCoverage = 'required' | 'none';
 
-/** One slot of the manifest (knowledge/hfs/slots.yaml, or runtime-slots.yaml for kind runtime), as the loader validated it. */
+/** One slot of the manifest (contexts/hfs/slot, or runtime-slots.yaml for kind runtime), as the loader validated it. */
 export interface Slot {
   id: string;
   profiles: string[];
@@ -271,7 +271,7 @@ export function roleListProblems(be: Parsed): string[] {
 /** The kind of a manifest and of a declaration that describes the StarCi runtime repository; also its one profile. */
 export const RUNTIME_KIND = 'runtime';
 export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
-/** The kind of a parsed manifest: `kind`, or app when absent (knowledge/hfs/slots.yaml carries none). */
+/** The kind of a parsed manifest: `kind`, or app when absent (contexts/hfs/slot carries none). */
 export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 

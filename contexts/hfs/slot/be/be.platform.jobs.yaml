@@ -1,0 +1,15 @@
+ask: What does slot be.platform.jobs hold?
+data:
+  order: 1450
+  profiles: [be]
+  path: "src/modules/platform/jobs/"
+  presence: opt-in
+  pattern: fenced-job # the ONE fencing primitive: the job entity, the claim that bumps the token, guarded writes (knowledge/patterns/be/jobs.yaml)
+  tracked: tracked
+  tier: platform
+  owner: true
+  requires: [index.ts, jobs.module.ts, jobs.port.ts, jobs.contracts.ts, job-claim.service.ts, job-claim.service.spec.ts, fenced.processor.ts]
+  tests: unit-beside
+  coverage: required
+  budget: {indexExports: 60}
+  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_MODULE_SHAPE, BE_JOB_WRITE_OUTSIDE_OWNER, BE_JOB_FENCE_REQUIRED]

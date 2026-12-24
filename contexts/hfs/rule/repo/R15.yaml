@@ -1,0 +1,8 @@
+ask: What does HFS_CANON_PIN_DRIFT require?
+answer: "Canon packages and frameworks the app's manifests declare (a docs site's own package.json aside, R452) match `canon-pins.yaml`: exactly, or, for the Grammar family and the two canons, an exact version inside their same-minor `range` (@starci/hfs stays exact); a pre-release meets a range only when the range names one."
+data:
+  code: "HFS_CANON_PIN_DRIFT"
+  failureCodes: ["HFS_CANON_PIN_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: canon-pin-drift, at: scripts/hfs/check.mjs}
+  covers: repo/hfs-canon-pin-drift

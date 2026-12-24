@@ -1,4 +1,4 @@
-// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (R236.)
+// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (R303.)
 // The history of the tree is never read: a deleted file, a re-pointed row or reworded text
 // cannot be a loosening, and a loosening that stands cannot be hidden by when it was written. The check is red on
 //   bypass          an inline disable, a type-check escape, a Sonar or coverage ignore, a skipped or focused test, a failure swallowed in a script,
@@ -75,7 +75,7 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** A rule id: an hfs rule (R236) or a heading id of the contexts (SHARED-LOOSENING-2). */
+/** A rule id: an hfs rule (R303) or a heading id of the contexts (SHARED-LOOSENING-2). */
 const RULE_ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/;
 /** True for the one citation form, `cite: {rule: <rule id>}`, and nothing beside the rule. */
 const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && RULE_ID.test(cite.rule) && /\d/.test(cite.rule);

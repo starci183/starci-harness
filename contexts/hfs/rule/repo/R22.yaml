@@ -1,0 +1,13 @@
+ask: What does HFS_TS_STRICT require?
+answer: tsconfig extends `@starci/tsconfig` and lowers no flag; no assertion, `!` or `any` in product source.
+data:
+  code: "HFS_TS_STRICT"
+  failureCodes: ["HFS_TS_STRICT", "FE_TYPE_ESCAPE"]
+  enforcers:
+    - {kind: eslint-fe, id: no-type-assertion}
+    - {kind: eslint-fe, id: no-non-null-assertion}
+    - {kind: eslint-fe, id: no-explicit-any}
+    - {kind: hfs, id: ts-strict, at: packages/hfs/managed/ts-strict.mjs}
+    - {kind: eslint-fe, id: no-double-cast}
+  covers: split/hfs-ts-strict
+  split: eslint-fe refuses a type escape inside front-end source; hfs ts-strict judges the compiler options of a side's tsconfig.json.

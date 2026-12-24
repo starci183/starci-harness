@@ -1,0 +1,22 @@
+ask: What does slot be.tool-config hold?
+data:
+  order: 790
+  profiles: [be]
+  # Managed files (`starci app check` compares them with the template): the whole tool configuration of a back end. Each is
+  # a reference to a canon package, never a configuration: tsconfig.json extends @starci/tsconfig/be.json and adds the
+  # three path aliases and excludes the world, integration, e2e and contract trees (fixtures stay in the root program: unit
+  # specs import them); tsconfig.build.json puts an overlay preset after it and adds only the path-relative options a
+  # preset cannot hold; the tests' own src/tests/tsconfig.json (the nearest config of a world, integration, e2e or contract
+  # file, so typed lint and typecheck:tests both find it) extends it with the e2e preset; eslint.config.mjs is the
+  # one-line starciBeConfig call; jest.config.js calls the @starci/jest-preset factory (the root scripts run it with
+  # --config be/jest.config.js). The formatter configuration is the app's (app.format-config); every preset resolves from the
+  # app root node_modules.
+  path: "{tsconfig.json,tsconfig.build.json,src/tests/tsconfig.json,eslint.config.mjs,jest.config.js}"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  # The unit run and its coverage (R212).
+  coverage: none
+  managedBy: tool-config
+  rules: [HFS_MANAGED_FILE_DRIFT, HFS_TOOL_CONFIG_LOCAL, HFS_TS_STRICT]

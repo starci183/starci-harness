@@ -1,0 +1,6 @@
+ask: Which values may a slot field take?
+data:
+  
+  presenceValues: [required, optional, opt-in, forbidden]
+  trackedValues: [tracked, ignored, external]
+  testValues: [unit-beside, e2e, none]

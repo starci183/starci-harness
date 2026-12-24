@@ -1,0 +1,8 @@
+ask: What does HFS_E2E_IN_AUTOMATIC_GATE require?
+answer: The integration, e2e and contract specs (the world layers) run only when a person asks for them, on a local machine (`npm run test:e2e`); no hook, coverage run, CI workflow, release gate row or lane runs them by default, whatever its trigger, and they are no part of CI.
+data:
+  code: "HFS_E2E_IN_AUTOMATIC_GATE"
+  failureCodes: ["HFS_E2E_IN_AUTOMATIC_GATE"]
+  enforcers:
+    - {kind: machine, id: e2e-in-automatic-gate, at: scripts/hfs/architecture/hfs.mjs}
+  covers: repo/hfs-e2e-in-automatic-gate

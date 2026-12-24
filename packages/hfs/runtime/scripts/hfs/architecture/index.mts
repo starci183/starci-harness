@@ -269,7 +269,7 @@ const GRAMMAR_RULE_IDS = ['ARCH_GRAMMAR_CONTRACT_INVALID', 'ARCH_GRAMMAR_EXPORT_
 
 /**
  * Every code the machine reports as an error because it cannot judge (a check that cannot run is an error, never a pass).
- * These are infrastructure refusals, not obligations, so no rule of knowledge/hfs/rules.yaml owns them.
+ * These are infrastructure refusals, not obligations, so no rule of contexts/hfs/rule owns them.
  */
 export const ERROR_RULE_IDS = Object.freeze([
   'ARCH_COMPILER_FAILURE', 'ARCH_CONFIG_INVALID', 'ARCH_EXECUTION_UNAVAILABLE', 'ARCH_KNOWLEDGE_UNAVAILABLE', 'ARCH_TYPESCRIPT_INVALID', 'ARCH_TYPESCRIPT_MISSING',

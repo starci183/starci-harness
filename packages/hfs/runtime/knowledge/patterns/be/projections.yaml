@@ -9,7 +9,7 @@ purpose: |-
 appliesTo:
   - backend
 family: be
-# The slot ids this topic teaches (knowledge/hfs/slots.yaml); scripts/gates/read-digest.mjs inverts these
+# The slot ids this topic teaches (contexts/hfs/slot); scripts/gates/read-digest.mjs inverts these
 # into the READ-step slot -> pattern-topic map (knowledge/op-gate.yaml kinds), each slot's topics in index.yaml order.
 slots: [be.projections]
 pattern: projection
@@ -17,8 +17,8 @@ provenance:
   reviewedAt: 2026-10-02
   sources:
     - knowledge/hfs/README.md
-    - knowledge/hfs/slots.yaml
-    - knowledge/hfs/rules.yaml
+    - contexts/hfs/slot
+    - contexts/hfs/rule
   limitations: |-
     Static checks prove who writes the table, the method vocabulary, that the entity stays inside and that the api never recomputes.
     They do not prove that a recompute is idempotent or that a replay rebuilds the same rows; the test-world scenarios

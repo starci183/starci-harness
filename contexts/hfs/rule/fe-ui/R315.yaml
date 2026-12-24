@@ -1,0 +1,7 @@
+ask: What does FE_NAVBAR_CLUSTER require?
+answer: Navbar controls appear in the order language, theme, notifications and account, each supplied by the selected Grammar.
+data:
+  code: "FE_NAVBAR_CLUSTER"
+  failureCodes: ["FE_NAVBAR_CLUSTER"]
+  enforcers: []
+  covers: review/fe-navbar-cluster

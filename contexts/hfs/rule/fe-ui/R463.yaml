@@ -1,0 +1,9 @@
+ask: What does FE_FOLD_SHAPE require?
+answer: 'A fold shows the decision (LAYOUT-7): every item of a Grammar Accordion states its summary unless the accordion is kind="faq" and every static title is a question; folding stops at two levels and one Disclosure; a negative or cautionary Alert is never folded unless it answers a form of the same fold; and a trigger names the thing.'
+data:
+
+  code: "FE_FOLD_SHAPE"
+  failureCodes: ["FE_FOLD_SHAPE"]
+  enforcers:
+    - {kind: eslint-grammar, id: fold-shape}
+  covers: code/fe-fold-shape

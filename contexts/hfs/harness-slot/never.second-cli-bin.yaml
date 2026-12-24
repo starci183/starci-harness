@@ -1,0 +1,12 @@
+ask: What does harness slot never.second-cli-bin hold?
+data:
+  order: 120
+  path: "**/package.json"
+  except:
+    - "cli/package.json"
+    - "packages/hfs/templates/**"
+    - "packages/*/fixtures/**"
+  jsonKey: bin
+  presence: forbidden
+  holds: a package that declares a bin, which makes it a second CLI; only cli/package.json declares one
+  rule: the CLI is one package, cli/; update/rule/one-home

@@ -1,0 +1,14 @@
+ask: What does slot be.feature.realtime.dto hold?
+data:
+  order: 1230
+  profiles: [be]
+  path: "src/features/realtime/<channel>/transport/graphql/dto/"
+  presence: opt-in
+  pattern: realtime
+  tracked: tracked
+  tier: feature
+  allows: ["<name>.{input,type,args}.ts"]
+  tests: none
+  coverage: none
+  composedBy: [api]
+  rules: [BE_INPUT_BOUNDED]

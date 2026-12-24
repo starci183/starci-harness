@@ -1,0 +1,18 @@
+ask: What does FE_SIZE_AND_STATE_BUDGET require?
+answer: Hook and state budgets; live time uses Grammar's shared clock; no hand-written poll loop; keyed lists; everything an effect starts is released by its cleanup; no swallowed error or console.
+data:
+
+  code: "FE_SIZE_AND_STATE_BUDGET"
+  failureCodes: ["FE_SIZE_AND_STATE_BUDGET", "FE_LIST_KEY", "FE_EFFECT_CLEANUP", "FE_SWALLOWED_ERROR", "FE_CONSOLE_CALL"]
+  enforcers:
+    - {kind: eslint-fe, id: component-line-budget}
+    - {kind: eslint-fe, id: unit-hook-budget}
+    - {kind: eslint-fe, id: no-hand-rolled-polling}
+    - {kind: eslint-fe, id: no-app-relative-clock}
+    - {kind: eslint-fe, id: list-item-has-key}
+    - {kind: eslint-fe, id: no-index-key}
+    - {kind: eslint-fe, id: no-inline-literal-prop-in-list}
+    - {kind: eslint-fe, id: effect-subscription-needs-cleanup}
+    - {kind: eslint-fe, id: no-empty-catch}
+    - {kind: eslint-fe, id: no-console}
+  covers: code/fe-size-and-state-budget

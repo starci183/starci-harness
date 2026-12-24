@@ -1,0 +1,8 @@
+ask: What does BE_MUTATION_IDEMPOTENT require?
+answer: An `Effectful` client command carries a required bounded idempotency key and runs through the inbox inside its domain transaction, refusing a reused key with different input.
+data:
+  code: "BE_MUTATION_IDEMPOTENT"
+  failureCodes: ["BE_MUTATION_IDEMPOTENT"]
+  enforcers:
+    - {kind: eslint-be, id: mutation-idempotent}
+  covers: code/be-mutation-idempotent

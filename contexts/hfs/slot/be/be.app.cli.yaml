@@ -1,0 +1,23 @@
+ask: What does slot be.app.cli hold?
+data:
+  order: 1060
+  profiles: [be]
+  # The ONE ops cli, the app of every one-off action of the back end (migrate, seed, sync, backup, any operator command): be/apps/cli, on
+  # nest-commander. A command line a user installs is an app of kind client-cli (be.app.client-cli), never a second app of this kind.
+  # main.ts boots with CommandFactory.run (BE_CLI_BOOTSTRAP); app.module.ts composes the platform and the cli feature root
+  # (src/features/cli/cli.module.ts); cli.env.ts exports CliEnv and readCliEnv(env: EnvSource): CliEnv, and cli.options.ts carries the env-derived values,
+  # the connections it migrates among them (the test world migrates through the same list). It is required as soon as the
+  # back end declares a connection or tracks a command, with its image apps/cli/Dockerfile (BE_CLI_REQUIRED): one image,
+  # run as `cli <group> <command>`.
+  path: "apps/<app>/src/"
+  appKind: cli
+  presence: optional
+  tracked: tracked
+  tier: app
+  owner: true
+  requires: [main.ts, app.module.ts, "<app>.env.ts"]
+  allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts"]
+  tests: none # app boot is proven by starci app check --wiring (R272)
+  coverage: none
+  budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
+  rules: [BE_CLI_REQUIRED, BE_CLI_BOOTSTRAP, BE_CLI_OWNER, BE_SCHEMA_AUTHORITY, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_APP_ENV_REQUIRED]

@@ -448,5 +448,5 @@ this package, edited in place ([packages/README.md](../README.md) says how the b
 ## Serving knowledge to other packages
 
 `package.json` `exports` opens `./runtime/*`, so a package that needs a runtime file resolves it from the installed copy
-(`import.meta.resolve("@starci/hfs/runtime/knowledge/hfs/slots.yaml")`), never from the product repository or a link path.
+(`import.meta.resolve("@starci/hfs/runtime/contexts/hfs/slot")`), never from the product repository or a link path.
 `@starci/eslint-canon-be` does this and lists `@starci/hfs` in `dependencies` at the exact version.

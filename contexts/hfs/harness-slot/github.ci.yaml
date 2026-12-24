@@ -1,0 +1,7 @@
+ask: What does harness slot github.ci hold?
+data:
+  order: 240
+  path: ".github/workflows/ci.yml"
+  presence: required
+  holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), and the harness job; a newer push cancels an older run, and it writes to neither npm nor main
+  rule: update/rule/tests-to-run; harness/publish/order

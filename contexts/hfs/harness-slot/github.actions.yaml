@@ -1,0 +1,7 @@
+ask: What does harness slot github.actions hold?
+data:
+  order: 260
+  path: ".github/actions/*/action.yml"
+  presence: optional
+  holds: composite steps the CI jobs share (the CLI install over the repo's own packages)
+  rule: harness/publish/order

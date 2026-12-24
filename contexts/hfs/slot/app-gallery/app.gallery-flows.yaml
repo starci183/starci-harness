@@ -1,0 +1,10 @@
+ask: What does slot app.gallery-flows hold?
+data:
+  order: 350
+  profiles: [app]
+  path: gallery/flows.json
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_APP_GALLERY_LINKS]

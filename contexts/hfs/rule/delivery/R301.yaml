@@ -1,0 +1,9 @@
+ask: What does CI_STANDARD require?
+answer: "The managed app CI, the example apps (the reference) and the runtime repository's own workflows follow the ONE CI standard of knowledge/hfs/ci-standard.yaml: the job shape fast/test/build(/sonar) with the unit run and the Codecov upload in test alone, full history with STARCI_BASE_REF written before the lint, NODE_OPTIONS --max-old-space-size=6144 on every heavy step, the Sonar lint per side, optional providers probed before they skip, a timeout on every job and every action pinned to a commit sha; the other items (candidate trigger, per-fe-app build env, prettier-stable renders, R299 contexts) are owned by the rules the standard names. Apps get the standard only through the managed templates. An item never requires the step of a gate the stack declaration switches off (PROJECT-LINT-4): the coverage proof (coverage), the boot proof (wiring) and the sharded unit run (test) are judged only while their gate is on; a step that is there is still judged where it stands."
+data:
+  code: "CI_STANDARD"
+  failureCodes: ["CI_STANDARD"]
+  enforcers:
+    - {kind: hfs, id: ci-standard, at: scripts/hfs/rules/ci-standard.mjs}
+    - {kind: runtime, id: ci-standard-runtime, at: scripts/hfs/runtime-rules/runtime-ci-standard.mjs}
+  covers: repo/ci-standard

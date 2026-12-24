@@ -1,0 +1,12 @@
+ask: What does slot be.integrations.model hold?
+data:
+  order: 1480
+  profiles: [be]
+  path: "src/modules/integrations/<provider>/model/"
+  presence: opt-in
+  tracked: tracked
+  tier: integrations
+  tests: none
+  coverage: required
+  why: a self-hosted ML model client is an integration; weights and datasets are never in git, and a language model is called through the ai-router gateway by the integrations/ai LangChain client (BE-AI-1, BE-AI-3)
+  rules: [BE_TIER_DIRECTION, BE_INFRA_OWNER]

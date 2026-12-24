@@ -1,7 +1,7 @@
 code: FE-ARCHITECTURE-2
 ask: Which way may a front-end import point?
 answer: >-
-  Down the tiers of `hfs/slots.yaml` (`tiers.fe`), through owner entries, without cycles: route to features and modules;
+  Down the tiers of `hfs/slot` (`tiers.fe`), through owner entries, without cycles: route to features and modules;
   features to components, hooks and modules; blocks to frames, composites, branches, leaves, never block to block and never up.
 rows:
   - { when: a page or layout owner, then: it may also point to an overlay }

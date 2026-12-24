@@ -1,0 +1,7 @@
+ask: What does harness slot never.examples hold?
+data:
+  order: 20
+  path: "**/examples/"
+  presence: forbidden
+  holds: example apps and example re-pins; a proof is a scratch repository, a package proves itself with its specs
+  rule: update/rule/proof

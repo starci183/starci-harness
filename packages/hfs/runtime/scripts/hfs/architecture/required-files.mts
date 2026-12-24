@@ -30,7 +30,7 @@ type Judged = (slotId: string) => boolean;
 type Report = (ruleId: string, target: string, slotId: string, root: string, extra: Record<string, unknown>, message: string) => void;
 
 /**
- * HFS check 5: the files and directories the slot manifest requires (knowledge/hfs/slots.yaml `requires`,
+ * HFS check 5: the files and directories the slot manifest requires (contexts/hfs/slot `requires`,
  * `requiredInstances`, `minInstances`, required app kinds) must exist in the repository tree. Everything is read through the
  * resolver of scripts/hfs/slots.mts; nothing here names a path.
  *

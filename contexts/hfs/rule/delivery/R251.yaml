@@ -1,0 +1,9 @@
+ask: What does HFS_DEPLOY_WORKFLOW require?
+answer: Deployment workflows declare protected environments, permissions and concurrency, materialize only sealed secrets, pin every action by full commit SHA, and trigger only on the allowed refs (and cache-verify.yml, the nightly verify of the check cache, on its schedule).
+data:
+  code: "HFS_DEPLOY_WORKFLOW"
+  failureCodes: ["HFS_DEPLOY_WORKFLOW", "HFS_WORKFLOW_PIN", "HFS_CI_TOOL_INSTALL", "HFS_APP_WORKFLOW_TRIGGER"]
+  enforcers:
+    - {kind: hfs, id: deploy-workflow, at: scripts/hfs/rules/deploy-workflow.mjs}
+    - {kind: hfs, id: supply-chain, at: scripts/hfs/rules/supply-chain.mjs}
+  covers: repo/hfs-deploy-workflow

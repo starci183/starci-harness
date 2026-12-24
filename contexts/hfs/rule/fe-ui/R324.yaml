@@ -1,0 +1,9 @@
+ask: What does FE_PAGE_TABS_OUTSIDE_HEADER require?
+answer: Page tabs are the header's tabs; a Tabs that is the first element of a Page body is a page tab bar drawn outside the band.
+data:
+
+  code: "FE_PAGE_TABS_OUTSIDE_HEADER"
+  failureCodes: ["FE_PAGE_TABS_OUTSIDE_HEADER"]
+  enforcers:
+    - {kind: eslint-grammar, id: page-tabs-in-header}
+  covers: code/fe-page-tabs-outside-header

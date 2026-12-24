@@ -1,0 +1,8 @@
+ask: What does BE_OUTBOX_WRITE_TX require?
+answer: Only a domain service writes the outbox (an event publish, a queue producer call or a direct `QueueOutbox.write`), passing the manager of its own transaction, so a job starts, and enqueues its next job, only with the change that calls for it.
+data:
+  code: "BE_OUTBOX_WRITE_TX"
+  failureCodes: ["BE_OUTBOX_WRITE_TX"]
+  enforcers:
+    - {kind: eslint-be, id: outbox-write-tx}
+  covers: code/be-outbox-write-tx

@@ -1,0 +1,9 @@
+ask: What does STACKS_LOCAL_CONFIG_INVALID require?
+answer: Every docker-compose environment declares a coherent `local` block under the dev verbs' own normalization, and an app declares one such dev environment, so `starci app stack up --env dev` has something to run.
+data:
+
+  code: "STACKS_LOCAL_CONFIG_INVALID"
+  failureCodes: ["STACKS_LOCAL_CONFIG_INVALID"]
+  enforcers:
+    - {kind: hfs, id: stacks-local, at: scripts/hfs/rules/stacks-local.mjs}
+  covers: repo/stacks-local-config-invalid

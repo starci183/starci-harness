@@ -4,6 +4,6 @@ answer: 'None: `packages/grammar` holds no spec, no snapshot, no test runner, no
   read in review. A `play` function only drives the hover, the open layer or the typing its story needs and asserts nothing. `npm test` is typecheck, the static checks,
   lint and build. Every other package keeps its specs.'
 held:
-- 'never.grammar-tests and never.grammar-shots of contexts/hfs/harness.yaml: SHAPE_FORBIDDEN'
+- 'never.grammar-tests and never.grammar-shots of contexts/hfs/harness-slot: SHAPE_FORBIDDEN'
 - 'grammar-proof: a notice for a changed component without a story or a truth, read in review'
 paths: [packages/grammar/**]

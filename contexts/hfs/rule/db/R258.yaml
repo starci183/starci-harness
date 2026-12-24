@@ -1,0 +1,8 @@
+ask: What does DB_PGMQ_DECLARED require?
+answer: pgmq is the event bus and carries no job queue; every pgmq queue is an event-bus topic queue named by a literal constant, bound to its topic by a literal binding, and granted only to the application role.
+data:
+  code: "DB_PGMQ_DECLARED"
+  failureCodes: ["DB_PGMQ_DECLARED"]
+  enforcers:
+    - {kind: hfs, id: db-queue-cron, at: scripts/hfs/rules/database-queues.mjs}
+  covers: repo/db-pgmq-declared

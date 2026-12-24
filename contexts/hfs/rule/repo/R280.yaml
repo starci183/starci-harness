@@ -1,0 +1,10 @@
+ask: What does HFS_UNUSED_SYMBOL require?
+answer: Every enum member, queue constant, error code and catalog key has a production consumer, and dynamic keys are declared with a reason.
+data:
+
+  code: "HFS_UNUSED_SYMBOL"
+  failureCodes: ["HFS_UNUSED_SYMBOL"]
+  enforcers:
+    - {kind: hfs, id: unused-symbol, at: scripts/hfs/rules/unused-symbol.mjs}
+    - {kind: hfs, id: unused-symbol-ledger, at: scripts/hfs/rules/unused-symbol-ledger.mjs}
+  covers: repo/hfs-unused-symbol

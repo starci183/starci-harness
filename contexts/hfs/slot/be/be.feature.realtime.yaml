@@ -1,0 +1,18 @@
+ask: What does slot be.feature.realtime hold?
+data:
+  order: 1210
+  profiles: [be]
+  path: "src/features/realtime/<channel>/"
+  presence: opt-in # a push channel: reads and pushes only (an SSE controller, a socket gateway or a GraphQL subscription), no domain write
+  pattern: realtime # declaring the pattern (hfs.json sides.be.patterns) enables the kind (knowledge/patterns/be/realtime.yaml)
+  trigger: realtime
+  tracked: tracked
+  tier: feature
+  owner: true
+  requires: [index.ts, transport/]
+  allows: [index.ts, transport/]
+  tests: none
+  why: >-
+    a push channel with the three doors: server-sent events (be.feature.realtime.sse, the default for one-way push), the socket.io gateway (two-way) and the restricted GraphQL subscription (R212); all run inside the be api process, which scales horizontally and stateless on the hub of its declared infrastructure; the front end listens through a useSubscribe<Channel>Swr hook over modules/api/sse, or hooks/socketio (knowledge/patterns/be/realtime.yaml, adapter)
+  coverage: none
+  rules: [BE_KIND_ISOLATION, BE_FEATURE_IMPORTS_FEATURE, BE_FEATURE_NOT_COMPOSED]

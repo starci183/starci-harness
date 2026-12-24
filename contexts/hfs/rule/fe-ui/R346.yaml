@@ -1,0 +1,9 @@
+ask: What does FE_PANE_CHILD_NOT_SECTION require?
+answer: A Grammar Pane holds PaneSection elements, one nested PaneGrid or the one ChatFrame of a chat pane; a raw element, or a Grammar component other than PaneSection, PaneGrid and ChatFrame, placed directly in a Pane skips the inset the pane publishes to its bands. A project component is judged in its own file, and a Grammar Fragment region is not judged.
+data:
+
+  code: "FE_PANE_CHILD_NOT_SECTION"
+  failureCodes: ["FE_PANE_CHILD_NOT_SECTION"]
+  enforcers:
+    - {kind: eslint-grammar, id: pane-children}
+  covers: code/fe-pane-child-not-section

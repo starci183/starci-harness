@@ -1,0 +1,7 @@
+ask: What does harness slot charts.chart hold?
+data:
+  order: 350
+  path: "charts/<chart>/"
+  presence: optional
+  holds: one Bitnami-style shared chart (Chart.yaml, Chart.lock, values.yaml, values.schema.json, README.md, .helmignore, templates/, ci/, tests/)
+  rule: charts/README.md

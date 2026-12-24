@@ -1,0 +1,8 @@
+ask: What does BE_APP_COMPOSITION_BUDGET require?
+answer: Each app file stays within the absolute line budget its `be.app.*` slot names (hfs/slot), counted in lines excluding import declarations (a multi-line import counts none of its lines).
+data:
+  code: "BE_APP_COMPOSITION_BUDGET"
+  failureCodes: ["BE_APP_COMPOSITION_BUDGET"]
+  enforcers:
+    - {kind: eslint-be, id: app-file-budget}
+  covers: code/be-app-composition-budget

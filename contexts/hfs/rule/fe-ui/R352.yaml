@@ -1,0 +1,9 @@
+ask: What does FE_COMMAND_FILLS_HEADER require?
+answer: 'A page or pane command hugs its label and sits at the end of its header row: a Grammar Button with width="fill" in the actions of a Page header, the labelEnd of a SurfaceCard or the action of a Section is refused; width="fill" is for a form submit, an auth panel and a phone action bar, which a file cannot show and the rule does not judge.'
+data:
+
+  code: "FE_COMMAND_FILLS_HEADER"
+  failureCodes: ["FE_COMMAND_FILLS_HEADER"]
+  enforcers:
+    - {kind: eslint-fe, id: no-fill-command-in-header}
+  covers: code/fe-command-fills-header

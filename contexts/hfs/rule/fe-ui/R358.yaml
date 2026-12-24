@@ -1,0 +1,9 @@
+ask: What does FE_TEXT_HEADING require?
+answer: A strong Text that only titles the blocks after it is a hand heading; use a Section title, a card label or Heading.
+data:
+
+  code: "FE_TEXT_HEADING"
+  failureCodes: ["FE_TEXT_HEADING"]
+  enforcers:
+    - {kind: eslint-grammar, id: no-text-heading}
+  covers: code/fe-text-heading

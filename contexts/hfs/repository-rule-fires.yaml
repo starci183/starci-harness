@@ -1,5 +1,5 @@
 ask: What do I do when a rule about the repository, its tools, branches or records fires?
-answer: "What the rule protects, then the repair. The law itself is one sentence in `contexts/hfs/rules.yaml`."
+answer: "What the rule protects, then the repair. The law itself is one sentence in `contexts/hfs/rule`."
 rows:
   - { when: "R07, the Work in `.starcistacks` stays product records", then: "Move agent or session data out of `.starcistacks`; its concepts, brand, writing rules and Master Plan hold product records only." }
   - { when: "R385, `scripts/` stays standing tooling", then: "Delete the one-off codemod or fix script; only tooling the app keeps running is committed." }
@@ -25,4 +25,4 @@ rows:
   - { when: "R379, a report branch never raises lint (the lint ratchet, PROJECT-LINT-2)", then: "Fix the new lint findings of the files you touched; leave their older ones and every untouched file to the report." }
   - { when: "R387, a report branch never loosens new code: an ESLint error on a changed line and a predicted new-code coverage below main's minimum block (PROJECT-LINT-2)", then: "Fix the lint of the lines you changed and cover them with unit specs; old findings on untouched lines stay in the report." }
   - { when: "R388, an app keeps main and dev", then: "Merge the work into dev, push dev, fast-forward main to dev and release with `release push`; never commit on main." }
-held: ["`contexts/hfs/rules.yaml`: the enforcers of each"]
+held: ["`contexts/hfs/rule`: the enforcers of each"]

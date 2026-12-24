@@ -1,0 +1,8 @@
+ask: What does HFS_IMAGE_INPUT_MISSING require?
+answer: "Every tracked Dockerfile of an app copies, from the app root as its build context, every input its build reads, derived from the repository and never listed by hand: the root package.json and package-lock.json of an install, the manifest of each workspace dependency of an installed workspace, all the files of every workspace it builds (one whose sources it copies, one a turbo filter names, one a copied source imports by name) and of every workspace those depend on, turbo.json when it runs turbo, the files its npm scripts, `tsc -p` and `node` read, every relative or tsconfig `paths` import of a copied source and every relative `extends` and `references` of a copied tsconfig that the repository tracks, and hfs.json and statics/brand when it builds a workspace. A file the .dockerignore leaves out of a folder or an import is one the image declares it never reads; tests are not read."
+data:
+  code: "HFS_IMAGE_INPUT_MISSING"
+  failureCodes: ["HFS_IMAGE_INPUT_MISSING"]
+  enforcers:
+    - {kind: hfs, id: image-inputs, at: scripts/hfs/rules/image-inputs.mjs}
+  covers: repo/hfs-image-input-missing

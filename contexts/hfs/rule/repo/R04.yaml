@@ -1,0 +1,8 @@
+ask: What does HFS_GITIGNORE_BLOCK_DRIFT require?
+answer: The managed `.gitignore` block equals its render.
+data:
+  code: "HFS_GITIGNORE_BLOCK_DRIFT"
+  failureCodes: ["HFS_GITIGNORE_BLOCK_DRIFT"]
+  enforcers:
+    - {kind: hfs, id: gitignore-block-drift, at: packages/hfs/managed/managed.mjs}
+  covers: repo/hfs-gitignore-block-drift

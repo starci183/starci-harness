@@ -1,0 +1,3 @@
+ask: How does an import cross owners?
+data:
+  crossOwner: every import across owners targets the owner's public entry (index.ts or index.tsx); never export *.

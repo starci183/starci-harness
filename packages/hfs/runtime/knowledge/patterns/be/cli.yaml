@@ -12,7 +12,7 @@ purpose: |-
 appliesTo:
   - backend
 family: be
-# The slot ids this topic teaches (knowledge/hfs/slots.yaml); scripts/gates/read-digest.mjs inverts these
+# The slot ids this topic teaches (contexts/hfs/slot); scripts/gates/read-digest.mjs inverts these
 # into the READ-step slot -> pattern-topic map (knowledge/op-gate.yaml kinds), each slot's topics in index.yaml order.
 slots: [be.app.cli, be.app.client-cli, be.app.client-cli.package, be.cli, be.client-cli]
 pattern: cli
@@ -20,8 +20,8 @@ provenance:
   reviewedAt: 2026-10-02
   sources:
     - knowledge/hfs/README.md
-    - knowledge/hfs/slots.yaml
-    - knowledge/hfs/rules.yaml
+    - contexts/hfs/slot
+    - contexts/hfs/rule
     - https://docs.nestjs.com/recipes/nest-commander
   limitations: |-
     Static checks prove where a command is declared, how the cli app boots, that every command has its spec beside it and
