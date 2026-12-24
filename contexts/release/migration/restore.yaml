@@ -1,6 +1,7 @@
 ask: "What does `db restore` do to the target?"
 answer: >-
   Without `--execute` nothing: it decrypts, checks and judges. With it, it loads into the same database the dump came from, and only when that is
-  empty; `--replace` drops what is there in the same transaction, so a failed load leaves it as it was. Stop what writes first. On a
-  deployed database it needs `STARCI_DB_ARMED=1`.
+  empty. `--replace` lifts both limits: it also writes into another database than the dump's, and drops what is there first. Each database is one
+  transaction of its own, so a failed load leaves that one as it was, not those loaded before it. Stop what writes first. On a deployed database it
+  needs `STARCI_DB_ARMED=1`.
 held: [DB_RESTORE_WRONG_TARGET, DB_RESTORE_NOT_EMPTY, DB_RESTORE_VERIFY, DB_NOT_ARMED]

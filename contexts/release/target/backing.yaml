@@ -4,7 +4,7 @@ rows:
     then: "always: the StarCi image pinned by digest, the same in development, in the drift checks and in production; no app builds one"
   - when: "Redis, Qdrant, NATS"
     then: "each when `sides.be.backing` declares it; NATS only for an app of several services, since one service talks to itself in process"
-  - { when: vectors, then: "pgvector in PostgreSQL, unless Qdrant is declared" }
+  - { when: vectors, then: "pgvector in PostgreSQL, or Qdrant when it is declared" }
   - { when: MinIO, then: when it has media or its back end stores files }
   - { when: a sidecar, then: "it keeps its own storage on a declared volume" }
   - { when: "another database, a broker nobody declared, a client library of an undeclared one", then: refused }

@@ -1,8 +1,11 @@
 ask: "What happens when a deploy fails?"
 rows:
-  - { when: "in the lock, the preflight, the backup or the migration", then: refused; the services were not touched }
-  - { when: from the deploy to the verification, then: "the stack goes back to the release accepted before, and the job is red" }
-  - { when: in the contract migrations, then: "the release stays accepted, the job is red, and the owner decides" }
+  - { when: "Swarm, in the lock, the preflight, the backup or the migration", then: refused; the services were not touched }
+  - { when: "Swarm, from the deploy to the verification", then: "the stack goes back to the release accepted before, and the job is red" }
+  - { when: "Swarm, in the contract migrations", then: "the release stays accepted, the job is red, and the owner decides" }
+  - { when: "k3s, a hook fails or a workload never gets ready", then: "`helm upgrade --atomic` goes back by itself" }
+  - when: "k3s, a journey, a check or a seed fails after the upgrade"
+    then: "it goes back only with `--rollback-on-fail`, which CI passes and a deploy by hand has to; a first install has nothing to go back to"
 why: >-
   Swarm sends back a single service whose container fails; only the stack as a whole can go back when every container is healthy and the journey is
   wrong.
