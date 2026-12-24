@@ -152,9 +152,10 @@ export const contextsAnatomyVerb = defineVerb({
         const gate = judgeAnatomy(knowledge)
         if (flags.execute) {
             const files = regenerateContexts(knowledge).map((path): GeneratedFile => ({ file: join(knowledge, "..", path), verdict: "written", firstDifference: null }))
+            const wrote = `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}`
             return Promise.resolve({
                 data: { file, mode: "write", verdict: "written", dangling, files, gaps: gate.red, planned: gate.planned } satisfies AnatomyData,
-                message: `${files.length === 0 ? "every generated file already matches the generator" : `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}`}${gateNote(gate)}`,
+                message: `${files.length === 0 ? "every generated file already matches the generator" : wrote}${gateNote(gate)}`,
             })
         }
         return Promise.resolve(checkAnatomy(file, wholeFiles(knowledge), dangling, gate))

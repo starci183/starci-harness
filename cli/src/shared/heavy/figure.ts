@@ -180,6 +180,20 @@ export interface Wanted {
     readonly measuredOutside?: boolean | undefined
 }
 
+/** A budget as a declaration may hold it: whole MiB. */
+const budgetOf = (value: unknown): number | undefined => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : undefined)
+
+/** The figure and its source of a client that asks a daemon: no reading of the client is ever it. */
+const daemonFigure = (program: string | undefined, node: { get: (key: unknown) => unknown } | undefined, fallback: number, ofBuilds: () => number | undefined): Pick<Demand, "estimateMb" | "source"> => {
+    // Its key is the program's own name, which a person can write: no reading of the client could ever fill it in.
+    const mb = budgetOf(node?.get(program))
+    if (mb !== undefined) return { estimateMb: mb, source: "declared" }
+    // What a build takes inside the daemon stands beside the builds of others, so nobody can read it. An image runs the app's own build in it, and what the
+    // app builds of this host take, cold, is known.
+    const built = program === DOCKER_BUILD ? ofBuilds() : undefined
+    return built === undefined ? { estimateMb: fallback, source: "cap" } : { estimateMb: built, source: "kind" }
+}
+
 /** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. Undefined outside a repository. */
 export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined => {
     const { cwd, kind, label, fallback, workers, mode = "no-cache", program } = wanted
@@ -194,18 +208,9 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
         const row = daemon && wanted.measuredOutside !== true ? undefined : db.prepare("SELECT mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(base.project, key)
         if (row) return { ...base, estimateMb: Number(row.mb), heapMb: Number(row.heap), source: isPartial(row) ? "partial" : "history" }
         const node = existsSync(file) ? declaration(file)?.node : undefined
-        const budget = (value: unknown): number | undefined => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : undefined)
         const ofKind = (of: string, as: string): number | undefined => kindFigure(db.prepare("SELECT job, mb, partial FROM heavy_history WHERE job LIKE ?").all(`${of}.%`), { tool: of, mode: as }, fallback, cold)
-        if (daemon) {
-            // Its key is the program's own name, which a person can write: no reading of the client could ever fill it in.
-            const mb = budget(node?.get(program))
-            if (mb !== undefined) return { ...base, estimateMb: mb, source: "declared" }
-            // What a build takes inside the daemon stands beside the builds of others, so nobody can read it. An image runs the app's own build in it, and what the
-            // app builds of this host take, cold, is known.
-            const built = program === "docker-build" ? ofKind("appBuild", "no-cache") : undefined
-            return { ...base, estimateMb: built ?? fallback, source: built === undefined ? "cap" : "kind" }
-        }
-        const declared = budget(node?.getIn(path)) ?? budget(node?.getIn([...path, PLAIN]))
+        if (daemon) return { ...base, ...daemonFigure(program, node, fallback, () => ofKind("appBuild", "no-cache")) }
+        const declared = budgetOf(node?.getIn(path)) ?? budgetOf(node?.getIn([...path, PLAIN]))
         if (declared !== undefined) return { ...base, estimateMb: declared, source: "declared" }
         const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family, own: wanted.own === true }, fallback, cold)
         if (judged.evidence) return { ...base, estimateMb: judged.mb, source: "family" }
@@ -255,25 +260,36 @@ export interface Budgets {
     readonly skipped: readonly string[]
 }
 
+/** The place of a measured command in the mapping, and the name of its variant; undefined for a row that is no budget. */
+const placeOf = (row: { job?: unknown; mb?: unknown }): { readonly place: readonly string[]; readonly variant: string | undefined } | undefined => {
+    const [, tool, scope, mode, variant] = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.([a-z0-9.]+))?$/u.exec(String(row.job)) ?? []
+    if (budgetOf(row.mb) === undefined || !tool || !scope || !mode) return undefined
+    return { place: [field, tool, scope, mode], variant }
+}
+
+/** Where the number of a command is written: its place, or a name in it once its variants are named there. A number that stands at the place gets a name first. */
+const pathOf = (doc: ReturnType<typeof parseDocument>, place: readonly string[], variant: string | undefined): readonly string[] => {
+    const there: unknown = doc.getIn(place, true)
+    if (variant === undefined || variant === "") return isMap(there) ? [...place, PLAIN] : place
+    const plain: unknown = doc.getIn(place)
+    if (there !== undefined && !isMap(there)) doc.setIn(place, doc.createNode({ [PLAIN]: plain }))
+    return [...place, variant]
+}
+
 /** Updates only the budget mapping, entry by entry: one that finds no place is named and costs no other its own. */
 export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): Budgets => {
     let changed = false
     const skipped: string[] = []
     for (const row of learned) {
-        const match = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.([a-z0-9.]+))?$/u.exec(String(row.job))
-        if (!match || !Number.isSafeInteger(row.mb) || Number(row.mb) < 1) continue
-        const [, tool, scope, mode, variant] = match
-        if (!tool || !scope || !mode) continue
-        const place = [field, tool, scope, mode]
+        const at = placeOf(row)
+        if (at === undefined) continue
+        const { place, variant } = at
         const above: unknown[] = [doc.getIn(place.slice(0, 2), true), doc.getIn(place.slice(0, 3), true)]
         if (above.some((node) => node !== undefined && !isMap(node))) {
             skipped.push(String(row.job))
             continue
         }
-        const there: unknown = doc.getIn(place, true)
-        const plain: unknown = doc.getIn(place)
-        if (variant && there !== undefined && !isMap(there)) doc.setIn(place, doc.createNode({ [PLAIN]: plain }))
-        const path = variant ? [...place, variant] : isMap(there) ? [...place, PLAIN] : place
+        const path = pathOf(doc, place, variant)
         if (doc.getIn(path) !== row.mb) {
             doc.setIn(path, row.mb)
             changed = true

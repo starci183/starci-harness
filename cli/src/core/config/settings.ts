@@ -127,6 +127,23 @@ export const parseValue = (raw: string): unknown => {
     }
 }
 
+/** Validates a private file with the value in it, by the loader of its settings. */
+const validatePrivate = (root: string, file: string, name: string, key: string, path: readonly Segment[], data: Record<string, unknown>): void => {
+    try {
+        const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(folderOf(root, file)))
+        if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
+    } catch (error) {
+        throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
+    }
+}
+
+/** Lists replace defaults as a whole: the one a key lies in is copied from `current` into a private file that has none yet. */
+const copyList = (doc: Document, current: Document, path: readonly Segment[]): void => {
+    const index = path.findIndex((part) => typeof part === "number")
+    const list = path.slice(0, index)
+    if (index > 0 && !doc.hasIn(list)) doc.setIn(list, current.getIn(list, true))
+}
+
 /**
  * Sets one key in the file that owns it. The new text keeps every comment and every other byte; the whole file is validated
  * by its own loaders on a copy of its folder before anything is written, and the write is a rename over the file. A key the
@@ -142,22 +159,14 @@ export const setSetting = (key: string, value: unknown, root: string = dirname(l
     const current = name ? effective(root, file) : doc
     const previous = current.getIn(path, true)
     if (name && previous === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key + " is not in " + name)
-    // Lists replace defaults as a whole. Copy only that list when overriding one item.
-    const index = path.findIndex((part) => typeof part === "number")
-    if (name && index > 0 && !doc.hasIn(path.slice(0, index))) doc.setIn(path.slice(0, index), current.getIn(path.slice(0, index), true))
+    if (name) copyList(doc, current, path)
     const before = previous === undefined ? null : jsonOf(previous)
     if (previous === undefined && !isMap(doc.getIn(path.slice(0, -1), true))) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
     if (name && isMap(doc.contents) && doc.contents.items.length === 0) doc.contents.flow = false
     doc.setIn(path, value)
     const next = doc.toString(PRINT)
     if (name) {
-        const data = doc.toJS() as Record<string, unknown>
-        try {
-            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(folderOf(root, file)))
-            if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
-        } catch (error) {
-            throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
-        }
+        validatePrivate(root, file, name, key, path, doc.toJS() as Record<string, unknown>)
         mkdirSync(dirname(filePath), { recursive: true })
     } else validatePolicy(root, file, key, value, path, next)
     const staged = filePath + "." + randomUUID() + ".tmp"

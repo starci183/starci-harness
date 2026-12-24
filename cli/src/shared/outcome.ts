@@ -61,6 +61,10 @@ export const handedOn = ({ json, step }: Pick<VerbContext, "json" | "step">, tim
 export const outcomeOf = (context: Pick<VerbContext, "json">, command: string, kind: Kind, result: Outcome, smoke = false): VerbResult<CommandOutcome> => {
     const { id, state, exitCode, peakMb, reason, startedAt, endedAt, workers, stdout, stderr } = result
     const exit = exitCodeOf(result, smoke)
-    if (!context.json) process.stderr.write(`starci: ${command} ${state}${exitCode === null ? "" : `, exit ${String(exitCode)}`}${peakMb === null ? "" : `, peak ${String(peakMb)} MiB`}${reason === undefined ? "" : ` (${reason})`}\n`)
+    if (!context.json) {
+        const facts = [`${command} ${state}`, ...(exitCode === null ? [] : [`exit ${String(exitCode)}`]), ...(peakMb === null ? [] : [`peak ${String(peakMb)} MiB`])].join(", ")
+        const why = reason === undefined ? "" : ` (${reason})`
+        process.stderr.write(`starci: ${facts}${why}\n`)
+    }
     return { data: { command, kind, run: id, state, exitCode, peakMb, reason: reason ?? null, startedAt, endedAt, workers: workers ?? null, stdout, stderr }, message: "", exitCode: exit, run: { id, state, reason } }
 }

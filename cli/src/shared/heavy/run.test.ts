@@ -1,6 +1,5 @@
 // run(): what a caller gets back, what the ledger keeps, and what a verb that only calls runs costs, over the built function and real processes.
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
@@ -8,6 +7,7 @@ import { isDeepStrictEqual } from "node:util"
 import { pathToFileURL } from "node:url"
 import { parentKey } from "../allocation.js"
 import { captureTool } from "../exec.js"
+import { captureGitSync } from "../git.js"
 import { withCore } from "../state/store.js"
 import { memorySamples } from "./figure.js"
 import { TIMED_OUT, asToolRun, coordinateOn, runOn } from "./index.js"
@@ -130,7 +130,7 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
 
 void test("a test run has the workers it asked for however many run beside it, hears them at its start, and teaches the figure of a run of that size", async () => {
     const cwd = mkdtempSync(join(store.dir, "workers-"))
-    spawnSync("git", ["init", "-q"], { cwd })
+    captureGitSync(["init", "-q"], cwd)
     const three = steadyMachine({ testWorkers: "100%", shortRun: { maxMs: 60_000, mb: 512 } }, { cores: 8 })
     const argvs: (readonly string[])[] = []
     const seen = doorOn(three, (argv, at, options) => {
@@ -149,7 +149,7 @@ void test("a test run has the workers it asked for however many run beside it, h
 
 void test("the peak of a docker client is never its figure, and one read from outside is", async () => {
     const cwd = mkdtempSync(join(store.dir, "docker-"))
-    spawnSync("git", ["init", "-q"], { cwd })
+    captureGitSync(["init", "-q"], cwd)
     const client = doorOn(machine, (_argv, at, options) => captureTool(process.execPath, ["-e", "setTimeout(() => {}, 100)"], at, options))
     const plain = await runOn(client, { kind: "uat", label: "spec up", cwd, argv: ["docker", "compose", "up"] })
     assert.equal(plain.peakMb, null)

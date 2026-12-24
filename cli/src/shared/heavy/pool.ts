@@ -183,7 +183,8 @@ export const admission = (judged: Judged): HostLoad => {
     const { cap } = room
     const full = !alone && (used + need > cap || need > room.free)
     const held = floors.length > 0
-    const inUse = `${String(used)} of ${String(cap)} MiB in use${room.free >= cap - used ? "" : `, ${String(room.free)} free now`}`
+    const freeNow = room.free >= cap - used ? "" : `, ${String(room.free)} free now`
+    const inUse = `${String(used)} of ${String(cap)} MiB in use${freeNow}`
     const reasons = [...floors, ...(full ? [`${inUse}; ${judged.what ?? "the next command"} needs ${String(need)} MiB`] : [])]
     return { freeMb, cap, used, running, floors, free: held ? 0 : room.free, need, admits: !held && !full, reason: reasons.length === 0 ? inUse : reasons.join("; ") }
 }
@@ -332,7 +333,8 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         }
         const nested = waiting.filter((row) => row.parent_id !== null)
         if (parent !== null && others.length > 0 && nested.at(-1)?.id === booking.id && deadlocked(running.map((row) => ({ id: row.id, weight: weightOf(row) })), waiting.map((row) => ({ parent: row.parent_id, weight: weightOf(row) })), parents, cap)) {
-            throw new Refusal(HEAVY_DEFERRED, `${booking.label} needs ${String(need)} MiB and can never start: ${running.map((row) => `${String(row.label)} (${String(weightOf(row))} MiB)`).join(", ")} hold the pool of ${String(cap)} MiB, and each waits for a command that waits too. It gives way, being the youngest, so that the others can end`)
+            const holding = running.map((row) => `${String(row.label)} (${String(weightOf(row))} MiB)`).join(", ")
+            throw new Refusal(HEAVY_DEFERRED, `${booking.label} needs ${String(need)} MiB and can never start: ${holding} hold the pool of ${String(cap)} MiB, and each waits for a command that waits too. It gives way, being the youngest, so that the others can end`)
         }
         if (turn === undefined || !load.admits) {
             const place = Math.max(0, order.findIndex((row) => row.id === booking.id))
@@ -349,6 +351,25 @@ interface Ahead {
     readonly count: number
 }
 
+/** The running commands above a row: the one that called it, the one that called that, and so on. */
+const callersIn = (running: readonly Row[]): ((row: Row) => Row[]) => {
+    const byId = new Map(running.map((row) => [row.id, row]))
+    return (row) => {
+        const found: Row[] = []
+        for (let one = byId.get(row.parent_id); one !== undefined && !found.includes(one); one = byId.get(one.parent_id)) found.push(one)
+        return found
+    }
+}
+
+/** Whether `need` MiB are more than the pool holds beside `rows`. */
+const overfills = (need: number, rows: readonly Row[], cap: number): boolean => need > cap - rows.reduce((sum, row) => sum + weightOf(row), 0)
+
+/** The room there would be with `back` MiB returned to the host and `used` MiB still booked. */
+const roomWith = (rules: HeavyRules, readings: Readings, back: number, used: number): number => {
+    const { freeMb, commitMb, cgroup } = readings
+    return poolRoom(rules, { ...readings, freeMb: freeMb + back, commitMb: commitMb === null ? null : commitMb + back, cgroup: cgroup === null ? null : { ...cgroup, roomMb: cgroup.roomMb + back } }, { used, page: 0, recent: 0 }).free
+}
+
 /**
  * Who may start now: every row of the queue that fits beside those ahead of it that do, so that a pass starts them all and none waits for another's poll. One
  * that does not fit is passed, unless it is to be waited for: its family waited longer than the backfill window, and what runs in the pool would let it in once
@@ -358,21 +379,17 @@ interface Ahead {
  */
 const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Readings; readonly running: readonly Row[]; readonly waiting: readonly Row[]; readonly order: readonly Row[]; readonly cap: number; readonly free: number; readonly nowMs: number; readonly ci: boolean }): ReadonlyMap<unknown, Ahead> => {
     const { ci, rules, readings, running, waiting, order, cap, free, nowMs } = given
-    const byId = new Map(running.map((row) => [row.id, row]))
-    const above = (row: Row): Row[] => {
-        const found: Row[] = []
-        for (let one = byId.get(row.parent_id); one !== undefined && !found.includes(one); one = byId.get(one.parent_id)) found.push(one)
-        return found
-    }
+    const above = callersIn(running)
     // A command that waits for one in the queue does not end before that one ran: what it holds comes back to nobody.
     const stuck = new Set(waiting.flatMap(above))
     // Nor does a verb that calls others, between two of them, at a time anyone could wait for.
     const callers = running.filter((row) => !stuck.has(row) && CALLER_KINDS.has(row.kind))
     const idleMb = [...stuck, ...callers].reduce((sum, row) => sum + weightOf(row), 0)
     // What it takes, not what it booked: a booking far over the use would promise memory that never comes.
-    const back = running.reduce((sum, row) => sum + (stuck.has(row) || callers.includes(row) ? 0 : Number(row.taken_mb ?? weightOf(row))), 0)
-    const emptied = poolRoom(rules, { ...readings, freeMb: readings.freeMb + back, commitMb: readings.commitMb === null ? null : readings.commitMb + back, cgroup: readings.cgroup === null ? null : { ...readings.cgroup, roomMb: readings.cgroup.roomMb + back } }, { used: idleMb, page: 0, recent: 0 }).free
-    const working = stuck.size + callers.length < running.length
+    const workers = running.filter((row) => !stuck.has(row) && !callers.includes(row))
+    const back = workers.reduce((sum, row) => sum + Number(row.taken_mb ?? weightOf(row)), 0)
+    const emptied = roomWith(rules, readings, back, idleMb)
+    const working = workers.length > 0
     const { passSeconds, drainSeconds } = rules.outside
     const windowMs = rules.backfillSeconds * 1000
     const turns = new Map<unknown, Ahead>()
@@ -387,14 +404,14 @@ const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Reading
         }
         const ancestors = above(row)
         // Nothing else runs or starts and waiting makes no more room for it (`tryAcquire` alone): it is its turn.
-        if (turns.size === 0 && ancestors.length === running.length && (ci || need > cap - ancestors.reduce((sum, one) => sum + weightOf(one), 0))) return new Map([[row.id, { mb: 0, count: 0 }]])
+        if (turns.size === 0 && ancestors.length === running.length && (ci || overfills(need, ancestors, cap))) return new Map([[row.id, { mb: 0, count: 0 }]])
         const waited = waitedMs(row, nowMs)
         if (need <= emptied) {
             if (waited >= windowMs) return turns
-        } else if (!hopeless) {
-            hopeless = true
-            if (working && waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return turns
+            continue
         }
+        if (working && !hopeless && waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return turns
+        hopeless = true
     }
     return turns
 }
@@ -410,8 +427,10 @@ export interface Admitted {
 const WAIT_LINE_MS = 60_000
 
 /** The line of a waiting command: its place, why it waits (the MiB or a floor) and who runs, each with the id `starci lane kill` takes. Waiting holds nothing. */
-export const waitLine = (label: string, place: number, load: Pick<HostLoad, "cap" | "need" | "reason">, holders: readonly string[]): string =>
-    `${label} waits for memory (${String(load.need)} of the ${String(load.cap)} MiB of the pool): ${place === 0 ? "first in the queue" : `${String(place)} ahead of it`}; ${load.reason}; running: ${holders.join("; ") || "none"}`
+export const waitLine = (label: string, place: number, load: Pick<HostLoad, "cap" | "need" | "reason">, holders: readonly string[]): string => {
+    const ahead = place === 0 ? "first in the queue" : `${String(place)} ahead of it`
+    return `${label} waits for memory (${String(load.need)} of the ${String(load.cap)} MiB of the pool): ${ahead}; ${load.reason}; running: ${holders.join("; ") || "none"}`
+}
 
 /**
  * Waits for its turn in the pool (`queueOrder`), holding nothing, and re-judging the rules, the floors and the free memory at every
@@ -543,7 +562,8 @@ export const killHeavySlot = (
     }
     const evidence = `pid ${String(target)} (${child === undefined ? "its holder" : "the heavy command"}) alive since ${new Date(started).toISOString()}`
     if (!given.execute) return { ...base, evidence, killed: false, reclaimedOnly: false }
-    ;(given.kill ?? killPidTree)(target)
+    const kill = given.kill ?? killPidTree
+    kill(target)
     withCore((db) => {
         db.prepare("DELETE FROM heavy_slots WHERE id = ?").run(id)
         logEvent(db, { action: "killed", slot: `heavy ${id}`, holder: row.label, pid: row.pid, childPid: row.childPid, command: row.label, by: given.by, evidence: `killed the process tree of pid ${String(target)}: ${evidence}` })

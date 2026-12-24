@@ -531,7 +531,10 @@ void test("the commit message carries the subject and the Hotfix: trailer", () =
 })
 
 /** A lockfile whose one harness package comes from `host`. */
-const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
 
 void test("a hotfix onto a dev whose lockfile names the local registry says [skip ci], though the hotfix itself touches no lockfile; one onto npm's pins does not", async (t) => {
     for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {

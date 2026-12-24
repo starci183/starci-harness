@@ -169,6 +169,20 @@ export const staleCli = async (root: string, cliRoot: string, base: string): Pro
     return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or contexts/checks/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
 }
 
+/** The verdict of a gate's run: out of memory says nothing of the tree, and neither does a report nobody could read. */
+const verdictOf = (oom: boolean, unread: boolean, findings: readonly LaneFinding[]): GateVerdict => {
+    if (oom) return "oom"
+    if (unread) return "no-verdict"
+    return findings.length === 0 ? "green" : "red"
+}
+
+/** What a gate's check reported, or that its report could not be read; a red run that names nothing counts as unread. */
+const reportOf = async (root: string, label: string, run: ToolRun): Promise<{ readonly findings: LaneFinding[]; readonly unread: boolean }> => {
+    const all = blockingFindings(run.stdout)
+    if (all !== undefined && (run.exitCode === 0 || all.length > 0)) return { findings: all, unread: false }
+    return { findings: redStep(label, "LANE_GATE_UNREAD", run, await keepOutput(root, run)), unread: true }
+}
+
 /**
  * The gate of a harness lane: no root install, codegen or app hook. Under the lane's gate lock its own running CLI runs the harness FAST gate
  * (`starci check`) measured from where the lane forks from the dev commit it merged, and with --push a green gate is followed by
@@ -188,11 +202,9 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
         say(profile.gateLabel)
         return captureTool(command.file, command.args, root, { onSpawn: held.spawned })
     })
-    const all = blockingFindings(run.stdout)
-    const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
-    const findings = unread ? redStep(profile.gateLabel, "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
+    const { findings, unread } = await reportOf(root, profile.gateLabel, run)
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
-    const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
+    const verdict = verdictOf(isOutOfMemory(run.exitCode, run.stderr), unread, findings)
     // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
@@ -264,7 +276,8 @@ export const laneGateVerb = defineVerb({
         const into = landInto(flags.into, await mainCheckout(root))
         if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci dev promote`)
         const ref = flags.ref ?? `origin/${into}`
-        const gate = profileName === "harness" ? "check" : flags.push ? "app push" : "app check"
+        const appGate = flags.push ? "app push" : "app check"
+        const gate = profileName === "harness" ? "check" : appGate
         const landLabel = `lane land ${lane}`
         recordPlan([{ id: "gate", label: gate, kind: gate === "app check" ? "check" : "gate" }, ...(flags.land ? [{ id: "land", label: landLabel, kind: "land" }] : [])])
         const merged = merging ? await mergeRef(root, ref, say) : null
@@ -323,13 +336,12 @@ export const laneGateVerb = defineVerb({
         let pushed = false
         if (mode === "push") {
             pushed = run.exitCode === 0
-            verdict = pushed ? "green" : oom ? "oom" : "red"
             if (!pushed) findings = redStep(`app push origin HEAD:${branch}`, "LANE_GATE_PUSH", run, await keepOutput(root, run))
+            verdict = pushed ? "green" : verdictOf(oom, false, findings)
         } else {
-            const all = blockingFindings(run.stdout)
-            const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
-            findings = unread ? redStep("app check --env prod --level dev", "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
-            verdict = oom || (all ?? []).some((finding) => isOutOfMemory(undefined, finding.message)) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
+            const report = await reportOf(root, "app check --env prod --level dev", run)
+            findings = report.findings
+            verdict = verdictOf(oom || (!report.unread && findings.some((finding) => isOutOfMemory(undefined, finding.message))), report.unread, findings)
         }
         const landed = await land(pushed)
         const cleanup = await tidy(landed)

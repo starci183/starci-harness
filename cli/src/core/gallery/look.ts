@@ -330,6 +330,25 @@ const evidenceDir = (root: string, out: string | undefined, cwd: string, env: st
     return join(evidence, `${lookStamp(at)}-${unitSlug(env)}`)
 }
 
+/** Opens one route, waits until it is settled and shoots it whole; `problem` says why the picture shows nothing of worth. */
+const shoot = async (page: Page, shot: LookShot, file: string, settle: number): Promise<Pick<LookIndexShot, "landed" | "status" | "problem">> => {
+    let status: number | null = null
+    let problem: string | null = null
+    try {
+        status = (await page.goto(shot.url, { waitUntil: "domcontentloaded", timeout: 60_000 }))?.status() ?? null
+        await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined)
+        await page.addStyleTag({ content: "nextjs-portal{display:none !important}" }).catch(() => undefined)
+        await page.waitForTimeout(settle)
+        await page.screenshot({ path: file, fullPage: true })
+    } catch (error: unknown) {
+        problem = error instanceof Error ? (error.message.split("\n")[0] ?? "failed") : "failed"
+    }
+    const landed = page.url()
+    if (problem === null && signedOut(landed)) problem = `landed on the sign-in page (${landed}): the session did not hold`
+    if (problem === null && status !== null && status >= 400) problem = `answered ${String(status)}`
+    return { landed, status, problem }
+}
+
 /**
  * `starci app look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (PROJECT-GALLERY-7 step 2b). It never
  * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
@@ -379,22 +398,9 @@ export const appLookVerb = defineVerb({
                         await browserContext.addCookies(await signIn(root, env, settings))
                         const page = await browserContext.newPage()
                         for (const shot of plan.filter((each) => each.width === width)) {
-                            let status: number | null = null
-                            let problem: string | null = null
-                            try {
-                                status = (await page.goto(shot.url, { waitUntil: "domcontentloaded", timeout: 60_000 }))?.status() ?? null
-                                await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined)
-                                await page.addStyleTag({ content: "nextjs-portal{display:none !important}" }).catch(() => undefined)
-                                await page.waitForTimeout(settle)
-                                await page.screenshot({ path: join(out, shot.file), fullPage: true })
-                            } catch (error: unknown) {
-                                problem = error instanceof Error ? (error.message.split("\n")[0] ?? "failed") : "failed"
-                            }
-                            const landed = page.url()
-                            if (problem === null && signedOut(landed)) problem = `landed on the sign-in page (${landed}): the session did not hold`
-                            if (problem === null && status !== null && status >= 400) problem = `answered ${String(status)}`
-                            say(`${shot.route} @${String(width)}: ${problem ?? shot.file}`)
-                            results.push({ route: shot.route, url: shot.url, width, file: shot.file, time: new Date().toISOString(), landed, status, problem })
+                            const seen = await shoot(page, shot, join(out, shot.file), settle)
+                            say(`${shot.route} @${String(width)}: ${seen.problem ?? shot.file}`)
+                            results.push({ route: shot.route, url: shot.url, width, file: shot.file, time: new Date().toISOString(), ...seen })
                         }
                     } finally {
                         await browserContext.close()

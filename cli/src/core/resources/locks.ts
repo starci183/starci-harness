@@ -143,8 +143,27 @@ export interface HeldLock {
 }
 
 /** What is told of a lock another process holds, with the id `starci lane kill` takes. */
-const heldBy = (row: LockRow): string =>
-    `the lock ${row.id} is held${row.lane === null ? "" : ` by lane ${row.lane}`} under pid ${String(row.pid)} since ${row.takenAt} (${row.command}); starci lane kill ${row.id} ends it`
+const heldBy = (row: LockRow): string => {
+    const byLane = row.lane === null ? "" : ` by lane ${row.lane}`
+    return `the lock ${row.id} is held${byLane} under pid ${String(row.pid)} since ${row.takenAt} (${row.command}); starci lane kill ${row.id} ends it`
+}
+
+/** One try for a lock: the row is inserted, or whoever holds it is named; the rows of holders that are gone are dropped first. */
+const claim = (row: LockRow, by: string): { readonly holder: LockRow | undefined; readonly dead: readonly LockRow[] } =>
+    withCore((db) => {
+        const dead = lockRows(db).filter((one) => one.host === row.host && !pidAlive(one.pid) && deleteLock(db, one))
+        for (const one of dead) logEvent(db, { action: "reclaimed", slot: one.id, holder: one.lane, pid: one.pid, childPid: one.childPid, command: one.command, by, evidence: `dead: pid ${String(one.pid)} is not alive` })
+        if (!insertLock(db, row)) return { holder: lockRows(db).find((one) => one.id === row.id), dead }
+        logEvent(db, { action: "taken", slot: row.id, holder: row.lane, pid: row.pid, command: row.command, by, evidence: `pid ${String(row.pid)} started ${row.pidStart}` })
+        return { holder: undefined, dead }
+    })
+
+/** Drops the lock of a holder whose pid is another process by now, and says so. The answer is a reading of the whole table, so it is asked once for each holder. */
+const droppedReused = async (by: string, say: LockOptions["say"]): Promise<boolean> => {
+    const lines = dropGone(await tableProbe(), by)
+    for (const line of lines) say?.(line)
+    return lines.length > 0
+}
 
 const takeLock = async (id: string, options: LockOptions): Promise<Pick<HeldLock, "already" | "waitedSeconds"> & { readonly row: LockRow }> => {
     const by = `pid ${String(process.pid)}`
@@ -158,24 +177,13 @@ const takeLock = async (id: string, options: LockOptions): Promise<Pick<HeldLock
     for (;;) {
         assertNotInterrupted()
         const row = { ...mine, takenAt: new Date().toISOString() }
-        const { holder, dead } = withCore((db) => {
-            const gone = lockRows(db).filter((one) => one.host === mine.host && !pidAlive(one.pid) && deleteLock(db, one))
-            for (const one of gone) logEvent(db, { action: "reclaimed", slot: one.id, holder: one.lane, pid: one.pid, childPid: one.childPid, command: one.command, by, evidence: `dead: pid ${String(one.pid)} is not alive` })
-            if (!insertLock(db, row)) return { holder: lockRows(db).find((one) => one.id === id), dead: gone }
-            logEvent(db, { action: "taken", slot: id, holder: row.lane, pid: row.pid, command: row.command, by, evidence: `pid ${String(row.pid)} started ${row.pidStart}` })
-            return { holder: undefined, dead: gone }
-        })
+        const { holder, dead } = claim(row, by)
         for (const one of dead) options.say?.(`took the lock ${one.id} back from a holder that is gone: pid ${String(one.pid)} is not alive`)
         if (holder === undefined) return { row, already: false, waitedSeconds: waitedSeconds() }
         if (await runsUnder(holder.pid)) return { row: holder, already: true, waitedSeconds: waitedSeconds() }
         const why = heldBy(holder)
-        if (told !== why) {
-            // A pid that lives may be another process by now: asked once for each holder, since the answer is a reading of the whole table.
-            const lines = dropGone(await tableProbe(), by)
-            for (const line of lines) options.say?.(line)
-            if (lines.length > 0) continue
-        }
-        if (options.waitSeconds !== undefined && waitedSeconds() >= options.waitSeconds) throw new Refusal("LOCK_BUSY", `${why}; waited ${String(waitedSeconds())} s`)
+        if (told !== why && (await droppedReused(by, options.say))) continue
+        if (waitedSeconds() >= (options.waitSeconds ?? Infinity)) throw new Refusal("LOCK_BUSY", `${why}; waited ${String(waitedSeconds())} s`)
         if (told !== why) options.say?.(`waiting: ${why}`)
         told = why
         await sleep(POLL_MS)
@@ -256,7 +264,8 @@ export const killLock = (id: string, given: { readonly execute: boolean; readonl
     if (state !== "held") throw new Refusal("LANE_KILL_REUSED", `${id}: ${evidence}: nothing is killed, and the next take of the lock drops it`)
     if (!proven) throw new Refusal("LANE_KILL_UNPROVEN", `${id}: ${evidence}: pid ${String(row.pid)} is not proven to be the process that took the lock`)
     if (!given.execute) return { ...base, killed: false, reclaimedOnly: false }
-    ;(given.kill ?? killPidTree)(row.pid)
+    const kill = given.kill ?? killPidTree
+    kill(row.pid)
     dropLock(row, "killed", given.by, `killed the process tree of pid ${String(row.pid)}: ${evidence}`)
     return { ...base, killed: true, reclaimedOnly: false }
 }

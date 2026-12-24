@@ -4,7 +4,7 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { mayStopPartWay, packageAt, scriptKind, scriptText, toolKind } from "../../command/npm/kind.js"
 import { asToolRun, run as runHeavy, weighed } from "../../shared/heavy/index.js"
-import type { Kind } from "../../shared/heavy/index.js"
+import type { Kind, RunRequest } from "../../shared/heavy/index.js"
 import { isServer } from "../../shared/heavy/server.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 
@@ -48,32 +48,31 @@ export const directWorkload = (argv: readonly string[]): { readonly kind: Kind; 
     return weighed(argv) ? { kind: "appBuild", restartable: false } : undefined
 }
 
+/** An npm or npx command, by the kind its script or program states. */
+const npmRequest = (argv: readonly string[], cwd: string, label: string): RunRequest => {
+    const [tool, ...args] = argv
+    const workload = npmWorkload(argv)
+    const kind = workload === "stylelint" ? "eslint" : workload
+    const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
+    return { kind, label: workload === "stylelint" ? "stylelint " + label : label, cwd, argv, restartable: restartableArgv(argv, cwd, kind), server: kind !== "test" && isServer(argv), workerFlags: direct ? "argv" : "none" }
+}
+
+/** What a command goes through the pool as; undefined for one that is no heavy work. */
+const requestOf = (argv: readonly string[], cwd: string, label: string): RunRequest | undefined => {
+    if (argv[0] === "npm" || argv[0] === "npx") return npmRequest(argv, cwd, label)
+    const direct = directWorkload(argv)
+    return direct === undefined ? undefined : { kind: direct.kind, label, cwd, argv, restartable: direct.restartable && mayStopPartWay(argv.join(" "), cwd, direct.kind) }
+}
+
 /** Runs a command given as its words. A heavy one books its memory in the pool like every other, by its own figure; any other is only run. */
 export const runArgv = async (argv: readonly string[], cwd: string, label: string, onSpawn?: (pid: number) => void, door: typeof runHeavy = runHeavy): Promise<ToolRun> => {
     const [tool, ...args] = argv
     if (tool === undefined) throw new Refusal("CLI_USAGE", "name the command after --")
-    const serial = argv.includes("--runInBand") || argv.includes("-i")
-    if (tool === "npm" || tool === "npx") {
+    const request = requestOf(argv, cwd, label)
+    if (request !== undefined) {
         assertNotRemoving(cwd)
-        const workload = npmWorkload(argv)
-        const kind = workload === "stylelint" ? "eslint" : workload
-        const task = workload === "stylelint" ? "stylelint " + label : label
-        const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
-        return asToolRun(
-            await door({
-                kind, label: task, cwd, argv, onSpawn,
-                restartable: restartableArgv(argv, cwd, kind),
-                server: kind !== "test" && isServer(argv),
-                workers: kind === "test" && serial ? 1 : undefined,
-                workerFlags: direct ? "argv" : "none",
-            }),
-        )
-    }
-    const direct = directWorkload(argv)
-    if (direct !== undefined) {
-        assertNotRemoving(cwd)
-        const { kind } = direct
-        return asToolRun(await door({ kind, label, cwd, argv, onSpawn, restartable: direct.restartable && mayStopPartWay(argv.join(" "), cwd, kind), workers: kind === "test" && serial ? 1 : undefined }))
+        const serial = request.kind === "test" && (argv.includes("--runInBand") || argv.includes("-i"))
+        return asToolRun(await door({ ...request, onSpawn, workers: serial ? 1 : undefined }))
     }
     return captureTool(tool === "node" ? process.execPath : tool, args, cwd, onSpawn === undefined ? {} : { onSpawn })
 }

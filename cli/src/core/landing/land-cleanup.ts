@@ -152,6 +152,25 @@ const isBorrowed = (error: unknown): boolean => error instanceof Refusal && erro
  */
 type Attempt = { readonly state: "removed" } | { readonly state: "kept"; readonly reason: string } | { readonly state: "held"; readonly reason: string } | { readonly state: "busy"; readonly reason: string }
 
+/** The removal alone, retried with backoff while the host keeps a file of it busy; undefined once it is done. */
+const removeRetrying = async (plan: Parameters<CleanupDeps["remove"]>[0], lane: string, deps: CleanupDeps): Promise<Attempt | undefined> => {
+    let last: Attempt | undefined
+    for (let tried = 1; tried <= deps.attempts; tried += 1) {
+        try {
+            await deps.remove(plan, lane)
+            return undefined
+        } catch (error) {
+            const reason = firstLine(error)
+            if (isBorrowed(error)) return { state: "held", reason }
+            const code = transientCode(error)
+            if (code === undefined) return { state: "kept", reason }
+            last = { state: "busy", reason: `${code} after ${String(tried)} attempt(s): ${reason}` }
+            if (tried < deps.attempts) await deps.sleep(Math.min(deps.capMs, deps.baseMs * 2 ** (tried - 1)))
+        }
+    }
+    return last
+}
+
 /**
  * Judges and removes the worktree of `tree` from `main`: the in-use guard first, then the plan (refusing a non-cache tracked change that appeared since),
  * then the removal retried with backoff on a busy host, then the lane's locks let go. `main` is where this process stands (never inside the worktree).
@@ -164,21 +183,8 @@ const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly m
         const plan = await planRemoval(tree.path, given.main, true)
         const work = plan.dirty.filter((line) => !isCacheChange(line))
         if (work.length > 0) return { state: "kept", reason: `uncommitted work (${work.slice(0, 3).map(pathOf).join(", ")})` }
-        let last = ""
-        for (let tried = 1; tried <= deps.attempts; tried += 1) {
-            try {
-                await deps.remove(plan, tree.lane)
-                last = ""
-                break
-            } catch (error) {
-                if (isBorrowed(error)) return { state: "held", reason: firstLine(error) }
-                const code = transientCode(error)
-                if (code === undefined) return { state: "kept", reason: firstLine(error) }
-                last = `${code} after ${String(tried)} attempt(s): ${firstLine(error)}`
-                if (tried < deps.attempts) await deps.sleep(Math.min(deps.capMs, deps.baseMs * 2 ** (tried - 1)))
-            }
-        }
-        if (last !== "") return { state: "busy", reason: last }
+        const failed = await removeRetrying(plan, tree.lane, deps)
+        if (failed !== undefined) return failed
         releaseLaneLocks(tree.lane, `land cleanup (pid ${String(process.pid)})`)
         return { state: "removed" }
     } catch (error) {
@@ -253,12 +259,16 @@ export const sweepCleanupMarkers = async (dir: string, main: string, rules: Lane
         .sort((left, right) => left.at.localeCompare(right.at))
     const until = limits.budgetMs === undefined ? Infinity : Date.now() + limits.budgetMs
     let live: Promise<LiveContext> | undefined
+    const liveOnce = (): Promise<LiveContext> => {
+        live ??= strict.live(dir, rules)
+        return live
+    }
     const sweepOne = async (marker: CleanupMarker): Promise<Pick<SweptMarker, "state" | "reason">> => {
         if (!existsSync(marker.worktree)) return { state: "gone" }
         if (Date.now() >= until) return { state: "later" }
         const tree = treeAt(dir, marker.worktree)
         if (tree === undefined) return { state: "kept", reason: "the folder is no lane worktree of the lanes folder any more" }
-        const reason = unproven(marker) ?? liveReasons(tree, await (live ??= strict.live(dir, rules)), marker.laneSha, Date.now(), true).join("; ")
+        const reason = unproven(marker) ?? liveReasons(tree, await liveOnce(), marker.laneSha, Date.now(), true).join("; ")
         if (reason !== "") return { state: "kept", reason }
         const done = await attempt(tree, { dir, main, laneSha: marker.laneSha, rules }, strict)
         return done.state === "removed" ? { state: "removed" } : { state: "kept", reason: done.reason }

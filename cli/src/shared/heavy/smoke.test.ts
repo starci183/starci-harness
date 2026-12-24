@@ -2,9 +2,9 @@
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { spawnSync } from "node:child_process"
 import test from "node:test"
 import { setTimeout } from "node:timers/promises"
+import { captureGitSync } from "../git.js"
 import { peakProbe } from "../peak-rss.js"
 import { withCore } from "../state/store.js"
 import { demandFor, memorySamples } from "./figure.js"
@@ -25,7 +25,7 @@ const must = <T>(value: T | null | undefined): T => {
 /** A git repository of its own, so every command in it has a history of its own. */
 const repository = (name: string): string => {
     const root = mkdtempSync(join(store.dir, `${name}-`))
-    spawnSync("git", ["init", "-q"], { cwd: root })
+    captureGitSync(["init", "-q"], root)
     return root
 }
 

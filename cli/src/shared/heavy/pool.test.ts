@@ -391,7 +391,8 @@ void test("while anything waits and nothing runs, something starts: no order of 
                 idle = rows.length > 0 && !working ? idle + 10 : 0
                 if (idle >= 100) {
                     host.stop()
-                    assert.fail(`seed ${String(seed)}: nothing has worked for ${String(idle)} s: ${rows.map((row) => `${row.id} ${row.state}`).join(", ")}`)
+                    const states = rows.map((row) => `${row.id} ${row.state}`).join(", ")
+                    assert.fail(`seed ${String(seed)}: nothing has worked for ${String(idle)} s: ${states}`)
                 }
                 await host.sleep(10)
             }

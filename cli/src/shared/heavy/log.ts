@@ -171,10 +171,16 @@ export const consoleLine = (at: string, level: Level, kind: string, id: string, 
     return `${paint("dim", localTime(at))}  ${paint(LEVEL_COLOUR[level], level.toUpperCase().padEnd(5))}  ${kind.padEnd(8)}  ${paint("dim", id.slice(0, 8))}  ${message}\n`
 }
 
+/** A value that is no plain one as the text a field holds. */
+const textOf = (value: unknown): string => {
+    if (typeof value === "string") return value
+    return typeof value === "object" ? JSON.stringify(value) : inspect(value)
+}
+
 /** A field of an event: a text is redacted as the value of its name too, so `{api_token: "..."}` is caught where the text alone says nothing. */
 const fieldOf = (name: string, value: unknown): unknown => {
     if (value === null || typeof value === "number" || typeof value === "boolean") return value
-    const text = cleanText(typeof value === "string" ? value : typeof value === "object" ? JSON.stringify(value) : inspect(value), FIELD_CHARS)
+    const text = cleanText(textOf(value), FIELD_CHARS)
     const assigned = `_${name}="${text}"`
     return redactSecrets(assigned) === assigned ? text : "[redacted]"
 }

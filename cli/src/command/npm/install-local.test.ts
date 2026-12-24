@@ -91,7 +91,8 @@ void test("--restore without a record: uncommitted local pins go back with git; 
     }
     const put = (version: string, host: string): void => {
         writeFileSync(join(root, "package.json"), `${JSON.stringify({ name: "app", devDependencies: { "@starci/hfs": version, "@starci/tsconfig": "2.1.1" } }, null, 2)}\n`)
-        writeFileSync(join(root, "package-lock.json"), `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version, resolved: `${host}/@starci/hfs/-/hfs-${version}.tgz` } } }, null, 2)}\n`)
+        const resolved = `${host}/@starci/hfs/-/hfs-${version}.tgz`
+        writeFileSync(join(root, "package-lock.json"), `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version, resolved } } }, null, 2)}\n`)
     }
     put("6.2.2", "https://registry.npmjs.org")
     git("add", ".")

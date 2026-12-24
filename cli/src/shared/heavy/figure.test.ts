@@ -1,10 +1,10 @@
 // The memory figure of a command: what it took before, what the app declares, what its family took, and how each is kept.
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { parseDocument } from "yaml"
+import { captureGitSync } from "../git.js"
 import { withCore } from "../state/store.js"
 import { asksDaemon, coldEstimate, coldJudgement, demandFor, familyOf, kindFigure, memoryBlock, nextDemand, programOf, recordDemand, recordPartial, syncBudgets } from "./figure.js"
 import type { Demand, Wanted } from "./figure.js"
@@ -20,7 +20,7 @@ const must = <T>(value: T | null | undefined): T => {
 }
 const repository = (name: string): string => {
     const root = mkdtempSync(join(store.dir, `${name}-`))
-    spawnSync("git", ["init", "-q"], { cwd: root })
+    captureGitSync(["init", "-q"], root)
     return root
 }
 /** A folder with a stacks declaration and no repository of its own, as an app is. */

@@ -240,9 +240,15 @@ export const listedOf = (line: string): ListedRow[] =>
         return { ...rowOf(fields), name: textOf(fields[5]) ?? "", commandLine: textOf(fields[6]), cwd: textOf(fields[7]) }
     })
 
-let ask: Ask | undefined
+let helper: Ask | undefined
 let last: HostReading | undefined
 let coming: Promise<HostReading | undefined> | undefined
+
+/** Asks the one helper of this process, started with the first question. */
+const ask: Ask = (question) => {
+    helper ??= helperOn()
+    return helper(question)
+}
 
 /** The last reading of this process, whatever its age. */
 export const lastReading = (): HostReading | undefined => last
@@ -252,7 +258,7 @@ export const readHost = (): Promise<HostReading | undefined> => {
     coming ??= (async () => {
         const askedMs = Date.now()
         try {
-            const line = await (ask ??= helperOn())("table")
+            const line = await ask("table")
             const reading = line === undefined ? undefined : readingOf(line, askedMs)
             if (reading !== undefined) last = reading
             return reading
@@ -265,7 +271,7 @@ export const readHost = (): Promise<HostReading | undefined> => {
 
 /** Every process with its own facts, `folders` with its working folder too; undefined when the host could not be asked. */
 export const listHost = async (folders: boolean): Promise<ListedRow[] | undefined> => {
-    const line = await (ask ??= helperOn())(folders ? "folders" : "list")
+    const line = await ask(folders ? "folders" : "list")
     return line === undefined ? undefined : listedOf(line)
 }
 

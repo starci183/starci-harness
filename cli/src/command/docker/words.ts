@@ -69,55 +69,80 @@ export interface DockerWords {
 
 const SERVICE = /^[A-Za-z0-9][\w.-]*$/u
 
+/** An option as the refusal lists it: `--name (-n)`. */
+const spelled = ({ name, letter }: Option): string => (letter === undefined ? `--${name}` : `--${name} (-${letter})`)
+
+/** One option as it was given, its value taken from its own word or from the next one. */
+interface Given {
+    readonly option: Option
+    readonly value?: string | undefined
+}
+
+/** The one spelling docker is given an option in. */
+const rewritten = ({ option, value }: Given): string => (value === undefined ? `--${option.name}` : `--${option.name}=${value}`)
+
+/** The value of an option: what is left of its word, else the next word, never one that looks like an option. */
+const valueOf = (option: Option, rest: string | undefined, queue: string[]): string => {
+    const value = rest ?? queue.shift()
+    if (value === undefined || value === "" || value.startsWith("-")) throw new UsageError(`--${option.name} needs a value`)
+    return value
+}
+
+/** `--name`, `--name value` or `--name=value`; undefined for a word that is no option of these. */
+const longOption = (word: string, all: readonly Option[], queue: string[]): readonly Given[] | undefined => {
+    const at = word.indexOf("=")
+    const name = at < 0 ? word.slice(2) : word.slice(2, at)
+    const option = all.find((one) => one.name === name)
+    if (option === undefined || (!option.value && at >= 0)) return undefined
+    return [option.value ? { option, value: valueOf(option, at < 0 ? undefined : word.slice(at + 1), queue) } : { option }]
+}
+
+/** The letters of `-abc value`: the first that takes a value takes what is left of the word; undefined when a letter is no option of these. */
+const shortOptions = (word: string, all: readonly Option[], queue: string[]): readonly Given[] | undefined => {
+    const found: Given[] = []
+    for (let at = 1; at < word.length; at++) {
+        const option = all.find((one) => one.letter === word[at])
+        if (option === undefined) return undefined
+        if (option.value) {
+            const rest = word.slice(at + 1).replace(/^=/u, "")
+            return [...found, { option, value: valueOf(option, rest === "" ? undefined : rest, queue) }]
+        }
+        found.push({ option })
+    }
+    return found.length === 0 ? undefined : found
+}
+
+/** Refuses operands the command cannot take: a build has one context, the others name services. */
+const assertOperands = (command: DockerCommand, operands: readonly string[]): void => {
+    if (command === "build") {
+        if (operands.length !== 1) throw new UsageError("name one build context: starci docker build -- -t <image> <folder>")
+        return
+    }
+    const strange = operands.find((word) => !SERVICE.test(word))
+    if (strange !== undefined) throw new UsageError(`"${strange}" is not a service name`)
+}
+
 /** Reads the words after `--`; refuses DOCKER_DELETES_DATA for one that deletes data, CLI_USAGE for one it does not know. Every option is rewritten as `--name` or `--name=value`, so docker reads it the way it was judged. */
 export const readWords = (command: DockerCommand, words: readonly string[]): DockerWords => {
     const own = OPTIONS[command]
     const all = command === "build" ? own : [...own, ...PROJECT]
     for (const word of words) assertKeepsData(command, word, all)
-    const project: string[] = []
-    const options: string[] = []
+    const given: Given[] = []
     const operands: string[] = []
-    const given = new Set<string>()
-    const unknown = (word: string): never => {
-        throw new UsageError(`starci docker ${command} does not take ${word}; it takes ${all.map(({ name, letter }) => `--${name}${letter === undefined ? "" : ` (-${letter})`}`).join(", ")}`)
-    }
-    const add = (option: Option, value: string | undefined): void => {
-        given.add(option.name)
-        ;(own.includes(option) ? options : project).push(value === undefined ? `--${option.name}` : `--${option.name}=${value}`)
-    }
     const queue = [...words]
-    /** The value of an option: what is left of its word, else the next word, never one that looks like an option. */
-    const valueOf = (option: Option, rest: string | undefined): string => {
-        const value = rest ?? queue.shift()
-        if (value === undefined || value === "" || value.startsWith("-")) throw new UsageError(`--${option.name} needs a value`)
-        return value
-    }
     for (let word = queue.shift(); word !== undefined; word = queue.shift()) {
-        if (word.startsWith("--")) {
-            const at = word.indexOf("=")
-            const name = at < 0 ? word.slice(2) : word.slice(2, at)
-            const option = all.find((one) => one.name === name)
-            if (option === undefined || (!option.value && at >= 0)) return unknown(word)
-            add(option, option.value ? valueOf(option, at < 0 ? undefined : word.slice(at + 1)) : undefined)
-        } else if (word.startsWith("-")) {
-            if (word === "-") return unknown(word)
-            for (let at = 1; at < word.length; at++) {
-                const option = all.find((one) => one.letter === word[at])
-                if (option === undefined) return unknown(word)
-                if (!option.value) {
-                    add(option, undefined)
-                    continue
-                }
-                const rest = word.slice(at + 1).replace(/^=/u, "")
-                add(option, valueOf(option, rest === "" ? undefined : rest))
-                break
-            }
-        } else operands.push(word)
+        if (!word.startsWith("-")) {
+            operands.push(word)
+            continue
+        }
+        const read = word.startsWith("--") ? longOption(word, all, queue) : shortOptions(word, all, queue)
+        if (read === undefined) throw new UsageError(`starci docker ${command} does not take ${word}; it takes ${all.map(spelled).join(", ")}`)
+        given.push(...read)
     }
-    if (command === "build" && operands.length !== 1) throw new UsageError("name one build context: starci docker build -- -t <image> <folder>")
-    const strange = command === "build" ? undefined : operands.find((word) => !SERVICE.test(word))
-    if (strange !== undefined) throw new UsageError(`"${strange}" is not a service name`)
-    return { command, project, options, operands, has: (name) => given.has(name) }
+    assertOperands(command, operands)
+    const project = given.filter(({ option }) => !own.includes(option)).map(rewritten)
+    const options = given.filter(({ option }) => own.includes(option)).map(rewritten)
+    return { command, project, options, operands, has: (name) => given.some(({ option }) => option.name === name) }
 }
 
 /** The argv of a read command. `up` is always detached: the CLI ends when the containers are up. */

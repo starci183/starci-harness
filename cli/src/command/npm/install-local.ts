@@ -272,9 +272,10 @@ const withoutRecord = async (root: string, folders: readonly string[], stale: re
     if (committed.length === 0) return `${head}, and HEAD does not: put the package.json and package-lock.json files back with git checkout -- <file>, then starci npm ci`
     const local = (await workingPins(root)).filter((pin) => committed.some((one) => one.url.includes(`/${pin.name}/-/`)))
     const pins = local.map((pin) => `${pin.file} ${pin.field} ${pin.name} ${pin.spec}`)
+    const named = pins.length === 0 ? "" : `: ${pins.join("; ")}`
     return [
         `${head}, and so does HEAD: git checkout gives the same lines back. By hand:`,
-        `1. set each pin to a version npm serves (npm view <name> versions --registry=${NPMJS_REGISTRY})${pins.length === 0 ? "" : `: ${pins.join("; ")}`}`,
+        `1. set each pin to a version npm serves (npm view <name> versions --registry=${NPMJS_REGISTRY})${named}`,
         `2. delete from the lockfile every "node_modules/..." entry whose "resolved" names this machine: ${stale.join(", ")}`,
         "3. run starci npm install <name>@<that version> for one of them in the lockfile's folder: npm resolves the entries that are gone; then commit the package.json and lockfile together",
     ].join("\n")

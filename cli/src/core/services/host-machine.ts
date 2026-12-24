@@ -180,7 +180,8 @@ export const engineLine = (scope: MachineScope, observed: Observed | null): stri
     if (!scope.machine.roles.includes("app-host")) return null
     const engine = scope.catalog.roles["app-host"]?.engine ?? "swarm"
     if (observed === null) return `engine ${engine}: not observed`
-    return engine === "swarm" ? `engine swarm: ${observed.swarm}${observed.swarm === "active" ? "" : " (starci vps up <name> makes it one)"}` : `engine ${engine}: declared, not built`
+    if (engine !== "swarm") return `engine ${engine}: declared, not built`
+    return `engine swarm: ${observed.swarm}${observed.swarm === "active" ? "" : " (starci vps up <name> makes it one)"}`
 }
 
 /**

@@ -151,7 +151,7 @@ nothing, and the next plain run puts them back.
 
 The commands of before lie in `cli/src/core/` and move in one lane after nivoos v0.0.47. Until then:
 
-- Every file `core/` held on 2026-12-24 is named in the slot `never.cli-core`. A new file there is red. A file that leaves takes its name off the list.
+- Every file `core/` still holds is named in the slot `never.cli-core`. A new file there is red. A file that leaves takes its name off the list.
 - Every command that breaks HARNESS-CLI-2, 4, 6, 7 or 10 is named in [policy/cli.yaml](../../policy/cli.yaml). A command that is not named is red, and so is a name that breaks
   nothing any more.
 - Both lists end on 2027-01-31. A date that has passed is red.

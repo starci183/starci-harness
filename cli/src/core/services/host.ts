@@ -173,7 +173,8 @@ export const selectServices = (config: HostConfig, ids: readonly string[], stack
         throw new Refusal("HOST_UNKNOWN_STACK", `no stack ${stack} in infra/host/services.yaml (stacks: ${stacks.join(", ")})`)
     }
     const unknown = ids.filter((id) => !pool.some((service) => service.id === id))
-    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${stack === undefined ? "infra/host/services.yaml" : `stack ${stack} of infra/host/services.yaml`} (services: ${pool.map((service) => service.id).join(", ")})`)
+    const where = stack === undefined ? "infra/host/services.yaml" : `stack ${stack} of infra/host/services.yaml`
+    if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${where} (services: ${pool.map((service) => service.id).join(", ")})`)
     return ids.length === 0 ? pool.filter((service) => missingInstallation(service) === undefined) : pool.filter((service) => ids.includes(service.id))
 }
 

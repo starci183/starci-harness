@@ -408,7 +408,10 @@ const npmStep = async (door: Door, kind: "install" | "build", label: string, cwd
 const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, door: Door): Promise<void> => {
     const root = dirname(pkg.folder)
     const steps = await siblingSteps(root)
-    const sources = await inOrder(steps, async (step) => `${step.pkg.name}\0${await sourceDigest(root, `packages/${basename(step.pkg.folder)}`)}`)
+    const sources = await inOrder(steps, async (step) => {
+        const digested = await sourceDigest(root, `packages/${basename(step.pkg.folder)}`)
+        return `${step.pkg.name}\0${digested}`
+    })
     const digest = sha256([sha256(readFileSync(join(pkg.folder, "package-lock.json"))), ...sources].join("\n"))
     if (recordedCopies(pkg.folder) === digest) return
     assertUnlinkedInstall(pkg.folder)

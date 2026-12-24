@@ -152,7 +152,9 @@ export const ledgerOn = (host: LedgerHost): Ledger => {
             const holder = judge(row.holder)
             if (holder === undefined) return []
             const child = row.child === undefined ? "" : judge(row.child)
-            return child === undefined ? [] : [{ row, reason: `holder ${holder}${child === "" ? "" : `; child ${child}`}` }]
+            if (child === undefined) return []
+            const ofChild = child === "" ? "" : `; child ${child}`
+            return [{ row, reason: `holder ${holder}${ofChild}` }]
         })
     }
     return {

@@ -106,10 +106,11 @@ const HEAP_EXHAUSTED = /heap out of memory|ERR_WORKER_OUT_OF_MEMORY|ran out of m
 export const ranOutOfHeap = (output: string): boolean => HEAP_EXHAUSTED.test(output)
 
 /** The line that names the cause when a command's output shows it ran out of memory: the caps it ran under and the memory free at its admission. Empty otherwise. */
-export const oomNote = (output: string, limits: ChildLimits, freeMb: number): string =>
-    ranOutOfHeap(output)
-        ? `starci: heap cap ${String(limits.heapMb)} MB reached${limits.test === undefined ? "" : ` (workers ${String(limits.test.workerMb)} MB each)`}; free RAM was ${String(freeMb)} MB at admission; the caps are in .config/heavy.yaml\n`
-        : ""
+export const oomNote = (output: string, limits: ChildLimits, freeMb: number): string => {
+    if (!ranOutOfHeap(output)) return ""
+    const workers = limits.test === undefined ? "" : ` (workers ${String(limits.test.workerMb)} MB each)`
+    return `starci: heap cap ${String(limits.heapMb)} MB reached${workers}; free RAM was ${String(freeMb)} MB at admission; the caps are in .config/heavy.yaml\n`
+}
 
 /** The limits @starci/hfs reads from its environment, from their one owner here: the heap of its ESLint children, their time budget and that of the boot proof's worker. */
 export const hfsLimitsEnv = (rules: HeavyRules): Readonly<Record<string, string>> => ({

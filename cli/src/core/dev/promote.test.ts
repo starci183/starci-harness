@@ -129,7 +129,10 @@ void test("dev holding a commit the branch lacks gets ONE merge commit of both; 
 })
 
 /** A lockfile whose one harness package comes from `host`. */
-const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
 
 void test("an integration tip that installs from the local registry reaches dev under a commit that says [skip ci]: one more commit over a fast-forward, or the merge commit itself", async (t) => {
     for (const ahead of [false, true]) {

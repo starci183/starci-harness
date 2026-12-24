@@ -238,7 +238,10 @@ void test("a push dev refused because it moved meanwhile (CI's back-merge holds 
 })
 
 /** A lockfile whose one harness package comes from `host`. */
-const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+const lockFrom = (host: string): string => {
+    const resolved = `${host}/@starci/hfs/-/hfs-6.2.2.tgz`
+    return `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved } } }, null, 2)}\n`
+}
 
 void test("a lane whose lockfile installs from the local registry lands with [skip ci] and says why; the same lane with npm's pins lands without it", async (t) => {
     for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {

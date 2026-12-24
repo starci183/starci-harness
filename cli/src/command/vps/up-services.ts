@@ -204,7 +204,8 @@ export const grantService = async (scope: Scope, flags: GrantFlags, context: Ver
     if (!/^[a-z][a-z0-9-]*$/.test(member) || !/^[A-Z][A-Z0-9_]*$/.test(key)) throw new UsageError("--member is a member name (ai) and --key a KEY name (EMBEDDINGS_API_KEY)")
     const file = scope.server?.sealedFile ?? localSealedFile()
     const step = `seal the key of ${scope.service.name} (${file}, ${scope.service.key.sealed}) as ${key} of ${root}/.starcistacks/${flags.env}/secrets/${member}.enc.yaml through starci app secret set`
-    const optIn = `environments.${flags.env}.services.${scope.service.name}: {member: ${member}${key === scope.service.app.key ? "" : `, key: ${key}`}}`
+    const ownKey = key === scope.service.app.key ? "" : `, key: ${key}`
+    const optIn = `environments.${flags.env}.services.${scope.service.name}: {member: ${member}${ownKey}}`
     if (!flags.execute) return { data: { service: scope.service.name, app: root, env: flags.env, member, key, execute: false }, message: [`grant ${scope.service.name}: dry run (add --execute to apply)`, `  1. ${step}`, `  note: the environment opts in with ${optIn}`].join("\n") }
     const store = await ownerStore()
     if (!existsSync(file)) throw new Refusal("VPS_SERVICE_KEY_MISSING", `${file} does not exist: run starci vps up ${scope.server?.id ?? "local"} --service ${scope.service.name} --execute first`)
