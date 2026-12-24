@@ -6,8 +6,6 @@ import type { HfsVerb } from "./hfs.js"
 
 /** The coded finding of a CLI that judges an app with another version than the app pins (a PATH copy, a lane whose node_modules is stale). */
 export const SKEW_CODE = "HFS_CLI_HFS_SKEW"
-/** Set to 1 to let a refused write (`check --fix`) run under a skewed CLI anyway; the owner's call, never a default. */
-export const ALLOW_SKEW_ENV = "STARCI_ALLOW_CLI_SKEW"
 
 /** The harness package an app pins as its devDependency: the CLI that carries @starci/hfs. */
 const HARNESS = "starci-harness"
@@ -104,7 +102,7 @@ export const cliHfsSkew = (input: SkewInput): Skew | null => {
         ...(differsHfs ? [`the @starci/hfs it loaded is ${input.hfsLoaded}, not the ${input.hfsWanted} it requires (a stale or hoisted copy in node_modules)`] : []),
     ]
     if (stale) reasons.push(`the app's node_modules holds starci-harness ${input.installed ?? "unknown"}, not its pin ${input.pinned} (a stale install: its hooks run that older CLI, which writes and demands what that version did)`)
-    const message = `${SKEW_CODE}: ${reasons.join("; ")}: the templates, rules and pins it judges with are not the app's, so check and the pre-push gate can disagree. Run the app's own CLI with \`npx --no-install starci <verb>\` from the app (run \`npm ci\` first when its node_modules is stale)`
+    const message = `${reasons.join("; ")}: the templates, rules and pins it judges with are not the app's, so check and the pre-push gate can disagree. Run the app's own CLI with \`npx --no-install starci <verb>\` from the app (run \`npm ci\` first when its node_modules is stale)`
     return { code: SKEW_CODE, message, input }
 }
 
@@ -113,7 +111,3 @@ export const runSkew = (verb: HfsVerb, root: string): Skew | null => {
     if (!JUDGING.has(verb)) return null
     return cliHfsSkew({ cli: packageVersion(), hfsWanted: requiredHfs(), hfsLoaded: loadedHfs(), pinned: appPinnedCli(root), installed: installedCli(root) })
 }
-
-
-/** Whether a forwarded argv of `verb` writes into the app (the writes a skewed CLI refuses): `check --fix`, a gallery or review write. */
-export const writes = (verb: HfsVerb, args: readonly string[]): boolean => (verb === "check" && args.includes("--fix")) || (verb === "uiaudit" && (args[0] === "run" || args[0] === "cycle")) || (verb === "shape" && args[0] === "review") || (verb === "gallery" && args.includes("--execute"))

@@ -7,11 +7,12 @@ import { MACHINE_VERSION, withMachine } from '../runtime/engine/db/machine.mjs';
 import { validateConfig } from '../runtime/engine/config.mjs';
 
 void test('host config refuses unsupported settings and invalid release overrides', () => {
-  const active = { language: 'vi', release: { suite: 'local' }, uat: { maxConcurrent: 3 } };
+  const active = { language: 'vi', release: { suite: 'local' } };
   assert.deepEqual(validateConfig(active), active);
   assert.throws(() => validateConfig({ ...active, release: { suite: 'none' } }));
   assert.throws(() => validateConfig({ ...active, roots: { temp: 'relative' } }));
   assert.throws(() => validateConfig({ ...active, unexpected: true }));
+  assert.throws(() => validateConfig({ ...active, uat: { maxConcurrent: 3 } }), /unknown configuration keys uat/);
 });
 
 void test('a fresh machine store reopens with its registry intact and refuses unrecognized schema changes', (t) => {

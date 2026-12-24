@@ -19,15 +19,12 @@ export interface CloudflareConfig {mode?: string; tunnel?: string | null; creden
 export interface TelegramConfig {enabled?: boolean; botTokenEnv?: string; chatId?: number | string | null}
 /** config.yaml `connectors`. */
 export interface ConnectorsBlock {repos?: string[]; gateway?: {port?: number}; cloudflare?: CloudflareConfig; telegram?: TelegramConfig}
-/** config.yaml `uat`. */
-export interface UatBlock {maxConcurrent?: number | null}
 /** config.yaml `specs`. */
 export interface SpecsBlock {unit?: boolean; e2e?: boolean}
 /** The validated owner config (config.yaml, or the shipped config.example.yaml): every block optional but the root keys. */
 export interface OwnerConfig {
   language: string;
   connectors?: ConnectorsBlock | null;
-  uat?: UatBlock | null;
   specs?: SpecsBlock | null;
   roots?: RootsBlock | null;
   resources?: ResourcesBlock | null;
@@ -145,33 +142,16 @@ export function connectorsConfig(config: OwnerConfig | null | undefined=loadConf
   telegram.configured=telegram.enabled===true&&telegram.chatId!==null&&telegram.botTokenPresent;
   return {repos:[...(raw.repos??d.repos)],gateway:{...d.gateway,...raw.gateway},cloudflare,telegram,warnings:connectorWarnings(cloudflare,telegram)};
 }
-/**
- * config.yaml `uat` — the machine-wide UAT ceiling: at most `maxConcurrent` UAT runs (browsers, players,
- * the apps they drive) execute at once on this host; the rest queue for a slot (scripts/uat/uat-slots.mjs).
- */
-export const UAT_DEFAULTS=Object.freeze({maxConcurrent:10});
-function validateUat(uat: unknown): void{
-  if(uat===null)return;
-  const bad: Bad=invalid('uat');
-  if(!plain(uat))bad(' must be {maxConcurrent?} or null.');
-  for(const key of Object.keys(uat))if(!['maxConcurrent'].includes(key))bad(` has unknown key ${key} (allowed: ${['maxConcurrent'].join(', ')}).`);
-  if(uat.maxConcurrent!==undefined&&uat.maxConcurrent!==null&&!(typeof uat.maxConcurrent==='number'&&Number.isInteger(uat.maxConcurrent)&&uat.maxConcurrent>=1))bad('.maxConcurrent must be a positive integer (default 10) or null.');
-}
-/** The owner's UAT concurrency settings: {maxConcurrent, source}. An absent or null block is the default. */
-export function uatSettings(config: {uat?: UatBlock | null} | null | undefined=loadConfig()): {maxConcurrent: number; source: 'uat' | 'default'}{
-  if(config?.uat!==undefined)validateUat(config.uat);
-  const value=plain(config?.uat)?config.uat.maxConcurrent:null;
-  return typeof value==='number'&&Number.isInteger(value)?{maxConcurrent:value,source:'uat'}:{maxConcurrent:UAT_DEFAULTS.maxConcurrent,source:'default'};
-}
 const SPEC_FAMILIES=Object.freeze(['unit','e2e'] as const);
-const ACTIVE_KEYS=new Set(['language','connectors','uat','specs','roots','resources','sonar','release']);
+const ACTIVE_KEYS=new Set(['language','connectors','specs','roots','resources','sonar','release']);
 
 export function validateConfig(config: unknown): OwnerConfig {
-  if(!plain(config)||Object.keys(config).some(key=>!ACTIVE_KEYS.has(key))||
-    typeof config.language!=='string'||!/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/.test(config.language))
-    throw new Error('Invalid config.yaml: expected language and known configuration keys.');
+  if(!plain(config))throw new Error('Invalid config.yaml: expected a mapping.');
+  const unknown=Object.keys(config).filter(key=>!ACTIVE_KEYS.has(key));
+  if(unknown.length>0)throw new Error(`Invalid config.yaml: unknown configuration keys ${unknown.join(', ')}.`);
+  if(typeof config.language!=='string'||!/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/.test(config.language))
+    throw new Error('Invalid config.yaml: expected language.');
   if(config.connectors!==undefined)validateConnectors(config.connectors);
-  if(config.uat!==undefined)validateUat(config.uat);
   if(config.roots!==undefined)validateRoots(config.roots);
   if(config.resources!==undefined)validateResources(config.resources);
   if(config.sonar!==undefined)validateSonar(config.sonar);

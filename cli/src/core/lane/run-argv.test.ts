@@ -5,34 +5,28 @@ import { join } from "node:path"
 import test from "node:test"
 import { captureTool } from "../../shared/exec.js"
 import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
-import { directWorkload, npmWorkload, restartableArgv, runArgv, slotRunVerb } from "./run.js"
+import { laneKillVerb } from "../../command/lane/kill.js"
+import { laneLockVerb } from "../../command/lane/lock.js"
+import { directWorkload, npmWorkload, restartableArgv, runArgv } from "./run-argv.js"
 
-void test("the npm slot reserves the named tool's memory even when its default is an install", () => {
-    assert.equal(npmWorkload(["npx", "--no-install", "eslint", "--max-warnings=0", "--", "screen.tsx"], "install"), "eslint")
-    assert.equal(npmWorkload(["npm", "exec", "--", "eslint", "."], "install"), "eslint")
-    assert.equal(npmWorkload(["npx", "stylelint", "view.css"], "install"), "stylelint")
-    assert.equal(npmWorkload(["npm", "run", "lint"], "install"), "eslint")
-    assert.equal(npmWorkload(["npm", "run", "typecheck"], "install"), "tsc")
-    assert.equal(npmWorkload(["npx", "-y", "tsc", "-p", "app"], "install"), "tsc")
-    assert.equal(npmWorkload(["npm", "test"], "install"), "test")
-    assert.equal(npmWorkload(["npx", "jest", "--runInBand"], "install"), "test")
-    assert.equal(npmWorkload(["npm", "exec", "--offline", "--", "vitest"], "install"), "test")
-    assert.equal(npmWorkload(["npm", "run", "build"], "install"), "build")
-    assert.equal(npmWorkload(["npx", "--no-install", "next", "build"], "install"), "appBuild")
-    assert.equal(npmWorkload(["npm", "exec", "--", "vite", "build"], "install"), "appBuild")
-    assert.equal(npmWorkload(["npm", "--prefix", "frontend", "run", "typecheck"], "install"), "tsc")
+void test("an npm or npx command is run as what its script or tool is", () => {
+    const kinds: readonly (readonly [string, string])[] = [
+        ["npx --no-install eslint --max-warnings=0 -- screen.tsx", "eslint"], ["npm exec -- eslint .", "eslint"], ["npx stylelint view.css", "stylelint"], ["npm run lint", "eslint"],
+        ["npm run typecheck", "tsc"], ["npx -y tsc -p app", "tsc"], ["npm --prefix frontend run typecheck", "tsc"],
+        ["npm test", "test"], ["npx jest --runInBand", "test"], ["npm exec --offline -- vitest", "test"],
+        ["npm run build", "build"], ["npx --no-install next build", "appBuild"], ["npm exec -- vite build", "appBuild"],
+    ]
+    for (const [line, kind] of kinds) assert.equal(npmWorkload(line.split(" ")), kind, line)
 })
 
-void test("an argument, dependency or unknown script never selects another tool's budget", () => {
-    assert.equal(npmWorkload(["npm", "install", "eslint"], "install"), "install")
-    assert.equal(npmWorkload(["npm", "ci"], "install"), "install")
-    assert.equal(npmWorkload(["npm", "run", "custom", "--", "eslint"], "appBuild"), "appBuild")
-    assert.equal(npmWorkload(["npx", "other", "--", "tsc"]), "build")
-    assert.equal(npmWorkload(["npx", "--package", "eslint", "other"], "install"), "install")
+void test("an argument or an unknown script never selects another tool's budget", () => {
+    for (const line of ["npm run custom -- eslint", "npx other -- tsc", "npx --package eslint other"]) assert.equal(npmWorkload(line.split(" ")), "build", line)
 })
 
-void test("the npm slots are starci npm's: slot run npm is refused with the commands to use", async () => {
-    await assert.rejects(async () => slotRunVerb.run({ cwd: process.cwd(), progress: () => undefined } as never, { kind: "npm", command: ["npm", "ci"] } as never), /SLOT_NPM_OWNED|starci npm ci, npm install/)
+void test("only a lock of the host is held by hand, and an id nobody holds is told apart from a kill", async () => {
+    const context = { cwd: process.cwd(), progress: () => undefined } as never
+    await assert.rejects(async () => laneLockVerb.run(context, { name: "gate:x", command: ["node", "-v"] } as never), /no lock "gate:x" to hold by hand: stack/u)
+    await assert.rejects(async () => laneKillVerb.run(context, { id: "nobody", execute: true }), /no heavy command and no lock has the id nobody/u)
 })
 
 void test("a command that rewrites sources, or a test run that may start a test world, is never stopped part way to be run again", () => {
@@ -58,13 +52,13 @@ void test("a command that rewrites sources, or a test run that may start a test 
     }
 })
 
-void test("a heavy program under a launch slot books its own figure in the pool; git and another process of the CLI are only held by the slot", async () => {
+void test("a heavy program books its own figure in the pool; git and another process of the CLI are only run", async () => {
     const asked: RunRequest[] = []
     const door = (request: RunRequest): Promise<RunResult> => {
         asked.push(request)
         return Promise.resolve({ id: "1", state: "passed", exitCode: 0, stdout: "", stderr: "", peakMb: null, queuedAt: "", startedAt: "", endedAt: "" })
     }
-    const under = (argv: readonly string[]): Promise<unknown> => runArgv(argv, process.cwd(), "slot run gate", undefined, undefined, door)
+    const under = (argv: readonly string[]): Promise<unknown> => runArgv(argv, process.cwd(), "lane lock stack", undefined, door)
     for (const argv of [["node", "--test", "a.test.js"], [process.execPath, "--test"], ["node", "node_modules/jest/bin/jest.js", "-i"], ["eslint", "--fix", "."], ["docker", "compose", "up", "-d"], ["terraform", "apply"]]) await under(argv)
     assert.deepEqual(asked.map((request) => [request.kind, request.restartable, request.workers]), [
         ["test", true, undefined], ["test", true, undefined], ["test", true, 1], ["eslint", false, undefined], ["appBuild", false, undefined], ["appBuild", false, undefined],
@@ -72,6 +66,6 @@ void test("a heavy program under a launch slot books its own figure in the pool;
     assert.equal(directWorkload(["git", "push"]), undefined)
     assert.equal(directWorkload(["node", "D:/starci/cli/dist/main.js", "lane", "gate"]), undefined)
     assert.equal(directWorkload(["docker", "ps"]), undefined)
-    const plain = await runArgv(["node", "-e", "console.log(1)"], process.cwd(), "slot run gate", undefined, undefined, door)
+    const plain = await runArgv(["node", "-e", "console.log(1)"], process.cwd(), "lane lock stack", undefined, door)
     assert.deepEqual([plain.stdout, asked.length], [(await captureTool(process.execPath, ["-e", "console.log(1)"], process.cwd())).stdout, 6])
 })

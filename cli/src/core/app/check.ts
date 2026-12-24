@@ -2,7 +2,7 @@ import { requireHostServices } from "../services/host-needs.js"
 import { checkAppPlacement } from "../infra/app-placement.js"
 import { registerRun } from "../state/runs.js"
 import type { RunHandle } from "../state/runs.js"
-import { loadSlotRules, slotRoot } from "../resources/slots.js"
+import { loadLaneRules, lanesRoot } from "../resources/lanes.js"
 import { appRootOf } from "../resources/memory-plan.js"
 import { captureGitSync } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
@@ -63,10 +63,10 @@ const fastPorts = async (context: VerbContext, env: string): Promise<FastPorts> 
     }
 }
 
-/** Records an app check as a harness run in the slot root; a host with no slot root it can read records nothing. */
+/** Records an app check as a harness run in the lanes folder; a host with none it can read records nothing. */
 const recordCheck = async (cwd: string): Promise<RunHandle> => {
     try {
-        return await registerRun(slotRoot(undefined, loadSlotRules()), `app check in ${cwd}`, cwd)
+        return await registerRun(lanesRoot(undefined, loadLaneRules()), `app check in ${cwd}`, cwd)
     } catch {
         return { child: () => undefined, done: () => undefined }
     }

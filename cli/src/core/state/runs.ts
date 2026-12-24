@@ -6,12 +6,12 @@ import type { HostProcess } from "../../shared/process-table.js"
 
 /**
  * The harness's own runs and their reaper (`starci ops reap`). A command the harness starts for a caller (a
- * `slot run`, a `lane gate`, a `gallery shoot` or `app look` under its slot, an `app check`) records itself as one file in `<slot root>/_runs/`:
+ * `lane lock`, a `lane gate`, an install, a `gallery shoot` or `app look`, an `app check`) records itself as one file in `<lanes>/_runs/`:
  * its pid and start, the label and folder, and its launchers, the chain of up to LAUNCHER_DEPTH processes above it (the shell or gate that
  * started it, and the agent or terminal above that), each with its start, so a reused pid never reads as alive. A run whose launcher is gone
- * has nobody to report to: the reaper stamps when it first saw that, and once the stamp is older than `reap.graceMinutes` (.config/slots.yaml)
+ * has nobody to report to: the reaper stamps when it first saw that, and once the stamp is older than `reap.graceMinutes` (.config/lanes.yaml)
  * it stops the run's whole process tree (the server and the browser of a shoot, the app check of a gate) and logs what it stopped in
- * `<slot root>/_reap.log`. A process the harness did not record is never touched, and neither is the reaper itself or one of its ancestors.
+ * `<lanes>/_reap.log`. A process the harness did not record is never touched, and neither is the reaper itself or one of its ancestors.
  */
 
 /** How many processes above a run are its launchers: the shell (or gate) that started it and what started that. */
@@ -70,7 +70,7 @@ const NONE: RunHandle = { child: () => undefined, done: () => undefined }
 let open: { readonly root: string; depth: number; record: RunRecord } | undefined
 
 /**
- * Records this process as a harness run in `root` (the slot root) and returns its handle; nested calls in one process share one record (the
+ * Records this process as a harness run in `root` (the lanes folder) and returns its handle; nested calls in one process share one record (the
  * outer one ends it). It never fails its caller: a record it cannot write leaves the run unrecorded.
  */
 export const registerRun = async (root: string, label: string, cwd: string): Promise<RunHandle> => {

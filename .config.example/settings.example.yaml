@@ -42,7 +42,6 @@ devSync:
   laneBatch:
     enabled: false
     maxLanes: 10
-    maxParallelGates: 2
 
 # The watcher of a landed sha's CI: how long it follows the runs, and the coordinator session a red run is sent to.
 ciWatch:

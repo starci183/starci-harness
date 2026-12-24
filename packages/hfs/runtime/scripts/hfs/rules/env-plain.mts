@@ -253,7 +253,7 @@ function templateKeys(file: string, text: string, apps: ReadonlyMap<string, stri
   let own = false;
   const lines = text.split(/\r?\n/u);
   for (const [index, line] of lines.entries()) {
-    const image = /^\s*(?:- )?image:\s*(.+)$/u.exec(line)?.[1];
+    const image = /^\s*(?:- )?image:\s*(\S.*)$/u.exec(line)?.[1];
     if (image !== undefined) {
       const named = [...image.matchAll(/"([\w-]+)"/gu)].map((match) => match[1] as string);
       own = /\binclude\s/u.test(image) && (named.length === 0 || named.some((name) => apps.has(name)));

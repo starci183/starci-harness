@@ -13,7 +13,7 @@ const COORDINATOR: readonly Role[] = ["owner", "coordinator"]
 const ONLY = { only: { kind: "list", summary: "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it" } } as const
 
 const COMMON = {
-    dir: { kind: "string", summary: "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
+    dir: { kind: "string", summary: "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
     profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
 } as const
 

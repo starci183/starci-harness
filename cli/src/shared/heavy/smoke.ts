@@ -6,7 +6,7 @@ import type { Kind, RunRequest } from "./types.js"
 
 /**
  * The smoke: the short first run of a command nothing measured (`smoke` of .config/heavy.yaml). It starts while the host has `minFreeMb` free, ahead of the queue
- * and past the sum of the bookings, one on the host at a time. What ends by itself in time is a finished run like any other. At `maxSeconds`, or once the free
+ * and past the sum of the bookings; each counts as `minFreeMb` against the free memory until its own reading shows, so as many run as fit. What ends by itself in time is a finished run like any other. At `maxSeconds`, or once the free
  * commit is under the floor, its tree is killed: its peak so far with the margin is the command's first figure, and it runs again for real, booked at that.
  *
  * What a stop would leave half done (an install, an app's build, `restartable: false`) is measured whole instead: it starts as a smoke does and nothing stops it.
@@ -44,7 +44,7 @@ export interface SmokeWatch {
 }
 
 /** Kills the process tree of `pid` this process started; where no group leads it, the process itself. */
-const stopTree = (pid: number): void => {
+export const stopTree = (pid: number): void => {
     if (killPidTree(pid)) return
     try {
         process.kill(pid, "SIGKILL")

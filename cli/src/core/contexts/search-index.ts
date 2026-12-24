@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
@@ -57,6 +57,19 @@ const passageOf = (chunk: Chunk): string => `${chunk.title}\n${chunk.text}`.slic
 
 const textKey = (model: EmbedModel, text: string): string => createHash("sha256").update(`${model.name}@${model.revision}\u0000${text}`).digest("hex")
 
+/** How many corpora of vectors the cache holds: every checkout of the host builds from this one file, and their contexts differ. */
+const CORPORA = 4
+
+/**
+ * What the cache keeps after a build: the vectors of this corpus, then the ones other checkouts left, the latest used first, up to `CORPORA` times the size
+ * of this one. Keeping only its own made two branches embed each other's changed chunks again at every build, on all cores.
+ */
+export const keptVectors = (keys: readonly string[], cached: ReadonlyMap<string, string>): Record<string, string> => {
+    const own = new Set(keys)
+    const others = [...cached].filter(([key]) => !own.has(key))
+    return Object.fromEntries([...[...own].map((key): [string, string] => [key, cached.get(key) ?? ""]), ...others].slice(0, own.size * CORPORA))
+}
+
 /** Embeds every chunk, reusing vectors cached by passage hash beside the model so a rebuild embeds only changed chunks. */
 const embedChunks = async (model: EmbedModel, chunks: readonly Chunk[], progress: (line: string) => void): Promise<{ readonly vectors: Float32Array[] } | { readonly reason: string }> => {
     const embedder = await loadEmbedder(model, true)
@@ -76,9 +89,11 @@ const embedChunks = async (model: EmbedModel, chunks: readonly Chunk[], progress
         for (const [at, index] of batch.entries()) cached.set(keys[index] ?? "", Buffer.from((vectors[at] ?? new Float32Array()).buffer).toString("base64"))
         if (start % (BATCH * 20) === 0) progress(`embedded ${String(Math.min(start + BATCH, missing.length))}/${String(missing.length)} changed chunk(s)`)
     })
-    const kept = Object.fromEntries(keys.map((key) => [key, cached.get(key) ?? ""]))
+    const kept = keptVectors(keys, cached)
     mkdirSync(modelCache(), { recursive: true })
-    writeFileSync(cacheFile, JSON.stringify(kept))
+    // Builds of other checkouts read this file at any time: it is written beside its place and put there whole.
+    writeFileSync(`${cacheFile}.${String(process.pid)}`, JSON.stringify(kept))
+    renameSync(`${cacheFile}.${String(process.pid)}`, cacheFile)
     return {
         vectors: keys.map((key) => {
             const bytes = Buffer.from(kept[key] ?? "", "base64")

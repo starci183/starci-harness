@@ -73,7 +73,7 @@ void test("a smoke that ends before its limit is a finished run: its answer kept
     // Really measured. It ends once this process has seen its tree four times, however slowly the host answers: the run reads the same table.
     const seen = async (pid: number): Promise<void> => {
         for (let samples = 0; samples < 4;) {
-            const probe = peakProbe()
+            const probe = peakProbe(5000)
             probe.start(pid)
             await setTimeout(500)
             samples += probe.finish().samples
@@ -82,7 +82,7 @@ void test("a smoke that ends before its limit is a finished run: its answer kept
     }
     let watching: Promise<void> | undefined
     const request: RunRequest = { kind: "tsc", label: "finished typecheck", cwd: root, argv: holder(96, root), onSpawn: (pid) => { watching = seen(pid) } }
-    const door = doorOn(steadyMachine({ smoke: { ...smoke, maxSeconds: 600 } }))
+    const door = doorOn(steadyMachine({ smoke: { ...smoke, maxSeconds: 600 }, sampleSeconds: 0.25 }))
     const ran = await runOn(door, request)
     await watching
     assert.deepEqual([ran.state, ran.exitCode, ran.stdout], ["passed", 0, String(96 * 1_048_576)])
@@ -97,7 +97,7 @@ void test("a smoke that ends before its limit is a finished run: its answer kept
 
 void test("a run a loaded host read too seldom leaves a first figure with the smoke's margin, and is not smoked for ever", async () => {
     const root = repository("sparse")
-    const door = doorOn(steadyMachine({ smoke, shortRun: { mb: 1024, maxMs: 1 } }), undefined, readAs({ peak: 300, samples: 2 }, { peak: 280, samples: 1 }, { peak: 310, samples: 9 }, { peak: 900, samples: 1 }))
+    const door = doorOn(steadyMachine({ smoke: { ...smoke, maxSeconds: 600 }, shortRun: { mb: 1024, maxMs: 1 } }), undefined, readAs({ peak: 300, samples: 2 }, { peak: 280, samples: 1 }, { peak: 310, samples: 9 }, { peak: 900, samples: 1 }))
     const run = (): Promise<RunResult> => runOn(door, { kind: "tsc", label: "sparse typecheck", cwd: root, argv: [process.execPath, "-e", ""] })
     await run()
     assert.deepEqual(historyOf(root, "tsc", "sparse typecheck"), { peaks: [], mb: 450, partial: 1 })
@@ -196,7 +196,7 @@ void test("the first run of an app's build starts ahead of the queue, is stopped
 void test("a first run measured whole goes on under the commit floor and says so, and nothing else starts until the commit recovers", async () => {
     const root = repository("floor")
     let commit = 40_960
-    const machine = steadyMachine({ smoke, commitFloorMb: 8192, pollSeconds: 0.05 }, { commitMb: () => commit, watchCommitMb: () => Promise.resolve(commit) })
+    const machine = steadyMachine({ smoke: { ...smoke, maxSeconds: 600 }, commitFloorMb: 8192, pollSeconds: 0.05 }, { commitMb: () => commit, watchCommitMb: () => Promise.resolve(commit) })
     const said: string[] = []
     const door = doorOn(machine, undefined, readAs({ peak: 500, samples: 9 }))
     const loud = { ...door, log: (...given: Parameters<typeof door.log>) => { const log = door.log(...given); return { ...log, event: (...line: Parameters<typeof log.event>) => { said.push(line[1]); log.event(...line) } } } }

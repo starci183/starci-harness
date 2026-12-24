@@ -419,7 +419,7 @@ holds a moving remote ref or untracked build output is therefore *machine-local*
 merge-base with `origin/main`), the nivoos package checks (`origin/dev` and the built tools) and a project check that names `refs`. A run keeps
 them in the untracked tool cache of slot `app.tool-cache` (`local-records/<folder>.jsonl`, headed by the digest of the family's fingerprint parts,
 read only under the same digest) through `CheckSession.localRecords` / `replaceLocal`, reuses them there exactly as before, and never writes them
-into `.starcistacks/cache/`; a run whose committed folder still holds one an older harness wrote drops it there. They are no part of the
+into `.starcistacks/cache/`. They are no part of the
 `written`/`removed` set the push gate judges, and CI, which keeps no tool cache, judges them every run. The guard is
 `packages/hfs/src/check-cache-determinism.spec.mts`: a checkout of the cache-warm commit with a framework build's artifacts and other
 `origin/dev` and `origin/main` refs writes nothing into the committed cache.
@@ -656,7 +656,7 @@ ledger and its retry after a measured run are that command's and are written onc
 | `checks` | those and `build` | the project checks, the nivoos packages and the distribution build in place and keep their verdicts beside those of `build` |
 | `sonar-scan` | every step but the ratchet | uploads their findings, and runs only when they are green |
 
-`format`, `db`, `audit` and `uiaudit` wait for nothing. No step is after another for want of room: the one pool of the host decides what runs, by memory and cores, and a step's
+`format`, `db`, `audit` and `uiaudit` wait for nothing. No step is after another for want of room: the one pool of the host decides what runs, by memory alone, and a step's
 priority only orders what waits in its queue. The check reads no memory. Work is split by a fixed measure alone (the files and source size of an ESLint chunk, one program per `tsc`),
 so the same tree makes the same children on every host. A step asks for all the chunks of a side, or all its programs, at once; one that waits is a list of paths, and its answer is
 folded in list order whatever order they end in. Findings, report lines and family reports are folded in graph and family order, so the report is the same whatever ended first.
@@ -684,7 +684,7 @@ Before its families run, `app check` measures the cache records and the indexed 
 
 The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. The coefficients are estimates: what judges runs in children, which the plan does not size.
 
-The governor stores peak samples per project and job in core.sqlite. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
+The governor stores peak samples per project and job in the host store. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
 The hook invocations with `--profile`, `--staged` and `--ratchet` have separate memory histories. They leave the app declaration untouched. A profile query still enters the queue and skips the source scan and heap sizing.
 The host sets the pool and its floors in `.config/heavy.yaml`. The [host settings](../harness/host.md#host-settings)
 and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.

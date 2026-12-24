@@ -103,10 +103,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
-            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, input-bounds.ts,
-            push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
-            skew.ts, slot.ts, stack.ts, ui-audit.ts, world.ts
+            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts, emit.ts,
+            fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, input-bounds.ts, push.test.ts, push.ts,
+            release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts, skew.ts, slot.ts, stack.ts, ui-audit.ts,
+            world.ts
           ]
       - path: cli/src/core/check/
         until: "2027-01-31"
@@ -114,10 +114,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, esm-dist.test.ts, esm-dist.ts,
-            exceptions.ts, heavy-sites.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts, publish-shape.ts, secrets-scan.ts,
-            secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts, sonar-properties.ts, sonar-scope.ts,
-            tree-files.ts, tsconfigs.test.ts, workspace-deps.ts
+            ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts,
+            loosening-scan.ts, loosening.ts, markers.ts, pins.ts, publish-shape.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts,
+            shape-manifest.ts, shape-scan.ts, shape.ts, sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, workspace-deps.ts
           ]
       - path: cli/src/core/config/
         until: "2027-01-31"
@@ -125,8 +124,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            defaults.ts, host-settings.ts, infra.ts, init.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
-            secret-env.ts, set.ts, settings.test.ts, settings.ts
+            defaults.ts, host-settings.ts, infra.ts, init.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts, secret-env.ts, set.ts,
+            settings.test.ts, settings.ts
           ]
       - path: cli/src/core/connect/
         until: "2027-01-31"
@@ -143,8 +142,8 @@ slots:
         files:
           [
             anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
-            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
-            search-corpus.ts, search-embed.ts, search-eval.json, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
+            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts, search-corpus.ts, search-embed.ts,
+            search-eval.json, search-index.test.ts, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
           ]
       - path: cli/src/core/data/
         until: "2027-01-31"
@@ -160,8 +159,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, place-chunk.ts,
-            place-worker.ts, prepare-tree.ts, shared-install.test.ts, shared-install.ts
+            install-cache.ts, install-guard.test.ts, install-guard.ts, install-janitor.test.ts, install-janitor.ts, place-chunk.ts, place-worker.ts,
+            prepare-tree.ts, shared-install.test.ts, shared-install.ts
           ]
       - path: cli/src/core/deps/
         until: "2027-01-31"
@@ -169,10 +168,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-registry.test.ts,
-            local-registry.ts, lock-integrity.ts, lockfile.ts, npm-copy.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
-            peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts,
-            tarball.test.ts, tarball.ts, workspace-pins.ts
+            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-registry.test.ts, local-registry.ts, lock-integrity.ts,
+            lockfile.ts, npm-copy.ts, pack-loads.test.ts, pack-loads.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
+            peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts, tarball.test.ts,
+            tarball.ts, workspace-pins.ts
           ]
       - path: cli/src/core/dev/
         until: "2027-01-31"
@@ -180,8 +179,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            declared.test.ts, declared.ts, promote.test.ts, promote.ts, safe-install.ts, smoke.test.ts, smoke.ts, stack-stop.ts, stage.test.ts,
-            stage.ts, sync-lock.ts, sync-runner.test.ts, sync-runner.ts, sync.test.ts, sync.ts
+            declared.test.ts, declared.ts, promote.test.ts, promote.ts, safe-install.ts, smoke.test.ts, smoke.ts, stack-stop.ts, stage.test.ts, stage.ts,
+            sync-lock.ts, sync-runner.test.ts, sync-runner.ts, sync.test.ts, sync.ts
           ]
       - path: cli/src/core/dna/
         until: "2027-01-31"
@@ -229,10 +228,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            alerts.ts, app-placement.ts, buildkit.test.ts, buildkit.ts, ci.test.ts, cloudflare.ts, drift.ts, fleet.ts, install.test.ts, install.ts,
-            local.ts, login.test.ts, monitor-ingest.test.ts, monitor-ingest.ts, monitor.test.ts, monitor.ts, placement-files.ts,
-            placement-plan.test.ts, placement-plan.ts, plan.ts, policy.ts, probe.ts, runner.test.ts, runner.ts, sealed.ts, services.ts, spec.test.ts,
-            spec.ts, ssh.ts, vps.test.ts
+            alerts.ts, app-placement.ts, buildkit.test.ts, buildkit.ts, ci.test.ts, cloudflare.ts, drift.ts, fleet.ts, install.test.ts, install.ts, local.ts,
+            login.test.ts, monitor-ingest.test.ts, monitor-ingest.ts, monitor.test.ts, monitor.ts, placement-files.ts, placement-plan.test.ts,
+            placement-plan.ts, plan.ts, policy.ts, probe.ts, runner.test.ts, runner.ts, sealed.ts, services.ts, spec.test.ts, spec.ts, ssh.ts, vps.test.ts
           ]
       - path: cli/src/core/infra/monitor-bot/
         until: "2027-01-31"
@@ -240,8 +238,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            alerting.ts, bot.ts, clients.ts, commands.ts, config.ts, handlers.ts, json.ts, main.ts, monitor-bot.test.ts, owners.ts, queries.ts,
-            render.ts, schedule.ts, telegram.ts
+            alerting.ts, bot.ts, clients.ts, commands.ts, config.ts, handlers.ts, json.ts, main.ts, monitor-bot.test.ts, owners.ts, queries.ts, render.ts,
+            schedule.ts, telegram.ts
           ]
       - path: cli/src/core/integration/
         until: "2027-01-31"
@@ -258,7 +256,8 @@ slots:
         files:
           [
             changelog-union.test.ts, land-cleanup.test.ts, land-cleanup.ts, land-profile.test.ts, land-profile.ts, land.ts, lane-fast-forward.test.ts,
-            lane-fast-forward.ts, lane-generated.test.ts, lane-generated.ts, lane-install.ts, lane-state.ts, supersede.test.ts, supersede.ts
+            lane-fast-forward.ts, lane-generated.test.ts, lane-generated.ts, lane-install.test.ts, lane-install.ts, lane-state.ts, supersede.test.ts,
+            supersede.ts
           ]
       - path: cli/src/core/lane/
         until: "2027-01-31"
@@ -266,9 +265,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, hooks.ts, into.ts,
-            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, version-gate.test.ts,
-            version-gate.ts
+            batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, holder.ts, hooks.ts, into.ts,
+            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, run-argv.test.ts, run-argv.ts,
+            version-gate.test.ts, version-gate.ts
           ]
       - path: cli/src/core/ops/
         until: "2027-01-31"
@@ -301,10 +300,9 @@ slots:
         files:
           [
             affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
-            check-cache.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
-            peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
-            promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
-            publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
+            check-cache.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts, peer-range.test.ts, peer-range.ts, pin-range.ts,
+            pin-served.test.ts, pin-served.ts, promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts,
+            publish-tarballs.test.ts, publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
           ]
       - path: cli/src/core/resources/
         until: "2027-01-31"
@@ -312,8 +310,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            disk-warning.test.ts, disk-warning.ts, memory-plan.test.ts, memory-plan.ts, retention.ts, slot-store.ts, slots.test.ts, slots.ts,
-            store.test.ts
+            disk-warning.test.ts, disk-warning.ts, lanes.ts, lock-store.ts, locks.test.ts, locks.ts, memory-plan.test.ts, memory-plan.ts, store.test.ts
           ]
       - path: cli/src/core/services/
         until: "2027-01-31"
@@ -321,17 +318,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts,
-            host-drift.test.ts, host-machine.ts, host-needs.ts, host-roles.test.ts, host-roles.ts,
-            host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
-          ]
-      - path: cli/src/core/slot/
-        until: "2027-01-31"
-        owner: the move of cli/src/core
-        why: moves to its place after nivoos v0.0.47, in one lane
-        files:
-          [
-            holder.ts, kill.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
+            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
+            host-machine.ts, host-needs.ts, host-roles.test.ts, host-roles.ts, host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts,
+            os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/state/
         until: "2027-01-31"
@@ -371,8 +360,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts,
-            seal.test.ts, seal.ts, shared.ts
+            access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts, seal.test.ts, seal.ts,
+            shared.ts
           ]
       - path: cli/src/core/worktree/
         until: "2027-01-31"
@@ -380,9 +369,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            gc.ts, lock-liveness.test.ts, reap.ts, remove-lock.ts, temp-reap.test.ts, temp-reap.ts, worktree-busy.ts, worktree-gc.test.ts,
-            worktree-gc.ts, worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts,
-            worktree.test.ts, worktree.ts
+            gc.ts, lock-liveness.test.ts, reap.ts, remove-lock.ts, temp-reap.test.ts, temp-reap.ts, worktree-busy.ts, worktree-gc.test.ts, worktree-gc.ts,
+            worktree-preserve.ts, worktree-remove.test.ts, worktree-remove.ts, worktree-turn.test.ts, worktree-turn.ts, worktree.test.ts, worktree.ts
           ]
     holds: a file of the CLI in core/, which is being emptied; a command goes to command/<group>/ and what several groups use to shared/
     rule: contexts/harness/cli.md HARNESS-CLI-1
@@ -485,12 +473,11 @@ slots:
     requires:
       - .config.example/secret.env.example
       - .config.example/settings.example.yaml
-      - .config.example/slots.yaml
+      - .config.example/lanes.yaml
       - .config.example/heavy.yaml
-      - .config.example/retention.yaml
       - .config.example/telegram.yaml
       - .config.example/vps/server.example.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, of the lane slots and of the kept history, the Telegram channel and an example server file
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, where the lanes lie with what is cleaned up after them, the Telegram channel and an example server file
     rule: contexts/checks/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties

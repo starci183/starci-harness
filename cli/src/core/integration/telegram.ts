@@ -117,7 +117,7 @@ export const sendMessage = async (bot: TelegramBot, chatId: string, text: string
 export const chatName = (chat: TelegramMessage["chat"]): string => chat.title ?? (chat.username === undefined ? (chat.first_name ?? String(chat.id)) : `@${chat.username}`)
 
 /**
- * The channel's tables in the host store (core.sqlite), additive like shared/state/store.ts's:
+ * The channel's tables in the host store (shared/state/schema.ts):
  * - telegram_channel: the one owner chat (`connect telegram discover-chat`), when it was connected (no fact older is noticed),
  *   the getUpdates offset, and the running bridge's pid and beat.
  * - telegram_notices: release delivery attempts keyed by the release failure.

@@ -1,6 +1,7 @@
+import { basename } from "node:path"
 import { installWorktree, devSyncCheckoutOf } from "../../core/landing/lane-install.js"
 import type { InstallSource } from "../../core/landing/lane-install.js"
-import { loadSlotRules, slotRoot } from "../../core/resources/slots.js"
+import { lanesRoot } from "../../core/resources/lanes.js"
 import { landIntoForRepo } from "../../core/services/machines.js"
 import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { EXIT_TIMEOUT } from "../../shared/exec.js"
@@ -29,9 +30,9 @@ export interface CleanInstall {
  */
 export const cleanInstall = async (given: { readonly root: string; readonly lane?: string | undefined } & HandedOn, ports: NpmPorts, install: (npm: NpmRunner) => Promise<InstallSource>): Promise<CleanInstall> => {
     const { root, ...asked } = given
-    // Refused at once, not after a wait for a slot; and again inside it, since another worktree may have linked here meanwhile.
+    // Refused at once, not after a wait for the lock; and again under it, since another worktree may have linked here meanwhile.
     assertPrivate(root)
-    return ports.slot(async () => {
+    return ports.lock(root, async () => {
         assertNotRemoving(root)
         if (recoverAside(root)) ports.say("an install that was killed here left the old node_modules aside: it is put back")
         assertPrivate(root)
@@ -65,17 +66,19 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
 /** `starci npm ci`: the clean install of the lockfile, from the shared install cache when it holds one (core/landing/lane-install.ts). */
 export const npmCiVerb = defineVerb({
     path: ["npm", "ci"],
-    summary: "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; waits for an npm slot",
+    summary: "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; a second install of the same folder waits for the first",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/npm-ci",
-    flags: { timeout: { kind: "string", summary: "seconds from its start before npm is stopped" } },
+    flags: {
+        "ignore-scripts": { kind: "boolean", summary: "run no lifecycle script of any package; such an install neither comes from the shared cache nor fills it" },
+        timeout: { kind: "string", summary: "seconds npm may go without working (no processor time, no output) before it is stopped" },
+    },
     run: async (context, flags) => {
         const ports = await npmPorts(context)
         const root = installRoot(context.cwd)
-        const rules = loadSlotRules()
         const done = await cleanInstall({ root, lane: ports.lane, ...handedOn(context, flags.timeout) }, ports, (npm) =>
-            installWorktree({ root, holder: ports.lane, slots: slotRoot(undefined, rules), rules, wait: undefined, ref: `origin/${landIntoForRepo(root)}`, force: false, devSyncCheckout: devSyncCheckoutOf(root), say: ports.say, npm }),
+            installWorktree({ root, holder: ports.lane ?? basename(root), slots: lanesRoot(undefined), wait: undefined, ref: `origin/${landIntoForRepo(root)}`, force: false, scripts: !flags["ignore-scripts"], devSyncCheckout: devSyncCheckoutOf(root), say: ports.say, npm }),
         )
         // A hit of the cache runs no `npm ci`; its last command, if any, is a lifecycle script of the package.
         const result = done.result ?? { id: null, state: "passed" as const, exitCode: 0, stdout: "", stderr: "", peakMb: null, startedAt: null, endedAt: null }

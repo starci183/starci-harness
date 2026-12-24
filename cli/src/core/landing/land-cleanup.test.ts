@@ -10,11 +10,11 @@ import test from "node:test"
 import type { LiveContext } from "../dependencies/install-janitor.js"
 import { cleanupLanded, clearMarkersOf, describeSweep, readMarkers, realCleanupDeps, sweepCleanupMarkers, sweepEarlierLandings, transientCode } from "./land-cleanup.js"
 import type { CleanupDeps } from "./land-cleanup.js"
-import type { SlotRules } from "../resources/slots.js"
+import type { LaneRules } from "../resources/lanes.js"
 import { findLinks, removeWorktree, unlinkLinks } from "../worktree/worktree-remove.js"
 
-// A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
-// shares `<state base>/core.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
+// A host store of this file's own (STARCI_LOCAL_ROOT, cli/README.md "Locks"): without it every spec process of the checkout
+// shares the store of `<state base>`, and the locks of another spec leak into this file's.
 const storeBefore = process.env.STARCI_LOCAL_ROOT
 const store = mkdtempSync(join(tmpdir(), "starci-cleanup-store-"))
 process.env.STARCI_LOCAL_ROOT = store
@@ -59,7 +59,7 @@ const world = (t: { after: (fn: () => void) => void }): World => {
     return { root, main, tree, sha: git(tree, "rev-parse", "HEAD") }
 }
 
-const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } }
+const rules: LaneRules = { schema: "starci/lanes", root: null, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } }
 
 /** The live context of a quiet host: the given processes, this one spared. */
 const quiet = (root: string, processes: LiveContext["processes"] = []): Promise<LiveContext> => Promise.resolve({ root, rules, processes, spared: new Set([process.pid]) })

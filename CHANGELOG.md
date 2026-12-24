@@ -9,46 +9,85 @@ Earlier history is in git.
 - Changed: `starci app alerts --env <env>` has one job, declaring an environment's alert bot; there is no `setup` word. Removed: `app alerts discover-chat` and the sealed `ALERTS_TELEGRAM_CHAT_ID`. The monitor bot alone posts the alerts and learns the owner's chat; Alertmanager holds no token. App follow-up: none, no app declares `monitoring.alerts` on dev.
 - Fixed: a landing no longer says that dev CI is watched when no run exists. It looks for the run of the landed commit and prints its id, starts `ci.yml` itself where a push of the branch starts none and the workflow has `workflow_dispatch`, and otherwise says there is none; the watcher then ends red after three minutes instead of waiting. A commit a newer push replaced is `superseded` at once.
 - Changed: what is put on a machine moved from `ops/` to `infra/` (`roles.yaml`, `catalog/`, `host/`, `vps/`); `telegram.yaml` and the example server file are in `.config.example/`, and the SOPS recipients are the one file `@starci/hfs` ships. `STARCI_OPS_DIR` is `STARCI_INFRA_DIR`. The files put on a server no longer name their repository path, so `vps monitor|ci|service up` and the drift reports show one change per server. A machine running the host stack removes its containers before it takes this version (`ops/host/stack` is mounted by three of them).
-
 - Changed: the check data lives in `contexts/checks/` (with `uat.yaml`) and the hotfix limits in `contexts/authority/hotfix.yaml`; `contexts/checks/README.md` owns the three tiers and the gates. `STARCI_POLICY_DIR` and the per-project `policy/` overlay are gone. The Playwright image is pinned by digest in `contexts/stack/pins.yaml`.
 - Changed: a settings or infra file the CLI cannot read is refused as `INFRA_INVALID` (it was `OPS_INVALID`), a missing folder as `INFRA_NOT_FOUND`. `ops/` is gone.
 - Removed: `ops/checks.yaml` and `starci app master-plan`. A Master Plan rule is held by an hfs rule id or `review`.
-- Fixed: the CLI knows the harness checkout by what stays in it (`cli/package.json`, `contexts/README.md`, `packages/`), one test for the state folder, the app secrets, the machine store and `contexts anatomy`; no longer by `ops/checks.yaml` or `policy/quality.yaml`. A CLI that is not in a checkout and is about to start an empty state folder says so (`STATE_FOLDER_NEW`).
-  App follow-up: raise the CLI pin, before the harness checkout loses `ops/` or `policy/`; an older copy then finds neither the state nor an app's secrets.
 - Added: `contexts/update/`, one short page for each moment of a change (a command, a flag, a removal, a rule, shared state, other code, the Grammar, an app taking a version); it replaces `contexts/grammars/contributing.md`. A Grammar component no app uses on `origin/dev` and another covers is removed without asking.
 - Added: `host guard --hook` answers a file edit of `cli/`, `contexts/`, the Grammar or an app's pin with the page to read; findings of a version, a pin and the CLI's structure name their page; a spec finds a command no context or skill names and a page no table reaches.
 - Removed: the `bundles` step of `starci check` (`bundles:check`): no package takes a file from the hfs build. The files a lint package owns under `runtime/` are listed in the slot `packages.lint-runtime`, and `starci check shape` refuses one it does not name.
-
 - Removed: the packages `@starci/swarm` and `@starci/kubernetes`, which no app installs or imports; the published versions stay on npm. The Swarm and k3s deploy targets of `starci app stack` are unchanged.
 - Changed: the three Grammar lint packages are one, `@starci/eslint-grammar` (factories `grammarConfig` and `grammarPackagesConfig`; the family comes from the hfs view). No alias. App follow-up: the lines named in `packages/eslint-grammar/CHANGELOG.md` 0.64.18; the managed templates print the new ones.
-
 - Changed: `contexts/grammars/` and the vendor reference of `contexts/vendor/` are one folder, `contexts/grammar/`; the search scopes `grammars` and `vendor` are one scope, `grammar`. App follow-up: an app page that links `contexts/grammars/` or `contexts/vendor/` links `contexts/grammar/` when it takes this version.
-
 - Removed: `starci host plan`, `starci host apply` and `starci host catalog`, with the host files `.starcistacks/hosts/<host>.yaml`. What a server runs is its `.config/vps/<id>.yaml` (`starci vps plan`); the addon catalog stays.
 - Removed: `starci pkg branch|handoff|test`, `check run`, `check lint`, `release cut` and the commands that only read (`app info`, `app master-plan`, `audit status`, `shape status`, `slot list`, `host load`, `host status`, `lane status`, `hotfix status`, `config list|get`, `vps list|show|schema|verify`, `check ci`). Read the file, git, gh, docker or the host instead; `app check --release` writes an app's release tag.
-- Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
-- Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
-- Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.
-- Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
-- Changed: one pool for all heavy work, in MiB and cores, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.
-- Changed: a command nothing measured starts ahead of the queue once 8 GB are free, one such at a time on the host. A type check, lint, test or build is a smoke: stopped after 3 minutes, then run for real at its peak so far times 1.5. An install, an app's build, a uat run and a call with `restartable: false` are never stopped: they are measured whole, and under the commit floor nothing else starts until they end or the commit recovers.
-- Changed: a first figure comes from the nearest evidence: the same family in the same folder, in the folders beside it, in any folder, then what 95 of 100 jobs of the kind on this host stay under, then the kind's cap. A new package of nivoos books 717 MiB for its type check instead of 8192. A `docker build`, which nobody can read inside the daemon, books what the app builds of the host stay under.
-- Fixed: every measured figure reaches `heavyMemoryMiB` of the app. A figure without a variant used to be dropped when the command also had one with a variant.
-- Added: `starci npm ci`, `install`, `run`, `exec`, `install-local`, `publish-local` and `publish-dev`, and `starci docker build`, `up` and `down`: each does one thing, through the pool. They never write through a linked `node_modules`, and never delete a volume or an image.
-- Breaking: `starci deps` and `starci slot run npm` are gone, with no alias. `starci npm` takes their place; the deps gate is part of `starci app check`.
-- Added: an orchestrator names steps, and each step is a command of the CLI (`cli/src/shared/orchestrate/`). `starci app check` runs this way. `contexts/harness/cli.md` holds the nine rules of the CLI, and lint and `starci check shape` hold them.
-- Changed: a run that its deadline, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
-- Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`.
-- Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
-- Known limits: a large row of an older CLI copy can keep room from others until its command ends. Containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
-- App follow-up: raise `starci-harness` and `@starci/hfs` together. A script or workflow that calls `starci slot run npm -- <command>` calls `starci npm ci`, `npm run <script>` or `npm exec -- <program>` instead, and `starci deps <verb>` is `starci npm <verb>`.
 - Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` is edited by hand: `contexts/project/work.md` lists it file by file.
 - Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
 - Added: `starci app draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
 - Added: the choices between components are files, `contexts/ui/pick/` one per choice, from what a screen needs to its component; each family's generated `pick.md` lists them, and an agent reads them as they are.
 - Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
 
+## 1.0.29 - 2026-12-24
+
+- Breaking: the host store is a new file, `.runtime/host-<8 hex>.sqlite`, and the ledger of a project is `project-<8 hex>.sqlite`; the digits are the fingerprint of the schema. It starts empty: `core.sqlite` and `projects/<id>/runtime.sqlite` are neither read nor changed, so learned figures, runs, events and the row of the Telegram bridge begin anew, and an older copy goes on with its own store. A later change of the schema makes another file the same way; nothing converts one. A store of another fingerprint that nothing wrote for seven days and no process has open is deleted, with its logs. The logs of runs lie in `.runtime/host-<8 hex>/runs`.
+  While two versions run on a host, their locks do not see each other: one lane uses one copy at a time. The landing lock is a file both read.
+- Breaking: `.config/lanes.yaml` takes the place of `.config/slots.yaml`, which is not read any more: `root`, `reap` and `janitor`, with `schema: starci/lanes`. `starci config set slots.root` is `lanes.root`.
+  Host follow-up: write `lanes.yaml` with the `root` of `slots.yaml` before the first landing.
+- Breaking: memory is the only ceiling of heavy work. No command waits for a number any more, gates included: the seats of `npm`, `gate` and `shoot` are gone with their counts, and so are `maxHeavyCommands`, the count of cores, `laneBatch.maxParallelGates` and the limit of one smoke at a time. Forty commands of 1 GB start together with 48 GB free. A running smoke counts as `smoke.minFreeMb` until its first reading, so three start with 24 GB free and the fourth waits. A test run has the workers it asked for.
+  Host follow-up: take `maxHeavyCommands` out of `heavy.yaml` and `maxParallelGates` out of `devSync.laneBatch` of `settings.yaml`; each is refused by its name.
+- Breaking: `starci slot` is gone with all its commands and files (`_npm-slot-1.lock` and the like), without an alias. What excluded and did not count is a lock with a name: `install:<folder>`, `gate:<lane>` and `stack`, one row each in `lane_locks` of the host store, gone when its process ends or dies. `npm ci`, `npm install` and `lane gate` take their own; `starci lane lock stack -- <command>` holds the shared stack for one command.
+  `starci lane kill <id>` ends the process tree of one row, a heavy command or the holder of a lock; a waiting command names the id. Nothing lists or prunes: read `heavy_slots`, `lane_locks` and `slot_events`, or the Máy page of the Monitor.
+  App follow-up: `starci slot run <kind> -- <command>` becomes `starci npm ci`, `npm run` or `npm exec -- <program>`, or `starci lane lock stack -- <command>`; `slot take` and `slot release` have no successor. `--wait` of `gallery shoot` and `app look` is gone.
+- Changed: a budget no longer ends a command that works. `timeoutMinutes`, `--timeout` and the budget of a step say how long a command may go without processor time of its process tree and without output; only then is it ended, with its tree, and its log says so. A smoke keeps its clock of `smoke.maxSeconds`.
+- Changed: `starci app look` books the memory of its browser in the pool.
+- Removed: `.config/retention.yaml`. The history tables keep their newest 50,000 (`host_events`) or 10,000 rows by themselves.
+- Fixed: watching the memory cost more than the work. Each CLI process now keeps one helper that reads the process table and the commit natively, every `sampleSeconds` of `heavy.yaml` (5 when absent; `sampleIntervalMs` of `resources.yaml` is not read any more), and nothing asks WMI. Measured on this host for one minute: 20 running commands use 0.06 cores for it, each with one helper for its whole life. Before, 20 commands that only waited in the queue started 274 PowerShell processes in that minute and kept WMI busy; together that was about 2 cores.
+- Breaking: `STARCI_ALLOW_CLI_SKEW` is gone. A CLI that is not the one the app pins judges nothing there: `HFS_CLI_HFS_SKEW` refuses every judging verb, reads included.
+  App follow-up: run the app's own CLI (`npx --no-install starci <verb>`), after `npm ci` when `node_modules` is stale.
+- Changed: budgets under `heavyMemoryMiB` are read by tool, folder and cache mode; a flat name such as `tsc.be` is not read, and a daemon's client (`docker-build`) keeps its one number.
+- Added: a CLI is published only when its packed copy works. Before `release publish`, `npm publish-local` or `npm publish-dev` sends the tarball, it is installed in an empty folder from the registry it goes to, with the siblings its manifest pins there; `starci explain` has to run, and every module it imports late has to load. Else it is refused `CLI_PACK_BROKEN`. A CLI that needs a newer `@starci/hfs` than the one it pins could be put on the local registry alone.
+- Added: `starci npm ci --ignore-scripts` runs no lifecycle script; such an install neither comes from the shared install cache nor fills it.
+- Added: the log of an orchestrator's run names its steps, in order, before the first one starts (`"type":"plan"`), and the steps a judge asks for later (contexts/harness/run-ledger.md). `starci check` and `starci lane gate` do so too.
+- Fixed: a build of the CLI embeds only the passages that changed on this host. The vector cache kept only the corpus of the last build, so two branches whose contexts differ made each other embed again at every build, on all cores for about ten minutes; it now keeps up to four corpora.
+- Fixed: the CLI knows the harness checkout by what stays in it (`cli/package.json`, `contexts/README.md`, `packages/`), one test for the state folder, the app secrets, the machine store and `contexts anatomy`; no longer by `ops/checks.yaml` or `policy/quality.yaml`. A CLI that is not in a checkout and is about to start an empty state folder says so (`STATE_FOLDER_NEW`).
+  App follow-up: raise the CLI pin, before the harness checkout loses `ops/` or `policy/`; an older copy then finds neither the state nor an app's secrets.
+- Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
+- Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
+- Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.
+
+- Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
+
+- Changed: one pool for all heavy work, in MiB, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.
+
+- Changed: a command nothing measured starts ahead of the queue once 8 GB are free. A type check, lint, test or build is a smoke: stopped after 3 minutes, then run for real at its peak so far times 1.5. An install, an app's build, a uat run and a call with `restartable: false` are never stopped: they are measured whole, and under the commit floor nothing else starts until they end or the commit recovers.
+
+- Changed: a first figure comes from the nearest evidence: the same family in the same folder, in the folders beside it, in any folder, then what 95 of 100 jobs of the kind on this host stay under, then the kind's cap. A new package of nivoos books 717 MiB for its type check instead of 8192. A `docker build`, which nobody can read inside the daemon, books what the app builds of the host stay under.
+
+- Fixed: every measured figure reaches `heavyMemoryMiB` of the app. A figure without a variant used to be dropped when the command also had one with a variant.
+
+- Added: `starci npm ci`, `install`, `run`, `exec`, `install-local`, `publish-local` and `publish-dev`, and `starci docker build`, `up` and `down`: each does one thing, through the pool. They never write through a linked `node_modules`, and never delete a volume or an image.
+
+- Breaking: `starci deps` is gone, with no alias. `starci npm` takes its place; the deps gate is part of `starci app check`.
+
+- Added: an orchestrator names steps, and each step is a command of the CLI (`cli/src/shared/orchestrate/`). `starci app check` runs this way. `contexts/harness/cli.md` holds the nine rules of the CLI, and lint and `starci check shape` hold them.
+
+- Changed: a run that its budget, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
+
+- Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`, and it never waits for a disk floor while nothing else of the job runs.
+
+- Changed: a red `starci lane gate` names the step that ended it, the findings of its report, and the file that holds its whole output (`starci-lane-gate.log` in the worktree's git folder). A red push used to end with the last five lines, often without a finding.
+
+- Fixed: on Linux a state folder whose path runs through a file counts as absent, as on Windows. It ended the command with `CLI_UNEXPECTED: ENOTDIR`.
+
+- Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
+
+- Fixed: the CLI of a checkout is installed on that checkout's own packages wherever it is built (`npm publish-local`, the release gate, the CLI copy of a hotfix), as CI does: a package the lockfile of `cli/` names at an older version is built and packed here and laid over the copy from npm. A CLI that needs something new of `@starci/hfs` could not be built locally before npm served it.
+- Known limit: containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
+
+- App follow-up: raise `starci-harness` and `@starci/hfs` together. `starci deps <verb>` is `starci npm <verb>`.
+
 ## 1.0.28 - 2026-12-24
+
+- Changed: the CLI requires @starci/hfs@6.18.79, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
 
 - Changed: the worktree lock retry draws its jitter from node:crypto (Sonar S2245), and the CLI lint refuses Math.random outside specs, so Sonar's new-code security gate on main is held before it.
 

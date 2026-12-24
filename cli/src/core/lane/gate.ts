@@ -1,21 +1,23 @@
-import { coordinate } from "../../shared/heavy/index.js"
+import { coordinate, recordPlan } from "../../shared/heavy/index.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
+import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { blockingFindings, isOutOfMemory, lanesDir } from "../landing/lane-state.js"
 import type { LaneFinding } from "../landing/lane-state.js"
-import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
+import { gateLock, withLock } from "../resources/locks.js"
+import { lanesRoot } from "../resources/lanes.js"
 import { cancelLaneGate } from "../landing/supersede.js"
 import { harnessProfile, profileNameFor } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
 import { landBranchSchema, landIntoForRepo } from "../services/machines.js"
 import { devSyncCheckoutOf, installWorktree } from "../landing/lane-install.js"
-import { laneHolder, waitSeconds } from "../slot/holder.js"
+import { laneHolder, waitSeconds } from "./holder.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { landLane } from "./land-direct.js"
 import { assertLaneVersions } from "./version-gate.js"
@@ -114,6 +116,27 @@ const needsInstall = async (root: string, merged: LaneGate["merged"], forced: bo
     return changed.some((file) => INSTALL_INPUT.test(file))
 }
 
+/** A line that carries a finding's code (`HFS_BYPASS_MARKER be/src/x.ts: ...`). */
+const CODED = /\b[A-Z][A-Z\d]*(?:_[A-Z\d]+)+\b/u
+
+/**
+ * What a step that ended red has to say: the findings of its report, and always one of the step itself, with its name, its exit code, the lines of its output that
+ * carry a code (else its last ones), and `log`, the file that holds all of it. A gate that is red without a finding or a log leaves nobody anything to repair. Pure.
+ */
+export const redStep = (step: string, code: string, run: Pick<ToolRun, "exitCode" | "stdout" | "stderr">, log: string): LaneFinding[] => {
+    const lines = `${run.stderr}\n${run.stdout}`.split("\n").map((line) => line.trim()).filter((line) => line !== "")
+    const coded = lines.filter((line) => CODED.test(line))
+    const said = (coded.length > 0 ? coded.slice(0, 5) : lines.slice(-5)).map((line) => line.slice(0, 300)).join(" | ")
+    return [...(blockingFindings(run.stdout) ?? []), { code, path: "", message: `${step} exited ${String(run.exitCode)}: ${said === "" ? "it printed nothing" : said}. Its whole output: ${log}` }]
+}
+
+/** Keeps the whole output of a red step in the git folder of the worktree, where it changes no tree and goes with the worktree; the next red step replaces it. */
+const keepOutput = async (root: string, run: Pick<ToolRun, "stdout" | "stderr">): Promise<string> => {
+    const file = resolve(root, (await gitOut(root, ["rev-parse", "--git-path", "starci-lane-gate.log"])).out)
+    writeFileSync(file, `${run.stdout}\n${run.stderr}\n`)
+    return file
+}
+
 /** The report lines of one gate. Pure. */
 const gateLines = (data: LaneGate): string[] => [
     `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
@@ -147,12 +170,12 @@ export const staleCli = async (root: string, cliRoot: string, base: string): Pro
 }
 
 /**
- * The gate of a harness lane: no root install, codegen or app hook. Under a gate slot the lane's own running CLI runs the harness FAST gate
+ * The gate of a harness lane: no root install, codegen or app hook. Under the lane's gate lock its own running CLI runs the harness FAST gate
  * (`starci check`) measured from where the lane forks from the dev commit it merged, and with --push a green gate is followed by
  * `git push origin HEAD:<branch>` (the harness has no pre-push hook that would run it again).
  */
-const gateHarness = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly ref: string; readonly merging: boolean; readonly push: boolean; readonly slots: string; readonly rules: ReturnType<typeof loadSlotRules>; readonly wait: number | undefined; readonly say: (line: string) => void }): Promise<HarnessGated> => {
-    const { root, lane, branch, ref, push, slots, rules, wait, say } = given
+const gateHarness = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly ref: string; readonly merging: boolean; readonly push: boolean; readonly slots: string; readonly wait: number | undefined; readonly say: (line: string) => void }): Promise<HarnessGated> => {
+    const { root, lane, branch, ref, push, slots, wait, say } = given
     const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
     const fork = (await gitOut(root, ["merge-base", "HEAD", base])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
@@ -161,14 +184,15 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)
     const command = profile.gate(root, fork === "" ? base : fork)
-    const run = await withSlot(slots, rules, "gate", lane, { waitSeconds: wait, say }, (taken) => {
-        say(`${profile.gateLabel} (gate slot ${String(taken.n)})`)
-        return captureTool(command.file, command.args, root, { onSpawn: taken.spawned })
+    const run = await withLock(slots, gateLock(lane), { lane, waitSeconds: wait, say }, (held) => {
+        say(profile.gateLabel)
+        return captureTool(command.file, command.args, root, { onSpawn: held.spawned })
     })
     const all = blockingFindings(run.stdout)
-    const findings = all ?? []
+    const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
+    const findings = unread ? redStep(profile.gateLabel, "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
-    const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
+    const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
     // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
@@ -182,19 +206,19 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const pushCommand = profile.push(root, branch)
     const pushed = await captureTool(pushCommand.file, pushCommand.args, root)
     if (pushed.exitCode === 0) return { exitCode: 0, verdict, findings, pushed: true }
-    return { exitCode: pushed.exitCode, verdict: "red", findings: [{ code: "LANE_GATE_PUSH", path: "", message: `${pushed.stdout}\n${pushed.stderr}`.trim().split("\n").slice(-5).join(" ").slice(0, 600) }], pushed: false }
+    return { exitCode: pushed.exitCode, verdict: "red", findings: redStep(`git push origin HEAD:${branch}`, "LANE_GATE_PUSH", pushed, await keepOutput(root, pushed)), pushed: false }
 }
 
 /**
  * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/authority/lanes.md). It merges the base ref
- * (origin/dev), installs under an npm slot when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
- * install), then, under a gate slot, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
+ * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
+ * install), then, under the lane's gate lock, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
  * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (core/landing/supersede.ts). --land then lands the
  * lane on dev itself (core/lane/land-direct.ts).
  */
 export const laneGateVerb = defineVerb({
     path: ["lane", "gate"],
-    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci under an npm slot when the merge changed a manifest or lockfile, codegen, then under a gate slot the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree, releases its slot)",
+    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
     effect: "remote",
     roles: WRITERS,
     schema: "starci/lane-gate",
@@ -204,11 +228,11 @@ export const laneGateVerb = defineVerb({
         into: { kind: "string", summary: "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no dev sync and publishes no harness dev line; dev takes it with starci dev promote" },
         "skip-merge": { kind: "boolean", summary: "gate the tree as it is, merging nothing" },
         install: { kind: "boolean", summary: "run npm ci whatever the merge changed" },
-        push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch> under the gate slot: it runs the check, commits the cache records and pushes once" },
+        push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch>: it runs the check, commits the cache records and pushes once" },
         land: { kind: "boolean", summary: "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the dev sync follows" },
         keep: { kind: "boolean", summary: "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)" },
-        wait: { kind: "string", summary: "seconds to wait for each slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
+        wait: { kind: "string", summary: "seconds to wait for a lock another process holds before LOCK_BUSY (default: until it is free)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app): the harness gates with starci check and pushes with git push" },
     },
     run: async (context, flags) => {
@@ -228,29 +252,29 @@ export const laneGateVerb = defineVerb({
             const dirty = await trackedWorkChanges(root)
             if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
         }
-        const rules = loadSlotRules()
-        const slots = slotRoot(flags.dir, rules)
+        const slots = lanesRoot(flags.dir)
         // An early warning while the drive still has room: the landed worktrees that can go are listed, never removed here.
         for (const line of await diskWarningLines(lanesDir(flags.dir), lane)) say(line)
         const wait = waitSeconds(flags.wait)
-        // A new gate of the lane supersedes its running one: its process tree is killed and its slot released.
+        // A new gate of the lane supersedes its running one: its process tree is killed and its lock dropped.
         const head = (await gitOut(root, ["rev-parse", "HEAD"])).out
-        const cancelled = cancelLaneGate(slots, rules, lane)
-        if (cancelled.length > 0) {
-            say(`superseded by ${head.slice(0, 10)}: cancelled the running gate of ${lane} (${cancelled.map((run) => `pid ${String(run.pid)}`).join(", ")}) and released its slot`)
-        }
+        const cancelled = cancelLaneGate(lane)
+        if (cancelled !== undefined) say(`superseded by ${head.slice(0, 10)}: cancelled the running gate of ${lane} (pid ${String(cancelled)})`)
         // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/project/branches.md PROJECT-BRANCH-4).
         const into = landInto(flags.into, await mainCheckout(root))
         if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci dev promote`)
         const ref = flags.ref ?? `origin/${into}`
+        const gate = profileName === "harness" ? "check" : flags.push ? "app push" : "app check"
+        const landLabel = `lane land ${lane}`
+        recordPlan([{ id: "gate", label: gate, kind: gate === "app check" ? "check" : "gate" }, ...(flags.land ? [{ id: "land", label: landLabel, kind: "land" }] : [])])
         const merged = merging ? await mergeRef(root, ref, say) : null
         // A push of the lane branch that git would reject as non-fast-forward is refused here, before an install or a check is spent on it (LANE_PUSH_NOT_FAST_FORWARD).
         if (flags.push) assertLaneFastForward((args) => { const run = captureGitSync(args, root); return { exitCode: run.exitCode, stdout: run.stdout } }, ["origin", `HEAD:${branch}`], branch)
-        // The harness only: a published package the lane changed under a number already taken is refused here, seconds in, before any slot (RELEASE_VERSION_NOT_BUMPED).
+        // The harness only: a published package the lane changed under a number already taken is refused here, seconds in (RELEASE_VERSION_NOT_BUMPED).
         await assertLaneVersions({ root, profile: profileName, onto: ref, say })
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
-        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: "lane land " + lane, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
+        const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: landLabel, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
         // After a landing the worktree is removed (core/landing/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
         // Then the worktrees earlier landings could not remove are swept, the same guard before each.
         const tidy = async (landed: LaneLanded | null): Promise<LaneGate["cleanup"]> => {
@@ -260,8 +284,8 @@ export const laneGateVerb = defineVerb({
             return { ...own, earlier: await sweepEarlierLandings({ root, dir }) }
         }
         if (profileName === "harness") {
-            const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, rules, wait, say })
-                const landed = await land(harness.pushed)
+            const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, wait, say })
+            const landed = await land(harness.pushed)
             const cleanup = await tidy(landed)
             const data: LaneGate = { lane, branch, merged, installed: false, installSource: "none", timings: [], prepared: [], mode: flags.push ? "push" : "check", profile: profileName, exitCode: harness.exitCode, verdict: harness.verdict, findings: harness.findings, pushed: harness.pushed, landed, cleanup }
             return { data, message: gateLines(data).join("\n"), exitCode: harness.verdict === "green" ? 0 : 1 }
@@ -278,7 +302,7 @@ export const laneGateVerb = defineVerb({
         const installed = await needsInstall(root, merged, flags.install)
         let installSource: LaneGate["installSource"] = "none"
         if (installed) {
-            installSource = await timed("install", () => installWorktree({ root, holder: lane, slots, rules, wait, ref, force: flags.install, devSyncCheckout: devSyncCheckoutOf(root), say }))
+            installSource = await timed("install", () => installWorktree({ root, holder: lane, slots, wait, ref, force: flags.install, devSyncCheckout: devSyncCheckoutOf(root), say }))
             writeFileSync(join(root, INSTALL_MARK), (await gitOut(root, ["hash-object", "package-lock.json"])).out)
         }
         // The workspace packages are built after an install only: a tree whose install did not move keeps the builds it already has.
@@ -289,9 +313,9 @@ export const laneGateVerb = defineVerb({
         const mode = flags.push ? "push" : "check"
         // A lane lands on dev: the check is the FAST level (app check --level dev), and a push of the lane branch runs it once, in its pre-push hook.
         const args = flags.push ? ["app", "push", "--json", "origin", `HEAD:${branch}`] : [...LANE_CHECK_ARGS]
-        const run = await timed(mode === "push" ? "app push" : "app check", () => withSlot(slots, rules, "gate", lane, { waitSeconds: wait, say }, (taken) => {
-            say(`${mode === "push" ? `app push origin HEAD:${branch}` : "app check --env prod --level dev"} (gate slot ${String(taken.n)})`)
-            return captureTool(process.execPath, [appCli(root), ...args], root, { onSpawn: taken.spawned })
+        const run = await timed(mode === "push" ? "app push" : "app check", () => withLock(slots, gateLock(lane), { lane, waitSeconds: wait, say }, (held) => {
+            say(mode === "push" ? `app push origin HEAD:${branch}` : "app check --env prod --level dev")
+            return captureTool(process.execPath, [appCli(root), ...args], root, { onSpawn: held.spawned })
         }))
         const oom = isOutOfMemory(run.exitCode, run.stderr)
         let verdict: GateVerdict
@@ -300,11 +324,12 @@ export const laneGateVerb = defineVerb({
         if (mode === "push") {
             pushed = run.exitCode === 0
             verdict = pushed ? "green" : oom ? "oom" : "red"
-            if (!pushed) findings = [{ code: "LANE_GATE_PUSH", path: "", message: `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-5).join(" ").slice(0, 600) }]
+            if (!pushed) findings = redStep(`app push origin HEAD:${branch}`, "LANE_GATE_PUSH", run, await keepOutput(root, run))
         } else {
             const all = blockingFindings(run.stdout)
-            findings = all ?? []
-            verdict = oom || findings.some((finding) => isOutOfMemory(undefined, finding.message)) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
+            const unread = all === undefined || (run.exitCode !== 0 && all.length === 0)
+            findings = unread ? redStep("app check --env prod --level dev", "LANE_GATE_UNREAD", run, await keepOutput(root, run)) : all
+            verdict = oom || (all ?? []).some((finding) => isOutOfMemory(undefined, finding.message)) ? "oom" : unread ? "no-verdict" : findings.length === 0 ? "green" : "red"
         }
         const landed = await land(pushed)
         const cleanup = await tidy(landed)

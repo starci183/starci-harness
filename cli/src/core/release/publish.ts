@@ -8,6 +8,7 @@ import { formatTable } from "../../shared/output.js"
 import { defineVerb } from "../../shared/verb.js"
 import { requireCiGreen } from "../check/ci.js"
 import { NPMJS_FLAGS } from "../../shared/local-refs.js"
+import { assertCliLoads, CLI_DIR } from "../deps/pack-loads.js"
 import { packStamped, stampArchive, tarballName } from "../deps/pack-stamped.js"
 import { npmCopy, npmTagged } from "../deps/npm-copy.js"
 import type { NpmCopy, TaggedCopy } from "../deps/npm-copy.js"
@@ -96,6 +97,7 @@ const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tar
         const prebuilt = tarballs === undefined ? undefined : join(tarballs, tarballName(row.package, row.version))
         // A tarball CI packed after the package's tests is published as it is (stamped, not rebuilt); a package no test job packed is packed here.
         const tarball = prebuilt !== undefined && existsSync(prebuilt) ? await stampArchive({ pkg, root, archive: prebuilt, scratch, name, gitHead }) : await packStamped({ pkg, root, scratch, name, gitHead })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: NPMJS_FLAGS })
         const run = await captureNpm(["publish", tarball, "--tag", row.distTag, ...provenance, ...NPMJS_FLAGS], scratch)
         return run.exitCode === 0 ? undefined : `${row.package}@${row.version}: ${(run.stderr || run.stdout).split("\n").slice(-3).join(" ")}`
     } catch (error: unknown) {
@@ -152,7 +154,7 @@ const settleBatch = async (rows: readonly PlanRow[], packages: readonly Workspac
  * already serves, so it is published after the siblings, as its commit stands: its @starci requirements and lockfile at their
  * stack pins (assertCliPins), each a version npm serves (judgeRequires).
  */
-const HELD_DIR = "cli"
+const HELD_DIR = CLI_DIR
 
 /**
  * Publishes the due rows: the siblings as one batch, then the held CLI at its pins once npm serves them (its lockfile installs

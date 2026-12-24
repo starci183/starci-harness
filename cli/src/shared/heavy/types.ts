@@ -93,7 +93,7 @@ export interface RunStart {
     readonly workers?: number | undefined
 }
 
-/** The `reason` of a run its deadline ended. */
+/** The `reason` of a run that was ended because it did not work for its whole budget (deadline.ts). */
 export const TIMED_OUT = "timeout"
 
 /** The `reason` of a smoke stopped at `smoke.maxSeconds`. */
@@ -157,10 +157,22 @@ export interface Ledger {
     readonly sweep: () => number
 }
 
+/** One step of an orchestrator as its log names it. */
+export interface PlannedStep {
+    /** Its id among the steps given together. */
+    readonly id: string
+    /** The words of its command, or its id when it is a judge. */
+    readonly label: string
+    /** The kind of heavy work it is, where the plan says so; `judge` for a step that starts nothing itself. */
+    readonly kind?: string | undefined
+}
+
 /** The log of one run (log.ts): JSON lines in a file of its own, and what the console shows. */
 export interface RunLog {
     readonly path: string
     readonly event: (level: "info" | "warn" | "error", message: string, fields?: Readonly<Record<string, unknown>>) => void
+    /** The steps an orchestrator named, in their order, before any of them starts; those a judge asks for later are a line of their own. The file only. */
+    readonly plan: (steps: readonly PlannedStep[]) => void
     readonly output: (chunk: Buffer, stream: "stdout" | "stderr") => void
     /** Call once the child ended: writes the output still held back (an unfinished line, the end of a log past its size limit). An event may follow it. */
     readonly close: () => void

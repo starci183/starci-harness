@@ -1,12 +1,10 @@
 import { createHash, randomUUID } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
-import { createRequire } from "node:module"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
 import { parentKey } from "../allocation.js"
 import { captureGitSync } from "../git.js"
-import { profileTable } from "../state/history.js"
 import { now, projectIdFor } from "../state/ledger.js"
 import { withCore } from "../state/store.js"
 import type { HeavyRules } from "./rules.js"
@@ -45,14 +43,6 @@ export const nextDemand = (previous: readonly number[], current: number, observa
     return { peaks, mb: Math.ceil(peaks.reduce((sum, peak) => sum + peak, 0) * factor / peaks.length) }
 }
 
-const ensure = (db: DatabaseSync): void => {
-    db.exec(profileTable)
-    const columns = db.prepare("PRAGMA table_info(heavy_history)").all().map((column) => column.name)
-    if (!columns.includes("family")) db.exec("ALTER TABLE heavy_history ADD COLUMN family TEXT")
-    // 1 on the figure of a smoke stopped part way (`recordPartial`): a first estimate only, never a sample; a copy that knows no column writes null.
-    if (!columns.includes("partial")) db.exec("ALTER TABLE heavy_history ADD COLUMN partial INTEGER")
-}
-
 /** Whether a heavy_history row holds the figure of a stopped smoke (`recordPartial`) and no complete reading. */
 const isPartial = (row: { readonly partial?: unknown }): boolean => Number(row.partial) === 1
 
@@ -73,10 +63,10 @@ const taskName = (root: string, cwd: string, kind: string, label: string, mode: 
     // Keep command arguments and paths out of the tracked declaration.
     const name = label === "app check" || ["eslint", "gate", "batch", "land"].includes(kind) ? "" : "." + createHash("sha256").update(label.replaceAll(root, ".")).digest("hex").slice(0, 12)
     // HFS shares the ESLint heap cap with Stylelint. Samples follow the tool, independent of the chunk number.
-    const tool = kind === "eslint" && (label.startsWith("app check lint stylelint ") || label.startsWith("stylelint slot run ")) ? "stylelint" : kind
+    const tool = kind === "eslint" && (label.startsWith("app check lint stylelint ") || label.startsWith("stylelint lane lock ")) ? "stylelint" : kind
     const variant = (suffix + name).slice(1)
     const path = [tool, scope, mode, ...(variant ? [variant] : [])]
-    return { path, tool, scope, key: path.join("."), legacy: tool + "." + scope + suffix + name }
+    return { path, tool, scope, key: path.join(".") }
 }
 
 const digest = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 12)
@@ -162,9 +152,13 @@ const DAEMON_CLIENTS: ReadonlySet<string> = new Set(["docker", COMPOSE_UP, DOCKE
 /** Whether the command only asks a daemon to work, so its own process tree is never its figure. */
 export const asksDaemon = (program: string | undefined): boolean => program !== undefined && DAEMON_CLIENTS.has(program)
 
+/** The node file @starci/hfs starts a program with that npm does not hold (cache/command-worker.mts): what follows it is the command. */
+const COMMAND_WORKER = "command-worker.mjs"
+
 /** The name `tools` of heavy.yaml and `heavyMemoryMiB` know a command by: its program, or what a docker client asks its daemon for. */
 export const programOf = (argv: readonly string[]): string | undefined => {
     const program = argv[0] === undefined ? undefined : basename(argv[0]).replace(/\.exe$/iu, "")
+    if (program === "node" && argv[1] !== undefined && basename(argv[1]) === COMMAND_WORKER) return programOf(argv.slice(2))
     if (program !== "docker") return program
     if (argv[1] === "compose" && argv.includes("up")) return COMPOSE_UP
     return argv[1] === "build" || (["buildx", "compose"].includes(argv[1] ?? "") && argv.includes("build")) ? DOCKER_BUILD : program
@@ -192,12 +186,11 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
     const root = projectRoot(cwd)
     if (root === undefined) return undefined
     const file = declarationOf(root)
-    const { key, path, legacy, tool, scope } = taskName(root, cwd, kind, label, mode, workers)
+    const { key, path, tool, scope } = taskName(root, cwd, kind, label, mode, workers)
     const family = digest(familyOf(label.replaceAll(root, ".")))
     const daemon = asksDaemon(program)
     return withCore((db) => {
         const base = { project: projectIdFor(db, root), key, family, heapMb: 0 }
-        ensure(db)
         const row = daemon && wanted.measuredOutside !== true ? undefined : db.prepare("SELECT mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(base.project, key)
         if (row) return { ...base, estimateMb: Number(row.mb), heapMb: Number(row.heap), source: isPartial(row) ? "partial" : "history" }
         const node = existsSync(file) ? declaration(file)?.node : undefined
@@ -214,9 +207,6 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
         }
         const declared = budget(node?.getIn(path)) ?? budget(node?.getIn([...path, PLAIN]))
         if (declared !== undefined) return { ...base, estimateMb: declared, source: "declared" }
-        // A flat budget has no evidence of which cache state produced it. Never let it lower a cold start.
-        const flat = budget(node?.get(legacy))
-        if (flat !== undefined) return { ...base, estimateMb: Math.max(flat, fallback), source: "declared" }
         const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family, own: wanted.own === true }, fallback, cold)
         if (judged.evidence) return { ...base, estimateMb: judged.mb, source: "family" }
         // A test run is planned from its workers and a program of its own from `tools`: what others of the kind take says nothing better.
@@ -228,7 +218,6 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
 /** Called inside the same immediate transaction as the memory sample. */
 export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Observation, factor: number, window: number): number | undefined => {
     const { project, key, family } = demand
-    ensure(db)
     const row = db.prepare("SELECT peaks, mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
     // The figure of a stopped smoke is replaced by the first complete reading, never averaged with it.
     const previous = row && !isPartial(row) ? JSON.parse(String(row.peaks)) as number[] : []
@@ -247,7 +236,6 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
  */
 export const recordPartial = (db: DatabaseSync, demand: Demand, mb: number): number => {
     const { project, key, family } = demand
-    ensure(db)
     const row = db.prepare("SELECT mb FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
     if (row !== undefined) {
         const kept = Math.max(Number(row.mb), mb)
@@ -267,7 +255,7 @@ export interface Budgets {
     readonly skipped: readonly string[]
 }
 
-/** Updates only the budget mapping, entry by entry: one that finds no place is named and costs no other its own. Commands predating cache attribution remain in the local ledger. */
+/** Updates only the budget mapping, entry by entry: one that finds no place is named and costs no other its own. */
 export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): Budgets => {
     let changed = false
     const skipped: string[] = []
@@ -286,24 +274,13 @@ export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: read
         const plain: unknown = doc.getIn(place)
         if (variant && there !== undefined && !isMap(there)) doc.setIn(place, doc.createNode({ [PLAIN]: plain }))
         const path = variant ? [...place, variant] : isMap(there) ? [...place, PLAIN] : place
-        const prior = [field, tool + "." + scope + (variant ? "." + variant : "")]
         if (doc.getIn(path) !== row.mb) {
             doc.setIn(path, row.mb)
             changed = true
         }
-        if (mode === "no-cache" && doc.deleteIn(prior)) changed = true
     }
     const mapping: unknown = doc.get(field, true)
     return { block: changed ? stringify({ [field]: mapping }, { lineWidth: 0 }) : undefined, skipped }
-}
-
-// During a release the CLI can still use an HFS that accepts only scalar budgets.
-const supportsModes = (): boolean => {
-    const root = dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json"))
-    const schema = join(root, "runtime/modules/schemas/application-stacks.schema.yaml")
-    if (!existsSync(schema)) return false
-    const doc = parseDocument(readFileSync(schema, "utf8"))
-    return !doc.errors.length && doc.hasIn(["properties", field, "additionalProperties", "oneOf", 1, "additionalProperties", "properties", "cache"])
 }
 
 /** The root of the project `cwd` lies in: the nearest folder with a repository or a stacks declaration; undefined outside one. */
@@ -323,14 +300,13 @@ export const syncBudgets = (cwd: string): void => {
     const root = process.env[parentKey] === undefined ? projectRoot(cwd) : undefined
     if (root === undefined) return
     const file = declarationOf(root)
-    if (!existsSync(file) || !lstatSync(file).isFile() || lstatSync(dirname(file)).isSymbolicLink() || !supportsModes()) return
+    if (!existsSync(file) || !lstatSync(file).isFile() || lstatSync(dirname(file)).isSymbolicLink()) return
     const branch = captureGitSync(["branch", "--show-current"], dirname(file))
     if (branch.exitCode !== 0 || !/^(?:lane|codex)\//u.test(branch.stdout)) return
     withCore((db) => {
         const source = declaration(file)
         if (!source) return
         const { text, node, doc } = source
-        ensure(db)
         const project = projectIdFor(db, root)
         // The figure of a stopped smoke is a first estimate of this host, never a budget other checkouts seed from.
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? AND partial IS NOT 1 ORDER BY job").all(project)
@@ -420,6 +396,6 @@ export const recordSample = (db: DatabaseSync, rules: HeavyRules, demand: Demand
     db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), sample.kind, JSON.stringify({ ...sample, ...(next === undefined ? {} : { nextMb: next }) }))
 }
 
-/** Recent local runs, newest first; rows older copies wrote may lack any field. */
-export const memorySamples = (limit = 12): (Partial<MemorySample> & Pick<MemorySample, "kind" | "folder" | "estimateMb" | "reservedMb" | "peakMb" | "exitCode"> & { readonly at: string })[] =>
+/** Recent local runs, newest first. */
+export const memorySamples = (limit = 12): (MemorySample & { readonly at: string })[] =>
     withCore((db) => db.prepare("SELECT at, data_json FROM host_events WHERE kind = 'heavy-memory' ORDER BY rowid DESC LIMIT ?").all(limit).map((row) => ({ at: String(row.at), ...JSON.parse(String(row.data_json)) as MemorySample })))

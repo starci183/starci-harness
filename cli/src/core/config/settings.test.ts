@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { setSetting } from "./settings.js"
 import { readHeavyRules } from "./runtime-config.js"
-import { loadSlotRules } from "../resources/slots.js"
+import { loadLaneRules } from "../resources/lanes.js"
 import { locateInfra } from "./infra.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
@@ -23,7 +23,7 @@ void test("config reads shipped settings, writes sparse private overrides and re
         assert.equal(initial.pageLimitMb, 0)
         assert.deepEqual(initial.smoke, { minFreeMb: 8192, maxSeconds: 180, margin: 1.5, kinds: ["tsc", "eslint", "test", "build"] })
         assert.equal(initial.workload.eslint?.perFileMb, 0.75)
-        assert.equal(loadSlotRules().kinds.gate?.count, 3)
+        assert.equal(loadLaneRules().reap?.graceMinutes, 10)
         assert.ok(!existsSync(join(root, ".config")))
         const written = setSetting("heavy.pageLimitMb", 2, tree)
         assert.ok(written.file.startsWith(root))

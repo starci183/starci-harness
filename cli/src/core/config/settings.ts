@@ -7,10 +7,9 @@ import { dirname, join } from "node:path"
 import { isMap, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
-import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
 import { locateInfra } from "./infra.js"
-import { loadSlotRules } from "../resources/slots.js"
+import { loadLaneRules } from "../resources/lanes.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { loadUat } from "../testing/uat.js"
 import { loadVpsPolicy } from "../infra/policy.js"
@@ -22,13 +21,12 @@ import { loadHotfixRules } from "../hotfix/rules.js"
  * A file of the tree lies where TREE_FILES says; the others are a tracked default under a private override in .config/.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: () => loadTelegram(),
     vps: (dir) => loadVpsPolicy(dir),
-    slots: () => loadSlotRules(),
+    lanes: () => loadLaneRules(),
     hotfix: (dir) => loadHotfixRules(dir),
 }
 
@@ -84,7 +82,7 @@ export const settingsFileOf = (name: string): string => {
     return file
 }
 
-const privateFiles = new Map(["slots", "retention", "heavy", "telegram"].map((file) => [file, `${file}.yaml`] as const))
+const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file, `${file}.yaml`] as const))
 
 /** Each file of the tree: its folder below the root, and its path in that folder. */
 const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {

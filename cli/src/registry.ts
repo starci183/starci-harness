@@ -91,11 +91,8 @@ import { laneCiWatchVerb } from "./core/lane/ci-watch.js"
 import { laneGateVerb } from "./core/lane/gate.js"
 import { laneBatchVerb } from "./core/lane/batch.js"
 import { hotfixAbortVerb, hotfixLandVerb } from "./core/hotfix/hotfix.js"
-import { slotPruneVerb } from "./core/slot/prune.js"
-import { slotReleaseVerb } from "./core/slot/release.js"
-import { slotKillVerb } from "./core/slot/kill.js"
-import { slotRunVerb } from "./core/slot/run.js"
-import { slotTakeVerb } from "./core/slot/take.js"
+import { laneKillVerb } from "./command/lane/kill.js"
+import { laneLockVerb } from "./command/lane/lock.js"
 import { appLookVerb } from "./core/gallery/look.js"
 import { galleryShootVerb } from "./core/gallery/shoot.js"
 import type { AnyVerb, TreeKind } from "./shared/verb.js"
@@ -205,11 +202,8 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     laneBatchVerb,
     hotfixLandVerb,
     hotfixAbortVerb,
-    slotTakeVerb,
-    slotReleaseVerb,
-    slotPruneVerb,
-    slotKillVerb,
-    slotRunVerb,
+    laneLockVerb,
+    laneKillVerb,
     appLookVerb,
     galleryShootVerb,
     laneRemoveVerb,

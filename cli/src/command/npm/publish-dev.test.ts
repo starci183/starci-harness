@@ -170,7 +170,7 @@ void test("writing devSync.local round-trips settings.yaml: laneBatch, comments,
     try {
         const file = join(folder, ".config", "settings.yaml")
         mkdirSync(join(folder, ".config"), { recursive: true })
-        const laneBatch = "  laneBatch:\n    enabled: true # owner turned it on\n    maxLanes: 6\n    maxParallelGates: 3\n"
+        const laneBatch = "  laneBatch:\n    enabled: true # owner turned it on\n    maxLanes: 6\n"
         const tail = "ciWatch:\n  notifySession: 0f2c-session\n"
         writeFileSync(file, `# my own header\nschema: starci/machines\nmachines: {}\ndevSync:\n  afterLand: true\n  local:\n    - "@starci/hfs@6.17.9-dev.9"\n${laneBatch}  futureKey: kept\n${tail}`)
         writeDevSyncLocal(file, ["@starci/grammar@0.55.1-dev.1"])
@@ -181,7 +181,7 @@ void test("writing devSync.local round-trips settings.yaml: laneBatch, comments,
         assert.ok(after.endsWith(tail))
         assert.doesNotMatch(after, /debounceSeconds|landInto|stallMinutes/u, "no default is written into the file")
         assert.deepEqual(loadDevSettings(file).devSync.local, ["@starci/grammar@0.55.1-dev.1"])
-        assert.deepEqual(loadDevSettings(file).devSync.laneBatch, { enabled: true, maxLanes: 6, maxParallelGates: 3 })
+        assert.deepEqual(loadDevSettings(file).devSync.laneBatch, { enabled: true, maxLanes: 6 })
     } finally {
         rmSync(folder, { recursive: true, force: true })
     }

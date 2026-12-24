@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
-import { existsSync, lstatSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { join, posix, resolve } from "node:path"
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { basename, dirname, join, posix, resolve } from "node:path"
 import { z } from "zod"
 import { installSatisfies } from "../dependencies/install-cache.js"
 import { inOrder } from "../../shared/sequential.js"
@@ -10,6 +11,7 @@ import { redactSecrets } from "../../shared/secrets.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { installHazard } from "../dependencies/install-guard.js"
 import { captureGit, git, nulPaths } from "../../shared/git.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
 import { cliPackageName } from "../version.js"
 
@@ -295,7 +297,7 @@ export const sourceDigestParts = async (root: string, relativeDir: string, split
     return parts
 }
 
-/** Where an install records the digest of the `file:` siblings it copied (fileCopiesDigest). */
+/** Where an install records the digest of the siblings it copied (fileCopiesDigest, installOnTree). */
 const FILE_COPIES_RECORD = ".starci-file-copies"
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -353,10 +355,64 @@ export const copiesStale = async (folder: string): Promise<{ readonly stale: boo
 }
 
 /**
+ * The packages of this checkout that its CLI installs from npm at another version than the tree holds: the CLI's lockfile names only versions npm serves, so it
+ * follows a package one release later (CONTRIB-20), and its source is written against the tree. Empty for every other folder.
+ */
+export const siblingsAhead = (folder: string): readonly LocalPackage[] => {
+    const root = dirname(folder)
+    if (basename(folder) !== "cli" || !isHarnessCheckout(root)) return []
+    const lock: unknown = JSON.parse(readFileSync(join(folder, "package-lock.json"), "utf8"))
+    const packages = isRecord(lock) && isRecord(lock.packages) ? lock.packages : {}
+    return Object.entries(packages).flatMap(([key, entry]) => {
+        const name = /^node_modules\/@starci\/([^/]+)$/u.exec(key)?.[1]
+        const sibling = join(root, "packages", name ?? "")
+        const file = join(sibling, "package.json")
+        if (name === undefined || !isRecord(entry) || !existsSync(file)) return []
+        const { version, scripts } = readManifest(file)
+        return version === undefined || version === entry.version ? [] : [{ name: `${SCOPE}${name}`, folder: sibling, version, builds: scripts?.build !== undefined }]
+    })
+}
+
+const npmStep = async (kind: "install" | "build", label: string, cwd: string, args: readonly string[]): Promise<ToolRun> => {
+    const run = asToolRun(await runHeavy({ kind, label, cwd, argv: ["npm", ...args] }))
+    if (run.exitCode !== 0) throw new Refusal("DEPS_BUILD_FAILED", `npm ${args[0] ?? ""} in ${cwd} failed:\n${tail(run.stdout, run.stderr)}`)
+    return run
+}
+
+/**
+ * Installs the CLI on the packages of its own checkout, as CI does (.github/actions/cli-install): its lockfile first, without the script that would build it on the
+ * older ones, then each package that is ahead, built and packed here, over the copy from npm. Installs nothing while both are as the last install recorded them.
+ */
+const installOnTree = async (pkg: Pick<LocalPackage, "name" | "folder">, ahead: readonly LocalPackage[]): Promise<void> => {
+    const root = dirname(pkg.folder)
+    const sources = await inOrder(ahead, async (one) => `${one.name}\0${await sourceDigest(root, `packages/${basename(one.folder)}`)}`)
+    const digest = sha256([sha256(readFileSync(join(pkg.folder, "package-lock.json"))), ...sources].join("\n"))
+    if (recordedCopies(pkg.folder) === digest) return
+    assertUnlinkedInstall(pkg.folder)
+    await npmStep("install", `npm ci ${pkg.name}`, pkg.folder, ["ci", "--ignore-scripts", "--no-audit", "--no-fund"])
+    const scratch = mkdtempSync(join(tmpdir(), "starci-cli-siblings-"))
+    try {
+        await inOrder(ahead, async (one) => {
+            await buildPackage(one)
+            await npmStep("build", `npm pack ${one.name}`, one.folder, ["pack", "--ignore-scripts", "--pack-destination", scratch])
+        })
+        await npmStep("install", `npm install ${ahead.map((one) => `${one.name}@${one.version}`).join(" ")} (this checkout's)`, pkg.folder, ["install", "--no-save", "--ignore-scripts", "--no-audit", "--no-fund", ...readdirSync(scratch).map((file) => join(scratch, file))])
+        writeFileSync(join(pkg.folder, "node_modules", FILE_COPIES_RECORD), `${digest}\n`)
+    } finally {
+        rmSync(scratch, { recursive: true, force: true })
+    }
+}
+
+/**
  * Installs a package folder's private dependencies when they are missing or stale, its `file:` copies included (`npm ci`, else `npm install`), and records the
  * digest of the copies it installed; refuses DEPS_INSTALL_LINKED before reinstalling a linked install.
  */
 export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">): Promise<void> => {
+    const ahead = siblingsAhead(pkg.folder)
+    if (ahead.length > 0) {
+        await installOnTree(pkg, ahead)
+        return
+    }
     const copies = await copiesStale(pkg.folder)
     if (!installStale(pkg.folder) && !copies.stale) return
     assertUnlinkedInstall(pkg.folder)

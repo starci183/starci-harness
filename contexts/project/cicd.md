@@ -128,8 +128,8 @@ a lint package, Jest, TypeScript), the sync-runner could warm the cache once, an
    so dev never receives a hand commit. A run that wrote nothing lands nothing and removes its worktree.
 4. **It terminates:** the landing marks the checkout for a sync, but a `chore(cache)` commit moves no pin and no lockfile, so that sync starts no warm lane. A lane that is
    already landing waits on the same dev lock; a conflict in the cache folder is resolved by discarding the lane's records and running again, never by merging them (a record is a function of its key).
-5. **What is not settled and keeps it unbuilt:** the lanes rules define no unattended lane (who owns its slot, what notifies the coordinator when its full run is red, how it
-   yields to a coordinator hotfix or a train that holds the dev lock), a full run takes 8 minutes and 2 of the 16 heavy slots at the moment two apps deploy, and a warm commit lands
+5. **What is not settled and keeps it unbuilt:** the lanes rules define no unattended lane (who owns it, what notifies the coordinator when its full run is red, how it
+   yields to a coordinator hotfix or a train that holds the dev lock), a full run takes 8 minutes and its memory at the moment two apps deploy, and a warm commit lands
    on every sync that moves a pin, so the coordinator's release trains would race it. The owner decides those, by CONTRIB-21, before the sync-runner starts lanes of its own.
 Until then the warm commit is made by the lane that needs it (`lane gate --push` runs the `app push` round, above) or by `starci app push` on a branch.
 
@@ -194,7 +194,6 @@ devSync:
   laneBatch:
     enabled: false        # true turns `starci lane batch` on; `lane gate --push --land` never reads it and is unchanged either way
     maxLanes: 10          # the most ready lanes one batch takes, oldest first
-    maxParallelGates: 2   # the most gates of one batch at once while it halves a red batch
 ```
 
 The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI older than the verb (an app's pinned `starci-harness`, an older
@@ -228,8 +227,8 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    without it the same way (each lane merged with its trailer, the version step recomputed once by the pin raise over the lanes that stay, the
    contexts regenerated), re-checked by `recheckMoved` and pushed. Only when every lane conflicts does nothing land: the group is reported
    `not-landed` with `LANE_LAND_CONFLICT` naming each lane and its files, never dropped in silence. A dropped lane stays pushed for the next batch
-   once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, at most
-   `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
+   once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, side by side,
+   until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
    green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
 5. **Clean as it goes.** Each group's worktree is removed as soon as nothing needs it, never all at the end: a red or unjudged group right after its
    gate (its halves are merged and gated in worktrees of their own), a green group the search holds once the search ends, a green group once it has

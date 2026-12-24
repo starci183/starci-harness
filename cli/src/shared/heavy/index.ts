@@ -11,6 +11,8 @@ import { listProcesses } from "../process-table.js"
 import { withCore } from "../state/store.js"
 import { oomNote, ranOutOfHeap, sizedArgv, testRunEnv, withHeap } from "./child.js"
 import type { ChildLimits } from "./child.js"
+import { idleNote, watchWork } from "./deadline.js"
+import type { WorkWatch } from "./deadline.js"
 import { asksDaemon, demandFor, programOf, recordSample } from "./figure.js"
 import type { Demand, MemorySample } from "./figure.js"
 import { heavyPorts, ledgerHost, liveMachine, thisProcess } from "./host.js"
@@ -22,14 +24,14 @@ import type { Admitted, Booking } from "./pool.js"
 import { HEAVY_PRIORITY, heapFor, kindTimeoutMs, machineWorkers, plannedMb, smokeFreeMb, testRunSizing } from "./rules.js"
 import type { HeavyRules } from "./rules.js"
 import { followServer, serverBooking } from "./server.js"
-import { firstRun, smokeBar, smokeBookingMb, watchFloor, watchSmoke } from "./smoke.js"
+import { firstRun, smokeBar, smokeBookingMb, stopTree, watchFloor, watchSmoke } from "./smoke.js"
 import type { FirstRun, SmokeStop, SmokeWatch } from "./smoke.js"
 import { SMOKE_LIMIT, TIMED_OUT } from "./types.js"
-import type { CoordinatorKind, Figure, Kind, Ledger, RunEnd, RunLog, RunRequest, RunResult } from "./types.js"
+import type { CoordinatorKind, Figure, Kind, Ledger, PlannedStep, RunEnd, RunLog, RunRequest, RunResult } from "./types.js"
 import { estimateMb, inputsOf } from "./workload.js"
 
 export { COORDINATOR_KINDS, RUN_KINDS, SMOKE_KINDS, SMOKE_LIMIT, TIMED_OUT } from "./types.js"
-export type { CoordinatorKind, EndState, Figure, FigureSource, Kind, Ledger, RunEnd, RunLog, RunProcess, RunRequest, RunResult, RunStart, State } from "./types.js"
+export type { CoordinatorKind, EndState, Figure, FigureSource, Kind, Ledger, PlannedStep, RunEnd, RunLog, RunProcess, RunRequest, RunResult, RunStart, State } from "./types.js"
 
 /**
  * The one door for heavy work: every compiler, linter, test run, build, install and container of the CLI goes through `run` and no other (the heavy-sites check
@@ -49,7 +51,7 @@ export interface DoorHost {
     readonly tidy: () => Promise<void>
 }
 
-/** Rows are swept against one listing of the processes, taken without blocking: asking the OS about them one by one costs a process each. */
+/** Rows are swept against one listing of the processes, taken without blocking. */
 const tidyStore = async (): Promise<void> => {
     const host = ledgerHost()
     const rows = await listProcesses()
@@ -80,11 +82,8 @@ const liveDoor = (): DoorHost => {
     }
 }
 
-/** The rows this process runs under, outermost first: runs, and the pool rows of older CLI copies. */
+/** The runs this process runs under, outermost first. */
 const parentsOf = (): string[] => (allocation.getStore() ?? process.env[parentKey] ?? "").split(",").filter((id) => id !== "")
-
-/** The run among them that is the direct parent; an older copy's id is no row of `runs`. */
-const parentRun = (parents: readonly string[]): string | undefined => parents.filter((id) => /^[0-9a-f]{16}$/u.test(id)).at(-1)
 
 /** SQLite's codes for a store that cannot be written or opened, and the file system's for its folder. */
 const UNWRITABLE_SQLITE: ReadonlySet<unknown> = new Set([8, 14])
@@ -138,19 +137,6 @@ const prepare = (machine: Machine, request: RunRequest, stored: boolean): Prepar
     return { request, rules, program, demand, limits: { heapMb, test }, figure: { mb: demand?.estimateMb ?? fallback, source: demand?.source ?? "cap" }, capMb }
 }
 
-/** The same run with the workers it was given in place of those it was planned with, and the figure it teaches: that of a run of that many. */
-const withWorkers = (prepared: Prepared, workers: number): Prepared => {
-    const { request, rules, demand, limits } = prepared
-    if (limits.test === undefined || limits.test.workers === workers) return prepared
-    const { parentMb, workerMb } = limits.test
-    const { kind, label, cwd, workloadDir, cacheMode } = request
-    return {
-        ...prepared,
-        limits: { ...limits, test: { parentMb, workerMb, workers, holdMb: parentMb + workerMb * workers } },
-        demand: demand === undefined ? undefined : demandFor({ cwd: workloadDir ?? cwd, kind, label, fallback: parentMb + workerMb * workers, workers, mode: cacheMode }, rules.cold),
-    }
-}
-
 /** What one child came to. */
 interface Ended {
     readonly output: Pick<ToolRun, "stdout" | "stderr">
@@ -168,7 +154,7 @@ interface ChildRun {
     readonly freeMb: number
     readonly log?: RunLog | undefined
     readonly spawned?: ((pid: number) => void) | undefined
-    /** Whether its row was taken from under it (`starci slot kill`). */
+    /** Whether its row was taken from under it (`starci lane kill`). */
     readonly killed?: (() => boolean) | undefined
     /** Says what a first run measured whole met: the free commit under the floor, and over it again. Absent for any other run. */
     readonly whole?: ((line: string) => void) | undefined
@@ -179,33 +165,33 @@ interface ChildRun {
 /** How often a run says what it takes: each time is a commit of the host store, and those who wait for it to end judge by minutes. */
 const TAKEN_MS = 15_000
 
-/** How far past a smoke's limit the deadline of its child lies: the watch stops it, the deadline only makes the child lead its process group (POSIX). */
-const SMOKE_SLACK_MS = 60_000
-
 const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; readonly measured: { readonly peakMb: number | null; readonly treeMb: number | null; readonly samples: number; readonly processes: number }; readonly elapsedMs: number }> => {
     const { host, prepared, parents, smoking, log } = given
     const { request, rules, limits, program } = prepared
     const inherited = request.env?.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? ""
     const heaps = limits.test === undefined ? { NODE_OPTIONS: withHeap(inherited, limits.heapMb) } : testRunEnv(limits.test, inherited)
-    const probe = host.probe(rules.sampleIntervalMs)
+    const probe = host.probe(rules.sampleSeconds * 1000)
     let watch: SmokeWatch | undefined
     let unwatch: (() => void) | undefined
-    const timeoutMs = request.timeoutMs ?? kindTimeoutMs(rules, request.kind) ?? (smoking ? rules.smoke.maxSeconds * 1000 + SMOKE_SLACK_MS : undefined)
+    let idle: WorkWatch | undefined
+    const budgetMs = request.timeoutMs ?? kindTimeoutMs(rules, request.kind)
     const options: RunOptions = {
         env: { ...request.env, ...heaps, [parentKey]: parents.join(",") },
         priority: HEAVY_PRIORITY,
         ...(request.baseEnv === undefined ? {} : { baseEnv: request.baseEnv }),
         ...(request.input === undefined ? {} : { input: request.input }),
         ...(request.maxOutputBytes === undefined ? {} : { captureBytes: request.maxOutputBytes }),
-        ...(timeoutMs === undefined ? {} : { timeoutMs }),
+        group: smoking || budgetMs !== undefined,
         onSpawn: (pid) => {
             probe.start(pid)
+            if (budgetMs !== undefined) idle = watchWork(budgetMs, rules.sampleSeconds * 1000, probe, () => { stopTree(pid) })
             if (smoking) watch = watchSmoke(pid, rules, host.machine.watchCommitMb)
             if (given.whole !== undefined) unwatch = watchFloor(rules, host.machine.watchCommitMb, given.whole)
             given.spawned?.(pid)
             request.onSpawn?.(pid)
         },
         onData: (chunk, stream) => {
+            idle?.output()
             if (request.privateOutput !== true) log?.output(chunk, stream)
             request.onOutput?.(chunk, stream)
         },
@@ -221,8 +207,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     try {
         const ran = await host.capture(sizedArgv(request, limits.test), request.cwd, options)
         output = { stdout: ran.stdout, stderr: ran.stderr }
-        if (ran.timedOut) end = { state: "stopped", exitCode: null, reason: TIMED_OUT }
-        else end = ran.exitCode === 0 ? { state: "passed", exitCode: 0 } : { state: "failed", exitCode: ran.exitCode, reason: `exit ${String(ran.exitCode)}` }
+        end = ran.exitCode === 0 ? { state: "passed", exitCode: 0 } : { state: "failed", exitCode: ran.exitCode, reason: `exit ${String(ran.exitCode)}` }
     } catch (error: unknown) {
         if (error instanceof ToolIncomplete) {
             // The capture was not whole. What was read goes back with the reason: a heap abort names itself there, and the caller may split its work for it.
@@ -236,13 +221,17 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     }
     const smoke = watch?.stopped()
     watch?.end()
+    idle?.end()
     unwatch?.()
     clearInterval(telling)
     const elapsedMs = Date.now() - before
     const tree = probe.finish()
     if (end.state === "failed" && wasInterrupted()) end = { state: "stopped", exitCode: null, reason: INTERRUPTED }
     else if (smoke !== undefined) end = smoke === "time" ? { state: "measured", exitCode: null, reason: SMOKE_LIMIT } : { state: "stopped", exitCode: null, reason: "the free commit fell under commitFloorMb" }
-    else if (end.state === "failed" && failedToStart === undefined && given.killed?.() === true) end = { state: "stopped", exitCode: null, reason: "killed" }
+    else if (end.state === "failed" && budgetMs !== undefined && idle?.stopped() === true) {
+        end = { state: "stopped", exitCode: null, reason: TIMED_OUT }
+        output = { stdout: output.stdout, stderr: `${output.stderr}${output.stderr === "" ? "" : "\n"}${idleNote(budgetMs)}` }
+    } else if (end.state === "failed" && failedToStart === undefined && given.killed?.() === true) end = { state: "stopped", exitCode: null, reason: "killed" }
     // Read from outside its client, or not at all: what a client that only asks a daemon takes says nothing of the work.
     const outside = request.containerPeakMb !== undefined && failedToStart === undefined ? await request.containerPeakMb().catch(() => null) : null
     const peakMb = request.containerPeakMb !== undefined ? outside : asksDaemon(program) ? null : (tree.peak ?? null)
@@ -254,14 +243,15 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
 export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boolean = hasStore): Promise<RunResult> => {
     heavyPorts().guard(asked.kind, asked.cwd)
     const { machine, ledger } = host
+    await machine.look()
     const parents = parentsOf()
-    const request: RunRequest = { ...asked, parentId: asked.parentId ?? parentRun(parents) }
+    const request: RunRequest = { ...asked, parentId: asked.parentId ?? parents.at(-1) }
     const shared = stored()
     const prepared = prepare(machine, request, shared)
     const { rules, demand, limits, capMb } = prepared
     const queuedAt = new Date().toISOString()
-    const answer = (id: string, startedAt: string | null, { output, end }: Pick<Ended, "output" | "end">, workers = limits.test?.workers): RunResult => ({
-        id, ...output, state: end.state, exitCode: end.exitCode, peakMb: end.peakMb, reason: end.reason, queuedAt, startedAt, endedAt: new Date().toISOString(), workers,
+    const answer = (id: string, startedAt: string | null, { output, end }: Pick<Ended, "output" | "end">): RunResult => ({
+        id, ...output, state: end.state, exitCode: end.exitCode, peakMb: end.peakMb, reason: end.reason, queuedAt, startedAt, endedAt: new Date().toISOString(), workers: limits.test?.workers,
     })
     const bar = request.smokeOnly === true ? (machine.ci ? "a CI job has nothing to measure for" : smokeBar(request, rules)) : undefined
     if (bar !== undefined) throw new Refusal("RUN_SMOKE_REFUSED", `${request.label} cannot be smoked: ${bar}`)
@@ -289,7 +279,7 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
                 log.event("error", `${request.label}: its end was not recorded: ${error instanceof Error ? error.message : String(error)}`)
             }
         }
-        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, cores: limits.test?.workers ?? 1, parents, priority: request.priority }
+        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, parents, priority: request.priority }
         let admitted: Admitted
         try {
             admitted = await acquire(machine, booking, thisProcess(), { ...(first === undefined ? {} : { smokeAtMb: smokeFreeMb(rules, machine.totalMb) }), say: (line) => { log.event("info", line) } })
@@ -302,16 +292,14 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const whole = admitted.smoke && first === "whole"
         const startedAt = new Date().toISOString()
         const { reservedMb, freeMb } = admitted
-        // A test run is given the cores that were free: fewer workers than it was planned with, and its peak is then that of the smaller run.
-        const workers = limits.test === undefined ? undefined : admitted.cores
-        const given = limits.test === undefined || workers === undefined ? prepared : withWorkers(prepared, workers)
+        const workers = limits.test?.workers
         log.event("info", smoking ? `${request.label}: smoke, at most ${String(rules.smoke.maxSeconds)} s` : `${request.label}: ${whole ? "first run, started ahead of the queue and measured to its end" : "started"}`, { reservedMb, figure: figure.source })
         let unfollow = (): void => undefined
         let ran: Awaited<ReturnType<typeof runChild>>
         try {
             request.onStart?.({ startedAt, reservedMb, workers })
             ran = await runChild({
-                host, prepared: given, parents: [...parents, id], smoking, freeMb, log,
+                host, prepared, parents: [...parents, id], smoking, freeMb, log,
                 killed: () => !holds(id),
                 whole: whole ? (line) => { log.event("info", `${request.label}: ${line}`) } : undefined,
                 // A server's booking follows what it takes already, and a container's memory is not its client's.
@@ -342,7 +330,7 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const inputs = inputsOf(rules, request.kind, request.workloadDir ?? request.cwd)
         const delta = measured.peakMb === null ? null : measured.peakMb - figure.mb
         const sample: MemorySample = {
-            runId: id, ...(request.parentId === undefined ? {} : { parentRunId: request.parentId }), ...(given.demand === undefined ? {} : { projectId: given.demand.project, job: given.demand.key }),
+            runId: id, ...(request.parentId === undefined ? {} : { parentRunId: request.parentId }), ...(demand === undefined ? {} : { projectId: demand.project, job: demand.key }),
             kind: request.kind, folder: basename(request.workloadDir ?? request.cwd), cacheMode: request.cacheMode ?? "no-cache", inputs, workers: workers ?? null,
             source: figure.source, ...(request.kind === "test" ? {} : { sourceEstimateMb: estimateMb(rules, request.kind, inputs) }), estimateMb: figure.mb, reservedMb,
             peakMb: measured.peakMb, deltaMb: delta, deltaPercent: delta === null ? null : Math.round((1000 * delta) / figure.mb) / 10,
@@ -350,11 +338,11 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
             measurement: measured.peakMb === null ? "unmeasured" : outside ? "cgroup-peak" : "tree-rss", ...(smoking ? { smoke: stop ?? "finished" } : {}),
         }
         const measurable = outside ? measured.peakMb !== null : !asksDaemon(prepared.program)
-        finish({ end }, ended.failedToStart === undefined ? (db) => { recordSample(db, rules, given.demand, sample, { success: end.exitCode === 0, heapMb: limits.heapMb, partialMb, measurable, outside }) } : undefined)
+        finish({ end }, ended.failedToStart === undefined ? (db) => { recordSample(db, rules, demand, sample, { success: end.exitCode === 0, heapMb: limits.heapMb, partialMb, measurable, outside }) } : undefined)
         const said = `${request.label}: ${end.state}${end.reason === undefined ? "" : ` (${end.reason})`}`
         log.event(end.state === "passed" || end.state === "measured" ? "info" : "error", said, { peakMb: end.peakMb, seconds: Math.round(elapsedMs / 1000) })
         if (ended.failedToStart !== undefined) throw ended.failedToStart
-        if (stop === undefined || request.smokeOnly === true) return answer(id, startedAt, { output, end }, workers)
+        if (stop === undefined || request.smokeOnly === true) return answer(id, startedAt, { output, end })
         // Stopped part way: it goes back to the queue and runs for real, booked at its peak so far with the margin.
         return pass(partialMb === undefined ? figure : { mb: partialMb, source: "partial" }, undefined, id)
     }
@@ -382,6 +370,8 @@ export interface Coordination {
     readonly lane?: string | undefined
     /** The MiB it books for work it still does in its own process; absent for a true coordinator, which takes nothing from the pool and never waits for it. */
     readonly ownMb?: number | undefined
+    /** The work is done by processes it starts itself (a browser), so the whole tree is what it takes. */
+    readonly tree?: boolean | undefined
 }
 
 /** What a verb's answer says of its end: the exit code it names, 1 when it says it is not ok, else 0. */
@@ -393,7 +383,7 @@ const exitOf = (value: unknown): number => {
 }
 
 /** `coordinate` on the given seams. */
-export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coordination, work: () => Promise<T>): Promise<T> => {
+export const coordinateOn = async <T>(host: DoorHost, { ownMb, tree = false, ...asked }: Coordination, work: () => Promise<T>): Promise<T> => {
     const { machine, ledger } = host
     const parents = parentsOf()
     // The row is a record. A store that cannot take it (a read-only job container, a full disk) never fails the verb.
@@ -404,7 +394,7 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
             return undefined
         }
     }
-    const opening = { ...asked, parentId: parentRun(parents) }
+    const opening = { ...asked, parentId: parents.at(-1) }
     const under = <V>(id: string | undefined, inside: () => Promise<V>): Promise<V> => (id === undefined ? inside() : allocation.run([...parents, id].join(","), inside))
     const judged = async (id: string | undefined, inside: () => Promise<T>, close: (end: RunEnd) => void): Promise<T> => {
         try {
@@ -434,28 +424,28 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
     const log = host.log(id, asked.kind)
     let admitted: Admitted
     try {
-        admitted = await acquire(machine, { id, projectId: demand?.project ?? null, kind: asked.kind, label: asked.label, cwd: asked.cwd, mb: figure.mb, cores: 1, parents }, thisProcess(), { say: (line) => { log.event("info", line) } })
+        admitted = await acquire(machine, { id, projectId: demand?.project ?? null, kind: asked.kind, label: asked.label, cwd: asked.cwd, mb: figure.mb, parents }, thisProcess(), { say: (line) => { log.event("info", line) } })
     } catch (error: unknown) {
         log.close()
         recorded(() => ledger.finish(id, { state: "stopped", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) }))
         throw error
     }
     recorded(() => ledger.start(id))
-    const probe = host.probe(rules.sampleIntervalMs)
+    const probe = host.probe(rules.sampleSeconds * 1000)
     // Its process is measured once: a check nested in another verb's process shares that one's RSS.
-    if (parents.length === 0) probe.start(process.pid)
+    if (tree || parents.length === 0) probe.start(process.pid)
     const before = Date.now()
     try {
         return await judged(id, work, (end) => {
             const seen = probe.finish()
-            const peakMb = seen.rootPeak ?? null
+            const peakMb = (tree ? seen.peak : seen.rootPeak) ?? null
             const delta = peakMb === null ? null : peakMb - figure.mb
             const sample: MemorySample = {
                 runId: id, ...(opening.parentId === undefined ? {} : { parentRunId: opening.parentId }), ...(demand === undefined ? {} : { projectId: demand.project, job: demand.key }),
                 kind: asked.kind, folder: basename(asked.cwd), cacheMode: "no-cache", inputs: { files: 0, bytes: 0, lockBytes: 0 }, workers: null, source: figure.source, estimateMb: figure.mb, reservedMb: admitted.reservedMb,
                 peakMb, deltaMb: delta, deltaPercent: delta === null ? null : Math.round((1000 * delta) / figure.mb) / 10, elapsedMs: Date.now() - before, exitCode: end.exitCode,
                 failed: end.state !== "passed", oom: false, samples: seen.samples, processesAtPeak: seen.processes, hostTreeMb: seen.peak ?? null, scope: parents.length > 0 ? "nested" : seen.shared === true ? "shared" : "coordinator",
-                measurement: peakMb === null ? "unmeasured" : "root-rss",
+                measurement: peakMb === null ? "unmeasured" : tree ? "tree-rss" : "root-rss",
             }
             log.close()
             recorded(() => ledger.finish(id, { ...end, peakMb }, (db) => { recordSample(db, rules, demand, sample, { success: end.state === "passed", heapMb: ownMb, measurable: peakMb !== null, outside: false }) }))
@@ -463,6 +453,15 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
     } finally {
         release(id)
     }
+}
+
+/** Writes the steps an orchestrator is about to run into the log of its own row, the run this process is in. */
+export const recordPlan = (steps: readonly PlannedStep[]): void => {
+    const id = parentsOf().at(-1)
+    if (id === undefined) return
+    const log = runLogOn({ runtimeDir: ledgerHost().runtimeDir, silent: true }, id, "task")
+    log.plan(steps)
+    log.close()
 }
 
 /** Runs a verb that calls other runs under a row of its own (mode `coordinator`), so that their `parent_id` points at a real one. */

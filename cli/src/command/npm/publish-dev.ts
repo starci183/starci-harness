@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { hostname, tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { takeLiveLock } from "../../core/resources/slots.js"
+import { takeLiveLock } from "../../core/resources/lanes.js"
 import { inOrder } from "../../shared/sequential.js"
 import { loadDevSettings, machinesFile, writeDevSyncLocal } from "../../core/services/machines.js"
 import { Refusal } from "../../shared/errors.js"
@@ -15,7 +15,8 @@ import type { WorkspacePackage } from "../../shared/workspace.js"
 import { affectedBy } from "../../core/release/affected.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { NPMJS_FLAGS } from "../../shared/local-refs.js"
-import { ensureRegistry, PORT, registryFolder, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
+import { ensureRegistry, PORT, registryFlags, registryFolder, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
+import { assertCliLoads, CLI_DIR } from "../../core/deps/pack-loads.js"
 import { packStamped } from "../../core/deps/pack-stamped.js"
 import type { EntryEdit } from "../../core/deps/pack-stamped.js"
 import { parseRequested } from "./install-local.js"
@@ -36,8 +37,6 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
 
 /** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */
 const CLI_TREES = ["contexts/", "infra/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
-
-const CLI_DIR = "cli"
 
 /** A package of the dev line: published to npm by a release, never private, a folder under packages/ or the CLI. */
 export const shipsOnDevLine = (pkg: Pick<WorkspacePackage, "private" | "relativeDir">): boolean => !pkg.private && (pkg.relativeDir.startsWith("packages/") || pkg.relativeDir === CLI_DIR)
@@ -394,6 +393,7 @@ const publishDevCopy = async (root: string, pkg: WorkspacePackage, row: DevRow, 
     const scratch = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
         const tarball = await packStamped({ pkg, root, scratch, name: `${row.version}.tgz`, edit, entries })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: registryFlags(PORT) })
         await publishLocalTarball({ tarball, dir: pkg.dir, name: row.package, version: row.version, port: PORT, npmrc, scratch })
     } finally {
         rmSync(scratch, { recursive: true, force: true })

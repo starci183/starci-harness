@@ -20,10 +20,9 @@ export const git = (cwd: string, ...args: string[]): string => {
 /**
  * Install a package-resolution wrapper so the rendered hook runs the actual bundled gate in a disposable Git repository, beside a
  * stand-in for the harness's `starci app check --env prod --level full|dev --push-refs <the hook's stdin>`: the CLI's deps gate (off when `depsMode` is off, except
- * for a push judged as main at the full level), then the check. It exits with `depsExit`, else `freshExit`. Its `starci lane into` prints `landInto`, the integration branch the lanes land into; without it the stand-in
- * refuses the verb, as a CLI older than it does.
+ * for a push judged as main at the full level), then the check. It exits with `depsExit`, else `freshExit`. Its `starci lane into` prints `landInto`, the integration branch the lanes land into.
  */
-export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, freshExit = 0, depsMode = 'blocking', landInto }: { depsExit?: number; freshExit?: number; depsMode?: 'blocking' | 'off'; landInto?: string } = {}): PrePushRepository {
+export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, freshExit = 0, depsMode = 'blocking', landInto = 'dev' }: { depsExit?: number; freshExit?: number; depsMode?: 'blocking' | 'off'; landInto?: string } = {}): PrePushRepository {
   const root = mkdtemp(t, 'hfs-pre-push-');
   git(root, 'init', '-q', '-b', 'main');
   fs.writeFileSync(path.join(root, 'a.txt'), 'first');
@@ -48,7 +47,7 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
     `const deps = (always) => { if ('${depsMode}' === 'off' && !always) console.log('deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run'); else if (${depsExit} !== 0) { console.error('DEPS_PIN_UNPUBLISHED: stand-in'); process.exit(${depsExit}); } };`,
     `if (pushes('full')) { deps(process.env.STARCI_JUDGED_BRANCH === 'main'); console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', push gate: ' + (process.env.STARCI_PUSH_GATE || '(not set)') + ', level full'); if (${freshExit} !== 0) console.error('HFS_CHECK_CACHE_UNWARMED: stand-in'); process.exit(${freshExit}); }`,
     `if (pushes('dev')) { console.log('app check level dev, push refs: ' + args[7].split(/\\r?\\n/).join(' | ')); deps(false); process.exit(${freshExit}); }`,
-    `if (verb === 'lane into') { ${landInto === undefined ? 'process.exit(2);' : `console.log(${JSON.stringify(landInto)}); process.exit(0);`} }`,
+    `if (verb === 'lane into') { console.log(${JSON.stringify(landInto)}); process.exit(0); }`,
     'process.exit(2);',
     '',
   ].join('\n'));

@@ -102,12 +102,10 @@ export const devSyncSchema = z.object({
      * Optional, never defaulted, so a file without it parses, prints and is rewritten exactly as before.
      */
     laneBatch: z
-        .object({
+        .strictObject({
             enabled: z.boolean().default(false),
             /** The most ready lanes one batch takes (default 10). */
             maxLanes: z.number().int().min(1).default(10),
-            /** The most gates of one batch run at once while it halves a red batch (default 2). */
-            maxParallelGates: z.number().int().min(1).default(2),
         })
         .optional(),
 })
@@ -193,8 +191,18 @@ const builtCheckout = (): string | undefined => {
 export const machinesBase = (cwd: string = process.cwd()): string =>
     machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], infraDir: process.env.STARCI_INFRA_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
 
+/** What lies at `path`, or undefined. A path through a file holds nothing: Windows calls that no entry, Linux an error of its own. */
+const entryAt = (path: string): ReturnType<typeof lstatSync> => {
+    try {
+        return lstatSync(path, { throwIfNoEntry: false })
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOTDIR") return undefined
+        throw error
+    }
+}
+
 const regular = (path: string, kind: "directory" | "file"): boolean => {
-    const stat = lstatSync(path, { throwIfNoEntry: false })
+    const stat = entryAt(path)
     if (stat === undefined) return false
     if (kind === "directory" ? !stat.isDirectory() : !stat.isFile()) throw new Refusal("MACHINES_INVALID", `${path} must be a regular ${kind}, not a link`)
     return true
@@ -271,12 +279,11 @@ export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSync
 export interface LaneBatchSettings {
     readonly enabled: boolean
     readonly maxLanes: number
-    readonly maxParallelGates: number
 }
 
 export const laneBatchOf = (settings: DevSyncSettings): LaneBatchSettings => {
     const own = settings.laneBatch
-    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10, maxParallelGates: own?.maxParallelGates ?? 2 }
+    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10 }
 }
 
 /**

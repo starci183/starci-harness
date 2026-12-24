@@ -13,7 +13,7 @@ import type { ToolRun } from "../../shared/exec.js"
  * tagged image are never touched. A dry run lists; `execute` removes and logs every removal in `<lanes>/_docker-janitor.log`.
  */
 
-/** janitor.docker of .config/slots.yaml. */
+/** janitor.docker of .config/lanes.yaml. */
 export interface DockerJanitorRules {
     /** Build cache unused this many hours is pruned. */
     readonly buildCacheHours: number

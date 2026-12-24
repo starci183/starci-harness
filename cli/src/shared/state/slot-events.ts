@@ -2,10 +2,10 @@ import type { DatabaseSync } from "node:sqlite"
 import { now } from "./ledger.js"
 import { withCore } from "./store.js"
 
-/** One event of a slot. */
+/** One event of a lock or of a row of the pool. */
 export interface SlotEvent {
     readonly action: "taken" | "released" | "reclaimed" | "killed"
-    /** The slot: `<kind> <n>` of a lane slot, `heavy <id>` of a heavy one, or a foreign lock file's path. */
+    /** What it happened to: the name of a lock, `heavy <id>` of a row of the pool. */
     readonly slot: string
     readonly holder?: string | null
     readonly pid?: number | null

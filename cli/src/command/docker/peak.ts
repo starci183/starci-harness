@@ -68,7 +68,8 @@ interface Sample {
 export const containerMeter = (compose: readonly string[], read: DockerRead, pace: Pace = PACE): Meter => {
     const seen = new Set<string>()
     let most = 0
-    let stopped = false
+    // The wait between two samples holds the process, since `peak` waits for the sampling to end; so ending it wakes the wait.
+    const ended = new AbortController()
     let sampling: Promise<void> = Promise.resolve()
 
     const sample = async (): Promise<Sample | null> => {
@@ -94,14 +95,14 @@ export const containerMeter = (compose: readonly string[], read: DockerRead, pac
             sampling = (async () => {
                 for (;;) {
                     await sample()
-                    if (stopped) return
-                    await delay(pace.everyMs, undefined, { ref: false })
+                    if (ended.signal.aborted) return
+                    await delay(pace.everyMs, undefined, { signal: ended.signal }).catch(() => undefined)
                 }
             })()
         },
-        stop: () => { stopped = true },
+        stop: () => { ended.abort() },
         peak: async () => {
-            stopped = true
+            ended.abort()
             await sampling
             const deadline = Date.now() + pace.settleMs
             let before = 0

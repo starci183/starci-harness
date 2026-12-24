@@ -1,4 +1,4 @@
-import { laneIfAny } from "../../core/slot/holder.js"
+import { laneIfAny } from "../../core/lane/holder.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import { dockerDown, dockerPorts } from "./docker.js"
@@ -13,7 +13,7 @@ export const dockerDownVerb = defineVerb({
     schema: "starci/docker-down",
     flags: {
         args: { kind: "rest", summary: "the options of docker compose and of down, then the services, after --" },
-        timeout: { kind: "string", summary: "seconds from its start before it is stopped" },
+        timeout: { kind: "string", summary: "seconds it may go without working (no processor time, no output) before it is stopped" },
     },
     run: async (context, flags) => {
         const words = readWords("down", flags.args)

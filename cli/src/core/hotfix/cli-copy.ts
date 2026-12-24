@@ -3,6 +3,7 @@ import { join, resolve } from "node:path"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { installPackage } from "../deps/packages.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
@@ -80,7 +81,9 @@ export const linkTarget = (path: string): string | undefined => {
 /** The seams of the rebuild, real by default; the specs hand in their own. */
 export interface CliCopyPorts {
     readonly git: (cwd: string, args: readonly string[]) => Promise<ToolRun>
-    readonly npm: (args: readonly string[], cwd: string, label: string, kind: "install" | "build") => Promise<ToolRun>
+    /** Installs the CLI of a copy on the packages of its own checkout; rejects with why it could not. */
+    readonly install: (folder: string) => Promise<void>
+    readonly build: (folder: string, label: string) => Promise<ToolRun>
     readonly built: (copy: string) => boolean
     readonly exists: (path: string) => boolean
     readonly repoint: (current: string, target: string) => void
@@ -88,7 +91,8 @@ export interface CliCopyPorts {
 
 export const realCliCopyPorts: CliCopyPorts = {
     git: (cwd, args) => (args[0] === "worktree" ? worktreeGit(cwd, args.slice(1)) : captureTool("git", [...args], cwd)),
-    npm: async (args, cwd, label, kind) => asToolRun(await runHeavy({ kind, label, cwd, argv: ["npm", ...args] })),
+    install: (folder) => installPackage({ name: "starci-harness", folder }),
+    build: async (cwd, label) => asToolRun(await runHeavy({ kind: "build", label, cwd, argv: ["npm", "run", "build"] })),
     built: (copy) => existsSync(join(copy, "cli", "dist", "main.js")),
     exists: existsSync,
     repoint,
@@ -97,7 +101,7 @@ export const realCliCopyPorts: CliCopyPorts = {
 const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-4).join(" ").slice(0, 400)
 
 /**
- * Builds the CLI copy of `sha` (a worktree of `root` under the lanes folder `dir`: `git worktree add --detach`, then `npm ci` and `npm run build` in its cli/) unless
+ * Builds the CLI copy of `sha` (a worktree of `root` under the lanes folder `dir`: `git worktree add --detach`, then in its cli/ the install on that commit's own packages and `npm run build`) unless
  * a built one is there, and repoints `_cli-current` to it. `files` are the hotfix's files: a hotfix that touches none of what the CLI is built from skips it.
  */
 export const rebuildCliCopy = async (given: { readonly root: string; readonly dir: string; readonly sha: string; readonly files: readonly string[]; readonly say: (line: string) => void }, ports: CliCopyPorts = realCliCopyPorts): Promise<CliCopy> => {
@@ -111,10 +115,9 @@ export const rebuildCliCopy = async (given: { readonly root: string; readonly di
                 const added = await ports.git(root, ["worktree", "add", "--detach", copy, sha])
                 if (added.exitCode !== 0) return { state: "failed", note: `git worktree add ${copy}: ${tail(added)}; _cli-current is unchanged` }
             }
-            say(`CLI copy: npm ci and npm run build in ${join(copy, "cli")}`)
-            const install = await ports.npm(["ci", "--no-audit", "--no-fund"], join(copy, "cli"), `hotfix ${cliCopyName(sha)}: npm ci`, "install")
-            if (install.exitCode !== 0) return { state: "failed", note: `npm ci exited ${String(install.exitCode)} in ${join(copy, "cli")}: ${tail(install)}; _cli-current is unchanged` }
-            const build = await ports.npm(["run", "build"], join(copy, "cli"), `hotfix ${cliCopyName(sha)}: build`, "build")
+            say(`CLI copy: install and npm run build in ${join(copy, "cli")}`)
+            await ports.install(join(copy, "cli"))
+            const build = await ports.build(join(copy, "cli"), `hotfix ${cliCopyName(sha)}: build`)
             if (build.exitCode !== 0) return { state: "failed", note: `npm run build exited ${String(build.exitCode)} in ${join(copy, "cli")}: ${tail(build)}; _cli-current is unchanged` }
         }
         ports.repoint(cliCurrent(dir), copy)

@@ -10,7 +10,7 @@ export const withCore = <T>(work: (db: DatabaseSync) => T, file?: string): T => 
     }
 }
 
-/** Reads the host store; with no core.sqlite yet nothing is created and `empty` is the answer. */
+/** Reads the host store; with no store yet nothing is created and `empty` is the answer. */
 export const readCore = <T>(work: (db: DatabaseSync) => T, empty: T): T => (existsSync(corePath()) ? withCore(work) : empty)
 
 /** A TEXT column as a string, null kept. */

@@ -3,8 +3,9 @@ import { join } from "node:path"
 import { installHazard } from "../../core/dependencies/install-guard.js"
 import { EXACT_VERSION } from "../../core/deps/dev-local.js"
 import { readManifest } from "../../core/deps/packages.js"
-import { loadSlotRules, slotRoot, withSlot } from "../../core/resources/slots.js"
-import { laneHolder } from "../../core/slot/holder.js"
+import { installLock, withLock } from "../../core/resources/locks.js"
+import { lanesRoot } from "../../core/resources/lanes.js"
+import { laneIfAny } from "../../core/lane/holder.js"
 import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { run } from "../../shared/heavy/index.js"
 import type { RunResult } from "../../shared/heavy/index.js"
@@ -18,17 +19,16 @@ import type { HandedOn } from "../../shared/outcome.js"
 /** What the install commands run through, so a spec drives them without a queue. */
 export interface NpmPorts {
     readonly run: typeof run
-    /** Holds one of the machine's npm slots (`.config/slots.yaml` kinds.npm) while `work` runs. */
-    readonly slot: <T>(work: () => Promise<T>) => Promise<T>
+    /** Holds the lock of the install of the folder `root` while `work` runs: two installs there would undo each other. */
+    readonly lock: <T>(root: string, work: () => Promise<T>) => Promise<T>
     readonly say: (line: string) => void
 }
 
-/** The lane, and the machine's npm slots, of the caller's folder. */
-export const npmPorts = async (context: VerbContext): Promise<NpmPorts & { readonly lane: string }> => {
-    const rules = loadSlotRules()
-    const lane = await laneHolder(context.cwd, undefined)
+/** The lane of the caller's folder, if it is in one, and what its installs run through. */
+export const npmPorts = async (context: VerbContext): Promise<NpmPorts & { readonly lane: string | undefined }> => {
+    const lane = await laneIfAny(context.cwd)
     const say = (line: string): void => { if (!context.json) process.stderr.write(`${line}\n`) }
-    return { lane, run, say, slot: (work) => withSlot(slotRoot(undefined, rules), rules, "npm", lane, { say }, work) }
+    return { lane, run, say, lock: (root, work) => withLock(lanesRoot(undefined), installLock(root), { lane, say }, work) }
 }
 
 /** A package of the registry by name, with an optional version, range or tag: never an option, a path, a URL or an alias. */
@@ -76,9 +76,9 @@ export const installPackages = async (given: { readonly dir: string; readonly pa
     if (bad.length > 0) throw new UsageError(`${bad.join(", ")}: name packages of the registry (left-pad, @scope/name, either with @<version>), never an option, a path or a URL`)
     if (!existsSync(join(dir, "package.json"))) throw new Refusal("NPM_NO_MANIFEST", `${dir} has no package.json: run it in the folder of the package, or name it with --cwd`)
     const root = installRoot(dir)
-    // Refused at once, not after a wait for a slot; and again inside it, since another worktree may have linked here meanwhile.
+    // Refused at once, not after a wait for the lock; and again under it, since another worktree may have linked here meanwhile.
     assertPrivate(root)
-    return ports.slot(async () => {
+    return ports.lock(root, async () => {
         assertNotRemoving(root)
         if (recoverAside(root)) ports.say("an install that was killed here left the old node_modules aside: it is put back")
         assertPrivate(root)
@@ -114,14 +114,14 @@ export const installPackages = async (given: { readonly dir: string; readonly pa
 /** `starci npm install <pkg...>`: adds packages at exact versions, in an install of the checkout's own. */
 export const npmInstallVerb = defineVerb({
     path: ["npm", "install"],
-    summary: "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); waits for an npm slot",
+    summary: "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); a second install of the same folder waits for the first",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/npm-install",
     flags: {
         packages: { kind: "rest", required: true, summary: "the packages, each with an optional @<version> (without one npm picks the latest and its exact number is written)" },
         dev: { kind: "boolean", summary: "add them to devDependencies" },
-        timeout: { kind: "string", summary: "seconds from its start before the install is stopped" },
+        timeout: { kind: "string", summary: "seconds the install may go without working (no processor time, no output) before it is stopped" },
     },
     run: async (context, flags) => {
         const ports = await npmPorts(context)

@@ -8,83 +8,52 @@ slot or landing script; every step that coordinates with other lanes is a verb.
 ## The lane's name and its folder
 
 - **Name.** Set `STARCI_LANE=<lane>`, or work on the branch `lane/<lane>`; every verb below reads it from there (`--lane` overrides).
-  A verb that cannot tell the lane refuses `SLOT_LANE_UNSET`, so no slot names a lane that does not exist.
-- **The lanes folder** (land status, the dev lock, run records, and the foreign slot lock files older copies left): `--dir`, else `STARCI_LANES_DIR`, else
-  `root` in `.config/slots.yaml` ([defaults](../../.config.example/slots.yaml)), else `<harness state>/slots`. The coordinator sets it once per host
-  with `starci config set slots.root <dir>`. The slots themselves are rows of the host store, the same from every folder.
+  A verb that cannot tell the lane refuses `LANE_UNSET`, so no lock names a lane that does not exist.
+- **The lanes folder** (land status, the dev lock and run records): `--dir`, else `STARCI_LANES_DIR`, else
+  `root` in `.config/lanes.yaml` ([defaults](../../.config.example/lanes.yaml)), else `<harness state>/lanes`. The coordinator sets it once per host
+  with `starci config set lanes.root <dir>`. The locks and the pool are rows of the host store, the same from every folder.
 - **The CLI** is the worktree's own, `node_modules/.bin/starci` after its install, so the judge is the harness the app pins. A
-  global or another checkout's CLI reports false pin drift. `HFS_CLI_HFS_SKEW` means reinstall, never `STARCI_ALLOW_CLI_SKEW`. A harness
+  global or another checkout's CLI reports false pin drift. `HFS_CLI_HFS_SKEW` refuses that run: reinstall, and use the app's own. A harness
   lane is gated by the CLI build the coordinator names (a `_cli-<sha>` worktree of the harness); `lane gate` warns at its start when that build
   lacks commits of dev that change cli/, infra/ or contexts/checks/, since it would judge by rules dev no longer holds.
 - **The hooks** of a new worktree are missing: `git worktree add` leaves out what git ignores, and the folder `core.hooksPath` names (husky's `.husky/_`) is
   generated. Git then skips every hook without a word, so a commit goes in unjudged. Run `starci lane hooks` right after `git worktree add`; it needs no
-  install. `npm run`, `npm exec`, `slot run`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
+  install. `npm run`, `npm exec`, `lane lock`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
 
-## Slots
+## Locks
 
-Every slot maps 1-1 to the OS process doing the work, is released the moment that work ends, and can be killed through, its whole process tree, as a last
-resort. Every slot of the host is a row of core.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
-"Machine-wide slots"), so the same slots are seen from a lane, the lanes folder or an app.
+**The only ceiling is memory.** Every compiler, linter, test run, build, install and container books its memory in one pool ([cli/README.md](../../cli/README.md) "Heavy-command governor") from
+what it took before, and starts when that much is free. No number holds one back: any number of lanes install, gate and shoot at once. The host sets the pool and its floors in `.config/heavy.yaml`
+([defaults](../../.config.example/heavy.yaml)). The gate itself books nothing; its steps do as they start. Early in each `lane gate`, a low disk warning lists removable landed worktrees and their
+removal commands and deletes nothing (`cli/src/core/resources/disk-warning.ts`).
 
-Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
-books memory in MiB for each compiler, linter, build, install or test run, from what the command took before, what the app declares or its kind's cap. A command nothing measured is smoked first: it
-starts at once to be measured and, stopped at its limit, runs again booked at what it took. The host sets the pool and its floors in `.config/heavy.yaml`
-([defaults](../../.config.example/heavy.yaml)). The gate itself books nothing. A gate acquires resources as its steps start. Running web and API servers
-hold no queue reservations.
+**A lock excludes, it never counts** ([cli/README.md](../../cli/README.md) "Locks"): one install per folder, one gate per lane, one user of the shared stack, one landing per repository.
 
-Lane slots coordinate installs (`npm`), checks and pushes (`gate`), shots and looks (`shoot`), and access to the shared stack
-and its checkout (`stack`). Each kind in `.config/slots.yaml` has a count. Some allow a burst when enough RAM is free.
-The host's `host.diskFloorMb` and `host.diskWarnMb` in `.config/settings.yaml` override the corresponding resource thresholds.
-A heavy command waits below the disk floor. Early in each `lane gate`, a low disk warning lists removable landed worktrees
-and their removal commands. The warning itself deletes nothing (`cli/src/core/resources/disk-warning.ts`).
-
-| verb | does |
+| command | does |
 |---|---|
-| `starci slot run <kind> -- <command...>` | holds a slot for exactly the command's life, recording this process and the command's own pid as its child; the `npm` kind is refused: `starci npm` takes those slots itself |
-| `starci slot take <kind> --pid <pid>` | holds a slot until released; `--pid` names the long-lived process it belongs to (in Git Bash, `$(cat /proc/$$/winpid)`) |
-| `starci slot prune [--execute]` | preview or apply the event and profile limits of [Core history](../../cli/README.md#core-history-limits), leaving live slots untouched |
-| `starci slot release <kind>` | releases the lane's own slots, each only once read and found to name the lane |
-| `starci slot release <kind\|all> --stale` | reclaims every slot whose holder is proven gone |
-| `starci slot kill <kind> <n> [--execute]`, `starci slot kill heavy <id> [--execute]` | the last resort: kills the process tree of the one process the slot maps to and frees the slot |
+| `starci lane lock stack -- <command...>` | holds the lock of the shared stack for exactly the command's life; it goes when the command ends or dies |
+| `starci lane kill <id> [--execute]` | the last resort: ends the process tree of one row, a heavy command or the holder of a lock, and drops the row |
 
-- **Prefer `slot run`.** A slot held by a command cannot outlive it; `slot take` is for a step that spans several commands.
-- **Release only your own.** A slot is removed only after it is read and names your lane; another lane's slot is never deleted by hand.
-- **Every slot records its process.** A row names the lane, the pid it lives as long as and that process's start, the host boot, the command and, once
-  spawned, the child doing the work. A take refuses (`SLOT_PID_REQUIRED`, `SLOT_START_UNKNOWN`) without a live pid whose start the OS reports; `slot take`
-  needs `--pid`. A script of an app never writes a `_npm-slot-*.lock` itself: it calls `starci npm ci`, `npm install`, `npm run` or `npm exec` ([cli/README.md](../../cli/README.md) "npm and docker").
-- **Released when the work ends.** A slot held by `slot run`, `lane gate`, `gallery shoot` or `app look` is deleted in a `finally`, on SIGINT, SIGBREAK, SIGHUP
-  and SIGTERM and on `process.exit`, step by step: `lane gate` takes its npm slot for the install and its gate slot for the check, never across steps. On
-  Windows a process killed outright (`taskkill /F`, `process.kill`, a dead parent) runs nothing: its row records its pid, and the next take or list reclaims it
-  as `dead` at once.
-- **Reclaim only on evidence.** A take, or `slot release --stale`, reclaims a slot only when its holder is proven gone: its pid is not alive, its pid runs a
-  process started at another time, or the host booted after it was taken. Each reclaim is logged with its evidence in `slot_events` of the host store.
-  Age is never evidence: a slot past its kind's `warnMinutes` is listed `old`, and the coordinator asks its holder.
-- **Kill by slot, as a last resort.** `slot kill <kind> <n>` (a lane slot: its holder's tree) and `slot kill heavy <id>` (the heavy command's tree, else its
-  holder's) print what they would kill; `--execute` kills it, frees the slot and logs the pid, child, command and evidence in `slot_events`. They refuse a free
-  slot, a pid that now runs another program (`SLOT_KILL_REUSED`) and a holder whose recorded start cannot be matched (`SLOT_KILL_UNPROVEN`); a holder already
-  dead is not killed, its slot is reclaimed. Kill only a slot whose work must stop; never one of a live lane you were not asked to stop.
-- **One slot per lane per kind.** `slot take`, `slot run` and `lane gate` return the slot the lane already holds when its process is the taker or one the taker
-  runs under, so a retried gate never takes a second one; while another live process of the lane holds it, the take waits.
-- **Foreign lock files.** A lock file in a lanes folder (`<root>/_npm-slot-1.lock` and the like), written by a CLI copy older than the store or by a script, is
-  foreign: never written, read in every lanes folder any CLI copy of the host was named (so from any working folder alike), honoured as holding its
-  number for every taker while its holder is not proven gone, listed with its path, released with its lane
-  and reclaimed on proof. A line with no pid (`<lane> <time>`) is reclaimable (`gone`) once its lane is proven gone: the process table is
-  read, and no process works inside the lane's worktree (its working folder or command line lies in it) or names the holder in its command line, and either no worktree
-  of the repositories under the lanes folder exists on disk whose folder is `<lane>` or which has `lane/<lane>` checked out (where the lanes folder holds no repository,
-  `_land-status/<lane>.json` saying `landed` stands in) or that worktree has no live process. A holder name ending in `-<pid>` whose pid is alive and started before
-  the lock keeps it held; a dead suffix pid proves nothing (a lane may be named `h-x-390`). Taken before this boot is `rebooted`. Otherwise the lock is held,
-  it is `not reclaimable: <why>` (the process that works there, or that nothing was read about its lane), and it is `old` past `warnMinutes`.
-- **A lane lets go of its slots.** `starci lane remove` releases every slot the lane holds, of any kind, as part of the removal (its dry run lists them;
-  `--dir` names the lanes folder whose foreign locks of the lane go too). Each release is logged in `slot_events`.
-- **Never hold a slot while you wait** for a review, an audit or another lane; take it for the run, then let it go.
+- **The other locks are not taken by hand.** `npm ci`, `npm install` and `lane gate` take theirs. A script of an app calls `starci npm ci`, `npm install`, `npm run` or `npm exec`
+  ([cli/README.md](../../cli/README.md) "npm and docker").
+- **A lock lives as long as its process**, and maps 1-1 to it. A holder that ended, failed or was signalled let it go; one that was killed outright is dropped by the next command, on evidence that
+  its process is gone. Age is no evidence, and there is nothing to prune or to release by hand.
+- **Read natively.** What runs and waits is `heavy_slots`, the locks are `lane_locks`, what happened to either is `slot_events`, all in the host store, the `.runtime/host-*.sqlite` of the main checkout of the harness that was written last; the
+  Monitor's machine page shows the same:
+  `sqlite3 -readonly host-<8 hex>.sqlite "SELECT id, state, label, weight, taken_mb, pid, child_pid, at FROM heavy_slots; SELECT id, lane, pid, command, taken_at FROM lane_locks"`.
+- **Kill by id, as a last resort.** A waiting command names the id of each row it waits for. `lane kill` prints what it would end; `--execute` ends it and logs the pid, the command and the evidence. It
+  refuses a pid that now runs another program (`LANE_KILL_REUSED`) and one whose start cannot be matched (`LANE_KILL_UNPROVEN`). Kill only work that must stop; never that of a live lane you were not
+  asked to stop.
+- **A lane lets go of its locks.** `starci lane remove` drops every lock held for the lane as part of the removal (its dry run lists them).
+- **Never hold the stack while you wait** for a review, an audit or another lane.
 
 ## The shared stack
 
 The shared stack of an app (its dev database, its running api, its main checkout) belongs to the coordinator and the dev refresh.
 A lane never runs `stack up`, never applies a migration to the shared database, never edits or installs the main checkout, and
 never starts a second api against the shared database. The one exception is a coordinator hotfix ("Hotfix" below), which edits the main checkout in place
-while it holds the dev lock. Whoever is allowed to touch it holds the `stack` slot for the whole of it
-(`starci slot run stack -- <command>`), leaves the main checkout fast-forwarded to the remote integration branch, never to an
+while it holds the dev lock. Whoever is allowed to touch it holds the lock `stack` for the whole of it
+(`starci lane lock stack -- <command>`), leaves the main checkout fast-forwarded to the remote integration branch, never to an
 unpushed lane commit, and releases. A migration a lane adds is additive and applied by the refresh once landed.
 
 ## Gate and land
@@ -101,11 +70,11 @@ at the main cut (`--level full`); a red full run is fixed in a hardening lane be
 
 One verb gates and lands (PROJECT-BRANCH-2):
 
-1. `starci lane gate --push --land` in the worktree, tree committed (the check cache records an earlier gate left modified are its own output: the gate commits them first, `LANE_GATE_CACHE_DIRTY` when it cannot; a harness gate commits the records it writes after every finished run and ends with a clean `git status --porcelain`, `LANE_GATE_DIRTY_AFTER` when it does not): it merges `origin/dev`, installs under an `npm` slot when
+1. `starci lane gate --push --land` in the worktree, tree committed (the check cache records an earlier gate left modified are its own output: the gate commits them first, `LANE_GATE_CACHE_DIRTY` when it cannot; a harness gate commits the records it writes after every finished run and ends with a clean `git status --porcelain`, `LANE_GATE_DIRTY_AFTER` when it does not): it merges `origin/dev`, installs when
    the merge changed a manifest or lockfile (`--install` forces a full `npm ci`; a fresh worktree is installed by the shared install below), runs `codegen` (and `build:modules` after an install), then
-   under a `gate` slot the app's own `app push origin HEAD:lane/<lane>`, whose pre-push hook runs the fast level once. Without `--push`
+   under the gate lock of the lane the app's own `app push origin HEAD:lane/<lane>`, whose pre-push hook runs the fast level once. Without `--push`
    it runs `app check --env prod --level dev` only and reports the findings. A new `lane gate` of the same lane first cancels the lane's
-   running gate: its process tree is killed, its slot released, and the new gate prints `superseded by <sha>`. A merge conflict refuses
+   running gate: its process tree is killed, its lock dropped, and the new gate prints `superseded by <sha>`. A merge conflict refuses
    `LANE_GATE_CONFLICT` with its files: resolve, commit, run it again. With `--push`, right after the merge and before any install or check, the verb reads
    the remote `lane/<lane>`: when it exists and is not an ancestor of `HEAD`, git would reject the push as non-fast-forward (it does so before the hook runs, so the
    hook receives no refs), and the verb refuses `LANE_PUSH_NOT_FAST_FORWARD` with nothing checked or pushed. The fix keeps the tree: `git merge -s ours origin/lane/<lane>`
@@ -132,7 +101,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    (`cli/src/core/landing/land-cleanup.ts`): the same removal as `starci lane remove` (its removal lock, links unlinked as links, a lstat-checked
    delete) behind the install janitor's in-use guard, and only when the push succeeded. The command runs inside the worktree, and Windows cannot
    delete a folder a live process stands in, so it first leaves for the main checkout (`process.chdir`) and removes in-process. The guard keeps
-   the worktree when a removal lock, a slot of the lane or a git operation holds it, a process works inside it, it holds uncommitted work or its
+   the worktree when a removal lock, a lock of the lane or a git operation holds it, a process works inside it, it holds uncommitted work or its
    branch has commits after the landed sha; a worktree another lane links its install into stays with that reason and a marker, so a later sweep takes it
    once the link is gone; the check-cache records under `.starcistacks/cache/` are no work and are discarded. `--keep` skips the
    removal (a lane that keeps its worktree to look at dev removes it afterwards with `starci lane remove <worktree> --execute`; an app lane and a harness lane are
@@ -165,9 +134,9 @@ never runs the promote. The rule, its refusals and its enforcers are [project/br
 
 **A harness lane** (a worktree of the harness repository itself, [project/branches.md](../project/branches.md) PROJECT-BRANCH-3) runs the same verb.
 `lane gate` picks the harness profile there (or `--profile harness`): it merges `origin/dev`, installs nothing at the root, runs under the
-gate slot the harness FAST gate `starci check` (the install, build and typecheck of the packages the lane changed and of their
+gate lock of the lane the harness FAST gate `starci check` (the install, build and typecheck of the packages the lane changed and of their
 dependents, the CLI when affected, the publish checks, and the `npm test` of each of those packages that declares one, as CI's
-`package (...)` jobs run it; the typechecks of those folders run together, each `tsc` on its own heavy slot, and each package test takes a heavy `test` slot; the CLI's
+`package (...)` jobs run it; the typechecks of those folders run together, each `tsc` and each package test booked in the pool on its own; the CLI's
 own suite runs only in the train's full gate: [project/branches.md](../project/branches.md) PROJECT-BRANCH-3 item 2). A red package test refuses the gate with
 `HARNESS_GATE_TEST`, the failing test names and the run's last lines, before anything is pushed; with `--push`
 pushes `lane/<lane>` with git once it is green (first committing the harness check cache records the gate wrote, [harness/check-cache.md](../harness/check-cache.md), so a re-gate or another lane reuses them), and with `--land` lands it on the harness's `dev` with `git push`. Before that gate the lane's own tree is brought up to the generator: `lane gate` builds the CLI of the lane's tree and lets that CLI, the one that judges them, write the
@@ -175,7 +144,7 @@ generated contexts files (the anatomy slices, every `*-sections.md`: what `starc
 what the train's full gate compares) and commits those that changed with the lane (cli/src/core/landing/lane-generated.ts), so a lane that edits a page never lands a
 stale size line. `contexts anatomy --execute` writes into the harness of `--cwd` (else of the working folder), never into the checkout the CLI was built in.
 
-**A harness lane that changes a published package raises its version, and `lane gate` checks it first.** Right after the merge, before any slot, the gate runs
+**A harness lane that changes a published package raises its version, and `lane gate` checks it first.** Right after the merge, before any install or check, the gate runs
 the release train's own comparison with npm (`judgeVersions`, the version step of `judgePlan`, through `cli/src/core/lane/version-gate.ts`), so the slip is refused
 in seconds in the lane that makes it and not at the train, where it blocks every release:
 
@@ -278,14 +247,14 @@ gate any other way. An app whose pinned `starci-harness` predates this build sti
 
 Each app runs ONE web (Next) server and ONE api server (with its workers, one stack): the shared dev stack's. A lane never starts a web or api
 server of its own to look or to shoot. It lands, the dev sync brings the change into the shared checkout, and the lane looks at the running
-dev stack: `starci app look` (PROJECT-GALLERY-7 step 2b, real data, a `shoot` slot) or `starci gallery shoot --port <the dev stack's web port>
-[--ready-url <api health>] -- <the app's capture command, {url}>`, which waits for the api and a `shoot` slot, refuses when nothing listens on
+dev stack: `starci app look` (PROJECT-GALLERY-7 step 2b, real data) or `starci gallery shoot --port <the dev stack's web port>
+[--ready-url <api health>] -- <the app's capture command, {url}>`, which waits for the api, refuses when nothing listens on
 the port (`GALLERY_SHOOT_NO_SERVER`) and never starts a server. The owner refreshes the page (F5) after a land and accepts a brief flicker.
 Shoot every screen you need in one go. Screens, sizes (1440 and 390) and what a shot records are the app's gallery rules
 ([project/gallery.md](../project/gallery.md)). A shoot or look is recorded as a harness run, so one whose caller died is stopped by the reaper
 with its browser.
 
-A back-end change that truly cannot wait for a land to be seen runs its api only under `starci slot run stack -- <the api command>`, a job of
+A back-end change that truly cannot wait for a land to be seen runs its api only under `starci lane lock stack -- <the api command>`, a job of
 its own, recorded and reaped with its caller; a lane never runs a second web server. On the stack itself, `app stack up` keeps one copy of each
 process: a recorded process whose port went silent is stopped before a fresh start, a port some other process already listens on refuses
 `STACK_LOCAL_SECOND_COPY`, and the on-demand processes (the gallery, or any process declaring `onDemand: true`, a landing) start only with
@@ -293,7 +262,7 @@ process: a recorded process whose port went silent is stopped before a fresh sta
 
 `starci app look --env dev --paths <route,…> [--workspace <id>] [--widths 1440,390] [--out <dir>]` is the step 2b look of
 PROJECT-GALLERY-7: against the RUNNING dev stack (it starts no server and refuses LOOK_DEV_DOWN when the declared web or api does not answer),
-under a `shoot` slot, signed in as the app's seed owner the way the app's `gallery/look.json` declares (the password read from the app's
+its browser booked in the pool, signed in as the app's seed owner the way the app's `gallery/look.json` declares (the password read from the app's
 secret custody, never printed), in the installed Chrome. It writes the PNGs and `index.json` (route, width, time, the sha the dev checkout
 runs) into `reports/look/<stamp>-<env>/` of the app (git-ignored), or `--out`; a shot that landed on the sign-in page or
 answered 4xx/5xx is listed and the verb exits 1.
@@ -302,14 +271,14 @@ answered 4xx/5xx is listed and the verb exits 1.
 
 - Kill only processes you started, by the pid you recorded; never by a command-line pattern (`node`, `next`, a script name),
   which other lanes run too. The verbs above stop what they start.
-- **Orphans and temp files are reaped.** A run the harness starts for you (`slot run`, `lane gate`, `gallery shoot`, `app look`, `app check`) records its
-  launchers in `<lanes>/_runs/`; once its launcher (your shell, or the agent above it) has been gone `reap.graceMinutes` of `.config/slots.yaml`,
+- **Orphans and temp files are reaped.** A run the harness starts for you (`lane lock`, `lane gate`, an install, `gallery shoot`, `app look`, `app check`) records its
+  launchers in `<lanes>/_runs/`; once its launcher (your shell, or the agent above it) has been gone `reap.graceMinutes` of `.config/lanes.yaml`,
   `starci ops reap --execute` stops its process tree and logs it in `<lanes>/_reap.log`. Keep the launching shell alive
   for the run's life; a run started detached on purpose is reaped too. A process the harness did not record is never touched.
   `starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files safely (dry run first; `--execute` deletes).
 - **Installs go back to the drive.** `starci lane prune-installs` deletes the reinstallable folders of a landed lane's worktree
-  (`janitor.dirs` of `.config/slots.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
-  first and never deleted through, the worktree, its branch and its tracked files kept, unless the worktree is live (a slot of the lane, a
+  (`janitor.dirs` of `.config/lanes.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
+  first and never deleted through, the worktree, its branch and its tracked files kept, unless the worktree is live (a lock of the lane, a
   removal lock, a git operation, a process working inside it, uncommitted work, commits on its branch after the landed sha because the lane moved on to a follow-up, or a touch within `janitor.touchedMinutes`, default 60). `starci lane prune-installs [--idle-hours N] [--execute]` does the same for every
   lane worktree idle that long (dry run first: it prints what and how many MB). The next `lane gate` installs again. The same run then sweeps
   Docker (`janitor.docker`): build cache unused 72 h, dangling images and unused anonymous volumes in batches, never a named volume, a

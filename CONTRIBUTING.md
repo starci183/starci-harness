@@ -53,7 +53,7 @@ A second copy is a defect even while both agree.
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
 | every other non-secret setting of one installation | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. A new setting extends the block or the file that owns its subject; it brings no file and no environment variable of its own. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
 | the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
-| lane slots, heavy work and retention | `heavy.yaml`, `slots.yaml` and `retention.yaml`: tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
+| heavy work, and where the lanes lie with what is cleaned up after them | `heavy.yaml` and `lanes.yaml`: tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
 | what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in [host.md](contexts/harness/host.md) |
 | gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
@@ -256,7 +256,8 @@ dependent, skipping a private one and a version already on npm, with npm provena
 their specs (`--tarballs`: the tested bits, stamped with the commit, never rebuilt; a due package no job packed, its folder unchanged since a green base,
 is built and packed in the run), four `npm publish` at a time, and read back together. A package publishes once the repo-wide gates (`gate (repo)`: secrets, loosening, shape) are green and so is the
 `package` job of every folder of its build order the plan tested, itself and the siblings it needs,; a due package any of them failed is held and named, and so is each dependent of it ([.github/scripts/publish-gate.mts](.github/scripts/publish-gate.mts)).
-The CLI follows in the same run, once the harness job and every gate are green. A red Sonar quality gate holds every package and
+The CLI follows in the same run, once the harness job and every gate are green, and once its packed copy works on what its manifest pins: `release publish` installs the tarball in an empty
+folder from npm, runs `starci explain` there and loads what the CLI imports late, else refuses `CLI_PACK_BROKEN` (`cli/src/core/deps/pack-loads.ts`; the same before `npm publish-local` and `npm publish-dev`). A red Sonar quality gate holds every package and
 the CLI: nothing publishes from a ci run that is not green as a whole. A `publish` run is never cancelled, so a publication is never cut short, and a
 re-run (of the failed jobs) publishes only what is still missing. The plan is refused, before anything reaches npm, when a package changed since the base (its
 specs and test folders aside) while its version is already on npm (`RELEASE_VERSION_NOT_BUMPED`, judged by the content digest `starciContent` each tarball carries; only a copy published without one is measured from the

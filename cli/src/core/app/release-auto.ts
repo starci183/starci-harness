@@ -7,7 +7,7 @@ import { gitOutcome, mainCheckout, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import { appCli } from "../landing/land-profile.js"
 import { holderLine, landPaths, lanesDir, releaseLockFile, writeJsonWhole } from "../landing/lane-state.js"
-import { takeLiveLock } from "../resources/slots.js"
+import { takeLiveLock } from "../resources/lanes.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { inAppWorktree } from "../dev/promote.js"
 
@@ -152,7 +152,7 @@ export const appAutoReleaseVerb = defineVerb({
     roles: ["owner", "release", "coordinator", "lead", "debug"],
     schema: "starci/app-auto-release",
     flags: {
-        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root)" },
         sha: { kind: "string", summary: "the dev commit whose CI is green; a dev that moved past it releases nothing (the CI of its newer tip does)" },
         execute: { kind: "boolean", summary: "release for real (default: say what would be released)" },
     },

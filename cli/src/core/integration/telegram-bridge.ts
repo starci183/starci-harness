@@ -7,7 +7,7 @@ import { chatName, connectedChannel, processAlive, readChannel, sendMessage, wit
 import type { Channel, TelegramBot, TelegramConfig, TelegramUpdate } from "./telegram.js"
 import type { ReleaseNotice } from "./release-notices.js"
 import { hostReleaseFailures, hostReleaseNoticesOf, polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
-import { configuredSlotRoot } from "../resources/slots.js"
+import { configuredLanesRoot } from "../resources/lanes.js"
 import { projectOf } from "../state/work.js"
 import type { Project } from "../state/work.js"
 
@@ -32,7 +32,7 @@ const releaseNotices = async (since: string, config: TelegramConfig): Promise<No
     if (!config.notices.includes("release")) return []
     const repositories = await repositoryProjects()
     if (repositories.length === 0) return []
-    const recorded = hostReleaseFailures(configuredSlotRoot())
+    const recorded = hostReleaseFailures(configuredLanesRoot())
     const found = await inOrder(repositories, async ({ repo, project }) =>
         [...releaseNoticesOf(project, await polledFailedRuns(repo, config.releaseWorkflows, config.releasePollMinutes), since), ...hostReleaseNoticesOf(project, repo, recorded, since)].map((notice) => ({ ...notice, project })),
     )

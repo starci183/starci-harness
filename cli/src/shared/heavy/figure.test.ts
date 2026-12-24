@@ -116,6 +116,8 @@ void test("what a docker client asks its daemon for names it, and its own tree i
     assert.equal(programOf(["docker", "compose", "build"]), "docker-build")
     assert.equal(programOf(["docker", "ps"]), "docker")
     assert.equal(programOf(["C:/tools/helm.exe", "lint"]), "helm")
+    assert.equal(programOf(["C:/node/node.exe", "C:/app/node_modules/@starci/hfs/cache/command-worker.mjs", "terraform", "validate"]), "terraform", "the worker of @starci/hfs is not the program")
+    assert.equal(programOf(["node", "job.mjs", "terraform"]), "node")
     assert.deepEqual(["docker-compose-up", "docker-build", "docker", "helm", undefined].map(asksDaemon), [true, true, true, false, false])
     const app = appWith("schema: starci/application-stacks\nheavyMemoryMiB:\n  docker-build: 6000\nstacks: {}\n")
     const build = figureOf(app, "appBuild", "image api", 4096, { program: "docker-build" })
@@ -160,10 +162,10 @@ void test("the same app shares a figure across runs and keeps apart other apps, 
 })
 
 void test("a warm measurement never seeds cold work, and the declared budgets round-trip without raw labels", () => {
-    const yaml = "schema: starci/application-stacks\nheavyMemoryMiB:\n  eslint.fe: 512\n  eslint:\n    be:\n      cache: 3100\n"
+    const yaml = "schema: starci/application-stacks\nheavyMemoryMiB:\n  eslint:\n    be:\n      cache: 3100\n"
     const app = appWith(yaml)
     const at = (mode: "cache" | "no-cache"): Demand => figureOf(join(app, "fe"), "eslint", "lint", 8192, { mode })
-    assert.equal(at("no-cache").estimateMb, 8192, "a flat budget never lowers a cold start")
+    assert.equal(at("no-cache").estimateMb, 8192)
     learn(at("cache"), 500)
     assert.equal(at("cache").estimateMb, 600)
     assert.equal(at("no-cache").estimateMb, 8192)
@@ -187,9 +189,9 @@ void test("a command and its variants in one folder each keep their budget, whic
     assert.equal(memoryBlock(parseDocument(must(block)), rows).block, undefined)
     const app = appWith(head + must(block))
     assert.deepEqual([figureOf(app, "check", "app check", 1024).estimateMb, figureOf(app, "check", "app check", 1024).source], [730, "declared"])
-    const flat = memoryBlock(parseDocument(`${head}heavyMemoryMiB:\n  check: 900\n`), rows)
-    assert.deepEqual(flat.skipped, rows.map((row) => row.job).filter((job) => job.startsWith("check.")))
-    assert.ok(parseDocument(must(flat.block)).hasIn(["heavyMemoryMiB", "eslint", "be", "no-cache"]))
+    const full = memoryBlock(parseDocument(`${head}heavyMemoryMiB:\n  check: 900\n`), rows)
+    assert.deepEqual(full.skipped, rows.map((row) => row.job).filter((job) => job.startsWith("check.")))
+    assert.ok(parseDocument(must(full.block)).hasIn(["heavyMemoryMiB", "eslint", "be", "no-cache"]))
 })
 
 void test("a command nothing measured starts at what 95 of 100 measured jobs of its kind on this host stay under, in any project, never above the cap", () => {
@@ -206,7 +208,7 @@ void test("a command nothing measured starts at what 95 of 100 measured jobs of 
     const root = repository("kind")
     const { project } = figureOf(root, "install", "npm ci", 3072)
     withCore((db) => {
-        for (let at = 0; at < 20; at += 1) db.prepare("INSERT INTO heavy_history (project, job, peaks, mb, heap) VALUES (?, ?, '[]', ?, 0)").run(`${project}-other`, `install.packages/p${String(at)}.no-cache.0123456789ab`, 500)
+        for (let at = 0; at < 20; at += 1) db.prepare("INSERT INTO heavy_history (project, job, peaks, mb, heap, family) VALUES (?, ?, '[]', ?, 0, 'of another')").run(`${project}-other`, `install.packages/p${String(at)}.no-cache.0123456789ab`, 500)
     })
     const first = figureOf(root, "install", "npm ci", 3072)
     assert.deepEqual([first.estimateMb, first.source], [500, "kind"])

@@ -1,12 +1,14 @@
 import { readFileSync, statfsSync } from "node:fs"
 import { availableParallelism, freemem, totalmem } from "node:os"
-import { dirname, join, posix } from "node:path"
+import { posix } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
-import { captureTool, captureToolSync } from "../exec.js"
+import { commitNow, lastReading, readHost } from "../host-reader.js"
+import type { CommitReading } from "../host-reader.js"
 import { bootMs, selfStartMs } from "../process-start.js"
 import { processStarts } from "../process-table.js"
 import { corePath, projectIdFor } from "../state/ledger.js"
+import { logsOf } from "../state/schema.js"
 import { withCore } from "../state/store.js"
 import type { LedgerHost } from "./ledger.js"
 import { heavyDefaults, parseHeavyRules } from "./rules.js"
@@ -18,14 +20,37 @@ import type { Kind, RunProcess } from "./types.js"
  * hand in, the merged rules and the guard of a worktree being removed (`connectHeavy`). Nothing of shared/ imports core/.
  */
 
-/** How long one reading of the host's free commit serves, in ms: its CIM query takes about half a second. */
-const COMMIT_READING_MS = 2000
+/** How many sampling intervals a reading serves those who cannot wait for the next one. */
+const SERVES_INTERVALS = 3
 
-let commitReading: { readonly atMs: number; readonly mb: number | null } | undefined
+// Only of a process that asked without looking first, or whose helper does not answer: a start of its own, so kept as long as a reading.
+let alone: { readonly atMs: number; readonly commit: CommitReading | undefined } | undefined
 
-let allocatedPageMb = 0
-/** Pagefile allocation from the latest successful Windows sample. */
-export const pageFileMb = (): number => allocatedPageMb
+const servesMs = (): number => heavyRules().sampleSeconds * SERVES_INTERVALS * 1000
+
+/** The commit as last read, undefined when that is too long ago. */
+const commitRead = (): CommitReading | undefined => {
+    const reading = lastReading()
+    return reading !== undefined && Date.now() - reading.askedMs < servesMs() ? reading.commit : undefined
+}
+
+const commitOfHost = (): CommitReading | undefined => {
+    if (process.platform !== "win32") return undefined
+    const read = commitRead()
+    if (read !== undefined) return read
+    if (alone === undefined || Date.now() - alone.atMs >= servesMs()) alone = { atMs: Date.now(), commit: commitNow() }
+    return alone.commit
+}
+
+/** Reads the host when the last reading is older than one sampling interval, so that what asks next (`freeCommitMb`, `hostFreeMb`) starts no process. */
+export const lookAtHost = async (): Promise<void> => {
+    if (process.platform !== "win32") return
+    const reading = lastReading()
+    if (reading === undefined || Date.now() - reading.askedMs >= heavyRules().sampleSeconds * 1000) await readHost()
+}
+
+/** The page file Windows has allocated; 0 elsewhere. */
+export const pageFileMb = (): number => commitOfHost()?.pageFileMb ?? 0
 
 /** What the cgroups of this process leave it, in MiB. */
 export interface CgroupMemory {
@@ -68,37 +93,17 @@ export const cgroupMemory = (read: (file: string) => string = (file) => readFile
     return limitMb === Infinity ? null : { limitMb, roomMb }
 }
 
-const commitShell = (): string => join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-const COMMIT_QUERY = ["-NoProfile", "-NonInteractive", "-Command", "$os = Get-CimInstance Win32_OperatingSystem -Property FreeVirtualMemory; $pages = (Get-CimInstance Win32_PageFileUsage | Measure-Object AllocatedBaseSize -Sum).Sum; [Console]::Out.Write(('{0},{1}' -f $os.FreeVirtualMemory,$pages))"]
-
-/** Keeps one answer of the commit query as the reading of the next COMMIT_READING_MS. */
-const keepReading = (run: { readonly exitCode: number; readonly stdout: string }): number | null => {
-    const [free, pages] = run.stdout.trim().split(",")
-    const kb = Number(free)
-    allocatedPageMb = run.exitCode === 0 && Number.isSafeInteger(Number(pages)) && Number(pages) > 0 ? Number(pages) : 0
-    commitReading = { atMs: Date.now(), mb: run.exitCode === 0 && Number.isFinite(kb) && kb > 0 ? Math.floor(kb / 1024) : null }
-    return commitReading.mb
-}
-
 /**
- * The commit charge the host can still give, in MB, on Windows (Win32_OperatingSystem FreeVirtualMemory): a process that cannot commit its memory
+ * The commit charge the host can still give, in MB, on Windows (GlobalMemoryStatusEx): a process that cannot commit its memory
  * fails to start (STATUS_COMMITMENT_LIMIT, exit 3221225773) or dies in its first fork however much RAM is free, and on a host whose processes commit
- * more than they touch the free commit runs gigabytes under the free RAM. Null elsewhere (the kernel overcommits) and when the query fails.
+ * more than they touch the free commit runs gigabytes under the free RAM. Null elsewhere (the kernel overcommits) and when Windows could not be asked.
  */
-export const freeCommitMb = (): number | null => {
-    if (process.platform !== "win32") return null
-    if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb
-    return keepReading(captureToolSync(commitShell(), COMMIT_QUERY, process.cwd(), 10_000))
-}
+export const freeCommitMb = (): number | null => commitOfHost()?.freeMb ?? null
 
-/**
- * `freeCommitMb` without blocking: what a running command is watched with (a smoke's commit floor, smoke.ts), since the query takes a third of a
- * second that a synchronous read would take from the output the CLI collects. Null where `freeCommitMb` is.
- */
+/** `freeCommitMb` without blocking: what a running command is watched with (a smoke's commit floor, smoke.ts). Null where `freeCommitMb` is. */
 export const readCommitMb = async (): Promise<number | null> => {
-    if (process.platform !== "win32") return null
-    if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb
-    return keepReading(await captureTool(commitShell(), COMMIT_QUERY, process.cwd(), { timeoutMs: 10_000 }).catch(() => ({ exitCode: 1, stdout: "" })))
+    await lookAtHost()
+    return commitRead()?.freeMb ?? null
 }
 
 /** The free space of the drive holding `path`, in MB, as this user may use it; null when the drive cannot be read. */
@@ -197,6 +202,8 @@ export const heavyRules = (): HeavyRules => {
 /** What a run is judged on: the rules, the readings of the host and its clock. The live host's, or a spec's. */
 export interface Machine {
     readonly rules: () => HeavyRules
+    /** Takes a reading of the host when the last one is old. The readings below are of that one, so whoever polls them looks first. */
+    readonly look: () => Promise<void>
     readonly totalMb: number
     /** Its logical cores. */
     readonly cores: number
@@ -210,7 +217,7 @@ export interface Machine {
     /** The disk floor as held now for work in `cwd`. */
     readonly floors: (cwd: string, rules: HeavyRules) => string[]
     /** When the processes now running as `pids` started, epoch ms; undefined when the OS could not be asked. */
-    readonly startsOf: (pids: readonly number[]) => ReadonlyMap<number, number> | undefined
+    readonly startsOf: (pids: readonly number[]) => Promise<ReadonlyMap<number, number> | undefined>
     /** A CI job: no smoke, and nothing outside the pool to wait for. */
     readonly ci: boolean
     readonly nowMs: () => number
@@ -220,9 +227,16 @@ export interface Machine {
 /** The disk floor held now for work in `cwd`. */
 export const heavyFloors = (rules: HeavyRules, cwd: string): string[] => floorsHeld({ diskFloorMb: rules.diskFloorMb, source: rules.diskFloorSource }, readFloors(cwd))
 
+const startsOf = async (pids: readonly number[]): Promise<ReadonlyMap<number, number> | undefined> => {
+    if (process.platform !== "win32") return processStarts(pids)
+    const rows = (await readHost())?.rows
+    return rows === undefined ? undefined : new Map(rows.flatMap((row) => (row.startedMs !== null && pids.includes(row.pid) ? [[row.pid, row.startedMs] as const] : [])))
+}
+
 /** The host this process runs on. */
 export const liveMachine = (): Machine => ({
     rules: heavyRules,
+    look: lookAtHost,
     totalMb: Math.floor(totalmem() / 1_048_576),
     cores: availableParallelism(),
     freeMb: hostFreeMb,
@@ -231,7 +245,7 @@ export const liveMachine = (): Machine => ({
     pageFileMb,
     cgroup: () => (process.platform === "linux" ? cgroupMemory() : null),
     floors: (cwd, rules) => heavyFloors(rules, cwd),
-    startsOf: processStarts,
+    startsOf,
     ci: process.env.CI === "true" || process.env.CI === "1",
     nowMs: Date.now,
     sleep: (ms) => sleep(ms),
@@ -243,7 +257,7 @@ export const thisProcess = (): RunProcess => ({ pid: process.pid, startedAt: new
 /** The facts the ledger and the logs take: the host store every CLI copy shares, and its folder. */
 export const ledgerHost = (): LedgerHost => ({
     transact: <T>(work: (db: DatabaseSync) => T): T => withCore(work),
-    runtimeDir: dirname(corePath()),
+    runtimeDir: logsOf(corePath()),
     projectOf: projectIdFor,
     self: thisProcess,
     bootMs,

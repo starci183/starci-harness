@@ -1,9 +1,10 @@
 # The run ledger: what a monitor reads
 
 Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in
-`core.sqlite`, written before its process exists and once more when it ends. Its log is one JSON-lines file. A reader never writes to either: it says
+the host store, `<runtime>/host-<8 hex>.sqlite`, written before its process exists and once more when it ends. Its log is one JSON-lines file. A reader never writes to either: it says
 what runs, what waits and what a run came to from these two. The table's owner is `cli/src/shared/heavy/ledger.ts`, the log's
-`cli/src/shared/heavy/log.ts`; where the store lies is [state.md](state.md).
+`cli/src/shared/heavy/log.ts`; where the store lies is [state.md](state.md). A CLI with another schema has another file beside it: a reader takes the
+`host-*.sqlite` whose file or `-wal` was written last (an empty `-wal` does not count: a reader makes one), looks again at every reading, and reads no other store.
 
 ## Nothing of a run reaches a public page
 
@@ -101,7 +102,7 @@ A coordinator that died is `lost` while its children may still run: each row is 
 
 ## The log
 
-`<runtime>/runs/<id>.jsonl`, `<runtime>` being the folder of `core.sqlite`. A server that opens a log takes the path from the row and checks that it lies in that folder. One
+`<runtime>/host-<8 hex>/runs/<id>.jsonl`, in the folder named as the store without `.sqlite`. A server that opens a log takes the path from the row and checks that it lies in that folder. One
 JSON object per line, appended as it happens; a reader that finds a last line without its end reads it again later.
 
 ```json
@@ -109,6 +110,10 @@ JSON object per line, appended as it happens; a reader that finds a last line wi
 {"at":"2026-12-24T03:15:40.377Z","type":"output","stream":"stdout","text":"src/a.ts(1,1): error TS2322"}
 ```
 
+- An orchestrator (`starci app check` and every verb that runs its steps through `shared/orchestrate`) writes the steps it is about to run, in their order, before the first
+  starts: `{"at","type":"plan","run","steps":[{"id","label","kind"}]}`. `kind` is the kind of heavy work where the plan states it, `judge` for a step that starts nothing itself, and
+  absent otherwise. The steps a judge asks for later are one more such line. `starci check` and `starci lane gate` write such a line too; `lane batch` has none, because what it
+  gates depends on which half of a batch turns red. The lines are in the file only, in the log of the orchestrator's own row.
 - `level` is `info`, `warn` or `error`. The console prints the events, not the output, to stderr, each with the time of the host's own zone; under `--json` nothing.
 - Blank lines and terminal control sequences are left out. A line longer than 8192 characters is cut and says so.
 - A secret the harness's redactor knows reads `[redacted:<rule>]`. The redactor judges whole lines, so the last line of a command appears once the next one or the end comes
@@ -123,5 +128,5 @@ chunks of a child's output.
 
 ## How long they stay
 
-The newest `runs` finished rows of `.config/retention.yaml` (10000 by default) stay; an unfinished row is never removed and not counted. A log lives as long as
+The newest 10,000 finished rows stay (`shared/state/history.ts`); an unfinished row is never removed and not counted. A log lives as long as
 its row: the hourly clean-up (`pruneRunLogs`) deletes the logs whose row is gone. Copy a log to keep it.

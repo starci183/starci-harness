@@ -4,8 +4,9 @@ import { Refusal } from "../../shared/errors.js"
 import { captureGitSync, isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
 import { isGeneratedContextsFile, laneTrees, liveContext, liveReasons } from "../dependencies/install-janitor.js"
 import type { LaneTree, LiveContext } from "../dependencies/install-janitor.js"
-import { loadSlotRules, releaseLaneSlots } from "../resources/slots.js"
-import type { SlotRules } from "../resources/slots.js"
+import { releaseLaneLocks } from "../resources/locks.js"
+import { loadLaneRules } from "../resources/lanes.js"
+import type { LaneRules } from "../resources/lanes.js"
 import { WORKTREE_BORROWED, planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import type { RemovePlan, Removed } from "../worktree/worktree-remove.js"
 
@@ -13,9 +14,9 @@ import type { RemovePlan, Removed } from "../worktree/worktree-remove.js"
  * The cleanup after a landing (`lane gate --push --land`, contexts/authority/lanes.md "Gate and land" step 5): once the push of dev
  * succeeded, the lane's worktree is removed to save disk, the branch kept, local and remote. It is the same removal as `starci lane remove`
  * (core/worktree/worktree-remove.ts: the removal lock, every link unlinked as a link, a lstat-checked delete) behind the install janitor's in-use guard
- * (core/dependencies/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a slot of the lane, a git operation, a process working
+ * (core/dependencies/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a lock of the lane, a git operation, a process working
  * inside the worktree, uncommitted work, commits after the landed sha keep it. A worktree kept only because a process works in it (the agent's own shell, a
- * shot's browser), a slot of the moment or a link of another worktree into it holds it leaves the marker too, so the next `lane remove` or janitor run finishes it. The check-cache records under
+ * shot's browser), a lock of the moment or a link of another worktree into it holds it leaves the marker too, so the next `lane remove` or janitor run finishes it. The check-cache records under
  * `.starcistacks/cache/` and the generated contexts files (the next gate rewrites them) are no work and
  * are discarded with the worktree.
  *
@@ -53,8 +54,8 @@ export interface CleanupDeps {
     readonly leave: (folder: string) => void
     readonly sleep: (ms: number) => Promise<void>
     readonly remove: (plan: RemovePlan, lane: string) => Promise<Removed>
-    /** The live context the in-use guard reads (the process table, the slots). */
-    readonly live: (dir: string, rules: SlotRules) => Promise<LiveContext>
+    /** The live context the in-use guard reads (the process table, the locks). */
+    readonly live: (dir: string, rules: LaneRules) => Promise<LiveContext>
     readonly attempts: number
     readonly baseMs: number
     readonly capMs: number
@@ -153,10 +154,10 @@ type Attempt = { readonly state: "removed" } | { readonly state: "kept"; readonl
 
 /**
  * Judges and removes the worktree of `tree` from `main`: the in-use guard first, then the plan (refusing a non-cache tracked change that appeared since),
- * then the removal retried with backoff on a busy host, then the lane's slots released. `main` is where this process stands (never inside the worktree).
+ * then the removal retried with backoff on a busy host, then the lane's locks let go. `main` is where this process stands (never inside the worktree).
  * Never throws.
  */
-const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly main: string; readonly laneSha: string; readonly rules: SlotRules }, deps: CleanupDeps): Promise<Attempt> => {
+const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly main: string; readonly laneSha: string; readonly rules: LaneRules }, deps: CleanupDeps): Promise<Attempt> => {
     try {
         const reasons = liveReasons(tree, await deps.live(given.dir, given.rules), given.laneSha === "" ? undefined : given.laneSha, Date.now(), true)
         if (reasons.length > 0) return { state: reasons.every(isPassing) ? "held" : "kept", reason: reasons.join("; ") }
@@ -178,7 +179,7 @@ const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly m
             }
         }
         if (last !== "") return { state: "busy", reason: last }
-        releaseLaneSlots(given.dir, given.rules, tree.lane, `land cleanup (pid ${String(process.pid)})`)
+        releaseLaneLocks(tree.lane, `land cleanup (pid ${String(process.pid)})`)
         return { state: "removed" }
     } catch (error) {
         return { state: isBorrowed(error) ? "held" : "kept", reason: firstLine(error) }
@@ -197,7 +198,7 @@ export const cleanupLanded = async (given: { readonly root: string; readonly lan
         // The folder this process stands in cannot be deleted on Windows: stand in the main checkout, and read it before leaving.
         const main = await mainCheckout(given.root)
         deps.leave(main)
-        const rules = loadSlotRules()
+        const rules = loadLaneRules()
         const done = await attempt(tree, { dir: given.dir, main, laneSha: given.laneSha, rules }, deps)
         if (done.state === "removed") {
             clearMarker(given.dir, tree.lane)
@@ -245,7 +246,7 @@ const unproven = (marker: CleanupMarker): string | undefined => {
  * sweep. The process table is read once for all, and again for a worktree about to be removed. Only this process is spared: a worktree the caller's own
  * shell stands in is another lane's, and it is in use. Never throws.
  */
-export const sweepCleanupMarkers = async (dir: string, main: string, rules: SlotRules, deps: CleanupDeps = realCleanupDeps, limits: SweepLimits = {}): Promise<SweptMarker[]> => {
+export const sweepCleanupMarkers = async (dir: string, main: string, rules: LaneRules, deps: CleanupDeps = realCleanupDeps, limits: SweepLimits = {}): Promise<SweptMarker[]> => {
     const strict: CleanupDeps = { ...deps, live: async (folder, given) => ({ ...(await deps.live(folder, given)), spared: new Set([process.pid]) }) }
     const markers = readMarkers(dir)
         .filter((marker) => limits.except === undefined || !samePath(marker.worktree, limits.except))
@@ -280,7 +281,7 @@ const LANDING_SWEEP_MS = 60_000
  */
 export const sweepEarlierLandings = async (given: { readonly root: string; readonly dir: string }, deps: CleanupDeps = { ...realCleanupDeps, attempts: 2 }, budgetMs: number = LANDING_SWEEP_MS): Promise<SweptMarker[]> => {
     try {
-        return await sweepCleanupMarkers(given.dir, process.cwd(), loadSlotRules(), deps, { except: given.root, budgetMs })
+        return await sweepCleanupMarkers(given.dir, process.cwd(), loadLaneRules(), deps, { except: given.root, budgetMs })
     } catch {
         return []
     }
