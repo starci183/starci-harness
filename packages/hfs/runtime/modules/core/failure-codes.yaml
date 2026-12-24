@@ -2420,7 +2420,7 @@ FE_BRAND_NOT_ONE:
 FE_BRAND_CANVAS_LITERAL:
   title: "A canvas generator writes a colour literal"
   title_vi: "Bộ sinh canvas ghi trực tiếp một giá trị màu"
-  meaning_vi: "Một file trong `.starcistacks/canvas/gen/` (không kể bản sao `gen/kit/` của claude-design) chứa hex, hàm màu, tên màu trong thuộc tính màu hoặc class màu Tailwind tùy ý hay bảng mặc định."
+  meaning_vi: "Một file trong `.starcistacks/canvas/gen/` (không kể bản sao `gen/kit/` của bộ kit `/design`) chứa hex, hàm màu, tên màu trong thuộc tính màu hoặc class màu Tailwind tùy ý hay bảng mặc định."
   causes_vi:
     - "Vi phạm R445: canvas đọc màu từ token sinh ra từ file thương hiệu của ứng dụng, bộ sinh canvas không giữ màu riêng nên canvas luôn hiển thị đúng thương hiệu đang phát hành."
   nextStep_vi: "Thay giá trị màu bằng `var(--token)` của `.starcistacks/canvas/tokens.css`; thiếu token thì thêm vào brand.css rồi chạy lại `canvas-tokens.mjs` (R445; contexts/project/brand.md PROJECT-BRAND-4)."
