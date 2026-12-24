@@ -23,9 +23,11 @@ export const readText = (file: string): string => readFileSync(file, "utf8").rep
 /** Every file under `dir` whose name `accept` takes, with forward slashes; none of node_modules. */
 export const filesUnder = (dir: string, accept: RegExp): string[] =>
     existsSync(dir)
-        ? readdirSync(dir, { recursive: true, withFileTypes: true })
-              .filter((entry) => entry.isFile() && accept.test(entry.name) && !entry.parentPath.includes("node_modules"))
-              .map((entry) => join(entry.parentPath, entry.name).replaceAll("\\", "/"))
+        ? readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+              // an installed checkout has far more files there than of its own, so they are not even walked
+              if (entry.isDirectory()) return entry.name === "node_modules" ? [] : filesUnder(join(dir, entry.name), accept)
+              return entry.isFile() && accept.test(entry.name) ? [join(dir, entry.name).replaceAll("\\", "/")] : []
+          })
         : []
 
 /** Every yaml file under `dir`, by name. */
