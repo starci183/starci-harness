@@ -409,7 +409,7 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status[data-grammar-message-status="receipt"][data-grammar-message-status-state="seen"] .starci-core-message-status-label {
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]) {

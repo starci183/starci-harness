@@ -259,7 +259,7 @@
 
     .starci-rich-note-content blockquote[data-callout] {
         --_callout-edge: var(--info);
-        --_callout-ink: var(--info-soft-foreground);
+        --_callout-ink: var(--info);
         padding: var(--grammar-inline-gap) var(--grammar-inset);
         border-inline-start-color: var(--_callout-edge);
         border-start-end-radius: var(--grammar-radius-item);
@@ -270,17 +270,17 @@
 
     .starci-rich-note-content blockquote[data-tone="success"] {
         --_callout-edge: var(--success);
-        --_callout-ink: var(--success-soft-foreground);
+        --_callout-ink: var(--success);
     }
 
     .starci-rich-note-content blockquote[data-tone="warning"] {
         --_callout-edge: var(--warning);
-        --_callout-ink: var(--warning-soft-foreground);
+        --_callout-ink: var(--warning);
     }
 
     .starci-rich-note-content blockquote[data-tone="danger"] {
         --_callout-edge: var(--danger);
-        --_callout-ink: var(--danger-soft-foreground);
+        --_callout-ink: var(--danger);
     }
 
     .starci-rich-note-content blockquote[data-tone="neutral"] {

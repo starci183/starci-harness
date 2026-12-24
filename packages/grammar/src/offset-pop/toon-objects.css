@@ -737,7 +737,7 @@
         .starci-core-site-header-entry[data-grammar-current="true"],
         .starci-core-site-header-entry[data-grammar-current="true"] > a
     ) {
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
     /* @grammar-owner: FunnelChart */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-step[data-grammar-drop="largest"] {

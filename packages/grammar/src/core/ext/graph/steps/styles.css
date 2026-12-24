@@ -29,22 +29,22 @@
      */
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="info"] {
         --_step-line: var(--info-border);
-        --_step-state-ink: var(--info-soft-foreground);
+        --_step-state-ink: var(--info);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="success"] {
         --_step-line: var(--success-border);
-        --_step-state-ink: var(--success-soft-foreground);
+        --_step-state-ink: var(--success);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="warning"] {
         --_step-line: var(--warning-border);
-        --_step-state-ink: var(--warning-soft-foreground);
+        --_step-state-ink: var(--warning);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="danger"] {
         --_step-line: var(--danger-border);
-        --_step-state-ink: var(--danger-soft-foreground);
+        --_step-state-ink: var(--danger);
     }
 
     :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="pink"] {
@@ -655,7 +655,7 @@
         color: var(--success) !important;
     }
     .starci-loop-node-exit[data-exit="exhausted"] {
-        color: var(--warning-soft-foreground) !important;
+        color: var(--warning) !important;
         border-color: var(--warning) !important;
     }
     .starci-loop-node-exit[data-taken="true"] {

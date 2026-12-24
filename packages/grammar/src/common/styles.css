@@ -180,7 +180,7 @@
      * rule reads `--accent` unchanged. A text link paints no accent: it is `--link`, the foreground (components-navigation.css).
      */
     .starci-core-text-action[data-appearance="tab"][data-current="true"] {
-        --accent: var(--accent-soft-foreground);
+        --accent: var(--accent);
     }
 
     /* The reader's system colours replace the theme whatever the app set. */
@@ -8313,7 +8313,7 @@
     }
 
     .starci-core-tabs-frame:is([data-grammar-tabs-kind="views"], [data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"])) .starci-core-tabs .tabs__tab[aria-selected="true"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     /* @grammar-owner: Tabs */
@@ -8321,7 +8321,7 @@
     .starci-core-tabs-more{ color: var(--muted) !important; font-size: var(--grammar-text-sm) !important;
     }
 
-    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent-soft-foreground) !important; font-weight: var(--grammar-weight-medium) !important;
+    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent) !important; font-weight: var(--grammar-weight-medium) !important;
     }
 
     .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after{
@@ -8481,7 +8481,7 @@
         line-height: var(--grammar-type-caption-line) !important;
     }
 
-    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     .starci-core-list-row[data-grammar-in-side-panel="true"]{
@@ -9358,7 +9358,7 @@
     .starci-core-file-button-note{ color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
     }
 
-    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger) !important;
     }
     /* @grammar-owner: Select */
 
@@ -9771,19 +9771,19 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-inline-status[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="success"]{ color: var(--success) !important;
     }
 
-    .starci-core-inline-status[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="info"]{ color: var(--info) !important;
     }
 
-    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent) !important;
     }
 
-    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning) !important;
     }
 
-    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;
@@ -9971,16 +9971,16 @@
         color: var(--muted) !important;
     }
 
-    .starci-core-text[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-text[data-tone="info"]{ color: var(--info) !important;
     }
 
-    .starci-core-text[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-text[data-tone="success"]{ color: var(--success) !important;
     }
 
-    .starci-core-text[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-text[data-tone="warning"]{ color: var(--warning) !important;
     }
 
-    .starci-core-text[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-text[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     [data-component="Text"][data-grammar-on-accent]{ color: inherit !important;
@@ -10065,7 +10065,7 @@
     }
 
     .starci-core-text-action[data-appearance="destructive"]{
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-medium) !important;
         text-decoration-line: underline !important;
     }
@@ -10124,7 +10124,7 @@
     }
 
     .starci-core-text-action[data-appearance="disclosure"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-semibold) !important;
     }
 
@@ -10635,7 +10635,7 @@
     /* @grammar-owner: Skeleton */
 
     .starci-core-skeleton[data-grammar-on-accent="true"]{
-        background-color: color-mix(in oklab, var(--accent-soft-foreground) 16%, transparent) !important;
+        background-color: color-mix(in oklab, var(--accent) 16%, transparent) !important;
     }
     /* @grammar-owner: Quote */
 

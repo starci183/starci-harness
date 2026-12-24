@@ -1144,7 +1144,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-field-required {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-field-description {
         color: var(--muted) !important;
@@ -1165,7 +1165,7 @@
         font-variant-numeric: tabular-nums !important;
     }
     .starci-core-field-count[data-grammar-invalid="true"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
         border: var(--field-border-width) solid var(--field-border) !important;
@@ -1251,7 +1251,7 @@
     }
     /* @grammar-owner: Input */
     .starci-core-input-copy[data-grammar-copy-failed="true"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     @media (forced-colors: active) {
         /* @grammar-owner: CopyField */

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import postcss from "postcss"
 
 /**
  * Contract check (app-added tones): no Core or Common rule reads a tone token that is not HeroUI's. A tone x has
@@ -18,23 +19,72 @@ const walk = (dir: string): string[] =>
         if (statSync(path).isDirectory()) return name === "stories" ? [] : walk(path)
         return /\.(css|ts|tsx)$/.test(name) && !name.endsWith(".d.ts") ? [path] : []
     })
-const problems: string[] = []
-let checked = 0
-for (const dir of ["common", "core"]) {
-    for (const file of walk(resolve(root, dir))) {
-        checked += 1
-        const text = readFileSync(file, "utf8")
-        const seen = new Set<string>()
-        for (const match of text.matchAll(SUFFIXED)) seen.add(match[1] ?? "")
-        // A bare `var(--info)` is the tone itself; flag the known non-HeroUI tone names that appear bare too.
-        for (const match of text.matchAll(/var\(\s*--(brand|primary|secondary|tertiary|neutral|highlight)\b/g)) seen.add(match[1] ?? "")
-        for (const name of seen) {
-            if (!BUILT_IN.has(name)) problems.push(`${relative(root, file).replaceAll("\\", "/")}: reads --${name}*, a tone HeroUI does not define (an app declares it in GrammarToneRegistry; Core reads it only through --grammar-tone*)`)
+/*
+ * THE GROUND DECIDES A TONE'S TOKEN (tone.choose.pair in contexts/ui/presentation.md), in every family: on an `x-soft` ground the content
+ * reads `x-soft-foreground`, anywhere else `x`. A rule that lays its own soft ground shows it; a rule whose ground is laid by another rule
+ * is declared here, once, with that ground.
+ */
+export const SOFT_GROUNDS: ReadonlyArray<readonly [RegExp, string]> = [
+    [/graded-option/, "the option row of a graded answer lies on success-soft or danger-soft"],
+    [/data-table-(row|list-row|card)\[data-ground-tone/, "a toned table row or card lies on its tone's soft ground"],
+    [/starci-core-(alert|meter|alert-dialog|toast)(\[|:)|:is\(\.starci-core-alert, \.starci-core-toast/, "the variables of a notice, read where the soft ground is laid"],
+    [/surface\[data-grammar-surface-ground/, "a surface with a tone ground"],
+    [/list-row\[data-grammar-diff/, "a changed line of a list lies on its tone's soft ground"],
+    [/badge-count/, "a toned count lies on its tone's soft ground"],
+    [/sidebar-item(\[data-selected|\[data-grammar-current)|menu-item\]\[data-grammar-current/, "the current navigation item lies on accent-soft"],
+    [/schedule-item-why/, "the reason stands in an item in error, on danger-soft"],
+    [/conflict-side/, "the proposed side of a conflict lies on warning-soft"],
+    [/graph-diagram-(node|group)|knowledge-graph-node/, "a toned graph node is filled with its tone's soft ground"],
+    [/menu-item\]\[data-selected\]:is\(/, "a selected menu item under the pointer lies on accent-soft"],
+]
+
+const TONE = /var\(\s*--(accent|danger|success|warning|info|grammar-tone)(-soft-foreground)?\s*[,)]/g
+const GROUND = /^(background(-color)?|--[\w-]*(ground|soft))$/
+
+/** The declarations of one stylesheet that paint a tone with the token of the other ground. */
+export const toneGroundProblems = (css: string, file: string): string[] => {
+    const found: string[] = []
+    postcss.parse(css).walkDecls((declaration) => {
+        const rule = declaration.parent
+        if (rule === undefined || rule.type !== "rule" || /^--[\w-]+-soft-foreground$/.test(declaration.prop)) return
+        const selector = (rule as postcss.Rule).selector.replace(/\s+/g, " ")
+        for (const [, tone, ink] of declaration.value.matchAll(TONE)) {
+            let isSoft = SOFT_GROUNDS.some(([pattern]) => pattern.test(selector))
+            rule.each((node) => {
+                if (node.type === "decl" && GROUND.test(node.prop) && node.value.includes(`--${tone}-soft`) && !node.value.includes(`--${tone}-soft-foreground`)) isSoft = true
+            })
+            const at = `${file}:${declaration.source?.start?.line ?? 0}`
+            if (ink !== undefined && !isSoft) found.push(`${at}: ${declaration.prop} reads --${tone}-soft-foreground off a soft ground; read --${tone}, or declare the parent that lays --${tone}-soft in SOFT_GROUNDS`)
+            if (ink === undefined && isSoft && /^(color|--[\w-]*ink)$/.test(declaration.prop)) found.push(`${at}: ${declaration.prop} reads --${tone} on a soft ground; read --${tone}-soft-foreground`)
+        }
+    })
+    return found
+}
+
+const check = (): void => {
+    const problems: string[] = []
+    let checked = 0
+    for (const dir of ["common", "core"]) {
+        for (const file of walk(resolve(root, dir))) {
+            checked += 1
+            const text = readFileSync(file, "utf8")
+            const seen = new Set<string>()
+            for (const match of text.matchAll(SUFFIXED)) seen.add(match[1] ?? "")
+            // A bare `var(--info)` is the tone itself; flag the known non-HeroUI tone names that appear bare too.
+            for (const match of text.matchAll(/var\(\s*--(brand|primary|secondary|tertiary|neutral|highlight)\b/g)) seen.add(match[1] ?? "")
+            for (const name of seen) {
+                if (!BUILT_IN.has(name)) problems.push(`${relative(root, file).replaceAll("\\", "/")}: reads --${name}*, a tone HeroUI does not define (an app declares it in GrammarToneRegistry; Core reads it only through --grammar-tone*)`)
+            }
         }
     }
+    for (const file of walk(root).filter((path) => path.endsWith(".css") && !/(tones-soft|brand)\.css$/.test(path))) {
+        problems.push(...toneGroundProblems(readFileSync(file, "utf8"), relative(root, file).replaceAll("\\", "/")))
+    }
+    if (problems.length > 0) {
+        console.error(problems.join("\n"))
+        process.exit(1)
+    }
+    console.log(`tone tokens: ${checked} modules, no Core or Common rule reads a tone token outside HeroUI's palette and --informative*, and every tone reads the token of its ground`)
 }
-if (problems.length > 0) {
-    console.error(problems.join("\n"))
-    process.exit(1)
-}
-console.log(`tone tokens: ${checked} modules, no Core or Common rule reads a tone token outside HeroUI's palette and --informative*`)
+
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) check()

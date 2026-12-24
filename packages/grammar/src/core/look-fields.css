@@ -123,16 +123,16 @@
         font-weight: var(--grammar-weight-medium) !important;
     }
     .grammar-common-root[data-grammar-family="core"] :is([data-grammar-invalid="true"], [data-invalid="true"], [aria-invalid="true"]) > .starci-core-field-label {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-error {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-regular) !important;
     }
 
     /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="core"] .starci-core-input-error {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
 
     /* @grammar-owner: Section */

@@ -171,6 +171,10 @@
         color: var(--foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected] {
+        color: var(--accent) !important;
+    }
+    /* Selected and on the soft ground: the accent words take the soft pair's ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected]:is([data-focused], [data-hovered], [data-open]) {
         color: var(--accent-soft-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {

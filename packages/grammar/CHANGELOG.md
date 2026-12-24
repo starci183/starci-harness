@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
+  `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
 - Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
 - Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
 - Changed: `Form` moves the focus to the first field in error after a submit also when the app validates (`errorMessage`, `isInvalid`, `validationErrors`), once per submit and never while the reader types. No prop.

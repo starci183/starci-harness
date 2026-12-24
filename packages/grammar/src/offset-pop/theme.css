@@ -54,8 +54,8 @@
         --terminal-foreground: var(--background);
         --terminal-title-foreground: var(--warning);
         /* Light only: the pastel tones are 1.3 to 3.7:1 as bare text, so a bare mark wears the soft foreground. */
-        --starci-core-mark-danger: var(--danger-soft-foreground);
-        --starci-core-mark-warning: var(--warning-soft-foreground);
+        --starci-core-mark-danger: var(--danger);
+        --starci-core-mark-warning: var(--warning);
     }
 
     .dark,

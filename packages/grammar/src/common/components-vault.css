@@ -533,7 +533,7 @@
         color: var(--accent-soft-foreground) !important;
     }
     .starci-core-ribbon-button[data-tone="danger"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-ribbon-button[data-focus-visible] {
         outline: 2px solid var(--focus) !important;
@@ -570,7 +570,7 @@
     }
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-name,
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-glyph {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-file-tree-glyph {
         color: var(--muted) !important;
@@ -679,10 +679,10 @@
         outline-offset: -2px !important;
     }
     .starci-core-status-bar-item[data-tone="danger"] {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-status-bar-item[data-tone="success"] {
-        color: var(--success-soft-foreground) !important;
+        color: var(--success) !important;
     }
     @media (forced-colors: active) {
         .starci-core-ribbon-button[data-active="true"],
