@@ -1,6 +1,6 @@
-ask: "What does `lane gate` run in the harness repository?"
+ask: "What does the gate of a lane run in the harness repository?"
 answer: >-
-  `starci check`: the light gates that the `gates` job of `.github/workflows/ci.yml` lists, then install, build, types and `npm test` of every
+  The light gates that the `gates` job of `.github/workflows/ci.yml` lists, then install, build, types and `npm test` of every
   package the lane changed and of every package that needs one, the CLI when it is affected. The CLI's own suite, lint and Sonar run only at the
   release train. It also writes and commits the generated files of `contexts/`.
 why: A spec or a light gate the lane breaks is red here and never first in the CI of `dev`.

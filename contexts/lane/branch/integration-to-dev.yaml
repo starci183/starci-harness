@@ -1,6 +1,5 @@
 ask: "How does the work on an integration branch reach `dev`?"
 answer: >-
-  When the owner asks, by `starci dev promote --dir <app> --from <branch>`: first without `--execute`, which lists the lanes that would arrive, then
-  with it. `dev` is fast-forwarded, or gets one merge commit when it holds commits the branch lacks, never by force; then the dev sync is marked
-  once. A lane never runs it.
+  When the owner asks, after a look at the lanes that would arrive. `dev` is fast-forwarded, or gets one merge commit when it holds commits the
+  branch lacks, never by force; then the dev sync is marked once. A lane never does it.
 held: ["DEV_PROMOTE_CONFLICT: a conflict pushes nothing", "`cli/src/core/dev/promote.ts`"]

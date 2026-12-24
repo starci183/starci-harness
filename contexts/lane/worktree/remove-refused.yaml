@@ -1,7 +1,0 @@
-ask: "When does `starci lane remove` refuse?"
-rows:
-  - { when: "the main checkout, or a folder git does not know as a worktree", then: always }
-  - { when: tracked changes in it, then: "until `--discard`, which names what it throws away" }
-  - when: "another worktree links its `node_modules` or `dist` into this one, `WORKTREE_BORROWED`"
-    then: "always: that lane unlinks its link and runs `npm ci`, or is removed first"
-  - { when: "a removal runs in it already, `WORKTREE_REMOVING`", then: until that one ends }

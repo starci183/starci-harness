@@ -1,8 +1,8 @@
 ask: "What do I check while I edit?"
 answer: >-
   At most the types or the lint of exactly the files I touched, with the cheapest command that covers them; with nothing to compile or lint,
-  nothing. In the harness `starci check secrets` and `starci check loosening` belong here too: they only read text. No tests, no coverage, no build,
+  nothing. In the harness the scans for secrets and for loosening belong here too: they only read text. No tests, no coverage, no build,
   no whole lint and no whole typecheck.
-why: "`lane gate` and the CI judge the same tree again. A check run twice blocks memory for every other lane and proves nothing new."
+why: "The gate of the lane and the CI judge the same tree again. A check run twice blocks memory for every other lane and proves nothing new."
 held: [review]
 see: [lane/check/levels, lane/worktree/suites]

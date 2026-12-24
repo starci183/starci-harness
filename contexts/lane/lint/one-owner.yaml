@@ -1,6 +1,6 @@
 ask: "Where is a capability of the harness implemented?"
 answer: >-
-  In one module, which every other verb calls: checking an app is `starci app check` alone, and installing, building, publishing, merging and
+  In one module, which every other verb calls: checking an app, installing, building, publishing, merging and
   removing a worktree have one each. `contexts/harness/capabilities.yaml` names the owner of each and the copies still to fold in, a list that only
   shrinks.
 held: ["`capability-owners.ts`"]

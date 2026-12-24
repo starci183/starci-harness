@@ -1,8 +1,7 @@
-ask: "How does the owner set up the deploy key of CI?"
-do:
-  - >-
-      `starci app stack ci-key --env <env>/<stack>` prints the steps; `--print-gate` prints the gate to install, `--public-key <file>
-      --print-authorized-keys` the line for the key.
-  - "The private half and the pinned host keys go into the sealed member `vps-ci` of the unit, with `VPS_GATE: \"1\"`."
-  - "After a harness release that changes an operation, install the printed gate again."
+ask: "Where do the two halves of the deploy key of CI lie?"
+answer: >-
+  The private half and the pinned host keys lie in the sealed member `vps-ci` of the unit, with `VPS_GATE: "1"`. The public half stands on the server
+  in a line that forces the gate the harness prints. The owner lays both down.
+rows:
+  - { when: a release of the harness changed an operation of the gate, then: the newly printed gate is installed again }
 held: [STACK_CONNECT_MISSING]

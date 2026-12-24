@@ -1,6 +1,6 @@
 ask: "How does a chart migrate its database?"
 answer: >-
-  In a hook job of the `cli` image: `starci app db adopt --if-pending`, then `starci app db migrate`, both with `--execute` and with
-  `STARCI_DB_ARMED=1` in the job's environment.
+  In a hook job of the `cli` image: it adopts the database when that is still pending, then migrates it, with `STARCI_DB_ARMED=1` in the job's
+  environment.
 held: [DB_NOT_ARMED]
 see: [code/be/database/adopt]

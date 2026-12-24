@@ -1,5 +1,5 @@
 # Configuration of the secret scan (cli/src/shared/secrets.ts holds its rules): no secret in the repository.
-# The runtime gate `secrets` scans the changed files (the whole tree with --all); `task verify` scans a task's changed files on its clean candidate; `release push` scans the pushed range.
+# The runtime gate `secrets` scans the changed files (or the whole tree); `task verify` scans a task's changed files on its clean candidate; a push of `main` scans the pushed range.
 # The exceptions name this repository's own files: a run over any other repository has none. An exception names one file, one rule,
 # its kind, the exact text of each line it covers (`match`, the line trimmed; a list for several lines) and the reason;
 # its kinds, the stale rule and the refusal are those of contexts/lane/data/loosening.yaml. A line of this file that declares a
@@ -31,21 +31,21 @@ data:
     - "**/credentials.toml"
   # The keys the secret loader reads; it refuses any other (SECRET_KEY_UNLISTED). Only the runtime's policy lists them.
   # A provider key the owner sets once for every app is one more line here, its entry in .config.example/secret.env.example, and one
-  # `starci app secret set --env <env> <member> <KEY> --from-host <KEY>` per app; no code changes.
+  # sealed copy per app, taken from this host (contexts/project/secrets); no code changes.
   secretKeys:
     - TELEGRAM_BOT_TOKEN
     - OPENROUTER_API_KEY
     - SOPS_AGE_KEY
-    # The shared SonarQube group of infra/host/services.yaml (sonar-postgres, sonar, sonar-bootstrap, sonar-tunnel): `host up` hands them to the compose process alone.
+    # The shared SonarQube group of infra/host/services.yaml (sonar-postgres, sonar, sonar-bootstrap, sonar-tunnel): their start hands them to the compose process alone.
     - SONARQUBE_DB_PASSWORD
     - SONARQUBE_ADMIN_PASSWORD
     - CLOUDFLARE_TUNNEL_TOKEN
     # The host embeddings door of infra/host/services.yaml (embeddings-gate, embeddings-tunnel): the bearer token apps send, and the run token of
-    # the locally managed tunnel starci-host-services. An app receives the bearer token through `app secret set ... --from-host EMBEDDINGS_API_KEY`.
+    # the locally managed tunnel starci-host-services. An app receives the bearer token as its own sealed copy, taken from this host.
     - EMBEDDINGS_API_KEY
     - HOST_SERVICES_TUNNEL_TOKEN
-    # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it through
-    # `app secret set --env <env> platform-media SHOP_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY`.
+    # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it as its own
+    # sealed copy, as `SHOP_MEDIA_ELEVENLABS_API_KEY` of the member `platform-media`.
     - ELEVENLABS_API_KEY
   # Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: private `.config/` files and
   # managed-VPS inventory/sealed files never enter this public repository, sealed or not; .gitignore keeps `.config/` out, and this

@@ -1,4 +1,4 @@
 ask: "Why does git show records as deleted after a pin moved?"
 answer: >-
-  The pin belongs to what those checks read, so their records no longer hold. That is no damage: run the whole `starci app check` once and commit
-  what it writes with the change. Restoring them with git brings back records the next run removes again.
+  The pin belongs to what those checks read, so their records no longer hold. That is no damage: a whole check of the app writes them again, once,
+  and they are committed with the change. Restoring them with git brings back records the next run removes again.

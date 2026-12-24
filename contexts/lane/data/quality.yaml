@@ -1,12 +1,12 @@
 # The profiles a project picks from, the actions that wait for a green CI, and the harness's own new-code gate. The CLI validates this file when it reads it.
 ask: Which action waits for a green CI, and which profile judges a tree?
 data:
-  # Actions that refuse CI_NOT_GREEN unless the CI of their commit is green, or, when the caller passes --urgent,
-  # unless the commit carries the pushed URGENT record of `starci app release push --urgent` (an urgent deploy needs no CI;
-  # its full gate runs later as `app check --release --backfill <tag>`, and
+  # Actions that refuse CI_NOT_GREEN unless the CI of their commit is green, or, when the deploy is an urgent one,
+  # unless the commit carries the pushed URGENT record of an urgent release (an urgent deploy needs no CI;
+  # its full gate runs later, contexts/release/deploy/urgent-after.yaml, and
   # the deploy's safety floor is never skipped). release.publish is not listed: on the harness CI's own publish jobs run it once each
   # package's own jobs are green, and Debug's workstation fallback runs when CI cannot (contexts/harness/publish/by-hand.yaml).
-  # A deploy that passes --ci-run <run> (the CI deploy job, contexts/release/deploy/gate.yaml) is judged by the CLI on that run instead of this list: every job the
+  # A deploy that names its run (the CI deploy job, contexts/release/deploy/gate.yaml) is judged by the CLI on that run instead of this list: every job the
   # CI standard requires (@starci/hfs knowledge/hfs/ci-standard.yaml, not the workflow file) must have concluded success for the exact --sha, for any environment.
   requireCi: [deploy.prod]
   # The profile of a project whose hfs.json names none: no hfs.json, an app, the runtime itself.

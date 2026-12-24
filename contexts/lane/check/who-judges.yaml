@@ -1,9 +1,9 @@
 ask: "Which machine judges which kind of fact?"
 rows:
-  - { when: a secret in the tree, then: "`starci check secrets`, configured in `lane/data/security`" }
-  - { when: "a silenced check, a skipped test, a widened allowlist", then: "`starci check loosening`, configured in `lane/data/loosening`" }
+  - { when: a secret in the tree, then: "the secret scan, configured in `lane/data/security`" }
+  - { when: "a silenced check, a skipped test, a widened allowlist", then: "the scan for loosening, configured in `lane/data/loosening`" }
   - when: "the tree, a declaration, the import graph, a stack, a catalog"
-    then: "`@starci/hfs` through `starci app check` (enforcers `hfs`, `machine`)"
+    then: "`@starci/hfs` in the check of the app (enforcers `hfs`, `machine`)"
   - when: what stands inside one source file
     then: "ESLint: `@starci/eslint-canon-be` on the back end, `@starci/eslint-canon-fe` and the Grammar lint on the front end"
   - { when: CSS, then: "`@starci/stylelint-canon`: Grammar tokens only, brand values only in the brand file" }
