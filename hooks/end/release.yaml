@@ -13,9 +13,9 @@ steps:
   - do: "the harness: every run of the commit of `main` is green, `npm view <package> version` answers the new version, and `main` stands in `dev` again"
   - do: "red: read first what stands now, the release that was taken back to and the state of the migrations, and only then try again. The cause is mended in a stage of its own on `dev`"
   - do: "the watcher of `dev` cannot run the release of an app: only then by hand. A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the
-      pins, and that no tag of this version exists. In it `starci npm ci`, `starci npm run codegen`, `starci npm run build:modules` (skip a script the app lacks, stop at a failure), `npx
-      --no-install starci app check --release --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`.
-      A refusal is mended on `dev`, and the commit is chosen again"
+      pins, and that no tag of this version exists. In it `starci npm ci`, `starci npm run codegen --kind build`, `starci npm run build:modules --kind build` (skip a script the app
+      lacks, stop at a failure), `npx --no-install starci app check --release --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install
+      starci app release push --execute`. A refusal is mended on `dev`, and the commit is chosen again"
   - do: "CI cannot run the train of the harness: only then by hand. In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it
       runs the whole check, commits the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is
       green. `starci release publish` prints the plan: the owner says yes to those packages and versions, then with `--execute`. Last `starci release back-merge --execute`"
