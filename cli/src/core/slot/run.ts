@@ -5,7 +5,7 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { mayStopPartWay, packageAt, scriptKind, scriptText, toolKind } from "../../command/npm/kind.js"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, run as runHeavy, weighed } from "../../shared/heavy/index.js"
 import type { Kind } from "../../shared/heavy/index.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
 import { isServer } from "../../shared/heavy/server.js"
@@ -42,19 +42,29 @@ export const restartableArgv = (argv: readonly string[], cwd: string, kind: Kind
     return mayStopPartWay([argv.join(" "), script === undefined ? "" : scriptText(packageAt(dir)?.scripts ?? {}, script)].join("\n"), dir, kind)
 }
 
-/** Other programs govern their own heavy children. */
-export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: Kind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
+/**
+ * What a command that is neither npm nor npx is run as: the kind its program states, `appBuild` for a program with a weight of its own (heavy.yaml `tools`: a
+ * container build, terraform), undefined for any other, which the slot alone bounds (git, and another process of this CLI, which queues its work itself).
+ */
+export const directWorkload = (argv: readonly string[]): { readonly kind: Kind; readonly restartable: boolean } | undefined => {
+    const stated = toolKind(argv)
+    if (stated !== undefined) return { kind: stated, restartable: true }
+    return weighed(argv) ? { kind: "appBuild", restartable: false } : undefined
+}
+
+/** Runs a command under a slot already taken. The slot bounds how many start; what a heavy one takes it books in the pool like every other, by its own figure. */
+export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: Kind | undefined, onSpawn?: (pid: number) => void, door: typeof runHeavy = runHeavy): Promise<ToolRun> => {
     const [tool, ...args] = argv
     if (tool === undefined) throw new Refusal("CLI_USAGE", "name the command after --: starci slot run <kind> -- <command...>")
+    const serial = argv.includes("--runInBand") || argv.includes("-i")
     if (tool === "npm" || tool === "npx") {
         assertNotRemoving(cwd)
         const workload = npmWorkload(argv, heavy)
         const kind = workload === "stylelint" ? "eslint" : workload
         const task = workload === "stylelint" ? "stylelint " + label : label
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
-        const serial = argv.includes("--runInBand") || argv.includes("-i")
         return asToolRun(
-            await runHeavy({
+            await door({
                 kind, label: task, cwd, argv, onSpawn,
                 restartable: restartableArgv(argv, cwd, kind),
                 server: kind !== "test" && isServer(argv),
@@ -62,6 +72,12 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
                 workerFlags: direct ? "argv" : "none",
             }),
         )
+    }
+    const direct = directWorkload(argv)
+    if (direct !== undefined) {
+        assertNotRemoving(cwd)
+        const { kind } = direct
+        return asToolRun(await door({ kind, label, cwd, argv, onSpawn, restartable: direct.restartable && mayStopPartWay(argv.join(" "), cwd, kind), workers: kind === "test" && serial ? 1 : undefined }))
     }
     return captureTool(tool === "node" ? process.execPath : tool, args, cwd, onSpawn === undefined ? {} : { onSpawn })
 }
@@ -78,7 +94,7 @@ export const slotRunVerb = defineVerb({
     schema: "starci/slot-run",
     flags: {
         kind: { kind: "string", summary: "the slot kind (.config/slots.yaml kinds)", required: true, positional: true },
-        command: { kind: "rest", summary: "the command and its arguments, after -- (npm and npx run through the heavy-command governor)", required: true },
+        command: { kind: "rest", summary: "the command and its arguments, after -- (a compiler, linter, test run, build or container among them also books its memory in the pool)", required: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)" },
         out: { kind: "string", summary: "also write the command's whole output to this file" },

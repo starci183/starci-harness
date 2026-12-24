@@ -64,12 +64,16 @@ const RUNNER = /^(jest|vitest)(?:\.[cm]?js)?$/
 /**
  * The argv of a test runner (jest or vitest, named in the argv) with `--maxWorkers` of the sizing its slot was admitted with and, for jest,
  * `--workerIdleMemoryLimit` at the worker cap (a worker that grows past it is recycled), each unless the argv sets it already. An argv that
- * names neither runner is returned as it is.
+ * names neither runner is returned as it is, but for node's own runner (`node --test`), which takes them as `--test-concurrency`.
  */
 export const testWorkerArgs = (argv: readonly string[], sizing: TestRunSizing): readonly string[] => {
     const runner = argv.map((part) => RUNNER.exec(basename(part))?.[1]).find((name) => name !== undefined)
-    if (runner === undefined) return argv
     const sets = (flag: string): boolean => argv.some((part) => part.startsWith(flag))
+    if (runner === undefined) {
+        const at = argv.indexOf("--test")
+        const own = argv.slice(0, Math.max(at, 0)).some((part) => /^node(?:\.exe)?$/iu.test(basename(part)))
+        return own && !sets("--test-concurrency") ? argv.toSpliced(at + 1, 0, `--test-concurrency=${String(sizing.workers)}`) : argv
+    }
     return [...argv, ...(sets("--maxWorkers") ? [] : [`--maxWorkers=${String(sizing.workers)}`]), ...(runner !== "jest" || sets("--workerIdleMemoryLimit") ? [] : [`--workerIdleMemoryLimit=${String(sizing.workerMb)}MB`])]
 }
 

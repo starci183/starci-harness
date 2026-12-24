@@ -107,9 +107,9 @@ const unwrapped = (command: readonly string[]): readonly string[] => (command[0]
 export const execRequest = (call: NpmCall, command: readonly string[]): RunRequest => {
     const [tool, file] = command
     if (tool === undefined || tool.startsWith("-")) throw new UsageError("name the program after --: starci npm exec -- eslint .")
-    if (tool === "node" && (file === undefined || file.startsWith("-"))) throw new UsageError("name the file node runs: starci npm exec --kind <kind> -- node <file>")
+    if (tool === "node" && toolKind(command) === undefined && (file === undefined || file.startsWith("-"))) throw new UsageError("name the file node runs, or its test runner: starci npm exec --kind <kind> -- node <file>, starci npm exec -- node --test <files>")
     if (installTarget(unwrapped(command), call.cwd) !== undefined) throw new Refusal("NPM_EXEC_INSTALL", `${command.slice(0, 2).join(" ")} changes node_modules: run starci npm ci or starci npm install <package>`)
-    const words = tool === "node" ? `npm exec node ${basename(file ?? "")}` : `npm exec ${tool}`
+    const words = tool === "node" ? `npm exec node ${file?.startsWith("-") === true ? "--test" : basename(file ?? "")}` : `npm exec ${tool}`
     return request(call, words, toolKind(command), tool === "node" ? command : ["npx", "--no-install", "--", ...command], command.join(" "))
 }
 

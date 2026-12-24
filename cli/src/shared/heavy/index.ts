@@ -118,6 +118,9 @@ interface Prepared {
 /** The name of a program no node heap describes, weighed by `tools`. */
 const toolMb = (rules: HeavyRules, program: string | undefined): number | undefined => (program === undefined ? undefined : rules.tools[program])
 
+/** Whether a command's program has a weight of its own in `tools`: heavy work whatever kind it is run as. */
+export const weighed = (argv: readonly string[]): boolean => toolMb(liveMachine().rules(), programOf(argv)) !== undefined
+
 const prepare = (machine: Machine, request: RunRequest, stored: boolean): Prepared => {
     const rules = machine.rules()
     const { kind, label, cwd, workloadDir, cacheMode } = request

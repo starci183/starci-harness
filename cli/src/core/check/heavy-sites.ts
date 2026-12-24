@@ -53,13 +53,14 @@ const LIGHT: Readonly<Record<string, string>> = {
     "core/services/host.ts argv": "a service of ops/host.yaml that outlives the CLI, so no run could end with it",
     "core/services/host.ts schtasksPath()": "reads the task scheduler",
     "core/services/os-exec.ts prepared.command": "a command of the owner's on a host of the owner's, never a build of a repository",
-    "core/dna/browser.ts binary": "a browser driven over its socket while it lives, which a run that only ends cannot be; one per verb, ended with it",
+    "core/dna/browser.ts binary": "a browser driven over its socket while it lives, which a run that only ends cannot be; one per verb, ended with it, and 673 MiB for its whole tree after 60 openings of a page of 1000 cards (2026-12-24)",
     "core/lane/gate.ts command.file": "a lane's gate: a process of this CLI, which queues its heavy work itself",
     "core/lane/gate.ts pushCommand.file": "git, or a process of this CLI",
     "core/lane/batch.ts process.execPath": "a lane's gate: a process of this CLI, which queues its heavy work itself",
     "core/dev/stack-stop.ts process.execPath": "asks an app's own CLI what of its stack runs",
     "core/app/hfs.ts process.execPath": "this same `app check` with its own heap: the second process books itself",
-    "core/slot/run.ts tool === \"node\" ? process.execPath : tool": "a command under a launch slot that is neither npm nor npx",
+    "command/docker/docker.ts dockerBin()": "a read, or the `down` that gives memory back: outsidePool refuses every other word",
+    "core/slot/run.ts tool === \"node\" ? process.execPath : tool": "a command under a launch slot that names no heavy program (directWorkload); one that does goes through the door",
 }
 
 /** The first argument of a call, as written. */
