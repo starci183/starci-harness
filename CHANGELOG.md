@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Removed: the `bundles` step of `starci check` (`bundles:check`): no package takes a file from the hfs build. The files a lint package owns under `runtime/` are listed in the slot `packages.lint-runtime`, and `starci check shape` refuses one it does not name.
+
 - Removed: the packages `@starci/swarm` and `@starci/kubernetes`, which no app installs or imports; the published versions stay on npm. The Swarm and k3s deploy targets of `starci app stack` are unchanged.
 
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
