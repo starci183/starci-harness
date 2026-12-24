@@ -2,7 +2,7 @@ code: FE-FUNCTION-6
 ask: How large and how clean may a front-end function be?
 answer: >-
   As the back end: the budget and parameter limit of `code/be/function/helper` and the smells of `code/be/function/smells`. A larger body is
-  split by responsibility, and a helper several units need has its one home (`code/fe/folder/hooks-folder`).
+  split by responsibility, never only to meet a count, and a helper several units need has its one home (`code/fe/folder/hooks-folder`).
 why: The scan measures these on every commit, and the lint says it earlier, on the line.
 held: ["function-line-budget: R291", "no-await-in-loop: R235", "no-nested-conditional: R235", "no-void-operator: R235",
   "max-params: R235", "duplicate-code: R21"]

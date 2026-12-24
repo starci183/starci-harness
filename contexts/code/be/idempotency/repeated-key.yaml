@@ -1,5 +1,7 @@
 ask: What does a repeated idempotency key answer?
 rows:
+  - when: the receipt is older than the retention window of the app
+    then: "the effect runs again: a job sweeps completed client receipts, never deliveries or open claims, and the client is told the window and retries within it"
   - { when: the same key with the same request, then: the stored outcome again; the effect does not run }
   - { when: the same key with another request, then: the refusal `IDEMPOTENCY_KEY_REUSED` }
 held: [ "mutation-idempotent: R310" ]

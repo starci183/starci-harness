@@ -6,6 +6,7 @@ rows:
   - { when: that id has expired, then: "the buffer is replayed, and the client reads its state again on open" }
   - { when: nothing happens, then: "a heartbeat, more often than the idle timeout of the ingress" }
   - { when: the client holds a socket or a GraphQL subscription, then: "nothing is replayed: it reads its state again on every reconnect" }
+  - { when: the app itself, then: "it puts no `compression()` of Express in front of a stream" }
   - { when: the ingress, then: "neither compresses nor buffers the stream, and speaks HTTP/2 to the browser, which opens at most six HTTP/1.1 connections to one origin" }
 why: A proxy cuts a quiet stream, and a buffered one delivers nothing.
-held: [ "realtime-shape: R184", "review: the settings of the ingress" ]
+held: [ "realtime-shape: R184", "review: the settings of the ingress, `compression()`" ]
