@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common"
+import { Logger, Module } from "@nestjs/common"
 import type { DynamicModule, Provider } from "@nestjs/common"
 import { EventEmitterTransportAdapter } from "./adapters/event-emitter.adapter.ts"
 import { NatsJetStreamTransportAdapter } from "./adapters/nats-jetstream.adapter.ts"
@@ -10,6 +10,27 @@ import { OutboxRelayService } from "./outbox-relay.service.ts"
 import { BUS, BUS_TRANSPORT } from "./tokens.ts"
 import type { BusAdapterConfig, BusModuleOptions, MessageTransportAdapter } from "./types.ts"
 
+const logger = new Logger("BusModule")
+
+const logConnection = (connected: boolean): void => {
+    if (connected) logger.log("the message transport is connected again")
+    else logger.warn("the message transport lost its connection and reconnects until it returns; events wait in the outbox")
+}
+
+/** A coded error with what caused it. */
+const describe = (error: unknown): string => {
+    if (!(error instanceof Error)) return String(error)
+    return error.cause === undefined ? error.message : `${error.message} (${describe(error.cause)})`
+}
+
+const logFailing = (error: unknown): void => {
+    logger.error(`the outbox relay failed and tries again; events wait in the outbox: ${describe(error)}`)
+}
+
+const logRecovered = (): void => {
+    logger.log("the outbox relay works again")
+}
+
 const resolveTransportAdapter = (config: BusAdapterConfig | undefined): MessageTransportAdapter => {
     const selected: BusAdapterConfig = config ?? { kind: "event-emitter" }
     switch (selected.kind) {
@@ -20,6 +41,7 @@ const resolveTransportAdapter = (config: BusAdapterConfig | undefined): MessageT
                 servers: selected.servers,
                 stream: selected.stream,
                 onClosed: selected.onClosed ?? endProcess,
+                onConnection: logConnection,
             })
         case "custom":
             return selected.transport
@@ -70,6 +92,8 @@ export class BusModule {
                 new OutboxRelayService(options.store, transport, {
                     pollIntervalMs: options.pollIntervalMs,
                     batchSize: options.batchSize,
+                    onFailing: logFailing,
+                    onRecovered: logRecovered,
                 }),
         }
 

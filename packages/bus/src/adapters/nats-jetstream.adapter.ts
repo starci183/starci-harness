@@ -1,6 +1,6 @@
 import { isRecord } from "@starci/common"
 import type { ErrorParams } from "@starci/common"
-import { AckPolicy, StorageType, StringCodec, connect as natsConnect } from "nats"
+import { AckPolicy, DebugEvents, Events, StorageType, StringCodec, connect as natsConnect } from "nats"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
 import { assertValidTopic } from "../events.ts"
 import { natsDurableName } from "./nats-durable-name.ts"
@@ -38,6 +38,8 @@ export interface NatsConnectionLike {
     close(): Promise<void>
     /** Settles when the connection is closed for good, with the reason when it was not asked for. */
     closed?(): Promise<unknown>
+    /** Every loss (`false`) and every return (`true`) of the connection; it ends when the connection is closed. */
+    changes?(): AsyncIterable<boolean>
 }
 
 /** Injectable connector function used by `NatsJetStreamTransportAdapter` (defaults to `nats.connect`). */
@@ -54,14 +56,42 @@ export interface NatsJetStreamAdapterOptions {
      * `unsubscribe()`. The app ends the process or stops being ready; `BusModule` ends the process by default.
      */
     readonly onClosed?: ((error: BusError) => void) | undefined
+    /** Called at every loss (`false`) and every return (`true`) of the connection; the client reconnects by itself. */
+    readonly onConnection?: ((connected: boolean) => void) | undefined
 }
 
 const DEFAULT_STREAM = "STARCI_BUS"
+/** The first wait before the client dials again; every failed attempt doubles it, up to the longest. */
+export const RECONNECT_FIRST_WAIT_MS = 500
+export const RECONNECT_LONGEST_WAIT_MS = 15_000
+/** A server that vanished without closing the connection is noticed after two of these without an answer (the client's own default is two minutes). */
+const PING_INTERVAL_MS = 20_000
 const codec = StringCodec()
 
+/** The wait before the next dial after `failed` failed ones: doubled each time, bounded, up to a fifth longer so that services do not dial in step. */
+export const reconnectWaitMs = (failed: number, random: () => number = Math.random): number =>
+    Math.round(Math.min(RECONNECT_FIRST_WAIT_MS * 2 ** failed, RECONNECT_LONGEST_WAIT_MS) * (1 + random() / 5))
+
 const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionLike> => {
-    // An outage has no known length: the client reconnects until it succeeds, and the consumers go on where they stood.
-    const nc = await natsConnect({ servers: options.servers, maxReconnectAttempts: -1 })
+    // An outage has no known length: the client reconnects until it succeeds, and the consumers go on where they stood. It asks for the wait more than once
+    // per dial, so the wait changes only when a dial begins.
+    let failed = 0
+    let wait = reconnectWaitMs(0)
+    const nc = await natsConnect({ servers: options.servers, maxReconnectAttempts: -1, pingInterval: PING_INTERVAL_MS, reconnectDelayHandler: () => wait })
+    const changes = async function* (): AsyncGenerator<boolean> {
+        for await (const status of nc.status()) {
+            if (status.type === DebugEvents.Reconnecting) {
+                failed += 1
+                wait = reconnectWaitMs(failed)
+            } else if (status.type === Events.Disconnect) {
+                yield false
+            } else if (status.type === Events.Reconnect) {
+                failed = 0
+                wait = reconnectWaitMs(0)
+                yield true
+            }
+        }
+    }
     return {
         jetstream: (): NatsJetStreamLike => {
             const js = nc.jetstream()
@@ -106,6 +136,7 @@ const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionL
         },
         close: () => nc.close(),
         closed: () => nc.closed(),
+        changes,
     }
 }
 
@@ -133,7 +164,9 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     readonly #connectFn: NatsConnectFn
     readonly #onError: ((error: unknown) => void) | undefined
     readonly #onClosed: ((error: BusError) => void) | undefined
+    readonly #onConnection: ((connected: boolean) => void) | undefined
     #lost = false
+    #connected = false
     #connection: NatsConnectionLike | null = null
     #jetstream: NatsJetStreamLike | null = null
     readonly #subscriptions = new Set<NatsSubscriptionLike>()
@@ -150,6 +183,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         this.#connectFn = options.connectFn ?? defaultConnectFn
         this.#onError = options.onError
         this.#onClosed = options.onClosed
+        this.#onConnection = options.onConnection
     }
 
     /** Configured NATS JetStream stream name. */
@@ -163,9 +197,17 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         this.#connection = connection
         this.#jetstream = connection.jetstream()
         this.#lost = false
+        this.#connected = true
+        void this.#follow(connection)
         void connection.closed?.().then((cause) => {
             if (this.#connection === connection) this.#reportLost({}, cause)
         })
+    }
+
+    /** Answers while the connection stands and every consumer is held; an outage or a transport lost for good rejects. For the app's readiness. */
+    probe(): Promise<void> {
+        if (this.#connected && !this.#lost) return Promise.resolve()
+        return Promise.reject(new BusError(this.#lost ? BUS_ERROR_CODES.TransportClosed : BUS_ERROR_CODES.TransportNotConnected))
     }
 
     async close(): Promise<void> {
@@ -176,6 +218,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         const connection = this.#connection
         this.#connection = null
         this.#jetstream = null
+        this.#connected = false
         if (connection !== null) {
             await connection.close()
         }
@@ -188,6 +231,8 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
             const topic = assertValidTopic(envelope.topic)
             const encoded = codec.encode(JSON.stringify(envelope))
             try {
+                // The client keeps what it is given during an outage and sends it at the return, when the outbox sends it too.
+                if (!this.#connected) throw new BusError(BUS_ERROR_CODES.TransportNotConnected)
                 await js.ensureStream?.(this.#stream, topic)
                 await js.publish(topic, encoded, { msgID: envelope.dedupeKey })
                 publishedIds.push(envelope.id)
@@ -243,9 +288,18 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         }
     }
 
+    async #follow(connection: NatsConnectionLike): Promise<void> {
+        for await (const connected of connection.changes?.() ?? []) {
+            if (this.#connection !== connection) return
+            this.#connected = connected
+            this.#onConnection?.(connected)
+        }
+    }
+
     #reportLost(params: ErrorParams, cause: unknown): void {
         if (this.#lost) return
         this.#lost = true
+        this.#connected = false
         this.#onClosed?.(new BusError(BUS_ERROR_CODES.TransportClosed, { params, cause }))
     }
 
