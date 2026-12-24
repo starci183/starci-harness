@@ -1,5 +1,5 @@
 ask: "On which machine do the CI jobs of an app run?"
-answer: "`ci.runner.use` of `.starcistacks/application-stacks.yaml` says it for all of them:"
+answer: "`ci.runner.use` of `.starcistacks/application-stacks.yaml` says it for every managed workflow but `desktop-release.yml`, which builds on the hosted image of each system:"
 rows:
   - { when: "`github`, or nothing declared", then: GitHub's hosted image }
   - { when: "`self-hosted`", then: "the app's own runner, always" }
