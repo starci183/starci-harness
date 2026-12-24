@@ -72,7 +72,7 @@ R143's, so a workspace entry for `docs/*` is `HFS_MONO_WORKSPACES`). It declares
 The app's own gates do not judge a site's code: its `package.json` is read by neither the one-version rule (R14) nor the canon pins
 (R15), the root typecheck, lint, test and coverage reach only the sides and the workspaces, and the formatter skips it (each site's
 folder is a managed `.prettierignore` line). What its build writes is the slot `app.docs-site-build`, ignored through the managed
-`.gitignore` lines `starci app sync --execute` renders from `docs.sites` (`@starci/hfs sync/docs-sites.mts`; `node_modules/` and `.next/`
+`.gitignore` lines the managed templates render from `docs.sites` (`@starci/hfs sync/docs-sites.mts`; `node_modules/` and `.next/`
 are the base list's). Known gap: `starci app check` never installs or builds a site, so a page that fails the stack's build (a broken
 MDX component, a Docusaurus broken link) is found by the site's own `npm run build`, run before a change to the site is committed.
 

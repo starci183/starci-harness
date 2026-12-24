@@ -1,5 +1,5 @@
-// managed-templates-canon.spec.mts - every TypeScript file `starci app sync` manages is a fixed point of the canon it ships with.
-// `app sync` requires a managed file byte for byte, and `app check --gate lint --fix` rewrites it to the canon's autofix output, so a
+// managed-templates-canon.spec.mts - every managed TypeScript file is a fixed point of the canon it ships with.
+// `app check` requires a managed file byte for byte, and `app check --gate lint --fix` rewrites it to the canon's autofix output, so a
 // render the autofix would change (a value import and a type import of one module left split, a merge laid out differently from
 // Prettier) leaves an app that can never be green: sync reports HFS_SYNC_DRIFT on the file lint just fixed. For the app
 // declaration the spec renders the whole managed set (`renderRepo`, the very targets sync writes), lints every back-end and front-end
@@ -61,7 +61,7 @@ const addTable = (root: string) => {
   addKind({ repoRoot: root, noun: 'table', name: 'widgets' });
 };
 
-test(`every TypeScript file app sync manages in a app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
+test(`every managed TypeScript file of an app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
   addTable(root);
   gitAdd(installTypeScript(root));

@@ -35,7 +35,7 @@
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
 //                                            check and is refused unless --gate lint is selected.
-//                                            --staged: the pre-commit guard alone (sync/hygiene.mts: staged .starciwork and .starcistacks paths, the secrets
+//                                            --staged: the pre-commit guard alone (the managed files against their templates, sync/managed.mts, and sync/hygiene.mts: staged .starciwork and .starcistacks paths, the secrets
 //                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
@@ -54,8 +54,6 @@
 //   starci app slot <path> [--cwd <dir>] [--json]   which slot owns the path, its tier, allowed imports, required tests.
 //   starci app emit [--cwd <dir>]      write be/contracts/<app>/schema.graphql of every api app that serves GraphQL (emit/contracts.mts):
 //                                            printSchema(lexicographicSortSchema) of the resolvers the app root composes; no env, no database, no network.
-//   starci app sync [--execute] [--cwd <dir>]  the managed files of the root (scripts, husky, CI, .gitignore block, sonar, prettier) and
-//                                            of each side (tsconfig, eslint, jest, stylelint); sync/cli.mts. Dry run unless --execute: it reports drift and exits 1 on it.
 //   starci app coverage merge --out <lcov> <lcov-or-dir>...  the lcov reports of the sharded unit run merged into one (coverage/cli.mts; the managed CI coverage job)
 //   starci app artifact key --kind image|chart --name <name> --file <Dockerfile>|--path <chart>  the content key of one built artifact (ci/artifact.mts; the managed images.yml)
 //   starci app audit [--omit-dev] [--level <level>]  the production dependency audit judged against .starcistacks/security/audit-exceptions.yaml (audit/cli.mts; the managed CI step and the pre-push parity)
@@ -121,8 +119,8 @@ import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, type ActiveProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { main as syncMain } from '../sync/cli.mjs';
 import { runWorkHygiene } from '../sync/hygiene.mjs';
+import { managedFileFindings } from '../sync/managed.mjs';
 import { STYLE_GLOB, SyncError, bundledPresets } from '../sync/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { ScaffoldError, newService, newSpec } from '../scaffold/service.mjs';
@@ -193,7 +191,6 @@ import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
 import { USAGE as ARTIFACT_USAGE } from '../ci/artifact.mjs';
-import { SYNC_USAGE } from '../sync/cli.mjs';
 import { MigrateRefusal, stacksMain } from '../stack/units-migrate.mjs';
 import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
 import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
@@ -248,7 +245,7 @@ type UsageForm = ParsedVerb['forms'][number];
 /** An argument the parser refuses (an unknown flag, a missing value, a form a verb does not take): the one error `main` follows with the usage. */
 export class UsageError extends Error {}
 
-export const VERBS = Object.freeze(['scaffold', 'add', 'sync', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
+export const VERBS = Object.freeze(['scaffold', 'add', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
 const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['bootstrap', dbBootstrapMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['size', dbSizeMain], ['restore', dbRestoreMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
 
 /**
@@ -311,7 +308,6 @@ const DATABASE_USAGE: [string, string, FlagTable][] = [['new', '<kebab-name>', D
 const VERB_USAGE: Record<string, string[]> = {
   ...Object.fromEntries(Object.entries(PARSED).map(([verb, spec]) => [verb, spec.forms.map((form: UsageForm) => line(`starci app ${verb}`, form.operands,
     specUsage(form.only ?? (form.flags === undefined ? spec : { value: form.flags }))))])),
-  sync: [SYNC_USAGE.sync],
   world: ['starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]'],
   desktop: [...DESKTOP_USAGE],
   stack: [
@@ -337,7 +333,7 @@ const VERB_USAGE: Record<string, string[]> = {
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>', 'starci app uiaudit status [--json]'],
-  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]', 'starci app shape status [--json]', 'starci app shape migrate [--execute] [--json]'],
+  shape: ['starci app shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci app shape review --all --out <folder> [--builder <model>] [--reviewer <model>]', 'starci app shape status [--json]'],
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain); `release gate` stays as its deprecated spelling.
 VERB_USAGE.check = [...(VERB_USAGE.check ?? []), line('starci app check --release', specUsage(RELEASE_FLAGS.gate as FlagTable))];
@@ -411,12 +407,25 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
   }
 }
 
+/** What an agent applies by hand for a managed file (sync/difference.mts), set in under its finding. */
+const differenceText = (difference: unknown): string => (typeof difference === 'string' ? `${difference.replace(/\n$/, '').split('\n').map((text) => `      ${text}`).join('\n')}\n` : '');
+
+/** The pre-commit guard: the hygiene of the staged files, then the managed files against their templates. */
+async function stagedGuard({ cwd: repoRoot, stdout: out, presets }: AppIo): Promise<number> {
+  const hygiene = await runWorkHygiene({ cwd: repoRoot, out: (text) => out(`${text}\n`) });
+  if (!fs.existsSync(path.join(repoRoot, 'hfs.json'))) return hygiene;
+  const findings = await managedFileFindings(repoRoot, { presets });
+  for (const finding of findings) out(`${finding.code} ${finding.message}\n${differenceText(finding.difference)}`);
+  out(`managed files: ${findings.length === 0 ? 'all equal to their templates' : `${findings.length} to edit by hand with the lines above`}\n`);
+  return hygiene === 0 && findings.length === 0 ? 0 : 1;
+}
+
 function printFindingGroup(code: string, list: Dynamic[], out: (text: string) => unknown): void {
   const first = list[0] as Dynamic;
   const label = `${String(first.level).toUpperCase()}${typeof first.cutover === 'string' ? `, CUTOVER PENDING (${first.cutover}), REPORT ONLY` : first.local === true && first.report === true ? ', LOCAL, REPORT ONLY' : first.report === true ? ', REPORT ONLY' : ''}`;
   if (first.engine) out(`\n[${label}] ${code} x${list.length}\n`);
   else out(`\n[${label}] ${code} x${list.length}: ${first.titleVi}\n  ${first.whyVi}\n  -> ${first.nextStepVi}\n`);
-  for (const finding of list.slice(0, PER_CODE_LIMIT)) out(`  - ${finding.message}\n`);
+  for (const finding of list.slice(0, PER_CODE_LIMIT)) out(`  - ${finding.message}\n${differenceText(finding.difference)}`);
   if (list.length > PER_CODE_LIMIT) out(`  ... and ${list.length - PER_CODE_LIMIT} more (use --json for all)\n`);
 }
 
@@ -958,7 +967,7 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   if (opts.staged === true) {
     const given = STAGED_REFUSES.filter((flag) => opts[flag.slice(2)] !== undefined);
     if (given.length) throw new UsageError(`starci app check --staged is the pre-commit guard alone and takes no ${given.join(', ')}`);
-    return runWorkHygiene({ cwd: repoRoot, out: (text) => out(`${text}\n`) });
+    return stagedGuard(io);
   }
   if (opts.profile === true || opts.ratchet === true) {
     const other = Object.keys(opts).filter((key) => key !== 'positional' && key !== 'profile' && key !== 'ratchet' && !(opts.profile === true && (key === 'gate' || key === 'json')));
@@ -1189,7 +1198,6 @@ export function unitArgv(verb: string, argv: readonly string[], cwd: string): st
 
 function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<number> | number {
   const argv = unitArgv(verb, givenArgv, io.cwd);
-  if (verb === 'sync') return syncMain([verb, ...argv], io);
 
   // `check --release` is the release check (formerly `release gate`): its own flags, parsed by the release verb.
   if (verb === 'check' && argv.includes(RELEASE_CHECK_FLAG)) return releaseCheckMain(argv.filter((arg) => arg !== RELEASE_CHECK_FLAG), io);

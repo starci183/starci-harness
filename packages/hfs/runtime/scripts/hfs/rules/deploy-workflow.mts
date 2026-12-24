@@ -121,7 +121,7 @@ function triggerFindings(doc: Parsed, refuse: Parsed, file = '', profiles: reado
   if (!record(on) || !Object.keys(on).length) return [refuse(TRIGGER, 'declare release tags [v*] and/or workflow_dispatch')];
   const findings = [];
   if (isCi(file) && !(record(on.push) && Array.isArray(on.push.branches) && on.push.branches.includes(CANDIDATE_BRANCHES))) {
-    findings.push(refuse(TRIGGER, `the release CI must run on push of branches ['${CANDIDATE_BRANCHES}']: starci app release push waits for that run (starci app sync renders it)`));
+    findings.push(refuse(TRIGGER, `the release CI must run on push of branches ['${CANDIDATE_BRANCHES}']: starci app release push waits for that run (the managed templates render it)`));
   }
   for (const [event, options] of Object.entries<Parsed>(on)) {
     if (event === 'workflow_dispatch' || event === 'workflow_call' || (event === 'schedule' && isCacheVerify(file))) continue;
@@ -196,7 +196,7 @@ function callerFindings(name: string, job: Parsed, doc: Parsed, refuse: Parsed) 
   const environment = record(job.with) ? job.with.environment : undefined;
   if (job.environment !== undefined) findings.push(refuse(DEPLOY, `job ${name} calls a reusable workflow, which cannot bind an environment itself; pass the name as with.environment and let the called job bind it`));
   if (!nonempty(environment)) findings.push(refuse(DEPLOY, `job ${name} must pass with.environment: the GitHub environment the called deploy job binds`));
-  if (DEPLOY_CALLEES.has(job.uses) && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls ${String(job.uses).split('/').pop()} without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run starci app sync)`));
+  if (DEPLOY_CALLEES.has(job.uses) && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls ${String(job.uses).split('/').pop()} without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run \`starci app check\` and apply what it shows)`));
   if (!validPermissions(job.permissions ?? doc.permissions)) findings.push(refuse(DEPLOY, `job ${name} must declare permissions at job or workflow scope`));
   if (!validConcurrency(job.concurrency ?? doc.concurrency)) findings.push(refuse(DEPLOY, `job ${name} must declare concurrency at job or workflow scope`));
   return findings;

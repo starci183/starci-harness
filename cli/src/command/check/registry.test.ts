@@ -1,5 +1,5 @@
 // The structure of the CLI as the registry shows it (contexts/harness/cli.md): every command sits in the group its first word names (HARNESS-CLI-2), none only
-// reads (HARNESS-CLI-6), none has a second or an old name (HARNESS-CLI-7), and the ones that break a rule today are named in policy/cli.yaml, a list that only
+// reads (HARNESS-CLI-6), none has a second or an old name (HARNESS-CLI-7), none is named after migrating or syncing code (HARNESS-CLI-10), and the ones that break a rule today are named in policy/cli.yaml, a list that only
 // shrinks. The first specs judge the real registry; the others show each rule catching its violation. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -57,7 +57,18 @@ const oldNames = (command: string, verb: AnyVerb): Finding[] =>
         .filter(([, summary]) => OLD_NAME.test(summary))
         .map(([subject]) => ({ rule: "HARNESS-CLI-7", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change" }))
 
-/** What breaks HARNESS-CLI-2, 6 and 7 in a registry. */
+/** `migrate` or `sync` as a word of a name, `sync-runner` included; `async` is another word. */
+const REWRITES = /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/
+
+/** The commands named so that change a database and no code; `app db migrate` is an action behind `app db`, which packages/hfs/src/main.spec.mts holds. */
+const NOT_CODE = new Set(["db migrate"])
+
+const rewriteNames = (command: string, verb: AnyVerb): Finding[] =>
+    [command, ...Object.keys(verb.flags).map((flag) => `${command} --${flag}`)]
+        .filter((subject, index) => !NOT_CODE.has(command) && REWRITES.test(index === 0 ? subject : subject.slice(command.length + 3)))
+        .map((subject) => ({ rule: "HARNESS-CLI-10", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does" }))
+
+/** What breaks HARNESS-CLI-2, 6, 7 and 10 in a registry. */
 const judge = (commands: readonly Command[]): Finding[] =>
     commands.flatMap((command, index) => {
         const { verb } = command
@@ -71,6 +82,7 @@ const judge = (commands: readonly Command[]): Finding[] =>
                 : [{ rule: "HARNESS-CLI-6", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true" }]),
             ...(twin === undefined ? [] : [{ rule: "HARNESS-CLI-7", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other` }]),
             ...oldNames(subject, verb),
+            ...rewriteNames(subject, verb),
         ]
     })
 
@@ -150,6 +162,14 @@ void test("HARNESS-CLI-7: a second name of a command and a help text that offers
     assert.match(red([at("command/check/check.ts", flag)]).join(), /^HARNESS-CLI-7: starci check --release: its help offers an old or second spelling/)
     assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^HARNESS-CLI-7: starci npm ci: /)
     assert.deepEqual(red([at("command/host/guard.ts", verbOf(["host", "guard"], { summary: "refuse npm ci, install and their aliases before they run" }))]), [])
+})
+
+void test("HARNESS-CLI-10: a command or a flag named migrate or sync is red; the migrations of a database are not", () => {
+    assert.match(red([at("command/app/sync.ts", verbOf(["app", "sync"]))]).join(), /HARNESS-CLI-10: starci app sync: no command migrates or syncs code\. Let a check show the lines expected and found/)
+    assert.match(red([at("command/lane/sync-runner.ts", verbOf(["lane", "sync-runner"]))]).join(), /HARNESS-CLI-10: starci lane sync-runner: /)
+    const flag = verbOf(["check"], { flags: { migrate: { kind: "boolean", summary: "write the new form" }, async: { kind: "boolean", summary: "return at once" } } })
+    assert.deepEqual(red([at("command/check/check.ts", flag)]).map((line) => line.slice(0, 39)), ["HARNESS-CLI-10: starci check --migrate:"])
+    assert.ok(!red([at("command/db/migrate.ts", verbOf(["db", "migrate"]))]).join().includes("HARNESS-CLI-10"))
 })
 
 void test("the exceptions only shrink: one that breaks nothing, one past its date and one named twice are red", () => {

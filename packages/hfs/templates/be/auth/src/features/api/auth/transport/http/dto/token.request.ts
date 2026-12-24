@@ -1,4 +1,4 @@
-// Managed by starci app sync (slot be.feature.auth); do not edit: run "npx starci app sync --execute".
+// Managed by @starci/hfs (slot be.feature.auth): starci app check compares this file with its template.
 import { IsString, MaxLength, MinLength } from "class-validator"
 
 /** The posted link token. */

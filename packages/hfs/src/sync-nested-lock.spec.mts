@@ -1,13 +1,13 @@
-// Managed sub-package lockfile resolution during `starci app sync`, starter statics/seed layout, and gallery advisory readiness in `stack up`.
+// The lockfile of a managed sub-package, starter statics/seed layout, and gallery advisory readiness in `stack up`.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets, runSync } from '../sync/index.mjs';
-import { managedFindings } from '../sync/managed.mjs';
-import { NESTED_LOCK_STEP, lockDifference, nestedLockDrift, nestedLockFix, nestedPackageDirs } from '../sync/nested-lock.mjs';
+import { bundledPresets } from '../sync/index.mjs';
+import { managedFindings, type ManagedFinding } from '../sync/managed.mjs';
+import { lockDifference, nestedLockDrift, nestedLockFix, nestedPackageDirs } from '../sync/nested-lock.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { isAdvisoryRow, loadLocalConfig } from '../stack/local-config.mjs';
@@ -39,44 +39,16 @@ test('lockDifference names the dependency ranges the lockfile does not record, a
   assert.deepEqual(nestedPackageDirs(['package.json', 'gallery/package.json', 'gallery/vite.config.js', 'desktop/package.json']), ['desktop', 'gallery']);
 });
 
-test('sync --execute resolves the gallery lockfile again after it renders gallery/package.json, and a dry run and the managed check name the mismatch with the fix', async (t) => {
+test('the managed check names a sub-package lockfile that no longer matches its package.json, with the command; a gallery with no lockfile is not judged', async (t) => {
   const root = starter(t);
   staleGalleryLock(root);
   assert.deepEqual(nestedLockDrift(root, ['gallery/package.json']).map((item) => [item.dir, item.names]), [['gallery', ['@starci/gallery']]]);
-  const found = (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets() })).filter((finding) => finding.path === 'gallery/package-lock.json');
+  const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets() })).filter((finding) => finding.path === 'gallery/package-lock.json');
+  const found = await ofLock();
   assert.deepEqual(found.map((finding) => [finding.code, finding.level]), [['HFS_MANAGED_FILE_DRIFT', 'error']]);
   assert.ok((found[0]?.message ?? '').includes(nestedLockFix('gallery')), found[0]?.message);
-  const lines: string[] = [];
-  const out = (line: string): void => { lines.push(line); };
-  assert.equal(await runSync(['--cwd', root], { cwd: root, out, presets: bundledPresets() }), 1, 'a dry run is drift');
-  assert.ok(lines.some((line) => line.startsWith('HFS_SYNC_DRIFT gallery/package-lock.json') && line.includes('@starci/gallery') && line.includes(nestedLockFix('gallery'))), lines.join('\n'));
-  const resolved: string[] = [];
-  const lock = (dir: string): { ok: true } => {
-    resolved.push(path.relative(root, dir).replaceAll('\\', '/'));
-    const manifest = JSON.parse(fs.readFileSync(at(dir, 'package.json'), 'utf8'));
-    fs.writeFileSync(at(dir, 'package-lock.json'), `${JSON.stringify({ lockfileVersion: 3, packages: { '': { devDependencies: manifest.devDependencies } } })}\n`);
-    return { ok: true };
-  };
-  lines.length = 0;
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock }), 0, lines.join('\n'));
-  assert.deepEqual(resolved, ['gallery']);
-  assert.ok(lines.some((line) => line.includes('wrote gallery/package-lock.json') && line.includes(NESTED_LOCK_STEP)), lines.join('\n'));
-  assert.deepEqual(nestedLockDrift(root, ['gallery/package.json']), []);
-  resolved.length = 0;
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock }), 0);
-  assert.deepEqual(resolved, [], 'a lockfile that matches is left alone');
-});
-
-test('sync --execute exits non-zero and prints the command when npm cannot resolve the lockfile; a gallery with no lockfile is not judged', async (t) => {
-  const root = starter(t);
-  staleGalleryLock(root);
-  const lines: string[] = [];
-  const out = (line: string): void => { lines.push(line); };
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock: () => ({ ok: false, detail: 'exit 1: ETARGET' }) }), 1);
-  assert.ok(lines.some((line) => line.includes('could not resolve the lockfile (exit 1: ETARGET)') && line.includes(nestedLockFix('gallery'))), lines.join('\n'));
   fs.rmSync(at(root, 'gallery', 'package-lock.json'));
-  assert.deepEqual(nestedLockDrift(root, ['gallery/package.json']), []);
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock: () => ({ ok: false, detail: 'never called' }) }), 0);
+  assert.deepEqual(await ofLock(), []);
 });
 
 test('the starter carries statics/, the seed levels, and the managed static-assets job image without db or storage images', (t) => {

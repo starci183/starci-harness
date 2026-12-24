@@ -129,12 +129,31 @@ The structure is this page, the CLI slots of `harness.yaml` and the two lint rul
 It changes only on the owner's word. The same change quotes the word with its date on this page and moves the page, the guard and its spec together. An
 agent whose work does not fit stops and asks. Held by review.
 
+## HARNESS-CLI-10 No command writes an app's code into another form
+
+The owner, 2026-12-24: "K có luật migrate hay sync gì trò hiểu k? Tự sửa code thôi à" (there is no migrate or sync; you edit the code yourself), and "Trong đống cli mới của
+harness mà có cli nào cần sync code, mirgrate code là bỏ nhé" (any command of the new CLI that syncs or migrates code goes).
+
+- No command converts the files of an app to a new form, and none brings an app's files back to a template. A check says which file is wrong, the lines expected and the
+  lines found; the agent edits the file. A missing file is shown whole. `starci app check` does this for every managed file.
+- The words `migrate` and `sync` name no command, action or flag, except where what changes is not code: `app db migrate` (a database), `app data sync` (seed data),
+  `app ci var sync` (the variables of a GitHub repository).
+- `app scaffold` and `app add` create what is not there yet. `contexts anatomy --execute` writes the harness's own index.
+
+Held by `cli/src/command/check/registry.test.ts` (the commands and their flags) and by `packages/hfs/src/main.spec.mts` (the actions behind `starci app`). That a command of
+another name does not do the same is held by review.
+
+`dev sync` and `dev sync-runner` break the word, not the rule: they bring a dev checkout to origin/dev with git, install and build. They become `lane pull` and
+`lane pull-runner` when they move into `lane`, and are named in [policy/cli.yaml](../../policy/cli.yaml) until then. A plain run leaves no tracked file changed
+(`cli/src/core/dev/sync.test.ts`). A run with a local overlay (`--local`, `devSync.local`) does change the pins of `package.json` and the lockfiles in the checkout; it commits
+nothing, and the next plain run puts them back.
+
 ## Until cli/src/core is empty
 
 The commands of before lie in `cli/src/core/` and move in one lane after nivoos v0.0.47. Until then:
 
 - Every file `core/` held on 2026-12-24 is named in the slot `never.cli-core`. A new file there is red. A file that leaves takes its name off the list.
-- Every command that breaks HARNESS-CLI-2, 4, 6 or 7 is named in [policy/cli.yaml](../../policy/cli.yaml). A command that is not named is red, and so is a name that breaks
+- Every command that breaks HARNESS-CLI-2, 4, 6, 7 or 10 is named in [policy/cli.yaml](../../policy/cli.yaml). A command that is not named is red, and so is a name that breaks
   nothing any more.
 - Both lists end on 2027-01-31. A date that has passed is red.
 - HARNESS-CLI-3 does not judge the imports of a file in `core/`, and lets a command import `core/`. `shared/` may not.

@@ -171,7 +171,7 @@ export function basePortRows(local: LocalConfig, found: MachinePeers): Prerequis
   const problems = basePortProblems(local);
   const rows: Prerequisite[] = [problems.length === 0
     ? { id: 'base port', ok: true, detail: `${base} (${base}..${base + BASE_PORT_SPAN - 1}): the native process and compose ports follow the role table`, fix: null }
-    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>/<stack>.local.ports to the role table of PROJECT-STACKS-10 (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run starci app sync --execute' }];
+    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>/<stack>.local.ports to the role table of PROJECT-STACKS-10 (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run `starci app check` and apply what it shows' }];
   if (overlapsReserved(base)) rows.push({ id: 'port range reserved', ok: false, detail: `${base}..${base + BASE_PORT_SPAN - 1} overlaps ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}, reserved for the shared UI-lane next dev preview`, fix: `change local.basePort so the range stays clear of ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}` });
   const overlap = baseOverlap(base, found);
   rows.push({ id: 'port range', ok: overlap.clashes.length === 0, detail: overlapLine(overlap), fix: overlap.fix });

@@ -383,7 +383,10 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, fi
   } else {
     findings.push(...keep(scopeFindings({ repoRoot, root, harness, repo, resolver, files: tracked, scoped, manifest, phase }), repoRoot));
   }
-  findings.push(...extraFindings);
+  // A managed file that is missing is reported once, by the finding that carries its whole expected text.
+  const shown = new Set(extraFindings.filter((finding) => typeof finding['difference'] === 'string').map((finding) => finding.path));
+  const judged = findings.filter((finding) => !(finding.code === 'HFS_SLOT_REQUIRED_MISSING' && shown.has(finding.path)));
+  findings.splice(0, findings.length, ...judged, ...extraFindings);
   const untrackedSecrets: CheckFinding[] = untrackedSecretFindings({ repoRoot, files: tracked, repo });
   findings.push(...untrackedSecrets);
   if (tree) findings.push(...treeFindings({ repoRoot, resolver, tracked, reportedUntracked: new Set(untrackedSecrets.map((finding) => finding.path as string)) }));

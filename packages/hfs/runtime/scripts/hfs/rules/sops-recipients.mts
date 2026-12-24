@@ -52,7 +52,7 @@ function fixOf(policy: RecipientPolicy, expected: ExpectedRecipients, actual: re
   if (isHarnessEnvironment(policy, expected.env)) {
     const add = expected.recipients.filter((recipient) => !actual.includes(recipient)).map((recipient) => ` --add ${recipient}`).join('');
     const remove = actual.filter((recipient) => !expected.recipients.includes(recipient)).map((recipient) => ` --remove ${recipient}`).join('');
-    return `set the ${expected.env} rule to \`age: ${wanted}\` (\`starci app secret recipients --env ${expected.env}${add}${remove} --execute\`), then seal each member again with an identity that opens it (\`starci app secret migrate --env ${expected.env} <member> --execute\`)`;
+    return `set the ${expected.env} rule to \`age: ${wanted}\` (\`starci app secret recipients --env ${expected.env}${add}${remove} --execute\`), then seal each member again with the command \`starci app secret audit --env ${expected.env}\` prints for it`;
   }
   const target = expected.unresolved.length ? `the server key plus the server's backup (${expected.unresolved.join('; ')})` : `\`age: ${wanted}\``;
   return `set the ${expected.env} rule to ${target} and reseal its members ON the server with the server key (sops rotate, a new data key, no plaintext on disk; a value a dev-side key ever opened is rotated, not only resealed; PROJECT-STACKS-5 "Moving an environment to the recipient policy"); this machine holds the public halves only`;

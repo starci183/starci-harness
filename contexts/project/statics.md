@@ -33,8 +33,8 @@ Enforced by: R438 (`statics-shape`: `HFS_STATICS_FILE_KIND`, `HFS_STATICS_KEY`, 
 The condition holds when `statics/` holds a file other than `.gitkeep`, or the root `package.json` depends on `@starci/object-storage`, or the stack
 declaration holds a `storage` custody member (or a sealed `storage-*` production secret). When it holds, the project declares a `storage` service in its
 dev compose (and its Swarm stack defines one). When it does not hold, there is no MinIO: a project that declares a storage service anyway is an object
-store nothing uses (held by review). The one function that answers is `scripts/lib/storage-need.mts`; `starci app sync` and R440 both read it, so what
-sync renders and what the check demands never differ.
+store nothing uses (held by review). The one function that answers is `scripts/lib/storage-need.mts`; the managed templates and R440 both read it, so
+what a template holds and what the check demands never differ.
 
 The `storage` service runs the digest-pinned StarCi MinIO (`contexts/stack/pins.yaml` `minio`, hfs `STORAGE_IMAGE`) directly: no build, no app image, a
 healthcheck on `/minio/health/ready`. The app's media reach the bucket through a separate one-shot service, `storage-init`:

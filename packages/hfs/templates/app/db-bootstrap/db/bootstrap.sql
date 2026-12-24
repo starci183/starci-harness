@@ -1,4 +1,4 @@
--- Managed by starci app sync (slot app.db.bootstrap); do not edit: run "npx starci app sync --execute".
+-- Managed by @starci/hfs (slot app.db.bootstrap): starci app check compares this file with its template.
 -- The pre-migration bootstrap of an app's self-hosted PostgreSQL, run on the pinned
 -- StarCi PostgreSQL image. Migrations written for Supabase reference objects GoTrue and Supabase
 -- Storage created: the browser roles, the `auth` schema (auth.users, auth.identities, auth.sessions, auth.uid/jwt/role) and the `storage`

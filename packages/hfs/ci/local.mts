@@ -141,7 +141,7 @@ export async function ciLocalMain(argv: string[], { cwd = process.cwd(), stdout 
   let opts: LocalOptions;
   try { opts = parseArgs(argv); } catch (error) { stderr(`starci app ci local: ${(error as Error).message}; usage: starci app ci local [--jobs <id,...>] [--parallel <n>] [--logs <dir>] [--execute] [--json]\n`); return 2; }
   const file = path.join(cwd, '.github', 'workflows', 'ci.yml');
-  if (!fs.existsSync(file)) { stderr('starci app ci local: no .github/workflows/ci.yml (run starci app sync --execute)\n'); return 2; }
+  if (!fs.existsSync(file)) { stderr('starci app ci local: no .github/workflows/ci.yml (run `starci app check` and apply what it shows)\n'); return 2; }
   const plan = localPlan(parseYaml(fs.readFileSync(file, 'utf8')), opts.jobs);
   if (!plan.length) { stderr('starci app ci local: no job of the workflow is selected\n'); return 2; }
   if (!opts.execute) {

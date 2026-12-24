@@ -5,7 +5,7 @@ folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, 
 design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages/`) and shows each screen.
 
 ```js
-// gallery/vite.config.js (managed by `starci app sync`)
+// gallery/vite.config.js (managed by its template)
 import { defineGallery } from "@starci/gallery/vite"
 
 export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [] })

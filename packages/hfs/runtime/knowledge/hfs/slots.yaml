@@ -71,7 +71,7 @@ versioning:
 #   pattern     the design pattern whose declaration (hfs.json sides.<side>.patterns) enables this opt-in slot; a path in the slot of an
 #               undeclared pattern is HFS_SLOT_NOT_ENABLED, and a declared pattern's proof scenarios are ruleParams.be.patternScenarios.
 #   appKind     the app kind of hfs.json apps[].kind whose directory this slot describes.
-#   managedBy   the template directory starci app sync renders this slot's files from. The slot path then lists literal files
+#   managedBy   the template directory this slot's files are rendered from. The slot path then lists literal files
 #               only, and each is rendered from templates/<profile or common>/<managedBy>/<path, leading dots dropped>;
 #               the managed file list lives here and nowhere in code. A difference is HFS_MANAGED_FILE_DRIFT (a
 #               back end's tsconfig.json: HFS_TS_STRICT when a flag or an option was added).
@@ -511,7 +511,7 @@ slots:
     since: 3.1.0
     profiles: [app]
     # The turbo task graph of the app (build, dev, lint, typecheck over the fe workspaces; build depends on ^build and caches
-    # .next and dist): rendered by starci app sync from templates/app/task-graph/turbo.json, judged for drift by starci app check. turbo needs
+    # .next and dist): rendered by @starci/hfs from templates/app/task-graph/turbo.json, judged for drift by starci app check. turbo needs
     # it beside the root package.json and lockfile.
     path: turbo.json
     presence: required
@@ -537,7 +537,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    rules: [HFS_GITIGNORE_BLOCK_DRIFT]     # the marked block of .gitignore is rendered by starci app sync (templates/app/gitignore)
+    rules: [HFS_GITIGNORE_BLOCK_DRIFT]     # the marked block of .gitignore is rendered from the managed templates (templates/app/gitignore)
   - id: app.gitattributes
     since: 3.2.0
     profiles: [app]
@@ -591,7 +591,7 @@ slots:
   - id: app.packages-lint
     since: 3.17.0
     profiles: [app]
-    # The one eslint config at the app root: `starci app sync` renders it when the app has root workspace packages (app.packages), and it lints their
+    # The one eslint config at the app root: the managed templates render it when the app has root workspace packages (app.packages), and it lints their
     # source by subpath (the back-end canon, the front-end canon and the Grammar family each over their own subpaths). No other tool config lives here.
     path: eslint.config.mjs
     presence: optional
@@ -632,7 +632,7 @@ slots:
   - id: app.ci-e2e
     since: 3.1.0
     profiles: [app]
-    # No workflow runs a world layer (R12): starci app sync --execute removes the file.
+    # No workflow runs a world layer (R12): a tracked one is deleted.
     path: ".github/workflows/e2e.yml"
     presence: forbidden
     tracked: external
@@ -643,7 +643,7 @@ slots:
   - id: app.ci-images
     since: 3.1.0
     profiles: [app]
-    # The reusable workflow ci.yml calls: builds every image of the app once per commit beside the checks, pushes the deployed ones to the registry by sha-<sha> with SBOM and provenance. Rendered by starci app sync.
+    # The reusable workflow ci.yml calls: builds every image of the app once per commit beside the checks, pushes the deployed ones to the registry by sha-<sha> with SBOM and provenance. Rendered from the managed templates.
     path: ".github/workflows/images.yml"
     presence: required
     tracked: tracked
@@ -665,7 +665,7 @@ slots:
   - id: app.ci-stack-deploy
     since: 3.3.0
     profiles: [app]
-    # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered by starci app sync
+    # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered from the managed templates
     # only while some environment runs docker-swarm (managedWhen: swarm); without one, sync retires it (a k3s environment deploys through k3s-deploy.yml, slot app.ci-k3s-deploy).
     path: ".github/workflows/stack-deploy.yml"
     presence: optional
@@ -680,7 +680,7 @@ slots:
     profiles: [app]
     # The k3s deploy workflow: reusable (ci.yml calls it on a release tag after a green verdict and the images job, for every k3s environment with deploy.auto)
     # and workflow_dispatch for the owner's manual deploy and rollback; a thin file that calls `starci app stack`, every job bound to the GitHub Environment whose
-    # tag rule (v*) and, with approval reviewers, its required reviewers hold it (R294). Rendered by starci app sync only while some k3s environment declares deploy.auto or deploy.dispatch (managedWhen: k3s-ci); without one, sync retires it. With deploy.dispatch.actors the guard of every job admits only a run one of them started (with deploy.auto, also the deploy of a release tag one of them pushed).
+    # tag rule (v*) and, with approval reviewers, its required reviewers hold it (R294). Rendered from the managed templates only while some k3s environment declares deploy.auto or deploy.dispatch (managedWhen: k3s-ci); without one, sync retires it. With deploy.dispatch.actors the guard of every job admits only a run one of them started (with deploy.auto, also the deploy of a release tag one of them pushed).
     path: ".github/workflows/k3s-deploy.yml"
     presence: optional
     tracked: tracked
@@ -692,7 +692,7 @@ slots:
   - id: app.ci-cache-verify
     since: 3.20.0
     profiles: [app]
-    # The nightly verify of the committed check cache: schedule and workflow_dispatch on the default branch, STARCI_APP_CHECK_CACHE=verify; rendered by starci app sync.
+    # The nightly verify of the committed check cache: schedule and workflow_dispatch on the default branch, STARCI_APP_CHECK_CACHE=verify; rendered from the managed templates.
     path: ".github/workflows/cache-verify.yml"
     presence: required
     tracked: tracked
@@ -703,7 +703,7 @@ slots:
   - id: app.dockerignore
     since: 3.1.0
     profiles: [app]
-    # The one build-context filter of every image (the context is the app root): rendered by starci app sync; it keeps secrets and build output out.
+    # The one build-context filter of every image (the context is the app root): rendered from the managed templates; it keeps secrets and build output out.
     path: .dockerignore
     presence: required
     tracked: tracked
@@ -792,7 +792,7 @@ slots:
     profiles: [app]
     # The program that type-checks the browser journey: Playwright only transpiles the config and the journeys, so without it nothing
     # type-checks them and the op gate finds no tsconfig.json owning a changed journey (GATE_TSC_CONFIG_MISSING). It is managed (rendered
-    # by starci app sync from templates/app/browser-config, extending @starci/tsconfig/e2e.json), never authored, and enabled with
+    # by @starci/hfs from templates/app/browser-config, extending @starci/tsconfig/e2e.json), never authored, and enabled with
     # app.browser by `browser: true` in hfs.json.
     path: browser/tsconfig.json
     presence: opt-in
@@ -1036,7 +1036,7 @@ slots:
     since: 6.17.30
     profiles: [app]
     # What a declared site's build writes (Nextra: .next/, out/, public/_pagefind/; Docusaurus: build/, .docusaurus/): never tracked, ignored by the managed
-    # .gitignore lines `starci app sync` renders from docs.sites (sync/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
+    # .gitignore lines the managed templates render from docs.sites (sync/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
     path: "docs/<site>/{node_modules/,.next/,out/,public/_pagefind/,build/,.docusaurus/}"
     declaredBy: docs
     presence: optional
@@ -1047,7 +1047,7 @@ slots:
     since: 6.14.0
     profiles: [app]
     # The managed files of the desktop app a project declares under hfs.json `sides.desktop` (desktop-side.mts): the Tauri config, the Cargo manifest, the Rust of the
-    # shell and the page Tauri bundles beside it, all rendered from the declaration by starci app sync (sync/desktop.mts) and held by HFS_MANAGED_FILE_DRIFT. A project that
+    # shell and the page Tauri bundles beside it, all rendered from the declaration (sync/desktop.mts) and held by HFS_MANAGED_FILE_DRIFT. A project that
     # declares no desktop app renders none of them.
     path: "desktop/{frontend/index.html,src-tauri/Cargo.toml,src-tauri/build.rs,src-tauri/tauri.conf.json,src-tauri/src/main.rs,src-tauri/src/lib.rs}"
     presence: optional
@@ -1081,7 +1081,7 @@ slots:
     since: 6.14.0
     profiles: [app]
     # The release workflow of the desktop app: a v<version> tag builds the installers per operating system on GitHub-hosted runners, uploads them to a draft GitHub Release and
-    # opens it when every system built, with the updater manifest when an updater is declared. Rendered by starci app sync from templates/app/desktop-workflow, only for a project
+    # opens it when every system built, with the updater manifest when an updater is declared. Rendered by @starci/hfs from templates/app/desktop-workflow, only for a project
     # that declares sides.desktop; the signing secrets it reads are the names of ci.secrets (CI_DECLARATION_DRIFT).
     path: ".github/workflows/desktop-release.yml"
     presence: optional
@@ -1372,7 +1372,7 @@ slots:
   - id: be.tool-config
     since: 3.1.0
     profiles: [be]
-    # Managed files (starci app sync renders them, starci app check compares them): the whole tool configuration of a back end. Each is
+    # Managed files (`starci app check` compares them with the template): the whole tool configuration of a back end. Each is
     # a reference to a canon package, never a configuration: tsconfig.json extends @starci/tsconfig/be.json and adds the
     # three path aliases and excludes the world, integration, e2e and contract trees (fixtures stay in the root program: unit
     # specs import them); tsconfig.build.json puts an overlay preset after it and adds only the path-relative options a
@@ -1414,7 +1414,7 @@ slots:
   - id: fe.tool-config
     since: 3.1.0
     profiles: [fe]
-    # Managed files (starci app sync renders them, starci app check compares them): the tool configuration of a front end. Each is a
+    # Managed files (`starci app check` compares them with the template): the tool configuration of a front end. Each is a
     # reference to a canon package, never a configuration: tsconfig.json extends @starci/tsconfig/next.json and only
     # names the preset and nothing else (each app's own tsconfig.json, in fe.app.next, carries its aliases and include; there is
     # no test tsconfig: a front end has no tests, FE_NO_TESTS); eslint.config.mjs is the one-line starciFeConfig call;
@@ -2408,7 +2408,7 @@ slots:
   - id: be.identity.sign-in
     since: 3.16.0
     profiles: [be]
-    # The identity capability's sign-in glue over @starci/auth: the entities of the session, attempt, refresh-token and email-token tables, the account doors over auth.users and auth.identities, the stores the package asks for (sessions, accounts, rate counter), the authenticator and the service the doors call, with their specs. `starci app sync` renders them; a hand edit is drift.
+    # The identity capability's sign-in glue over @starci/auth: the entities of the session, attempt, refresh-token and email-token tables, the account doors over auth.users and auth.identities, the stores the package asks for (sessions, accounts, rate counter), the authenticator and the service the doors call, with their specs. The managed templates render them; a hand edit is drift.
     path: "{src/modules/domain/identity/account-directory.service.spec.ts,src/modules/domain/identity/account-directory.service.ts,src/modules/domain/identity/authenticator.service.spec.ts,src/modules/domain/identity/authenticator.service.ts,src/modules/domain/identity/identity-email.log-events.ts,src/modules/domain/identity/identity-email.service.spec.ts,src/modules/domain/identity/identity-email.service.ts,src/modules/domain/identity/identity-sign-in.log-events.ts,src/modules/domain/identity/persistence/account-doors.port.ts,src/modules/domain/identity/persistence/entities/identity-attempt.entity.ts,src/modules/domain/identity/persistence/entities/identity-email-token.entity.ts,src/modules/domain/identity/persistence/entities/identity-refresh-token.entity.ts,src/modules/domain/identity/persistence/entities/identity-session.entity.ts,src/modules/domain/identity/persistence/entities/index.ts,src/modules/domain/identity/rate-counter.service.spec.ts,src/modules/domain/identity/rate-counter.service.ts,src/modules/domain/identity/session-store.service.spec.ts,src/modules/domain/identity/session-store.service.ts,src/modules/domain/identity/sign-in.service.spec.ts,src/modules/domain/identity/sign-in.service.ts,src/tests/fixtures/builders/identity.builder.ts}"
     presence: optional
     tracked: tracked
@@ -3145,5 +3145,5 @@ consumers:
   - packages/eslint/be starciBeConfig({hfs})   # file globs for rules come from slots
   - packages/eslint/fe starciFeConfig({hfs})
   - packages/stylelint                         # @starci/stylelint-canon: colour and brand allowances from fe.modules.brand
-  - packages/hfs/sync                          # renders managedBy templates (starci app sync) and judges them (starci app check)
+  - packages/hfs/sync                          # renders managedBy templates and compares the app's files with them (starci app check)
   - modules/core/failure-codes.yaml          # every rule id listed above has a Vietnamese why

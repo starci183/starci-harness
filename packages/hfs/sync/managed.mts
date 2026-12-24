@@ -1,10 +1,10 @@
-// The managed-file findings of `starci app check`: the rendered set of `starci app sync`, compared
-// with the tracked repository, and the tool configuration nothing may add to it.
-//   HFS_MANAGED_FILE_DRIFT (R05)  a managed file that exists but differs from its render: tsconfig*.json (but see R22),
-//                                 jest.config.js (back end), .prettierrc, .prettierignore, husky hooks, both workflows and sonar
-//                                 files, and the `scripts` block of package.json (compared as parsed JSON, so key order is
-//                                 not drift). A file that is absent is the slot manifest's finding (HFS_SLOT_REQUIRED_MISSING);
-//                                 the `.gitignore` block is R04's.
+// The managed-file findings of `starci app check`: the files rendered from their templates (index.mts), compared
+// with the repository, and the tool configuration nothing may add to it. Each finding of a file carries `difference`, what an agent applies by hand: the
+// diff from the file to its template, or the whole expected text of a file or block that is missing (difference.mts).
+//   HFS_MANAGED_FILE_DRIFT (R05)  a managed file that is missing, that differs from its template or that the app's declaration no longer needs:
+//                                 tsconfig*.json (but see R22), jest.config.js (back end), .prettierrc, .prettierignore, husky hooks, the workflows,
+//                                 sonar files, and the `scripts` block of package.json (compared as parsed JSON, so key order is
+//                                 not drift). The `.gitignore` block is R04's.
 //   HFS_GITIGNORE_BLOCK_DRIFT (R04)
 //                                 the managed block of `.gitignore` differs from the rendered block, or is not there; the
 //                                 repository's own lines around the block are not judged.
@@ -31,12 +31,13 @@
 //   HFS_TS_STRICT (R22)           the root tsconfig.json drift (either profile), named by flag (ts-strict.mts) instead of by hash.
 import fs from 'node:fs';
 import path from 'node:path';
-import { SyncError, checkTargets, renderRepo } from './index.mjs';
-import type { Presets, RenderedTarget, SlotManifest } from './index.mjs';
+import { SyncError, checkTargets, renderRepo, retiredFiles, retiredReason } from './index.mjs';
+import type { Presets, RenderedTarget, SlotManifest, TargetCheck } from './index.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { readDeclaredSonarGate, sonarGateName } from './sonar-key.mjs';
 import { TS_STRICT_FILE, tsStrictFindings } from './ts-strict.mjs';
 import { nestedLockDrift, nestedLockFix } from './nested-lock.mjs';
+import { readDeclaredStack } from './stack-images.mjs';
 import { declaredLintFiles } from '../runtime/scripts/lib/project-ext.mjs';
 
 // reason: the stack declaration is YAML parsed from disk
@@ -50,7 +51,9 @@ const SONAR_PROPERTIES_FILE = 'sonar-project.properties';
 // The files whose whole content is a statement of the coverage scope, and the one line of the Sonar file that is (R204).
 const COVERAGE_SCOPE_FILES = new Set(['be/jest.config.js', 'codecov.yml']);
 const SONAR_COVERAGE_LINE = 'sonar.coverage.exclusions=';
-const statesCoverageScope = (result: { path: string; difference?: { expected?: unknown } | null }): boolean => COVERAGE_SCOPE_FILES.has(result.path) || (result.path === SONAR_PROPERTIES_FILE && String(result.difference?.expected ?? '').startsWith(SONAR_COVERAGE_LINE));
+/** Whether every changed line of a diff is the coverage line of the Sonar file. */
+const onlyCoverageLine = (difference: string): boolean => difference.split('\n').slice(2).filter((line) => /^[-+]/.test(line)).every((line) => line.slice(1).startsWith(SONAR_COVERAGE_LINE));
+const statesCoverageScope = (result: TargetCheck): boolean => COVERAGE_SCOPE_FILES.has(result.path) || (result.path === SONAR_PROPERTIES_FILE && result.status === 'drift' && onlyCoverageLine(result.difference ?? ''));
 const SONAR_GATE_FILE = new URL('../runtime/knowledge/sonar-gate.yaml', import.meta.url);
 const MAX_SCANNED_BYTES = 1024 * 1024;
 const RULE_FILE = /\.[cm]?[jt]s$/;
@@ -83,31 +86,46 @@ const readText = (root: string, file: string): string | null => {
 
 const local = (file: string, message: string): ManagedFinding => ({ code: 'HFS_TOOL_CONFIG_LOCAL', level: 'error', path: file, message });
 
-/** Every managed target that exists on disk but differs from its render, as one finding each. */
+/** What is wrong with one target, in words. */
+function driftMessage(target: RenderedTarget, status: TargetCheck['status'], absent: boolean, code: string): string {
+  if (absent) return `${target.path} is missing; create it with the text below`;
+  if (target.mode === 'block') return status === 'missing' ? `${target.path} lacks its managed block; add the text below, in the place of an older marked block if it has one` : `the managed block of ${target.path} differs from its template; apply the diff`;
+  if (target.mode === 'scripts') return 'the scripts of package.json differ from their template; apply the diff (the order of the keys is free)';
+  const why = code === 'HFS_RULE_OFF_WITHOUT_REPLACEMENT' ? ', so a rule can be off or redefined in it' : code === 'HFS_COVERAGE_SCOPE_DRIFT' ? ', so it no longer states the coverage scope derived from the slot manifest' : '';
+  return `${target.path} differs from its template${why}; apply the diff`;
+}
+
+/** Every managed target that is missing or differs from its render, as one finding each. */
 function driftFindings(repoRoot: string, targets: readonly RenderedTarget[]): ManagedFinding[] {
   const findings: ManagedFinding[] = [];
   for (const result of checkTargets(repoRoot, targets)) {
     const target = targets.find(candidate => candidate.path === result.path) as RenderedTarget;
-    if (!fs.existsSync(path.join(repoRoot, result.path)) || result.status === 'ok') continue;
+    if (result.status === 'ok') continue;
+    const absent = !fs.existsSync(path.join(repoRoot, result.path));
     // A side's tsconfig.json (be/tsconfig.json, fe/tsconfig.json: the side's own root) is judged by flag (R22).
-    if (target.scope !== 'app' && result.path === `${target.scope}/${TS_STRICT_FILE}`) {
+    if (!absent && target.scope !== 'app' && result.path === `${target.scope}/${TS_STRICT_FILE}`) {
       const flags = tsStrictFindings(fs.readFileSync(path.join(repoRoot, result.path), 'utf8'), target.content, result.path);
       if (flags.length) {
-        findings.push(...flags);
+        findings.push(...flags.map((flag, index) => (index === 0 ? { ...flag, difference: result.difference } : flag)));
         continue;
       }
     }
     const code = target.mode === 'block' ? 'HFS_GITIGNORE_BLOCK_DRIFT' : ONE_LINER_FILES.has(path.posix.basename(result.path)) ? 'HFS_RULE_OFF_WITHOUT_REPLACEMENT' : statesCoverageScope(result) ? 'HFS_COVERAGE_SCOPE_DRIFT' : result.path === SONAR_PROPERTIES_FILE ? 'HFS_SONAR_CONFIG' : 'HFS_MANAGED_FILE_DRIFT';
-    const where = result.difference ? `; line ${result.difference.line} expected ${JSON.stringify(result.difference.expected)}, found ${JSON.stringify(result.difference.actual)}` : '';
-    const what = target.mode === 'block' ? `the managed block of ${result.path} is ${result.status === 'missing' ? 'missing' : 'not its render'}` : target.mode === 'scripts' ? 'the scripts block of package.json is not the rendered one' : `${result.path} is not its render${code === 'HFS_RULE_OFF_WITHOUT_REPLACEMENT' ? ', so a rule can be off or redefined in it' : code === 'HFS_COVERAGE_SCOPE_DRIFT' ? ', so it no longer states the coverage scope derived from the slot manifest' : ''}`;
-    findings.push({ code, level: 'error', path: result.path, mode: target.mode, expectedHash: result.expectedHash, ...(result.actualHash ? { actualHash: result.actualHash } : {}), message: `${what} (expected sha256 ${result.expectedHash.slice(0, 12)}${result.actualHash ? `, found ${result.actualHash.slice(0, 12)}` : ''}${where}); run "npx --no-install starci app sync --execute"` });
+    findings.push({ code, level: 'error', path: result.path, mode: target.mode, message: driftMessage(target, result.status, absent, code), difference: result.difference });
   }
   return findings;
 }
 
-/** A managed sub-package whose package-lock.json no longer matches its package.json: `npm ci` there fails (gallery/ after the render added @starci/gallery). */
+/** A conditional managed file whose condition no longer holds (a deploy workflow no environment uses): it is deleted. */
+function retiredFindings(repoRoot: string, parseYaml: ParseYaml | undefined): ManagedFinding[] {
+  const stack = readDeclaredStack(repoRoot, { parseYaml });
+  return retiredFiles(repoRoot, { swarm: stack.swarm !== false, k3sCi: stack.k3sCi === true })
+    .map(file => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: file, message: `${file} is no longer used: ${retiredReason(file)}; delete it` }));
+}
+
+/** A managed sub-package whose package-lock.json no longer matches its package.json: `npm ci` there fails. */
 function nestedLockFindings(repoRoot: string, targets: readonly RenderedTarget[]): ManagedFinding[] {
-  return nestedLockDrift(repoRoot, targets.map(target => target.path)).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "npx --no-install starci app sync --execute" or "${nestedLockFix(item.dir)}"` }));
+  return nestedLockDrift(repoRoot, targets.map(target => target.path)).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "${nestedLockFix(item.dir)}"` }));
 }
 
 /** R11: the quality gate the be side's stack declaration names is the one gate of the bundled knowledge/sonar-gate.yaml. */
@@ -176,6 +194,16 @@ function flagFindings(repoRoot: string, tracked: readonly string[], managed: Rea
   return findings;
 }
 
+/** The files alone: missing, different from the template, retired, or a lockfile behind its package.json. */
+const fileFindings = (repoRoot: string, targets: readonly RenderedTarget[], parseYaml: ParseYaml | undefined): ManagedFinding[] =>
+  [...driftFindings(repoRoot, targets), ...retiredFindings(repoRoot, parseYaml), ...nestedLockFindings(repoRoot, targets)];
+
+/** What the pre-commit guard (`starci app check --staged`) asks of the managed files: `managedFindings` without the rules over every tracked file. */
+export async function managedFileFindings(repoRoot: string, { presets, parseYaml }: { presets?: Presets | undefined; parseYaml?: ParseYaml | undefined } = {}): Promise<ManagedFinding[]> {
+  const { targets } = await renderRepo(repoRoot, { presets, parseYaml });
+  return fileFindings(repoRoot, targets, parseYaml);
+}
+
 /**
  * The managed-file findings of the repository at `repoRoot` whose tracked paths are `tracked`. A repository whose hfs.json
  * is unreadable has none: the slot check reports the declaration. A missing preset or an unreadable stack declaration is
@@ -192,8 +220,7 @@ export async function managedFindings({ repoRoot, tracked, presets, parseYaml, m
     throw error;
   }
   const { targets } = rendered;
-  const findings = driftFindings(repoRoot, targets);
-  findings.push(...nestedLockFindings(repoRoot, targets));
+  const findings = fileFindings(repoRoot, targets, parseYaml);
   findings.push(...sonarGateFindings(repoRoot, parseYaml));
   findings.push(...ruleFileFindings(repoRoot, tracked));
   findings.push(...toolKeyFindings(repoRoot, tracked));

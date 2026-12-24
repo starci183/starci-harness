@@ -1,6 +1,6 @@
 // The app secrets standard (contexts/project/stacks.md PROJECT-STACKS-5): a member is `<provider>.enc.yaml`, sops YAML whose values keep
 // every byte; --from-file reads a key byte for byte; recipients manages one .sops.yaml rule per environment; audit names every
-// deviation; migrate and split move members without printing a value. Every value here is a fake.
+// deviation; split moves members without printing a value. Every value here is a fake.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -74,7 +74,7 @@ test("--from-file names a key of this set once, and an empty file seals nothing"
   assert.equal(fs.existsSync(path.join(dir, "gateway.enc.yaml")), false);
 });
 
-test("a legacy dotenv member stays dotenv to its own recipients until migrate moves it", async (t) => {
+test("a legacy dotenv member stays dotenv to its own recipients until split moves it", async (t) => {
   const { root, dir, env } = app(t);
   fs.writeFileSync(path.join(dir, "gateway.enc"), sealedDotenv(["GATEWAY_MERCHANT_ID"]));
   const seals: Seal[] = [];
@@ -155,20 +155,38 @@ test("the sealed VPS member and a member whose entry lists its keys are groups, 
   assert.deepEqual(mixed.map((line) => line.split(":")[0]), ["MIXED_PROVIDERS dev/app/mail.enc.yaml"], result.out);
 });
 
-test("migrate is a dry run naming keys only, then moves a legacy member to <slug>.enc.yaml and removes the old file", async (t) => {
+test("split with one target for every key is a dry run naming keys only, then moves a legacy member to <slug>.enc.yaml and removes the old file", async (t) => {
   const { root, dir, env } = app(t);
   fs.writeFileSync(path.join(dir, "ai.enc"), sealedDotenv(["OPENROUTER_API_KEY"]));
   const seals: Seal[] = [];
   const sops = fakeSops(seals, { OPENROUTER_API_KEY: FAKE[2] });
-  const dry = await run(["migrate", "--env", "dev/app", "ai", "--to", "openrouter"], { cwd: root, env, sops });
-  assert.equal(dry.out, "dry run: would move dev/app/ai.enc to dev/app/openrouter.enc.yaml (OPENROUTER_API_KEY); add --execute\n");
+  const dry = await run(["split", "--env", "dev/app", "ai", "--group", "OPENROUTER_API_KEY=openrouter"], { cwd: root, env, sops });
+  assert.equal(dry.out, "dry run: would split dev/app/ai.enc into dev/app/openrouter.enc.yaml (OPENROUTER_API_KEY); add --execute\n");
   assert.equal(seals.length, 0);
-  const done = await run(["migrate", "--env", "dev/app", "ai", "--to", "openrouter", "--execute"], { cwd: root, env, sops });
+  const done = await run(["split", "--env", "dev/app", "ai", "--group", "OPENROUTER_API_KEY=openrouter", "--execute"], { cwd: root, env, sops });
   assert.equal(done.code, 0, done.err);
   assert.deepEqual(seals.map((seal) => [seal.format, seal.file, seal.map]), [["yaml", "openrouter.enc.yaml", { OPENROUTER_API_KEY: FAKE[2] }]]);
   assert.equal(fs.existsSync(path.join(dir, "ai.enc")), false);
   assert.deepEqual(envelopeOf(fs.readFileSync(path.join(dir, "openrouter.enc.yaml"), "utf8")).keys, ["OPENROUTER_API_KEY"]);
   privateAbsent(done, [FAKE[2]]);
+});
+
+test("split seals a member again under its own name only when its recipients are not its rule's", async (t) => {
+  const { root, dir, env } = app(t);
+  sopsConfig(root, [[APP_WIDE, OWNER]]);
+  fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["GATEWAY_MERCHANT_ID"]));
+  const seals: Seal[] = [];
+  const sops = fakeSops(seals, { GATEWAY_MERCHANT_ID: FAKE[0] });
+  const args = ["split", "--env", "dev/app", "gateway", "--group", "GATEWAY_MERCHANT_ID=gateway", "--execute"];
+  const same = await run(args, { cwd: root, env, sops });
+  assert.match(same.err, /sealed to its rule; nothing to split/u);
+  sopsConfig(root, [[APP_WIDE, `${OWNER},${SERVER}`]]);
+  const audit = await run(["audit", "--env", "dev/app"], { cwd: root, env });
+  assert.match(audit.out, /RECIPIENT_DRIFT dev\/app\/gateway\.enc\.yaml.*split --env dev\/app gateway --group GATEWAY_MERCHANT_ID=gateway --execute/u);
+  const again = await run(args, { cwd: root, env, sops });
+  assert.equal(again.code, 0, again.err);
+  assert.deepEqual(seals.map((seal) => seal.map), [{ GATEWAY_MERCHANT_ID: FAKE[0] }]);
+  privateAbsent(again, FAKE);
 });
 
 test("split divides a member by provider into one <provider>.enc.yaml each and merges into an existing member only when asked", async (t) => {
@@ -254,14 +272,14 @@ test("a merge whose target holds a key with another value is refused naming the 
   fs.writeFileSync(path.join(dir, "worker.enc.yaml"), sealedYaml(["WORKER_TOKEN"]));
   const seals: Seal[] = [];
   const sops = filesSops(seals, { "stack.enc.yaml": { WORKER_TOKEN: FAKE[0], WORKER_URL: FAKE[1] }, "worker.enc.yaml": { WORKER_TOKEN: FAKE[2] } });
-  const result = await run(["migrate", "--env", "dev/app", "stack", "--to", "worker", "--into-existing", "--execute"], { cwd: root, env, sops });
+  const result = await run(["split", "--env", "dev/app", "stack", "--group", "WORKER_TOKEN=worker", "--group", "WORKER_URL=worker", "--into-existing", "--execute"], { cwd: root, env, sops });
   assert.equal(result.code, 2);
   assert.match(result.err, /refused, nothing was written: dev\/app\/worker\.enc\.yaml already holds WORKER_TOKEN with another value/u);
   assert.equal(seals.length, 0);
   assert.ok(fs.existsSync(path.join(dir, "stack.enc.yaml")));
   privateAbsent(result, FAKE);
   const same = filesSops(seals, { "stack.enc.yaml": { WORKER_TOKEN: FAKE[0], WORKER_URL: FAKE[1] }, "worker.enc.yaml": { WORKER_TOKEN: FAKE[0] } });
-  const merged = await run(["migrate", "--env", "dev/app", "stack", "--to", "worker", "--into-existing", "--execute"], { cwd: root, env, sops: same });
+  const merged = await run(["split", "--env", "dev/app", "stack", "--group", "WORKER_TOKEN=worker", "--group", "WORKER_URL=worker", "--into-existing", "--execute"], { cwd: root, env, sops: same });
   assert.equal(merged.code, 0, merged.err);
   assert.deepEqual(seals.map((seal) => [seal.file, seal.map]), [["worker.enc.yaml", { WORKER_TOKEN: FAKE[0], WORKER_URL: FAKE[1] }]]);
   assert.equal(fs.existsSync(path.join(dir, "stack.enc.yaml")), false);
@@ -278,7 +296,7 @@ test("--group-file reads KEY: member, and a group naming a key the member does n
   assert.match(stray.err, /--group names OTHER_KEY, which dev\/app\/api does not hold/u);
   const twice = await run(["split", "--env", "dev/app", "api", "--group-file", groups, "--group", "OTP_PEPPER=other"], { cwd: root, env, sops: fakeSops([]) });
   assert.match(twice.err, /--group names OTP_PEPPER twice/u);
-  const wrongVerb = await run(["migrate", "--env", "dev/app", "api", "--group", "OTP_PEPPER=demo"], { cwd: root, env, sops: fakeSops([]) });
+  const wrongVerb = await run(["remove", "--env", "dev/app", "api", "--group", "OTP_PEPPER=demo"], { cwd: root, env, sops: fakeSops([]) });
   assert.match(wrongVerb.err, /--group and --group-file are only valid for split/u);
 });
 

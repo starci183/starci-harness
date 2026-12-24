@@ -54,7 +54,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
 
   | meaning | flag |
   |---|---|
-  | do it for real | `--execute`. Every effect is dry by default: a generator's write (`app sync`, `contexts anatomy`) and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode. A verb that only runs the command it names (`npm ci`, `npm install`, `npm run`, `npm exec`, `docker *`, `slot run`) runs it at once |
+  | do it for real | `--execute`. Every effect is dry by default: a generator's write (`contexts anatomy`) and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode. A verb that only runs the command it names (`npm ci`, `npm install`, `npm run`, `npm exec`, `docker *`, `slot run`) runs it at once |
   | machine output | `--json`; `--format` only where a second, non-JSON format exists |
   | only measure a command's memory | `--smoke`: it exits 4 and is never a pass |
   | what a heavy command is | `--kind <kind>`, only where the command does not say it |
@@ -288,7 +288,7 @@ but string literals `CUSTODY_KEYS_UNRESOLVED` naming its `spec:line` before the 
 ### Skeleton parity reads the pinned hfs
 
 An app is judged against the skeleton of the @starci/hfs version it pins and installs, never the CLI's own: a skeleton
-change reaches an app only when the app raises its hfs and runs `starci app sync`, never through a check or a relay. A
+change reaches an app only when the app raises its hfs and an agent applies what `starci app check` then shows, never through a check or a relay. A
 command check that names a path inside the CLI's own hfs (the harness checkout's `packages/hfs`, or the copy the CLI
 installs), as a contract spells a skeleton parity with `git diff --no-index --exit-code <harness>/packages/hfs/templates/be/skeleton/<dir> be/<dir>`,
 reads that path inside the app's pinned hfs (`toPinnedHfs`, `core/dependencies/pinned-hfs.ts`): the version the checkout's lockfile

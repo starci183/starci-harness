@@ -83,7 +83,7 @@ export const copyPins = (manifest: Readonly<Record<string, unknown>>, batch: Rea
 
 /**
  * The basename of the pin data a package ships for what it renders: hfs's `runtime/knowledge/hfs/canon-pins.yaml` (schema starci/canon-pins),
- * whose `version` of each row is what `app sync` and the scaffold write into an app's package.json files (gallery/package.json's @starci/gallery,
+ * whose `version` of each row is what the managed templates and the scaffold put into an app's package.json files (gallery/package.json's @starci/gallery,
  * the Grammar, the canons, the jest preset). A publish copy carries the batch's versions in it as in its manifest, so a dev build of hfs renders
  * the dev builds published beside it.
  */

@@ -1,6 +1,6 @@
 // R395 (rules/gallery.mts, scripts/hfs/gallery.mts, scripts/hfs/gallery-explain.mts): every app source repository carries the screenshot gallery - a managed Vite app
 // at gallery/ that serves on local.basePort + 50, - and every page of it (gallery/pages/<area>/<page>/) carries a screen.yaml or explain.md
-// that says why each region is drawn that way. A scaffold writes it, `starci app sync` adds it to an existing app, the dev stack starts it next to web and api, and the
+// that says why each region is drawn that way. A scaffold writes it, `starci app check` shows an existing app its files, the dev stack starts it next to web and api, and the
 // gate names each way it can be missing and each page that is not explained.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets, runSync } from '../sync/index.mjs';
+import { bundledPresets, renderRepo, writeTargets } from '../sync/index.mjs';
+import { managedFileFindings, type ManagedFinding } from '../sync/managed.mjs';
 import { scaffoldBasePort, scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
@@ -39,6 +40,11 @@ function starter(t: TestContext): string {
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 const read = (root: string, file: string): string => fs.readFileSync(at(root, ...file.split('/')), 'utf8');
 const findings = (root: string, all: string[] = []) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all });
+
+/** What the check says of the managed files. */
+const drift = (root: string): Promise<ManagedFinding[]> => managedFileFindings(root, { presets: bundledPresets() });
+/** The managed files as their templates say, written by the spec in the place of the agent. */
+const apply = async (root: string): Promise<void> => { writeTargets(root, (await renderRepo(root, { presets: bundledPresets() })).targets); };
 
 test('the manifest carries the gallery values once: the folder, the dev script, the +50 offset, a pinned vite, and the slots that own the files', () => {
   assert.deepEqual({ ...PARAMS }, { dir: 'gallery', devScript: 'dev', portOffset: 50, vite: '6.3.5', pages: 'gallery/pages', ignoredShots: 'pages/**/*.png' });
@@ -89,22 +95,20 @@ test('the shipped gallery is a thin config over @starci/gallery: one vite.config
   assert.equal(JSON.parse(read(root, 'gallery/package.json')).devDependencies['@starci/gallery'], pin);
 });
 
-test('the thin gallery is the one truth: neither the gallery rule nor sync writes gallery/src (PROJECT-GALLERY-1)', async (t) => {
+test('the thin gallery is the one truth: neither the gallery rule nor a template asks for gallery/src (PROJECT-GALLERY-1)', async (t) => {
   const root = starter(t);
   assert.deepEqual(findings(root), []);
-  const lines: string[] = [];
-  const out = (line: string): void => { lines.push(line); };
-  assert.equal(await runSync(['--cwd', root], { cwd: root, out, presets: bundledPresets() }), 0, 'the starter dry run is clean: sync never writes gallery/src');
+  assert.deepEqual(await drift(root), [], 'the starter equals its templates');
   assert.equal(fs.existsSync(at(root, 'gallery', 'src')), false);
 });
 
-test('no gallery at all is HFS_APP_GALLERY_MISSING and names the sync that writes it', (t) => {
+test('no gallery at all is HFS_APP_GALLERY_MISSING and names the check that shows its files', (t) => {
   const root = starter(t);
   fs.rmSync(at(root, 'gallery'), { recursive: true });
   const [missing, ...rest] = findings(root);
   assert.equal(missing?.code, 'HFS_APP_GALLERY_MISSING');
   assert.equal(missing?.level, 'error');
-  assert.match(missing?.message ?? '', /starci app sync --execute/u);
+  assert.match(missing?.message ?? '', /write the files `starci app check` shows/u);
   assert.match(missing?.message ?? '', /port \d+50\b/u);
   assert.deepEqual(rest.map((finding) => finding.code), [], 'the missing folder is one finding, not four');
 });
@@ -133,25 +137,22 @@ test('only an app root is judged', (t) => {
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { kind: 'be' } as never, isRoot: true }), []);
 });
 
-test('app sync adds the gallery to an existing app, restores a hand edit, and a second run changes nothing', async (t) => {
+test('the check shows an existing app the whole text of each gallery file it lacks, and the lines of a hand edit', async (t) => {
   const root = starter(t);
-  const gallery = at(root, 'gallery');
   const before = read(root, 'gallery/package.json');
-  fs.rmSync(gallery, { recursive: true });
-  const lines: string[] = [];
-  const out = (line: string): void => { lines.push(line); };
-  assert.equal(await runSync(['--cwd', root], { cwd: root, out, presets: bundledPresets() }), 1, 'a dry run reports the gallery as drift');
-  assert.ok(lines.some((line) => line.includes('gallery/package.json')), lines.join('\n'));
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets() }), 0);
+  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  const missing = await drift(root);
+  assert.deepEqual(GALLERY_FILES.filter((file) => !missing.some((finding) => finding.path === `gallery/${file}` && /is missing; create it with the text below$/u.test(finding.message))), []);
+  // An agent writes what it was shown; nothing else is needed.
+  for (const finding of missing) { fs.mkdirSync(path.dirname(at(root, finding.path)), { recursive: true }); fs.writeFileSync(at(root, finding.path), finding['difference'] as string); }
   assert.equal(read(root, 'gallery/package.json'), before);
-  for (const file of GALLERY_FILES) assert.ok(fs.existsSync(at(gallery, ...file.split('/'))), file);
-  fs.writeFileSync(at(gallery, 'package.json'), before.replace('--strictPort', ''));
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets() }), 0);
-  assert.equal(read(root, 'gallery/package.json'), before, 'sync restores the managed file');
-  lines.length = 0;
-  assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets() }), 0);
-  assert.match(lines.at(-1) ?? '', /0 written/u);
-  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING'], 'sync writes the app, never its screens: an app that had no gallery/pages has every route to cover (PROJECT-GALLERY-4)');
+  assert.deepEqual(await drift(root), []);
+  fs.writeFileSync(at(root, 'gallery', 'package.json'), before.replace(' --strictPort', ''));
+  const [edited, ...rest] = await drift(root);
+  assert.deepEqual(rest, []);
+  assert.match(edited?.['difference'] as string, /^--- a\/gallery\/package\.json\n[\s\S]*^-.*"dev"[\s\S]*^\+.*--strictPort/mu);
+  fs.writeFileSync(at(root, 'gallery', 'package.json'), before);
+  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING'], 'the files are the app, never its screens: an app that had no gallery/pages has every route to cover (PROJECT-GALLERY-4)');
 });
 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {
@@ -194,16 +195,14 @@ test('the declared gallery hosts are the hosts of the routes named gallery, sort
 
 test(`a app that declares a gallery tunnel host gets it in server.allowedHosts and a bind the tunnel reaches, and the stack routes it to the gallery port`, async (t) => {
   const root = starter(t);
-  const out = (): void => {};
-  const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
   assert.match(read(root, 'gallery/vite.config.js'), /127\.0\.0\.1/u, 'the config says why the bind is the IPv4 loopback, which defineGallery sets (packages/gallery vite.spec.ts)');
   assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \[\]/u, 'no declared host, no extra host');
   assert.doesNotMatch(read(root, 'gallery/vite.config.js'), /\{\{/u);
   declareGalleryHost(root, 'demo-gallery-dev.example.org');
-  assert.equal(await run(), 1, 'a declared host the config does not carry is drift');
-  assert.equal(await run('--execute'), 0);
+  assert.match((await drift(root))[0]?.['difference'] as string, /^\+.*allowedHosts: \["demo-gallery-dev\.example\.org"\]/mu, 'a declared host the config does not carry is drift');
+  await apply(root);
   assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \["demo-gallery-dev\.example\.org"\]/u);
-  assert.equal(await run(), 0, 'a second run changes nothing');
+  assert.deepEqual(await drift(root), []);
   const local = loadLocalConfig({ repoRoot: root, env: 'dev/app' });
   assert.deepEqual(local.tunnel?.routes, [{ name: 'gallery', host: 'demo-gallery-dev.example.org', port: 'gallery' }]);
   assert.equal(local.ports['gallery'], galleryPort(local.basePort, PARAMS), 'the route reaches the derived gallery port');
@@ -266,10 +265,8 @@ test('the gallery language is the default locale of the app: vi and en have a ta
   assert.notEqual(galleryTexts('vi', 'demo', 3050)['galleryTitle'], galleryTexts('en', 'demo', 3050)['galleryTitle']);
 });
 
-test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is en an English one, and sync switches between them`, async (t) => {
+test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is en an English one, and a locale that changed is drift`, async (t) => {
   const root = starter(t);
-  const out = (): void => {};
-  const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
   // the scaffold default is vi
   assert.equal(read(root, 'gallery/index.html').includes('<html lang="vi">'), true);
   assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u);
@@ -277,19 +274,19 @@ test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is e
   assert.match(read(root, 'gallery/README.md'), /^# Th\u01b0 vi\u1ec7n \u1ea3nh demo$/mu);
   assert.match(read(root, 'gallery/README.md'), /http:\/\/localhost:\d+ \(c\u1ed5ng g\u1ed1c/u);
   assert.doesNotMatch(read(root, 'gallery/README.md'), /\{\w+\}|\{\{/u);
-  assert.equal(await run(), 0, 'the vi gallery is in sync with the vi app');
-  // the app moves to en: the managed vi files drift per locale and sync renders the English ones
+  assert.deepEqual(await drift(root), [], 'the vi gallery equals the templates of the vi app');
+  // the app moves to en: the managed vi files drift per locale
   setDefaultLocale(root, 'en');
-  assert.equal(await run(), 1, 'a vi gallery under an en app is drift');
-  assert.equal(await run('--execute'), 0);
+  assert.notDeepEqual(await drift(root), [], 'a vi gallery under an en app is drift');
+  await apply(root);
   assert.equal(read(root, 'gallery/index.html').includes('<html lang="en">'), true);
   assert.match(read(root, 'gallery/index.html'), /<title>demo gallery<\/title>/u);
   assert.match(read(root, 'gallery/vite.config.js'), /locale: "en"/u);
   assert.match(read(root, 'gallery/README.md'), /^# demo gallery$/mu);
-  assert.equal(await run(), 0);
+  assert.deepEqual(await drift(root), []);
   // a locale without a table falls back to en
   setDefaultLocale(root, 'fr');
-  assert.equal(await run(), 0, 'fr has no table, so the English gallery stays in sync');
+  assert.deepEqual(await drift(root), [], 'fr has no table, so the English gallery stays right');
   assert.deepEqual(findings(root, []), []);
 });
 

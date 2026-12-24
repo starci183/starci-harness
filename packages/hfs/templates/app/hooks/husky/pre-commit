@@ -1,6 +1,6 @@
 {{header}}
 # Commit gate (L0 only): work hygiene, the secrets guard and the bypass guard (no inline disable, type-check escape, skipped test or
-# swallowed failure: HFS_BYPASS_MARKER) of the staged files, managed files equal to their render, the lint of the staged files, a prettier
+# swallowed failure: HFS_BYPASS_MARKER) of the staged files, the managed files equal to their templates, the lint of the staged files, a prettier
 # check of the staged files. Every step ends the hook when it fails: none can be skipped. Types and the targeted specs belong to the op gate.
 # The lint step follows the branch profile (starci app check --profile, .starcistacks/application-stacks.yaml branches): where lint blocks, eslint
 # of the staged files of each side (the fe packages are built first: the apps import their emitted types, the way the managed lint script does),
@@ -10,7 +10,6 @@
 # contexts/project/lint.md PROJECT-LINT-4): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
 # of `app check --staged` follows the test gate. hfs, secrets and db are never off.
 npx --no-install starci app check --staged || exit $?
-npx --no-install starci app sync || exit $?
 lint=$(npx --no-install starci app check --profile --gate lint) || exit $?
 if [ "$lint" = blocking ]; then
   # NUL-delimited paths keep filenames intact; bounded batches fit the Windows command line.

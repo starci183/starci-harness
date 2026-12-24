@@ -8,7 +8,7 @@ import { trimEndChars } from "../../shared/trim.js"
 
 /**
  * The skeleton an app is judged against is the one of the @starci/hfs version the app pins and installs, never the CLI's
- * bundled hfs: a skeleton update reaches an app only when the app raises its hfs (then `starci app sync`), never through a
+ * bundled hfs: a skeleton update reaches an app only when the app raises its hfs (then an agent applies what `starci app check` shows), never through a
  * check the harness runs. The pin is the version the app checkout's lockfile resolves for `node_modules/@starci/hfs` (the
  * hoisted copy, else the first nested one, as `starci-harness` brings it), else an exact version its package.json names. Its
  * files come from an installed copy at that version (the checkout's node_modules) or else from that exact published version,

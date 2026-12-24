@@ -38,7 +38,7 @@ test(`a changed managed ignore block fails and its render passes`, async context
   assert.deepEqual(found.map(finding => [finding.code, finding.path, finding.level]), [
     ['HFS_GITIGNORE_BLOCK_DRIFT', '.gitignore', 'error'],
   ]);
-  assert.match(found[0]?.message ?? '', /managed block of \.gitignore is not its render/);
+  assert.match(found[0]?.message ?? '', /managed block of \.gitignore differs from its template/);
   fs.writeFileSync(file, `# application ignores\nlocal-notes/\n${rendered}\n.idea/\n`);
   assert.deepEqual(await findings(), []);
 });

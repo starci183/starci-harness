@@ -175,25 +175,6 @@ test('--all writes one brief for each record without a settled review, and names
   assert.deepEqual(fs.readdirSync(path.join(root, 'briefs')), ['blocks.Order.md']);
 });
 
-test('migrate moves a screen and its sample into the record, keeps what no record shows, and writes only when told', (t) => {
-  const root = repo(t, {
-    [FILE]: ORDER.replace('screen:', 'with: [fe/apps/web/src/components/blocks/OrderQr]\nscreen:') + '  - {id: closed, title: Đóng, parts: [câu báo], state: {patch: {Order: [[a, b]]}}}\n',
-    'gallery/screens/checkout/order.state.json': '{"path":"/orders/DH1","mock":{"Order":1}}',
-    'gallery/pages/checkout/order/screen.yaml': 'schema: 1\nroute: /orders/[code]\n',
-    'gallery/pages/checkout/plans/screen.yaml': 'schema: 1\nroute: /plans\n',
-    'gallery/screens/checkout/plans.state.json': '{}',
-    'gallery/fixtures/plan.json': '{}',
-  });
-  const has = (file: string): boolean => fs.existsSync(path.join(root, file));
-  assert.match(run(root, 'migrate').out, /left +checkout\/plans[\s\S]*nothing written/u);
-  assert.ok(has('gallery/pages/checkout/order'));
-  assert.equal(run(root, 'migrate', '--execute').code, 0);
-  assert.deepEqual(['gallery/pages/checkout/order', 'gallery/screens/checkout/order.state.json', 'gallery/pages/checkout/plans', 'gallery/screens/checkout/plans.state.json', 'gallery/data/checkout/order.json', 'gallery/fixtures/plan.json'].map(has), [false, false, true, true, true, true]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'gallery/data/checkout/order-closed.json'), 'utf8')), { mock: { Order: 1 }, patch: { Order: [['a', 'b']] } });
-  assert.deepEqual(codes(root).filter((code) => code === 'HFS_APP_GALLERY_SHAPE_INVALID'), []);
-  assert.match(run(root, 'migrate').out, /0 record\(s\)/u, 'a second run has nothing to do');
-});
-
 test('against the base: a lost part is named, a changed block is reminded of its review, and a page record covers its route', (t) => {
   const page = `schema: 2
 kind: page

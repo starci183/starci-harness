@@ -1,6 +1,6 @@
 # The delivery pipeline of an app
 
-Every StarCi app gets one delivery pipeline in its `.github/`, rendered by `starci app sync` from the `@starci/hfs`
+Every StarCi app gets one delivery pipeline in its `.github/`, rendered by @starci/hfs from the `@starci/hfs`
 templates: a release push builds the release's images and pushes them to the registry the app declares, and once every
 required check of that commit is green it deploys them to the app's units (`<env>/<stack>`: a Docker Swarm stack or a k3s release; [stacks.md](stacks.md) PROJECT-STACKS-1), verifies the release and
 rolls it back by itself when the verification fails. It builds on the committed check cache of [check-cache.md](check-cache.md) and
@@ -297,8 +297,8 @@ e2e and contract specs need the test world, so they run only when a person asks 
 husky hook, no coverage run, no default row of the release gate and no agent or lane (an agent proves its change by the
 typecheck and the gates its contract declares, and runs a world suite only when its task or the owner names it). No job or
 step of any workflow runs them, under any trigger, a manual dispatch included, and `starci app check` runs none of them: its `test` family is the unit specs. The boot proof CI keeps is the wiring gate (`app check --gate wiring`,
-R272), never the e2e suite. An app tracks no `.github/workflows/e2e.yml`: slot `app.ci-e2e` is forbidden and `starci app sync
---execute` removes the file. `HFS_E2E_IN_AUTOMATIC_GATE` refuses a hook, a coverage run or a workflow that runs one, and R301
+R272), never the e2e suite. An app tracks no `.github/workflows/e2e.yml`: slot `app.ci-e2e` is forbidden, so a tracked
+one is deleted. `HFS_E2E_IN_AUTOMATIC_GATE` refuses a hook, a coverage run or a workflow that runs one, and R301
 `CI_STANDARD` refuses a `run` step that does (jest `--selectProjects integration|e2e|contract`, a `*.integration-spec` or
 `*.e2e-spec` path, `test:e2e`, `test:integration`, `test:contract` or an `e2e` npm script).
 When a person asks for one, it runs on the world slots `.starcistacks/application-stacks.yaml` declares (`tests.<kind>.workers`, one file at a time when absent), exclusive
@@ -335,7 +335,7 @@ declared runners. Coverage merges their repository-relative paths inside the job
 with the existing job-scoped identity. The choice is independent of `containerizedFrontend`.
 
 Where the jobs of the managed workflows (`ci.yml`, `images.yml`, `stack-deploy.yml`, `cache-verify.yml`) run is one declaration, `ci.runner` of
-`.starcistacks/application-stacks.yaml`, and `starci app sync` renders every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
+`.starcistacks/application-stacks.yaml`, and the managed templates render every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
 themselves are the same text whatever it says.
 
 ```yaml
@@ -727,7 +727,7 @@ which one a push gets.
 
 | Level | Runs on | Gates | Skips |
 |---|---|---|---|
-| staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards | everything that reads more than one file |
+| staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards; the managed files against their templates | everything that reads more than one file |
 | dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps gate (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
 | full | a push of `main` or a `v*` tag, any other branch, `release cut`, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
 

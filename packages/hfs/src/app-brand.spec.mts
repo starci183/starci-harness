@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundledPresets, runSync } from '../sync/index.mjs';
+import { bundledPresets } from '../sync/index.mjs';
+import { managedFileFindings } from '../sync/managed.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
@@ -141,8 +142,8 @@ test('the starter the scaffold writes is a valid, version 1 sheet with the defau
   assert.deepEqual(run(root), []);
 });
 
-// The scaffold writes the starter once and sync leaves it alone: a freshly scaffolded app carries the brand folder, its own check has no finding about it, and an edit of it is no drift.
-test(`starci app scaffold writes .starcistacks/brand/ once, with the project name filled, and sync neither judges nor rewrites an edit of it`, async (t) => {
+// The scaffold writes the starter once and no template owns it: a freshly scaffolded app carries the brand folder, its own check has no finding about it, and an edit of it is no drift.
+test(`starci app scaffold writes .starcistacks/brand/ once, with the project name filled, and no managed-file finding judges an edit of it`, async (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-brand-scaffold-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const lockedOk = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
@@ -154,9 +155,8 @@ test(`starci app scaffold writes .starcistacks/brand/ once, with the project nam
   const codes = () => checkRepo({ repoRoot: root, harness: { version: '1.1.0-alpha.3' }, files }).findings.filter((finding) => finding.level === 'error' && /^(?:HFS_BRAND_|HFS_SLOT_|HFS_STACKS_|STACKS_SHAPE)/u.test(finding.code) && (finding.path ?? '').startsWith('.starcistacks/brand')).map((finding) => finding.code);
   assert.deepEqual(codes(), []);
   fs.writeFileSync(path.join(root, '.starcistacks', 'brand', 'brand.md'), '# Our brand\n');
-  const lines: string[] = [];
-  await runSync([], { cwd: root, out: (line: string) => lines.push(line), presets: bundledPresets() });
-  assert.equal(lines.filter((line) => line.includes('.starcistacks/brand')).length, 0, lines.join('\n'));
+  const managed = await managedFileFindings(root, { presets: bundledPresets() });
+  assert.deepEqual(managed.filter((finding) => finding.path.includes('.starcistacks/brand')), []);
   assert.deepEqual(codes(), []);
 });
 

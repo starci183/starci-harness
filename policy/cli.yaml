@@ -29,7 +29,6 @@ exceptions:
       - pkg branch
       - pkg handoff
       - pkg test
-      - shape migrate
       - shape review
       - shape status
       - slot kill
@@ -63,6 +62,11 @@ exceptions:
   - rule: HARNESS-CLI-6
     why: only reads, but who still calls it decides whether it goes
     commands: [app artifact, app slot, lane into, release affected, vps scan, vps schema]
+  - rule: HARNESS-CLI-10
+    why: >-
+      brings a dev checkout to origin/dev with git, installs and builds, and converts no code; becomes lane pull and lane pull-runner when it moves into lane. Without a local
+      overlay no tracked file changes; with one, the pins of package.json and the lockfiles do, uncommitted, until the next plain run
+    commands: [dev sync, dev sync-runner]
   - rule: HARNESS-CLI-7
     why: an old spelling that still runs, or a text that offers one; removed when cli/src/core moves
     commands: [app alerts, app alerts --action, check, check --release, release gate, release gate --release]

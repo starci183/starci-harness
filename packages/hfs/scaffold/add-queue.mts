@@ -154,7 +154,7 @@ const QUEUE_CLIENTS = Object.freeze(['bullmq', 'ioredis']);
 
 /**
  * hfs.json declares redis in sides.be.backing; the package.json gains the queue's clients at their canon pins, and the managed
- * development scripts of the declared Redis that `starci app sync` renders for it. Each is added when it is missing, so a Redis an
+ * development scripts of the declared Redis that the managed templates render for it. Each is added when it is missing, so a Redis an
  * earlier capability declared (a cache on ioredis) still gains bullmq; a file already complete is left alone.
  */
 function declarationPatches(repoRoot: string, project: string): FilePatch[] {

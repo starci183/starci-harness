@@ -559,7 +559,7 @@ function printReport(stdout: (text: string) => unknown, projection: Projection, 
  */
 export function squashBaseline({ root, opts, plan, urlEnv, connection, commandOf, precondition, managedSchema, archive, stdout }: SquashInput): number {
   const bootstrapPath = path.join(root, BOOTSTRAP_FILE);
-  if (!fs.existsSync(bootstrapPath)) throw new DbVerbError(`baseline --squash needs ${BOOTSTRAP_FILE}; run "npx starci app sync --execute" first`);
+  if (!fs.existsSync(bootstrapPath)) throw new DbVerbError(`baseline --squash needs ${BOOTSTRAP_FILE}; run \`starci app check\` and apply what it shows first`);
   const head = bootstrapSection(fs.readFileSync(bootstrapPath, 'utf8').replace(/\r\n/g, '\n')).head;
   const seedPath = path.join(root, SEED_FILE);
   const seedTables = flagList(opts['seed-tables'], []);

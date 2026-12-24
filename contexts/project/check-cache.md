@@ -697,8 +697,8 @@ preset's merge one record at a time, so the parent holds about three times the r
 
 - **Slot.** `app.starcistacks.cache`: `.starcistacks/cache/`, tracked, presence optional, admitting
   `fingerprint.jsonl`, `check/**`, `lint/**`, `test-coverage/**`, `test/**`, `sonar-baseline/**` and `codecov-baseline/**` and
-  nothing else. It is app-owned and written only by `app check`; `app sync` never renders,
-  overwrites or judges its content, and managed-file drift does not cover it. `cache` is a reserved name that
+  nothing else. It is app-owned and written only by `app check`; no template renders
+  it, and managed-file drift does not cover it. `cache` is a reserved name that
   `.starcistacks/application-stacks.yaml` refuses as an environment.
 - **Templates.** The managed `.gitignore` block re-includes `!.starcistacks/cache/**` after its `.starcistacks/**` deny;
   `.gitattributes` gains the line above; `.prettierignore` skips the folder. The managed CI workflow fetches the trusted
@@ -711,8 +711,7 @@ preset's merge one record at a time, so the parent holds about three times the r
 - **Scaffold.** `app scaffold` writes the templates above and no cache; the app's first check builds it in full. Its first commit, a root commit that carries no cache,
   is pushed as it is (the bootstrap push of [branches.md](branches.md) PROJECT-BRANCH-1, `main` and `dev` at that commit): it pushes no record, so the push gate refuses nothing for it
   (`pristineFirstCommit`, `packages/hfs/cache/freshness.mts`), CI runs it in full, and the cache the hook's run wrote is the first commit on `dev`.
-- **Adoption.** `app sync --execute` brings an existing app the same templates and never creates,
-  moves or deletes cache records; its first run after it is full and writes the folder, which the developer commits.
+- **Adoption.** An existing app takes the same templates by hand from what `app check` shows; its first run after it is full and writes the folder, which the developer commits.
 
 ## The law
 

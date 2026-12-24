@@ -266,7 +266,7 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
                 }
                 for (const failure of publishFailed) say(`dev publish FAILED ${failure}`)
                 if (publishFailed.length > 0) say("run starci npm publish-dev --execute in the harness checkout once the failure is fixed: it publishes what this run did not")
-                say(published.length === 0 ? "dev publish: nothing published, so no app syncs" : `dev publish: ${published.join(", ")} to the local registry; syncing every app dev checkout of devSync.repos now, no debounce (each one's devSync.local installs the new dev build; no committed pin changes)`)
+                say(published.length === 0 ? "dev publish: nothing published, so no app checkout is updated" : `dev publish: ${published.join(", ")} to the local registry; updating every app dev checkout of devSync.repos now, no debounce (each one's devSync.local installs the new dev build; no committed pin changes)`)
                 for (const checkout of await deps.syncTargets(root, published)) restarts.push(await deps.restart(checkout, { light: false }, say))
                 if (published.length > 0 && restarts.length === 0) say("no app dev checkout to sync: devSync.repos of the local settings names none")
             }

@@ -567,7 +567,7 @@ $defs:
         default: 4
       runner:
         description: >-
-          Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, cache-verify.yml) run; starci app sync renders every runs-on from it.
+          Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, cache-verify.yml) run; the managed templates render every runs-on from it.
           Omitted is use github. A repository declared public (ci.github.visibility) always renders the GitHub-hosted image.
         type: object
         additionalProperties: false
@@ -599,7 +599,7 @@ $defs:
       jobs:
         description: >-
           Per-job settings of the managed CI (the CI standard, knowledge/hfs/ci-standard.yaml defaults): timeoutMinutes per job and the number of unit-run shards.
-          Omitted settings take the standard's defaults; starci app sync renders them.
+          Omitted settings take the standard's defaults; the managed templates render them.
         type: object
         additionalProperties: false
         properties:

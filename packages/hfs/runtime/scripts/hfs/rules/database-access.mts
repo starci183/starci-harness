@@ -209,7 +209,7 @@ function authSchemaFindings(analyses: Parsed, appRole: Parsed) {
     }
   }
   return [...held.values()].filter((state) => state.privileges.size > 0)
-    .map((state) => note(DB_APP_ROLE, state, `${appRole} holds a grant on ${state.target}; reach accounts through the identity account doors (SECURITY DEFINER functions), never through a grant on schema ${ACCOUNT_SCHEMA}; the doors are rendered by "starci app sync --execute"`, { target: state.target }));
+    .map((state) => note(DB_APP_ROLE, state, `${appRole} holds a grant on ${state.target}; reach accounts through the identity account doors (SECURITY DEFINER functions), never through a grant on schema ${ACCOUNT_SCHEMA}; the doors are managed templates`, { target: state.target }));
 }
 
 /** R255: a declared scope role is created NOLOGIN NOINHERIT NOBYPASSRLS without administrative attributes and is never altered to gain them; one never created in the migrations is refused. */

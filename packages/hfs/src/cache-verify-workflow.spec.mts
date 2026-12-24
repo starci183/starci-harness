@@ -1,6 +1,6 @@
 // cache-verify-workflow.spec.mts - the managed cache-verify.yml is sharded like ci.yml: one job per family (the lint family once per side), each
 // `app check --env prod --fresh --gate <family>`, and a verdict job. It runs nightly on the default branch and on dispatch on any branch, so a green run for a release
-// candidate's sha can clear the verify lock (contexts/project/check-cache.md "The nightly verify"). `app sync` writes what `renderTargets` renders.
+// candidate's sha can clear the verify lock (contexts/project/check-cache.md "The nightly verify"). The managed file is what `renderTargets` renders.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,7 +69,7 @@ test('the shards are the cached families once each and the lint family once per 
   assert.ok(!JSON.stringify(shardsOf([])).includes('audit') && !JSON.stringify(shardsOf([])).includes('sonar'), 'the audit and the Sonar scan keep no record');
 });
 
-test(`app sync renders a sharded cache-verify.yml for a app: one fresh job per family, a verdict, any-branch dispatch`, (t) => {
+test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per family, a verdict, any-branch dispatch`, (t) => {
   const root = newApp(t);
   const { text, ci } = renderOf(root);
   const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };

@@ -83,9 +83,9 @@ test('the starter\'s passport integration is the glue the slot lists and its fro
   }
   const auth = path.join(root, 'fe', 'apps', 'web', 'src', 'modules', 'auth');
   assert.deepEqual(fs.readdirSync(auth).sort(), ['client.ts', 'contracts.ts', 'email-doors.ts', 'index.ts']);
-  assert.ok(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8').startsWith('// Managed by starci app sync (slot fe.modules.auth.client)'));
+  assert.ok(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8').startsWith('// Managed by @starci/hfs (slot fe.modules.auth.client)'));
   assert.match(fs.readFileSync(path.join(auth, 'client.ts'), 'utf8'), /from "@starci\/auth\/client"/u);
-  assert.ok(fs.readFileSync(path.join(auth, 'email-doors.ts'), 'utf8').startsWith('// Managed by starci app sync (slot fe.modules.auth.client)'));
+  assert.ok(fs.readFileSync(path.join(auth, 'email-doors.ts'), 'utf8').startsWith('// Managed by @starci/hfs (slot fe.modules.auth.client)'));
 });
 
 test('the identity libraries are owned by no app file, and each entry of @starci/auth by its own glue', () => {

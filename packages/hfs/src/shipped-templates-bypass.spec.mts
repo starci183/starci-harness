@@ -1,5 +1,5 @@
 // Every template hfs ships to an app holds no bypass of the harness's own checks: a hook, a workflow, a script or a config that
-// `starci app sync` or `starci app scaffold` writes must pass HFS_BYPASS_MARKER (the tree rule) and `starci app check --staged`
+// a managed template or `starci app scaffold` gives an app must pass HFS_BYPASS_MARKER (the tree rule) and `starci app check --staged`
 // (the pre-commit guard) the moment the app adopts it, or every app's adopt commit is refused by the harness that wrote it.
 // The templates are enumerated from what the renderer reads, never from a hand list:
 //   - the managed targets: targetsOf(scope) for every scope with every slot counted (the inventory form), each rendered by render()

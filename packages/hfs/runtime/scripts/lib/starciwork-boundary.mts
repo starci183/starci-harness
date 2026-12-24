@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The one source of the .starciwork/.gitignore text: the app root template `starci app sync` renders (packages/hfs/templates).
+// The one source of the .starciwork/.gitignore text: the app root template (packages/hfs/templates).
 const TEMPLATE = path.join(import.meta.dirname, '..', '..', 'packages', 'hfs', 'templates', 'app', 'starciwork.gitignore');
 
 const RECORD_FILE = /^(index|evidence).yaml$/;

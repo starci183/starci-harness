@@ -4,12 +4,12 @@ title: The one StarCi CI standard
 
 # .claude defines ONE standard CI ruleset: its own CI and the examples follow it, and apps inherit it.
 # This file is the one place that standard is written. Each item names what it requires, the workflows it covers and what enforces it:
-#   app-ci         the managed .github/workflows/ci.yml of an app (rendered by `starci app sync` from packages/hfs/templates/app/ci-workflows*; the examples are the
+#   app-ci         the managed .github/workflows/ci.yml of an app (rendered by @starci/hfs from packages/hfs/templates/app/ci-workflows*; the examples are the
 #                  reference, and their rendered CI runs green on GitHub through the candidate flow as part of every release proof: the runtime's examples.yml)
 #   runtime        the runtime repository's own workflows (.github/workflows/*.yml), checked by the same rules, not rendered
 # Enforcers: rule R301 CI_STANDARD (scripts/hfs/rules/ci-standard.mts over app-ci in the app check and the example apps, scripts/hfs/runtime-rules/runtime-ci-standard.mjs
 # over the runtime's own workflows) checks every item marked `check: ci-standard`; the other items are owned by the rule or render named in `by`.
-# Apps get the standard only through `starci app sync`: the managed CI files are sync targets, and `starci app sync` (the dry run) / the app check refuse drift.
+# Apps get the standard only through the managed templates: `starci app check` refuses a workflow that differs from its template and shows the lines.
 
 # The jobs of the managed app CI (job ids, in this order); `sonar` exists when the Sonar service is enabled. `plan` decides what a run does,
 # `images` builds the images once per commit beside the checks (a call of the reusable images.yml, so GitHub names its jobs `images / ...`), `verdict` is

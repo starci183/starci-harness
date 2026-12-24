@@ -19,7 +19,7 @@ gallery/
 
 **Everything the gallery keeps is a shape** (owner, 2026-12-22). A gallery written before that has screens: `pages/<area>/<screen>/` (`1440.png`, `390.png`,
 `screen.yaml` or `explain.md`, `links.json`), `screens/<area>/<screen>.state.json` and `fixtures/`. They are still read, PROJECT-GALLERY-1 to -10 say how, and
-`starci shape migrate` turns them into shapes (PROJECT-GALLERY-12). A gallery with no screens left writes none again.
+an agent turns them into shapes by hand (PROJECT-GALLERY-12). A gallery with no screens left writes none again.
 
 ## PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it
 
@@ -34,8 +34,8 @@ gallery/
    and the shot (Đối chiếu: side by side, a slider, an onion skin, a difference) and the shot (Ảnh thật); a view that needs the missing side is
    disabled with its reason. A phone shows one pane at a time, the states of its page as chips, its explanation (PROJECT-GALLERY-2)
    and a flow map of the screens (PROJECT-GALLERY-3). The files of `gallery/` are managed (`package.json`, `index.html`,
-   `README.md`, `vite.config.js`): `starci app sync --execute`
-   renders them (slot `app.gallery`, templates in `packages/hfs/templates/app/gallery`), `package.json` pins `@starci/gallery`
+   `README.md`, `vite.config.js`): slot `app.gallery`,
+   templates in `packages/hfs/templates/app/gallery`, `package.json` pins `@starci/gallery`
    at the version of the canon pins, `starci app scaffold` writes them with
    the rest of a new app, and a hand edit is `HFS_MANAGED_FILE_DRIFT`. The lockfile `gallery/package-lock.json` is the app's. **The thin gallery has no `gallery/src`.** Sync never writes it and `app.gallery` and `HFS_APP_GALLERY_MISSING` never demand it.
 2. **What goes in it.** Every round that changes a screen (a UI fix, a redesign, a new screen) saves the shots of every screen it
@@ -60,14 +60,14 @@ gallery/
    The dev server binds the IPv4 loopback (`server.host` `127.0.0.1` of the managed `vite.config.js`), the address the dev tunnel's ingress
    rule reaches (an IPv6-only bind answers 502 there; `localhost` in a browser still works). A public host for the gallery is declared once,
    as a route of the environment's `local.tunnel` named `gallery` with `port: gallery` (the derived port, not a `local.ports` entry; it needs
-   `local.basePort`): `{name: gallery, host: <project>-gallery-dev.example.org, port: gallery}`. `starci app sync` renders those hosts into
+   `local.basePort`): `{name: gallery, host: <project>-gallery-dev.example.org, port: gallery}`. The managed templates render those hosts into
    `allowedHosts` of `gallery/vite.config.js` (Vite answers 403 to any other `Host`; the managed file is drift until sync writes the host),
    and `stack up --execute` adds the ingress rule and DNS record like any other route of the tunnel, so the host the config admits and the one
    the tunnel serves are the one declaration. `STACK_LOCAL_TUNNEL_GALLERY` refuses the route of an app with no gallery.
    - The shared declarative shooter lives in `@starci/gallery/shooter` (and `@starci/gallery/shooter-cli`): an app declares `gallery/shoot.json` (`schema: "starci/gallery-shoot-config"`, `base`, optional `workspaceId`, `grantKey`, `refreshCookie`, `keepOperations`, `playwrightVersion`, `locale`, `guest`), optional shared fixtures under `gallery/fixtures/`, and per-screen overrides under `gallery/screens/<area>/<screen>.state.json` (slot `app.gallery-shoot`). Local seeded Playwright sessions live under git-ignored `gallery/.session/` (slot `app.gallery-session`). `starci gallery shoot` invokes `@starci/gallery/shooter-cli` automatically when `gallery/shoot.json` exists and no `-- <command...>` is passed; apps with custom interactive capture flows can also import the low-level viewport and Playwright helpers from `@starci/gallery/shooter`.
 5. **The PNGs are never committed.** They are local evidence of a round, ignored by the managed `.gitignore` block
    (`gallery/pages/**/*.png`, `gallery/shapes/**/*.png`); the gallery app, every `explain.md`, every `links.json` and `flows.json` are source and are committed.
-6. **A new app and an existing one.** A new app has the gallery from its scaffold. An existing app gets it from `starci app sync --execute`,
+6. **A new app and an existing one.** A new app has the gallery from its scaffold. An existing app writes the files `starci app check` shows,
    then installs once (`npm install` in `gallery/`, or
    `starci app stack up`) and commits `gallery/` with its lockfile. An app that declares no `local.basePort` declares one first
    (PROJECT-STACKS-10): the gallery port derives from it.
@@ -76,8 +76,8 @@ gallery/
    (`fe/apps/<app>/src/modules/i18n/routing.ts`). `vi`
    and `en` have a table (`GALLERY_LABELS` in `packages/hfs/runtime/scripts/hfs/gallery.mts` for the files, `LABELS` in `packages/gallery/src/labels.ts` for the app); any other locale, or none
    declared, renders `en`. The field names of `explain.md` (`Vì sao`, `Luật`, `Grammar`) are the same in every locale. The file
-   stays managed per locale: sync renders the locale's text, and a hand edit or a default locale that changed is drift that
-   `starci app sync --execute` settles.
+   stays managed per locale: the template holds the locale's text, and a hand edit or a default locale that changed is drift
+   whose lines `starci app check` shows.
 
 ## PROJECT-GALLERY-2 Every screen is explained, region by region; a region that cannot be explained is a bug
 
@@ -576,8 +576,10 @@ only the ones someone doubts.
    model**: the coordinator hands each brief to a reviewer agent.
 5. **It reminds, it never blocks** (owner, 2026-11-27). `--env local` lists a record whose code or file changed and whose review is not settled as `UI_REVIEW_DUE`, level `info`. A malformed
    `review` is a broken file (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
-6. **From screens to shapes.** `starci shape migrate` prints what it would do and `--execute` does it: the records become schema 2, a page takes its parts from the regions of its screens, the samples and
-   fixtures move to `gallery/data/`, and a screen a record is seen on goes. A screen no record is seen on stays and is named; so is what a program cannot decide. The old audit stays in git history.
+6. **From screens to shapes, by hand.** No command converts a gallery (HARNESS-CLI-10). `starci shape status` names each record that is not schema 2. For each one the agent writes the `shape.yaml` again in
+   schema 2 (PROJECT-GALLERY-11): the parts from the regions of its screens' `explain.md`, one shape per state it is seen in, no review. It moves the samples (`screens/<area>/<screen>.state.json`) and the
+   `fixtures/` it uses to `gallery/data/`, names them in the record, and deletes the screen folder. A screen no record is seen on becomes a shape of its page, block or overlay, or is deleted; a skeleton and a
+   failed read are no shapes of their own. `starci app check` is green when nothing is left. The old audit stays in git history.
 
 **Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking) and `packages/hfs/uiaudit/shape-cli.mts`.
 

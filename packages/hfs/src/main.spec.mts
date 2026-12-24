@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { main, VERBS } from './main.mjs';
+import { USAGE, main, VERBS } from './main.mjs';
 
 test('the app implementation loads with no installed dependency and refuses a missing verb with its usage', async () => {
   let err = '';
@@ -17,7 +17,7 @@ test('the app implementation loads with no installed dependency and refuses a mi
   assert.match(err, /^starci app scaffold <name>/m);
   assert.match(err, /^starci app secret list/m);
   assert.match(err, /^starci app coverage merge --out <lcov>/m);
-  assert.deepEqual(VERBS, ['scaffold', 'add', 'sync', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
+  assert.deepEqual(VERBS, ['scaffold', 'add', 'check', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'artifact']);
   assert.match(err, /^starci app desktop build /m);
 });
 
@@ -75,16 +75,25 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
   }
 });
 
-test('sync takes only --execute: any other argument prints the usage and refuses', async (t) => {
-  for (const argv of [['sync', '--bogus'], ['sync', '--execute', '--execute'], ['sync', 'extra']]) {
-    const run = await app(t, argv);
-    assert.equal(run.code, 2, argv.join(' '));
-    assert.equal(run.out, 'usage: starci app sync [--execute] [--cwd <dir>]\n', argv.join(' '));
-  }
-});
-
 /** The flag lists a verb's parser table may carry. */
 interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[]; retired?: readonly string[] }
+
+// HARNESS-CLI-10 (contexts/harness/cli.md): the actions behind `starci app`; cli/src/command/check/registry.test.ts holds the commands themselves.
+test('no verb, action or flag is named after migrating or syncing code; the named ones change no code', () => {
+  const NOT_CODE = {
+    'db migrate': 'a database',
+    'data sync': 'seed data',
+    'ci var sync': 'the variables of a GitHub repository',
+  };
+  const names = USAGE.split('\n').filter((text) => text.startsWith('starci app ')).flatMap((text) => {
+    const words = text.slice('starci app '.length).split(' ');
+    const end = words.findIndex((word) => !/^[a-z][a-z-]*$/.test(word));
+    const action = words.slice(0, end < 0 ? words.length : end).join(' ');
+    return [action, ...[...text.matchAll(/--[a-z][a-z-]*/g)].map((match) => `${action} ${match[0]}`)];
+  });
+  const named = [...new Set(names.filter((name) => /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/.test(name.includes(' --') ? name.slice(name.indexOf(' --') + 1) : name)))];
+  assert.deepEqual(named.sort(), Object.keys(NOT_CODE).sort());
+});
 
 test('the usage is generated from the parser tables: every flag every verb parses appears on that verb\'s lines', async (t) => {
   const { out } = await app(t, ['--help']);
@@ -114,7 +123,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--fresh', '--staged']);
   // The canonical spellings are on the usage lines.
   for (const line of ['starci app slot <path> [--json]', 'starci app world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
-    'starci app check [--staged]', 'starci app sync [--execute]']) assert.ok(out.includes(line), line);
+    'starci app check [--staged]']) assert.ok(out.includes(line), line);
   assert.match(out, /^starci app check .*\[--fix\] .*\[--side be\|fe\|packages\] \[--out <path>\]/m);
   assert.match(out, /^starci app scaffold <name> \[--registry-visibility public\|private\] \[--without <be\|fe\|packages>\[,\.\.\.\]\] \[--contract graphql\|rest\] \[--base-port <port>\]$/m);
   assert.doesNotMatch(out, /app (hygiene|explain|new|sonar)\b|--plan|--write|--check\b|--into\b(?!-)|--report|app stack <up/, 'the usage lists no old spelling');

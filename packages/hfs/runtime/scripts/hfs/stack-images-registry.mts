@@ -1,7 +1,7 @@
 // stack-images-registry.mts - the ONE reader of the top-level `images.registry` of .starcistacks/application-stacks.yaml (R294), and the one place that
 // names an image repository. The app's images come from this registry (host, namespace, a push secret for CI, a pull secret for the deploy); absent,
 // they come from ghcr.io as they always did. `starci app check` (rules/stacks-deploy.mts), `starci app stack` (stack/config.mts, build.mts) and
-// `starci app sync` (sync/stack-images.mts, the CI workflows) all read it here, so they cannot disagree. Pure: names and shapes only, never a value.
+// the managed CI workflows (sync/stack-images.mts) all read it here, so they cannot disagree. Pure: names and shapes only, never a value.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { closedFields, collector, patternField, type StackProblem } from './stack-config-kit.mjs';
 

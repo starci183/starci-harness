@@ -162,9 +162,9 @@ gates:
   `codecov` off; a declaration that leaves a reader on is refused.
 - **One reader.** `readGateDeclarations` (`packages/hfs/runtime/scripts/lib/stack-declaration.mts`) reads the block, and `activeProfile` (`branch-profile.mts`) folds it into the mode of each gate,
   where it wins over any branch profile. `starci app check` (both `--env`, every `--gate`), the managed pre-commit and pre-push hooks (`--profile --gate lint|format|deps`), the release gate and
-  the rendered CI (`app sync`) all read it there. A run that holds a declaration the reader refused runs the full gate and fails `HFS_GATE_DECLARATION_INVALID` (R430): an id that is no gate, one of
+  the managed CI templates all read it there. A run that holds a declaration the reader refused runs the full gate and fails `HFS_GATE_DECLARATION_INVALID` (R430): an id that is no gate, one of
   `hfs`, `secrets` or `db`, a gate with no `reason` or a `run` other than `off`, a gate whose reader stays on.
-- **Every reader of a managed file reads it.** What the declaration switches off, `app sync` leaves out of the managed CI, and every hfs rule that requires a gate's step reads
+- **Every reader of a managed file reads it.** What the declaration switches off, the templates leave out of the managed CI, and every hfs rule that requires a gate's step reads
   the same declaration (`declaredGatesOff`, `IDLE_JOBS` of `stack-declaration.mts`): the lint step (R13), the audit step (R269), the coverage proof, the boot proof and the sharded unit run
   of the CI standard (R301), the CI names of a service whose gate is off (R298: the Sonar token and host) and the idled jobs whose `if` is constant false (R303, in the tree and in the
   pre-commit guard). An app whose managed files are rendered for its declaration is compliant; the same step removed, or the same job idled, without the declaration is still refused.
@@ -226,8 +226,8 @@ Move the file and change its declaration together, with a single entry per check
   green. Any other exit is `HFS_PROJECT_CHECK_FAILED` (R402) naming the check, its exit and the last lines it printed, an hfs finding that
   blocks like hfs. Its verdict is never cached by default, since a check reads what it reads; a check that declares what it reads is scoped and cached: `"reads": ["<tracked file or folder>", ...]` (app-relative, no glob) and, when it compares the tree with a published ref, `"refs": ["<ref>:<path>", ...]` (for instance `origin/dev:packages/x/seed`). Its verdict is then a record of `check/build` keyed on the content of those tracked paths and of its own file, the objects the refs name, the Node major, the harness version and the lockfile; an unchanged key reuses it (green or red), a ref git cannot name (not fetched) runs the check and stores nothing, and a check that reads anything untracked (generated code, the network) must not declare reads. A project whose own package build refuses a change the gate would otherwise let through (a published version whose content changed) puts that build behind one such check, and the gate then says what its build says. Gates the app declares off (PROJECT-LINT-4) take the checks with them: `checks` off runs no project check and no nivoos package check, `types` off runs no type-check, so a defect only they find reaches the branch green. A project program no declaration names, a
   check-named file in `scripts/` or `tools/` and a package script that runs one are `HFS_REPO_LOCAL_CHECK` (R103); a package script that
-  runs a declared check is the developer's shortcut to it. `starci app sync` names a loose check-named script and the declaration to add,
-  and never moves it: a check may resolve paths from its own folder, and its `why` is the project's to write. A check that re-implements a
+  runs a declared check is the developer's shortcut to it. The finding names the loose script and the declaration to add;
+  the author moves nothing blindly: a check may resolve paths from its own folder, and its `why` is the project's to write. A check that re-implements a
   canon or harness check is proposed to the harness instead.
 - **Avoid duplicate package diagnostics.** A project program may rely on package ESLint only for files covered
   by a completed blocking lint. R402 supplies `STARCI_PROJECT_PACKAGES_LINT_BLOCKING=1` and

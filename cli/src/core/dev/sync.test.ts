@@ -128,6 +128,7 @@ void test("a dry run fetches and plans the fast-forward and the side to restart;
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start, "a dry run never moves the checkout")
     const done = await devSync(request(checkout, { execute: true }))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), target)
+    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "HARNESS-CLI-10: every tracked file is the commit's")
     assert.equal(done.data.restart, "skipped")
     assert.match(summaryLine(done.data), /^dev sync: moved [0-9a-f]{9} -> [0-9a-f]{9}; restart skipped; local overlay: none/u)
 })
@@ -393,6 +394,7 @@ void test("a new workspace package is built (the app's codegen and build:modules
     const log: string[] = []
     await devSync(request(checkout, { execute: true, restart: true }), fakeDeps(log))
     assert.deepEqual(log.slice(-3), ["rename trash", "prepare", "restart api,web"], "built after the install, before the web restarts on it")
+    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "an install and a build without an overlay change no tracked file")
     writeFileSync(join(pusher, "packages", "nivo-icons", "index.ts"), "export const icon = 1\n")
     gitIn(pusher, "add", ".")
     gitIn(pusher, "commit", "-q", "-m", "icon source")

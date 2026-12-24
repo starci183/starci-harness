@@ -49,7 +49,7 @@ function parse(argv: readonly string[]): CoverageOptions {
   return opts;
 }
 
-/** The app's installed preset merge (resolved from the app root, like the presets `starci app sync` loads). */
+/** The app's installed preset merge (resolved from the app root, like the presets the managed templates render from). */
 function installedMerge(cwd: string): MergeCoverage {
   try { return createRequire(path.join(cwd, 'package.json'))('@starci/jest-preset/merge').mergeCoverage as MergeCoverage; } catch (error) {
     throw new Error(`@starci/jest-preset/merge is not installed under ${cwd} (${(error as { code?: string; message: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`);

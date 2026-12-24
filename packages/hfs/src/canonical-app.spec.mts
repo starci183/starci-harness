@@ -90,7 +90,6 @@ test('add image, add service and add spec run the generators and refuse what a n
 test('check --staged is the pre-commit guard alone', async (t) => {
   const root = temp(t, 'hfs-canonical-staged-');
   git(root, 'init', '-q', '-b', 'main');
-  fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
   const clean = await run(['check', '--staged'], { cwd: root });
   assert.deepEqual([clean.code, clean.err], [0, '']);
   assert.match(clean.out, /^starci app check --staged: 0 staged file\(s\) checked, 0 finding\(s\), 0 ledger finding\(s\)\n$/);
@@ -104,27 +103,28 @@ test('check --staged is the pre-commit guard alone', async (t) => {
     assert.equal(refused.code, 2, flag.join(' '));
     assert.match(refused.err, /^starci app: starci app check --staged is the pre-commit guard alone and takes no /, flag.join(' '));
   }
+  git(root, 'rm', '-q', '-f', '--cached', '.env');
+  fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
+  const unreadable = await run(['check', '--staged'], { cwd: root });
+  assert.equal(unreadable.code, 2, 'a declaration nobody can read renders no template: the guard stops, it does not pass');
+  assert.match(unreadable.err, /^HFS_SYNC_HFS_INVALID: /);
 });
 
-test('sync is a dry run that exits 1 on drift, and --execute writes', async (t) => {
+test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {
   const root = await scaffolded(t);
   const properties = path.join(root, 'sonar-project.properties');
-  const clean = await run(['sync'], { cwd: root });
+  const clean = await run(['check', '--staged'], { cwd: root });
   assert.equal(clean.code, 0, clean.out + clean.err);
-  assert.match(clean.out, /starci app sync: (\d+) of \1 in sync\n$/);
+  assert.match(clean.out, /managed files: all equal to their templates\n$/);
   const original = fs.readFileSync(properties, 'utf8');
-  const drifted = original.replace(/^sonar\.cpd\.exclusions=.*$/m, 'sonar.cpd.exclusions=hand/**');
+  const wanted = /^sonar\.cpd\.exclusions=.*$/m.exec(original)?.[0] as string;
+  const drifted = original.replace(wanted, 'sonar.cpd.exclusions=hand/**');
   fs.writeFileSync(properties, drifted);
-  const dry = await run(['sync'], { cwd: root });
-  assert.equal(dry.code, 1);
-  assert.match(dry.out, /HFS_SYNC_DRIFT sonar-project\.properties/);
-  assert.match(dry.out, /run "npx --no-install starci app sync --execute"/);
-  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the dry run writes nothing');
-  const executed = await run(['sync', '--execute'], { cwd: root });
-  assert.equal(executed.code, 0, executed.out);
-  assert.match(executed.out, /wrote sonar-project\.properties\n/);
-  assert.equal(fs.readFileSync(properties, 'utf8'), original, 'the sonar block is the render again');
-  assert.equal((await run(['sync'], { cwd: root })).code, 0);
+  const found = await run(['check', '--staged'], { cwd: root });
+  assert.equal(found.code, 1);
+  assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff$/m);
+  assert.ok(found.out.includes(`\n      -sonar.cpd.exclusions=hand/**\n      +${wanted}\n`), found.out);
+  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the check writes nothing');
 });
 
 test('slot names the slot that owns a path', async (t) => {
@@ -160,19 +160,18 @@ test('an old spelling is an unknown verb or flag: exit 2, nothing written or mis
   fs.writeFileSync(properties, drifted);
   const before = files(root);
   for (const argv of [['explain', 'hfs.json'], ['hygiene'], ['new', 'image'], ['sonar'], ['sonar', '--write'], ['stack', 'up'],
-    ['sync', '--write'], ['sync', '--check'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade'],
+    ['sync'], ['sync', '--execute'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade'],
     ['codemod'], ['scaffold', 'again', '--into', 'x']]) {
     const result = await run(argv, { cwd: root, stackMain: async () => { throw new Error('the test world must not run'); } });
     assert.equal(result.code, 2, `${argv.join(' ')}: ${result.out}${result.err}`);
   }
   assert.deepEqual(files(root), before, 'no file was created');
-  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'sync --write was not read as an execute');
+  assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'no removed verb writes');
 });
 
 test('the managed pre-commit hook and the scripts call the current spellings', () => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
   assert.match(hook, /^npx --no-install starci app check --staged \|\| exit \$\?$/m);
-  assert.match(hook, /^npx --no-install starci app sync \|\| exit \$\?$/m);
   const scripts = fs.readFileSync(new URL('../templates/app/package-scripts/package.json', import.meta.url), 'utf8');
   assert.match(scripts, /"contract:emit": "{{appBinary}} emit"/);
   assert.doesNotMatch(scripts, /test:stack|test:world/);

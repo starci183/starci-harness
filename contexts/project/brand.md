@@ -29,8 +29,8 @@ file parses with the one YAML reader of the harness and diffs as one line, where
 the prose around it is reflowed. The prose stays Markdown, the machine fact stays YAML, each in one place.
 
 **Scaffold once, never managed.** `starci app scaffold` writes the starter from `templates/app/skeleton*/.starcistacks/brand/` with the project
-name filled and placeholders (`TODO(brand)`) where the app decides; it has an empty `references/`. `starci app sync` never renders, compares
-or overwrites it, because an app must be able to edit its own brand: it is an app-owned starter, like the rest of the skeleton, not a managed file. The managed
+name filled and placeholders (`TODO(brand)`) where the app decides; it has an empty `references/`. No template renders it and no check compares
+it, because an app must be able to edit its own brand: it is an app-owned starter, like the rest of the skeleton, not a managed file. The managed
 `.gitignore` block re-includes it (`!.starcistacks/brand/**`), so the references are tracked beside the sheet. An app that predates the folder
 copies the starter from the template once.
 

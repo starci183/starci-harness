@@ -130,7 +130,7 @@ staging or production k3s unit. Every such unit selects its guest with `deploy.r
 The request belongs to `ci.github.repository` with explicit `ci.github.visibility`. A private repository can request runners
 through `ci.runner` with `use: self-hosted` or `variable`, `vps`, a positive `count` and custom `labels` ([The runner](cicd.md#the-runner)).
 An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.buildkit.vps`. The declaration grants no access.
-`app check`, `app sync`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
+`app check`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
 `ci.runner.vps` or `ci.runner.count` (`cli/src/core/infra/app-placement.ts`, `APP_PLACEMENT_INVALID`).
 
 **Scheduled work.** Recurring queue triggers live in the dedicated worker app (`<project>/<worker>`) as BullMQ
@@ -260,7 +260,7 @@ image, so any digest-pinned supported reverse proxy serves.
   is that repository's Actions secret SOPS_AGE_KEY, which may only be the CI key, never the server key or the owner key. The deploy's owner-machine transport opens `deploy.remote.sealed`, one member
   (`sealed: vps`, `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml`) holding `VPS_HOST`, `VPS_USER`, an optional `VPS_PORT` (the SSH port, default 22; the transport passes `-p`, `-i` and `UserKnownHostsFile` explicitly, so a non-default port and the pinned key work on Windows, Git Bash and Linux CI alike), the PEM private key under
   `privateKey` and the pinned known_hosts under `knownHosts` (`SEALED_SSH_KEYS`, @starci/hfs `stack/remote.mjs`). A member per
-  role is refused; `starci app secret migrate --env <env> <member> --to vps --into-existing` folds each into `vps`. `stack deploy` opens the members where it runs (the owner machine with the owner key, or CI with the bound
+  role is refused; `starci app secret split --env <env> <member> --group <KEY>=vps --into-existing` folds each into `vps`. `stack deploy` opens the members where it runs (the owner machine with the owner key, or CI with the bound
   environment's server key) and hands each value to a Swarm secret over the deploy transport; a decrypt on the server reads
   this key file (@starci/hfs `stack/server-key.mjs`).
 - **Set in one write.** `starci app secret set --env <env> <provider> <KEY>...` prompts for each key with masked input on a
@@ -269,8 +269,8 @@ image, so any digest-pinned supported reverse proxy serves.
   the first word of its keys unless the stack groups it on purpose, each key declared by its runtime consumer or exact
   service credential reference; one sealed to other recipients than its rule, a key not declared, a declared member not sealed, an untracked
   member, a rule that does not name the recorded `deploy.remote.serverRecipient` beside the owner key, a production swarm
-  deploy that records none) and exits 1 while any stands; `migrate` and `split` repair them, dry runs until `--execute`, decrypting in
-  memory only. Either merges into a member that already exists only with `--into-existing`: a key the target holds with
+  deploy that records none) and exits 1 while any stands; `split` repairs them, a dry run until `--execute`, decrypting in
+  memory only. It merges into a member that already exists only with `--into-existing`: a key the target holds with
   another value refuses the whole move, naming the key, an identical one merges, each target is written once and the
   source goes only after every target is written. The audit is a verb, not a gate row.
 - **A sealed file outside the stack: `--ext <target>`.** A project may keep credentials in a sealed file that is no member of its `.starcistacks`:
@@ -301,15 +301,15 @@ image, so any digest-pinned supported reverse proxy serves.
 - **Moving an app to the standard.** In the app root, with the harness CLI:
   1. `starci app secret audit` lists what deviates; `starci app secret recipients --env <env>` shows each environment's
      recipients.
-  2. `starci app sync --execute` renders the `.gitignore` block that tracks `secrets/*.enc.yaml`.
+  2. The managed templates hold the `.gitignore` block that tracks `secrets/*.enc.yaml`.
   3. `starci app secret recipients --env dev --add <the harness recipient> --execute` puts the harness key on dev, and an app-only
      recipient leaves with `--remove <age1...> --execute` (R451 names both); `starci app secret server-key --env prod/app --execute`
      makes the server key, and each deployed environment moves to its server key plus the server's backup as the next bullet says; CI deploys
      with the app's own CI key (PROJECT-STACKS-7), never the server key.
-  4. `starci app secret migrate --env <env> <member> [--to <provider>] [--into-existing]`, then the same with `--execute`, moves
-     each member to a provider name, or merges one into an existing member; `split --env <env> <member> [--group KEY=member ...]
-     [--group-file <yaml>] [--into-existing]` (dry run, then `--execute`) divides one that mixes providers, each key to its
-     first word's member unless `--group` (or the file's `KEY: member` map) names the owner's. A member no identity here
+  4. `starci app secret split --env <env> <member> [--group KEY=member ...]
+     [--group-file <yaml>] [--into-existing]` (dry run, then `--execute`) divides a member that mixes providers, each key to its
+     first word's member unless `--group` (or the file's `KEY: member` map) names the owner's. One target for every key renames the member,
+     merges it into an existing one, or, under its own name, seals it again to its environment's rule; `audit` prints that command. A member no identity here
      opens is removed (`remove --env <env> <member> --force-nonempty --execute`) and its keys set again. A member the deploy names
      (`deploy.secrets.grants`, `deploy.secrets.settings`, one `{ member, keys }` or a list of them, `deploy.remote.sealed`)
      is renamed there in the same change, and each key's `secrets:` entry names its new member.
@@ -468,7 +468,7 @@ credentials as custody references, never values; a service the CI calls is decla
 called. Static analysis and coverage are required: a missing token, an unreachable host or a rejected upload is a red
 job, never a skip, and the analysis row passes only on the server's quality gate for that analysis, never on the
 scanner's exit code. A shared analysis server the host runs for every project is declared host-owned, and a project
-never copies its Compose files. The app's CI follows the one CI standard, delivered only by the app sync (R299, R301);
+never copies its Compose files. The app's CI follows the one CI standard, delivered only by the managed templates (R299, R301);
 its thresholds are `sonar-new-code` in [policy/quality.yaml](../../policy/quality.yaml).
 
 The connection profile lives in this product's manifest: provider, mode, project keys and public local/hosted URLs.
@@ -489,7 +489,7 @@ never a fallback analysis or administrator identity. The native local release op
 memory and gives it to its scanner child alone; an explicit CI job token remains its execution copy. Quality jobs need
 no age identity. Missing custody fails without creating a project, replacing history or rotating a credential.
 
-**Status badges.** The app's README carries one managed badge block, rendered by the app sync from the manifest and
+**Status badges.** The app's README carries one managed badge block, rendered by @starci/hfs from the manifest and
 checked for drift by it: CI, coverage, analysis and dependency-bot badges, each linking a live public service only,
 never a local, loopback or private host. A private repository's coverage and analysis badges need a read-only badge
 token, which is public configuration in the manifest, never a CI secret; that a badge service is live is checked by
@@ -981,7 +981,7 @@ it was written on. Like every public host (PROJECT-STACKS-4 "Hosts are declared 
   declared once under `local.tunnel`: `{name: <tunnel>, routes: [{name, host, port}]}` where `port` names a declared port. The route to the store
   names its S3 port; no route reaches the admin console, and the console stays on the loopback.
   One more route role: a route named `gallery` with `port: gallery` publishes the screenshot gallery (PROJECT-GALLERY-1 item 4); its port is the derived
-  base + 50, never a `local.ports` entry, and it needs `local.basePort`. `starci app sync` renders its host into `server.allowedHosts` of the managed
+  base + 50, never a `local.ports` entry, and it needs `local.basePort`. The managed templates render its host into `server.allowedHosts` of the managed
   `gallery/vite.config.js`, which binds `127.0.0.1`, the address every route's ingress rule reaches; the other routes name declared ports.
 - **Two values, never one.** The app receives the internal endpoint for its own writes (`STORAGE_ENDPOINT`, the loopback address, reached from the
   process) and the public base its links are built on (`STORAGE_PUBLIC_URL`, `https://` plus the host of the store's route). The base is the
