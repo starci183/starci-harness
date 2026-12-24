@@ -27,6 +27,20 @@
         --search-field-group-autofill-base: var(--surface);
     }
 
+    /*
+     * A notice or an accordion standing on the page is a white card too, so a field or a copied value inside it parts from it with the same
+     * fill. Weight (0,3,0): a notice inside a card keeps its own rule.
+     */
+    /* @grammar-owner: Alert, Accordion */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert,
+    .grammar-common-root[data-grammar-family="core"] :where(.starci-core-generic-accordion:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-alone])), .starci-core-pane-section:where(:not([data-grammar-pane-alone] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) {
+        --field-background: var(--fill);
+        --field-hover: var(--fill-hover);
+        --field-focus: var(--fill);
+        --color-field: var(--fill);
+        --color-field-hover: var(--fill-hover);
+    }
+
     /* @grammar-owner: Checkbox, RadioGroup */
     /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill. */
     .grammar-common-root[data-grammar-family="core"] :is(
