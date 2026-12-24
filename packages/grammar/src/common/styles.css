@@ -520,9 +520,16 @@
         width: max-content;
     }
 
+    /* On a phone the filter tabs take their own line. A wider column, the reading measure too, keeps them on one row with a compact control. */
+    @container starci-core-section-filter (max-width: 30rem) {
+        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    }
+
     @container starci-core-section-filter (max-width: 48rem) {
         /* The same selectors as the wide shares above, so the narrow step outranks none of them by accident and wins by order. */
-        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="SearchField"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="Select"][data-grammar-select-appearance="field"] {
             min-width: 0;

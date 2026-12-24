@@ -6,6 +6,8 @@ Versioned history starts at beta; earlier history is in git.
 
 - A field or a `CopyField` inside a notice or an accordion card on the page has the grey fill, never white on white.
   App follow-up: none.
+- A `Section` filter keeps its filter tabs and a compact `Select` on one row in a reading-width column; the tabs take their own line only on a phone.
+  App follow-up: none.
 - A stacked dialog or drawer footer keeps the order of the wide one, so the commit is the last button (CTA-5).
   App follow-up: a footer that passes the commit first puts it after its way out.
 - A labelled `Switch` draws its label at 14 and its description at 12 at both kinds.
