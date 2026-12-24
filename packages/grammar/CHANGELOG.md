@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 0.64.126 - 2026-12-24
 
 - A `Section kind="list"` in the detail of an open `DataTable` row is flat: no card of its own inside the table, its words and the lines between its rows on one edge, and a pressable row keeps the room for its arrow, so the words end before it.
   App follow-up: none.

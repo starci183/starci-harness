@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.72 - 2026-12-24
+
+- Pins Grammar 0.64.126.
+
 ## 0.1.71 - 2026-12-23
 
 - Pins Grammar 0.64.125.
