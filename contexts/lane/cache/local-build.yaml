@@ -1,5 +1,5 @@
 ask: "Do records written with a locally built harness package hold for npm's?"
 answer: >-
   Yes when the build carries the digest of its source, as every one from the local registry does: the same source gives the same key. A package
-  linked or copied from a folder has none, so the run judges everything and writes nothing.
+  linked or copied from a folder has none, so the run judges everything, writes nothing and is red, under `--env local` too.
 held: [HFS_CHECK_CACHE_UNPORTABLE]

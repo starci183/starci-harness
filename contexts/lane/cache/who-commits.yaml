@@ -1,6 +1,7 @@
 ask: "Who commits the records a run wrote?"
 rows:
-  - { when: a lane, then: "its landing, with the code" }
+  - { when: a lane of an app, then: "its landing, with the code" }
+  - { when: a lane of the harness, then: "its gate, after every finished run, a red one too, and before its push" }
   - { when: a release, then: "the cut, before it judges" }
   - { when: any other push of an app, then: "`starci app push`, which runs the check, commits what it wrote as a commit of its own and pushes" }
 why: >-

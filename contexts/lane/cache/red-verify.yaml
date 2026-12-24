@@ -4,6 +4,8 @@ rows:
   - when: "its verdict names the steps or families that failed, and no record was forged or rewritten"
     then: "those run fresh, and what reads their records; the rest is reused"
   - { when: "a record was forged, or a run left other records than the commit holds", then: nothing is reused }
+  - when: "in the harness, it names no step, no record was forged and no step was reused: every cached step ran green, and only a light gate is red"
+    then: everything is reused
   - { when: "the verdict is missing, unreadable, of another commit, or does not explain the red", then: nothing is reused }
 why: >-
   A failing check says nothing about the records beside it, since each key holds all that its check read; a forged one says that any may be wrong.
