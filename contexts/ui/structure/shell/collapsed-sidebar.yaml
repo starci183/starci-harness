@@ -1,0 +1,4 @@
+ask: What does a collapsed sidebar show?
+code: FE-APP-SHELL-6
+answer: A rail with one icon per destination, its label as a tooltip, the count badges, and the settings groups at the bottom. The choice is kept per user.
+held: [review]

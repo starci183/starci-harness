@@ -1,0 +1,5 @@
+ask: What decides which look a button takes?
+code: CTA-6
+answer: How loud the act asks, from the facts of the spec, never the place it stands in (`ui/use/button/button.choose.variant`). Text navigation stays a `Link`.
+held: [starci-grammar/link-placement]
+see: [grammar/token/button-variant, ui/use/button/button.choose.variant]

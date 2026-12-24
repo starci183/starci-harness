@@ -1,0 +1,5 @@
+ask: May one item of a collection hold the primary?
+code: CTA-6b
+answer: Only the one lead item a set of peers recommends (the popular plan), in `<FeaturedSurface>` or `Grid kind="featured"`, picked by a value chosen outside the
+  items, never by a flag each item carries.
+held: [starci-fe/no-commit-in-collection-item]

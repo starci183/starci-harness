@@ -1,0 +1,9 @@
+ask: How does a destination written inside text look?
+rows:
+- row: row-title
+  when: the row or its chevron already opens it
+  then: no link; the title is plain text, since a second target is a second tab stop for one place
+- {row: inline, when: it stands in a sentence or a description, then: '`Link`'}
+- {row: external, when: it leaves the product, then: '`Link` with its external `href`, which the Grammar marks'}
+held: [starci-grammar/row-title-link (row-title)]
+see: [grammar/rule/go/link.look]

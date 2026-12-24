@@ -1,0 +1,4 @@
+ask: Does every press answer?
+code: TASTE-11
+answer: Hover, focus and rest differ without moving anything, and the pressed control shows that it is busy. Targets keep their floor.
+held: [target.*]

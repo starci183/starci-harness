@@ -1,0 +1,3 @@
+ask: What does the primary say while an input is still missing?
+answer: 'It names the command, never an empty count, and stays pressable: pressed, it explains what is missing.'
+held: [review]

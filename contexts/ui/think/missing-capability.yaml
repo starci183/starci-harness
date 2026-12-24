@@ -1,0 +1,5 @@
+ask: What do I do when the Grammar has no component or prop for it?
+answer: Record it as `COMMON_CAPABILITY_MISSING`, and the Grammar gets it. An app builds no substitute (`APP_REIMPLEMENTATION`), reaches into no component (`APP_OVERRIDE`),
+  gives one thing no second owner (`DOUBLE_OWNER`) and uses no prop the installed package does not have.
+held: [review]
+see: [grammar/rule/fragment/fragment.use]

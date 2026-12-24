@@ -1,0 +1,4 @@
+ask: What does an item of `KnowledgeLanes` do?
+answer: 'A press selects it and shows its card: `description`, what it requires, what it unlocks; `selectedId` with `onSelect` ties it to the page. `number` marks
+  one that has a lesson, the others are muted and `readyOnly` leaves them out. A `disabled` one shows `soon` and never opens. Every word is the app''s (`words`, `kindLabels`).'
+held: [types]

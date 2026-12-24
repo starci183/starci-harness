@@ -1,0 +1,3 @@
+ask: May an app paint a box round its fields itself?
+answer: 'Never. The Grammar does not know that such a box is a surface, so a field in it vanishes into it. No field takes a variant either: it reads its host.'
+held: [starci-fe/no-app-surface-paint, types]

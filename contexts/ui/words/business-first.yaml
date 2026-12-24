@@ -1,0 +1,5 @@
+ask: What do the words of a screen tell its reader?
+code: CONTENT-1
+answer: 'The business: what happened, to whom (which customer, which staff, which channel) and what to do next. What the system did to get there (runs, workflows,
+  triggers, providers, codes, ids, steps) never reaches a summary; it may stand behind it, in a detail tab, for the reader who asks.'
+held: [DNA-COMMON-CONTENT-BUSINESS-FIRST, review]

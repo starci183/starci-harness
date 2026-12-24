@@ -1,0 +1,6 @@
+ask: What does no state of a read ever show?
+rows:
+- {when: while it loads, then: 'an empty line, a second loading component, a count of rows the app chose'}
+- {when: while it loads again, then: a skeleton or a blank}
+- {when: after it failed, then: 'an empty region, a `0`, or a notice in another region'}
+held: ['R367: starci-fe/no-validating-as-loading, no-swr-default-array, no-foreign-slot-status']

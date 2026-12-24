@@ -1,0 +1,6 @@
+ask: How does a reader tell a selection, a link, a command and the focus apart?
+code: ACCENT-3
+answer: 'Each has its own owner and treatment, and a cue beside colour: a state attribute, an outline, an indicator, a weight. A destination in running words is seen
+  at rest.'
+held: [ui/judge/contrast/apart]
+see: [grammar/rule/go/link.look]

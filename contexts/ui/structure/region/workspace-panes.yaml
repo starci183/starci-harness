@@ -1,0 +1,4 @@
+ask: How do the panes of a workspace stand?
+answer: Side panes run at full height and are never cards. The main pane may hold cards, which then stand as on a report page.
+held: [review]
+see: [ui/structure/region/report-axis]

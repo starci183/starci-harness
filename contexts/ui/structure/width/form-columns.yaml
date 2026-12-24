@@ -1,0 +1,3 @@
+ask: Do the fields of a form in a drawer stand in columns?
+answer: 'No: in a drawer, a rail or a dialog they are one column at every width. Columns come only from `Grid kind="form"`, which reads its own width.'
+held: [review]

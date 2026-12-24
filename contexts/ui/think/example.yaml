@@ -1,0 +1,40 @@
+ask: What does a page cut by its reader look like in the record?
+answer: 'The request was "opening hours: the week, the special days, the notice, and who changed it". Cut by its nouns it is four equal boxes and seven rows to learn
+  one thing. Here a question nobody typed comes first, and seven rows are two lines.'
+data:
+  lang: yaml
+  code: |
+    kind: page
+    title: Opening hours
+    purpose: The branch manager, phone in hand between two customers, twice a month when a holiday is near
+    questions: ["Are we open now, and until when?", "Is the next holiday right?"]
+    parts:
+      now:
+        title: Open until 21:00
+        place: open
+        component: Section
+        pick: data-views.choose.view:figures
+        why: On most visits the only question
+      holiday:
+        title: 1 January has no hours yet
+        place: open
+        urgent: true
+        actions: [Set the hours]
+        component: Section
+        pick: list-table.choose.role:list
+        not: { Alert: "nothing broke, one thing waits for an answer" }
+        why: Customers would find a closed door. Their notice is written with the hours
+      week:
+        title: Every week
+        place: setting
+        answer: Weekdays 8 to 21, weekend 9 to 22
+        component: Section
+        pick: list-table.choose.role:list
+        why: Seven days in two patterns are two lines
+      history: { title: Who changed it, place: omitted, why: Nobody comes for it }
+    shapes:
+      quiet: { title: All set, has: [now, week], leads: now, loading: true }
+      holiday-near: { title: A day has no hours, has: [holiday, now, week], leads: holiday }
+    considered:
+      - { option: A table of seven days, chosen: false, why: Nobody compares days }
+see: [ui/think/noun-or-question, ui/think/leads]

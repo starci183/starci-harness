@@ -1,0 +1,10 @@
+ask: What does a region do with content that is larger than it?
+code: [OVERFLOW-1, OVERFLOW-2, OVERFLOW-3, OVERFLOW-4, OVERFLOW-5]
+rows:
+- {row: overflow-1, when: 'a ring, a shadow or a badge of a child has to cross the edge', then: shows it}
+- {row: overflow-2, when: 'a rounded surface, a media crop, a decoration', then: 'clips, never text the reader needs'}
+- {row: overflow-3, when: the content is always larger (a rail), then: scrolls on one axis}
+- {row: overflow-4, when: 'the content is sometimes larger (a wide table, long code, a row of chips)', then: scrolls when needed}
+- {row: overflow-5, when: 'it is a panel, a drawer or a layer', then: keeps its scroll from passing on; never the page's own scroller}
+held: [review]
+see: [ui/structure/region/scroll-owner]

@@ -1,0 +1,5 @@
+ask: Does a failed read look different from an empty region?
+answer: 'No: the same notice in the same place, with the icon of its reason, and a retry where a retry is safe. Never an `Alert`, which is for content that was read
+  and tells bad news.'
+held: [review]
+see: [ui/state/retry, grammar/rule/state/region.failed]

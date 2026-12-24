@@ -1,0 +1,5 @@
+ask: How is a graph checked?
+answer: By reading its stories and `npm run ext:demo` in `packages/grammar`, which serves every mode at `http://127.0.0.1:5294/?story=<id>`, at 1440 and 390 wide,
+  in light and dark. `findOverlaps(sizes, links, layout)` lists every overlap of a drawing.
+held: [review]
+see: [ui/judge/grammar-no-tests]

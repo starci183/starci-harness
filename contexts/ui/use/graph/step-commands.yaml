@@ -1,0 +1,5 @@
+ask: Where do the commands and the triggers of a step open?
+answer: Its commands stand in its footer (`actions`), and pressing one never presses the card. `onTriggersPress` opens the app's drawer with the name, the time and
+  the source of each trigger, whose rows take `TRIGGER_KIND_ICONS`.
+held: [types]
+see: [grammar/rule/ext/graph.trigger]

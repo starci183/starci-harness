@@ -1,0 +1,5 @@
+ask: What does a retry repeat?
+code: FEEDBACK-2
+answer: The failed operation only, from the `EmptyNotice` of its own region; work elsewhere survives. A repeat that is not safe (a purchase) becomes another, safe
+  operation. An empty chart or map shows its empty words in place of the drawing; only `ScheduleGrid` keeps its grid.
+held: [review]

@@ -1,0 +1,7 @@
+ask: Does a filter show all its values?
+rows:
+- when: there are a few views or states (all, in progress, done)
+  then: '`Tabs kind="filter"`, all in sight; under page tabs they are row 2 of `Page header.tabs`'
+- {when: 'there are many, or there is no room beside other filters', then: a picker that opens}
+held: [review]
+see: [ui/pick/go/tabs.choose.role, ui/pick/choose/select.choose.role]

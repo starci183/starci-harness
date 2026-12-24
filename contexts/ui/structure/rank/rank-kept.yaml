@@ -1,0 +1,5 @@
+ask: What keeps the rank of things when the width, the state or the colours change?
+code: HIERARCHY-5
+answer: The heading order and the count of anchors are the same at every width, a skeleton carries the role of what it stands for, and every rank still reads without
+  colour and in forced colours.
+held: [review]

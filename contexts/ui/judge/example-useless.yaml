@@ -1,0 +1,9 @@
+ask: What does a useless round look like?
+answer: Each line is true of any screen, and its findings cost the reader nothing.
+data:
+  lang: yaml
+  code: |
+    think: { saw: 'Trang gọn, rõ ràng.', job: 'Quản lý công cụ.', beauty: 'Đẹp, hiện đại.', better: 'Không cần gì thêm.' }
+    findings:
+      - { shape: use, weight: medium, says: 'Khoảng cách nên là 20 thay vì 24.', verdict: open }
+    verdict: fix

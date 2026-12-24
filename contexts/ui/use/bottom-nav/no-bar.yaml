@@ -1,0 +1,3 @@
+ask: How does one screen go without the bar?
+answer: It renders nothing into the slot, as an open chat room does.
+held: [story EmptyBarInRoom]

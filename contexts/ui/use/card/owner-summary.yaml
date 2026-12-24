@@ -1,0 +1,5 @@
+ask: What does the card of an agent, a shop or a channel show its owner?
+answer: '`wholeAction` round its `AgentName` and `InlineStatus`, the sentence of its role, `Section kind="figures"` with three business figures of the week, at most
+  one "needs you" `InlineStatus`, and the channel and people `AvatarGroup`s with `hasMemberList={false}`.'
+held: [review]
+see: [ui/words/business-first, grammar/rule/recognise/avatar.agent]

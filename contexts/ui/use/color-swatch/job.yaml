@@ -1,0 +1,8 @@
+ask: What does a colour shown as content need beside it?
+answer: 'Its name and its value, in a `Cluster` with the `ColorSwatch`, so they are there without colour perception. It selects nothing, and the value is content:
+  never a theme token or a status tone.'
+held: [types]
+see:
+- ui/pick/choose/color-swatch.choose.role
+- ui/pick/recognise/color-swatch.choose.specimen
+- grammar/rule/read/color-swatch.source

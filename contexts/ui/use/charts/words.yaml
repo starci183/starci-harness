@@ -1,0 +1,4 @@
+ask: Whose are the words and formats of a chart?
+answer: The app's. `ariaLabel` names the chart as one image and `emptyLabel` says what stands when `data` is empty, both required; axis and series labels and the
+  formats of numbers and dates (`formatX`, `formatY`, `formatValue`) are passed, never made by the chart.
+held: [types]

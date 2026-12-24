@@ -1,0 +1,4 @@
+ask: Who sets how long a movement takes?
+code: MOTION-3
+answer: The Grammar; an app never sets a duration on one of its parts.
+held: ['UAT: normal and reduced captures']

@@ -1,0 +1,4 @@
+ask: What draws a roadmap too large for a map to read?
+answer: '`KnowledgeLanes`: a row for each cluster, a column for each learning step, every item a chip. The steps come from the links (`stepsOf`: one past the highest
+  step an item requires), whatever `directed` says.'
+held: [types]

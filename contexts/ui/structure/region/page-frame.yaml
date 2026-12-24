@@ -1,0 +1,9 @@
+ask: Is a page a report, a workspace or a document?
+code: LAYOUT-5
+rows:
+- when: it has a selection column that stays, or a chat or an editor of full height
+  then: 'a workspace: `chrome="panes"`, or `"bleed"` for the one chat or editor'
+- {when: it is a site page of full-width sections, then: 'a document: `chrome="document"`'}
+- {when: otherwise, then: 'a report: `chrome="standard"`'}
+held: ['PAGE_LAYOUT_CHROME_MISMATCH: a `layout` that disagrees with its `chrome`']
+see: [grammar/rule/frame/page.chrome]

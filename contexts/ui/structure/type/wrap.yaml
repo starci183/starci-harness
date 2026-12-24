@@ -1,0 +1,7 @@
+ask: Does text wrap?
+code: [FLOW-2, FLOW-3]
+rows:
+- {when: translated text or text a user wrote, then: 'always, never `nowrap`'}
+- {when: 'a string that can hold an address, a token or a pasted value', then: inside a word as well}
+- {when: 'a control, a badge, a tab', then: by its own rule of one line}
+held: [review]

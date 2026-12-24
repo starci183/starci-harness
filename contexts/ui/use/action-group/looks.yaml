@@ -1,0 +1,9 @@
+ask: Which looks do the buttons of a group take?
+rows:
+- when: it is one decision
+  then: 'way out, alternative, commit in that order: the first two `border`, the decision `primary`, so in a footer the commit is the last button'
+- {when: they are peer commands, then: 'one look for all, `border`'}
+- when: it is a pinned bar
+  then: the one primary; or a `summary` (a count of selected rows, unsaved changes) with its `border` way out and its `primary`
+held: [review]
+see: [ui/structure/action/group-order, ui/use/button/button.choose.variant, grammar/rule/act/pinned-bar.total]

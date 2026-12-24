@@ -1,0 +1,4 @@
+ask: How deep may a destination lie?
+code: UX-5
+answer: Within the depth of its class. Labels are the reader's words, and navigation, heading and address agree.
+held: [navigationDepth.<class>]

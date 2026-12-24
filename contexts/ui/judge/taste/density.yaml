@@ -1,0 +1,4 @@
+ask: Is the page as dense as its class asks?
+code: TASTE-9
+answer: Measured with a representative volume, so that a second reader gets the same; reached by grouping, never by smaller targets.
+held: [density.<class>, density.reproducibility]

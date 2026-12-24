@@ -1,0 +1,16 @@
+ask: Which spacing may an app write itself?
+rows:
+- when: it places blocks side by side or under one another
+  then: 'the name of their relation, through a prop: `gap` of `Stack` and `Cluster`, `kind` of `Grid`, `PaneSection`, `chrome` of `Page`'
+- {when: 'it sets the width, the column count or the order of its own content', then: the prop that carries it}
+- {when: 'it wants a padding, a margin, a gap utility, a px length, a colour or a `style`', then: 'nothing: every number is the Grammar''s'}
+- {when: it wants to reach into a component, then: 'nothing: no selector and no passed class'}
+why: Only the app knows whether two blocks belong together; how far apart that puts them is one decision for every app.
+held:
+- starci-fe/no-spacing-utility (R350)
+- starci-fe/no-arbitrary-value
+- starci-fe/no-raw-brand-value
+- starci-fe/no-app-surface-paint
+- starci-fe/no-grammar-internal-selector
+- starci-fe/class-names-in-colocated-file
+see: [grammar/rule/space/space.gap-name, grammar/rule/space/space.margin]

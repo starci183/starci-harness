@@ -1,0 +1,4 @@
+ask: How does the app know why a read failed?
+answer: By `useReadFailure(error)` of `@starci/next-data`, never by hand. An answer of the API (`extensions.kind`, else the HTTP status) names `forbidden` and `missing`;
+  without an answer the site itself is asked once, to tell the reader's network from the API.
+held: [review]

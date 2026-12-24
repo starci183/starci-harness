@@ -1,0 +1,4 @@
+ask: How do plans stand side by side?
+answer: 'Composed, never as a price card component: `Grid kind="cards"`, a `SurfaceCard` each and at most one featured, a `CheckList` or a `DescriptionList`, the
+  price as `Text role="figure"`, one commit button.'
+held: [R319]

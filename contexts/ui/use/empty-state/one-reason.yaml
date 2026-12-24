@@ -1,0 +1,5 @@
+ask: How many kinds of empty does one page show?
+answer: One for each reason. Parts that are empty, not ready or not read for one reason become one notice with one action, in the place of them all; parts with different
+  reasons keep their own.
+held: [review]
+see: [ui/state/one-reason]

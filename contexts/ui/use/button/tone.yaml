@@ -1,0 +1,4 @@
+ask: What does the `tone` of a button say?
+answer: 'The colour of a `primary`, never a look of its own. The buttons of an `Alert` take none: the banner gives them their look.'
+held: [types]
+see: [ui/use/toast-alert/toast-alert.choose.tone]

@@ -1,0 +1,6 @@
+ask: What share the title, the tabs and the body of a page?
+code: MEASURE-8
+answer: One start edge at every width. The ground of the header band is full width, and its content is capped and centred like the body. The body of a report, and
+  of a workspace pane that holds cards, is capped at `--grammar-content-max` and centred; the pane grid, its side panes and a chat, graph or editor pane (`content="full"`)
+  span the full width.
+held: [review]

@@ -1,0 +1,6 @@
+ask: Which stylesheet does the CSS of a `Fragment` go into?
+rows:
+- {when: one block uses it, then: 'the sheet beside that block, which Next loads only with the component'}
+- {when: several regions share it (`site-*` animations), then: 'the app-wide sheet, which the layout loads once for every route'}
+held: [starci-grammar/fragment-css-import, stylelint starci/fragment-scope]
+see: [grammar/rule/fragment/fragment.sheet]

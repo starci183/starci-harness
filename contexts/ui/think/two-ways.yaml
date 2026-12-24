@@ -1,0 +1,3 @@
+ask: What if two apps would build the same structure in two ways?
+answer: 'Then something is missing: a component, a rule or a lint closes the gap, so that apps of one grammar come out the same. It is never left to the app.'
+held: [review]

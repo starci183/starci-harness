@@ -1,0 +1,5 @@
+ask: How does a graph know which branch a run took?
+answer: 'The decision names its ways out in `outputs`, or takes them from the labels of its edges. `variant: "taken"` on one makes every other one not taken, so a
+  skipped branch is rarely marked by hand.'
+held: [types]
+see: [grammar/rule/ext/graph.branch-words]

@@ -1,0 +1,3 @@
+ask: Which facts of a thing earn a badge?
+answer: Its operational state first, then one exception. Never one that repeats the title or a plain fact.
+held: [budgets.badgesPerEntity]

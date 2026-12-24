@@ -1,0 +1,8 @@
+ask: How many strong things may a page hold?
+answer: One focal point per page, one anchor per region, one commit per view, one signature moment.
+why: Every extra strong thing lowers what the one before it meant.
+see:
+- ui/structure/rank/focal-point
+- ui/structure/rank/region-anchor
+- ui/structure/action/primary-count
+- ui/structure/rank/signature-moment

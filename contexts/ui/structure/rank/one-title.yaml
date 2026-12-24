@@ -1,0 +1,6 @@
+ask: How often is the name of a thing said?
+rows:
+- when: one surface stands under one heading
+  then: 'once: the title stands outside the surface, on the ground, and nothing inside repeats or narrows it'
+- {when: the outer heading names a group of two or more things, then: 'each thing says its own name as well, which tells it from the others'}
+held: [starci-fe/no-heading-above-card (R354)]

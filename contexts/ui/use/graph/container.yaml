@@ -1,0 +1,4 @@
+ask: How does a step hold others?
+answer: 'With `container: { childIds, kind: "group" | "loop" }`, a region of its own. An edge to its id meets the box, and a loop''s `exits` are its ways out.'
+held: [types]
+see: [grammar/rule/ext/graph.loop]

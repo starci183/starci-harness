@@ -1,0 +1,6 @@
+ask: When may a page say that something is done?
+code: FEEDBACK-3
+answer: After the real settlement, naming the outcome that arrived. One `live="polite"` owner announces it, `assertive` only for a real interruption. A result that
+  matters later has a lasting owner; a passing confirmation is a toast.
+held: [review]
+see: [ui/pick/state/toast-alert.choose.owner]

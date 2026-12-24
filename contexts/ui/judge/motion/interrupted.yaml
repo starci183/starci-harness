@@ -1,0 +1,4 @@
+ask: What if a movement is interrupted or reversed?
+code: MOTION-4
+answer: It settles in a valid state, like the normal and the reduced one. Flashing stays within `motion.flashesPerSecond`.
+held: [contexts/ui/judge/thresholds.yaml]

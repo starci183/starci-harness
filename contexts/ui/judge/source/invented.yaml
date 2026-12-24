@@ -1,0 +1,8 @@
+ask: Where may a drawn direction invent?
+code: ANATOMY-3
+answer: Only in the composition, inside a region the app owns.
+free:
+  choose: the composition inside a declared region of the app
+  within:
+  - every drawn control is wired, or marked as a route that does not exist yet
+held: [review]

@@ -1,0 +1,4 @@
+ask: What is the surface class of a page?
+answer: Exactly one of `console`, `form`, `landing`, `catalog`, `reader`, named in the spec.
+why: Every banded threshold reads it (density, steps, depth of navigation, accent), so without it they cannot be judged.
+held: [contexts/ui/proof/thresholds.yaml]

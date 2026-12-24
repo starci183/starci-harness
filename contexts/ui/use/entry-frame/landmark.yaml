@@ -1,0 +1,3 @@
+ask: What is the main landmark of an entry page?
+answer: The frame itself, named by its required `label`. No `WorkspaceShell` and no other main landmark wraps it.
+held: [review]

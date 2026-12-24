@@ -1,0 +1,8 @@
+ask: What if the capture and the accepted drawing differ?
+code: AUDIT-2
+rows:
+- when: the capture follows a system source (the Grammar's anatomy, a brand token, a shared registry, the message catalogue)
+  then: a resolved note, no finding
+- {when: the capture leaves the system source, then: 'a hard finding, however it looks'}
+- {when: otherwise, then: 'the drawing owns composition, order, content, state and intent, so it is drift'}
+held: [review]

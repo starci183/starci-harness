@@ -1,0 +1,9 @@
+ask: How do I show that a control cannot act now?
+code: [CTA-3, ACTION-2, STATE-2]
+rows:
+- {when: 'the work cannot start (a permission, a prerequisite)', then: '`isDisabled` on that control: inert'}
+- when: this control accepted work that has not settled
+  then: '`isPending` on the control that was pressed, nowhere else: same label and box, busy, a second press refused'
+- {when: the content was never loaded and nobody acted, then: '`isLoading` on the owner of the content: its anatomy as inert shapes'}
+held: [review]
+see: [grammar/rule/act/button.disabled-reason]

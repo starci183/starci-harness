@@ -1,0 +1,5 @@
+ask: How are the 404, the 500 and the last failure of an app drawn?
+answer: 'As `EmptyNotice scope="page"` with an `illustration` and its `systemPage`: a title, a description, "Back to the home page" on each, and "Try again" (the
+  boundary''s reset) as the `secondary` of the 500. The template ships them; an app edits their words and art and never drops one.'
+held: [R53 FE_ERROR_BOUNDARY_MISSING, R447]
+see: [code/fe/ui/state-pages]

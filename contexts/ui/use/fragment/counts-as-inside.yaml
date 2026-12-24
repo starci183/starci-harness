@@ -1,0 +1,6 @@
+ask: What counts as inside a region for the lint?
+answer: Its `reason`, all it renders, an import whose every use is there, and a constant of class names or a component of the same file that is not exported and that
+  only a region uses, so a canvas written as a local component may call its library's hooks. A use outside, an unused or side-effect import and an exported helper
+  are judged.
+held: [starci-grammar/fragment-only-library]
+see: [grammar/rule/fragment/fragment.lint]

@@ -1,0 +1,5 @@
+ask: How many things of a page may stand out?
+code: HIERARCHY-6
+answer: One focal point, the element that answers the page's one job, then two or three secondaries, all named in the spec; the rest is background. One candidate
+  more is demoted or cut.
+held: ['budgets.focal, budgets.secondary', ui/judge/taste/focal]

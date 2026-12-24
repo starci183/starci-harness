@@ -1,0 +1,3 @@
+ask: May an arrow or a check be typed as a character?
+answer: Never. A direction or a change is the Grammar's arrow (`Link`, `Button endArrow`), a check or a cross its status mark or an icon.
+held: [starci-grammar/no-typed-arrow]

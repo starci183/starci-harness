@@ -1,0 +1,14 @@
+ask: Which line stands between two things, or round one?
+code: [BOUNDARY-1, BOUNDARY-2, BOUNDARY-3, BOUNDARY-4, BOUNDARY-5, BOUNDARY-8]
+answer: A `separator` stands between things, a `border` round one thing.
+rows:
+- {row: boundary-1, when: two bands meet, then: 'one `Divider`, full-bleed'}
+- {row: boundary-2, when: rows of one set, then: a line after each row but the last}
+- {row: boundary-3, when: the set is uniform, then: 'the parent declares the lines, so no row can miss or add one'}
+- {row: boundary-4, when: columns stand side by side, then: a line between them only at the width where the columns exist}
+- {row: boundary-5, when: 'one thing is outlined (a media frame, a code block)', then: the outline of its component}
+- row: boundary-8
+  when: two areas meet
+  then: a change of ground is the edge, where the family draws grounds apart; a hairline only between areas of the same ground
+held: [review]
+see: [grammar/core/look/ground.region-line, grammar/offset-pop/look/ground.region-line]

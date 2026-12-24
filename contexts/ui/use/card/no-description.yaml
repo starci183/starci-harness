@@ -1,0 +1,5 @@
+ask: Where do the words that explain the data of a card or a section stand?
+code: CARD-NO-DESCRIPTION
+answer: 'Below it, never under its label: the `caption` of a section, the `note` of a card (a legend, a source, a period). A muted `Text` just above a card is the
+  same description drawn by hand.'
+held: [starci-grammar/no-label-description, starci-grammar/no-card-lead-description]

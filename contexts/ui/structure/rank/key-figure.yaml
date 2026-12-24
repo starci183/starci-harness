@@ -1,0 +1,6 @@
+ask: How does a key figure stand among its words?
+code: DISCIPLINE-2
+answer: It is the largest text of its cell, in the default tone and never a status colour; its label is smaller and muted, its unit lighter (`unit`). Figures that
+  are compared or that change in place take tabular numerals. A row of them is a `Section kind="figures"`, never a card.
+held: [budgets.ribbonCells, type.region, type.view, ui/judge/taste/type]
+see: [grammar/rule/measure/figures.look]

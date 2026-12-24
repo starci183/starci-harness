@@ -1,0 +1,8 @@
+ask: How does a button wait or refuse?
+rows:
+- {when: the work it started runs, then: '`pending`, never disabled in its place'}
+- when: it cannot run now
+  then: disabled with its `disabledReason`; a page whose reader must know why before pointing at it says so in its content, at the field or in an `Alert`
+- {when: a region is empty, then: it is no stand-in for the empty state}
+held: [review]
+see: [ui/structure/action/cannot-act, ui/structure/action/group-order, grammar/rule/act/button.disabled-reason]

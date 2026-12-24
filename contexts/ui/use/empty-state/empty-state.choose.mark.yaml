@@ -1,0 +1,16 @@
+ask: Which mark does an empty state take?
+answer: The app names the situation and never picks an error icon.
+rows:
+- row: offline
+  when: the reader's own connection is gone
+  then: '`reason="offline"`, drawn by itself while the browser is offline; offer "Thử lại"'
+- {row: failed, when: 'the server did not answer, or failed', then: '`isError` alone; offer "Thử lại"'}
+- {row: forbidden, when: the reader has no right to see it, then: '`reason="forbidden"`; say who can give access, never a retry'}
+- {row: missing, when: the record was deleted or never was, then: '`reason="missing"`; the way back to its list, never a retry'}
+- row: subject
+  when: nothing yet, and the subject has an icon in the menu
+  then: that icon, as `media={{ icon }}`; the way to make the first one
+- {row: empty, when: 'nothing yet, and it has none', then: no `media`; the way to make the first one}
+- {row: all-clear, when: nothing waits on the reader, then: '`isAllClear`; offer nothing'}
+- {row: no-match, when: a filter or a search found nothing, then: '`mark="none"`; clear the filter'}
+see: [grammar/rule/state/empty.mark, ui/use/empty-state/reason]

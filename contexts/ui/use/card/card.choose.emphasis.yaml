@@ -1,0 +1,8 @@
+ask: How does one card stand out from its peers?
+rows:
+- row: featured
+  when: it is the one the set recommends or the reader has chosen
+  then: '`FeaturedSurface` or `Grid kind="featured"`, with the reason in words beside it, such as a badge'
+- {row: plain, when: it is any other, then: nothing}
+held: [review]
+see: [grammar/rule/change/prop.choose.source]

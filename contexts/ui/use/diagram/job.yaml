@@ -1,0 +1,9 @@
+ask: 'How does an app draw an authored structure: a flow, a sequence, the states of a thing?'
+answer: With `MermaidDiagram` from `@starci/grammar/core/ext/graph`, on the canvas of every graph of the Grammar; never with `mermaid` itself. Authors keep writing
+  Mermaid, and inside `Markdown` the `renderDiagram` slot hands each `mermaid` fence to it.
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY, stories Content/Lesson diagrams (0.55.1)]
+see:
+- ui/pick/measure/diagram.choose.renderer
+- ui/pick/measure/graph.choose.map
+- ui/state/loading-and-failed
+- ui/structure/width/overflow

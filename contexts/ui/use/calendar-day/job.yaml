@@ -1,0 +1,9 @@
+ask: What does a `CalendarDay` take from the app?
+answer: A date-only value, which gives the number; the required localized `label`, which names the full date; and `isToday`, the app's own current date, never a look.
+  The cell's commands stay apart from it.
+held: [types]
+see:
+- ui/pick/measure/calendar-day.choose.role
+- grammar/rule/measure/calendar-day.passive
+- ui/structure/region/owner
+- ui/judge/truth/neutral-fact

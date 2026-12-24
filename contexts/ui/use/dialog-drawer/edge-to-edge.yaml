@@ -1,0 +1,3 @@
+ask: How does the body of a `Drawer` run to its edges?
+answer: With `bodyInset="none"`, for a chat well or a list that owns its rows.
+held: [types]

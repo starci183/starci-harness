@@ -1,0 +1,4 @@
+ask: What does the page need for the bar to clear a phone's home line?
+answer: '`viewport-fit=cover`.'
+held: [review]
+see: [grammar/rule/phone/phone.standard]

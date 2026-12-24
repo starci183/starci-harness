@@ -1,0 +1,4 @@
+ask: How are ranked levels shown?
+answer: With `TierScale`, `kind="levels"` for levels and `"ladder"` for rungs that add up; `state` marks where the reader stands.
+held: [types]
+see: [grammar/rule/read/tier-scale.kinds]

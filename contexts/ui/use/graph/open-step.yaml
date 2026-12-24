@@ -1,0 +1,10 @@
+ask: What opens when a step is pressed?
+answer: 'A `FlowStepDrawer`, never a rail beside the graph. Its parts have one order: data in, the code that ran, what it wrote, data out, the state the run shares;
+  a part the app does not have is left out.'
+data:
+  lang: tsx
+  code: |
+    <FlowStepDrawer isOpen={open !== null} onOpenChange={(isOpen) => { if (!isOpen) setOpen(null) }} title={step.label} version={step.version}
+        status={{ state: step.status, label: words[step.status] }} closeLabel={t("close")}
+        sections={[{ part: "in", title: t("dataIn"), children: <CodeBlock code={json(step.input)} language="json" /> }, /* code, mutation, out, state */]} />
+held: [types]

@@ -1,0 +1,14 @@
+ask: What does a page look like while it loads or after it failed?
+code: STATE-8
+rows:
+- when: it loads for the first time
+  then: 'the same tree with the data missing: the page component drawn in skeleton mode, its known parts real (`ui/state/loading-real-parts`), the shapes from the
+    Grammar; an app draws no skeleton, no fake list and no row shape'
+- {when: it loads again, then: the content stays}
+- {when: one region failed, then: 'it fails in place: its `EmptyNotice isError` with a safe retry'}
+- {when: the whole route failed, then: 'the chrome and the page''s title stay, with one `EmptyNotice scope="page" isError`'}
+held:
+- starci-fe/no-resting-twin-component
+- starci-fe/no-placeholder-prop
+- 'budgets.skeletonRows: rows of a collection of unknown size'
+see: [ui/state/read-states, ui/pick/state/empty-state.choose.cause]

@@ -1,0 +1,5 @@
+ask: What does a key figure carry beside its value?
+answer: 'In `Section kind="figures"`: `delta`, signed words ("+12%") with a stated tone; `trend`, whose words (`trendLabel`) carry the direction; `trendChart`, a
+  `Sparkline`, none without data or on a series flat at zero; `action`, which commands the thing where it is read and never stands with `href`.'
+held: [types]
+see: [grammar/rule/measure/figures.look, grammar/rule/measure/figures.flag, grammar/rule/scan/figure.destination]

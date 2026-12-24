@@ -1,0 +1,4 @@
+ask: How does a card fail?
+answer: In place, through its `error` slot of message, description and action.
+held: [types]
+see: [grammar/rule/state/region.failed]

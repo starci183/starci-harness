@@ -1,0 +1,12 @@
+ask: What must a group of actions not be confused with?
+answer: 'Its twin. A decision group is one decision with unequal ranks; peer commands are equals on one object. They look alike, so a decision and its way out are
+  never drawn as equals, and a destructive command never stands among peers: each keeps its own `Button`, so its rank and consequence stay visible.'
+held: [review, starci-fe/single-commit-per-render]
+see:
+- ui/pick/act/action-group.choose.kind
+- grammar/rule/act/control.attached
+- ui/pick/act/menu.choose.placement
+- ui/structure/action/primary-count
+- ui/structure/action/one-effect
+- ui/judge/ux/thumb
+- ui/judge/ux/same-everywhere

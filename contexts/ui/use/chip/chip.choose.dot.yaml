@@ -1,0 +1,5 @@
+ask: How does a `StatusDot` draw its state?
+rows:
+- {row: echo, when: 'the state is live now: running, recording, online', then: '`echo`'}
+- {row: static, when: it is settled, then: '`static`'}
+held: [review]

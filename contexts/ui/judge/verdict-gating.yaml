@@ -1,0 +1,4 @@
+ask: When does a gating lens pass?
+answer: When every criterion passes at every declared state, theme and viewport, with no mean and no tolerance. A criterion without an observation makes the lens
+  `blocked`, neither pass nor fail. Gating are accessibility, contrast, focus, motion and render truth.
+held: [review]

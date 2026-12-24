@@ -1,0 +1,5 @@
+ask: Are the other states designed?
+code: TASTE-10
+answer: Loading keeps the anatomy, empty has a title, a line and an action, an error fails in place, and nothing jumps when the content arrives.
+held: [review]
+see: [ui/state/read-states]

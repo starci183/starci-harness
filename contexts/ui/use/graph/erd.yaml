@@ -1,0 +1,14 @@
+ask: What draws the records of an app?
+answer: '`ErdMap`: `entities`, `relations` (`from` and `to` say `many` and `optional`; many at `from` and one at `to` by default) and `onOpen(type)`. The words of
+  the types, the counts and the lines are the app''s. A field that holds files carries `file: { kind, many? }` and opens with `onOpenField`; `selectedId` and `selectedField`
+  mark what the page beside it shows.'
+data:
+  lang: tsx
+  code: |
+    const entities: ErdEntity[] = [
+        { id: "book", label: "Books", count: "4,120 records", fields: [{ id: "title", label: "Title", type: "text" }, { id: "author", label: "Author" }] },
+        { id: "author", label: "Authors", count: "860 records", fields: [{ id: "name", label: "Name", type: "text" }] },
+    ]
+    const relations: ErdRelation[] = [{ source: "book", field: "author", target: "author", label: "one author, many books" }]
+    <ErdMap label="Records" entities={entities} relations={relations} onOpen={open} />
+held: [types]

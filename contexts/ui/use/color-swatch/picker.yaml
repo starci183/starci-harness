@@ -1,0 +1,3 @@
+ask: What does a `ColorPicker` hand the app?
+answer: Canonical `#RRGGBB` in capitals, through `onValueChange`; `presets` are the app's quick picks.
+held: [types]

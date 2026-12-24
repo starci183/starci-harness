@@ -1,0 +1,12 @@
+ask: What does the glyph of a button say?
+rows:
+- row: leads
+  when: 'the press goes somewhere: a page, a tab, a next step'
+  then: '`endArrow`, in any look; never an arrow typed in the label or given as `endContent`'
+- {row: does, when: 'the press does something (add, upload, send) and the button is the primary', then: a `startGlyph` that names it}
+- {row: brand, when: the press signs in with a provider, then: '`SocialSignIn`, which sets `startBrand`'}
+- {row: text-only, when: the button is not the primary, then: 'none, the label alone; an `IconButton` is not meant'}
+- {row: both, when: it would carry an arrow and a glyph, then: 'neither pair is written: one button says one thing'}
+- {row: plain, when: none of these is true, then: none}
+held: [types, starci-grammar/button-arrow]
+see: [ui/words/typed-marks]

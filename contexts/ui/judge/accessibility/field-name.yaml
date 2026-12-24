@@ -1,0 +1,5 @@
+ask: What must a screen reader hear at a field?
+code: A11Y-1
+answer: Its visible label as its name, its `description` and error as its description, and whether it is required, invalid or disabled. It fails on a placeholder
+  as the only name, or a red edge without the semantics.
+held: ['UAT: computed tree']

@@ -1,0 +1,4 @@
+ask: What does a picture need to lead somewhere?
+answer: Its target takes the dimensions of the `Image`, and the required `label` names the destination.
+held: [types]
+see: [grammar/rule/go/link.media]

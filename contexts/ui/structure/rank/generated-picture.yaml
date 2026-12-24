@@ -1,0 +1,9 @@
+ask: What must hold of a picture made by a model?
+code: DISCIPLINE-4
+rows:
+- when: it is a picture of the project
+  then: '`starci app draw` makes it from the app''s brand and a shot of its own, into the statics folder beside its `<name>.prompt.yaml`; the app reads it by a statics
+    key, never a committed copy'
+- {when: the product makes it while running, then: 'a draft in object storage, public only after a person approves it'}
+- {when: always, then: no real person and no third-party brand}
+held: [ui/judge/source/mascot, review]

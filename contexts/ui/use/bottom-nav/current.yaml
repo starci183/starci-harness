@@ -1,0 +1,4 @@
+ask: What marks the current place in the bar?
+answer: '`selectedKey`: it marks that place, or "more" when the key is in the sheet. A count on a place is that of the sidebar.'
+held: [types]
+see: [ui/use/sidebar/count-tone]

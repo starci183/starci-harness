@@ -1,0 +1,5 @@
+ask: What becomes of the brand colour a tenant picks?
+answer: It is the accent of the whole console, no swatch and no status. The app passes the stored pick to `BrandTheme`, `scope="document"` round the console and `scope="subtree"`
+  for a live preview, and writes no variable. Any colour is accepted, and none keeps the app's own accent.
+held: [types]
+see: [grammar/rule/theme/theme.brand]

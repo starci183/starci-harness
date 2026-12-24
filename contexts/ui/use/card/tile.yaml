@@ -1,0 +1,5 @@
+ask: What does a tile in a grid carry?
+answer: Its state as `status`, and one link over the whole of it (`wholeAction`) with no button at the foot. One that does not open may take one visible `action`,
+  and the other commands stand in its `menu`. A `tone` tints it only for a status its words also say; a product picture is full-bleed with `poster.bleed`.
+held: [types]
+see: [grammar/rule/scan/card.whole-action, grammar/rule/scan/card.tile-tone, grammar/rule/scan/card.poster]

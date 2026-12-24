@@ -1,0 +1,6 @@
+ask: Do the two axes of one group take the same gap?
+rows:
+- {when: a set of chips or filters that wraps, then: '`inline` on both, since a wrapped line is the same set'}
+- {when: a toolbar, then: '`inline` inside a group, `section` between groups'}
+- {when: main and rail, then: '`region` on both when they stack'}
+held: [review]

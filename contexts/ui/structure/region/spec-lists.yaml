@@ -1,0 +1,9 @@
+ask: What does the spec of a page list?
+code: COVERAGE-1
+rows:
+- {when: its actions, then: 'for each the pointer route, the keyboard route, every state and how every pending path settles'}
+- {when: its regions, then: for each the composition that owns it and the family's idiom}
+- {when: its responsive branches, then: for each one query owner}
+- {when: its states, then: 'for each the meaning before the carrier, and no carrier for two meanings'}
+- {when: its layers, then: 'what the Grammar gives, what the family adds and what the app adds, apart'}
+held: [review]

@@ -1,0 +1,5 @@
+ask: What do I write before I open the record?
+answer: '`saw`, `job`, `beauty` and `better`. Each holds something only this screen has: a word, a number, a place. A line that would be true of any screen means
+  nobody has looked.'
+held: [review]
+see: [ui/judge/example]

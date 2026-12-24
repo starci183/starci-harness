@@ -1,0 +1,5 @@
+ask: What do the title, the tabs and the headings of a page line up with?
+answer: 'With the edge of the box below them, one text edge for all: a tab bar starts on it, with its first label or its track as the family draws it. The inset of
+  a card is the one step from there to the content.'
+held: [ui/judge/taste/edges]
+see: [grammar/core/look/nav.tabs, grammar/offset-pop/look/nav.tabs]

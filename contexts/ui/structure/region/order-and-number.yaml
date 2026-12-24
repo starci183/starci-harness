@@ -1,0 +1,13 @@
+ask: What of a page's structure may I design myself?
+free:
+  choose: how many regions there are, which of them leads, their order, how things are grouped, what stands side by side, and which model page you start from and
+    where you leave it; nobody has to be asked
+  within:
+  - 'one focal point and one primary: `ui/structure/rank/focal-point`, `ui/structure/action/primary-count`'
+  - 'prerequisite, decision, consequence, support: `ui/structure/rank/reading-order`'
+  - 'the frame of the page: `ui/structure/region/page-frame`, and one axis in a report: `ui/structure/region/report-axis`'
+  - 'each part''s place: `ui/structure/fold/place-of-a-part`, at most two levels deep: `ui/structure/fold/depth`'
+  - 'what stands in a surface: `ui/structure/surface/bare-or-surface`'
+  - 'regions are published compositions: `ui/structure/region/owner`'
+  - 'every distance is the Grammar''s: `ui/structure/space/who-writes`'
+see: [ui/think/reader]

@@ -1,0 +1,29 @@
+ask: How is a run drawn with `FlowGraph`?
+answer: As nodes and edges in the app's words, in a parent that has a height.
+data:
+  lang: tsx
+  code: |
+    const nodes: FlowNode[] = [
+        { id: "placed", label: t("placed"), status: "done", kind: "event", icon: <BoltIcon /> },
+        { id: "limit", label: t("limit"), shape: "diamond", status: "done", outputs: [{ id: "yes", label: t("yes") }, { id: "no", label: t("no") }] },
+        { id: "approve", label: t("approve"), status: "wait", wait: { kind: "person", label: t("needsApproval"), detail: t("waitingForManager") } },
+        { id: "ship", label: t("ship"), icon: <TruckIcon /> },
+    ]
+    const edges: GraphEdge[] = [
+        { source: "placed", target: "limit" },
+        { source: "limit", target: "approve", sourcePort: "yes", variant: "taken" },
+        { source: "limit", target: "ship", sourcePort: "no" },
+        { source: "approve", target: "ship" },
+    ]
+    <div style={{ blockSize: "28rem" }}>
+        <FlowGraph
+            label={t("orderApproval")}
+            nodes={nodes}
+            edges={edges}
+            isLoading={isLoading}
+            statusLabels={{ done: t("done"), running: t("running"), wait: t("wait"), error: t("error"), skipped: t("skipped"), todo: t("todo") }}
+            skippedLabel={t("skipped")}
+            onNodeOpen={openStep}
+        />
+    </div>
+held: [types]

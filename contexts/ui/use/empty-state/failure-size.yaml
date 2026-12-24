@@ -1,0 +1,10 @@
+ask: How large is a failure drawn?
+answer: As large as what is missing, in its place, saying once what could not be read, with the retry of exactly that read.
+rows:
+- {when: several regions for one reason, then: 'one notice in the place of them all, and one retry for all'}
+- {when: the whole page, then: 'the title stays; `EmptyNotice scope="page" isError` in the middle, one sentence, "Thử lại"'}
+- {when: 'one region (a list, a chart, a tab)', then: 'its title stays, `EmptyNotice isError` inside it, and the rest of the page works'}
+- when: one value in a list of rows
+  then: the row stays, with "Chưa tải được" as its value and "Thử lại" as its button; two values are two rows, never two banners, and nothing says it again
+- {when: 'fresh data, with the old still on screen', then: 'the content stays, and one cautionary `Alert` says how old it is'}
+held: ['stories Media/Empty notice line, page title and the retry (0.48.0)']

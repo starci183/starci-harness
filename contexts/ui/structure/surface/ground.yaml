@@ -1,0 +1,5 @@
+ask: What does a page stand on?
+answer: On `--background`, to the end of the window even when it is short. The family paints the ground and the surfaces and decides how regions are told apart, so
+  an app asks for no tinted page, no tinted well and no painted pane.
+held: [starci-fe/no-app-surface-paint]
+see: [grammar/core/look/ground.page, grammar/offset-pop/look/ground.page]

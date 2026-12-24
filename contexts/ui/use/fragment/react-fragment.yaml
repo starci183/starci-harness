@@ -1,0 +1,4 @@
+ask: How do React's `Fragment` and the Grammar's stand in one file?
+answer: The Grammar's is imported as `GrammarFragment`; the lint follows the alias. React's own, `<>` and an app component that is merely called `Fragment` open no
+  region.
+held: [review]

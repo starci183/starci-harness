@@ -1,0 +1,7 @@
+ask: Which tone does a cluster of a map take?
+rows:
+- {when: the map can be filtered, then: 'the one of its place in the whole list, `groupToneAt(index)`, so a topic keeps its colour'}
+- {when: it has a state, then: 'a state tone, which says that state: `danger` is a topic asked about with no document'}
+- {when: otherwise, then: 'none is given, and the group hues come in turn'}
+held: [types]
+see: [grammar/rule/ext/graph.group-hue]

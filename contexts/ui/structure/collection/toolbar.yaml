@@ -1,0 +1,6 @@
+ask: How many toolbars does a collection have?
+code: COLLECTION-5
+answer: 'One, in the `Section` that owns it, in this order: the views, the count, a compact search, the filter, the create action. A second one, or a search apart
+  from the filter, is one fact on two carriers. On a phone it is two lines, the views with the count over the rest, and the create action keeps its place.'
+held: [review]
+see: [ui/structure/region/stacked-tabs, grammar/rule/read/section.filter]

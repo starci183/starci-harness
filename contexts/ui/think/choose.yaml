@@ -1,0 +1,9 @@
+ask: How do I use the choices in `ui/pick`?
+answer: 'Read the questions of all of them, and for each part you draw open the one that asks yours and read all its rows. Write `component`, `pick` (the code and
+  its row), and `not`: what the reader would have lost with the one that was near.'
+free:
+  choose: another component than the row names
+  within:
+  - no row fits, or the reader needs another promise
+  - '`pick` says so, with the reason'
+held: [review]

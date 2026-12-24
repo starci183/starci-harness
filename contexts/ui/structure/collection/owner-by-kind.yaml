@@ -1,0 +1,15 @@
+ask: Which component does each kind of collection take inside its section?
+code: COLLECTION-4
+rows:
+- {when: rows of peers, then: '`Section kind="list"`'}
+- {when: records compared across columns, then: 'the `Section`''s `filter` row, a flat `DataTable` and its `footer` pager'}
+- {when: facts of a page or a region, then: '`DescriptionList isDivided`; the facts of one object stay in the body of that object''s card'}
+- {when: key figures, then: '`Section kind="figures"`'}
+- {when: disclosures, then: '`Accordion`'}
+- {when: a choice of one or several options, then: '`RadioGroup` or `CheckboxGroup`; a row with a control at its end is a list row''s `control`'}
+- {when: a chart alone, then: 'the chart, its title the `Section`''s and one `caption` under it'}
+why: The `Section` carries title, count, fact, one page command and caption, so a collection is never in a card.
+held:
+- starci-grammar/card-is-object
+- 'starci-grammar/rows-in-card: a list of facts or an accordion outside a section or an object''s card'
+see: [ui/structure/surface/bare-or-surface]

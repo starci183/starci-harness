@@ -1,0 +1,7 @@
+ask: Is it a link or a button?
+code: [CTA-2, ACTION-3]
+rows:
+- {when: it goes to an address, then: 'an anchor with `href`; it may look like a button, with the look of the command it stands for'}
+- {when: it changes something, then: a button with a real handler}
+held: [review]
+see: [grammar/rule/go/link.look, ui/pick/act/button.choose.role]

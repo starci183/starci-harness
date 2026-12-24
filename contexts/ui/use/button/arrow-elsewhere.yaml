@@ -1,0 +1,4 @@
+ask: Which other parts take the arrow of a button?
+answer: The action of an `EmptyNotice` (`actionEndArrow`) and the `ItemAction` of a row or a tile (`endArrow`), by the same words.
+held: [types]
+see: [ui/use/button/button.choose.glyph]

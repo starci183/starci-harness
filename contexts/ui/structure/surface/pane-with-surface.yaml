@@ -1,0 +1,7 @@
+ask: When does a pane count as having a surface?
+rows:
+- {when: 'its area is `main`, `room`, `thread` or `chat`, and it does not declare `content="cards"`', then: it has one}
+- {when: it holds a nested grid, then: it has one when one of the panes of that grid has}
+- {when: anything else, then: 'it has none, whatever the width of the window'}
+held: [review]
+see: [ui/structure/surface/bare-or-surface, ui/pick/scan/list-table.choose.surface]

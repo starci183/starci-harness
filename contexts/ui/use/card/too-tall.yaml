@@ -1,0 +1,5 @@
+ask: What if a card outgrows about half of the first view?
+answer: It holds more than one subject. Split it, move its support into an `Accordion`, or let the collection stand flat with "Xem cả N" to its page. The measure
+  is about 450 in a window 900 high.
+held: [review]
+see: [ui/structure/fold/place-of-a-part]

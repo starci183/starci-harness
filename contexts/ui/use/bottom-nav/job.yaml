@@ -1,0 +1,9 @@
+ask: What is a bottom bar for?
+answer: The few places a person uses every day, under the thumb at the compact width, with the rest one press away in a sheet.
+held: [stories Compositions/Bottom nav (0.46.0)]
+see:
+- ui/pick/go/bottom-nav.choose.compact
+- ui/structure/shell/phone-bar
+- grammar/rule/frame/shell.phone
+- ui/structure/surface/line
+- ui/judge/accessibility/icon-name

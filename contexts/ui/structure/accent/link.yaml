@@ -1,0 +1,5 @@
+ask: Does a link spend the accent?
+rows:
+- {when: it stands inside a sentence, then: it spends none of the budget}
+- {when: 'it stands alone as a way elsewhere (back, cancel, a legal footer)', then: '`Link variant="plain"`'}
+held: [starci-grammar/link-placement]

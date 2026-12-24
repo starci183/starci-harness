@@ -1,0 +1,14 @@
+ask: What does a notice of nothing do for the reader?
+answer: It says that a region or a page has nothing yet, or could not load, and offers the one action that ends it. One that only explains is a dead end.
+held: [review]
+see:
+- ui/pick/state/empty-state.choose.cause
+- grammar/rule/state/empty.parts
+- ui/judge/ux/dead-end
+- ui/structure/action/primary-count
+- ui/state/retry
+- ui/state/loading-and-failed
+- ui/structure/rank/signature-moment
+- ui/structure/rank/generated-picture
+- ui/judge/source/mascot
+- ui/judge/taste/states

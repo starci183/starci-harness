@@ -1,0 +1,4 @@
+ask: What may stand in the bar as a place?
+answer: A place the person returns to, never a command, which lives in the page's actions. It is a link (`href`), or without one `onAction(id)` is its only effect.
+  A disabled place is left out of the bar; in the sheet a row may be disabled.
+held: [review]

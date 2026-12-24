@@ -1,0 +1,14 @@
+ask: What turns the loading flag of a region on?
+rows:
+- {row: first-read, when: it has no data yet, then: '`isLoading` of the read, nothing else'}
+- {row: refresh, when: it has data and the read runs again, then: 'nothing: the content stays, with a quiet suffix at most'}
+- row: several-reads
+  when: a frame draws from several reads
+  then: 'a slot built with `slotOfReads` over all of them: loading while one of them has no data; an error reads as an error; a count of an unsettled read is hidden,
+    never `0`'
+- {row: key-change, when: the key of one region changes, then: only that region loads again; no slot is built from another read's status}
+- {row: error, when: a read failed, then: 'no flag: the region''s `error` slot; the other regions stay as they are'}
+held:
+- R367 no-validating-as-loading (first-read, refresh)
+- R367 no-swr-default-array (several-reads, error)
+- R367 no-foreign-slot-status (key-change)

@@ -1,0 +1,5 @@
+ask: What does the app owe a `GeoMap`?
+answer: The tiles, which it serves itself (`tiles.url`, a PMTiles archive as tile images), and their `attribution`; no vendor is called. A single point is a button
+  when `onSelect` is given.
+held: [types]
+see: [ui/pick/measure/diagram.choose.renderer]

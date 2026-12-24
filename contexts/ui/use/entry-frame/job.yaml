@@ -1,0 +1,9 @@
+ask: What does an `EntryFrame` hold?
+answer: 'One bounded entry task, alone or beside its artwork: access to an account, billing, the set-up of a game account. `Page` and `WorkspaceShell` own the normal
+  chrome of an app; this frame is for the task that has none.'
+held: [review]
+see:
+- ui/pick/choose/entry-frame.choose.role
+- grammar/rule/frame/entry-frame.panes
+- ui/structure/region/owner
+- ui/structure/space/padding-stamps

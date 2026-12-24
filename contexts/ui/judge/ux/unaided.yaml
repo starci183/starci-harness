@@ -1,0 +1,4 @@
+ask: Can a reader finish the task alone?
+code: UX-1
+answer: Yes, to the last assertion of the flow, on its other paths too, and within its time.
+held: [UAT]

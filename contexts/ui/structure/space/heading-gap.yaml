@@ -1,0 +1,6 @@
+ask: How far does a heading stand from what it names?
+rows:
+- {when: a title and its supporting line, then: '`identity`'}
+- {when: the head of a section and its content, then: '`row`'}
+- {when: the header of a page and its body, then: '`region`; none when the body is a pane grid'}
+held: [review]

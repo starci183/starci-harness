@@ -1,0 +1,5 @@
+ask: Which region is not a `Fragment`, though it looks like one?
+answer: A chart, a graph and long authored markdown, which the Grammar draws. A `Fragment` is the last resort, for the one region no component fits; the rest of the
+  page stays on the Grammar.
+held: [review]
+see: [ui/pick/read/fragment.choose.region, grammar/rule/fragment/fragment.use, grammar/rule/fragment/fragment.graph]

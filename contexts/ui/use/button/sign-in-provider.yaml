@@ -1,0 +1,4 @@
+ask: Which block signs a person in with an identity provider?
+answer: '`SocialSignIn`: the `providers` in the order they stand, the `dividerLabel` ("hoặc") that leads to the form below it, and `pendingId` with a `pendingLabel`
+  that names the provider while one runs. Every word comes from the app.'
+held: [story Controls/Social sign-in (0.64.30)]

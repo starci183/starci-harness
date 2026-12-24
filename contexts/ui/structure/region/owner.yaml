@@ -1,0 +1,5 @@
+ask: Who owns the tracks and bounds of a region?
+code: LAYOUT-2
+answer: 'A published composition: `WorkspaceShell`, `Page`, `Grid kind="main-rail"`, `PaneGrid`. The spec names its props only; no vendor grid and no width arithmetic.
+  A missing one is a gap. A family may replace how a region is drawn, never its role.'
+held: [review]

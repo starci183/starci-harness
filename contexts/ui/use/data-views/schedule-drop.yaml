@@ -1,0 +1,4 @@
+ask: How does an entry get into a `ScheduleGrid` from a list beside it?
+answer: Dragged with `startScheduleDrag` from the `DragItem`, it arrives at `onDrop` with source `outside`. By keyboard it is picked in the list and a cell is pressed
+  (`onCellPress`).
+held: [types]

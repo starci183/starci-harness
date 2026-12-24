@@ -1,0 +1,5 @@
+ask: When does the focus count as visible?
+code: FOCUS-1
+answer: 'When an indicator stands on the exact target, never cut and never removed by a style; a field of one line has one ring, on its frame. It fails on `outline:
+  none` without a replacement, or on two rings.'
+held: ['UAT: active element trace']

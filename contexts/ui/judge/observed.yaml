@@ -1,0 +1,4 @@
+ask: What counts as proof that a screen is right?
+answer: 'What was observed on the rendered page: the accessibility tree, the element with focus, the measured box, the composed colour, the frame where motion stopped,
+  the claim it makes. Never what the source intended. Every pass names something that was looked at.'
+held: [review]

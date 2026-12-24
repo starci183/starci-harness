@@ -1,0 +1,14 @@
+ask: What does a good round look like?
+answer: What only this screen has, in its own words and numbers.
+data:
+  lang: yaml
+  code: |
+    think:
+      saw: 'Nút tím "Xem cách sửa", dấu đỏ "Chưa đạt: Hook chặn sửa test đang bật", rồi một thẻ trắng to chỉ có chữ "Claude Code".'
+      job: 'Người học tới để cài đúng Claude Code hoặc Codex. Cả hai cỡ đều không cho biết có hai công cụ.'
+      beauty: 'Đẹp ở chỗ lỗi đứng một mình với một nút tím. Nhạt vì mọi thứ là chữ trong hộp trắng, không một logo.'
+      better: 'Hai phím "Claude Code" và "Codex" có logo ngay dưới tab, thay cả thẻ hộp chọn.'
+    findings:
+      - { shape: use, weight: high, says: 'Hai công cụ nằm trong hộp chọn: chỉ đọc được một tên.', fix: 'Hai phím cạnh nhau có logo.', root: page, law: 'select.choose.role:words', verdict: open }
+      - { shape: use, weight: low, says: 'Khối này mang tên khác ở trang Hướng dẫn.', root: page, verdict: kept, why: 'nhỏ, sửa khi đụng tới' }
+    verdict: fix

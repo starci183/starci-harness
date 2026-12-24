@@ -1,0 +1,7 @@
+ask: How do I set bars apart or read them against something?
+rows:
+- {when: the question is the latest period of a daily or weekly series, then: '`highlightLast`'}
+- {when: some bars are chosen, then: '`highlight`, a list of x values or a test on a row, in `highlightTone`; it replaces `highlightLast`'}
+- {when: there is a level to read against, then: '`capacity`, with its value and its words; an area takes it too'}
+- {when: the exact values matter, then: '`showValues`, so the reading never depends on the grid'}
+held: [types]

@@ -1,0 +1,12 @@
+ask: Which tone or highlight does a card that waits for its reader take?
+answer: In words, always; the rows add the colour, which a family may draw less of.
+rows:
+- row: broken
+  when: 'something is broken or blocked now: storage full, a payment refused'
+  then: '`tone="danger"` on a `body` or `spotlight` card'
+- row: now
+  when: it is the one card of the page that waits on the reader right now
+  then: '`isHighlight` with `tone` `danger` or `warning`'
+- {row: waits, when: it is another card that waits for an answer, then: '`tone="warning"`'}
+- {row: plain, when: there is nothing to tell, then: none}
+held: [DNA-COMMON-ONE-HIGHLIGHT-CARD (now)]

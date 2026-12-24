@@ -1,0 +1,4 @@
+ask: What is a result of the palette?
+answer: A destination (`href`) or a command; `onAction` runs for both and the palette closes. It shows a glyph, the label, one supporting line and the chord that
+  runs it without the palette, and holds no control of its own, since the focus stays in the field.
+held: [types]

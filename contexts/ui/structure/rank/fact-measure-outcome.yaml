@@ -1,0 +1,8 @@
+ask: How do a fact, a measurement and an outcome differ on screen?
+code: HIERARCHY-4
+rows:
+- {when: a neutral fact, then: 'plain text, never with a warning or success treatment'}
+- when: a measurement
+  then: an owner of measurements, never a fill that stands for completion; while it is unresolved a skeleton, never a zero
+- {when: an outcome, then: a word and the owner of its state}
+held: [review]

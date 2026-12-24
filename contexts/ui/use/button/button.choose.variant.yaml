@@ -1,0 +1,25 @@
+ask: Which of the four looks does an action take?
+answer: The first row that applies, on a `Button` and an `IconButton` alike. Neither the word of the label nor the place decides ("Cancel offer" is destructive, a
+  "Cancel" that changes nothing is `border`).
+rows:
+- row: danger
+  when: 'the press destroys or cannot be undone: cancel an order, delete, disconnect, stop for good; the entry that opens the confirmation and the press that confirms'
+  then: '`danger`, always confirmed, never the filled primary'
+- row: primary
+  when: it is the one main step forward of its region (a page head, a card, a review sheet)
+  then: '`primary`; none when the region has no clear main act'
+- row: link
+  when: 'it stands in a tight spot: repeated down the rows or cells of a list, in a narrow frame head, inside another control (attach, a mic), one of several icon
+    actions side by side'
+  then: '`link`, which `RowMore` and `SidePanel` draw themselves; never in a page header, a dialog or form footer, an empty state, nor for the one row action a person
+    must take now'
+- row: border
+  when: 'anything else: another view, cancel, close, back, retry, "Decline", the option beside the primary, a command per item, a section head''s action, a suggestion'
+  then: '`border`, or no `variant`'
+held:
+- DNA-COMMON-ONE-PRIMARY-PER-REGION
+- DNA-COMMON-ONE-ACCENT-FILL
+- starci-fe/single-commit-per-render
+- starci-fe/no-commit-in-collection-item
+- 'starci-grammar/link-placement: warn'
+see: [ui/use/button/second-primary]

@@ -1,0 +1,5 @@
+ask: Who places the parts of an app's own canvas?
+answer: '`layoutSteps(nodes, links, { measure })` with `density: "steps"`, top down, which decides the roads back; `splitJumps` and `placeJumps` place their jumps.
+  The box and the ports come from each part''s own functions (`stepCardBox`, `stepCardPorts`, `stepShapeSize`, `stepShapePorts`, `loopNodeBox`, `loopNodePorts`),
+  given the words it draws; `rise: stepChipRise(props)` ends a line on the chip. Nothing is moved by hand afterwards.'
+held: [review]

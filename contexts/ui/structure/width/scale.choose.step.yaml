@@ -1,0 +1,7 @@
+ask: Which size does a button or another control take?
+rows:
+- {row: hero, when: it is the one call to action of a landing hero, then: '`lg`, once per view'}
+- {row: standalone, when: 'anything else, wherever it stands', then: 'none: leave `size` out, there is no smaller step'}
+why: Emphasis is the job of the look, rank the job of the type, never of the size.
+held: ['starci-grammar/one-control-size, starci-fe/control-height (standalone)']
+see: [grammar/token/size]

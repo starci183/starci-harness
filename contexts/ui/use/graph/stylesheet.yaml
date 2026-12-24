@@ -1,0 +1,4 @@
+ask: Where is the stylesheet of the graph ext imported?
+answer: 'Once, in `globals.css`, right after the Grammar''s: `@import "@starci/grammar/core/ext/graph.css";`.'
+held: [review]
+see: [code/fe/ui/globals-order]

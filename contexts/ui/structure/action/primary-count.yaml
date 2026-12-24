@@ -1,0 +1,5 @@
+ask: How many primary buttons does a view have?
+code: [CTA-1, ACCENT-1]
+answer: One, the next step of the page's one job; every other next step is `border`. A view is a page, or an open modal layer, since the page behind it is inert.
+  A landing page may repeat its one command once, never in the same viewport.
+held: [starci-fe/single-commit-per-render, budgets.commitPerView]

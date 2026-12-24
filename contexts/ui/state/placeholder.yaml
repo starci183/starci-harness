@@ -1,0 +1,4 @@
+ask: What does the placeholder of a region hold?
+answer: 'The same shape as the ready data, never the ready data with its lists emptied: that second description drifts from the first. A block that cannot give one
+  leaves it to the component, which draws three rows.'
+held: ['R367: starci-fe/no-placeholder-object']

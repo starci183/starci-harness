@@ -1,0 +1,4 @@
+ask: How many layers lie under a control?
+answer: 'Two: the ground of the page, then the surface that owns the control. A form is one unit, so its fields and its actions stand in the same surface.'
+held: [starci-grammar/surface-in-surface]
+see: [grammar/rule/choose/field.look]

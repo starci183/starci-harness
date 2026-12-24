@@ -1,0 +1,9 @@
+ask: Who decides what on a screen?
+rows:
+- {when: a machine can measure it, then: 'the Grammar and its gates: they refuse, they never judge'}
+- when: it is a choice between components, variants or places
+  then: the author, from the reader's question and the rows of `ui/pick`; a row suggests, and the record names the row or the fact that made it otherwise
+- {when: only an eye can settle it, then: 'a reviewer who did not build the screen, on its picture'}
+- {when: 'it is a fact, a word, a route or data', then: the app}
+why: What a machine could decide moves down to a gate; what only taste can settle becomes no rule.
+held: [review]

@@ -1,0 +1,14 @@
+ask: How is a form built?
+answer: As one `Form` of `Grid kind="form"` fields with one commit, so that a form of any mix of controls has one rhythm, in every state, loading included.
+held: [story forms--field-rhythm]
+see:
+- ui/pick/choose/entry-frame.choose.role
+- ui/pick/choose/select.choose.role
+- ui/pick/choose/text-field.choose.role
+- grammar/rule/choose/field.order
+- grammar/rule/choose/field.space
+- ui/state/loading-and-failed
+- ui/structure/type/one-size
+- ui/structure/surface/corner
+- ui/judge/accessibility/field-name
+- ui/judge/taste/rhythm

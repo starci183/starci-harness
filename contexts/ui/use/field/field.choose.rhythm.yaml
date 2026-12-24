@@ -1,0 +1,21 @@
+ask: Which distance stands between the parts of a form, and who sets it?
+code: [FIELD-1, FIELD-2, FIELD-3, FIELD-4, FIELD-5]
+rows:
+- {row: field-1, when: from a label to its control, then: '`--grammar-inline-gap`, by the control'}
+- row: field-2
+  when: from a control to its help, error or counter
+  then: '`--grammar-identity-gap`, by the control; the description of a group stands an inline gap from the label and from the options'
+- row: field-3
+  when: from one field to the next
+  then: '`--grammar-section-gap`, by the `Form`, the `Grid kind="form"`, the `Fieldset` or a `Stack gap="section"` of controls; never a gap or a margin on one field'
+- row: field-4
+  when: in a named group with actions
+  then: '`--grammar-inline-gap` from the legend to the fields and `--grammar-section-gap` to the actions, by the `Fieldset`'
+- row: field-5
+  when: between the fields of one repeated row that has a name
+  then: '`--grammar-row-gap`, with `Grid kind="form" gap="row"`, so the name is nearer its own fields than the row before; the rows stay a section gap apart'
+held:
+- starci-grammar/field-label
+- 'starci-grammar/gap-proximity: a field stack in a Form or Fieldset is exempt'
+- starci-fe/no-spacing-utility
+see: [ui/structure/space/nested-gap]

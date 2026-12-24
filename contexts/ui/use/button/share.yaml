@@ -1,0 +1,5 @@
+ask: Which block sends a link to other services?
+answer: '`ShareTargets`, above the `CopyField` that holds the address. Each target has its mark (`logo`, the app''s own logo of the service, or `source`, a glyph)
+  and a press: `href`, a real link in a new tab, or `onPress`, such as the system''s share sheet. An app never builds the row from tiles, icon buttons and text.'
+held: [story Controls/Share targets (0.64.125)]
+see: [grammar/rule/act/share-targets.cell]

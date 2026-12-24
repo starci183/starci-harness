@@ -1,0 +1,5 @@
+ask: Who places the nodes of a `FlowGraph`?
+answer: 'The layout: `spine`, the default, is one straight main road from the top down, `layered` reads `direction`. Only when the app turns on `editable` does a
+  person place one; it then keeps `positions` from `onPositionsChange`, and `resetLabel` names the way back.'
+held: [types]
+see: [grammar/rule/ext/graph.main-road, grammar/rule/ext/graph.edit]

@@ -1,0 +1,13 @@
+ask: What does one button carry?
+answer: 'One action with one effect: a command that changes state, or a destination with an `href`.'
+held: [types]
+see:
+- ui/pick/act/button.choose.role
+- ui/structure/action/one-effect
+- ui/structure/action/primary-count
+- ui/structure/action/link-or-button
+- ui/judge/taste/colour
+- ui/judge/taste/touch
+- ui/judge/ux/answers-in-time
+- ui/judge/ux/same-everywhere
+- ui/judge/accessibility/icon-name

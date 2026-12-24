@@ -1,0 +1,7 @@
+ask: Which verdict does a round end with?
+rows:
+- {when: nothing is open, then: '`pass`'}
+- {when: something is, then: '`fix`'}
+- when: it changes what the owner settled, or two good ways differ in taste
+  then: '`owner`, with the question and both ways in `review.escalate`'
+held: [review]

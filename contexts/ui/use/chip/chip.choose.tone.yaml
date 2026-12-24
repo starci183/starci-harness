@@ -1,0 +1,10 @@
+ask: Which tone does a business status take?
+answer: '`Badge state` picks its own, so the app names the state and no tone. Never `accent`, which reads as an error on a brand near danger.'
+rows:
+- {row: good, when: done or in good standing, then: '`success`'}
+- {row: waits, when: it waits on us, then: '`warning`'}
+- {row: lost, when: 'lost, failed or overdue', then: '`danger`'}
+- {row: under-way, when: under way or booked, then: '`neutral`'}
+- {row: old, when: quiet or old, then: '`muted`'}
+held: [review]
+see: [ui/structure/accent/identity]

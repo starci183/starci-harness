@@ -1,0 +1,9 @@
+ask: How loud is the action of an empty state?
+rows:
+- {when: the region it stands in is the subject of the view, then: 'it is the commit of the view, and the header leaves its own out'}
+- {when: 'it stands in a secondary place: a rail, a side card', then: '`actionIntent="neutral"`'}
+- {when: the reader may not see the whole page, then: 'the way in (sign in, ask for the right) is the filled one'}
+- {when: it is a retry, then: quiet}
+- {when: it leads somewhere, then: also `actionEndArrow`}
+held: [DNA-COMMON-RETRY-ONE-LOOK, review]
+see: [ui/structure/action/primary-count, 'ui/use/button/button.choose.glyph:leads']

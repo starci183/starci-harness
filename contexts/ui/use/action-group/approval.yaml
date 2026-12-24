@@ -1,0 +1,5 @@
+ask: How does the reader approve something?
+answer: 'A card says what it is in its label, and who asked and why in a `DescriptionList` above the band of `actions`. The primary is named for the act ("Approve
+  and send", never "OK"), and the card holds one commit. Several that wait together are one `Section kind="list"`: a row each, with its own named `border` action.'
+held: [review]
+see: [ui/structure/action/primary-count, grammar/rule/scan/card.actions-band]

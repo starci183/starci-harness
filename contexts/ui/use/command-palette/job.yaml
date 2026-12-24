@@ -1,0 +1,9 @@
+ask: How many global searches has an app?
+answer: 'One: the palette takes one query from anywhere and lists what matches, in groups, to go to or to run.'
+held: [stories Overlays/Command palette (0.46.0)]
+see:
+- ui/pick/go/command-palette.choose.search
+- ui/judge/focus/modal
+- ui/state/absent
+- ui/state/loading-and-failed
+- ui/judge/accessibility/icon-name

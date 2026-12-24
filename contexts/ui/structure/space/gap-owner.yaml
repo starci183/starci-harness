@@ -1,0 +1,3 @@
+ask: What makes the distance between siblings?
+answer: The gap of their parent, never a margin or the padding of a child, and equal peers get equal gaps. A page body or a pane with one block has none to set.
+held: [review]

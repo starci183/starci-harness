@@ -1,0 +1,3 @@
+ask: Where does a `BottomNav` stand?
+answer: Only as the `compactNavigation` of a `WorkspaceShell`, whose `compactNavigationLabel` names the landmark.
+held: [DNA-COMMON-NO-BOTTOM-TABS]

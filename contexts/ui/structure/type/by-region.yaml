@@ -1,0 +1,9 @@
+ask: Which ranks does each region of a page use?
+rows:
+- {when: a page header, then: 'the page heading, one supporting line, one summary line of the lowest rank'}
+- {when: a section header, then: 'a heading of level 2, at most one supporting line'}
+- {when: a card, then: 'a title of level 3, a body, a meta line'}
+- {when: a list row, then: 'a title, one description line, a meta line'}
+- {when: a stat cell, then: 'the leading value, a muted label, a unit lighter than the value'}
+- {when: a landing hero, then: the display heading and one lead line of ordinary reading}
+held: [type.region, type.view]

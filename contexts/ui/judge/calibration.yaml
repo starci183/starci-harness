@@ -1,0 +1,4 @@
+ask: When is a scored lens valid?
+answer: When the same auditor scored the three anchor sheets (`anchor-low.html`, `anchor-mid.html`, `anchor-high.html` beside the thresholds) in the same round, each
+  inside its band.
+held: [calibration.anchors, calibration.tolerance]

@@ -1,0 +1,3 @@
+ask: Does a list inside an open accordion row get a surface?
+answer: 'No: the `Accordion` is the one surface round its rows, so a list or table in it is flat.'
+held: [starci-grammar/surface-in-surface]

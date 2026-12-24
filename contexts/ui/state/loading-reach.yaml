@@ -1,0 +1,11 @@
+ask: How does a component inside a loading region know that it waits?
+answer: From the region. `Section`, `PaneSection`, `SurfaceCard`, `Form` and the body of a `Dialog` or `Drawer` take the flag once and tell everything inside; an
+  app passes `isLoading` to no field and no button.
+rows:
+- when: one control waits for its own data (a button with a count, a `Select` for its options)
+  then: its own `isLoading`, which wins over the region
+- {when: a nested region has a state of its own, then: 'its own, over its parent''s'}
+- when: it is a dialog, a drawer, a popover, a menu or the popover of a select
+  then: a fresh region, which never takes over the page's loading
+- {when: the whole zone below the page header waits for one read, then: '`Page isContentLoading`, so section titles become lines as well'}
+held: [packages/grammar/scripts/check-region-loading.mts]

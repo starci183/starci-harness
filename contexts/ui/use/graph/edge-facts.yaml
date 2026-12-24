@@ -1,0 +1,5 @@
+ask: What does the app say about an edge?
+answer: 'Two things: how the run went over it (`variant`: `taken`, `fallback`, `skipped`, `back`) and which road it is (`kind`). Left out, the kind is read from the
+  graph.'
+held: [types]
+see: [grammar/rule/ext/graph.edge-road, grammar/rule/ext/graph.edge-run]

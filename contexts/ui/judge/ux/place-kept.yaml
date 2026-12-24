@@ -1,0 +1,4 @@
+ask: When does a reader lose their place?
+code: UX-7
+answer: 'Never: it survives back, a reload, a shared link and a return.'
+held: [UAT]

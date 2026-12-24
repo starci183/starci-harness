@@ -1,0 +1,11 @@
+ask: Which type role does each rank of information take?
+code: [FONT-1, FONT-2, FONT-3, FONT-4, FONT-5, FONT-6]
+rows:
+- {row: font-1, when: 'the lowest support: meta, badges, chips, counts, times', then: '`caption`, `badge`'}
+- {row: font-2, when: a full supporting line, then: '`body`, muted'}
+- {row: font-3, when: ordinary reading, then: '`body`'}
+- {row: font-4, when: 'the page''s heading, one per document', then: '`title.page`, a `Heading` of level 1'}
+- {row: font-5, when: the principal figure of a region, then: '`figure`'}
+- {row: font-6, when: a landing introduction, then: '`display.hero`'}
+held: [starci-grammar/no-raw-type-size]
+see: [grammar/rule/type/type.role]

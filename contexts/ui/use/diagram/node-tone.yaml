@@ -1,0 +1,9 @@
+ask: Which tone may a node of a diagram take?
+rows:
+- {when: it is the faulty step, then: '`danger`'}
+- {when: it is the fix, then: '`success`'}
+- {when: the change touches it, then: '`accent`'}
+- {when: 'it belongs to a second, neutral flow', then: '`info`'}
+- {when: anything else, then: none}
+why: A colour the source writes (`classDef`, `style`) never paints, and an app passes no colours.
+held: [types]

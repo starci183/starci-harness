@@ -1,0 +1,5 @@
+ask: Is a form ever loading?
+rows:
+- {when: it creates something, then: never}
+- {when: it edits something, then: while it waits for the data that exists}
+held: [review]

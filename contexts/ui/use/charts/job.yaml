@@ -1,0 +1,9 @@
+ask: How does an app draw a chart?
+answer: 'With `@starci/grammar/core/ext/recharts` (`BarChart`, `LineChart`, `AreaChart`, `DonutChart`, `Sparkline`), for every chart and sparkline: never SVG by hand
+  and never `recharts` itself. The library is an optional peer pinned in `contexts/stack/pins.yaml`, which the app installs.'
+held: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+see:
+- ui/pick/measure/data-views.choose.view
+- grammar/rule/ext/ext.when
+- grammar/rule/measure/chart.paint
+- grammar/rule/measure/chart.box

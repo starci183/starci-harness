@@ -1,0 +1,11 @@
+ask: What do the parts of a long document take from the app?
+answer: 'Facts of the document, never a look: `kind` on `Clause`, `category` and `version` on `ChangelogEntry`, `label` and `source` on `FigureFrame`. A bitmap that
+  is sized or cropped stays an `Image`, whose own `caption` makes the figure.'
+held: [starci-grammar/no-raw-structural-element]
+see:
+- ui/pick/read/editorial.choose.role
+- grammar/rule/read/clause.kinds
+- grammar/rule/read/figure-frame.crop
+- ui/structure/rank/reading-order
+- ui/judge/accessibility/icon-name
+- ui/state/loading-and-failed

@@ -1,0 +1,3 @@
+ask: How are rows of segments compared?
+answer: 'On one scale: `SegmentBar` puts every row on it, and takes `quiet` when one series is the subject and the others its context.'
+held: [types]
