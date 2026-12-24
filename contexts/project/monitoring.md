@@ -259,7 +259,8 @@ instance in, the `label` every series and stream gets, and its caps. The code is
 Three components, off by default, each a toggle of the server file (`monitor.components`):
 
 - **`ingest`** (nginx, the one public door). The server's edge routes the app's host to `<stack>_ingest:8080`, with no guard in front of it (the gateway is the
-  auth); no command writes that route, so it is set on the edge by hand (`starci vps exec`). For each push it asks the app's verify URL through `auth_request`
+  auth): `starci vps domain add <server> <host> --to <stack>_ingest:8080 --execute` writes the route as labels of the service. A deploy of the monitoring
+  stack writes the service's own labels again, without the route, so the command runs again after a `vps up` that redeployed it. For each push it asks the app's verify URL through `auth_request`
   with the push's `Authorization`, plus `X-Ingest-Signal: metrics|logs` and `X-Original-URI`. A 200 naming an instance id
   (`[A-Za-z0-9_-]{1,64}`) lets the push through; a 401 or 403 is returned to the client; a 200 without a valid id is a 403. The answer is cached
   per token and signal (200 for 60 seconds, 401/403 for 10). Any other verify answer (a 404, a 5xx, a timeout, a host that does not resolve)
