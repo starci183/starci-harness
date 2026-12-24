@@ -17,4 +17,12 @@ held:
     "job-effect-piece: R159",
     "review: a domain method a job reaches that takes no `ClaimedJob`"
   ]
-see: [ BE-PERSISTENCE-5, code/be/queues/producer, code/be/idempotency/claim, code/be/jobs/dead-letter, code/be/jobs/declaration, BE-SAGA-1 ]
+see:
+  [
+    code/be/persistence/follow-up-work,
+    code/be/queues/producer,
+    code/be/idempotency/claim,
+    code/be/jobs/dead-letter,
+    code/be/jobs/declaration,
+    code/be/saga/undo
+  ]

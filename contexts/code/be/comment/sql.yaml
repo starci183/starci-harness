@@ -1,5 +1,5 @@
 ask: What does the docblock of an SQL constant say?
-answer: "In a `persistence/*.sql.ts` file it also names the numbered parameters: `($1 workspace, $2 order)`."
+answer: "SQL text stands only in the test world; there the block also names the numbered parameters: `($1 workspace, $2 order)`."
 why: A list of parameters cannot be read without its numbers.
 held: [ "review: the lint sees that a block is there, not that it names the parameters" ]
-see: [ BE-PERSISTENCE-8 ]
+see: [ code/be/persistence/read-write ]

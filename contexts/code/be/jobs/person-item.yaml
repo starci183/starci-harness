@@ -2,4 +2,4 @@ ask: How does a person learn that a job stopped?
 answer: "Through `FlowAlerts`: exactly one item for each park episode, with the job id and the correlation id of the request. The app binds it to the
   place its person looks at; until then it is a log line. A scheduled job and an event that was buried raise the same item."
 held: [ "review: that an episode raises one item is proven by the platform's specs" ]
-see: [ code/be/jobs/stopped-page, BE-EVENT-BUS-4 ]
+see: [ code/be/jobs/stopped-page, code/be/event-bus/consumer ]

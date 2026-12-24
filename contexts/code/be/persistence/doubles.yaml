@@ -1,4 +1,4 @@
 ask: With what does a unit spec replace the database?
 answer: "With `mockEntityManager` of `@starci/jest-preset` (`{ method: [Entity, result] }`), and for a builder with its `queueQueryBuilders(em, answers)`."
 held: [ "spec-typed-entity-manager: R48" ]
-see: [ BE-TEST-4 ]
+see: [ code/be/test/double ]

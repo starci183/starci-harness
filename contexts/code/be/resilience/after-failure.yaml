@@ -7,4 +7,12 @@ rows:
   - { when: a step that only informs, then: "recorded and raised, and the run goes on; it is never parked" }
   - { when: a run a customer waits for, then: it is on the ladder `waited` and tells the customer when it parks }
 held: [ "flow-failure: R377" ]
-see: [ code/be/jobs/dead-letter, BE-EVENT-BUS-4, BE-EVENT-BUS-6, BE-SAGA-5, BE-SAGA-6, BE-SAGA-7 ]
+see:
+  [
+    code/be/jobs/dead-letter,
+    code/be/event-bus/consumer,
+    code/be/event-bus/loop,
+    code/be/saga/side-step,
+    code/be/saga/holding-line,
+    code/be/saga/waited
+  ]

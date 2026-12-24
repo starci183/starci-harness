@@ -19,4 +19,4 @@ held:
     app-env-required,
     app-module-list-inline
   ]
-see: [ code/be/background/app-kind, BE-CONFIG-1, code/be/api-auth/default-deny ]
+see: [ code/be/background/app-kind, code/be/config/env, code/be/api-auth/default-deny ]

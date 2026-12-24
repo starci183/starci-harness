@@ -3,12 +3,13 @@ ask: What keeps an invariant when two callers act at once?
 answer: "The statement in the store, never a read before the write: that read is only an optimization."
 rows:
   - when: a key must be unique
-    then: a unique index in the migration, and an insert with `ON CONFLICT ... DO NOTHING` that answers no row on a conflict
-  - { when: a state may change only from one other state, then: "the condition stands in the statement: `WHERE status = 'draft'`" }
-  - { when: work must be claimed by one, then: "`FOR UPDATE`" }
+    then: a unique index in the migration, and an insert with `.orIgnore()` that answers no row on a conflict
+  - when: a state may change only from one other state
+    then: 'the condition stands in the criteria of the update: `{ id, status: "draft" }`, and `affected` tells who won'
+  - { when: work must be claimed by one, then: a pessimistic `lock` on the read }
   - when: every case
     then: "the method says what a lost race answers: `null`, a refusal, or its next try with a new candidate; the principal and the scope are checked
       before any effect"
 why: Two callers at once or a repeated job break an invariant that a serial mock holds.
 held: [ "review: an integration spec runs the race against the real store" ]
-see: [ BE-PERSISTENCE-10 ]
+see: [ code/be/persistence/transaction ]

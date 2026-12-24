@@ -7,4 +7,4 @@ rows:
     then: comes on top and replaces neither
 why: A door has no logic to test; what breaks is the decision or the wiring.
 held: [ "boot-proof: R272", "review: which e2e flows an operation has" ]
-see: [ BE-TEST-5, BE-TEST-12 ]
+see: [ code/be/test/cases, code/be/test/no-own-world ]

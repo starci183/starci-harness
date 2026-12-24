@@ -1,12 +1,12 @@
 ask: When does a scenario need more than the smallest mechanism?
 rows:
-  - { when: a provider or a protocol needs its own adapter, then: "an integration: `BE-INFRA-3`" }
+  - { when: a provider or a protocol needs its own adapter, then: "an integration: `code/be/infra/integration`" }
   - { when: a read needs the data of another context, then: "a read model: `code/be/projections/writer`" }
   - { when: competing writes need a row lock, then: "`code/be/persistence/transaction`" }
   - when: a repeated charge or message must not double
     then: "the committed outcome is replayed: `code/be/idempotency/client-command`"
-  - { when: another context or service must react, then: "an event: `BE-EVENT-BUS-3`" }
-  - { when: a person must be able to undo an earlier step that committed elsewhere, then: "a declared undo: `BE-SAGA-1`" }
+  - { when: another context or service must react, then: "an event: `code/be/event-bus/publish`" }
+  - { when: a person must be able to undo an earlier step that committed elsewhere, then: "a declared undo: `code/be/saga/undo`" }
   - { when: the effect of a job is remote, then: "the effects piece: `code/be/jobs/effect`" }
   - { when: a remote call must be tried again, then: "the ladder of a job, only that: `code/be/resilience/retry`" }
   - { when: isolation or a breaker is measured to be needed, then: no file owns one; review holds it }

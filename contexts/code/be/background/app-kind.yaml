@@ -14,4 +14,4 @@ rows:
 why: A door that is copied for load must not copy a background loop with it, and going from one `server` to `api` and `worker` changes composition
   only, no feature.
 held: [ "background-unowned: R46", "feature-not-composed: R31", "stacks-release: R268", "deploy-scan: R250" ]
-see: [ BE-ARCHITECTURE-6, BE-CLI-1, BE-CLI-5, code/be/queues/schedule ]
+see: [ code/be/architecture/kinds, code/be/cli/ops-app, code/be/cli/client, code/be/queues/schedule ]

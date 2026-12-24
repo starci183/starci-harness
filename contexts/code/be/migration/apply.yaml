@@ -4,4 +4,4 @@ answer: Only the cli, `cli migrate run`, before the api processes start; it call
   api never migrates or seeds; seeding is `cli seed ...`.
 why: Two processes that migrate at once corrupt a schema, and a migration inside a serving app cannot be tried again alone.
 held: [ "no-runtime-schema: R34", "cli: R147" ]
-see: [ BE-CLI-1, code/be/database/bootstrap ]
+see: [ code/be/cli/ops-app, code/be/database/bootstrap ]

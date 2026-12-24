@@ -8,4 +8,4 @@ rows:
     then: imports `DomainError` from `@starci/common`, since it cannot reach `platform/errors`
   - { when: a `@starci` package, then: its own errors derive from the same class }
 held: [ "throw-domain-error: R38" ]
-see: [ PROJECT-3 ]
+see: [ project/package/outcome-and-errors ]

@@ -4,4 +4,4 @@ answer: "Integration specs titled `fenced-job/<scenario>: ...` for each scenario
   Postgres through `useTestWorld`."
 why: Only an old worker that wakes after its job was given away shows that the fence holds.
 held: [ "proof-lane: R155" ]
-see: [ BE-TEST-9 ]
+see: [ code/be/test/assert ]

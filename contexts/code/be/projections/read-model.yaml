@@ -2,4 +2,4 @@ ask: Where does a read get the data of another context?
 answer: From a read model on the connection of the context that serves the read, recomputed from source events; never from a join across contexts. Its
   table is a migration of `db/migrations/` with an entity, like any other.
 held: [ "projection-shape: R162" ]
-see: [ BE-PERSISTENCE-11 ]
+see: [ code/be/persistence/context ]

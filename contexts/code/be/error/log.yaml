@@ -8,4 +8,4 @@ rows:
     then: in the base class of the handler (`platform/cqrs`, `platform/jobs`), which throws it on
 why: A failure logged at every layer it crosses, or a refusal logged as an error, buries the one line an alert should fire on.
 held: [ "no-domain-error-logged: R40", "catch-must-account: R40, refuses a catch that logs and throws outside the places above" ]
-see: [ code/be/error/client-answer, BE-LOGGING-1 ]
+see: [ code/be/error/client-answer, code/be/logging/port ]

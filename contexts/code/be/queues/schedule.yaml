@@ -16,4 +16,4 @@ held:
     "deploy-scan: R250",
     "infra-import-owner: R90"
   ]
-see: [ BE-CLI-1, code/be/jobs/dead-letter ]
+see: [ code/be/cli/ops-app, code/be/jobs/dead-letter ]
