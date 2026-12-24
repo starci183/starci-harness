@@ -145,7 +145,7 @@ export interface GraphNode {
 }
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "flows", "hooks", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
+export const CLI_READS = ["contexts", "flows", "hooks", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
