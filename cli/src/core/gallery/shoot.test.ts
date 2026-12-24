@@ -14,7 +14,7 @@ const write = (root: string, rel: string, text: string): void => {
 void test("gallery shoot verb declares optional command and shooter forwarding flags", () => {
     assert.deepEqual(galleryShootVerb.path, ["gallery", "shoot"])
     assert.equal("required" in galleryShootVerb.flags.command, false)
-    for (const flag of ["screens", "member", "widths", "local-web", "out", "port", "ready-url"]) {
+    for (const flag of ["screens", "shapes", "skeletons", "member", "widths", "local-web", "out", "port", "ready-url"]) {
         assert.ok(flag in galleryShootVerb.flags, flag)
     }
 })
@@ -71,6 +71,24 @@ void test("buildShootArgv resolves @starci/gallery/shooter-cli from gallery/node
             "--json",
             "shots.json",
         ])
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("buildShootArgv shoots the shapes of a gallery: every one, or those the filters name, and their skeletons on request", () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-shoot-shapes-"))
+    try {
+        write(root, "gallery/shoot.json", JSON.stringify({ schema: "starci/gallery-shoot-config", base: "http://localhost:3000" }))
+        write(root, "gallery/node_modules/@starci/gallery/dist/shooter/cli.js", "// cli\n")
+        const shapesOf = (options: { shapes?: string; skeletons?: boolean }): readonly string[] => buildShootArgv(root, { command: [], ...options }).slice(2)
+        assert.deepEqual(shapesOf({ shapes: "all" }), ["--shapes"])
+        assert.deepEqual(shapesOf({ shapes: "blocks, pages/Orders/empty" }), ["--shapes", "blocks", "pages/Orders/empty"])
+        assert.deepEqual(shapesOf({ shapes: "blocks/OrderCard", skeletons: true }), ["--shapes", "--skeletons", "blocks/OrderCard"])
+        assert.throws(() => shapesOf({ shapes: "--json" }), /--shapes takes all or/u)
+        assert.throws(() => shapesOf({ shapes: " , " }), /--shapes takes all or/u)
+        assert.throws(() => shapesOf({ skeletons: true }), /--skeletons goes with --shapes/u)
+        assert.throws(() => buildShootArgv(root, { command: [], shapes: "all", screens: "site" }), /one of --shapes and --screens/u)
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
