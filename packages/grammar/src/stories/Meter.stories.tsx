@@ -1,14 +1,22 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react';
 import * as G from '../common/index.js';
 
-/**
- * A measure that spends no accent: `Meter tone="foreground"` and `Progress tone="foreground"` fill with HeroUI's `--foreground` text
- * colour on the default track, so a usage quota stands beside a screen's one commit without a second red mass (ACCENT-6).
- * `tone="neutral"` keeps the accent fill (ACCENT-4); the role and the `aria-value*` of both are unchanged.
- */
-const meta: Meta = { title: 'Meter foreground fill (0.37.38)', parameters: { grammar: { bleed: false } } };
+const meta: Meta = { title: 'Catalog/Meter' };
 export default meta;
+
 type Story = StoryObj;
+
+/** The quiet reading: label and value muted, 12 regular; the default keeps the foreground label at 14 medium. */
+export const QuietMeter: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Meter label="Storage" valueLabel="3.2 of 5 GB" value={64} />
+      <G.Meter label="Credit this month" valueLabel="7,200 / 10,000" value={72} labelTone="muted" tone="foreground" size="sm" />
+    </G.Stack>
+  ),
+};
+
+QuietMeter.parameters = { ...{ layout: 'padded' }, ...QuietMeter.parameters };
 
 const render = () => (
   <div style={{ display: 'grid', gap: 'var(--grammar-section-gap)', maxInlineSize: 420 }}>
@@ -31,3 +39,7 @@ export const Dark: Story = {
   globals: { grammarTheme: 'dark' },
   render,
 };
+
+Light.parameters = { ...{ grammar: { bleed: false } }, ...Light.parameters };
+
+Dark.parameters = { ...{ grammar: { bleed: false } }, ...Dark.parameters };

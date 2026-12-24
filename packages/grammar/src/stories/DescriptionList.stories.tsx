@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
+import { BookGlyph } from './fixtures.js';
+import { UserGlyph } from './fixtures.js';
 
 const meta: Meta = { title: "Compositions/Description list" }
 export default meta
@@ -35,3 +37,30 @@ export const States: Story = {
         </Matrix>
     ),
 }
+
+/** (5) A page head whose facts lead with who they name: the agent's and the owner's avatars, an account fact with its glyph. */
+export const HeadFactsWithAvatars: Story = {
+  render: () => (
+    <G.Page
+      header={{
+        breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'flows', label: 'Luồng', href: '#flows' }, { id: 'flow', label: 'Chăm khách mới' }] },
+        title: 'Chăm khách mới',
+        mark: <G.IconTile size="head" source={BookGlyph} activity="running" />,
+        meta: (
+          <G.DescriptionList
+            items={[
+              { id: 'agent', term: 'Agent', lead: { avatar: { name: 'Lan', kind: 'agent' } }, description: <G.Link href="#agent">Lan</G.Link> },
+              { id: 'accounts', term: 'Tài khoản', lead: { icon: UserGlyph }, description: 'Zalo OA · Gmail' },
+              { id: 'owner', term: 'Phụ trách', lead: { avatar: { name: 'Mai Hiền' } }, description: 'Mai Hiền +2' },
+            ]}
+          />
+        ),
+        status: <G.Text role="caption" tone="success">Đang bật</G.Text>,
+      }}
+    >
+      <G.Text tone="muted">Nội dung trang.</G.Text>
+    </G.Page>
+  ),
+};
+
+HeadFactsWithAvatars.parameters = { ...{ layout: 'padded' }, ...HeadFactsWithAvatars.parameters };

@@ -20,3 +20,21 @@ export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <Scene /> };
 export const OffsetPopLight: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <Scene /> };
 export const OffsetPopDark: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'dark' }, render: () => <Scene /> };
+
+const ROWS = Array.from({ length: 3 }, (_, i) => ({ id: `r${i}`, title: `Platform ${i + 1}`, description: '0/3 items proven', href: `#r${i}` }));
+
+export const ProgressAsRowControl: Story = {
+  name: 'Progress as a row control',
+  render: () => (
+    <div data-host style={{ inlineSize: 390 }}>
+      <G.Section
+        kind="list"
+        title="Milestone"
+        items={ROWS.map((row, i) => ({ ...row, control: <G.Progress label={`Progress ${row.title}`} value={(i + 1) * 30} /> }))}
+        empty={<G.EmptyNotice message="Empty" />}
+      />
+    </div>
+  ),
+};
+
+ProgressAsRowControl.parameters = { ...{ grammar: { bleed: false } }, ...ProgressAsRowControl.parameters };

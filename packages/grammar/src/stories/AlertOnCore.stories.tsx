@@ -56,3 +56,34 @@ export const OnEveryCard: Story = {
     await expect(inner === null ? '' : getComputedStyle(inner).boxShadow).toBe('none');
   },
 };
+
+export const AlertHostGround: Story = {
+  render: () => (
+    <G.Stack gap="row">
+      <G.Alert
+        tone="informative"
+        title="Workspace sync ready"
+        description="Review the updated billing rules before publishing."
+        action={{ label: 'Review changes', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="affirmative"
+        title="Deployment live"
+        description="All health checks passed on production."
+        action={{ label: 'Open release', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="cautionary"
+        title="API key expiring"
+        description="Rotate the webhook secret within 7 days."
+        action={{ label: 'Rotate key', onAction: () => undefined }}
+      />
+      <G.Alert
+        tone="negative"
+        title="Sync paused"
+        description="The upstream token was revoked."
+        action={{ label: 'Disconnect', isDestructive: true, onAction: () => undefined }}
+      />
+    </G.Stack>
+  ),
+};

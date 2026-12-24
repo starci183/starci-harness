@@ -54,3 +54,25 @@ export const Loading: Story = {
     </Matrix>
   ),
 };
+
+/** (4) The dashed trailing add control inside TagGroup (`onAdd` + `addLabel`), after items or alone; disabled and pending. */
+export const TagGroupAdd: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.TagGroup
+        label="Cách bắt đầu"
+        size="sm"
+        items={[{ id: 'manual', label: 'Bấm chạy' }, { id: 'cron', label: 'Mỗi sáng 8:00' }]}
+        onAdd={noop}
+        addLabel="Thêm cách bắt đầu"
+      />
+      <G.Cluster gap="inline" align="center">
+        <G.TagGroup label="Trigger tự động" items={[]} onAdd={noop} addLabel="Thêm trigger tự động" />
+        <G.TagGroup label="Cách bắt đầu (khoá)" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" isAddDisabled />
+        <G.TagGroup label="Cách bắt đầu (đang tải)" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" isAddPending />
+      </G.Cluster>
+    </G.Stack>
+  ),
+};
+
+TagGroupAdd.parameters = { ...{ layout: 'padded' }, ...TagGroupAdd.parameters };

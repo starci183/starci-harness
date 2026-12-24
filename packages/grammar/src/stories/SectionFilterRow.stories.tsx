@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
+import { BookGlyph } from './fixtures.js';
+import { expect } from 'storybook/test';
 
 /**
  * A section's filter row (0.43.1): `Tabs kind="filter"`, a `SearchField` and two `Select`s share ONE flat wrapping row, the controls on one
@@ -113,3 +115,78 @@ export const FieldSelects: Story = {
     </G.Page>
   ),
 };
+
+const noopFilter = (): void => undefined;
+
+export const FilterSelectAndRowParts: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Section
+        kind="list"
+        title="Invoices"
+        empty={<G.EmptyNotice message="No invoices" />}
+        filter={
+          <G.Select
+            name="status"
+            label="Status"
+            appearance="compact"
+            value="all"
+            onValueChange={noopFilter}
+            options={[
+              { id: 'all', label: 'All statuses' },
+              { id: 'paid', label: 'Paid' },
+            ]}
+          />
+        }
+        items={[
+          {
+            id: 'inv-1',
+            title: 'Invoice #2041',
+            description: 'Minh Coffee Roasters',
+            leading: { icon: BookGlyph },
+            badges: [{ label: 'Paid', tone: 'success' }],
+            menu: {
+              label: 'Invoice actions',
+              entries: [{ id: 'open', label: 'Open invoice', onAction: noopFilter }],
+            },
+          },
+        ]}
+      />
+
+      <G.Section
+        kind="list"
+        title="Loading invoices"
+        empty={<G.EmptyNotice message="No invoices" />}
+        isLoading
+        items={[
+          {
+            id: 'inv-load',
+            title: 'Invoice #2042',
+            description: 'Loading row',
+            leading: { icon: BookGlyph },
+            badges: [{ label: 'Paid', tone: 'success' }],
+          },
+        ]}
+      />
+    </G.Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const filterSelect = canvasElement.querySelector('[data-component="Select"][data-grammar-in-section-filter="true"]');
+    expect(filterSelect).not.toBeNull();
+    const trigger = filterSelect?.querySelector('.starci-core-select-trigger');
+    expect(trigger).not.toBeNull();
+    if (trigger !== null && trigger !== undefined) {
+      expect(getComputedStyle(trigger).whiteSpace).toBe('nowrap');
+    }
+
+    const rowHost = canvasElement.querySelector('li[data-component="ListRow"][data-grammar-row-more-host="true"]');
+    expect(rowHost).not.toBeNull();
+
+    const skeletonFull = canvasElement.querySelectorAll('.starci-core-list-row[data-grammar-skeleton="true"] .starci-core-skeleton[data-radius="full"]');
+    expect(skeletonFull.length).toBe(1);
+    // A badge whose words are known loads as its own ready box; only a wordless one is a bone.
+    expect(canvasElement.querySelectorAll('.starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-badges .starci-core-skeleton-placeholder').length).toBe(1);
+  },
+};
+
+FilterSelectAndRowParts.parameters = { ...{ layout: 'padded', grammar: { catalog: true } }, ...FilterSelectAndRowParts.parameters };

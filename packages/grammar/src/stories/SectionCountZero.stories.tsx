@@ -16,3 +16,18 @@ export const ZeroCount: Story = {
     </div>
   ),
 };
+
+const ROWS = Array.from({ length: 3 }, (_, i) => ({ id: `r${i}`, title: `Platform ${i + 1}`, description: '0/3 items proven', href: `#r${i}` }));
+
+export const LabelWithCountAt390: Story = {
+  name: 'Label with count or fact at 390',
+  render: () => (
+    <div data-host style={{ inlineSize: 390, display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <G.Section kind="list" title="Milestone" count={11} items={ROWS} empty={<G.EmptyNotice message="Empty" />} />
+      <G.Section kind="list" title="Your projects" fact="2 running" items={ROWS} empty={<G.EmptyNotice message="Empty" />} />
+      <G.Section kind="list" title="A very long group name to test truncating text at a narrow width" count={3} items={ROWS} empty={<G.EmptyNotice message="Empty" />} />
+    </div>
+  ),
+};
+
+LabelWithCountAt390.parameters = { ...{ grammar: { bleed: false } }, ...LabelWithCountAt390.parameters };

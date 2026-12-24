@@ -117,7 +117,7 @@ its own tests. A status or an outcome never rides a slot; it takes its named ton
 An `Avatar` with no image draws a generated mark (default) or the name's initials on a plate: `tone="accent"` (the accent soft pair), `tone="solid"` (the solid accent plate, `--accent` with `--accent-foreground`: the brand mark) and `tone="strong"` (the neutral strong plate, `--foreground` with
 `--background`: the signed-in person among the others). Passing `onPress` to `Avatar` wraps it in a circle `PlainPressable` (40px touch target) while keeping `tone` and initials, so the account control of a bar is a strong lettered circle. `IdentityLockup markTone="solid"` draws the brand mark as the solid plate beside the name
 (`accent` stays the soft one). A tone is a fact of the mark (whose it is), never a decoration: one solid plate per screen, the brand's.
-Story `Navigation/Shell gaps (0.46.0)` `AvatarPlates`.
+Story `Catalog/Avatar` `AvatarPlates`.
 
 **The workspace switcher** (a lettered tile, the name and a caret, `:12`, `:216`) is composed, not a Button feature: `DropdownMenu` or `Popover` with an `IdentityLockup` (a lettered mark, the name, a muted line) as its `trigger`, in the bar's `brand` slot. `Button` is not extended: its start slot is the primary's alone and a switcher is not a command.
 A caret on the lockup is not provided (the lockup is drawn with no caret or button chrome); an app that wants one asks for it.

@@ -56,7 +56,7 @@ from the reading start in the underline colour by the share; the fill is the sel
 The app owns the clock (its player's time, a timer) and passes the share as it changes; the Grammar clamps it, eases the fill between two values
 and steps it under reduced motion, where the app also stops advancing on its own. The line is decoration (`aria-hidden`): the player carries its
 state for assistive technology. Underline tabs only (`appearance="primary"` refuses it); it works in a strip that scrolls, the playing tab kept
-in view. Stories `Mobile standard 2 (0.64.65)/Tabs: *`.
+in view. Stories `Navigation/Tabs advance`, `TabsProgress*`.
 
 ## Filter presets as pills
 `Tabs kind="filter" shape="pill"` draws a filter strip as pills on a track. The decision: there is ONE pill look in the grammar, HeroUI's primary variant (the track and the pill) that `appearance="primary"` already draws, so the filter pill reuses that drawing and adds none; `shape` only picks which of the two looks a filter strip wears. The underline stays the default and the answer for tabs of statuses that stay in a table's `Section` filter row; the pill is for a short row of PRESETS (saved views: "All", "Mine", "Overdue") where choosing reads as picking a view. What a filter strip has stays (a `count` chip per tab, `isAttention`, the sideways scroll with the selected tab always visible, never a "+n" fold); what the pill has stays (no line under it). `appearance="primary"` is still the mode or period switch of two to four options with no count and no destination (R380); `shape="pill"` needs `kind="filter"` (a development error otherwise). Story `Navigation & Data/Filter pills (0.46.2)`.

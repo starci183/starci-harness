@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
+import { CardKeyboard } from '../core/composite/CardKeyboard/index.js';
 
 /**
  * THE CARD KEYBOARD (0.64.16, `CardKeyboard`, drawn by `MessageBubble content="card"` from its `keyboard` and `replyKeyboard` data).
@@ -206,5 +207,42 @@ export const Narrow: Story = {
       />
       <CardWithInput />
     </Thread>
+  ),
+};
+
+export const CardKeyboardHostGround: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.SurfaceCard>
+        <G.Stack gap="row">
+          <G.Heading level={3}>Approval request</G.Heading>
+          <G.Text tone="muted">Send revised quotation to customer?</G.Text>
+        </G.Stack>
+        <CardKeyboard
+          kind="rows"
+          label="Approval actions"
+          rows={[
+            [
+              { id: 'approve', label: 'Approve', kind: 'primary', onPress: () => undefined },
+              { id: 'reject', label: 'Reject', kind: 'danger', onPress: () => undefined },
+            ],
+            [{ id: 'later', label: 'Review later', kind: 'plain', onPress: () => undefined }],
+          ]}
+        />
+      </G.SurfaceCard>
+      <G.SurfaceCard>
+        <G.Stack gap="row">
+          <G.Heading level={3}>Pick a channel</G.Heading>
+        </G.Stack>
+        <CardKeyboard
+          kind="list"
+          label="Channel choices"
+          keys={[
+            { id: 'zalo', label: 'Zalo OA', meta: 'Connected', onPress: () => undefined },
+            { id: 'email', label: 'Support email', meta: '2 pending', onPress: () => undefined },
+          ]}
+        />
+      </G.SurfaceCard>
+    </G.Stack>
   ),
 };

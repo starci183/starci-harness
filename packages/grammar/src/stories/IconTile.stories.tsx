@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
 import { Matrix, SettingsGlyph, State, UserGlyph } from "./fixtures.js"
+import type { SVGProps } from 'react';
+import { noop } from './fixtures.js';
 
 const meta: Meta = { title: "Leaves/IconTile" }
 export default meta
@@ -58,3 +60,41 @@ export const Loading: Story = {
         </Matrix>
     ),
 }
+
+/** A play triangle drawn on its optical centre, as a run's resume command is. */
+const PlayGlyph = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M7 4.5v15l12.5-7.5z" />
+  </svg>
+);
+
+const PauseGlyph = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M8 5v14M16 5v14" />
+  </svg>
+);
+
+/** (1) The glyph on the exact centre of every round tile (20 `item`, 40 `row`, 48 `head`, a subject tile running) and every round button (32, 40, 48). */
+export const CentredGlyphs: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Cluster gap="section" align="center">
+        <G.IconTile size="item" source={PlayGlyph} />
+        <G.IconTile size="row" source={PlayGlyph} />
+        <G.IconTile size="head" source={PlayGlyph} />
+        <G.IconTile size="head" source={PlayGlyph} activity="running" />
+        <G.IconTile size="row" step={7} />
+        <G.IconTile state="done" />
+      </G.Cluster>
+      <G.Cluster gap="section" align="center">
+        <G.IconButton label="Chạy lại" source={PlayGlyph} onPress={noop} />
+        <G.IconButton size="md" label="Chạy lại" source={PlayGlyph} onPress={noop} />
+        <G.IconButton size="lg" label="Chạy lại" source={PlayGlyph} onPress={noop} />
+        <G.IconButton label="Tạm dừng" source={PauseGlyph} onPress={noop} />
+        <G.Avatar size="sm" name="Mai Hiền" />
+      </G.Cluster>
+    </G.Stack>
+  ),
+};
+
+CentredGlyphs.parameters = { ...{ layout: 'padded' }, ...CentredGlyphs.parameters };

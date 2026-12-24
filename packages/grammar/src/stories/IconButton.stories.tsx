@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { BellGlyph, Matrix, SettingsGlyph, State, TrashGlyph, noop } from './fixtures.js';
+import { LanguageGlyph } from './fixtures.js';
 
 const meta: Meta = {
   title: 'Self/IconButton',
@@ -38,5 +39,19 @@ export const Loading: Story = {
         <G.IconButton variant="primary" source={SettingsGlyph} label="Settings" isLoading />
       </State>
     </Matrix>
+  ),
+};
+
+export const HeaderBandIconButtons: Story = {
+  render: () => (
+    <G.TopBar
+      brand={<G.Text role="label.item">NIVO Console</G.Text>}
+      actions={
+        <G.Cluster gap="inline">
+          <G.IconButton variant="border" source={LanguageGlyph} label="Language" onPress={() => undefined} />
+          <G.IconButton variant="border" source={SettingsGlyph} label="Settings" onPress={() => undefined} />
+        </G.Cluster>
+      }
+    />
   ),
 };

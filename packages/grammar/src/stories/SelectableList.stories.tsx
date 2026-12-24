@@ -1,13 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import * as G from '../common/index.js';
 
-/**
- * THE TABLE'S THREE ADDITIONS (0.46.2). `totals` is a row after the last row, its figures in the cells of their own columns and sticky at the foot of the scroll region over the
- * footer; a row `groundTone` paints the whole row with its tone's soft pair beside the 2px `edgeTone` bar; and on a phone list a long press on a row starts selecting.
- */
-const meta: Meta = { title: 'Surfaces/Table totals, row ground and phone selection (0.46.2)', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Catalog/SelectableList' };
 export default meta;
+
 type Story = StoryObj;
 
 type Invoice = G.DataTableRow & { readonly customer: string; readonly status: string; readonly due: string; readonly amount: number; readonly paid: number };
@@ -41,52 +38,6 @@ const cell = (row: Invoice, columnId: string): string => {
     case 'amount': return money(row.amount);
     default: return money(row.paid);
   }
-};
-
-const TOTALS: G.DataTableTotals = {
-  label: 'Total',
-  values: { amount: money(INVOICES.reduce((sum, row) => sum + row.amount, 0)), paid: money(INVOICES.reduce((sum, row) => sum + row.paid, 0)) },
-};
-
-const Footer = () => (
-  <G.Pagination label="Invoice pages" page={1} pageCount={3} onPageChange={() => undefined} previousLabel="Previous" nextLabel="Next" pageLabel={(n) => `Page ${n}`} summary="1-8 of 21 invoices" />
-);
-
-/**
- * A bounded table: the rows scroll in a 15rem body, the totals row stays at the foot of that body over the pager, and each figure stands under its own column (the right edges
- * match the rows'). At 390 the table is the phone list and the totals are its last item, each figure named by its column.
- */
-export const Totals: Story = {
-  render: () => (
-    <div style={{ maxInlineSize: '64rem' }}>
-      <G.Section title="Invoices" count={21}>
-        <G.DataTable<Invoice> label="Invoices" columns={COLUMNS} rows={INVOICES} renderCell={cell} totals={TOTALS} maxBlockSize="15rem" stickyHeader footer={<Footer />} emptyContent="No invoices." />
-      </G.Section>
-    </div>
-  ),
-};
-
-/** Totals in a table as tall as its rows, and the states that draw none: loading, an error and an empty table keep the totals out. */
-export const TotalsStates: Story = {
-  render: () => (
-    <div style={{ maxInlineSize: '64rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <G.DataTable<Invoice> label="Ready" columns={COLUMNS} rows={INVOICES.slice(0, 3)} renderCell={cell} totals={TOTALS} emptyContent="No invoices." />
-      <G.DataTable<Invoice> label="Loading" columns={COLUMNS} rows={INVOICES.slice(0, 3)} renderCell={cell} totals={TOTALS} isLoading emptyContent="No invoices." />
-      <G.DataTable<Invoice> label="Empty" columns={COLUMNS} rows={[]} renderCell={cell} totals={TOTALS} emptyContent="No invoices." />
-    </div>
-  ),
-};
-
-/**
- * A row `groundTone` is the whole row in its tone's soft pair, beside the `edgeTone` bar (the overdue row draws both). The status stays a word in its cell. A plain row stays
- * unpainted. At 390 the phone list rows draw the same ground.
- */
-export const RowGround: Story = {
-  render: () => (
-    <div style={{ maxInlineSize: '64rem' }}>
-      <G.DataTable<Invoice> label="Invoices by status" columns={COLUMNS} rows={INVOICES.slice(0, 6)} renderCell={cell} emptyContent="No invoices." />
-    </div>
-  ),
 };
 
 const SelectableList = () => {
@@ -148,3 +99,5 @@ export const LongPressSelects: Story = {
     press(rows[4] as HTMLElement, 'pointerup');
   },
 };
+
+LongPressSelects.parameters = { ...{ layout: 'padded' }, ...LongPressSelects.parameters };

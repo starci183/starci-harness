@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
 import { BookGlyph, HomeGlyph, Matrix, State } from "./fixtures.js"
+import { waitFor } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 /** The toolbar applies the selected family's root and packaged stylesheet to every description slot. */
 const meta: Meta = { title: "Navigation & Data/Item descriptions" }
@@ -63,3 +65,50 @@ export const Select: Story = {
         </Matrix>
     ),
 }
+
+const NOTHING = () => undefined;
+
+const COPY_ROWS = [
+  { id: 'queue', title: 'Trong hàng đợi ôn', description: 'Bỏ ra thì thẻ của bộ này ngừng đến mỗi ngày. Lịch ôn đã có vẫn được giữ, thêm lại sau là nối tiếp.', action: { label: 'Bỏ khỏi hàng đợi', press: NOTHING } },
+  { id: 'claim', title: 'Khoá phân tán với Redis', description: '5 bài Accepted, chưa nhận kinh nghiệm', action: { label: 'Nhận kinh nghiệm', press: NOTHING } },
+  { id: 'near', title: 'Lịch ôn', description: 'Mỗi sáng lúc 7 giờ', action: { label: 'Đổi giờ', press: NOTHING } },
+  { id: 'short', title: 'Tài khoản chính', description: 'Khách nhắn vào đây thì agent trả lời thay bạn', action: { label: 'Sửa', press: NOTHING } },
+  { id: 'bare', title: 'Tên hiển thị', action: { label: 'Đổi tên', press: NOTHING } },
+];
+
+/** The rows of `COPY_ROWS` whose button has room beside its words. */
+const NEAR_ROWS = COPY_ROWS.filter((row) => !['queue', 'claim'].includes(row.id));
+
+/**
+ * The description counts: a button stands beside a title and a description of three lines in all, and under the text when its room would make them longer. One list, one place:
+ * when one row's button goes under its words, every row's does (0.64.119); a list whose buttons all have room keeps them beside.
+ */
+export const LongDescriptionBesideAction: Story = {
+  render: () => (
+    <div data-host style={{ inlineSize: 366, display: 'grid', gap: 24 }}>
+      <G.Section kind="list" layout="settings" title="Settings" items={COPY_ROWS} empty={null} />
+      <G.Section kind="list" title="Rows" items={COPY_ROWS} empty={null} />
+      <div data-near style={{ display: 'grid', gap: 24 }}>
+        <G.Section kind="list" layout="settings" title="Settings, short" items={NEAR_ROWS} empty={null} />
+        <G.Section kind="list" title="Rows, short" items={NEAR_ROWS} empty={null} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<HTMLElement>('[data-grammar-row-id]')];
+      if (found.length !== (COPY_ROWS.length + NEAR_ROWS.length) * 2) throw new Error('The rows have not drawn');
+      return found;
+    });
+    for (const row of rows) {
+      const copy = row.querySelector('.starci-core-list-row-copy');
+      const button = row.querySelector('.starci-core-button');
+      if (copy === null || button === null) throw new Error('A row without its parts');
+      const isUnder = button.getBoundingClientRect().top >= copy.getBoundingClientRect().bottom;
+      await expect(`${row.dataset.grammarRowId ?? ''}: ${isUnder ? 'under' : 'beside'}`).toBe(`${row.dataset.grammarRowId ?? ''}: ${row.closest('[data-near]') === null ? 'under' : 'beside'}`);
+      if (!isUnder) await expect(copy.getBoundingClientRect().height).toBeLessThanOrEqual(72);
+    }
+  },
+};
+
+LongDescriptionBesideAction.parameters = { ...{ grammar: { bleed: false } }, ...LongDescriptionBesideAction.parameters };

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { userEvent } from 'storybook/test';
 import * as G from '../common/index.js';
+import { Matrix } from './fixtures.js';
+import { State } from './fixtures.js';
 
 /**
  * A BOARD CARD THAT IS DRAGGED. Each column is one gray lane (0.64.29: the neutral recessed ground, white cards on it, the drop slot and the end band stay white). The card shows its grip (six dots) on hover and focus; while it is dragged it leaves an ORIGIN SLOT (a dashed, emptied place) where it stood and
@@ -181,3 +183,50 @@ export const Loading: Story = {
     />
   ),
 };
+
+const boardColumns: readonly G.BoardColumn[] = [
+  {
+    id: 'new',
+    title: 'Mới tiếp nhận',
+    count: 2,
+    empty: 'Chưa có yêu cầu mới',
+    items: [
+      { id: 'c1', title: 'Nguyễn Minh Anh — Tư vấn gói Scale', description: 'Yêu cầu báo giá cho 15 nhân sự vận hành' },
+      { id: 'c2', title: 'Trần Quốc Bảo — Kết nối Zalo OA', description: 'Cần hỗ trợ xác thực webhook sản phẩm' },
+    ],
+  },
+  {
+    id: 'review',
+    title: 'Chờ phê duyệt',
+    count: 1,
+    empty: 'Không có hồ sơ chờ duyệt',
+    items: [
+      { id: 'c3', title: 'Công ty An Khang — Gia hạn năm', description: 'Đề xuất chiết khấu thanh toán theo quý' },
+    ],
+  },
+];
+
+export const BoardAndDrawerLoading: Story = {
+  render: () => (
+    <Matrix maxWidth={780}>
+      <State label="Board — ready vs loading" direction="column">
+        <G.Stack gap="section">
+          <G.Board label="Quy trình xử lý yêu cầu" columns={boardColumns} />
+          <G.Board label="Quy trình xử lý yêu cầu" columns={boardColumns} isLoading />
+        </G.Stack>
+      </State>
+      <State label="Drawer — loading trigger state" direction="column">
+        <G.Drawer
+          title="Chi tiết hồ sơ khách hàng"
+          description="Thông tin đồng bộ từ kênh chăm sóc"
+          isLoading
+          trigger={<G.Button variant="border">Mở ngăn chi tiết (đang tải)</G.Button>}
+        >
+          <G.Text>Đang tải lịch sử hội thoại và ghi chú vận hành.</G.Text>
+        </G.Drawer>
+      </State>
+    </Matrix>
+  ),
+};
+
+BoardAndDrawerLoading.parameters = { ...{ layout: 'padded' }, ...BoardAndDrawerLoading.parameters };
