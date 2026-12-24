@@ -2304,11 +2304,11 @@
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-nav-item-padding-block); }
 
     /*
-     * The list body only: a list inside a card, a popover, a dialog or a drawer sits on the surface's own padding, and a key-value or suggestions list stays
+     * The list body only: a list inside a card, a popover, a dialog, a drawer or an open table row's detail sits on that ground's own padding, and a key-value or suggestions list stays
      * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding (owner 2026-12-02): its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
-    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
         --_row-fill-reach: var(--grammar-inline-gap);
