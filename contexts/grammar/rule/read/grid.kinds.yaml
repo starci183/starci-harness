@@ -4,7 +4,8 @@ scope: every grammar
 answer: A track layout named by what stands in it, never by a breakpoint or a column count. The DOM and focus order stay the reading order.
 rows:
   - when: "`cards`"
-    then: equal peers; `size="tile"` lowers the track so small peers stand two to a row on a phone, and the controls inside keep their own floors
+    then: equal peers; `size="tile"` lowers the track so small peers stand two to a row on a phone, and the controls inside keep their own floors; a tile grid of bare `Image`s
+      stands three to a row where the host is too narrow
   - when: "`form`"
     then: fields on shared tracks
   - when: "`main-rail`"
