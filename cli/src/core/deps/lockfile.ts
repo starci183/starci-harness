@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { namesThisMachine } from "./local-refs.js"
+import { namesThisMachine } from "../../shared/local-refs.js"
 import { isHarnessPackage } from "./packages.js"
 
 const entrySchema = z.looseObject({ version: z.string().optional(), resolved: z.string().optional(), integrity: z.string().optional() })

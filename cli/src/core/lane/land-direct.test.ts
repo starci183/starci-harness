@@ -236,3 +236,21 @@ void test("a push dev refused because it moved meanwhile (CI's back-merge holds 
     await assert.rejects(landLane({ root: still.lane, lane: "feature", branch: "lane/feature", profile: "app", dir: still.dir, gatedBase: gitIn(still.lane, "rev-parse", "origin/dev"), say: () => undefined }, refused), (error: { code?: string; message?: string }) => error.code === "LANE_LAND_PUSH" && (error.message ?? "").includes('dev did not move'))
     assert.equal(existsSync(landPaths(still.dir).devLock), false)
 })
+
+/** A lockfile whose one harness package comes from `host`. */
+const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+
+void test("a lane whose lockfile installs from the local registry lands with [skip ci] and says why; the same lane with npm's pins lands without it", async (t) => {
+    for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {
+        const { lane, dir, origin } = scratch(t)
+        writeFileSync(join(lane, "package-lock.json"), lockFrom(host))
+        gitIn(lane, "add", ".")
+        gitIn(lane, "commit", "-q", "-m", "pins")
+        const said: string[] = []
+        await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gitIn(lane, "rev-parse", "origin/dev"), say: (line) => said.push(line) }, fakeDeps([]))
+        const message = gitIn(origin, "log", "-1", "--format=%B", "dev")
+        assert.equal(message.includes("[skip ci] package-lock.json: "), skips, message)
+        assert.match(message, /Landed-lane: feature [0-9a-f]{40}$/u)
+        assert.equal(said.some((line) => line.startsWith("[skip ci]: package-lock.json of the landed tree")), skips)
+    }
+})

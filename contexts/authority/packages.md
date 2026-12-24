@@ -68,6 +68,8 @@ The flow, in order:
    references to that registry only, and `DEPS_LOCK_INTEGRITY`, and prints one `dev-local:` note naming them. A push with any other ref
    (main, a release branch, a tag), `release push`, `release cut`, `app release` and a prod deploy pass no dev target and keep refusing:
    a prod cut holds npm versions, so `starci npm install-local --restore` still comes before the release. No environment variable widens it.
+   GitHub's runners cannot reach 127.0.0.1, so CI could only fail at `npm ci`: a landing on dev (a lane, a batch, a hotfix, `starci dev promote`) whose
+   lockfile names a registry of this machine puts `[skip ci]` in its commit, says so and watches no run. The first landing with npm pins runs CI again.
 5. CI publishes to npm once per release train, for prod only ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20); it never gates the
    app's verification nor a lane. At the prod cut the app pins npm versions ONCE: each local pin is bumped to the version npm serves.
 

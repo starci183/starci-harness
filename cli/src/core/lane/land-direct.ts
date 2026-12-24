@@ -12,6 +12,7 @@ import type { DevPublishData } from "../../command/npm/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
 import { commitCacheRecords } from "../landing/lane-generated.js"
+import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
 
 /**
@@ -145,7 +146,8 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 const baseTree = (await gitOut(root, ["rev-parse", `${base}^{tree}`])).out
                 if (tree === baseTree) throw new Refusal("LANE_LAND_EMPTY", `${lane} adds nothing to ${remote} ${base.slice(0, 10)}: it is already on ${into}`)
                 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "")
-                const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", base, "-m", squashMessage(stamp, { lane, branch, sha: laneSha }, into)], root)
+                const message = withSkipCi(squashMessage(stamp, { lane, branch, sha: laneSha }, into), await skipCiOf(root, tree, say))
+                const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", base, "-m", message], root)
                 if (committed.exitCode !== 0) throw new Refusal("LANE_LAND_SQUASH", `git commit-tree: ${committed.stderr.trim()}`)
                 const sha = committed.stdout.trim()
                 say(`squashed ${lane} into ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}; pushing ${into} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)

@@ -1,7 +1,7 @@
 import { posix } from "node:path"
-import { Refusal } from "../../shared/errors.js"
-import { git, nulPaths } from "../../shared/git.js"
-import { inOrder } from "../../shared/sequential.js"
+import { Refusal } from "./errors.js"
+import { git, nulPaths } from "./git.js"
+import { inOrder } from "./sequential.js"
 
 /** The registry every judgement of "what npm serves" asks, whatever the caller's npm configuration or environment says. */
 export const NPMJS_REGISTRY = "https://registry.npmjs.org/"
