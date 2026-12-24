@@ -23,8 +23,8 @@ steps:
       `code/be/queues/proof`"
   - do: "a door open to anybody takes one reason of a closed list (`code/be/api-auth/public-reason`); none fits: ask the owner for a new one before you write the door, and never borrow
       another. A link for somebody without an account is one of the two of `code/be/api-auth/private-link`"
-  - do: "a stored file is removed, by itself or with its row: read first how its key is made and which tables hold it. Another row may still name the same object; then it stays
-      (`code/be/persistence/object-remove`)"
+  - do: "a stored file is removed, by itself or with its row: read first how its key is made and which tables hold it. While another row names the same object it stays; after the last
+      one a job removes it, never a call in the transaction (`code/be/persistence/object-remove`)"
   - do: "an outside provider: read its documentation as it is today before you design, and note the source and the date (`project/work/integration-research`)"
   - do: "a field or an operation that is published goes, gets another name or becomes required: what is there stays beside the new one for one release (`code/be/transport/evolve`), and
       the report names what the next release takes away"

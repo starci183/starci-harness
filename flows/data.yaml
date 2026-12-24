@@ -15,7 +15,7 @@ steps:
       `starci app add table <name>`"
   - do: make the entity map what the migration makes
   - do: "seed data: an entry in the manifest of its level with its file beside it, never in a migration. A row gets another natural key: it is moved before the upsert, and proven on a
-      database that holds the old row (`project/data/seed-natural-key`)"
+      database that holds the old row and something pointing at it (`project/data/seed-natural-key`)"
   - do: "new content of a standard the app pins, or a field it does not carry yet: a stage in the repository of the standard comes first, then the pin moves in the app, by `flows/stack`
       (`project/data/pin-move`)"
   - do: "a long chain to one: the owner first confirms that no database it runs on holds data to keep (`code/be/migration/one-baseline`); then on a rehearsal database, `starci app db
