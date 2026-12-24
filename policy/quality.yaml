@@ -1,6 +1,6 @@
 # The gate tiers and the profiles a project picks from. Policy selects and configures; every gate is code in the CLI
 # (cli/src/core/check), and a gate name the CLI does not implement is refused when this file is read.
-# runtime: run `starci check run` before a push. stepTimeoutSeconds bounds each process.
+# runtime: what is run on the changed packages before a push. stepTimeoutSeconds bounds each process.
 # Secrets and canon check the changed scope. Loosening reads the whole tree.
 # ci: CI runs these on main after the push; nobody waits for them unless an action is listed in requireCi. No tier holds the
 #   integration, e2e and contract specs: they run on a local machine only (contexts/hfs/rules.yaml R12).
@@ -53,7 +53,7 @@ profiles:
     canon: []
     runtime: [secrets, loosening, typecheck, lint]
     ci: [unit, build]
-# Configuration of the CI gates that take any; CI reads it from `starci check run --json` (data.policy.ci).
+# Configuration of the CI gates that take any.
 ci:
   sonar-new-code:
     gate: starci-quality

@@ -1,12 +1,6 @@
 # Named check presets. Each entry describes one primitive check and its arguments.
 schema: starci/check-presets
 presets:
-  check-run-green:
-    summary: the scoped starci check exits 0 having run a step, over the changed packages, or over the tracked files under allowPaths when the task changes nothing
-    behavioural: false
-    check:
-      kind: starci
-      args: [check, run]
   # CI is the critic after the push; a contract waits for it only when its work is the release or the deploy itself.
   ci-green:
     summary: CI of the commit on the remote main is green (starci check ci); for deliver work that ships main

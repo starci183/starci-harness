@@ -1,5 +1,3 @@
-import { checkLintVerb } from "./core/check/lint.js"
-import { checkRunVerb } from "./core/check/run.js"
 import { doctorVerb } from "./core/doctor.js"
 import { explainVerb } from "./core/explain.js"
 import { releaseAffectedVerb } from "./core/release/affected.js"
@@ -122,8 +120,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     versionVerb,
     explainVerb,
     doctorVerb,
-    checkRunVerb,
-    checkLintVerb,
     releasePushVerb,
     releaseCutVerb,
     releasePublishVerb,

@@ -6,7 +6,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import { prepareWorkspace } from "../check/workspace-deps.js"
-import type { StepResult } from "../check/scope.js"
+import type { StepResult } from "../check/workspace-deps.js"
 
 /** What one uat run did: the image, the forwards, the variables handed in (names only), the script's arguments, the evidence it wrote and the script's verdict. */
 interface UatRunData {

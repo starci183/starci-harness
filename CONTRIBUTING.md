@@ -17,8 +17,8 @@ node cli/dist/main.js check secrets
 ```
 
 Which checks you run, and when, is [contexts/authority/](contexts/authority/README.md): a branch runs at most a typecheck
-or lint of the files it touched, the merged batch runs one scoped round (`starci check run` runs the runtime tier of this
-repository's profile, `runtime` in [hfs.json](hfs.json), over the round's diff), and CI the rest. A package under
+or lint of the files it touched, the merged batch runs one scoped round (the typecheck and lint of each package the round's diff
+changed, `starci check secrets` and `starci check loosening`), and CI the rest. A package under
 `packages/` is installed and built inside its own folder ([packages/README.md](packages/README.md) says how, including
 the siblings that must be installed together).
 

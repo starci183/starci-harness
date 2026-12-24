@@ -78,7 +78,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   (a read-only action refuses `--execute`); an unknown verb or flag fails with one message and code. A spelling outside the
   dictionary is unknown, and help is generated from the parser tables, so it cannot drift.
 - **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release push`
-  (the harness repository) and `app release push` (an app); `check lint` and `app check --gate lint` (`check *` judges the
+  (the harness repository) and `app release push` (an app); `check secrets` and `app check --gate secrets` (`check *` judges the
   harness repository and its packages, `app check` a product app); `stack backup` (volumes) and `db dump` (the database);
   `stack prune` (Swarm objects) and `stack retire` (old compose projects), `doctor` and `host status` (host diagnostics).
 - **Which verbs a tree sees.** `locateTree` reads the nearest `hfs.json`. An app sees every verb but the

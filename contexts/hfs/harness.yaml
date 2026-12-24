@@ -116,10 +116,10 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            base-findings.ts, canon.ts, ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, config-extends.ts,
-            esm-dist.test.ts, esm-dist.ts, exceptions.ts, heavy-sites.ts, lint.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts,
-            publish-shape.ts, run.ts, scope.ts, secrets-scan.ts, secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts,
-            sonar-properties.ts, sonar-scope.ts, tree-files.ts, tsconfigs.test.ts, typecheck-incremental.test.ts, workspace-deps.ts
+            ci-evidence.test.ts, ci-evidence.ts, ci.test.ts, ci.ts, cli-pins.ts, code-text.ts, esm-dist.test.ts, esm-dist.ts,
+            exceptions.ts, heavy-sites.ts, loosening-scan.ts, loosening.ts, markers.ts, pins.ts, publish-shape.ts, secrets-scan.ts,
+            secrets.ts, shape-grammar-tests.test.ts, shape-manifest.ts, shape-scan.ts, shape.ts, sonar-properties.ts, sonar-scope.ts,
+            tree-files.ts, tsconfigs.test.ts, workspace-deps.ts
           ]
       - path: cli/src/core/config/
         until: "2027-01-31"
@@ -375,7 +375,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            check-reuse.ts, clean-verify.ts, coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
+            coverage-scope.ts, custody.ts, run-checks.ts, uat-preamble.ts, uat.ts
           ]
       - path: cli/src/core/uat/
         until: "2027-01-31"

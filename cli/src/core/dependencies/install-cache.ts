@@ -288,26 +288,6 @@ ${evidenceTail(cached.run.stdout, cached.run.stderr)}`
     return { status: exitCode === 0 ? "green" : "red", exitCode, detail: `${cached.note}${tail}` }
 }
 
-/**
- * Links the cached install of a lockfile folder `dir` into it when the install cache holds its key (a real node_modules whose
- * every package is a link into the cache, as a clean checkout gets it), without running npm; false on a miss, or when `dir`
- * has no lockfile or already holds a node_modules.
- */
-export const linkCachedInstall = (dir: string): boolean => {
-    assertNotRemoving(dir)
-    if (!existsSync(lockfileOf(dir)) || existsSync(join(dir, "node_modules"))) return false
-    const entry = installCachePath(installKey(dir))
-    if (!existsSync(join(entry, LINKS_FILE))) return false
-    try {
-        fromCache(dir, entry)
-        return true
-    } catch {
-        unlinkInstallLinks(dir)
-        rmSync(join(dir, "node_modules"), { recursive: true, force: true })
-        return false
-    }
-}
-
 const MODULES_DEPTH = 4
 
 /** What a node_modules folder set aside during an install is named after (command/npm/detach.ts): beside it, and never walked as part of the checkout. */

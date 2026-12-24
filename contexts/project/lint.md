@@ -8,16 +8,10 @@ and the laws with their enforcers are [hfs/rules.yaml](../hfs/rules.yaml).
 
 ## Where a check runs
 
-- **Runtime tier**: `starci check run` before a push, scoped to the changed packages below. It widens to every package when the diff touches an app-wide
-  configuration file every side reads (the root paths of the app-root declaration, manifest, lockfile and tool-config
-  slots of [hfs/slots.yaml](../hfs/slots.yaml) and any canon tool's config file, `cli/src/core/check/scope.ts`), so each
-  side's lint config loads and lints its whole package, and such a widened run is judged against the same run at its base,
-  with existing findings recorded separately (`cli/src/core/check/base-findings.ts`). Each package is judged against its workspace
-  dependencies as a consumer sees them: before its typecheck and lint, every dependency in its workspace (npm, yarn or
-  pnpm), transitively and dependencies first, whose manifest entries (`exports`, `main`, `module`, `types`) name a file not on disk is
-  restored from the build cache under its content key or built with its own `build` script. A dependency that cannot be
-  built is red with `CHECK_WORKSPACE_DEP_BUILD_FAILED` naming it, and holds the steps of the packages that import it
-  (`cli/src/core/check/workspace-deps.ts`).
+- **Runtime tier**: before a push, on each package the diff changed: its own typecheck and lint, `starci check secrets` and
+  `starci check loosening`. A change to an app-wide configuration file every side reads (the root paths of the app-root
+  declaration, manifest, lockfile and tool-config slots of [hfs/slots.yaml](../hfs/slots.yaml) and any canon tool's config
+  file) makes it each side's whole package.
 - **CI tier**: after the push, on main. Nobody waits for it unless `requireCi` lists the action.
 - **The app's own scripts**: hooks and CI steps the app wires (format check, stylelint, `starci app check`, green only with zero
   error findings that the branch profile does not report), each under the
@@ -35,15 +29,14 @@ app's (both sides), `lib` and `runtime` carry no canon. A workspace root is neve
 |---|---|---|---|---|
 | gate `secrets` | any | all | runtime (and `release push` on the pushed range) | no credential or unsealed secret in the tree; configured by `policy/security.yaml` |
 | gate `loosening` | any | all | runtime, over the whole tree | no inline disable, ts escape, skipped or focused test, swallowed failure or widened allowlist; exceptions only in `policy/loosening.yaml` |
-| gate `canon` | each changed package | `be`, `fe`, `app` | runtime | the package depends on its stack's canon package for every tool it configures, and the tool's config names it |
-| gate `typecheck` | each changed package with a `tsconfig.json` | all | runtime | the strict flags of `@starci/tsconfig` hold; types compile |
-| gate `lint` | each changed package with an ESLint config | all | runtime, over the changed files | whatever that package's ESLint config enables: the canon below, plus the grammar lint on the front end |
-| `@starci/eslint-canon-be` (enforcer `eslint-be`) | be | `be`, `app` | through `lint` | slot placement, tier direction and imports, naming, typing, persistence and transaction shape, error families, test shape, size budgets; reads [hfs/slots.yaml](../hfs/slots.yaml) |
-| `@starci/eslint-canon-fe` (enforcer `eslint-fe`) | fe | `fe`, `app` | through `lint` | the universal front-end law: slots, imports, function shape, i18n, the one library per concern of [stack/fe.yaml](../stack/fe.yaml), budgets; it names no grammar component |
-| grammar lint (enforcer `eslint-grammar-core`, the kind of every `starci-grammar/` rule; the rules are in `@starci/eslint-grammar-common`, which each grammar's lint package extends) | fe | `fe`, `app` | through `lint`, inside the app's ESLint config | calls to the selected grammar's component API: names, props, variants, sizes, tokens |
-| `@starci/stylelint-canon` (enforcer `stylelint`) | fe CSS | `fe`, `app` | `canon` checks the wiring; stylelint itself runs in the app's scripts | grammar tokens only; brand values only in the brand file |
-| `@starci/prettier-config` | both | `be`, `fe`, `app` | `canon` checks the wiring; the format check runs in the app's scripts | layout of the source text |
-| `@starci/jest-preset` | be | `be`, `app` | `canon` checks the wiring; the unit specs run in CI (`unit`), the world layers on request only, on a local machine (R12) | the unit test kit and its doubles |
+| the package's typecheck | each changed package with a `tsconfig.json` | all | runtime | the strict flags of `@starci/tsconfig` hold; types compile |
+| the package's lint | each changed package with an ESLint config | all | runtime, over the changed files | whatever that package's ESLint config enables: the canon below, plus the grammar lint on the front end |
+| `@starci/eslint-canon-be` (enforcer `eslint-be`) | be | `be`, `app` | through the package's lint | slot placement, tier direction and imports, naming, typing, persistence and transaction shape, error families, test shape, size budgets; reads [hfs/slots.yaml](../hfs/slots.yaml) |
+| `@starci/eslint-canon-fe` (enforcer `eslint-fe`) | fe | `fe`, `app` | through the package's lint | the universal front-end law: slots, imports, function shape, i18n, the one library per concern of [stack/fe.yaml](../stack/fe.yaml), budgets; it names no grammar component |
+| grammar lint (enforcer `eslint-grammar-core`, the kind of every `starci-grammar/` rule; the rules are in `@starci/eslint-grammar-common`, which each grammar's lint package extends) | fe | `fe`, `app` | through the package's lint, inside the app's ESLint config | calls to the selected grammar's component API: names, props, variants, sizes, tokens |
+| `@starci/stylelint-canon` (enforcer `stylelint`) | fe CSS | `fe`, `app` | stylelint itself runs in the app's scripts | grammar tokens only; brand values only in the brand file |
+| `@starci/prettier-config` | both | `be`, `fe`, `app` | the format check runs in the app's scripts | layout of the source text |
+| `@starci/jest-preset` | be | `be`, `app` | the unit specs run in CI (`unit`), the world layers on request only, on a local machine (R12) | the unit test kit and its doubles |
 | app CLI `@starci/hfs` (enforcers `hfs`, `machine`) | the app root and both sides | apps | the app's scripts and CI (`starci app check`) | the tree against the slot manifest, `hfs.json`, generated contracts, catalogs, the import graph |
 | gate `sonar-new-code` (enforcer `sonar`) | each repository | `be`, `fe`, `app` | CI | coverage, duplication (message catalogs excluded from duplication only) and issues of new code |
 | gates `unit`, `build` | each repository | per profile | CI | the unit suite and the build; the integration, e2e and contract specs run in no workflow and only on request (R12, [cicd.md](cicd.md) "Triggers and what runs") |

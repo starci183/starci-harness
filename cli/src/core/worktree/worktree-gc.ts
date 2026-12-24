@@ -2,7 +2,6 @@ import { existsSync, readdirSync, realpathSync, statSync } from "node:fs"
 import { join, relative, resolve, sep } from "node:path"
 import { git, gitCommonDir, isAncestor, mainCheckout, samePath } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { pruneVerifyWorktrees } from "../testing/clean-verify.js"
 import { removeWorktreeFolder } from "../landing/land.js"
 import { openExistingLedger, openCore, projectDir } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
@@ -270,7 +269,5 @@ export const worktreeGc = async (root: string, dryRun: boolean, now = false, sel
         : [...packages, ...(retired(root) ? stateCheckouts(root, listed) : []), ...remnantsUnder(root, listed, now)]
     if (dryRun || (explicit && judged.some((entry) => entry.blocked === true))) return judged.map(reported)
     const done = await inOrder(judged, async (entry) => collect(root, entry, selection, now))
-    if (explicit) return done
-    const verify = (await pruneVerifyWorktrees(root, true)).map((path): GcEntry => ({ path, kind: "orphan", owner: null, due: true, reason: "a clean-verify checkout whose verifier is gone", preserved: null, removed: true, detail: "pruned" }))
-    return [...done, ...verify]
+    return done
 }
