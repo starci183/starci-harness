@@ -1,0 +1,21 @@
+when: "you change what an app runs: a service, a port, a domain, a secret, an environment, a side"
+paths: ["<app>/.starcistacks/**", "<app>/hfs.json"]
+after: []
+guideline:
+  - { know: "what an app may be made of, and how a unit and a remote service are declared for each environment", where: project/stacks, missing: stop }
+  - { know: "what a project is, its sides, and what is chosen once", where: project/shape, missing: stop }
+  - { know: "how a secret is declared, who holds it and who may open it", where: project/secrets, missing: stop }
+  - { know: "how hosts and routes are declared, and which of them the ingress publishes", where: project/ingress, missing: stop }
+  - { know: "which port each role takes, and what the stack does on a developer's machine", where: project/dev-stack, missing: stop }
+  - { know: "which shared services a server offers, and how a unit takes one", where: machine/shared-services, missing: leave }
+  - { know: "what a server watches a unit with, and how the unit asks for it", where: machine/monitoring, missing: leave }
+  - { know: "where each new file may lie", where: hfs, missing: stop }
+steps:
+  - do: "a new app starts with `starci app scaffold <name>`; in one that exists, read `.starcistacks/application-stacks.yaml` and the folder of each unit you change"
+  - do: declare it in `application-stacks.yaml` first, then write the infra files, the runbook and the list of keys of each unit it runs in
+  - do: "a secret: declare its name. Its value is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, which asks for it masked and seals it. A value
+      that dev may make up comes from `starci app secret init --env <dev unit> --execute`"
+  - run: starci app secret audit
+  - run: starci app stack doctor --env <dev unit>
+  - do: name in your report what only the owner can do (a value, a name server, a server) and which unit waits for it; a unit on a server gets the change by the flow `release`
+end: dev
