@@ -1,10 +1,10 @@
 ask: How wide is a card?
 rows:
+- {when: it is the one form with no page round it, then: '`formCompact`'}
+- {when: it is one short object standing alone (an order), then: '`measure="narrow"`; in a chat it is no card but the bubble itself'}
+- {when: 'it is a table, a board, a chart or a grid of peers', then: the full width of the page}
 - when: it holds prose, facts or fields
   then: the form or the reading measure; a label at one edge and its value a thousand away is a row the eye loses
-- {when: 'it is a table, a board, a chart or a grid of peers', then: the full width of the page}
-- {when: it is one short object standing alone (an order), then: '`measure="narrow"`; in a chat it is no card but the bubble itself'}
-- {when: it is the one form with no page round it, then: '`formCompact`'}
 why: A card is an entry to more detail; a wide blank in it says nothing.
 held: [review]
 see: [ui/use/message-bubble/message-bubble.choose.content, ui/structure/width/region-size]

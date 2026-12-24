@@ -9,7 +9,7 @@ rows:
   - row: unknown
     when: no real logo of it is known, neither in the Grammar nor as the owner's own file
     use: none
-    how: "the name alone; never a drawn, traced or generated logo"
+    how: "the name alone; never a drawn, traced or generated logo. Only the account of a channel keeps a mark without it: `ui/use/identity-mark/channel-marks`"
     not: { Avatar: "with no `src` it falls to initials, which read as a person" }
   - row: option
     when: the product is an answer the reader picks (a tool, a provider, a channel), not a view they switch to

@@ -5,6 +5,14 @@ rows:
     when: named stages of one process, and the reader follows which one it is at (read, index, extract, review)
     use: by-grammar
     see: wizard.choose.role
+  - row: goal
+    when: one amount against its limit or its goal, which may go up and down (a quota used, storage left)
+    use: Meter
+    how: "`label`, `value`, `maxValue`, `valueLabel`; `tone=\"foreground\"` beside a main button. A whole of several parts: data-views.choose.view"
+    not: { Progress: "it promises an end, a quota has none", DonutChart: "a ring for one figure, with no parts to weigh" }
+    story: leaves--meter
+    see: data-views.choose.view
+    check: "type: `label` and `value` are required"
   - row: count
     when: a few pieces, counted at a glance, and some are done (3 of 5 papers handed in); which ones is not the question
     use: Progress
@@ -28,14 +36,6 @@ rows:
   - row: one-word
     when: only the present state matters, not the way there
     see: chip.choose.repeat:progress
-  - row: goal
-    when: one amount against its limit or its goal, which may go up and down (a quota used, storage left)
-    use: Meter
-    how: "`label`, `value`, `maxValue`, `valueLabel`; `tone=\"foreground\"` beside a main button. A whole of several parts: data-views.choose.view"
-    not: { Progress: "it promises an end, a quota has none", DonutChart: "a ring for one figure, with no parts to weigh" }
-    story: leaves--meter
-    see: data-views.choose.view
-    check: "type: `label` and `value` are required"
   - row: step-sequence
     when: numbered stages in order that are only read, and nobody stands at any of them (how it works, a repeating cycle)
     use: StepSequence

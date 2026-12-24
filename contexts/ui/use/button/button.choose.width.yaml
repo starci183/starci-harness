@@ -1,11 +1,11 @@
 ask: How wide is a button?
 rows:
-- row: fill
-  when: it submits a form, is the action of a sign-in panel, or is the only action of a bar on a phone
-  then: '`width="fill"`; its row holds no other control'
 - row: fill-narrow
   when: it submits, hugs its label on a desk and fills a phone (a booking card, a public form)
   then: '`width="fill-narrow"`'
+- row: fill
+  when: it submits a form, is the action of a sign-in panel, or is the only action of a bar on a phone
+  then: '`width="fill"`; its row holds no other control'
 - row: wrap
   when: its label is not the app's own short copy and may outgrow its container, as a reply that carries somebody's sentence
   then: '`width="wrap"`; never `fill` against a long one, since that stretches the short ones too'

@@ -1,12 +1,12 @@
 ask: How is a provider or a channel marked?
 rows:
-- when: it is a provider or channel
-  then: its real logo, `Avatar mark={{ logo }}`, never initials ("ZA"); with no `logo` the mark draws the generic channel glyph; a brand colour goes as `color` with
-    `ink`
-- when: the providers a workspace or agent uses
-  then: 'an `AvatarGroup` of `kind: "logo"` items at the row''s size, `max={4}` (three then "+N")'
+- {when: a broken account, then: an item with `tone="danger"`}
 - when: a customer's channel
   then: '`Avatar channel="messenger"`, a badge on the person, never in place of their image or initials; `channelLabel` names it'
-- {when: a broken account, then: an item with `tone="danger"`}
+- when: the providers a workspace or agent uses
+  then: 'an `AvatarGroup` of `kind: "logo"` items at the row''s size, `max={4}` (three then "+N")'
+- when: any other provider or channel
+  then: its real logo, `Avatar mark={{ logo }}`, never initials ("ZA"); with no `logo` the mark draws the generic channel glyph; a brand colour goes as `color` with
+    `ink`
 held: [review]
 see: [grammar/rule/recognise/avatar.group]

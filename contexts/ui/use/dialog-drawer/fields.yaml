@@ -1,7 +1,7 @@
 ask: How many fields may an overlay hold?
 rows:
+- {when: it is a large form, then: 'none: a page'}
 - {when: up to five, then: a `Dialog`}
 - {when: more, then: a `Drawer`}
-- {when: it is a large form, then: 'none: a page'}
 held: [review]
 see: [ui/structure/fold/place-of-a-part]
