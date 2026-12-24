@@ -46,11 +46,11 @@ const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<stri
 
 /**
  * Regenerates the generated contexts files of the harness worktree `root` with its own CLI and commits those that changed (only them: nothing else in the tree is staged).
- * A tree that is no harness (no contexts/hfs/slots.yaml) is left alone. Refuses LANE_GATE_GENERATED when that CLI
+ * A tree that is no harness (no contexts/hfs/slot) is left alone. Refuses LANE_GATE_GENERATED when that CLI
  * does not build or write, or the commit fails.
  */
 export const commitGenerated = async (root: string, say: (line: string) => void = () => undefined, run: StepRunner = runStep): Promise<GeneratedCommit> => {
-    if (!existsSync(join(root, "contexts", "hfs", "slots.yaml"))) return { files: [] }
+    if (!existsSync(join(root, "contexts", "hfs", "slot"))) return { files: [] }
     const files = await regenerateWithOwnCli(root, run)
     if (files.length === 0) return { files }
     const added = await captureGit(["add", "--", ...files], root)

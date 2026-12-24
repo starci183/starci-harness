@@ -206,7 +206,8 @@ export { HfsSlotsError } from './slot-errors.mjs';
 export { loadRuleCatalog };
 export { rules } from './rule-catalog.mjs';
 export { APP_SCOPE };
-const HFS_MANIFEST_FILE = 'knowledge/hfs/slots.yaml';
+/** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
+const HFS_MANIFEST_FILE = 'knowledge/hfs/slots.json';
 /** The manifest of kind runtime: the standard tree of the StarCi runtime repository (judged by scripts/hfs/runtime-check.mjs). */
 export const RUNTIME_MANIFEST_FILE = 'knowledge/hfs/runtime-slots.yaml';
 export const HFS_DECLARATION_FILE = 'hfs.json';
@@ -237,7 +238,7 @@ export function appRelativeMessages(side: string, sideRoot: string): (message: s
 
 /**
  * The parsed and validated manifest. `text` (or `file`, or `root`) selects the source; the default is the runtime's own
- * knowledge/hfs/slots.yaml. A manifest that fails its shape or a semantic rule is refused whole (HFS_MANIFEST_INVALID).
+ * knowledge/hfs/slots.json. A manifest that fails its shape or a semantic rule is refused whole (HFS_MANIFEST_INVALID).
  */
 export function loadSlotManifest({ root = skillRoot, file = path.join(root, HFS_MANIFEST_FILE), text }: { root?: string | undefined; file?: string | undefined; text?: string | undefined } = {}): SlotManifest {
   let doc: Parsed;

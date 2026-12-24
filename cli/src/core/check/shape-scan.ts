@@ -173,7 +173,7 @@ const slotOf = (root: string, ordered: readonly Compiled[], placing: readonly Co
 }
 
 /**
- * Places every file of the tree in the harness shape (contexts/hfs/harness.yaml). A file that matches a forbidden gate slot is
+ * Places every file of the tree in the harness shape (contexts/hfs/harness-slot). A file that matches a forbidden gate slot is
  * SHAPE_FORBIDDEN; one that matches a forbidden target slot is SHAPE_TARGET unless a dated exception covers it; one no slot
  * holds is SHAPE_UNPLACED; a required slot (or one instance of a per slot) with no file is SHAPE_MISSING. An exception that
  * covers nothing is SHAPE_EXCEPTION_STALE and one past its date SHAPE_EXCEPTION_EXPIRED, so the list only shrinks.

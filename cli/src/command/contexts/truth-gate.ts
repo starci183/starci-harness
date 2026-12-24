@@ -133,14 +133,14 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
 }
 
 /** `see` and the paths in a truth's words name what is there; `held` names a law or a rule only when it exists. */
-const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean, isRule: (id: string) => boolean): TruthFinding[] =>
+const nameFindings = (tree: TruthTree, isThere: (name: string) => boolean): TruthFinding[] =>
     tree.truths.flatMap((truth) => {
         const { doc, file, name } = truth
         const said = JSON.stringify({ ...doc, see: undefined })
         const inText = [...said.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? [])
-        const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one) && !isRule(one))
+        const held = (doc.held ?? []).map((one) => one.split(": ")[0] ?? "").filter((one) => PRINTED_NAME.test(one) && !isThere(one))
         return [
-            ...(doc.see ?? []).filter((one) => !isThere(one) && !isRule(one)).map((one) => `see names ${one}, which is no truth and no file`),
+            ...(doc.see ?? []).filter((one) => !isThere(one)).map((one) => `see names ${one}, which is no truth and no file`),
             ...[...new Set(inText)].filter((one) => !isThere(one)).map((one) => `names ${one}, which is no truth and no file`),
             ...held.map((one) => `held names ${one}, which no file of contexts/ has`),
             ...((doc.see ?? []).includes(name) ? ["see names itself"] : []),
@@ -213,14 +213,13 @@ const readerFindings = (knowledge: string, isThere: (name: string) => boolean): 
         })
 }
 
-/** What the gate needs beside the tree: the commands of this build, and the rules hfs/rules.yaml still holds in one file. */
+/** What the gate needs beside the tree: the commands of this build. */
 export interface TruthContext {
     readonly verbs: readonly AnyVerb[]
-    readonly isRule: (id: string) => boolean
 }
 
 /** Everything wrong with the truths under `knowledge` (contexts/) and with what the harness calls them. */
-export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs, isRule }: TruthContext): TruthFinding[] => {
+export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs }: TruthContext): TruthFinding[] => {
     const isThere = resolver(knowledge, tree)
     return [
         ...tree.faults.map((fault) => finding(fault.file.startsWith("constraints/") ? "constraint" : "truth-form", fault.file, fault.detail)),
@@ -228,7 +227,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { verbs, isRule 
         ...longFindings(tree),
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),
-        ...nameFindings(tree, isThere, isRule),
+        ...nameFindings(tree, isThere),
         ...roleFindings(tree),
         ...lookFindings(tree),
         ...strayFindings(knowledge),

@@ -1,11 +1,11 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
+import { readHarnessShape } from "../../shared/hfs-source.js"
 
 /** Where the harness repository declares its own shape, relative to its root. */
-export const SHAPE_MANIFEST = "contexts/hfs/harness.yaml"
+export const SHAPE_MANIFEST = "contexts/hfs/harness-slot"
 
 /** What a slot says of its paths: one must exist, they may exist, or none may. */
 export const SHAPE_PRESENCE = ["required", "optional", "forbidden"] as const
@@ -73,13 +73,13 @@ const manifestSchema = z.strictObject({
 /** The harness shape manifest as the gate reads it. */
 export type ShapeManifest = z.infer<typeof manifestSchema>
 
-/** Reads and validates `contexts/hfs/harness.yaml` of `root`; refuses a tree without one or with an invalid one. */
+/** Reads and validates `contexts/hfs/harness-slot` of `root`; refuses a tree without one or with an invalid one. */
 export const loadShapeManifest = (root: string): ShapeManifest => {
     const file = join(root, SHAPE_MANIFEST)
     if (!existsSync(file)) {
-        throw new Refusal("SHAPE_MANIFEST_MISSING", `${SHAPE_MANIFEST} is missing: check shape judges the harness repository's own shape (an app's shape is contexts/hfs/slots.yaml, judged by starci app check)`)
+        throw new Refusal("SHAPE_MANIFEST_MISSING", `${SHAPE_MANIFEST} is missing: check shape judges the harness repository's own shape (an app's shape is contexts/hfs/slot, judged by starci app check)`)
     }
-    const parsed = manifestSchema.safeParse(parse(readFileSync(file, "utf8")))
+    const parsed = manifestSchema.safeParse(readHarnessShape(join(root, "contexts")))
     if (!parsed.success) throw new Refusal("SHAPE_MANIFEST_INVALID", `${SHAPE_MANIFEST} is invalid: ${z.prettifyError(parsed.error)}`)
     const seen = new Set<string>()
     for (const slot of parsed.data.slots) {

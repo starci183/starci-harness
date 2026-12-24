@@ -6,7 +6,7 @@ import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
 export interface KnowledgeFinding {
-    readonly kind: "rule-no-doc" | "ui-names-family" | "pick-file" | "dna-id-unknown"
+    readonly kind: "ui-names-family" | "pick-file" | "dna-id-unknown"
     readonly subject: string
     readonly detail: string
 }
@@ -28,22 +28,6 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
 
 /** The knowledge that states what is true now: every file of contexts/ but the index, which is generated. */
 const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name), (path) => path === join(knowledge, "index"))
-
-/** The files that hold the rules and the slots themselves. */
-const isCatalog = (knowledge: string, path: string): boolean => /^hfs\/(?:rules\.yaml|slots\.yaml|rule\/|slot\/)/.test(relative(knowledge, path).replaceAll("\\", "/"))
-
-/**
- * R-doc: every rule of hfs/rules.yaml has a doc, a file of the living knowledge that names it by id. A rule nobody explains is a
- * rule an agent cannot look up. The rules and slots themselves and the generated pages do not count.
- */
-export const judgeRuleDocs = (knowledge: string): KnowledgeFinding[] => {
-    const catalog = object(parse(read(join(knowledge, "hfs", "rules.yaml"))))
-    const ids = list(catalog.rules).map((rule) => text(object(rule).id)).filter((id) => id !== "")
-    const pages = livingKnowledge(knowledge).filter((path) => !isCatalog(knowledge, path)).map(read)
-    const named = new Set<string>()
-    for (const page of pages) for (const match of page.matchAll(/\bR\d{2,3}\b/g)) named.add(match[0])
-    return ids.filter((id) => !named.has(id)).map((id) => ({ kind: "rule-no-doc" as const, subject: id, detail: `${id} is in hfs/rules.yaml and no truth names it: write it under held of the truth whose law it checks (contexts/code/<side>/... or contexts/ui/...)` }))
-}
 
 /** A Markdown page: its path from the knowledge folder and its text. */
 interface Page {

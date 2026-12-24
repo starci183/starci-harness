@@ -10,6 +10,7 @@ const parsed = new Map();
 /** The parsed document of `text`: parsed on the first ask for this text, a structured copy afterwards. Throws what parseYaml throws, every time. */
 // reason: the parsed YAML document is an unvalidated input boundary; each caller narrows what it reads.
 export function parseYamlCached(text: string): any {
-  if (!parsed.has(text)) parsed.set(text, parseYaml(text));
+  // The bundled manifest and catalog are JSON, which JSON.parse reads far faster than the yaml parser does.
+  if (!parsed.has(text)) parsed.set(text, text.startsWith('{') ? JSON.parse(text) : parseYaml(text));
   return structuredClone(parsed.get(text));
 }

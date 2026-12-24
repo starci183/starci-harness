@@ -166,8 +166,6 @@ export const grammarFamilies = (grammar: string): readonly string[] => {
     return parsed.success ? (parsed.data.families ?? []) : []
 }
 
-/** Every file of contexts/ that is yaml and no truth, since code reads it whole and it holds many. */
-const MACHINE_DATA: ReadonlySet<string> = new Set(["hfs/rules.yaml", "hfs/slots.yaml", "hfs/harness.yaml"])
 
 /** Where a truth of the Grammar stands: its kind, or its family and kind. */
 const GRAMMAR_FILE = new RegExp(`^grammar/(?:(${SHARED_KINDS.join("|")})|([^/]+)/(${FAMILY_KINDS.join("|")}))/(?:[^/]+/)?[^/]+\\.yaml$`)
@@ -224,7 +222,6 @@ const hasData = (kind: TruthKind): kind is keyof typeof DATA => kind in DATA
 
 /** Reads one yaml file of a domain by its place. */
 const takeFile = (into: Gathered, domain: Domain, file: string): void => {
-    if (MACHINE_DATA.has(file)) return
     if (posix.basename(file) === "about.yaml") {
         take(into, file, about, (head) => void into.abouts.set(posix.dirname(file), head))
         return
