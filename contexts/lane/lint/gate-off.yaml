@@ -4,6 +4,8 @@ answer: >-
   decision of the app's owner, for a product that is not settled yet; deleting the entry turns the gate on again. An app that declares nothing runs
   every gate.
 rows:
+  - when: a change lands while a gate is off
+    then: "off stops only the judging: what a change owes, the specs among it, is written all the same"
   - when: a gate is turned on again
     then: >-
       the change that deletes its entry runs that gate and mends all it finds, with the flow of those files: a red spec or
