@@ -129,8 +129,7 @@ every button is disabled while `pendingId` is set. An id with no logo draws its 
 the press target (at least 44 on both axes), wrapping when the width runs out. It stands above the `CopyField` that holds the address. An app never builds the row from `IconTile`, `IconButton` and `Text`. Story `Controls/Share targets (0.64.125)`.
 
 ## Icon and size
-A leading icon (`startGlyph`, `startContent`) is for the primary only. The type still refuses a start icon at the deprecated `size="sm"`
-(drop the size). `Alert` and `EmptyNotice` draw every action at the one control size, 40.
+A leading icon (`startGlyph`, `startContent`) is for the primary only. `Alert` and `EmptyNotice` draw every action at the one control size, 40.
 
 ## Rules
 CTA-6..5, ACTION-1..3, ACCENT-6. Lint: `starci-grammar/button-arrow`, `starci-grammar/no-typed-arrow`, `starci-grammar/row-title-link`,

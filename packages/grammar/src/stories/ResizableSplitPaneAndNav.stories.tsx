@@ -268,8 +268,8 @@ export const GroupedAnchorNavWithFooter: Story = {
           ]}
           footer={
             <G.Cluster gap="inline">
-              <G.Button variant="border" size="sm">Copy link</G.Button>
-              <G.Button variant="border" size="sm">Share article</G.Button>
+              <G.Button variant="border">Copy link</G.Button>
+              <G.Button variant="border">Share article</G.Button>
             </G.Cluster>
           }
         />

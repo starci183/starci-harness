@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Removed: `size="sm"` of `Button`, `IconButton` and the fields, `PageHeader`'s `header.subTabs` and `Pane`'s `surface`. Nothing drew differently for them: `sm` rendered as `md`, `subTabs` was row 2 of `header.tabs`, `surface` only set the `content` default `full`.
+  App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
+- Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
+  App follow-up: none unless an app imports the export.
+
 ## 0.64.125 - 2026-12-23
 
 - New: `ShareTargets`, the row of services a link is sent to: each mark (a `logo` or a `source` glyph) on one pale round tile with its name below, a link (`href`) or a command (`onPress`), the whole cell the press target.

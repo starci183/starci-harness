@@ -126,7 +126,7 @@ export const TypographyLoading: Story = onePhase("grammar-typography", "loading"
 /* ------------------------------------------------------------------ actions */
 
 const actions = (): ReadonlyArray<Pair> => [
-    ...(["sm", "md", "lg"] as const).map((size) => ({
+    ...(["md", "lg"] as const).map((size) => ({
         id: `button-${size}`,
         ready: <G.Button size={size} onPress={noop}>Save changes</G.Button>,
         loading: <G.Button size={size} onPress={noop} isLoading>Save changes</G.Button>,
@@ -146,7 +146,7 @@ const actions = (): ReadonlyArray<Pair> => [
         ready: <G.Button href="#docs">Read the docs</G.Button>,
         loading: <G.Button href="#docs" isLoading>Read the docs</G.Button>,
     },
-    ...(["sm", "md", "lg"] as const).map((size) => ({
+    ...(["md", "lg"] as const).map((size) => ({
         id: `icon-button-${size}`,
         ready: <G.IconButton source={BellGlyph} label="Notifications" size={size} onPress={noop} />,
         loading: <G.IconButton source={BellGlyph} label="Notifications" size={size} onPress={noop} isLoading />,

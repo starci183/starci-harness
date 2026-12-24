@@ -134,12 +134,11 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 
 /**
  * ONE field size (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): every single-line field (Input, Select, ComboBox, SearchField,
- * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike. `size` is DEPRECATED and kept only so no app
- * breaks: `"sm"` draws the same 40 field as `"md"`. Drop it from the call site.
+ * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {
-    /** Deprecated (0.64.49): every field is the one control size, 40; `"sm"` renders as `"md"`. Drop it. */
-    readonly size?: "md" | "sm"
+    /** The one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE). */
+    readonly size?: "md"
 }
 
 /** The shared anatomy props every vendor field root gets. */

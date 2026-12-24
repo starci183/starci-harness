@@ -260,13 +260,12 @@ const LabelZoom = ({ threshold, onHidden }: { readonly threshold: number | undef
 
 const ZoomControls = ({ labels, compact, onZoom, onFit }: { readonly labels: KnowledgeGraphLabels; readonly compact: boolean; readonly onZoom: () => void; readonly onFit: () => void }): ReactElement => {
     const flow = useReactFlow()
-    const size = compact ? "sm" : "md"
     return (
         <Panel position="bottom-left" className="starci-graph-zoom-panel">
             <div className="starci-graph-zoom" role="group" aria-label={labels.fit} data-compact={compact ? "true" : "false"}>
-                <IconButton size={size} source={TablerPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
-                <IconButton size={size} source={TablerMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
-                <IconButton size={size} source={TablerArrowsMaximize} label={labels.fit} onPress={onFit} />
+                <IconButton source={TablerPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
+                <IconButton source={TablerMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
+                <IconButton source={TablerArrowsMaximize} label={labels.fit} onPress={onFit} />
             </div>
         </Panel>
     )

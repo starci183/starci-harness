@@ -36,7 +36,6 @@ fill height itself and the tab line is the only line between the tabs and the gr
 What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the page ground
 ([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family ([core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)). A side pane (a list
 column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
-`Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
 Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 

@@ -1043,7 +1043,7 @@
 
     /*
      * There is no compact field step (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
-     * 40, in a form, a toolbar, a list head or a pane head alike. The deprecated `size="sm"` writes no attribute and draws the 40 field.
+     * 40, in a form, a toolbar, a list head or a pane head alike.
      */
 
     @media (prefers-reduced-motion: reduce) {

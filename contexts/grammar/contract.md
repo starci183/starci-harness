@@ -160,7 +160,7 @@ flush to it, with the outline's weight drawn under it).
 ### Button
 
 Button is a command (`onPress`) or a destination (`href`) drawn as a button; the kind decides semantics, the shape
-only paints. Its look is its `variant` (primary, border or danger), its size from the ramp: `sm`, `md`, `lg`, and `control`
+only paints. Its look is its `variant` (primary, border or danger), its size from the ramp: `md`, `lg`, and `control`
 in a bar. `pending` means this control accepted work: label and box unchanged, a second press refused.
 `disabled` means the work cannot start, and its `disabledReason` says why in a tooltip on hover and keyboard focus
 that is also the button's accessible description, since a disabled control is otherwise mute; where no pointer can hover, the
@@ -189,7 +189,7 @@ Tabs switch whole panels; each tab owns its panel. HeroUI's `primary` is a segme
 [tabs.choose.role](../ui/components/tabs.md#choose)). Every label is
 one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two tab rows, written as one tuple
 `Page header.tabs: [views] | [views, filter]` (owner 2026-12-02): row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
-with no full-width line of its own (`header.subTabs` is a deprecated alias of `tabs[1]`; a region set inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
+with no full-width line of its own (a region set inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
 strip's line spans the column under it. The bar lands on the `md` height, which is why Tabs have no size.
 
 Each item accepts `isDisabled`, forwarded to HeroUI's tab: unavailable tabs retain the vendor's disabled semantics,
@@ -222,7 +222,7 @@ border (the line the page tabs stand on), not a region step. Owner: `packages/gr
 
 The second layer is row 2 of the tuple, drawn on the toolbar tier: inside the sticky band, 8 under row 1's line, its compact filter
 tabs (32 high, no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
-above the band's closing hairline; the list follows 8 below that line. `header.subTabs` is a deprecated alias of `tabs[1]`. A level-2 strip never stands loose in the
+above the band's closing hairline; the list follows 8 below that line. A level-2 strip never stands loose in the
 page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a
 `Page`, `Pane` or `PaneSection` outside a header row of its own or, `kind="filter"`, a `Section`'s `filter` row ([list-table](../ui/components/list-table.md) "Filter row").
 
@@ -699,7 +699,7 @@ the band (with or without tabs) or the trail, then the grid attached to the band
 or card, reaching both content edges and the viewport bottom less the grammar's bottom chrome (the page measures the fill box
 itself). `isLoading` passes to the band; the body's blocks own their loading. Every console page states its trail: `header.breadcrumbs`,
 or `breadcrumbs: "root"` for the console's root page, which draws nothing (lint `page-breadcrumbs`). `header.tabs` is the
-tuple of one or two tab rows (`subTabs` its deprecated row 2), see Tabs.
+tuple of one or two tab rows, see Tabs.
 
 ### Section
 

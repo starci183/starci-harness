@@ -8,7 +8,7 @@ import { BellGlyph, Matrix, SettingsGlyph, State, familyScope, noop } from "./fi
 /**
  * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
  * thế, k có button nhỏ hơn"). Every control stands at the field height, 40, side by side: the fields, every Select appearance, the three Button looks,
- * the deprecated `size="sm"` (it renders as the default), the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
+ * the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
  * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story and the law DNA-COMMON-ONE-CONTROL-SIZE.
  */
 const meta: Meta = { title: "Leaves/One control size" }
@@ -57,14 +57,13 @@ const Controls = () => {
                     <G.Select label="Gói" isLabelHidden appearance="compact" options={PLAN} defaultValue="team" />
                 </Row>
             </State>
-            <State label="Button primary, border, danger, the deprecated size sm (renders 40), IconButton, ghost row ..., TagGroup onAdd" direction="column">
+            <State label="Button primary, border, danger, IconButton, ghost row ..., TagGroup onAdd" direction="column">
                 <Row name="buttons">
                     <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
                     <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
                     <G.Button variant="danger" onPress={noop}>Xoá</G.Button>
-                    <G.Button variant="border" size="sm" onPress={noop}>sm (deprecated)</G.Button>
                     <G.IconButton source={BellGlyph} label="Thông báo" />
-                    <G.IconButton source={SettingsGlyph} label="Cài đặt" size="sm" />
+                    <G.IconButton source={SettingsGlyph} label="Cài đặt" />
                     <RowMore label="Thêm thao tác" />
                     <G.TagGroup label="Cách bắt đầu" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" />
                 </Row>

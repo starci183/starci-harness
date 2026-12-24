@@ -210,7 +210,6 @@ const Detail = ({ item, model, props, onPick }: { readonly item: KnowledgeLanesI
                   { className: "starci-knowledge-lanes-detail-action" },
                   h(Button, {
                       variant: "primary",
-                      size: "sm",
                       endArrow: true,
                       onPress: () => {
                           onOpen(item.id)

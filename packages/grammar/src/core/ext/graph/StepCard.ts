@@ -186,7 +186,7 @@ const STEP_CARD_TYPE = {
     description: { size: 12, weight: 400, line: 17, across: 122 },
     kind: { line: 16 },
     badge: { line: 16, gap: 8 },
-    /** The footer row under actions: the 32px ghost icon button (`IconButton size="sm"`). */
+    /** The footer row under actions: the ghost icon button (`IconButton`). */
     actions: { line: 32 },
     gap: 4,
     inset: 8,
@@ -474,7 +474,7 @@ const actionsOf = (actions: readonly StepCardAction[]): ReactElement =>
             onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
         },
         actions.map((action) =>
-            h(IconButton, { key: action.id, source: action.source, label: action.label, variant: "link", size: "sm", onPress: action.onPress, ...(action.isDisabled === true ? { isDisabled: true } : {}) }),
+            h(IconButton, { key: action.id, source: action.source, label: action.label, variant: "link", onPress: action.onPress, ...(action.isDisabled === true ? { isDisabled: true } : {}) }),
         ),
     )
 
