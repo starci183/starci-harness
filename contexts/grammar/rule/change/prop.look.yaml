@@ -1,0 +1,13 @@
+id: prop.look
+ask: How is a prop that names a look said as a fact?
+scope: every grammar
+rows:
+  - { when: '`IconTile plate="none"`', then: "context: the marker it sits in" }
+  - { when: '`Footer groupLabel="strong"`', then: "the Footer decides its label's weight" }
+  - { when: '`Page inset="compact"`', then: '`Page fill="container"` states the fact; the Page picks its inset' }
+  - { when: '`Tabs indicator="progress"`', then: "`Tabs advance={{ every: 6000 }}` states the behaviour; the bar follows" }
+  - { when: '`Hero align="center"`', then: the Hero centres itself when it has no media }
+  - { when: '`IconTile shape="square"`', then: nothing; every tile is round }
+  - { when: "`density`, `ground`, `emphasis` on any component", then: "the host's context, or a fact of the content (`artworkInk`)" }
+held: [review]
+view: { page: update/grammar/README.md, heading: A prop, order: 42 }

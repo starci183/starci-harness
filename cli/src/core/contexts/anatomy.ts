@@ -53,7 +53,7 @@ export const harnessRootOf = (cwd: string): string => {
 const gateNote = (gate: GateVerdict): string => {
     const red = gate.red.map((item) => `${item.code}: ${item.detail}`)
     const planned = gate.planned.length === 0 ? [] : [`planned enforcers only: ${gate.planned.map((rule) => `${rule.id} (${rule.enforcers.join(", ")})`).join("; ")}`]
-    const page = red.length === 0 ? [] : ["the page for mending a rule, its check and its message: contexts/update/harness/change-rule.md"]
+    const page = red.length === 0 ? [] : ["the page for mending a rule, its check and its message: contexts/update/harness/change-rule.yaml"]
     return [...red, ...page, ...planned].map((line) => `\n${line}`).join("")
 }
 

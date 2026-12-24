@@ -15,7 +15,7 @@ One code change, from an open lane to a removed worktree. What may be edited, la
 `starci explain <word>` prints the flags of a command.
 
 1. **Resolve** the harness checkout, its CLI and the repository of the change ([state](../../contexts/harness/state.md)).
-2. **Read** the row of the task in [contexts/README.md](../../contexts/README.md), then the repository's declarations and concepts
+2. **Read** the line of the job in [contexts/index/main.md](../../contexts/index/main.md) and settle what its constraints file lists, then the repository's declarations and concepts
    ([rule 10](../../contexts/harness/rules.md#hard-rules)). A change of the harness also reads [CONTRIBUTING](../../CONTRIBUTING.md) CONTRIB-21; of the Grammar,
    [its update pages](../../contexts/update/grammar/README.md); of a package version an app takes,
    [packages](../../contexts/authority/packages.md); of the CLI, [its structure](../../contexts/harness/cli.md).

@@ -1,0 +1,13 @@
+id: index.machines
+title: Machines
+covers: servers, the services they share, monitoring, charts and images, and this computer
+not: a deploy of an app (Release)
+order: 100
+read:
+  - { under: A server, open: skills/install-vps/SKILL.md, for: "installing or repairing one" }
+  - { under: A server, open: contexts/harness/managed-vps.md, for: "`starci vps`, never raw ssh; open the section" }
+  - { under: A server, open: contexts/project/shared-services.md, for: "one stack per server, an opt-in per unit" }
+  - { under: A server, open: contexts/project/monitoring.md, for: "metrics, logs, alerts" }
+  - { under: A server, open: charts/README.md, for: "Helm charts" }
+  - { under: A server, open: images/README.md, for: "service images" }
+  - { under: This computer, open: contexts/harness/host.md, for: "processes on Windows, Docker and its disk, local services, tools that bite" }

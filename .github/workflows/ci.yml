@@ -143,9 +143,6 @@ jobs:
           - gate: contexts anchors (one place per anchor, no dangling link)
             scope: harness
             run: contexts anchor
-          - gate: contexts search index (cli/dist/contexts-search.json matches the tree)
-            scope: harness
-            run: contexts search
     # publish.yml reads the `repo` gates by this name's prefix.
     name: gate (${{ matrix.scope }}) ${{ matrix.gate }}
     steps:

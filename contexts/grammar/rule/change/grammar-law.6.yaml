@@ -1,0 +1,6 @@
+id: grammar-law.6
+ask: What does a sentence that says "refused" have to name?
+scope: every grammar
+answer: Code that runs, or it says "review" (CONTRIB-8).
+held: [review]
+view: { page: update/grammar/README.md, heading: The Grammar laws, order: 6 }

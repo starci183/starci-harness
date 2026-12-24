@@ -108,7 +108,7 @@ depends on it links there. A component that one grammar lacks keeps its page her
 - **Rules bind what is certain.** One rule never reads two ways. What only an eye can settle stays a question of
   think.md and audit.md, with its reason and examples, and never becomes a fixed answer.
 - **Feedback is fixed at its root, never piles up.** An owner correction becomes a stricter general rule in the rule it
-  corrects or a grammar API that removes the choice ([contexts/README.md](../README.md#feedback-is-fixed-at-its-root)).
+  corrects or a grammar API that removes the choice ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-7).
   It is never a case note beside the rule. Each rule has one place for that correction to land: its own table or its threshold key.
 - **Present tense.** A decision is stated as the rule itself, as the tree is; its history lives in git.
 - **Necessary, not sufficient.** Passing every rule does not ship a page; the owner's review still decides. After a

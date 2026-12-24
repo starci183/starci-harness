@@ -1,0 +1,4 @@
+# The table of contents of contexts/: part/ says what each domain holds. contexts/index/main.md and the pages of part/ are written from part/ and from contexts/constraints/.
+title: Where to find it
+intro: Open the file of your job first, and "any task" before it. It lists what must be settled before you make anything; `contexts/harness/rules.md` rule 7 says how each need ends. Then open the
+  parts of the job, and in a part only what its lines name. No line fits, or a part turns out to be the wrong one; come back here. This table holds no rule.

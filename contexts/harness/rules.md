@@ -39,14 +39,17 @@ These hold for every role and every task. A rule with a gate names it; the other
    the workstation is only the fallback).
 6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by its
    spec, and by a run of the built CLI against a scratch repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-1, CONTRIB-2).
-7. **Look the rule up; never quote it from memory.** Before an answer, a plan or a brief, and again after a context
-   compaction, translate the request into English and look it up as [contexts/README.md](../README.md) "Looking a rule up"
-   says (several phrasings through `starci contexts search --also`, the area's scope and index); open the hit's file and
-   cite its rule id and path. A brief's "never", "must" or "wait for" carries that citation, and a subagent's brief tells
-   it to look up the same way. A rule found missed is recorded and closed as [When a rule was missed](../update/harness/change-rule.md#when-a-rule-was-missed) says. The step is
-   the agent's own, the same for every runtime (Claude, Codex, Devin): it lives in this file, which
-   [AGENTS.md](../../AGENTS.md) links for every host, never in one runtime's hooks or settings. Held by review (the brief check of "Looking a
-   rule up"); `starci contexts search --eval` measures that every recorded miss is found.
+7. **Settle what the job needs before you make it, and nothing from memory.** `contexts/constraints/<job>.yaml` lists what a job needs; go through that list
+   in your plan before you work, and again after a context compaction. Each need ends in one of three ways:
+   - **found**: a file you opened answers it. Look in the places the need names, then in another domain of [the index](../index/main.md), by a text search over
+     `contexts/` in English and in several words, in the app's `.starcistacks/concepts`, and in the code as it is today. Name the file and its id; one part found
+     (a button, a field) does not settle the others.
+   - **free**: a truth says so in its field `free`, which names what you may choose and within which bounds. Choose, and ask nobody. Without that field it is closed.
+   - **missing**: none of those places answers it. Do not invent it. Business rules or structure missing: stop and ask. A small thing missing: do the rest, leave
+     that piece out and name it in your report with the question that would close it. The answer is written down as a truth, so nobody asks twice.
+
+   A brief names the id and the file of every "never", "must" and "wait for" in it, in the words of the rule, and tells its reader to do the same: a subagent knows
+   only its brief. A rule that was written down and still missed is mended as [mend-a-miss](../update/harness/mend-a-miss.yaml) says. Held by review.
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
    [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product

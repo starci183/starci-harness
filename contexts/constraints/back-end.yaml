@@ -1,0 +1,11 @@
+id: constraints.back-end
+when: you write back-end code or its tests
+needs:
+  - { need: "the business rule: its terms, its limits and who decides", where: ["<app>/.starcistacks/concepts/README.md"] }
+  - { need: "who may call it, and what they send and get", where: [contexts/code/be/api-auth.md, contexts/code/be/api.md] }
+  - { need: "the data it reads and writes, and who owns that data", where: [contexts/code/be/persistence.md, contexts/project/data.md] }
+  - { need: "what happens when it fails, runs twice or runs beside itself", where: [contexts/code/be/README.md, contexts/code/be/error.md] }
+  - { need: "what it calls outside the app, by the current documentation of that provider", where: [contexts/project/work.md, contexts/code/be/resilience.md] }
+  - { need: "which slot each file lies in, and the topics that slot names", where: [contexts/project/anatomy-be.md, code, project] }
+  - { need: "what proves it", where: [contexts/code/be/test.md, contexts/code/shared/test.md] }
+order: 40

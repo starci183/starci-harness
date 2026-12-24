@@ -1,0 +1,9 @@
+id: constraints.new-version
+when: an app takes a new version, or you add or raise a library
+needs:
+  - { need: "whether the library is the one for that job, and its version", where: [contexts/stack/README.md, contexts/stack/pins.yaml] }
+  - { need: "for a new library, the yes of the owner", where: [update.ask-owner] }
+  - { need: "what changed between the two versions", where: [packages] }
+  - { need: "what of the app has to change with it", where: [update.app.take-version, update.app.take-grammar-version] }
+  - { need: "how it lands", where: [lanes] }
+order: 90

@@ -10,11 +10,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 StarCi provides a CLI for editing and checking apps in isolated Git worktrees, operating hosts and publishing releases.
-It also ships the coding and UI conventions that `starci contexts search` looks up.
+It also ships the coding and UI conventions; [contexts/index/main.md](contexts/index/main.md) says what to read for each task.
 
 This repository is public: it tracks no secret, and CI reads its tokens from GitHub secrets only.
 
-Start with [the load order](contexts/README.md), [authority](contexts/authority/README.md) and [contribution rules](CONTRIBUTING.md).
+Start with [what to read for a task](contexts/index/main.md), [authority](contexts/authority/README.md) and [contribution rules](CONTRIBUTING.md).
 
 ## Install
 
@@ -25,7 +25,7 @@ npx starci-harness explain        # run it once, nothing installed
 npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
-The npm package `starci-harness` carries the built CLI with its `infra/`, `contexts/` and the search index.
+The npm package `starci-harness` carries the built CLI with its `infra/` and `contexts/`.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
 ([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
 
@@ -34,7 +34,6 @@ Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` n
 ```sh
 npx starci-harness doctor                       # host and repository
 npx starci-harness explain lane                 # lane commands and flags
-npx starci-harness contexts search "how is a back-end exception mapped"
 ```
 
 ## How it works
@@ -52,7 +51,7 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | [infra/](contexts/harness/host.md) | what is put on a machine: roles, host services, the addon catalog and the server stacks |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
 | [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
-| [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
+| [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
 | `skills/` | the order of steps of one job each, called by name; a skill holds no rule, it links to `contexts/` |

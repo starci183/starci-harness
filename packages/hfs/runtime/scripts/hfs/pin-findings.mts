@@ -34,7 +34,7 @@ function pinFileFindings(repoRoot: string, file: string, profile: string, pins: 
       const spec = pkg[section]?.[name];
       if (spec === undefined) continue;
       const drift = pinnedSpec(spec, pin);
-      if (drift) findings.push({ code: 'HFS_CANON_PIN_DRIFT', level: 'error', path: file, dependency: name, section, pinned: typeof pin.range === 'string' ? pin.range : pin.version, declared: spec, message: `${name} in ${file} ${section}: ${drift} (harness contexts/update/app/take-version.md)`, ...(local.get(name)?.has(spec) === true ? { local: true as const } : {}) });
+      if (drift) findings.push({ code: 'HFS_CANON_PIN_DRIFT', level: 'error', path: file, dependency: name, section, pinned: typeof pin.range === 'string' ? pin.range : pin.version, declared: spec, message: `${name} in ${file} ${section}: ${drift} (harness contexts/update/app/take-version.yaml)`, ...(local.get(name)?.has(spec) === true ? { local: true as const } : {}) });
     }
   }
   return findings;

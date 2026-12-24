@@ -1,0 +1,20 @@
+id: index.grammar
+title: Grammar
+covers: how a component looks and behaves in every app and in each family, its tokens and tones, and how the package `@starci/grammar` is changed
+not: which component a screen needs (Screens)
+order: 30
+moments: grammar
+read:
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/core/layout.md, for: "Core: whole pages, each with its picture and the file to copy; read the one nearest your job" }
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/core/pick.md, for: "Core: every choice it answers, read whole" }
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/core/, for: "Core: how each thing looks and why" }
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/offset-pop/layout.md, for: "Offset Pop: whole pages" }
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/offset-pop/pick.md, for: "Offset Pop: every choice it answers" }
+  - { under: "The app's family (`hfs.json` `sides.fe.grammar`), one of the two", open: contexts/grammar/offset-pop/, for: "Offset Pop: how each thing looks and why" }
+  - { under: True in every family, open: tone.by-ground, for: "which colour token a word, a glyph or an edge takes" }
+  - { under: True in every family, open: contexts/grammar/rule/, for: "the rules, one question a line, by topic" }
+  - { under: True in every family, open: contexts/grammar/role/index.md, for: "what each role provides" }
+  - { under: True in every family, open: contexts/grammar/token/index.md, for: "the tokens, and who sets them" }
+  - { under: True in every family, open: contexts/grammar/law/index.md, for: "the measured laws" }
+  - { under: True in every family, open: contexts/grammar/vendor/index.md, for: "what HeroUI ships and where the Grammar departs" }
+  - { under: When you change it, open: contexts/update/grammar/README.md, for: "the numbered Grammar laws, the tiers, who decides; for every change" }

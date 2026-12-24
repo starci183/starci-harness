@@ -1,0 +1,8 @@
+id: constraints.every-task
+when: you start any task
+needs:
+  - { need: "what your role may do, and what waits for the owner", where: [contexts/authority/README.md, contexts/harness/rules.md] }
+  - { need: "in an app, its components, its ports and the gates it declares off", where: ["<app>/.starcistacks/application-stacks.yaml"] }
+  - { need: "in an app, how the unit you touch runs", where: ["<app>/.starcistacks/<env>/<stack>/README.md"] }
+  - { need: "in an app, its terms and conventions", where: ["<app>/.starcistacks/concepts/README.md"] }
+order: 10

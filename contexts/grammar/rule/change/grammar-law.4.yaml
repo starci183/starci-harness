@@ -1,0 +1,6 @@
+id: grammar-law.4
+ask: Where does a wrong composition fail?
+scope: every grammar
+answer: As early as it can. It does not compile, else does not lint, else throws in development, else breaks a DNA law.
+held: ["review: the type or rule each truth names"]
+view: { page: update/grammar/README.md, heading: The Grammar laws, order: 4 }

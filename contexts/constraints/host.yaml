@@ -1,0 +1,7 @@
+id: constraints.host
+when: you run something heavy on this computer, or it is full or slow
+needs:
+  - { need: "what runs now, and whose it is", where: [machines] }
+  - { need: "the command that takes the memory it needs from the queue", where: [contexts/harness/host.md] }
+  - { need: "what may be deleted, and by whom", where: [contexts/authority/README.md, contexts/harness/host.md] }
+order: 130

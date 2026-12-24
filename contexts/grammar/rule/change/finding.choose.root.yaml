@@ -1,0 +1,14 @@
+id: finding.choose.root
+ask: Where is a fault of a picture mended?
+scope: every grammar
+rows:
+  - { when: "sample: the part is right and the data it was drawn with is not", then: "`gallery/data` of the app, written as `root: sample`" }
+  - { when: "page: the Grammar draws it right elsewhere; this page took the wrong component, too many, or a wrong order", then: "that page, `root: page`" }
+  - { when: "grammar: the component is used as its truth says, and every page that uses it looks wrong the same way", then: "the Grammar, once, `root: grammar`" }
+  - { when: "law: the rules were kept and it is still wrong, or no rule speaks of it", then: "the rule, with the picture as its reason, `root: law`" }
+why: >-
+  A page of raised boxes becomes lines on the ground (page); a notice in a dialog loses its ground (grammar); a failed read stops looking like an alert (law); one family looks
+  like the other with outlines because its law forbids any other arrangement (law, and taste).
+held: ["packages/hfs/runtime/scripts/hfs/shape-yaml.mts: an unknown `root`", review]
+see: [update.grammar.mend-a-finding]
+view: { page: update/grammar/README.md, heading: Who decides, order: 21 }

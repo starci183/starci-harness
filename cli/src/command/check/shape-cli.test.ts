@@ -28,7 +28,7 @@ void test("HARNESS-CLI-1: cli/src holds command/, shared/, main.ts and registry.
 
 void test("HARNESS-CLI-2: a folder of command/ is one of the groups, one level deep", () => {
     for (const file of ["cli/src/command/deps/check.ts", "cli/src/command/lint.ts", "cli/src/command/lane/steps/merge.ts"]) caught(file, "never.cli-group", "SHAPE_FORBIDDEN", /put the command in the group its first word names.*HARNESS-CLI-2/)
-    for (const file of ["cli/src/command/npm/ci.ts", "cli/src/command/lane/gate.test.ts", "cli/src/command/contexts/search-eval.json", "cli/src/command/version.ts"]) assert.equal(findingOf(file), undefined, file)
+    for (const file of ["cli/src/command/npm/ci.ts", "cli/src/command/lane/gate.test.ts", "cli/src/command/contexts/pick-index.ts", "cli/src/command/version.ts"]) assert.equal(findingOf(file), undefined, file)
 })
 
 void test("a new file in core/ is red today; one that was there is excepted until its date", () => {

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Release
 
-Read [the load order](../../contexts/README.md), [StarCi](../starci/SKILL.md) and
+Read [what a release needs](../../contexts/constraints/release.yaml), [StarCi](../starci/SKILL.md) and
 [the branch rules](../../contexts/project/branches.md). Identify the repository, scope, version and source commit; a release of green checks is routine and waits for no one's yes ([rule 5](../../contexts/harness/rules.md)).
 Check remote refs and existing runs before resuming. Reuse a completed step only for the same commit.
 

@@ -1,0 +1,13 @@
+id: tier.choose.component
+ask: Which tier does a component belong to?
+scope: every grammar
+answer: The first row that holds; choose by what it does, not by its size. The folder is the tier.
+rows:
+  - { when: "it owns a region (tracks, inset, scroll, ground, overlay) and adds no content", then: frame }
+  - { when: it draws a fixed anatomy from fields, then: composite }
+  - { when: it holds its own interaction state and reads no data, then: branch }
+  - { when: it is one element or one vendor part, then: leaf }
+  - { when: it reads data through hooks (apps only), then: block }
+held: ["FE_GRAMMAR_TIER_STAMP: the folder (R26)"]
+see: [tier.content, tier.imports, tier.state]
+view: { page: update/grammar/README.md, heading: The tiers, order: 50 }

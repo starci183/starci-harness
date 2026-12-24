@@ -54,7 +54,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && npm run --silent prune:dist && node dist/core/contexts/search-build.js",
+    "build": "tsc -p tsconfig.build.json && npm run --silent prune:dist",
     "prune:dist": "node -e \"const fs = require('node:fs'); for (const file of fs.globSync('dist/**/*.js')) if (!fs.existsSync(file.replace(/^dist/, 'src').replace(/js$/, 'ts'))) for (const gone of [file, file + '.map']) fs.rmSync(gone, {force: true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --import ../.github/scripts/spec-temp.mts --test \"dist/**/*.test.js\"",
@@ -80,8 +80,5 @@
     "jiti": "2.7.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.0"
-  },
-  "optionalDependencies": {
-    "@huggingface/transformers": "4.3.1"
   }
 }

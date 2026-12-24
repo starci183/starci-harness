@@ -1,0 +1,23 @@
+id: update.harness.write-a-truth
+title: Write a truth or a page of contexts
+ask: What do I do when I write or change something under contexts/?
+answer: One question has one yaml file, and everybody else names it by its id.
+when: you write or change a rule, a page, the index or a constraint under `contexts/`
+paths: ["contexts/**"]
+do:
+  - Look for the question first, in the index of its folder and by a text search. If a file answers it, change that file; never write a second one.
+  - Write the question as a reader would ask it, with one question mark. An answer that holds a second question is a second file.
+  - Answer in one or two sentences, or in rows of which the first true one holds. Say why only when it helps to decide, and in `held` who enforces it (CONTRIB-8).
+  - Name a neighbour by its id, in backticks or in `see`. What the code owns (a prop, a type, a default, a value) is named, never copied.
+  - Give `paths` when somebody can break it by editing a file without having asked the question; the edit hook then names it.
+  - Say with `free` what may be chosen and within which bounds. Without `free` the answer is closed.
+  - When a job cannot be done without it, name it as a need in `contexts/constraints/<job>.yaml`.
+  - Run `starci contexts anatomy --execute`, which writes the pages, and the index from the files, then `starci contexts anchor`.
+never:
+  - a generated page edited by hand
+  - history, a date, a quote of the owner or an app's business in a truth (CONTRIB-5, `contexts/harness/rules.md` rule 9)
+held:
+  - "starci contexts anatomy: the form of a file, a question asked twice, a page that differs from its files, a truth the index does not lead to"
+  - "starci contexts anchor: an id or a link that names nothing"
+  - "review: the wording, and that the answer is true"
+view: { order: 5 }

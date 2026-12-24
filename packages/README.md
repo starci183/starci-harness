@@ -6,7 +6,7 @@ The packages StarCi apps install from npm: the quality canon, the Grammar and it
 
 ## Grammar family versions
 
-`grammar` and `eslint-grammar` share the Grammar's minor line (`0.64.x`); the lint package carries its own patch. A new or stricter rule in `eslint-grammar` is a minor of the family. The line-sharing spec in `eslint-grammar/src/index.spec.ts` enforces this release contract. A patch releases the family alone: the canon pins give it a same-minor range (`range: ~x.y.z` beside `version` in `hfs/runtime/knowledge/hfs/canon-pins.yaml`), which R15 and the release's sibling judgement accept, so `@starci/hfs`, the canons and the CLI do not move; a minor raises that range and releases the whole family. Which one a change is: [release](../contexts/update/grammar/release.md).
+`grammar` and `eslint-grammar` share the Grammar's minor line (`0.64.x`); the lint package carries its own patch. A new or stricter rule in `eslint-grammar` is a minor of the family. The line-sharing spec in `eslint-grammar/src/index.spec.ts` enforces this release contract. A patch releases the family alone: the canon pins give it a same-minor range (`range: ~x.y.z` beside `version` in `hfs/runtime/knowledge/hfs/canon-pins.yaml`), which R15 and the release's sibling judgement accept, so `@starci/hfs`, the canons and the CLI do not move; a minor raises that range and releases the whole family. Which one a change is: [release](../contexts/update/grammar/release.yaml).
 
 ## Build convention
 

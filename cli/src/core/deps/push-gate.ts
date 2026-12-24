@@ -101,7 +101,7 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
     const unpublished = verdicts.filter((pin) => !pin.published && pin.local !== true)
     if (unpublished.length > 0) {
         const listed = unpublished.map((pin) => `${pin.file} ${pin.field} ${pin.name}@${pin.spec}`).join("; ")
-        throw new Refusal("DEPS_PIN_UNPUBLISHED", `CI cannot install these committed @starci pins: ${listed}. Publish the package (starci release publish --execute) or pin a published version (a local version goes back with starci npm install-local --restore), then commit. The order of the steps: harness contexts/update/app/take-version.md`)
+        throw new Refusal("DEPS_PIN_UNPUBLISHED", `CI cannot install these committed @starci pins: ${listed}. Publish the package (starci release publish --execute) or pin a published version (a local version goes back with starci npm install-local --restore), then commit. The order of the steps: harness contexts/update/app/take-version.yaml`)
     }
     if (verdicts.some((pin) => pin.local === true)) accepted.add("DEPS_PIN_UNPUBLISHED")
     return { app: true, revision, pins: verdicts, notes: notesOf(), accepted: [...accepted] }

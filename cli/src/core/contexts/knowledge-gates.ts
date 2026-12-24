@@ -37,7 +37,7 @@ const livingKnowledge = (knowledge: string): string[] => {
 
 /**
  * R-doc: every rule of hfs/rules.yaml has a doc, a page of the living knowledge that names it by id. A rule nobody explains is a
- * rule an agent cannot look up (contexts/README.md "Looking a rule up"). hfs/rules.yaml and the generated pages do not count.
+ * rule an agent cannot look up. hfs/rules.yaml and the generated pages do not count.
  */
 export const judgeRuleDocs = (knowledge: string): KnowledgeFinding[] => {
     const catalog = object(parse(read(join(knowledge, "hfs", "rules.yaml"))))

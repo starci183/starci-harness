@@ -1,0 +1,10 @@
+id: constraints.picture
+when: you draw a canvas, shoot or review a gallery, or make an image or a film
+needs:
+  - { need: "what the picture has to say, and to whom", where: [pictures] }
+  - { need: "the brand: colours, typeface, mark and what it never shows", where: [contexts/project/brand.md, "<app>/.starcistacks/brand/"] }
+  - { need: "the real data and words on it", where: [contexts/ui/content.md] }
+  - { need: "which step comes before it and which after: canvas, code, shots, review", where: [contexts/project/gallery.md] }
+  - { need: "for a film: how a scene is shot and what it never shows", where: [contexts/media/film.md] }
+  - { need: "where the file is kept", where: [contexts/project/statics.md] }
+order: 140

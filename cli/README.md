@@ -4,11 +4,9 @@ The npm package `starci-harness` is the `starci` command (its bins `starci` and 
 `dist/main.js`): one TypeScript source on `commander`, built with `tsc` into `dist/`, which git never tracks. `npm ci`
 in a checkout builds it (`prepare`, which builds nothing where no `src/` is, as in an installed package);
 `prepublishOnly` gates on typecheck and lint. `npm pack` and `npm publish` build in `prepack` instead (their `prepare`
-builds nothing, as it would run after the copies and index them), which then copies the runtime's `infra/`,
+builds nothing), which then copies the runtime's `infra/`,
 `contexts/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
-[package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data,
-holds the corpus its search index was
-built from, so `contexts search` (its dry run, the index check) is green in an installed package too. The checks a change must pass are in
+[package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data. The checks a change must pass are in
 [CONTRIBUTING.md](../CONTRIBUTING.md); publishing is CI's, on every push to main (CONTRIB-20). The CLI runs the
 `@starci` packages its lockfile installs, so `check pins` (`core/check/cli-pins.ts`, a CI gate) and `release publish`
 refuse a CLI whose requirement or locked copy of one differs from its pin in `contexts/stack/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`core/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
@@ -100,13 +98,6 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
 - **Roles.** A verb lists the roles that may run it. They are enforced when `STARCI_ROLE` names the caller's role: a
   role the verb does not list refuses `ROLE_REFUSED`, a value that is no role is usage (`ROLE_UNKNOWN`), and unset
   means not enforced.
-- **Context search.** `build` (and `prepack`) ends with `core/contexts/search-build.ts`, which chunks the corpus and
-  writes `dist/contexts-search.json`, embedding it on CPU with the pinned model of `core/contexts/search-embed.ts`
-  (optional dependency `@huggingface/transformers`, weights downloaded once into `.runtime/models` and hash-checked;
-  `STARCI_SEARCH_MODEL=off` builds BM25 only) for `contexts search`, which fuses BM25 and cosine, falls back to BM25
-  when the model is absent, fuses the rankings of further phrasings given with `--also`, with no question judges the index (stale exits 1; `--execute`
-  rebuilds it) and measures `--eval` on `core/contexts/search-eval.json`, whose questions carrying `miss` are the record of
-  the rules agents missed ([When a rule was missed](../contexts/update/harness/change-rule.md#when-a-rule-was-missed)).
 - **Host processes** run without a shell (`shared/exec.ts`; npm through the running Node), so no quoting breaks on
   Windows; git goes through `shared/git.ts`.
 
@@ -350,8 +341,8 @@ materialize a private install, or unlink the link itself and install that checko
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
 guard's (`core/dependencies/install-guard.ts`, contexts/harness/host.md "Dependencies through a link"), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
-`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`). For a file edit it answers with the page
-of `contexts/update/` to read first (`shared/update-page.ts`).
+`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`). For a file edit it names the
+truths of `contexts/` that hold for the file, each with its question (`shared/truth-paths.ts`).
 
 #### CI verdict and publication
 

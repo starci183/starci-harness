@@ -7,7 +7,7 @@ Every rule of this tree has one form: a heading that opens with its stable id an
 (`## SHARED-TYPING-2 ...`, `## FE-FUNCTION-2 ...`, `## BE-PERSISTENCE-5 ...`), the body that makes it concrete, a
 `Why:` line and an `Enforced by:` line naming the enforcer (a lint rule id with the HFS rule of
 [hfs/rules.yaml](../hfs/rules.yaml) it belongs to, a gate, or "review only", which is a complete state). A rule cites the HFS rule instead of
-restating what it flags, and cites another rule's id instead of restating its law. The heading id is what a task names and what `starci contexts search` prints.
+restating what it flags, and cites another rule's id instead of restating its law. The heading id is what a task names.
 
 A side topic's front matter lists the slots it teaches (`slots`; `files` for scaffolded trees in be), which is how an
 agent and the anatomy generator map a slot to its topics. Shared topics apply to every slot and carry none. A fact
@@ -23,7 +23,7 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
    file ([production.md](../project/production.md)).
 2. **Shared:** [shared/README.md](shared/README.md) and the topics it marks core.
 3. **The side:** [be/README.md](be/README.md) or [fe/README.md](fe/README.md); a front-end screen also reads the ui and
-   grammar files of the [knowledge reading order](../README.md#reading-order-by-task).
+   grammar files of the [index](../index/main.md).
 4. **The slot topics:** the side topics whose front matter `slots` names a slot the task touches (the anatomy prints
    each slot's topics), and the topics those cite. Empty `slots` indicate cross-cutting rules.
 5. **The lint of the rules cited:** for each `R<n>` a rule names, its entry in [hfs/rules.yaml](../hfs/rules.yaml) and
@@ -31,7 +31,7 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
    canon's rule source header in `packages/eslint-canon-be/<law>.mjs`, and the grammar lint for a grammar call.
 
 Steps 1 to 3 form the mandatory core. The rest of the
-map is read on demand, through `starci contexts search` or `starci contexts anchor`, when the task meets it:
+map is read on demand, when the task meets it:
 [project/README.md](../project/README.md) (what a project is, the Work life cycle), [lint.md](../project/lint.md) (what
 machines judge, opened at a red check or a gate the task adds), the other side's slice of the [anatomy](../project/anatomy.md), the
 enforcers of a rule in [hfs/rules.yaml](../hfs/rules.yaml) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.

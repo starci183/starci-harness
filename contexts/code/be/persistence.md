@@ -69,7 +69,7 @@ table an app builds outside that family is compared as its parent only: its part
 partition carries, are not compared with anything, and neither are objects no entity maps (functions, triggers, grants,
 policies, queues, scheduled jobs, reference rows). An app that relies on one of them holds it with a spec of its own that
 applies the chain to a scratch database and asserts the object
-([contexts/README.md](../../README.md) house rule 6).
+([CONTRIBUTING.md](../../../CONTRIBUTING.md#house-rules-for-editing-contexts) house rule 6).
 
 Why: one owner per table gives every schema change one reviewer and keeps platform free of domain types; the one
 registry that names every list is the only place that knowledge meets.

@@ -100,7 +100,7 @@ Held by `cli/src/command/check/registry.test.ts`. That `judges: true` is true is
 ## HARNESS-CLI-7 One command, one name
 
 No alias, no old name kept beside the new one, no flag that repeats another, no help text that offers an old spelling. A rename changes every caller, document and hook of this
-repository in the same change, and each app follows when it takes the version ([update/harness/remove-or-rename.md](../update/harness/remove-or-rename.md)).
+repository in the same change, and each app follows when it takes the version ([update/harness/remove-or-rename.yaml](../update/harness/remove-or-rename.yaml)).
 
 Held by `cli/src/command/check/registry.test.ts` (a second command with the same spelling, handler or json schema; a summary that offers an old name) and by the lint of
 `main.ts`, which refuses commander's `alias`. A second name with a handler of its own is held by review.
@@ -113,7 +113,7 @@ run first, unless its own work would break without it. Held by review.
 
 ## HARNESS-CLI-9 Adding a command, changing the structure
 
-To add a command ([update/harness/add-command-or-flag.md](../update/harness/add-command-or-flag.md) is the page for that moment):
+To add a command ([update/harness/add-command-or-flag.yaml](../update/harness/add-command-or-flag.yaml) is the page for that moment):
 
 1. Ask whether it is needed: CONTRIB-21, then HARNESS-CLI-6.
 2. Take the group its first word names. One command, one file: `command/<group>/<command>.ts` with its one `defineVerb`, listed in `registry.ts`.
@@ -136,8 +136,8 @@ A command that rewrites an app hides the edit from the one who has to understand
   `app ci var sync` (the variables of a GitHub repository).
 - `app scaffold` and `app add` create what is not there yet. `contexts anatomy --execute` writes the harness's own index.
 
-The page for a check whose message replaces such a command: [update/harness/change-rule.md](../update/harness/change-rule.md). The order of an app's edits:
-[update/app/take-version.md](../update/app/take-version.md).
+The page for a check whose message replaces such a command: [update/harness/change-rule.yaml](../update/harness/change-rule.yaml). The order of an app's edits:
+[update/app/take-version.yaml](../update/app/take-version.yaml).
 
 Held by `cli/src/command/check/registry.test.ts` (the commands and their flags) and by `packages/hfs/src/main.spec.mts` (the actions behind `starci app`). That a command of
 another name does not do the same is held by review.

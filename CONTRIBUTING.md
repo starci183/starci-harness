@@ -3,7 +3,7 @@
 About to change something? [contexts/update/README.md](contexts/update/README.md) names the one page for that moment: a command, a flag, a removal, a rule, a
 setting, shared state, other code, or an app that takes a new version. This file holds the numbered laws those pages cite.
 
-These rules hold for every edit of this repository, whatever the folder. Read [contexts/README.md](contexts/README.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
+These rules hold for every edit of this repository, whatever the folder. Read [contexts/index/main.md](contexts/index/main.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
 a task can name the ids it applied.
 
 ## Setup and the checks you run
@@ -60,7 +60,7 @@ A second copy is a defect even while both agree.
 | every state path | `cli/src/shared/state/ledger.ts` |
 | the structure of the CLI: folders, imports, tools and orchestrators | [contexts/harness/cli.md](contexts/harness/cli.md) |
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
-| load order | [contexts/README.md](contexts/README.md) |
+| what to read for a job | [contexts/index/main.md](contexts/index/main.md); what the job must have settled, [contexts/constraints/](contexts/README.md) |
 | what to do at the moment of a change | one page each in [contexts/update/](contexts/update/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
 | which tier runs which check, and what each gate judges | [contexts/checks/](contexts/checks/README.md) |
@@ -69,7 +69,7 @@ A second copy is a defect even while both agree.
 | how a release is published and the secret it needs | CONTRIB-20 below |
 | what each CLI release changed | [CHANGELOG.md](CHANGELOG.md); a package's, its own `CHANGELOG.md` |
 | how to report a vulnerability; the conduct expected | [SECURITY.md](SECURITY.md); [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
-| how app code is written | [contexts/](contexts/README.md) |
+| how app code is written | [contexts/code/](contexts/code/README.md) |
 
 When you find a copy, keep the owner, make the other site read or cite it, and delete the copy in the same commit. If
 no owner exists yet, create it first. Never answer a duplicate with an allowlist, a baseline or a suppression.
@@ -148,15 +148,15 @@ go to the product's `.starcistacks`. What is specific to contexts:
    product's `.starcistacks`. The law for every source of the harness is [contexts/harness/rules.md](contexts/harness/rules.md) rule 9.
 3. **Shortest wording that keeps the reasoning.** State the rule, then why. No generated census copies, no prose
    that restates a lint rule (link its id).
-4. **Markdown for reasoning, YAML for data.** YAML only when a machine reads it, with a `schema`. Every folder has a
-   short README: what it holds, who reads it, reading order.
+4. **One yaml file, one question.** The answer lies in one file named by its id, and the pages and indexes are written from the files
+   ([write-a-truth](contexts/update/harness/write-a-truth.yaml) has the steps). Data a program reads carries `schema: starci/<name>`.
 5. **How an owner decision enters.** The owner decides; the decision is written once, as plain present-tense law in the
    file that owns the concept, and nowhere else: there is one rule book, the files of `contexts/` and this one. A choice that
    awaits the owner stays in the report of the lane that met it, with the alternatives; once the owner
    answers, the answer is written into its owner.
 6. **Open gaps are listed.** Grammars and knowledge are under test; an open gap is listed where its concept lives, never
    papered over. A gate that cannot enforce something an app relies on is such a gap: the rule that owns the gate says, in a
-   sentence opening with "Known gap", what the gate reads and what it leaves unread, so `starci contexts search "known gap"`
+   sentence opening with "Known gap", what the gate reads and what it leaves unread, so a text search for "known gap"
    lists them all. Use [PROJECT-LINT-7 and PROJECT-LINT-8](contexts/project/lint.md) to assign the missing evidence to
    the right engine or suite. For a project extension, follow PROJECT-LINT-3. A green gate proves only what it checked.
 
@@ -187,14 +187,14 @@ No new dependency without a reason the owner accepts. Line endings are LF (`.git
 Before adding anything (a Grammar component or prop, an hfs rule or enforcer, a lint rule, a CLI verb or flag, a contexts page or section), challenge it in this
 order, and add it only when every answer says add:
 
-1. **Does it exist?** Search Grammar, hfs, the lint packages and `contexts/` (`starci contexts search`). If it exists, use it or cite it.
+1. **Does it exist?** Search Grammar, hfs, the lint packages and `contexts/` ([contexts/index/main.md](contexts/index/main.md) names the index of each area). If it exists, use it or cite it.
 2. **Can an existing thing take it** as a parameter, variant or option instead?
 3. **Does the compiler, a type or an existing check already catch it?** Then no lint rule and no hfs rule (CONTRIB-10).
 4. **Does an app need it now?** If not, it is not added.
 
 A Grammar component or prop then enters `@starci/grammar` only through [contexts/update/grammar/README.md](contexts/update/grammar/README.md).
 
-What an addition replaces goes in the same change: [remove-or-rename.md](contexts/update/harness/remove-or-rename.md). A lane's report carries one line
+What an addition replaces goes in the same change: [remove-or-rename.yaml](contexts/update/harness/remove-or-rename.yaml). A lane's report carries one line
 for each addition: what it searched and why nothing existing fit. Held by review.
 
 ### CONTRIB-22 General runtime capabilities ship as reusable `@starci/*` packages
@@ -225,7 +225,7 @@ push is the last step of the train CI runs after a green dev (`starci release pr
 `cli/src/core/release/push.ts`; CONTRIB-20), and the verb by hand is the step when CI cannot. In this repository it also
 runs the light gates CI refuses on, locally and in the dry run: the plan judgement of CI's publish step against the base CI would use
 (`RELEASE_VERSION_NOT_BUMPED`, `RELEASE_DEPENDENCY_SKEW`, `RELEASE_DEPENDENCY_UNPUBLISHED`, `RELEASE_PEER_RANGE_EXCLUDES_PIN`, `RELEASE_PUBLISH_SHAPE`: a publishable package requires no `file:`/`link:`/`workspace:` specifier and no private sibling, so a link between siblings lives in `devDependencies` beside a real semver range in `peerDependencies`/`dependencies`; `release publish` also refuses `RELEASE_SIBLING_NOT_IN_TRAIN`, a run that names a package and leaves out a sibling it requires that npm does not serve yet) and the contexts anchors
-(`PUSH_ANCHORS_RED`: `contexts anchor` with no id) (`cli/src/core/release/push-gate.ts`). The specs of a package stay CI's. CI judges
+(`PUSH_ANCHORS_RED`: `contexts anchor`) (`cli/src/core/release/push-gate.ts`). The specs of a package stay CI's. CI judges
 everything else.
 
 ### CONTRIB-19 A red CI is the next commit
@@ -265,7 +265,7 @@ commit npm recorded for that version), and a new version whose content equals th
 at another version than the sibling's folder holds at that commit (a same-minor range `~x.y.z` is met by any patch of it), or at a
 version that is neither on npm nor due in the same run. The Grammar family takes
 a same-minor range in the canon pins: a Grammar patch publishes the Grammar packages alone, and a minor raises the
-range in `@starci/hfs` and releases the whole family ([release](contexts/update/grammar/release.md)). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
+range in `@starci/hfs` and releases the whole family ([release](contexts/update/grammar/release.yaml)). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
 `peerDependencies` range excludes the version a sibling is pinned at (or published at) refuses `RELEASE_PEER_RANGE_EXCLUDES_PIN` (`cli/src/core/release/peer-range.ts`): an
 app installs the pinned set, and an excluded peer fails `npm ci` with ERESOLVE. The canons peer `@starci/hfs` by a same-minor range and read its runtime at run time, so an hfs patch does not release them and
 an hfs minor moves their peer range in the commit that raises the pin. The canons that peer hfs are `eslint-canon-be`, `eslint-canon-fe` and the Common Grammar

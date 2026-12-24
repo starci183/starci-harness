@@ -1,0 +1,9 @@
+id: grammar-law.5
+ask: What does the app own and what does the Grammar own?
+scope: every grammar
+answer: The app owns its paint, the Grammar its structure, and neither reaches into the other.
+held:
+  - "starci/theme-layer-shape, starci/no-grammar-private-token: in an app (R61)"
+  - "the lock layers of `src/common/layers.css`: in the package"
+see: [theme.place, theme.private]
+view: { page: update/grammar/README.md, heading: The Grammar laws, order: 5 }

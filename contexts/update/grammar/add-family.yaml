@@ -1,0 +1,11 @@
+id: update.grammar.add-family
+title: Add a grammar
+ask: What do I do when I add a grammar, a family of its own?
+answer: Implement the contract over Common; nothing in `contexts/ui` or `contexts/code` changes.
+when: you add a grammar, a family of its own
+do:
+  - Read what every grammar provides, `contexts/grammar/contract.md`, and what HeroUI ships and a grammar must keep, `contexts/grammar/heroui.md`.
+  - Add the family to `contexts/grammar/index.yaml` and fill its folder with the same truths as the other families, `why/`, `look/` and `page/`.
+  - Give it a root, a `dna.ts` and a sheet of its own in `packages/grammar/src/<id>/`, and nothing that Common owns (`base.common`).
+held: ["starci contexts anatomy: a look file one family has and the other lacks", review]
+view: { order: 20 }

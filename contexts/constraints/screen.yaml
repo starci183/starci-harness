@@ -1,0 +1,13 @@
+id: constraints.screen
+when: you draw, build or change a screen, its layout, its words or its states
+needs:
+  - { need: "who opens it, why now, and what they ask", where: [contexts/ui/think.md, "<app>/.starcistacks/concepts/README.md"] }
+  - { need: "the business rules: what can be done here, by whom, and which states it returns", where: ["<app>/.starcistacks/concepts/README.md"] }
+  - { need: "the structure: what leads, what folds, what leaves", where: [ui, grammar] }
+  - { need: "each component it draws, and why that one", where: [contexts/ui/pick/index.yaml, grammar] }
+  - { need: "the look of each component and the token of each colour", where: [grammar, tone.by-ground] }
+  - { need: "what stands there while it waits, when it is empty and when it failed", where: [contexts/ui/loading.md] }
+  - { need: "the words, in the language of its reader", where: [contexts/ui/content.md, "<app>/.starcistacks/concepts/README.md"] }
+  - { need: "how it stands on a phone", where: [contexts/ui/composition.md] }
+  - { need: "where its data comes from and where its files lie", where: [code, contexts/project/anatomy-fe.md] }
+order: 20

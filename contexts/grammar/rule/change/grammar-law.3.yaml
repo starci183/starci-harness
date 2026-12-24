@@ -1,0 +1,7 @@
+id: grammar-law.3
+ask: In which order does a component take what it shows?
+scope: every grammar
+answer: A typed field first, then a named slot, and `children` only on a frame.
+held: [types NoChildren and LabelChild, starci-grammar/tier-props]
+see: [tier.content]
+view: { page: update/grammar/README.md, heading: The Grammar laws, order: 3 }

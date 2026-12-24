@@ -1,0 +1,32 @@
+id: update.grammar.prove-and-review
+title: Prove a change and review it
+ask: How do I prove a change of the Grammar, and how do I review one?
+answer: By four records that say the same thing, the code, its stories, its role and laws, and the family's truths, read by another agent.
+when: you write a story, finish a change of the Grammar, or review one
+paths: ["packages/grammar/src/stories/**"]
+do:
+  - part: write all four, in the lane that changes the component
+    steps:
+      - The code is its TSX and its CSS section.
+      - "The stories in `src/stories/` draw every state the change adds or moves, with loading, empty, error and long text, in both families and in light and dark through the
+        toolbar. Use real content (the longest translated label, an empty value, a large count), beside its neighbours in a card, a pane and a row of controls. Add a narrow container
+        if the part answers its container, and a foreign theme (another palette, radius and font on HeroUI's tokens) if paint is in question. A state no story draws is unproven."
+      - Its role in `contexts/grammar/role/`, with its `dna` ids, and the laws it owns in `law/`, rewritten to what it does now.
+      - The truths that say how the role is filled, in `rule/` and in the family's `look/` and `why/`, rewritten the same way (CONTRIB-6).
+      - If the change moves nothing in the last two, say so in the report; do not write a line to quiet the notice.
+  - part: review
+    steps:
+      - Read the four against each other, never a picture. Ask of each new prop who knows its value, of each CSS rule whose section it stands in, of each story which state it draws.
+      - Read what is not in the diff, the other family, 390 wide, dark, the leftovers of a removed name.
+      - Send what is taste (`finding.choose.authority`) to the owner; settle the rest.
+      - A rejection means a rule is missing or wrong. Mend the type, the law or the truth, then the component.
+never:
+  - a spec, a snapshot, a test runner or a picture in `packages/grammar`; an assertion in a story's `play`
+  - tokens set on the page root from a story, since they leak into the next one; set them on a box of the story
+  - '"it passes" as a proof of a look'
+held:
+  - "never.grammar-tests, never.grammar-shots: SHAPE_FORBIDDEN"
+  - "npm test: types, `check:*`, lint and build of the package"
+  - "grammar-proof: a notice of the fast gate for a component changed without a story that names it or without its role or family truths; it never fails, the reviewer reads it"
+see: [contexts/project/gallery.md]
+view: { order: 110 }

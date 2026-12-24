@@ -1,0 +1,22 @@
+id: index.project
+title: Project
+covers: what an app is made of, which file lies where, its services, data, concepts and documents
+not: how code is written (Code), how it reaches production (Release)
+order: 50
+read:
+  - { under: What the app at work says, open: "<app>/.starcistacks/application-stacks.yaml", for: "gates declared off, components, ports, services; read whole before its code" }
+  - { under: What the app at work says, open: "<app>/.starcistacks/<env>/<stack>/README.md", for: "each unit the task touches" }
+  - { under: What the app at work says, open: "<app>/.starcistacks/concepts/README.md", for: "then the concept `conventions` and the concept of every folder the task touches" }
+  - { open: contexts/project/README.md, for: "what a project is, its sides, how work travels" }
+  - { under: Where a file lies, open: contexts/project/anatomy-be.md, for: "back end: every slot with its rules" }
+  - { under: Where a file lies, open: contexts/project/anatomy-fe.md, for: "front end: every slot with its rules" }
+  - { under: Where a file lies, open: contexts/project/anatomy.md, for: "why the tree has this shape" }
+  - { under: Where a file lies, open: contexts/hfs/README.md, for: "the slot data `contexts/hfs/slots.yaml`, the keys of `hfs.json`, a change of the manifest" }
+  - { under: What it runs on, open: contexts/project/stacks.md, for: "the stack declaration, components, environments, ports" }
+  - { under: What it runs on, open: contexts/project/production.md, for: "what an app runs in production" }
+  - { under: What it runs on, open: contexts/project/data.md, for: "seeds, copies, stores, migrations" }
+  - { under: What it runs on, open: contexts/project/secrets.md, for: "custody and names of secrets" }
+  - { under: What it says about itself, open: contexts/project/work.md, for: "concepts: terms, data model, business rules" }
+  - { under: What it says about itself, open: contexts/project/docs.md, for: "a documentation site" }
+  - { under: Special kinds, open: contexts/project/business-repo.md, for: "a business repository on the nivoos SDK" }
+  - { under: Special kinds, open: contexts/project/desktop.md, for: "a desktop app around the web app" }

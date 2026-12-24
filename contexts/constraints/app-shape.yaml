@@ -1,0 +1,11 @@
+id: constraints.app-shape
+when: you change what an app is made of (a service, a port, a database, a secret, a folder, a concept, its documentation)
+needs:
+  - { need: "which component, environment and port it touches, and what the manifest says of them", where: ["<app>/.starcistacks/application-stacks.yaml", contexts/project/stacks.md] }
+  - { need: "whether the server already shares that service", where: [contexts/project/shared-services.md] }
+  - { need: "for data: where it is seeded, how it is copied and how it comes back", where: [contexts/project/data.md] }
+  - { need: "for a secret: its name, who holds it and who reads it", where: [contexts/project/secrets.md] }
+  - { need: "where the new file lies, and whether the layout allows it", where: [project, contexts/hfs/README.md] }
+  - { need: "what it changes in production", where: [contexts/project/production.md] }
+  - { need: "which concept or page of the app has to say it", where: [contexts/project/work.md, contexts/project/docs.md] }
+order: 60

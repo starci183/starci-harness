@@ -1,0 +1,15 @@
+id: update.ask-owner
+ask: When do I stop and ask the owner before a change?
+answer: Only when a row holds. Decide everything else yourself and say in your report what you decided.
+rows:
+  - { when: the CLI's structure changes, then: ask; HARNESS-CLI-9 }
+  - { when: "a new check, lint rule or finding code", then: "ask; CONTRIB-10. A command may refuse bad input of its own without asking" }
+  - { when: "a path, a presence, an import edge or a budget of the app manifest changes", then: "ask; `contexts/hfs/README.md` \"Editing\"" }
+  - { when: a removal leaves something an app does today without a replacement, then: ask }
+  - { when: a Grammar component goes that an app still uses on `origin/dev`, then: ask }
+  - { when: "a Grammar component goes that no app uses there, and another covers its job", then: "do not ask; `update.grammar.remove-or-rename`" }
+  - { when: a new dependency, then: ask; CONTRIB-14 }
+  - { when: the change of the Grammar is a matter of taste, then: "ask, with pictures; `finding.choose.authority`" }
+  - { when: "`contexts/harness/rules.md` rule 5 keeps the action for the owner", then: ask }
+held: [review]
+view: { page: README.md, heading: When you ask the owner, order: 30 }

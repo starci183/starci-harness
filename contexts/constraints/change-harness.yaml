@@ -1,0 +1,12 @@
+id: constraints.change-harness
+when: you change the harness (a command, a rule, a check, a setting, a package, a workflow, these contexts)
+needs:
+  - { need: "which moments of a change are yours", where: [update.which-moment, harness] }
+  - { need: "whether it exists already, and who owns that capability", where: [contexts/harness/capabilities.yaml, CONTRIBUTING.md] }
+  - { need: "whether the owner has to say yes", where: [update.ask-owner] }
+  - { need: "who uses the old form, in the whole tree", where: [update.one-change, update.no-old-form] }
+  - { need: "which app turns red or has to change, and what it is told", where: [update.apps-after] }
+  - { need: "what proves it, green and red", where: [CONTRIBUTING.md] }
+  - { need: "for a package: its next version", where: [packages] }
+  - { need: "how it lands", where: [lanes] }
+order: 80

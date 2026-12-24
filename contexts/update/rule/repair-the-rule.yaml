@@ -1,0 +1,6 @@
+id: update.repair-the-rule
+ask: What do I do when a rule of the harness is wrong for an app?
+answer: Mend the rule in the harness, never except it in the app. The app keeps its version until the repair is out.
+held: [review]
+see: [update.harness.change-rule]
+view: { page: README.md, heading: The laws of every change, order: 24 }

@@ -152,7 +152,7 @@ A heavy library is an optional peer of one extension. Install it only when the a
 
 ## Package checks
 
-`npm test` runs these; the package has no spec, test or screenshot (the rule is `GRAMMAR-NO-TESTS`, `starci contexts anchor GRAMMAR-NO-TESTS`).
+`npm test` runs these; the package has no spec, test or screenshot (the rule is `GRAMMAR-NO-TESTS` in the harness's `contexts/ui/proof.md`).
 
 | Command | Refuses |
 | --- | --- |
@@ -173,4 +173,4 @@ A heavy library is an optional peer of one extension. Install it only when the a
 ## Changes
 
 [CHANGELOG.md](CHANGELOG.md) says what each version changes and what an app does to take it. What each component is, and when to
-use it, is the harness's knowledge: `starci contexts search "<question>" --scope grammar,ui`.
+use it, is the harness's knowledge: its `contexts/index/main.md` leads there.

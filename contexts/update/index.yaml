@@ -1,0 +1,10 @@
+# The pages of contexts/update, written from rule/ and from contexts/grammar/rule/change/. A moment (harness/, grammar/, app/) is read as its own file; contexts/index/main.md names it.
+schema: starci/update
+views:
+  - page: README.md
+    title: The laws of every change
+    intro: They hold for every change of the harness, beside the moment that contexts/index/main.md names.
+  - page: grammar/README.md
+    title: The laws of a Grammar change
+    intro: They hold for every change of `@starci/grammar`, its lint and its contexts. The default answer to an addition is no, since every component is one more choice for each later
+      author.

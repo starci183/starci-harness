@@ -92,7 +92,7 @@ function driftMessage(target: RenderedTarget, status: TargetCheck['status'], abs
   if (target.mode === 'block') return status === 'missing' ? `${target.path} lacks its managed block; add the text below, in the place of an older marked block if it has one` : `the managed block of ${target.path} differs from its template; apply the diff`;
   if (target.mode === 'scripts') return 'the scripts of package.json differ from their template; apply the diff (the order of the keys is free)';
   const why = code === 'HFS_RULE_OFF_WITHOUT_REPLACEMENT' ? ', so a rule can be off or redefined in it' : code === 'HFS_COVERAGE_SCOPE_DRIFT' ? ', so it no longer states the coverage scope derived from the slot manifest' : '';
-  return `${target.path} differs from its template${why}; apply the diff (harness contexts/update/app/take-version.md)`;
+  return `${target.path} differs from its template${why}; apply the diff (harness contexts/update/app/take-version.yaml)`;
 }
 
 /** Every managed target that is missing or differs from its render, as one finding each. */

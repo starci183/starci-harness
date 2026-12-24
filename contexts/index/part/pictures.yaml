@@ -1,0 +1,12 @@
+id: index.pictures
+title: Pictures
+covers: canvases, the gallery of an app and its review rounds, brand, illustrations, media and films
+not: what makes a screen good (Screens)
+order: 60
+read:
+  - { open: contexts/project/gallery.md, for: "canvas, code, shots, review: the order of a visible change; open the section" }
+  - { open: skills/design/SKILL.md, for: "drawing a canvas" }
+  - { open: skills/starci/references/screen.md, for: "the extra steps of a visible change in a lane" }
+  - { open: contexts/project/brand.md, for: "the brand sheet, before a design or an image brief" }
+  - { open: contexts/project/statics.md, for: "images, video and audio an app owns" }
+  - { open: contexts/media/film.md, for: "filming, cutting and voicing a demo" }

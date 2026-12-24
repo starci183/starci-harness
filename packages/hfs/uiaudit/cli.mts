@@ -16,7 +16,7 @@ export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>
 const LAWS = [
   'contexts/project/gallery.md PROJECT-GALLERY-7 (canvas first, the critique rounds) and PROJECT-GALLERY-8 (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/content.md (business-first: the audience, the never-render list, the words map)',
   'contexts/ui/composition.md LAYOUT-7 (the place of each region: open, a setting row, an accordion, a dialog, a drawer, its own page, or not drawn)',
-  'contexts/grammar/law/ (the DNA laws of every grammar, `starci contexts anchor <id>` prints one) and the Grammar of the app (hfs.json sides.fe.grammar)',
+  'contexts/grammar/law/ (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
   'contexts/ui/README.md (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
   'the owner rules: one look per element, no segmented control for a value pick, BottomNav only in the compact slot, the console illustration rule, Vietnamese words with one term per concept',
 ];

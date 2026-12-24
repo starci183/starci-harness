@@ -1,0 +1,19 @@
+id: index.harness
+title: Harness
+covers: this repository, its CLI, its rules and contexts, its state, and how it publishes
+not: an app (Project, Code)
+order: 110
+moments: harness
+read:
+  - { open: contexts/harness/rules.md, for: "the rules no task may bend" }
+  - { open: CONTRIBUTING.md, for: "how anything here is written, proven and published (CONTRIB-1 to 22); open the section" }
+  - { open: contexts/README.md, for: "how a truth is written down and where it lies" }
+  - { under: The CLI, open: contexts/harness/cli.md, for: "where a command goes and what it may do" }
+  - { under: The CLI, open: cli/README.md, for: "how a verb is written; long, so search it for the word" }
+  - { under: The CLI, open: contexts/harness/state.md, for: "where state lives, how a project is found" }
+  - { under: The CLI, open: contexts/harness/run-ledger.md, for: "the runs a monitor reads" }
+  - { under: The CLI, open: contexts/harness/check-cache.md, for: "the committed check records of this repository" }
+  - { under: The CLI, open: contexts/harness/capabilities.yaml, for: "each capability and its one owner" }
+  - { under: The CLI, open: contexts/hfs/harness.yaml, for: "which file may lie where in this repository" }
+  - { under: When you change it, open: contexts/update/README.md, for: "the laws of every change, and when you ask the owner" }
+  - { under: When you change it, open: contexts/update/rule/index.md, for: "the same laws, one question a line" }

@@ -1,0 +1,19 @@
+id: update.grammar.mend-a-finding
+title: Mend something that looks wrong
+ask: What do I do when a page or a component looks wrong?
+answer: A fault is mended where it lives, once, never on the page where somebody happened to see it.
+when: a picture is ugly, crowded or off, or a review finding has no home yet
+paths: ["<app>/gallery/shapes/**/shape.yaml"]
+do:
+  - Name the root, `finding.choose.root`, and who decides, `finding.choose.authority`.
+  - On a page, write the finding (picture, rule, `root`) and go on with the page. One agent holds the Grammar, gathers the findings that say the same, and fixes the cause once.
+  - "Holding the Grammar, look for the cause above the component: a token, a context, a shared helper. The third repair of one part is a sign that the cause is not in that part."
+  - Write the rule into the harness in the same change, or the next agent repeats the fault. It lands as a type or prop that removes the choice, a stricter row in the choice that
+    owns the decision, or a stricter sentence in the one truth that owns the concept, never as a case noted beside a rule.
+never:
+  - open the Grammar in the middle of a page's work
+  - hide a Grammar fault with a local style, a wrapper or another component on the page
+held:
+  - "packages/hfs/runtime/scripts/hfs/shape-yaml.mts: an unknown `root`"
+  - "review: that the root is the right one; the holder of the Grammar may move it"
+view: { order: 10 }

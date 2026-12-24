@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Deploy one unit
 
-1. Read [the load order](../../contexts/README.md), [StarCi](../starci/SKILL.md), the tag's whole stack declaration,
+1. Read [what a release needs](../../contexts/constraints/release.yaml), [StarCi](../starci/SKILL.md), the tag's whole stack declaration,
    the unit's declared runbook and its key roster. Resolve the repository, tag, environment, stack and operation from the
    request and the state; a deploy of a green tag is routine and waits for no one's yes ([rule 5](../../contexts/harness/rules.md)).
    Only an operation that is no deploy of a release (a data restore, a rollback over a loss window) waits for the owner.

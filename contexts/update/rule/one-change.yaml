@@ -1,0 +1,5 @@
+id: update.one-change
+ask: What moves together in one change?
+answer: The text, the code, the spec and the message. Search the whole tree first for what a changed sentence means (CONTRIB-6).
+held: [review]
+view: { page: README.md, heading: The laws of every change, order: 20 }

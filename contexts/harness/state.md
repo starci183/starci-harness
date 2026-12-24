@@ -20,7 +20,7 @@ the data of one project lies in `.runtime/projects/<ledger_id>/`.
   - `.config/vps/servers/<id>.yaml` (server inventory) and `.config/vps/servers/<id>.enc.yaml` (the one sealed envelope per server or machine);
   - `.config/vps/cloudflare.enc.yaml` (sealed Cloudflare API token).
 - **`.runtime/`** (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs (`host-<8 hex>.sqlite`, `projects/`,
-  `cache/`, `local-registry/`, `models/`, `locks/`, `lanes/`, `uat/`, `*.log`) — never private configuration or sealed envelopes.
+  `cache/`, `local-registry/`, `locks/`, `lanes/`, `uat/`, `*.log`) — never private configuration or sealed envelopes.
 
 - **Harness state** lives under the runtime root (this checkout, or the folder of an installed `starci-harness`
   package) in `.runtime/`, git-ignored. `host-<8 hex>.sqlite`, the host store, holds the pool, the runs, the locks, their events, memory samples, the
@@ -62,9 +62,9 @@ An app driven by the harness points its agents here from its own `AGENTS.md` or 
 this checkout; a machine with no checkout runs the published package instead:
 
 ```text
-Before planning or editing, read <harness>/contexts/README.md and follow its load order. Run the harness as
+Before planning or editing, read <harness>/contexts/index/main.md whole and open what the line of your task names. Run the harness as
 `node <harness>/cli/dist/main.js` (or `starci` when linked); with no checkout on this machine, run
-`npx starci-harness <verb>` with STARCI_LOCAL_ROOT set, and read the contexts through `npx starci-harness contexts search`.
+`npx starci-harness <verb>` with STARCI_LOCAL_ROOT set, and read the contexts in the folder of that package.
 Harness state lives under <harness>/.runtime (or STARCI_LOCAL_ROOT), never in this repository; this repository's
 .starcistacks/ is product content only: the stacks and the Work.
 ```

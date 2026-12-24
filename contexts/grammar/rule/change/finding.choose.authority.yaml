@@ -1,0 +1,16 @@
+id: finding.choose.authority
+ask: Who may decide a change of the Grammar?
+scope: every grammar
+rows:
+  - when: >-
+      it changes a base colour, the typeface or the corners; it adds a component, or removes one an app still uses; it changes what the owner settled; two agents disagree; it gives
+      `children` to a tier that takes none; or it removes something an app uses and nothing replaces
+    then: taste, the owner, from before and after of an app's shape at 390, light and dark
+  - when: >-
+      anything else, and always when it breaks a written rule, can be measured (contrast, overflow, a target too small), sets two or more strong colours against each other in one
+      part, or has a colour that carries no meaning
+    then: plain, the agent does it and says so
+why: Two more need the owner's yes and no picture, a new check (CONTRIB-10) and a new dependency (CONTRIB-14).
+held: [review]
+see: [update.ask-owner]
+view: { page: update/grammar/README.md, heading: Who decides, order: 20 }

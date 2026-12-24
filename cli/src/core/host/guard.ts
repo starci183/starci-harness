@@ -4,7 +4,7 @@ import { installRefusals } from "../dependencies/install-guard.js"
 import type { InstallRefusal } from "../dependencies/install-guard.js"
 import { Refusal } from "../../shared/errors.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
-import { updatePagesOf } from "../../shared/update-page.js"
+import { sayTruths, truthsOfEdit } from "../../shared/truth-paths.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 
 interface GuardData {
@@ -12,8 +12,8 @@ interface GuardData {
     readonly cwd: string
     readonly refusals: readonly InstallRefusal[]
     readonly verdict: "allow" | "deny"
-    /** The pages of contexts/update a file edit belongs to; empty for a shell command. */
-    readonly pages: readonly string[]
+    /** The ids of the truths of contexts/ that hold for an edited file, the closest first; empty for a shell command. */
+    readonly truths: readonly string[]
 }
 
 const asRecord = (value: unknown): Record<string, unknown> => (typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {})
@@ -43,27 +43,28 @@ const hookInput = (fallbackCwd: string): { command: string; cwd: string; file: s
  * every npm, pnpm or yarn command of it that writes a node_modules, chained, backgrounded or wrapped, is refused when its target's
  * node_modules is a junction or symlink, or a real folder another worktree links to. With `--hook` it reads a host's pre-tool hook input
  * on stdin and answers with the host's deny decision, so every agent host runs the same guard. A hook input
- * that edits a file instead of running a command is never denied: the answer names the page of contexts/update the edit belongs to (shared/update-page.ts).
+ * that edits a file instead of running a command is never denied: the answer names the truths of contexts/ that hold for the file, each with its question (shared/truth-paths.ts).
  */
 export const hostGuardVerb = defineVerb({
     path: ["host", "guard"],
-    summary: "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit of cli/, contexts/, the Grammar or an app's pin prints the page of contexts/update to read first",
+    summary: "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the truths of contexts/ that hold for that file",
     effect: "read",
     judges: true,
     roles: EVERYONE,
     schema: "starci/host-guard",
     flags: {
         line: { kind: "rest", summary: "the command line to judge (with --hook: read from stdin)" },
-        hook: { kind: "boolean", summary: "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the page an edit belongs to" },
+        hook: { kind: "boolean", summary: "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the truths that hold for an edited file" },
     },
     run: (context, flags) => {
         const { command, cwd, file, text } = flags.hook ? hookInput(context.cwd) : { command: flags.line.join(" "), cwd: context.cwd, file: "", text: "" }
-        const pages = file === "" ? [] : updatePagesOf(resolve(cwd, file), text, runtimeRoot())
+        const edit = file === "" ? undefined : truthsOfEdit(resolve(cwd, file), text, runtimeRoot())
         const refusals = command.trim() === "" ? [] : installRefusals(command, cwd)
-        const data: GuardData = { command, cwd, refusals, verdict: refusals.length === 0 ? "allow" : "deny", pages }
+        const data: GuardData = { command, cwd, refusals, verdict: refusals.length === 0 ? "allow" : "deny", truths: edit?.truths.map((truth) => truth.id) ?? [] }
         const reason = refusals.map((refusal) => `${refusal.command}: ${refusal.message}`).join("\n")
         if (flags.hook) {
-            const named = pages.length === 0 ? {} : { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `Before this edit, read ${pages.join(" and ")}, unless you already have for this change.` } }
+            const said = edit === undefined ? undefined : sayTruths(edit)
+            const named = said === undefined ? {} : { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } }
             const decision = refusals.length === 0 ? named : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `starci host guard (contexts/harness/host.md): ${reason}` } }
             return Promise.resolve({ data, message: JSON.stringify(decision) })
         }

@@ -1,0 +1,6 @@
+id: update.no-old-form
+ask: What happens to the old form of something that changes?
+answer: It goes in the same change, with no alias, no second form, no reader of the old one and no period in which both work.
+held: [review]
+see: [update.harness.remove-or-rename, CONTRIB-5]
+view: { page: README.md, heading: The laws of every change, order: 21 }

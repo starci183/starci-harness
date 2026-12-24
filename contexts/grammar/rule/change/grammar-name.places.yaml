@@ -1,0 +1,13 @@
+id: grammar-name.places
+ask: In which places does a name of the Grammar stand?
+scope: every grammar
+answer: >-
+  Search every spelling (`FooBar`, `foo-bar`, `fooBar`, its stamp `data-grammar-foo-bar`, its DNA ids) in all of them.
+rows:
+  - { when: "`packages/grammar`", then: "`src` with registry, both families, stories and CSS; `scripts/check-*.mts`; `docs`, `README.md`, `ext-demo`" }
+  - { when: "`packages/eslint-grammar`, `stylelint-canon`, `eslint-canon-fe`", then: "rules, `why`, `docs`, specs" }
+  - { when: "`packages/hfs`, `packages/gallery`, `cli/src`, `skills`", then: "rules, slots, runtime data, code, steps" }
+  - { when: "`contexts`", then: "`grammar/` with its families, `ui/components`, `ui/pick`" }
+held: [review]
+see: [update.grammar.remove-or-rename]
+view: { page: update/grammar/README.md, heading: Where things live, order: 61 }

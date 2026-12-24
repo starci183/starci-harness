@@ -1,0 +1,35 @@
+id: update.grammar.change-behaviour
+title: Change behaviour, access, loading or server use
+ask: What do I do when I change state, focus, ARIA, motion, a loading form, a hook, a context or an export?
+answer: The vendor owns roles, keyboard and focus; the Grammar keeps them (`base.wrap`), names every part, and stays importable from a server.
+when: you touch state, focus, ARIA, motion, a loading form, a hook, a context or an export
+paths: ["packages/grammar/src/core/**/*.tsx", packages/grammar/src/common/region-loading.ts]
+do:
+  - part: access
+    steps:
+      - Give every region, icon-only control and overlay an accessible name the app supplies.
+      - Show every state by more than colour. Meet the target floor without redrawing the box.
+      - Stop motion under reduced motion. Say what a live region announces, and when.
+  - part: loading
+    steps:
+      - Give a component that shows content `isLoading`; a frame or list component also an `error` slot beside `empty`.
+      - "Make the loading box equal the ready box: known text stays real, unknown values lie unseen under the shimmer, nothing stays focusable, and the owner of the data carries
+        `aria-busy` (`contexts/ui/loading.md`). The `SkeletonParity` stories draw both; look for the jump there."
+  - part: server
+    steps:
+      - "Begin a module that calls a React hook, `createContext` or a region wrapper (`withRegionLoading`, `withRegionInert`, `withRegionGeometry`) with `\"use client\"`, as its
+        first statement."
+      - In a module without it, only render, hold or compare what a `"use client"` module exports. Calling it or reading a property of it fails at request time, with a green build.
+      - Put a helper or constant both sides need in its own module without the directive (`core/frame/PageHeader/tabTuple.ts`, `core/ext/graph/stepCardSize.ts`).
+never:
+  - the directive in an entry file, or twice in the built one
+  - a graph or markdown library imported outside its `core/ext`, or an animation, rich text or PDF library anywhere; the app owns those
+  - data read in the Grammar
+held:
+  - "check:client, check:directives, check:directives:dist: the directive"
+  - "check:loading: a component without a loading form"
+  - "check:parity: a departure from HeroUI that contexts/grammar/vendor/ does not name"
+  - check:page-document
+  - "check:libraries, starci-grammar/no-graph-or-animation-library, ext-boundary: a library"
+  - "review: names, live regions, motion and equal boxes"
+view: { order: 70 }

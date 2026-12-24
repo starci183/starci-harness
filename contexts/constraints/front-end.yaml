@@ -1,0 +1,9 @@
+id: constraints.front-end
+when: you write front-end code that nobody sees (data, forms, routes, translation)
+needs:
+  - { need: "the operation it calls, and the states that operation returns", where: [contexts/code/fe/data.md, contexts/code/fe/transport.md] }
+  - { need: "what the region shows in each of those states", where: [contexts/code/fe/README.md] }
+  - { need: "for a form, what may be entered and who checks it", where: [contexts/code/fe/form.md, "<app>/.starcistacks/concepts/README.md"] }
+  - { need: "the languages, and where the words lie", where: [contexts/code/fe/i18n.md] }
+  - { need: "which slot each file lies in, and the topics that slot names", where: [contexts/project/anatomy-fe.md, code, project] }
+order: 50

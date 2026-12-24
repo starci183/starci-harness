@@ -142,8 +142,7 @@ slots:
         files:
           [
             anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
-            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts, search-corpus.ts, search-embed.ts,
-            search-eval.json, search-index.test.ts, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
+            capability-owners.test.ts, capability-owners.ts, corpus.ts, knowledge-gates.test.ts, knowledge-gates.ts
           ]
       - path: cli/src/core/data/
         until: "2027-01-31"
@@ -404,7 +403,7 @@ slots:
       - "notes/"
     presence: forbidden
     holds: knowledge outside contexts/; knowledge an agent loads lives only in contexts/
-    rule: CONTRIB-4; contexts/README.md load order
+    rule: CONTRIB-4; contexts/index/main.md
   - id: never.package-js
     path:
       - "packages/<name>/**/*.{js,mjs,cjs,jsx}"
@@ -452,8 +451,8 @@ slots:
     requires:
       - CLAUDE.md
       - AGENTS.md
-    holds: the agent bootstrap each agent host reads first; both point at contexts/README.md
-    rule: contexts/README.md load order
+    holds: the agent bootstrap each agent host reads first; both lead to contexts/index/main.md
+    rule: contexts/harness/rules.md rule 7
   - id: root.community
     path: "{CHANGELOG.md,CODE_OF_CONDUCT.md,SECURITY.md}"
     presence: optional
@@ -552,10 +551,10 @@ slots:
     rule: charts/README.md
 
   # --- knowledge: only in contexts/
-  - id: contexts.load-order
+  - id: contexts.readme
     path: contexts/README.md
     presence: required
-    holds: the load order and the map of every knowledge file
+    holds: how the folder is built; its presence marks a harness checkout
     rule: CONTRIB-4
   - id: contexts.harness-shape
     path: contexts/hfs/harness.yaml

@@ -1,0 +1,9 @@
+id: constraints.server
+when: you install, repair or look at a server, a shared service or monitoring
+needs:
+  - { need: "which server, and what it is there for", where: [contexts/harness/managed-vps.md] }
+  - { need: "who may run the command", where: [contexts/harness/managed-vps.md, contexts/authority/README.md] }
+  - { need: "which apps stand on it, and what stops when it stops", where: [contexts/project/shared-services.md, machines] }
+  - { need: "which copy of the data is there before you touch it", where: [contexts/project/data.md] }
+  - { need: "the steps", where: [skills/install-vps/SKILL.md, machines] }
+order: 120

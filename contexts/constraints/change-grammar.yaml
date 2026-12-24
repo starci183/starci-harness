@@ -1,0 +1,12 @@
+id: constraints.change-grammar
+when: you change the Grammar (a component, a prop, a look, a token, a story, its lint)
+needs:
+  - { need: "whether the Grammar is the place to mend it", where: [finding.choose.root] }
+  - { need: "who decides it: you, or the owner with pictures", where: [finding.choose.authority] }
+  - { need: "whether it exists already, or a component has to be born", where: [component.need, grammar] }
+  - { need: "for a component: its tier and its parts", where: [tier.choose.component, component.parts] }
+  - { need: "for a prop: the runtime data it carries", where: [prop.choose.source] }
+  - { need: "what each family shows", where: [contexts/grammar/core/layout.md, contexts/grammar/offset-pop/layout.md] }
+  - { need: "what proves it", where: [update.grammar.prove-and-review] }
+  - { need: "which version it raises, and who may take it now", where: [update.grammar.release, packages] }
+order: 70

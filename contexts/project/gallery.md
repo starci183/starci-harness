@@ -86,7 +86,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
    screen) and `area` (the folder's). Below it is one `## <region name>` per region of the screen (a header band, a pane, a field,
    a table, a dialog), each with three lines:
    - `Vì sao:` what the region is and why it is drawn that way, naming the owner law;
-   - `Luật:` the law, cited by its contexts anchor id (`starci contexts anchor <id>` prints it) or, for an owner decision not yet
+   - `Luật:` the law, cited by its id in `contexts/` or, for an owner decision not yet
      written into the contexts, by the name of the decision file; the gate does not yet resolve the cited ids against the anchor
      table;
    - `Grammar:` the component and prop that draws it, with its source path or story.

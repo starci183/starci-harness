@@ -1,0 +1,29 @@
+id: update.harness.add-command-or-flag
+title: Add a command or a flag
+ask: What do I do when I add a starci command or a flag to one?
+answer: A command does one thing, and a flag carries only what differs from call to call.
+when: you write or split a `defineVerb`, add a flag to a command, or widen what a flag accepts
+paths: ["cli/src/command/**", cli/src/registry.ts]
+do:
+  - part: a command
+    steps:
+      - "Follow the six steps of HARNESS-CLI-9: whether it is needed, where its file goes, what it is, which spec it brings. Nothing goes directly into `cli/src/` (HARNESS-CLI-1)."
+      - Put what protects the machine or the data inside the command (HARNESS-CLI-8). It may refuse bad input of its own.
+  - part: a flag
+    steps:
+      - "Ask what it carries: a path, a name, a number of this call. What stays the same on a machine is a setting (`update.harness.change-shared-state`)."
+      - Take the spelling the flag dictionary of `cli/README.md` "The verb standard" has for that meaning. A new meaning gets its row there.
+      - Write a spec for its value, for a wrong value and for its absence.
+      - Correct every document, skill, hook and workflow that shows how the command is called.
+never:
+  - a flag that makes the command do another thing; that is another command
+  - a second name, a short form, or a flag kept for an old caller; the caller is corrected
+  - a flag that weakens a check
+  - a command that only reads (HARNESS-CLI-6), one named after migrating or syncing code (HARNESS-CLI-10), or one that rewrites an app's files (`update.apps-after`)
+held:
+  - "starci check shape: a file in the wrong folder"
+  - "cli/src/command/check/registry.test.ts: a second name, a command that only reads"
+  - "starci check heavy-sites: a heavy child outside the governor"
+  - "defineVerb: by its type, a flag without a kind or a summary"
+  - review
+view: { order: 10 }
