@@ -1,0 +1,5 @@
+ask: When may an infrastructure plan be applied?
+answer: >-
+  After it was reviewed, and only that exact plan: the approved limits are enforced on the plan that is applied.
+held: [review]
+see: [machine/vps/dry-run, every-task/public-action]

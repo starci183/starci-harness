@@ -1,0 +1,8 @@
+ask: With which classes does a fragment draw the elements of the Grammar?
+answer: >-
+  With one class for each Grammar role it needs, named after the role in `contexts/grammar/role/` (`.btn.primary`, `.input`, `.card`, `.badge`,
+  `table.t`, `.nav-item`). They stand in the app's `canvas.css`, after the classes of the board, and paint with the tokens of `tokens.css`. So a
+  lane draws roles, never styles.
+held: [review]
+see: [media/brand/canvas-tokens, media/canvas/files]
+paths: ["<app>/.starcistacks/canvas/canvas.css"]

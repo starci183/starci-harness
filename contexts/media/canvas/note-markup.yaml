@@ -1,0 +1,9 @@
+ask: Which part of a drawn screen's note is which part of explain.md?
+answer: "They are copied line for line, inside `<div class=\"note\">`. Every visible region has its `<h4>` and three lines; a state explains all its regions, not only the one that changed."
+rows:
+  - { when: "`<div class=\"fm\">title: … · route: … · area: …</div>`", then: "the front matter `title`, `route`, `area`" }
+  - { when: "`<p class=\"intro\">`", then: "the introduction, before the first `## `" }
+  - { when: "`<h4>`", then: "a `## <region>`" }
+  - { when: "the `<p>` lines under it", then: "its `Vì sao:`, `Luật:` and `Grammar:` lines; `Grammar:` names the element, its kind and its slot" }
+held: [packages/gallery/src/explain.ts, review]
+see: [media/canvas/note, media/canvas/note-introduction, media/gallery/explain-regions]

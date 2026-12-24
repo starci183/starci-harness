@@ -1,0 +1,10 @@
+ask: What stands in a frame of a drawn screen?
+answer: >-
+  The whole screen in its state, inside the app's shell, at real pixels: `.w1440` or `.w390`; `.zoom` shows a 1440 frame at half its size. Its label
+  is `<Trang>, <trạng thái> · 1440` or `· 390`; the base screen's state is `danh sách`, or the page's own word for its resting state.
+rows:
+  - { when: at 1440, then: "the sidebar or the top bar of the app" }
+  - { when: at 390, then: "the top bar, and the bottom bar or the opener of the drawer; the screen is really reflowed, never shrunk" }
+held: [review]
+see: [media/canvas/compose, ui/words/sample-data]
+paths: ["<app>/.starcistacks/canvas/pages/*.html"]

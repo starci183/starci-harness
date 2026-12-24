@@ -1,0 +1,12 @@
+ask: What does the introduction of a screen's note tell, and in which order?
+answer: One dense paragraph, its clauses in this order.
+rows:
+  - { when: "`Mục tiêu:`", then: "the business job of the page, in the owner's words" }
+  - { when: "`Thao tác:`", then: "the real operations the screen calls, by their names in the code; a missing one as `cần API: <operation>`" }
+  - { when: "`Bố cục:`", then: "how list and detail are split, and why" }
+  - { when: "`Nút chính:`", then: the one primary action }
+  - { when: "`Lọc:`", then: "how search, filters and sort work" }
+  - { when: "`Khác bản hiện tại:`", then: "the jobs added, merged, moved or dropped against the app of today; never a comparison of layouts" }
+  - { when: "`Lưu ý xung đột:`", then: "where two sources disagree: each source by name, and which one the drawing follows" }
+held: [review]
+see: [media/canvas/compose, media/canvas/note-markup]
