@@ -19,5 +19,6 @@ steps:
   - do: "a version of the Grammar: `starci test shoot` for the shapes it can reach, then `starci test ui-review --all --out <folder>`; open each picture that differs, and let
       `contexts/update/app/take-grammar-version.yaml` decide what becomes of it"
   - do: "a message was unclear or a follow-up line was missing: mend it in the harness, by the flow `harness`, before the next app starts"
-  - do: "`hfs.json` does not declare `deps.devAllowsLocalRegistry`: go back to npm before the commit, `starci npm install-local --restore` in the worktree that installed, then raise each
-      pin to the version npm serves. When it does, `dev` keeps the local pins and the release goes back"
+  - do: "back to npm, always before `main`, a tag or production: `starci npm install-local --restore` in the worktree that installed (in another one by hand, `update/app/take-version`),
+      then raise each pin to the version npm serves, and commit pins and lockfile. An app whose `hfs.json` does not declare `deps.devAllowsLocalRegistry` does it before this very commit;
+      one that does keeps the local pins on `dev`, and goes back in a change of its own before its release"

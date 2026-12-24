@@ -11,13 +11,14 @@ guideline:
   - { know: "how the languages, their routes and formats are set up, and how code asks for a text", where: code/fe/i18n, missing: stop }
   - { know: "who owns a route, and which part may import which", where: code/fe/architecture, missing: stop }
   - { know: "which folder each part lies in", where: code/fe/folder, missing: stop, cli: "starci app slot <path>" }
-  - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
 steps:
   - do: "read how it works today: the route, the hook, its key, and the operation behind it"
   - do: an operation the server lacks is written first (`flows/be`), its contract with it
   - run: starci npm run codegen --kind build
   - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
   - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
-  - do: "lint and typecheck what you touched, never the whole app: in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p
-      packages/<name>`; for a file of `packages/` both in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong
-      to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"
+  - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
+      then in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `packages/` the last two in the root of
+      the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it
+      sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"

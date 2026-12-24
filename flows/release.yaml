@@ -13,19 +13,21 @@ steps:
   - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at
       that tag"
   - do: "`git fetch origin --tags`, then `gh run list --commit <sha>`: take over what is done for this same commit, follow what already runs, start neither a second time"
-  - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself. `starci app auto-release` without
-      `--execute` says what it would release; its log is `<lanes>/_land-status/_dev-ci/<sha>.log`"
+  - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins
+      of this computer: those go back to npm first, a stage with the flow `package`. `starci app auto-release` without `--execute` says what it would release; its log is
+      `<lanes>/_land-status/_dev-ci/<sha>.log`"
   - do: "the harness: its train releases by itself after a green `ci` of `dev`: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`"
-  - do: "a unit with `deploy.auto` is deployed by the run of the tag: follow it. Any other first shows its tag green, its images there, the unit before it proven and no pause set. Swarm, in a
-      checkout of the tag: `starci app stack deploy --env <env>/<stack> --image <service>=<repository>@sha256:<digest> --sha <sha>`, one `--image` a service, read
-      the plan, then with `--execute`. k3s: `gh workflow run k3s-deploy.yml --ref <tag> -f environment=<env> -f
-      stack=<stack> -f operation=deploy -f tag=<tag>`, or from a machine that reaches it `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then
-      `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read, then with `--execute`"
+  - do: "a unit with `deploy.auto` is deployed by the run of the tag: follow it. Any other first shows its tag green, its images there, the unit before it proven and no pause set. Swarm,
+      in a checkout of the tag: `starci app stack deploy --env <env>/<stack> --image <service>=<repository>@sha256:<digest> --sha <sha>`, one `--image` a service, read the plan, then
+      with `--execute`. k3s: `gh workflow run k3s-deploy.yml --ref <tag> -f environment=<env> -f stack=<stack> -f operation=deploy -f tag=<tag>`, or from a machine that reaches it
+      `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read, then with
+      `--execute`"
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
-  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, then `starci app db restore <file> --passphrase-env <NAME>`, dry, then
-      with `--execute`"
+  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
   - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first
-      account too), dry, then with `--execute`. What the app declares besides runs by its own workflow and runbook"
+      account too), dry, then with `--execute`. What the app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the flow `stack`.
+      Jobs of its queues: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app stack jobs retry <id> --env <env>/<stack>`, dry, then with `--execute`, sends one
+      again; what a parked one takes says `code/be/jobs/resume`"
   - do: "an integration branch goes to `dev` when the owner asks: `starci lane promote --dir <app> --from <branch>` lists what would arrive, then with `--execute`. Any other branch of an
       app that is neither `dev` nor a lane is pushed with `starci app push origin HEAD:<branch>`"
   - do: "a red pipeline: `gh run list --commit <sha>`, then the first job that failed; the ones after it follow from it. Run the same gate here, `starci app check --gate <name>`, mend

@@ -9,6 +9,7 @@ do:
       - Beside the `App follow-up:` lines, list the `Look:` lines. Take the Grammar and the lint package the CHANGELOG names together.
       - "Choose what to shoot. A token, ramp, layer, root, `Page` or shell changed: every shape. Otherwise the shapes that draw a component of the `Look:` lines or a component that
         draws it; a list row is seen through `Section`, not through its own import. Loading changed: the skeletons too. Unsure: every shape."
+      - "Shoot them and compare them with the last ones judged: the two commands stand in `flows/package`, in its step for a version of the Grammar."
       - Open each picture that is not the one last judged, 390 first, then 1440.
       - "Look at each: cut or overlapping text, sideways scroll, a target that shrank, a gap that closed, two strong colours, a part that vanished. Then open the same pages in
         dark mode, since the shooter takes light only."

@@ -2,33 +2,34 @@ when: "you build or change what a reader sees: a screen, its layout, its states,
 paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
 after: [review, design, image, package, fe-logic]
 guideline:
-  - { know: "how the brand sheet is read: colours, typeface, mark, voice", where: media/brand, missing: stop }
   - { know: "what the drawing of the screen says, and what its status means", where: media/canvas, missing: leave }
   - { know: "which component does a job the drawing leaves open", where: ui/pick, missing: stop }
-  - { know: "which gap stands between two parts, and who writes it", where: ui/structure/space, missing: stop }
-  - { know: "how a page and its regions take width and overflow, and what changes on a phone", where: ui/structure/width, missing: stop }
-  - { know: "which type role and tone a line of text takes, and how it wraps", where: ui/structure/type, missing: stop }
+  - { know: "how the parts stand: the gap between two, the width, the overflow and what a phone changes, the type role, tone and colour of a line; where the drawing leaves it open, also what leads, what folds and what stands in a surface",
+      where: ui/structure, missing: stop }
   - { know: "what each component of the screen is given, and how it is used", where: ui/use/<component>, missing: stop }
-  - { know: "how each component of the screen looks in the app's family", where: grammar/<family>/look, missing: stop }
-  - { know: "the page of the app's family this screen is closest to, and the ground, frame and width it takes", where: grammar/<family>/page, missing: stop }
-  - { know: "which token a colour of words, glyphs or edges takes", where: grammar/rule/paint, missing: stop }
+  - { know: "how each component of the screen looks in the app's family (`look`); for a new page or its frame, the page it is closest to, with its ground, frame and width (`page`)",
+      where: grammar/<family>, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
-  - { know: "where a text lies in code, and in which languages", where: code/fe/i18n, missing: stop }
+  - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
   - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
   - { know: "how a screen is cut into units, and what each half takes", where: code/fe/function, missing: stop }
-  - { know: "which folder each part lies in", where: code/fe/folder, missing: stop, cli: "starci app slot <path>" }
-  - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
-  - { know: "how a screen and its parts are recorded in the gallery before the code", where: media/shape, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
+  - { know: "how a screen and its parts are recorded in the gallery before the code; a gallery that keeps no shapes has a record of another kind (`media/screen-record`)",
+      where: media/shape, missing: stop }
   - { know: "what is looked for on the screen once it runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
   - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, or it leaves open what leads, what folds or what a part is for, settle that in the drawing first (`flows/design`)
+  - do: "a value the screen shows is computed, filtered, sorted or mapped, or a form, a read or a route changes: that code lies in a `.ts` file, so `flows/fe-logic` belongs to the stage
+      too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
   - do: write or change the record of each page, block, layout and overlay the change touches, before the code
-  - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a block"
+  - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
+      block; where any other file lies says `starci app slot <path>`"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
-  - do: "lint and typecheck what you touched, never the whole app: in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec --
-      tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `packages/` both in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is
-      the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red
-      only for that, they judge"
-  - do: write down every route and state the change reaches; they are looked at once it stands on dev
+  - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
+      then in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for
+      a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited
+      one of the app's own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"
+  - do: "write down every route and state the change reaches; they are looked at once it stands on dev. The order of a visible change does not end there (`media/ui-change/order`): the
+      owner's OK follows, then the pictures of the gallery and the review by another agent, a stage of its own with `flows/review`"

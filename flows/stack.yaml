@@ -5,6 +5,7 @@ paths:
   - "<app>/.starcistacks/application-stacks.yaml"
   - "<app>/.starcistacks/{dev,staging,prod}/**/{infra,runtime,secrets}/**"
   - "<app>/.starcistacks/{dev,staging,prod}/**/environment.json"
+  - "<app>/.starcistacks/images/**"
   - "<app>/desktop/**"
   - "<app>/{charts,terraform}/**"
   - "<app>/deploy/k3s/**"
@@ -26,8 +27,8 @@ steps:
   - do: "a database a Helm chart installs, or one outside: hook jobs with the ops `cli` image and `STARCI_DB_ARMED=1`, by weight. First `starci app db bootstrap --db-url-env
       <SUPERUSER_URL_ENV> --database <a>,<b> --execute`, naming only the databases of that server; then `starci app db adopt --if-pending --execute`; then `starci app db migrate
       --execute`"
-  - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci app db restore
-      <file> --passphrase-env <NAME> --execute` in the `cli` image"
+  - do: "an installer that measures, copies or restores a database calls `npx --no-install starci app db size`, `starci app db dump --passphrase-env <NAME> --out <folder>` and `starci
+      app db restore <file> --passphrase-env <NAME> --execute` in the `cli` image"
   - do: "a value of a secret is the owner's: give them the line `starci app secret set --env <unit> <member> <KEY>`, with `--from-host <KEY>` for a key this computer holds and `--ext
       <target>` for a file outside the stack; `starci app secret init --env <dev unit> --execute` for the values dev makes up; `starci app ci secret set <NAME> --from-custody --execute`
       for one CI needs. Another name for a key: `starci app secret rename --env <unit> <member> <OLD> <NEW>`, dry, then with `--execute`"

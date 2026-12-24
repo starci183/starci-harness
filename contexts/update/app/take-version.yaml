@@ -8,7 +8,7 @@ rows:
       version" }
   - { when: "`hfs.json` declares `deps.devAllowsLocalRegistry`", then: the pins and lockfiles of this computer are committed on the lane and on `dev` }
   - { when: it does not, then: the app waits for npm }
-  - { when: "the way back to npm, before `main` or a release", then: "from the worktree that installed, which holds the record of the pins; in another one the pins are written by hand and the lock entries that name the
+  - { when: "the way back to npm, before `main` or a release", then: "always, by the last step of `flows/package`, from the worktree that installed, which holds the record of the pins; in another one the pins are written by hand and the lock entries that name the
       local registry are deleted" }
   - { when: several apps take it, then: "one goes first. An unclear message or a missing follow-up line it met is mended in the harness (`update/harness/change-rule`) before the next one starts" }
 never:

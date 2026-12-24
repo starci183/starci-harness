@@ -5,7 +5,7 @@ do:
   - part: a setting
     steps:
       - Change the schema, its default and its line in `.config.example/` together. The default keeps what the host does today.
-      - "Land the code first. The key goes into the real `.config/` only when every copy knows it. The schemas are strict: one unknown key makes an
+      - "Land the code first. The key goes into the real `.config/`, whichever file of it, only when every copy knows it, and through the door and by the hands `machine/settings/files` names, never by hand. The schemas are strict: one unknown key makes an
         older copy refuse every command that reads the file."
       - A key that goes or gets a new name leaves the real file first, so that every copy runs on its default; then the code without it lands; then the new key follows step 2. If a
         copy requires the key, land a version with a default for it first.
@@ -28,4 +28,4 @@ held:
   - "the strict schemas: an unknown or wrong key"
   - "WORKTREE_BORROWED: a removal others link into"
   - review
-see: [harness/state/store, harness/state/settings-merge, lane/worktree/remove]
+see: [machine/settings/files, harness/state/store, harness/state/settings-merge, lane/worktree/remove]

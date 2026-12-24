@@ -5,4 +5,4 @@ answer: >-
   every gate.
 held: ["R430: HFS_GATE_DECLARATION_INVALID, after which the full gate runs"]
 paths: [<app>/.starcistacks/application-stacks.yaml]
-see: [lane/lint/gates-that-stay, lane/lint/gate-readers, lane/lint/branch-profile]
+see: [release/ci/world-suites, lane/lint/gates-that-stay, lane/lint/gate-readers, lane/lint/branch-profile]

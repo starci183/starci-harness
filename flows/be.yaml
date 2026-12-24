@@ -8,9 +8,10 @@ guideline:
   - { know: "which module holds the rule, and what runs in the call or later", where: code/be/domain, missing: stop }
   - { know: "how data is read and written, and which module may write it", where: code/be/persistence, missing: stop }
   - { know: "how a failure is named, thrown and shown to the caller", where: code/be/error, missing: stop }
-  - { know: "what code does for a failure, a second run and two runs at once", where: code/be/mechanism, missing: stop }
+  - { know: "what code does for a failure, a second run and two at once, and for work that runs later, on a clock, or is pushed to a client; its rows name the folder that says how (`queues`, `jobs`, `event-bus`, `realtime`), and that is opened too",
+      where: code/be/mechanism, missing: stop }
   - { know: "which file each part lies in", where: hfs, missing: stop, cli: "starci app slot <path>" }
-  - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
+  - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
   - { know: "for a folder of `packages/`: what may lie there, and how it is built, linted and tested. Any other file: skip this line", where: project/package, missing: stop }
   - { know: "for a package `hfs.json` names under `sides.nivoos`: how it is laid out, written and checked. Any other file: skip this line", where: project/business-repo, missing: stop }
   - { know: "what proves it", where: code/be/test, missing: stop, cli: starci app check }
@@ -19,14 +20,15 @@ steps:
   - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
   - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them. The files of a reactor, a saga, a projection or a
-      realtime channel you write yourself"
+      realtime channel you write yourself, and the first of its kind in the app is also declared in `hfs.json` (`code/be/folder/feature`)"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
   - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`: `starci npm exec -- jest --selectProjects
       unit --findRelatedTests <files>`"
-  - do: "lint and typecheck what you touched, never the whole app: in `be/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p tsconfig.json`; for a file of
-      `packages/` both in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's
-      own packages: whoever imports it sees that only once it is built, which the commit hook and the gate do; what is red only for that, they judge"
+  - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm
+      exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p tsconfig.json`; for a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have
+      no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the
+      commit hook and the gate do; what is red only for that, they judge"
   - do: "it has to be seen before it lands: `starci lane lock stack -- <the command that starts the api>`, and only as long as you look"
   - run: starci app emit
   - do: "the contract files it wrote belong to the change; a caller of a changed operation is mended in the same worktree, by its own flow"

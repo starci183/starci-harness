@@ -3,6 +3,7 @@ answer: "Stop before you make anything. Show the owner the truth with its file a
 rows:
   - { when: the rule stays, then: do the task inside it }
   - { when: the rule changes, then: "change that one file first (`update/harness/change-rule`), then do the task by the new rule" }
+  - { when: "it is no rule but a concept of the app: a price, a limit, a term", then: "`project/concept/contradiction`; what then holds is written into the concept in the same change, by `flows/docs`" }
 never:
   - an exception for this one place
   - the prompt followed in silence, or the rule followed in silence

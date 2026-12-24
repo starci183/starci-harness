@@ -3,5 +3,8 @@ answer: >-
   Before a commit to main or a prod cut: the recorded npm pins come back and every lock entry resolved on this machine goes, so `resolved` and `integrity` are npm's.
 rows:
   - { when: "`dev` and lane branches of an app declaring `deps.devAllowsLocalRegistry`", then: "the local pins are committed as they are (`package/registry/dev-pins`): a lane never waits for npm" }
-  - { when: the prod cut, then: each local pin is bumped once to the version npm serves }
+  - { when: "`main`, a tag or the prod cut, of every app", then: "the way back is taken first, by the command in the last step of `flows/package`, and each local pin is bumped once to the version npm serves" }
+never:
+  - "a package linked or copied into `node_modules` until npm has it (`package/registry/route`)"
 why: GitHub CI cannot reach 127.0.0.1 and installs npm's tarballs.
+

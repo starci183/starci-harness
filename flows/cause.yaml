@@ -15,6 +15,9 @@ steps:
   - do: "halve the way until one part is left, and decide each half by something you saw, never by what is likely. What did the screen send, and what came back? The answer is right: the
       front end. It is wrong: is the row in the database right? Right: the code that reads it. Wrong: whoever wrote it. Nothing answers: the process, the server or the way to it"
   - do: "read the log at that very time: on this computer `starci app stack logs --env <dev unit> --service <name>`; where it lies elsewhere says `contexts/every-task/see-running.yaml`"
+  - do: "it shows only in the browser (it jumps, flickers, asks twice): `starci test look --env <dev unit> --paths <route>` gives still pictures; for what happens over time write a short
+      Playwright script that prints each request, console line and change with its time, and run it by `starci test uat <script.mjs> --forward <port>`
+      (`contexts/lane/check/browser-walk.yaml`). It only looks, and it goes when you are done"
   - do: "name the cause with its proof: file and line, row, log line or commit. It is the cause when it explains everything you saw, and when the fault goes away without it: another
       input, another account, the version before"
   - do: "do not mend it here. The report names the place and the flow it belongs to; the next stage takes that flow, and in a back end begins with a spec that is red for exactly this cause"
