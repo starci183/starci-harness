@@ -1,4 +1,4 @@
 ask: "What do I do with a finding that was there before my change?"
 answer: Name it as such in the report. It is not mended in passing.
 held: [review]
-see: [lane/lint/ratchet]
+see: [lane/lint/ratchet, lane/lint/what-to-mend]

@@ -35,7 +35,8 @@ const harnessLike = (): Repo => {
         }
     }
     write({
-        "contexts/README.md": "# contexts\n",
+        "hfs.json": '{ "kind": "runtime" }',
+        "contexts/index/main.md": "# contexts\n",
         "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit", test: "npm run typecheck && npm run lint && npm run build" }),
         "packages/grammar/src/tabs.ts": "export const tabs = 1\n",
         "packages/eslint-grammar/package.json": manifest("@starci/eslint-grammar", { test: "node --test" }),
@@ -95,7 +96,7 @@ void test("a change to a leaf package tests that package alone", async () => {
 void test("a change to contexts or the CLI alone tests no package, and a package without a test script is never tested", async () => {
     const repo = harnessLike()
     try {
-        assert.deepEqual(await testedFor(repo, { "contexts/README.md": "# contexts, reworded\n" }), [])
+        assert.deepEqual(await testedFor(repo, { "contexts/index/main.md": "# contexts, reworded\n" }), [])
         assert.deepEqual(await testedFor(repo, { "cli/src/main.ts": "export const x = 1\n" }), [])
         assert.deepEqual(await testedFor(repo, { "packages/tsconfig/base.json": '{ "compilerOptions": {} }\n' }), [])
     } finally {

@@ -1,6 +1,6 @@
 ask: "How do I choose the checks of a round I run by hand?"
 answer: >-
-  By reach. Before the first command, write down with the run: the range of the diff, the changed files, what imports them or depends on them
+  By reach. A batch of merged branches gets one such round on the merged tree before it goes to `main`, not one a branch. Before the first command, write down with the run: the range of the diff, the changed files, what imports them or depends on them
   without importing (generated types, schemas, catalogs, migrations, templates), the exact commands with their file lists, and every check left out
   with who runs it instead. Take the cheapest command that covers the reach, run independent ones side by side, and run everything only when the
   reach is everything.

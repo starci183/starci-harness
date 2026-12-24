@@ -1,6 +1,6 @@
 name: ci
 
-# Two lines (contexts/project/branches.md PROJECT-BRANCH-3): `dev`, where every harness lane lands, runs the FAST level (the plan's
+# Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, runs the FAST level (the plan's
 # packages built and tested, the CLI typechecked and tested, the light gates; no sonar, no CLI lint); `main`, moved once per
 # release train, runs the FULL level. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
 on:
@@ -15,7 +15,7 @@ permissions:
 
 # Only the newest run matters, on a pull request, on dev and on main alike: a push cancels the run still going for its older commit
 # and the newer run tests the whole change. Nothing here writes to npm, main or dev, so a cancelled run leaves nothing half done: the publication is
-# publish.yml's, which starts when a run of main completes and is never cancelled (CONTRIBUTING.md CONTRIB-20).
+# publish.yml's, which starts when a run of main completes and is never cancelled (contexts/harness/publish/workflows.yaml).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -77,7 +77,7 @@ jobs:
       - name: Build the CLI
         working-directory: cli
         run: npx tsc -p tsconfig.build.json
-      # The FAST level (dev) reuses the harness check cache (contexts/harness/check-cache.md "GitHub CI"): a package whose every job step has a green
+      # The FAST level (dev) reuses the harness check cache (contexts/lane/cache/trust.yaml): a package whose every job step has a green
       # record at the trusted base, under the key this commit computes, gets `cached: "true"` and its job runs no step. The commit's own records are
       # only checked (a forged one fails this step). The FULL level (main) runs every package job: its job packs the tarball publish.yml ships.
       - name: The affected packages and jobs

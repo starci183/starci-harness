@@ -4,4 +4,4 @@ rows:
   - { when: "a published version that a sibling peers (`@starci/hfs`) has no release of that sibling admitting it", then: "refused `PUBLISH_LOCAL_PEER_ORPHAN`; an app on it would fail `npm ci` with ERESOLVE" }
   - { when: "a sibling published with it has a range excluding it", then: refused the same way }
   - { when: "a published range excludes the newest listed release of the package it peers (a Grammar patch cut on an older hfs minor)", then: "warned `PUBLISH_LOCAL_PEER_LINE`" }
-held: ["PUBLISH_LOCAL_PEER_ORPHAN", "PUBLISH_LOCAL_PEER_LINE", "CONTRIB-20"]
+held: ["PUBLISH_LOCAL_PEER_ORPHAN", "PUBLISH_LOCAL_PEER_LINE", "harness/publish/workflows"]

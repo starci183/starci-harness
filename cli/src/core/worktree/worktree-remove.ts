@@ -7,7 +7,7 @@ import { releaseRemoveLock, removeLockOf, takeRemoveLock } from "./remove-lock.j
 import { missedTurn, worktreeGit } from "./worktree-turn.js"
 
 /**
- * Safe worktree removal (`starci lane remove`, contexts/authority/README.md "Worktrees"). Git, robocopy and `rmdir /S` follow the
+ * Safe worktree removal (`starci lane remove`, contexts/lane/worktree/remove.yaml). Git, robocopy and `rmdir /S` follow the
  * directory junctions npm makes for workspace links and the install cache, so a recursive removal of a worktree that still holds
  * one empties the folder the junction names (2026-11-20: another lane's node_modules and 2533 tracked files). This module is the one
  * way to remove a lane worktree: it finds every link without entering one, unlinks each link itself, checks that no link remains and

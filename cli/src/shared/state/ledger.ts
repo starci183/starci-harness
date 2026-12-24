@@ -34,7 +34,7 @@ export const runtimeRoot = (): string => runtimeRootOf(packageRoot)
 export const newStateNotice = (root: string): string | undefined => {
     const folder = join(root, ".runtime")
     if (isHarnessCheckout(root) || existsSync(folder)) return undefined
-    return `STATE_FOLDER_NEW: ${root} is not a harness checkout (cli/package.json, contexts/README.md, packages/), so the harness state starts empty in ${folder}. Expected: the CLI of a harness checkout, or ${LOCAL_ROOT_ENV} naming the state folder.\n`
+    return `STATE_FOLDER_NEW: ${root} is not a harness checkout (cli/package.json, and hfs.json of kind runtime), so the harness state starts empty in ${folder}. Expected: the CLI of a harness checkout, or ${LOCAL_ROOT_ENV} naming the state folder.\n`
 }
 
 let stateNoticed = false

@@ -1,8 +1,8 @@
 ask: Where does a rule about the Grammar live?
 rows:
+  - { when: "it is true of what is rendered, and measurable", then: "a law of `contexts/grammar/law/`" }
   - { when: it is true of any use of the Grammar in an app, then: "`packages/eslint-grammar`" }
   - { when: it is true of any front end, then: "`packages/eslint-canon-fe`, or `packages/stylelint-canon` for CSS" }
   - { when: it is true of the Grammar's own source, then: "`packages/grammar/scripts/lint` or a `check:*` script" }
-  - { when: "it is true of what is rendered, and measurable", then: "a law of `contexts/grammar/law/`" }
 held: [review]
 see: [grammar/rule/lint/lint.one, grammar/rule/lint/lint.source, update/grammar/change-rule]

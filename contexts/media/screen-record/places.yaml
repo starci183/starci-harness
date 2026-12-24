@@ -1,6 +1,7 @@
 ask: Which place does each region of a screen get?
 answer: >-
-  Before code, every region gets a place by the questions of LAYOUT-7 (`ui/structure/fold/place-of-a-part`), and `why` says why it stands there.
+  Before code, every region gets a place by the questions of LAYOUT-7 (`ui/structure/fold/place-of-a-part`), and `why` says why it stands there. The rows add up:
+  every one that applies to a region holds, not only the first.
 rows:
   - { when: "`place`", then: "`frame` (shell and title block), `open`, `setting` (a row with its value; Đổi opens the editor), `accordion`, `dialog`, `drawer`, `page` or `omitted`" }
   - { when: "`setting`, `accordion`", then: "`answer` required: what the closed row shows" }

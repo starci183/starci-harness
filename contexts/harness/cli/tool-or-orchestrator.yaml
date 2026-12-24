@@ -3,15 +3,8 @@ answer: "No. A tool does one thing itself. An orchestrator says `orchestrator: t
 rows:
   - { when: a step of an orchestrator is a command, then: "it names the command and its arguments as a person would type them" }
   - { when: a step judges, then: "it decides from the results so far; it may read and ask for more steps" }
-example: |-
-  const steps: Step[] = [
-      { id: "build", command: "npm run", args: ["build"], cwd: folder },
-      { id: "test", command: "npm run", args: ["test"], cwd: folder, needs: ["build"] },
-      { id: "verdict", after: ["build", "test"], judge: () => Promise.resolve(verdictOf(folder)) },
-  ]
-  return orchestrate(steps, { call: context.call, label: "check" })
+  - { when: you want the form, then: "`Step` and `orchestrate` in `cli/src/shared/orchestrate`" }
 held:
   - "structure/orchestrator: child processes, workers, `node:sqlite`, `shared/heavy`, `shared/relay`, writing with `node:fs`, the runners of `shared/exec` and `shared/git`; and a command that calls
     `shared/orchestrate` without saying so"
   - "review: a copy of a tool's logic, a tool called for work that is a step"
-code: HARNESS-CLI-4

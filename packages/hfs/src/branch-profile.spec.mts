@@ -57,9 +57,9 @@ test('a dev profile lowers lint and sonar; the default branch and every safety g
       assert.match(unsafe.problems[0]?.message ?? '', new RegExp(`${gate} is a safety gate: it blocks on every branch and is never lowered`, 'u'));
     }
   }
-  assert.match(readBranchProfiles(doc({ branches: { staging: { gates: { lint: 'report' } } } }), POLICY).problems[0]?.message ?? '', /staging may not carry a branch profile: contexts\/checks\/loosening\.yaml branchProfiles allows dev/u);
+  assert.match(readBranchProfiles(doc({ branches: { staging: { gates: { lint: 'report' } } } }), POLICY).problems[0]?.message ?? '', /staging may not carry a branch profile: contexts\/lane\/data\/loosening\.yaml branchProfiles allows dev/u);
   const narrow = readBranchProfiles(doc({ branches: { dev: { gates: { sonar: 'report' } } } }), profilePolicy({ STARCI_PROFILE_GATES: 'lint' }));
-  assert.match(narrow.problems[0]?.message ?? '', /sonar may not be lowered: contexts\/checks\/loosening\.yaml branchProfiles allows lint/u);
+  assert.match(narrow.problems[0]?.message ?? '', /sonar may not be lowered: contexts\/lane\/data\/loosening\.yaml branchProfiles allows lint/u);
   assert.deepEqual(profilePolicy({ STARCI_PROFILE_GATES: 'lint,types' }).gates, new Set(['lint']), 'the policy never widens past the polish gates');
   const shapes = readBranchProfiles(doc({ branches: { dev: { gates: { lint: 'quiet', nope: 'report' } }, 'feat/**': { gates: {} } } }), POLICY).problems.map((problem) => problem.message);
   assert.ok(shapes.some((message) => /quiet is not a gate mode/u.test(message)));
@@ -157,7 +157,7 @@ test('a branch pattern covers the feature branches of dev; it never matches the 
   assert.match(message('tr*', POLICY, { ci: { github: { repository: 'o/r', defaultBranch: 'trunk' } } }), /tr\* matches the default branch trunk/u);
   assert.match(message('*/x', profilePolicy({ STARCI_PROFILE_BRANCHES: '*/x' })), /\*\/x is not a branch pattern: a literal first segment/u, 'a pattern starts with a literal segment');
   assert.match(message('release/*', profilePolicy({ STARCI_PROFILE_BRANCHES: 'release/*' })), /would cover the release candidates/u);
-  assert.match(message('feature/*'), /feature\/\* may not carry a branch profile: contexts\/checks\/loosening\.yaml branchProfiles allows dev, ui\/\*/u);
+  assert.match(message('feature/*'), /feature\/\* may not carry a branch profile: contexts\/lane\/data\/loosening\.yaml branchProfiles allows dev, ui\/\*/u);
   assert.deepEqual(readBranchProfiles(doc({ branches: { 'ui/3': { gates: { lint: 'report' } } } }), POLICY).problems, [], 'a name a policy pattern covers may carry its own profile');
   // Two patterns that both match a branch lower a gate only as far as the stricter of them.
   const two = readBranchProfiles(doc({ branches: { 'ui/*': { gates: { lint: 'off', sonar: 'report' } }, 'ui/*-x': { gates: { lint: 'report' } } } }), profilePolicy({ STARCI_PROFILE_BRANCHES: 'ui/*,ui/*-x' }));

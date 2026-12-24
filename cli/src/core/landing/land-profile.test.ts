@@ -11,10 +11,8 @@ void test("the harness checkout lands with the harness profile, any other reposi
     const app = mkdtempSync(join(tmpdir(), "starci-profile-app-"))
     try {
         mkdirSync(join(harness, "cli"), { recursive: true })
-        mkdirSync(join(harness, "contexts"), { recursive: true })
-        mkdirSync(join(harness, "packages"), { recursive: true })
         writeFileSync(join(harness, "cli", "package.json"), "{}")
-        writeFileSync(join(harness, "contexts", "README.md"), "#")
+        writeFileSync(join(harness, "hfs.json"), '{ "kind": "runtime" }')
         assert.equal(profileNameFor(harness, undefined), "harness", "the marker release push and publish-local read")
         assert.equal(profileNameFor(app, undefined), "app")
         assert.equal(profileNameFor(app, "harness"), "harness")

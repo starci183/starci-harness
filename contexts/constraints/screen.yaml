@@ -1,14 +1,15 @@
 when: you draw, build or change a screen, its layout, its words or its states
 paths: ["<app>/fe/apps/**/*.tsx", "<app>/gallery/shapes/**"]
 needs:
-  - { know: "what the reader comes to do, how often, and what they do next", where: app, missing: stop }
-  - { know: "the business rules it shows: what can be done here, by whom, and the states that come back", where: app, missing: stop }
   - { know: "how to think a screen through before drawing it", where: ui/think, missing: stop }
   - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
   - { know: "which component does each job", where: ui/pick, missing: stop }
   - { know: "how each component looks in the app's family, and the token of each colour", where: grammar, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
-  - { know: "how the code of a screen is written, and which file each part lies in", where: code/fe, missing: stop }
+  - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
+  - { know: "how a screen is cut into units, and what each tier holds", where: code/fe/function, missing: stop }
+  - { know: "which file each part lies in", where: code/fe/folder, missing: stop }
   - { know: "how any line of code is written: types, names, imports, comments, tests", where: code/shared, missing: stop }
   - { know: "the steps and their commands: drawing, building, shooting, review", where: media/ui-change, missing: stop }
+  - { know: "the steps and their commands to dev", where: lane/land, missing: stop }

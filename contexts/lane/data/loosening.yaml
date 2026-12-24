@@ -3,9 +3,9 @@
 # untracked, never ignored files), not a diff.
 # Exceptions live only in this file, never inline: each names one file, one marker, its
 # kind, the exact text of each line it covers (`match`, the line trimmed; a list for several lines) and the reason. A
-# fixture, template or detector file takes one, and so does any file a rule of the rule book (contexts/, CONTRIBUTING.md)
-# covers, as a `rule` exception naming that rule's id in `cites` (`exceptionKindProblem` in cli/src/core/config/policy.ts holds
-# the test of each kind; any other file is refused EXCEPTION_KIND_REFUSED, an id the rule book does not hold
+# fixture, template or detector file takes one, and so does any file a rule of contexts/
+# covers, as a `rule` exception naming that rule in `cites` by its path or its id (`exceptionKindProblem` in cli/src/core/config/policy.ts holds
+# the test of each kind; any other file is refused EXCEPTION_KIND_REFUSED, a name contexts/ does not hold
 # EXCEPTION_RULE_UNKNOWN). Any other line of the
 # file stays a finding, and a `match` that covers no finding is EXCEPTION_STALE, so the list cannot accrete.
 # The exceptions name this repository's own files: a run over any other repository has none.
@@ -32,15 +32,15 @@ data:
   # merging into dev; a pattern never matches the default branch and never starts with release/. `starci app` hands both lists to @starci/hfs; a
   # project's overlay may narrow them, never widen them.
   branchProfiles:
-    cites: PROJECT-LINT-2
+    cites: lane/lint/branch-profile
     branches: [dev, ui/*]
     gates: [lint, sonar, codecov]
     reason: "the flow-F product branch of an app, and the ui/* feature branches that merge into it, take product and UI work under the full safety gate while lint and Sonar only report (with the lint ratchet blocking on the files a commit touches); main keeps the full gate and promoting dev to main runs it"
-  # An app's `gates` block (its .starcistacks/application-stacks.yaml, PROJECT-LINT-4) switches gates off for every branch, each with a reason: the gates listed here, which are every gate but
+  # An app's `gates` block (its .starcistacks/application-stacks.yaml) switches gates off for every branch, each with a reason: the gates listed here, which are every gate but
   # the hfs ones (hfs, secrets and db are never listed: the harness's own rules always run). @starci/hfs refuses any other id (HFS_GATE_DECLARATION_INVALID); `starci app` hands
   # the list to it; a project's overlay may narrow it, never widen it.
   optionalGates:
-    cites: PROJECT-LINT-4
+    cites: lane/lint/gate-off
     gates: [lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps]
     reason: "an app whose product model is not settled may defer its quality and test investment; the gates that are the harness's own rules (hfs, secrets, db) are never switchable, and a declared-off gate is reported off (declared) and never counted as passed"
   # A code marker reads code, never the text of a string, template or comment; a directive marker reads comments, so a
@@ -49,7 +49,7 @@ data:
     - path: sonar-project.properties
       marker: gate-widening
       kind: rule
-      cites: CONTRIB-1
+      cites: update/rule/proof
       match: "sonar.coverage.exclusions=cli/src/**"
       reason: "the CLI is proven by its specs and by runs of the built CLI, and no job measures their coverage, so cli/src is excluded from coverage only; issues and duplication still analyse it"
     - path: packages/hfs/runtime/scripts/lib/bypass-markers.mts

@@ -12,7 +12,7 @@ interface GuardData {
     readonly cwd: string
     readonly refusals: readonly InstallRefusal[]
     readonly verdict: "allow" | "deny"
-    /** The ids of the truths of contexts/ that hold for an edited file, the closest first; empty for a shell command. */
+    /** The names of the constraints and truths of contexts/ that hold for an edited file, the closest first; empty for a shell command. */
     readonly truths: readonly string[]
 }
 
@@ -60,7 +60,7 @@ export const hostGuardVerb = defineVerb({
         const { command, cwd, file, text } = flags.hook ? hookInput(context.cwd) : { command: flags.line.join(" "), cwd: context.cwd, file: "", text: "" }
         const edit = file === "" ? undefined : truthsOfEdit(resolve(cwd, file), text, runtimeRoot())
         const refusals = command.trim() === "" ? [] : installRefusals(command, cwd)
-        const data: GuardData = { command, cwd, refusals, verdict: refusals.length === 0 ? "allow" : "deny", truths: edit?.truths.map((truth) => truth.id) ?? [] }
+        const data: GuardData = { command, cwd, refusals, verdict: refusals.length === 0 ? "allow" : "deny", truths: edit?.holdings.map((one) => one.name) ?? [] }
         const reason = refusals.map((refusal) => `${refusal.command}: ${refusal.message}`).join("\n")
         if (flags.hook) {
             const said = edit === undefined ? undefined : sayTruths(edit)

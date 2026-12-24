@@ -1,4 +1,4 @@
-// Nothing of the harness stands unread (contexts/harness/cli.md HARNESS-CLI-9): every command is named by a context or a skill, which says when to use it, a command
+// Nothing of the harness stands unread (contexts/harness/cli/structure-change.yaml): every command is named by a context or a skill, which says when to use it, a command
 // contexts/update names exists, and AGENTS.md sends an agent to the map. That the map leads to every truth is `contexts anatomy`'s. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
@@ -23,9 +23,9 @@ const readers = [...filesUnder(join(ROOT, "contexts"), /\.(md|ya?ml)$/), ...file
     .map((file) => readFileSync(file, "utf8"))
     .join("\n")
 
-/** The commands that only read and leave with their exception (HARNESS-CLI-6): no new line is written for them. */
+/** The commands that only read and leave with their exception (contexts/harness/cli/reading.yaml): no new line is written for them. */
 const leaving = (parse(readFileSync(join(ROOT, "policy", "cli.yaml"), "utf8")) as { exceptions: { rule: string; commands: string[] }[] }).exceptions
-    .filter((entry) => entry.rule === "HARNESS-CLI-6")
+    .filter((entry) => entry.rule === "contexts/harness/cli/reading.yaml")
     .flatMap((entry) => entry.commands)
 
 /** Whether `text` names the command: `starci <spelling>`, or the spelling at the start of a code span. */
@@ -38,7 +38,7 @@ void test("every command is named by a context or a skill", () => {
 
 void test("AGENTS.md sends an agent to the map first", () => {
     const [first] = readFileSync(join(ROOT, "AGENTS.md"), "utf8").matchAll(/\]\(([^)]+)\)/g)
-    assert.equal(first?.[1], "contexts/brief/main.md", "the first link of AGENTS.md is the map of what to read")
+    assert.equal(first?.[1], "contexts/index/main.md", "the first link of AGENTS.md is the map of what to read")
 })
 
 void test("a command a page of contexts/update names exists", () => {

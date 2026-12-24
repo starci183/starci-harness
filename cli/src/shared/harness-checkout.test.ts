@@ -16,20 +16,23 @@ const tree = (t: { after: (fn: () => void) => void }, files: readonly string[]):
     }
     return root
 }
+const declare = (root: string, kind: string): void => { writeFileSync(join(root, "hfs.json"), JSON.stringify({ kind }, null, 2)) }
 
-const CHECKOUT = ["cli/package.json", "contexts/README.md", "packages/hfs/package.json"]
-
-void test("a folder with the three markers of a checkout is the harness", (t) => {
-    const root = tree(t, CHECKOUT)
+void test("a folder that holds the CLI and declares itself the runtime is the harness", (t) => {
+    const root = tree(t, ["cli/package.json"])
+    declare(root, "runtime")
     assert.equal(isHarnessCheckout(root), true)
     assert.equal(runtimeRootOf(join(root, "cli")), root)
     assert.equal(newStateNotice(root), undefined)
 })
 
-void test("a folder that is no harness and an app are not", (t) => {
+void test("an empty folder, an app and an installed CLI are not", (t) => {
     const empty = tree(t, [])
-    const app = tree(t, ["package.json", "hfs.json", "be/package.json", "fe/package.json", "contexts/README.md", "packages/ui/package.json"])
-    for (const root of [empty, app]) assert.equal(isHarnessCheckout(root), false, root)
+    const app = tree(t, ["package.json", "hfs.json", "be/package.json", "fe/package.json", "cli/package.json"])
+    declare(app, "app")
+    const installed = tree(t, ["package.json", "contexts/index/main.md"])
+    declare(installed, "runtime")
+    for (const root of [empty, app, installed]) assert.equal(isHarnessCheckout(root), false, root)
 })
 
 void test("the CLI outside a checkout says once that its state folder starts empty, and is quiet when it exists", (t) => {

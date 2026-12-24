@@ -1,9 +1,9 @@
 ask: Is a row that says `running` still true?
 answer: "Ask for its processes, never for its age. The CLI marks lost rows only when the next heavy command starts."
 rows:
+  - { when: you read on another machine, then: "you cannot tell: say when it was last read" }
   - { when: "its holder lives", then: "the state of the row, also with the child gone: it measures and writes the end" }
   - { when: "the holder is gone and the child lives", then: "running without a holder; nobody will write its end" }
   - { when: both are gone, then: "stale; the next command marks it `lost`" }
-  - { when: you read on another machine, then: "you cannot tell: say when it was last read" }
 see: [harness/run/gone]
 held: ["`provenGone` of cli/src/shared/heavy"]

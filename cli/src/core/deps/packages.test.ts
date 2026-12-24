@@ -128,7 +128,7 @@ const unbuiltCheckout = (root: string): void => {
         put(`packages/${name}/package.json`, { name: `@starci/${name}`, version, scripts: { build: "tsc" }, dependencies: needs, devDependencies: copies })
         put(`packages/${name}/package-lock.json`, { lockfileVersion: 3, packages: { "": {}, ...Object.fromEntries(Object.entries(copies).map(([need, resolved]) => [`node_modules/${need}`, { version: needs[need], resolved }])) } })
     }
-    put("contexts/README.md", "")
+    put("hfs.json", { kind: "runtime" })
     put(".gitignore", "node_modules/\ndist/\n")
     put(".github/scripts/cli-siblings.mts", readFileSync(new URL("../../../../.github/scripts/cli-siblings.mts", import.meta.url), "utf8"))
     sibling("common", "1.0.4", {})

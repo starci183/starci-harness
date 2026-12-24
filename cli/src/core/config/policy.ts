@@ -71,7 +71,7 @@ const match = z
     .transform((value) => (typeof value === "string" ? [value] : value))
     .refine((entries) => new Set(entries).size === entries.length, "an exception lists each match once")
 
-const REMOVED_CITATION = "`kind: ruling` and `decision:` are removed: an exception resting on a rule is `kind: rule` with `cites: <rule id>` (a rule of contexts/ or CONTRIBUTING.md)"
+const REMOVED_CITATION = "`kind: ruling` and `decision:` are removed: an exception resting on a rule is `kind: rule` with `cites: <rule>` (a rule of contexts/, by its path or its id)"
 
 // A rule id of the rule book (rule-book.ts); `refuseUnqualified` resolves it.
 const cites = z.string().trim().min(1)
@@ -210,15 +210,15 @@ const refuseUnqualified = (file: string, exceptions: readonly KindView[] | undef
     const unknown = cited.filter((exception) => !known.has(exception.cites))
     if (unknown.length > 0) {
         const named = unknown.map((exception) => `${exception.path} cites ${exception.cites}`).join("; ")
-        throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: a rule exception cites a rule id of contexts/ or CONTRIBUTING.md; ${named}`)
+        throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: a rule exception cites a rule of contexts/ by its path or its id; ${named}`)
     }
 }
 
 /** EXCEPTION_RULE_UNKNOWN when the branch profile exception cites an id the rule book does not hold. */
 const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: OptionalGatesPolicy): void => {
     const ids = ruleBookIds(runtimeRoot())
-    if (!ids.has(profiles.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: branchProfiles cites ${profiles.cites}, which is no rule id of contexts/ or CONTRIBUTING.md`)
-    if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule id of contexts/ or CONTRIBUTING.md`)
+    if (!ids.has(profiles.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: branchProfiles cites ${profiles.cites}, which is no rule of contexts/`)
+    if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule of contexts/`)
 }
 
 /** The policy files of contexts/lane/data/, validated. */

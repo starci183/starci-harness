@@ -13,7 +13,7 @@ The rules are `contexts/machine/server.yaml`: what the harness installs and what
 (`contexts/machine/vps/other-software.yaml`), the
 `contexts/machine/vps/install-file.yaml` and how a server is reached
 (`contexts/machine/vps/keys-only.yaml`). `starci` is the harness checkout's CLI
-([state](../../contexts/harness/state.md)); `starci explain <word>` prints a command's flags.
+(`contexts/harness/state/base.yaml`); `starci explain <word>` prints a command's flags.
 
 1. **The file.** `.config/vps/<id>.yaml`. When it is missing: `starci config init` for the folder, then
    `starci vps import <id> --from <config folder>` (both dry until `--execute`; the shape is `contexts/machine/vps/install-shape.yaml`). A server with

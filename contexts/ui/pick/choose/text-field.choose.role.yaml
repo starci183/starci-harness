@@ -44,7 +44,7 @@ rows:
   - row: multi
     when: several typed values of one kind, each edited on its own (emails, links)
     use: Input
-    how: "one `Input` per value with its remove action, and an \"add another\" command (COLLECTION-1)"
+    how: "one `Input` per value with its remove action, and an \"add another\" command (`ui/structure/collection/list-owner`)"
     not: { Textarea: "one bad line spoils them all and no error can point at it" }
   - row: prose
     when: the value may run over several lines (a note, a description, a message, code)

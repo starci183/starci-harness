@@ -1,10 +1,10 @@
 ask: How does an option of a `RadioGroup` look?
 answer: The app's data picks the shape; a dot is drawn only in the bare list.
 rows:
-  - { when: a sentence each, then: "separate white boxes at the item corner, with a hairline `--border`; chosen, a 2px ink edge and an ink check at the top end corner" }
+  - { when: colours, then: "the colour with a hairline on it, the reader's own a dashed ring until chosen; chosen, an ink ring round a gap" }
   - { when: a picture each, then: "the same box with the picture at the field corner; chosen, the same edge and check" }
   - { when: two figures, then: "the same box, centred, the amount at the `lg` step; chosen, the edge alone" }
+  - { when: a sentence each, then: "separate white boxes at the item corner, with a hairline `--border`; chosen, a 2px ink edge and an ink check at the top end corner" }
   - { when: a logo beside a name, then: "the same box, 48 high; chosen, the edge alone" }
-  - { when: colours, then: "the colour with a hairline on it, the reader's own a dashed ring until chosen; chosen, an ink ring round a gap" }
   - { when: two or three short words, then: "muted words on a `--fill` pill, which takes the full width only on a phone; chosen, a raised white pill, `--segment`" }
 see: [select.choose.role]

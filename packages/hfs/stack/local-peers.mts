@@ -31,8 +31,10 @@ export interface UnreadPeer { repoRoot: string; why: string }
 export interface MachinePeers { peers: PeerBase[]; unread: UnreadPeer[]; registries: string[] }
 
 /** True when `dir` is a harness checkout. This package cannot import the CLI, so this is its copy of cli/src/shared/harness-checkout.ts (src/harness-checkout.spec.mts holds them equal). */
-export const isHarnessCheckout = (dir: string): boolean =>
-  fs.existsSync(path.join(dir, 'cli', 'package.json')) && fs.existsSync(path.join(dir, 'contexts', 'README.md')) && fs.existsSync(path.join(dir, 'packages'));
+export const isHarnessCheckout = (dir: string): boolean => {
+  const declaration = path.join(dir, 'hfs.json');
+  return fs.existsSync(path.join(dir, 'cli', 'package.json')) && fs.existsSync(declaration) && /"kind"\s*:\s*"runtime"/.test(fs.readFileSync(declaration, 'utf8'));
+};
 
 /** The harness home of `from`: the nearest ancestor (itself included) that is a harness checkout, or whose `.claude` folder is one; null when none. */
 export function harnessHomeOf(from: string): string | null {

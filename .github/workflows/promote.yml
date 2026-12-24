@@ -1,6 +1,6 @@
 name: promote
 
-# The harness release train with no human step (contexts/project/branches.md PROJECT-BRANCH-3 item 4, CONTRIBUTING.md CONTRIB-20). It starts when a `ci`
+# The harness release train with no human step (contexts/harness/publish/workflows.yaml). It starts when a `ci`
 # run of a push to dev succeeds (never when it failed or was cancelled: every job of dev's FAST level green) and runs `starci release promote --execute` on
 # that run's commit: a dev that moved past it waits for its newer run; a main dev lacks is brought back into dev first; a dev holding nothing main lacks
 # releases nothing; else `starci check --release` (the FULL gate, as the coordinator ran it by hand), the records it wrote committed as the release record,

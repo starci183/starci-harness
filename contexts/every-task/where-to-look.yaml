@@ -4,6 +4,7 @@ do:
   - The place the need names, through `contexts/index/`.
   - The other domains of `contexts/index/main.md`.
   - A text search over `contexts/`, in English and in several words for the thing, the action and the id.
-  - The app's `.starcistacks`; its declarations and concepts.
-  - "The code as it is today. It says how the app does it now; where it differs from a truth, the truth holds and the report says so."
+never:
+  - "the code taken for the rule: it says how the app does it now. Where it differs from a truth, the truth holds and the report says so"
 held: [review]
+see: [every-task/base-context]

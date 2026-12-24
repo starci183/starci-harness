@@ -9,7 +9,7 @@ import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
 
 /**
- * The harness's release train with no human step (contexts/project/branches.md PROJECT-BRANCH-3 item 4): `.github/workflows/promote.yml` runs it when a `ci`
+ * The harness's release train with no human step (contexts/harness/publish/workflows.yaml): `.github/workflows/promote.yml` runs it when a `ci`
  * run of a push to dev succeeds, in a checkout of that run's commit. The train is the one the coordinator ran by hand, every gate kept: the dev tip CI found
  * green, `starci check --release` on it, the check cache records it wrote committed as the release record, then `release push`'s own judgements (clean,
  * fast-forward, no secret, the publish plan CI judges: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, the anchors) and the push
@@ -98,7 +98,7 @@ export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
 
 /**
  * `starci release promote`: the release train of the harness with no human step, run by `.github/workflows/promote.yml` after a green ci run of dev
- * (CONTRIBUTING.md CONTRIB-20). Dry until --execute.
+ * (contexts/harness/publish/workflows.yaml). Dry until --execute.
  */
 export const releasePromoteVerb = defineVerb({
     path: ["release", "promote"],

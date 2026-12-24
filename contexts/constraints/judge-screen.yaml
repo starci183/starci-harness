@@ -1,7 +1,7 @@
 when: you judge the picture of a screen somebody else built
 needs:
-  - { know: "what the page is for, and who opens it", where: app, missing: stop }
   - { know: "the order of looking, and what counts as a fault", where: ui/judge, missing: stop }
   - { know: "how the app's family draws what stands there", where: grammar, missing: stop }
-  - { know: "the faults that come back, and where each is mended", where: update/grammar, missing: leave }
+  - { know: "the faults that come back, by kind", where: ui/judge/taste, missing: leave }
+  - { know: "where a fault is mended, on the page or in the Grammar", where: ui/judge, missing: stop }
   - { know: "the steps and their commands: which pictures to open, and how a verdict is recorded", where: media/ui-change, missing: stop }

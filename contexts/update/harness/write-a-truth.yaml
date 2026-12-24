@@ -5,6 +5,7 @@ do:
   - Look for the question first, in the page of its folder in `contexts/index/part/` and by a text search. If a file answers it, change that file; never write a second one.
   - Write the question as a reader would ask it, with one question mark. An answer that holds a second question is a second file.
   - "Answer in one or two sentences, or in rows of which the first true one holds. In English, for any app: no product, no customer. Say why only when it helps to decide, and in `held` who enforces it (`update/rule/claim`)."
+  - "The first true row wins, so a special row stands above the general one. Before you save, read each row and ask which row above would already catch it."
   - Name a neighbour by its path without `contexts/` and `.yaml`, in backticks or in `see`. What the code owns (a prop, a type, a default, a value) is named, never copied.
   - Give `paths` when somebody can break it by editing a file without having asked the question; the edit hook then names it.
   - Say with `free` what may be chosen and within which bounds. Without `free` the answer is closed.

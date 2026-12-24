@@ -1,4 +1,4 @@
-// The harness check cache (contexts/harness/check-cache.md, core/release/check-cache.ts): its keying, its reuse by the harness gate, its invalidation
+// The harness check cache (contexts/lane/cache/harness.yaml, core/release/check-cache.ts): its keying, its reuse by the harness gate, its invalidation
 // when a workspace dependency changes, its reuse by CI's plan from the trusted base only, and forged-record detection. Over a throwaway repository with
 // real commits shaped like the harness, through the real plan (`release affected`), keys, record writer and gate loop; only the steps' commands are
 // replaced by a runner that records what ran. Built with the CLI, run by `npm test`.
@@ -40,7 +40,8 @@ const harnessLike = (): Repo => {
         }
     }
     write({
-        "contexts/README.md": "# contexts\n",
+        "hfs.json": '{ "kind": "runtime" }',
+        "contexts/index/main.md": "# contexts\n",
         "infra/roles.yaml": "roles: {}\n",
         "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit" }),
         "packages/grammar/src/tabs.ts": "export const tabs = 1\n",
@@ -111,7 +112,7 @@ void test("outside reads: a package's spec that climbs to the root names that to
 
 void test("a node whose files climb to the repository root from below its folder is a root reader; one that reaches a sibling or its own root is not", () => {
     assert.equal(climbsToRoot("packages/hfs", ["const repoRoot = path.resolve(here, '..', '..', '..')"]), true)
-    assert.equal(climbsToRoot("packages/grammar", ['new URL("../../../contexts/ui/components/diagram.md", import.meta.url)']), true)
+    assert.equal(climbsToRoot("packages/grammar", ['new URL("../../../contexts/ui/use/diagram", import.meta.url)']), true)
     assert.equal(climbsToRoot("packages/stylelint-canon", ['path.resolve(here, "..", "..", "eslint-canon-fe")']), false)
     assert.equal(climbsToRoot("packages/test-world", ['join(__dirname, "..", "..", "tsconfig.json")']), false)
     assert.equal(climbsToRoot("cli", ['join(here, "..", "..", "contexts")']), true)

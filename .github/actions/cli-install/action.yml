@@ -2,7 +2,7 @@ name: Install the CLI on this commit's packages
 description: >-
   Installs cli/ from its lockfile, which names only sibling versions npm serves, then packs each sibling the CLI requires from
   its folder here and installs it over the registry copy, so every job runs the CLI on the packages of this commit, published
-  or not (CONTRIBUTING.md CONTRIB-20). Scripts stay off until the caller builds the CLI.
+  or not (contexts/harness/publish/workflows.yaml). Scripts stay off until the caller builds the CLI.
 runs:
   using: composite
   steps:

@@ -10,5 +10,4 @@ never:
   - "a case note beside the old rule: \"except\", \"note\", \"if E then E'\", a second section for the same concept. An exception the owner rules is written into the general sentence"
 why: Appended cases contradict silently, since a reader takes the first sentence and never meets the second.
 held: [review]
-code: CONTRIB-6
 see: [update/rule/no-old-form]

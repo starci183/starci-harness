@@ -1,8 +1,0 @@
-ask: "How does a lane land?"
-answer: "With one verb, `starci lane gate --push --land`, in the worktree, everything committed."
-do:
-  - "The gate merges `origin/dev`, or the integration branch, installs when that changed a manifest or a lockfile, and generates."
-  - It runs the fast level once and pushes `lane/<lane>`.
-  - "The landing puts the lane on `dev` as one commit, writes the status, marks the dev sync and starts the watch of the CI."
-  - "It removes the worktree, unless `--keep`. A line `kept: <reason>` says why it could not."
-see: [lane/check/fast-level, lane/land/landing, lane/land/refused, lane/worktree/finish]

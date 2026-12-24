@@ -5,10 +5,10 @@
 #
 # Publishes the local SonarQube as https://sonar.starci.org (the host every product's GitHub CI scans against). Merged over
 # sonar.yaml by infra/host/services.yaml's `sonar-tunnel` service (`-f sonar.yaml -f tunnel.yaml`), same Compose project. Public exposure is
-# the owner's standing decision (rules.md rule 5); this file only keeps the connector running. The Cloudflare control plane stays
+# the owner's standing decision (contexts/every-task/public-action.yaml); this file only keeps the connector running. The Cloudflare control plane stays
 # at Source scope.
 #
-# The tunnel's run token is never stored here (rules.md rule 1): ${CLOUDFLARE_TUNNEL_TOKEN} is filled in the one process
+# The tunnel's run token is never stored here (contexts/every-task/secret.yaml): ${CLOUDFLARE_TUNNEL_TOKEN} is filled in the one process
 # `host up` starts, from the CLI's secret loader (contexts/lane/data/security.yaml secretKeys), and `host up` refuses HOST_SECRET_MISSING
 # naming the key when it is unset.
 name: ${STARCI_HOST_PROJECT:-starci}

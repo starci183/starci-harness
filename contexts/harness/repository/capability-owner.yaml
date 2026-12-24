@@ -1,0 +1,7 @@
+ask: What do I do with a capability `harness/capabilities` lists?
+answer: "Call its owner. A file outside `owners` and `known` that holds a mark does the same work again and is red."
+rows:
+  - { when: "`known` names your file", then: "it still does the work itself; the entry says which owner replaces it. The list only shrinks: an entry whose file no longer holds the mark is red" }
+  - { when: "a new capability, or a second lawful home of one", then: "change that file, as any rule (`update/rule/new-check`)" }
+held: ["starci contexts anatomy: every file under `scope`, without specs and build output"]
+see: [harness/capabilities, lane/lint/one-owner]

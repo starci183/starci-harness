@@ -37,7 +37,7 @@ export const newestRelease = (line: ListedLine): string | undefined =>
         .at(-1)
 
 /**
- * Judges the peer line of a publish to the local registry, so an app can install what it publishes together (CONTRIB-20; contexts/authority/packages.md "The local registry"):
+ * Judges the peer line of a publish to the local registry, so an app can install what it publishes together (contexts/package/registry/peer-line.yaml):
  * - refused: a published version V of a package that a sibling peers (the canons and the Grammar lint peer `@starci/hfs`), when no
  *   release of that sibling, neither one the registry lists nor the one this publish carries, admits V. Every app that takes V
  *   then fails `npm ci` with ERESOLVE beside the sibling (hfs 6.8.3 beside `@starci/eslint-grammar` 0.37.38 peering `~6.7.0`);

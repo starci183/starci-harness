@@ -1,6 +1,8 @@
 ask: Which weights does the Grammar use?
 answer: >-
-  Regular for reading, medium for a title, a selected name, a key number and the main button. The heavier steps resolve to medium, so nothing is bold; a family may set the
-  current name in the `BottomNav` heavier.
+  Regular for reading; medium for a title, a heading, a selected name, a person's name inside a sentence, a key number and the main button. The
+  heavier steps resolve to medium in Common and Core, so nothing there is bold. A family may set heavier ones: Offset Pop does for its lettering,
+  and a family may for the current name in the `BottomNav`.
 why: Every name in that bar is medium already, and the current one must read without colour.
 held: ["check:type"]
+see: [grammar/offset-pop/look/material/type.role]

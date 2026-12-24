@@ -422,7 +422,7 @@ void test("tracked changes outside --only stop the hotfix, a named path with no 
 
 void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is built from; a failed build leaves _cli-current alone; the junction is repointed whole", async (t) => {
     assert.equal(cliCopyNeeded(["cli/src/a.ts"]), true)
-    assert.equal(cliCopyNeeded(["contexts/lane/land/land-a-lane.yaml"]), true)
+    assert.equal(cliCopyNeeded(["contexts/lane/land/steps.yaml"]), true)
     assert.equal(cliCopyNeeded(["packages/grammar/src/a.ts", "README.md"]), false)
     const base = realpathSync(mkdtempSync(join(tmpdir(), "starci-cli-copy-")))
     t.after(() => {

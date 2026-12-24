@@ -79,7 +79,7 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
 /** The flag lists a verb's parser table may carry. */
 interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[] }
 
-// HARNESS-CLI-10 (contexts/harness/cli.md): the actions behind `starci app`; cli/src/command/check/registry.test.ts holds the commands themselves.
+// contexts/harness/cli/app-code.yaml: the actions behind `starci app`; cli/src/command/check/registry.test.ts holds the commands themselves.
 test('no verb, action or flag is named after migrating or syncing code; the named ones change no code', () => {
   const NOT_CODE = {
     'db migrate': 'a database',

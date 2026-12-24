@@ -46,6 +46,6 @@ test('the pin of @starci/next-data names the folder and the version of the packa
 });
 
 test('the data concern of the stack names the package', () => {
-  const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'fe.yaml'), 'utf8');
+  const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'fe.yaml'), 'utf8');
   assert.match(stack, /packages: \[swr, '@starci\/next-data'\]/u);
 });

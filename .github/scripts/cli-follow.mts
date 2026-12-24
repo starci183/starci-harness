@@ -1,4 +1,4 @@
-// The cli-follow step of publish.yml (CONTRIBUTING.md CONTRIB-20): the CLI follows its siblings onto npm by itself. A release raises a
+// The cli-follow step of publish.yml (contexts/harness/publish/cli-follow.yaml): the CLI follows its siblings onto npm by itself. A release raises a
 // stack pin in contexts/package/stack/pins.yaml while the CLI cannot require that version until publish-packages brings it, so the CLI's
 // requirement trails the pin by one step. Once publish-packages succeeded this script reads `starci check pins --json` (SKEWS) and,
 // when every skewed pin names a version npm now serves, raises the CLI requirement and lockfile to the pins (`npm install --save-exact`
@@ -60,7 +60,7 @@ if (served(manifest.name, version)) {
 }
 
 const moved = specs.join(", ")
-const entry = `- Changed: the CLI requires ${moved}, its pin in contexts/package/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).`
+const entry = `- Changed: the CLI requires ${moved}, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).`
 const changelog = readFileSync("CHANGELOG.md", "utf8")
 const today = new Date().toISOString().slice(0, 10)
 const heading = `## ${version} - `

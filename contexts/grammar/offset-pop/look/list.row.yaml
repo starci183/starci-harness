@@ -1,5 +1,5 @@
 ask: Which ground does a row take under the pointer, current or chosen?
 rows:
-  - { when: "a list row, pressable or current", then: "none: neither the pointer nor `isCurrent` gives it a ground" }
   - { when: a chosen row of a `ListBox` or a `DataTable`, then: "`--accent-soft`" }
+  - { when: "a list row, pressable or current", then: "none: neither the pointer nor `isCurrent` gives it a ground" }
   - { when: a pressable table row under the pointer, then: blush }

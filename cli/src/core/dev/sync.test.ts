@@ -129,7 +129,7 @@ void test("a dry run fetches and plans the fast-forward and the side to restart;
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start, "a dry run never moves the checkout")
     const done = await devSync(request(checkout, { execute: true }))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), target)
-    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "HARNESS-CLI-10: every tracked file is the commit's")
+    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "contexts/harness/cli/app-code.yaml: every tracked file is the commit's")
     assert.equal(done.data.restart, "skipped")
     assert.match(summaryLine(done.data), /^dev sync: moved [0-9a-f]{9} -> [0-9a-f]{9}; restart skipped; local overlay: none/u)
 })

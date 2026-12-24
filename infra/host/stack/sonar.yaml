@@ -8,7 +8,7 @@
 # `down -v`. The project name, the container names and the named volumes are fixed, so a container that is recreated
 # finds its data: `host up` starts only what is down, with `--no-recreate`, and leaves a running container untouched.
 #
-# No secret is stored here or beside it (contexts/harness/rules.md rule 1). Compose reads ${SONARQUBE_DB_PASSWORD} and
+# No secret is stored here or beside it (contexts/every-task/secret.yaml). Compose reads ${SONARQUBE_DB_PASSWORD} and
 # ${SONARQUBE_ADMIN_PASSWORD} from the environment of the one process `host up` starts, which the CLI's secret loader
 # (cli/src/core/config/secret-env.ts, keys in contexts/lane/data/security.yaml secretKeys) fills from the process environment or the harness
 # .config/secret.env; `host up` refuses HOST_SECRET_MISSING, naming the key, when one is unset. The published port is

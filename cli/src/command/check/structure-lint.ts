@@ -3,8 +3,8 @@ import { dirname, posix } from "node:path"
 import type { Rule } from "eslint"
 
 /**
- * The lint rules of the CLI's structure (contexts/harness/cli.md): `structure/imports` holds HARNESS-CLI-3, who may name whose files, and
- * `structure/orchestrator` HARNESS-CLI-4, a command that names steps and does none itself. cli/eslint.config.ts runs them.
+ * The lint rules of the CLI's structure (contexts/harness/cli/): `structure/imports` holds contexts/harness/cli/imports.yaml, who may name whose files, and
+ * `structure/orchestrator` contexts/harness/cli/tool-or-orchestrator.yaml, a command that names steps and does none itself. cli/eslint.config.ts runs them.
  */
 
 /** Any node of the syntax tree, read by its keys: the rules look at TypeScript nodes the ESTree types do not know. */
@@ -55,19 +55,19 @@ const groupOf = (path: string): string | undefined => {
 const importProblem = (from: string, to: string): string | undefined => {
     if (from.startsWith("shared/")) {
         const other = /^(command|core)\//.exec(to)?.[1] ?? /^(main|registry)\.[a-z]+$/.exec(to)?.[1]
-        return other === undefined ? undefined : `HARNESS-CLI-3: shared/ never imports ${other} (${to}). Take what you need as an argument the caller hands in, or move the shared part into shared/`
+        return other === undefined ? undefined : `contexts/harness/cli/imports.yaml: shared/ never imports ${other} (${to}). Take what you need as an argument the caller hands in, or move the shared part into shared/`
     }
     const group = groupOf(from)
     if (group === undefined) return undefined
     const other = groupOf(to)
-    if (other !== undefined && other !== group) return `HARNESS-CLI-3: the group ${group} never imports a file of the group ${other} (${to}). Call the command as a step through shared/orchestrate, or move what both use into shared/`
+    if (other !== undefined && other !== group) return `contexts/harness/cli/imports.yaml: the group ${group} never imports a file of the group ${other} (${to}). Call the command as a step through shared/orchestrate, or move what both use into shared/`
     // A spec reads the registry to judge it; a command is handed what it needs of the others.
-    if (/^(?:main|registry)\.[a-z]+$/.test(to) && !from.endsWith(".test.ts")) return `HARNESS-CLI-3: a command never imports ${to}. The verbs of this build are context.verbs; another command is a step through shared/orchestrate`
+    if (/^(?:main|registry)\.[a-z]+$/.test(to) && !from.endsWith(".test.ts")) return `contexts/harness/cli/imports.yaml: a command never imports ${to}. The verbs of this build are context.verbs; another command is a step through shared/orchestrate`
     return undefined
 }
 
 /**
- * HARNESS-CLI-3. It judges every relative path written as a string, whatever carries it: an import, a type import, a re-export, `import()`, `require`, a
+ * contexts/harness/cli/imports.yaml. It judges every relative path written as a string, whatever carries it: an import, a type import, a re-export, `import()`, `require`, a
  * constant handed to one of them, a template up to its first hole. A path that names another group's file has no other use in a command.
  */
 const imports: Rule.RuleModule = {
@@ -199,7 +199,7 @@ const reachedWork = (context: Rule.RuleContext, from: string, tree: readonly Syn
 }
 
 /**
- * HARNESS-CLI-4. A file that defines an orchestrator, and the files of its own folder it reaches, take no way to start a process or to write a file. A
+ * contexts/harness/cli/tool-or-orchestrator.yaml. A file that defines an orchestrator, and the files of its own folder it reaches, take no way to start a process or to write a file. A
  * judge step is a function in one of these files, so it is held by the same line: it may read, decide and ask for more steps.
  */
 const orchestrator: Rule.RuleModule = {
@@ -216,11 +216,11 @@ const orchestrator: Rule.RuleModule = {
                 const verbs = verbObjects(tree)
                 if (!verbs.some(declaresOrchestrator)) {
                     const uses = tree.find((node) => node.type === "ImportDeclaration" && takenNames(node).length > 0 && /^shared\/orchestrate(?:\/|$)/.test(resolved(from, openingText(node.source) ?? "") ?? ""))
-                    if (uses !== undefined && verbs.length > 0) report(uses, "HARNESS-CLI-4: this command calls steps through shared/orchestrate, so it is an orchestrator. Say so in its definition: orchestrator: true")
+                    if (uses !== undefined && verbs.length > 0) report(uses, "contexts/harness/cli/tool-or-orchestrator.yaml: this command calls steps through shared/orchestrate, so it is an orchestrator. Say so in its definition: orchestrator: true")
                     return
                 }
                 for (const { node, what } of [...workOf(from, tree), ...reachedWork(context, from, tree)]) {
-                    report(node, `HARNESS-CLI-4: an orchestrator starts no process and writes no file, and this one ${what}. Name the command that does it as a step; a judge step reads, decides and asks for more steps. From node:fs import the reading functions by name`)
+                    report(node, `contexts/harness/cli/tool-or-orchestrator.yaml: an orchestrator starts no process and writes no file, and this one ${what}. Name the command that does it as a step; a judge step reads, decides and asks for more steps. From node:fs import the reading functions by name`)
                 }
             },
         }

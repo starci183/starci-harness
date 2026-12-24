@@ -1,5 +1,5 @@
 ask: What edge does a surface have?
 rows:
-  - { when: a surface, then: "no border: `--surface-shadow` draws a hairline ring and a small drop; in the dark theme the ring is light" }
   - { when: "a surface that keeps an edge: `tone`, `isHighlight`, the featured one", then: "that edge and no shadow, so two edges never stand side by side" }
+  - { when: any other, then: "no border: `--surface-shadow` draws a hairline ring and a small drop; in the dark theme the ring is light" }
 see: [ui/structure/surface/card-edge]

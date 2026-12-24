@@ -1,0 +1,11 @@
+ask: How do I take on building something new that needs more than one job?
+answer: Split it into one piece per constraints file, each with its own table (`every-task/needs`).
+do:
+  - "Find the whole base context first (`every-task/base-context`), of every piece."
+  - Gather every point of the business that is missing, and ask the owner all of them at once.
+  - "Cut the work: one piece per constraints file, such as `back-end`, `front-end-logic`, `screen`, `land`."
+  - Do the pieces in the order they depend on each other. What a piece stands on is finished before it.
+never:
+  - a question of the business asked in the middle of a piece that could have been asked at the start
+held: [review]
+see: [every-task/improve, every-task/question-to-the-owner]

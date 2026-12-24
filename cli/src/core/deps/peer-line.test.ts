@@ -1,4 +1,4 @@
-// The peer line of a local publish (CONTRIB-20; contexts/authority/packages.md "The local registry"): a published version no sibling release can install beside is refused, a published range
+// The peer line of a local publish (contexts/package/registry/peer-line.yaml): a published version no sibling release can install beside is refused, a published range
 // that excludes the newest line the local registry lists is warned. The registry's listing is read from a packument served in process.
 // Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"

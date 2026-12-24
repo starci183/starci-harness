@@ -1,18 +1,18 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve } from "node:path"
 import { readTruthTree } from "./truth-tree.js"
-import type { Truth } from "./truth-tree.js"
+import type { Constraint, RoleData, Truth, TruthTree, VendorData } from "./truth-tree.js"
 
 /**
- * Which truths of contexts/ hold for one file: the edit hook of `host guard` names them before the file is written, since an agent that does not
- * know a rule exists never looks for it. A truth says so itself (`paths`, globs from the root of the harness, or `<app>/...` for a file of an app;
- * `edits`, words of which the edited text has to hold one), and for the parts of the Grammar the place of the code says it.
+ * What of contexts/ holds for one file: the edit hook of `host guard` names it before the file is written, since an agent that does not know a rule
+ * exists never looks for it. The constraints of a job and a truth say so themselves (`paths`, globs from the root of the harness, or `<app>/...` for
+ * a file of an app; `edits`, words of which the edited text has to hold one), and for the parts of the Grammar the place of the code says it.
  *
  * A list nobody reads helps nobody, so it is narrowed three times: a truth counts only when its path matches and, where it has `edits`, the text
  * speaks of it; the closest path comes first, then the truth that shares most words with the text; and only the first few are named with their
- * question: what the job has to have settled, the moments (what to do), the rules (what holds). The rest are named by id, on one line of ten.
+ * question: the constraints of the job, the moments (what to do), the rules (what holds). The rest are named alone, on one line of ten.
  */
-const SHOWN = { job: 1, moment: 2, truth: 4, rest: 6 } as const
+const SHOWN = { constraint: 1, moment: 2, rule: 4, rest: 6 } as const
 
 const APP = "<app>/"
 const GRAMMAR = "packages/grammar/src"
@@ -23,15 +23,28 @@ interface Watch {
     readonly text?: RegExp
 }
 
-/** A truth that holds for a file, and how close its glob is to it. */
+/** What holds for a file: its name without `.yaml`, its file, what it says in one line, and whether it is a list of needs, a procedure or a rule. */
+export interface Holding {
+    readonly name: string
+    readonly file: string
+    readonly says: string
+    readonly group: Exclude<keyof typeof SHOWN, "rest">
+}
+
+/** A truth or a constraint with its watches and the words it is about. */
+interface Watched extends Holding {
+    readonly watches: readonly Watch[]
+    readonly about: string
+}
+
+/** One that holds for a file, and how close its glob is to it. */
 interface Match {
-    readonly truth: Truth
+    readonly one: Watched
     readonly close: number
     readonly shared: number
 }
 
 const escaped = (word: string): string => word.replace(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`)
-const strings = (value: unknown): readonly string[] => (Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : [])
 const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 
 /** The class names of a component's own section in a sheet: `.starci-core-surface-card`, its parts included, never `.starci-core-surface-card-list`. */
@@ -40,35 +53,49 @@ const classOf = (names: readonly string[]): RegExp => new RegExp(`starci-[a-z-]*
 /** What the code's own place says: a role and its components' folders and sections, a vendor file and its wrappers, a look and its family's sheets. */
 const watchesOfPlace = (truth: Truth): readonly Watch[] => {
     if (truth.kind === "role") {
-        const names = strings(truth.doc.renderers)
+        const names = (truth.doc.data as RoleData).renderers
         return [...names.map((name) => ({ glob: `${GRAMMAR}/**/${name}/**` })), { glob: `${GRAMMAR}/**/*.css`, text: classOf(names.map(kebab)) }]
     }
-    if (truth.kind === "vendor") return (Array.isArray(truth.doc.wrappers) ? (truth.doc.wrappers as readonly { readonly file: string }[]) : []).map(({ file }) => ({ glob: `${GRAMMAR}/${file}` }))
-    if (truth.kind === "look") return [{ glob: `${GRAMMAR}/${truth.family ?? ""}/*.css`, text: classOf([truth.id.split(".")[2] ?? ""]) }]
+    if (truth.kind === "vendor") return ((truth.doc.data as VendorData).wrappers ?? []).map(({ file }) => ({ glob: `${GRAMMAR}/${file}` }))
+    if (truth.kind === "look") return [{ glob: `${GRAMMAR}/${truth.family ?? ""}/*.css`, text: classOf([truth.short.split(".")[0] ?? ""]) }]
     return []
 }
 
-const watchesOf = (truth: Truth): readonly Watch[] => {
-    const edits = strings(truth.doc.edits)
-    const text = edits.length === 0 ? {} : { text: new RegExp(edits.map(escaped).join("|")) }
-    return [...strings(truth.doc.paths).map((glob) => ({ glob, ...text })), ...watchesOfPlace(truth)]
+const watched = (truth: Truth): Watched => {
+    const { ask, answer, paths = [], edits } = truth.doc
+    const text = edits === undefined ? {} : { text: new RegExp(edits.map(escaped).join("|")) }
+    return {
+        name: truth.name,
+        file: truth.file,
+        says: ask ?? truth.name,
+        group: truth.kind === "moment" ? "moment" : "rule",
+        watches: [...paths.map((glob) => ({ glob, ...text })), ...watchesOfPlace(truth)],
+        about: `${truth.name} ${ask ?? ""} ${answer ?? ""}`,
+    }
 }
+
+const watchedJob = ({ job, file, when, paths = [] }: Constraint): Watched => ({
+    name: `constraints/${job}`,
+    file,
+    says: `what must be known before ${when}`,
+    group: "constraint",
+    watches: paths.map((glob) => ({ glob })),
+    about: when,
+})
 
 /** How much of a glob is written out: the more of it, the closer the truth stands to the file. */
 const written = (glob: string): number => glob.replace(/\*+|\{[^}]*\}/g, "").length
 
 const wordsOf = (text: string): ReadonlySet<string> => new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? [])
 
-/** The truths that hold for `path` when it gets `text`, the closest first: `path` from the root of the harness, or `<app>/...`. */
-export const truthsForFile = (truths: readonly Truth[], path: string, text: string): readonly Truth[] => {
+/** What holds for `path` when it gets `text`, the closest first: `path` from the root of the harness, or `<app>/...`. */
+export const holdingsFor = (tree: Pick<TruthTree, "constraints" | "truths">, path: string, text: string): readonly Holding[] => {
     const words = wordsOf(text)
-    const matches = truths.flatMap((truth): Match[] => {
-        const close = watchesOf(truth).filter((watch) => posix.matchesGlob(path, watch.glob) && (watch.text?.test(text) ?? true)).map((watch) => written(watch.glob))
-        if (close.length === 0) return []
-        const own = wordsOf(`${truth.id} ${truth.doc.ask ?? ""} ${truth.doc.answer ?? ""}`)
-        return [{ truth, close: Math.max(...close), shared: [...own].filter((word) => words.has(word)).length }]
+    const matches = [...tree.constraints.map(watchedJob), ...tree.truths.map(watched)].flatMap((one): Match[] => {
+        const close = one.watches.filter((watch) => posix.matchesGlob(path, watch.glob) && (watch.text?.test(text) ?? true)).map((watch) => written(watch.glob))
+        return close.length === 0 ? [] : [{ one, close: Math.max(...close), shared: [...wordsOf(one.about)].filter((word) => words.has(word)).length }]
     })
-    return matches.sort((left, right) => right.close - left.close || right.shared - left.shared).map(({ truth }) => truth)
+    return matches.sort((left, right) => right.close - left.close || right.shared - left.shared).map(({ one }) => ({ name: one.name, file: one.file, says: one.says, group: one.group }))
 }
 
 /** The nearest tree at or above the folder of `file` that declares itself in hfs.json, and whether it is the harness. */
@@ -80,32 +107,31 @@ const treeOf = (file: string): { readonly root: string; readonly runtime: boolea
     }
 }
 
-/** The truths of one edit: the folder contexts/ they stand in, and themselves, the closest first. */
+/** What holds for one edit: the folder contexts/ it stands in, and itself, the closest first. */
 export interface EditTruths {
     readonly contexts: string
-    readonly truths: readonly Truth[]
+    readonly holdings: readonly Holding[]
 }
 
-/** The truths to know before `file` gets `text`: of the harness tree it lies in, or for an app's file of the harness at `runtime`. A file of no declared tree has none. */
+/** Whether a file can hold for an edit: it names paths, or its own place does. */
+const saysWhere = (file: string, text: string): boolean => /^paths:/m.test(text) || /^grammar\/(?:role|vendor|[^/]+\/look)\//.test(file)
+
+/** What to know before `file` gets `text`: of the harness tree it lies in, or for an app's file of the harness at `runtime`. A file of no declared tree has none. */
 export const truthsOfEdit = (file: string, text: string, runtime: string): EditTruths => {
     const at = resolve(file)
     const tree = treeOf(at)
     const contexts = join(tree?.runtime === true ? tree.root : runtime, "contexts").replaceAll("\\", "/")
-    if (tree === undefined) return { contexts, truths: [] }
+    if (tree === undefined) return { contexts, holdings: [] }
     const path = relative(tree.root, at).replaceAll("\\", "/")
-    return { contexts, truths: truthsForFile(readTruthTree(contexts).truths, tree.runtime ? path : `${APP}${path}`, text) }
+    return { contexts, holdings: holdingsFor(readTruthTree(contexts, saysWhere), tree.runtime ? path : `${APP}${path}`, text) }
 }
 
-const line = (truth: Truth): string => `- ${truth.file}: ${String(truth.doc.ask ?? truth.doc.when ?? truth.doc.title ?? truth.id)}`
-
-/** The three groups of the list, in the order they are said. */
-const groupOf = (truth: Truth): Exclude<keyof typeof SHOWN, "rest"> => (truth.kind === "job" || truth.kind === "moment" ? truth.kind : "truth")
-
-/** What the hook says of an edit, in ten lines at most: the truths to open with their question, the rest by id; undefined when nothing holds. */
-export const sayTruths = ({ contexts, truths }: EditTruths): string | undefined => {
-    if (truths.length === 0) return undefined
-    const groups = (["job", "moment", "truth"] as const).map((group) => ({ most: SHOWN[group], held: truths.filter((truth) => groupOf(truth) === group) }))
-    const rest = groups.flatMap(({ most, held }) => held.slice(most)).map((truth) => truth.id)
+/** What the hook says of an edit, in ten lines at most: the files to open with their question, the rest by name; undefined when nothing holds. */
+export const sayTruths = ({ contexts, holdings }: EditTruths): string | undefined => {
+    if (holdings.length === 0) return undefined
+    const groups = (["constraint", "moment", "rule"] as const).map((group) => ({ most: SHOWN[group], held: holdings.filter((one) => one.group === group) }))
+    const rest = groups.flatMap(({ most, held }) => held.slice(most)).map((one) => one.name)
     const more = rest.length === 0 ? [] : [`Also: ${rest.slice(0, SHOWN.rest).join(", ")}${rest.length > SHOWN.rest ? ` and ${String(rest.length - SHOWN.rest)} more` : ""}.`]
-    return [`These hold for this file. Open the ones that fit your change in ${contexts}/, unless you have for this change:`, ...groups.flatMap(({ most, held }) => held.slice(0, most).map(line)), ...more].join("\n")
+    const lines = groups.flatMap(({ most, held }) => held.slice(0, most).map((one) => `- ${one.file}: ${one.says}`))
+    return [`These hold for this file. Open the ones that fit your change in ${contexts}/, unless you have for this change:`, ...lines, ...more].join("\n")
 }

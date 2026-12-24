@@ -1,11 +1,11 @@
-# The commands that break the structure of the CLI today (contexts/harness/cli.md), by rule. cli/src/command/check/registry.test.ts reads them: a command
+# The commands that break the structure of the CLI today (contexts/harness/cli/), by rule. cli/src/command/check/registry.test.ts reads them: a command
 # that breaks a rule and is not named here is red, so is a name that breaks its rule no more, and so is every name past `until`. The list only shrinks.
 # The files of cli/src/core are listed the same way in contexts/hfs/harness.yaml, slot never.cli-core. A flag is named after its command.
 schema: starci/cli-structure
 until: "2027-01-31"
 owner: the move of cli/src/core
 exceptions:
-  - rule: HARNESS-CLI-2
+  - rule: contexts/harness/cli/group.yaml
     why: renamed to the group it belongs to, or removed, when cli/src/core moves to cli/src/command
     commands:
       - audit cycle
@@ -25,13 +25,13 @@ exceptions:
       - shape review
       - uat run
       - worktree gc
-  - rule: HARNESS-CLI-4
+  - rule: contexts/harness/cli/tool-or-orchestrator.yaml
     why: one command that does the work of several; it becomes an orchestrator (app check first, the others after nivoos v0.0.47)
     commands: [app check, app release, lane batch, lane gate]
-  - rule: HARNESS-CLI-6
+  - rule: contexts/harness/cli/reading.yaml
     why: only reads, but who still calls it decides whether it goes
     commands: [app artifact, app slot, lane into, release affected, vps scan]
-  - rule: HARNESS-CLI-10
+  - rule: contexts/harness/cli/app-code.yaml
     why: >-
       brings a dev checkout to origin/dev with git, installs and builds, and converts no code; becomes lane pull and lane pull-runner when it moves into lane. Without a local
       overlay no tracked file changes; with one, the pins of package.json and the lockfiles do, uncommitted, until the next plain run

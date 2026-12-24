@@ -1,8 +1,10 @@
 ask: How do `Tabs` look?
+answer: With progress the look stays, and the line runs inside the current pill.
 rows:
-  - when: "inside a page: the page header, a region, a filter, both appearances"
-    then: "a segmented track: a `--fill` pill as wide as its tabs, the current one a raised `--segment` pill, no line under it"
-  - { when: on a phone, then: "the track fills its row and the tabs share it equally; tabs that do not fit scroll, or fold into a small track of their own" }
   - { when: "in `TopBar` `subnavigation`, page to page", then: "plain words, the current one over an ink bar" }
-  - { when: with progress, then: the pill stays and the line runs inside it }
+  - when: "inside a page (the page header, a region, a filter, both appearances), on a phone"
+    then: >-
+      a segmented track, a `--fill` pill, the current tab a raised `--segment` pill, no line under it. It fills its row and the tabs share it equally; tabs that do not fit
+      scroll, or fold into a small track of their own
+  - { when: "inside a page, wider", then: "the same track, as wide as its tabs" }
 see: [tabs.choose.role, ui/structure/region/stacked-tabs]

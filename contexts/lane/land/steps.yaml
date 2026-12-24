@@ -1,0 +1,18 @@
+ask: How does a change reach dev, from an open lane to its end?
+answer: One lane, one change. The lane works in a worktree of its own, never in the checkout the app runs from.
+do:
+  - "Learn the branch: `starci lane into` prints it, `dev` unless the app holds an integration branch."
+  - "Open the lane from the repository: `git fetch origin`, then `git worktree add <lanes>/<lane> -b lane/<lane> origin/<that branch>`. `<lanes>` is `lane/worktree/lanes-folder`; the name says the change."
+  - "In the worktree: `starci lane hooks`, then `starci npm ci` in the app's root, or in each package of the harness you build. An app's lane is from here on judged by the `starci` that install brings
+    (`lane/worktree/which-cli`)."
+  - "Change, and check only what you touched (`lane/check/while-you-edit`). Commit your own paths, hooks on (`lane/worktree/before-commit`)."
+  - "Land with one command in the worktree, everything committed: `starci lane gate --push --land`. It merges `origin/<that branch>`, installs when a manifest or a lockfile changed, generates, runs the fast level
+    once, pushes `lane/<lane>`, puts the lane on `dev` as one commit, marks the dev sync, starts the watch of the CI and removes the worktree, unless `--keep`."
+  - "Refused? Mend it and run the same command again (`lane/land/refused`)."
+  - "Read the verdict of the CI: `ci` in `<lanes>/_land-status/<lane>.json` (`lane/land/verdict`). A red one is mended by the next lane (`lane/land/red-dev`)."
+  - "End the lane (`lane/worktree/finish`): the worktree is gone, or the line `kept: <reason>` says why not; a changed screen was looked at on dev; your report names the sha on `dev`."
+never:
+  - a push to `dev` or `main` by hand
+  - a sync, an install or a restart of the dev stack after a landing; the dev sync does it (`release/dev-sync/what-it-does`)
+held: ["starci lane gate", review]
+see: [every-task/role, lane/check/fast-level, lane/land/landing, lane/worktree/lane]

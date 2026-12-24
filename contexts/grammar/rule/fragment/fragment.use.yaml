@@ -1,6 +1,7 @@
 ask: When does an app use Fragment?
 answer: >-
-  As the last resort, when no component of the Grammar fits: a region where the app writes any markup and any class and uses any library. It names its `reason`, and it is the
-  same in every grammar because it adds no paint.
-held: [DNA-COMMON-FRAGMENT-REASON]
-see: [grammar/rule/fragment/fragment.graph, grammar/rule/fragment/fragment.library]
+  Only to show another company's product: its window drawn on the page, or its editor embedded. Inside it the app writes its own markup and classes
+  and may use a library. It names that product, `reason="external: <product>"`, and is the same in every grammar because it adds no paint. When the
+  Grammar lacks a component the app waits for it.
+held: [DNA-COMMON-FRAGMENT-REASON, starci-grammar/fragment-reason-form]
+see: [grammar/rule/fragment/fragment.graph, grammar/rule/fragment/fragment.library, grammar/rule/change/app.gap]

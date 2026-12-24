@@ -25,9 +25,9 @@ void test("the fleet's infra/ is STARCI_INFRA_DIR, else the harness home of the 
     })
     delete process.env.STARCI_INFRA_DIR
     const home = join(root, ".claude")
-    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(home, dir), { recursive: true })
+    mkdirSync(join(home, "cli"), { recursive: true })
     writeFileSync(join(home, "cli", "package.json"), "{}")
-    writeFileSync(join(home, "contexts", "README.md"), "# Contexts\n")
+    writeFileSync(join(home, "hfs.json"), '{ "kind": "runtime" }')
     const homeInfra = infraAt(home)
     const published = infraAt(join(root, "app", "node_modules", "starci-harness"))
     assert.equal(locateFleetInfra(join(root, "app")), homeInfra, "below a folder whose .claude is a checkout, its infra/")

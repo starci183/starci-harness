@@ -1,11 +1,11 @@
 ask: How does a stop of a `Journey` show its state?
 answer: Every state is also said in words.
 rows:
+  - { when: loading, then: "the same road, dashed" }
+  - { when: "locked: `isDisabled` and not reached", then: a lock }
   - { when: done, then: a stamp }
   - { when: current, then: the pawn on a stone; on a road its card speaks and holds the one action }
   - { when: running, then: the pawn hopping }
   - { when: failed, then: "the pawn fallen in a hole, an icon and a word, a dashed card" }
   - { when: paused, then: "the pawn asleep, a barrier on the road, an icon and a word" }
   - { when: not reached, then: a dashed ring with its number }
-  - { when: "locked: `isDisabled` and not reached", then: a lock }
-  - { when: loading, then: "the same road, dashed" }

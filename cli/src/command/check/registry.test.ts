@@ -1,5 +1,5 @@
-// The structure of the CLI as the registry shows it (contexts/harness/cli.md): every command sits in the group its first word names (HARNESS-CLI-2), none only
-// reads (HARNESS-CLI-6), none has a second or an old name (HARNESS-CLI-7), none is named after migrating or syncing code (HARNESS-CLI-10), and the ones that break a rule today are named in policy/cli.yaml, a list that only
+// The structure of the CLI as the registry shows it (contexts/harness/cli/): every command sits in the group its first word names (contexts/harness/cli/group.yaml), none only
+// reads (contexts/harness/cli/reading.yaml), none has a second or an old name (contexts/harness/cli/one-name.yaml), none is named after migrating or syncing code (contexts/harness/cli/app-code.yaml), and the ones that break a rule today are named in policy/cli.yaml, a list that only
 // shrinks. The first specs judge the real registry; the others show each rule catching its violation. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -47,7 +47,7 @@ const mayHold = (file: string): boolean => {
 const placeProblem = ({ verb, file }: Command): string | undefined => {
     const [first, second] = verb.path
     const homes = second === undefined ? [`command/${first}.ts`, `command/${first}/${first}.ts`] : [`command/${first}/${second}.ts`]
-    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (HARNESS-CLI-9, contexts/update/harness/add-command-or-flag.yaml)`
+    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (contexts/harness/cli/structure-change.yaml, contexts/update/harness/add-command-or-flag.yaml)`
     const folder = /^command\/([^/]+?)(?:\.ts$|\/)/.exec(file)?.[1]
     return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group (contexts/update/harness/add-command-or-flag.yaml)`
 }
@@ -55,7 +55,7 @@ const placeProblem = ({ verb, file }: Command): string | undefined => {
 const oldNames = (command: string, verb: AnyVerb): Finding[] =>
     [[command, verb.summary] as const, ...Object.entries(verb.flags).map(([flag, spec]) => [`${command} --${flag}`, spec.summary] as const)]
         .filter(([, summary]) => OLD_NAME.test(summary))
-        .map(([subject]) => ({ rule: "HARNESS-CLI-7", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change (contexts/update/harness/remove-or-rename.yaml)" }))
+        .map(([subject]) => ({ rule: "contexts/harness/cli/one-name.yaml", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change (contexts/update/harness/remove-or-rename.yaml)" }))
 
 /** `migrate` or `sync` as a word of a name, `sync-runner` included; `async` is another word. */
 const REWRITES = /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/
@@ -66,9 +66,9 @@ const NOT_CODE = new Set(["db migrate"])
 const rewriteNames = (command: string, verb: AnyVerb): Finding[] =>
     [command, ...Object.keys(verb.flags).map((flag) => `${command} --${flag}`)]
         .filter((subject, index) => !NOT_CODE.has(command) && REWRITES.test(index === 0 ? subject : subject.slice(command.length + 3)))
-        .map((subject) => ({ rule: "HARNESS-CLI-10", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does (contexts/update/harness/change-rule.yaml)" }))
+        .map((subject) => ({ rule: "contexts/harness/cli/app-code.yaml", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does (contexts/update/harness/change-rule.yaml)" }))
 
-/** What breaks HARNESS-CLI-2, 6, 7 and 10 in a registry. */
+/** What breaks contexts/harness/cli/group.yaml, reading.yaml, one-name.yaml and app-code.yaml in a registry. */
 const judge = (commands: readonly Command[]): Finding[] =>
     commands.flatMap((command, index) => {
         const { verb } = command
@@ -76,11 +76,11 @@ const judge = (commands: readonly Command[]): Finding[] =>
         const place = placeProblem(command)
         const twin = commands.slice(0, index).find((other) => spellingOf(other.verb) === subject || other.verb.schema === verb.schema || other.verb.run === verb.run)
         return [
-            ...(place === undefined ? [] : [{ rule: "HARNESS-CLI-2", subject, text: place }]),
+            ...(place === undefined ? [] : [{ rule: "contexts/harness/cli/group.yaml", subject, text: place }]),
             ...(verb.effect !== "read" || verb.judges === true || ABOUT_ITSELF.has(subject)
                 ? []
-                : [{ rule: "HARNESS-CLI-6", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true (contexts/update/harness/add-command-or-flag.yaml)" }]),
-            ...(twin === undefined ? [] : [{ rule: "HARNESS-CLI-7", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other (contexts/update/harness/remove-or-rename.yaml)` }]),
+                : [{ rule: "contexts/harness/cli/reading.yaml", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true (contexts/update/harness/add-command-or-flag.yaml)" }]),
+            ...(twin === undefined ? [] : [{ rule: "contexts/harness/cli/one-name.yaml", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other (contexts/update/harness/remove-or-rename.yaml)` }]),
             ...oldNames(subject, verb),
             ...rewriteNames(subject, verb),
         ]
@@ -90,7 +90,7 @@ const exceptionsSchema = z.strictObject({
     schema: z.literal("starci/cli-structure"),
     until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     owner: z.string().min(1),
-    exceptions: z.array(z.strictObject({ rule: z.string().regex(/^HARNESS-CLI-\d+$/), why: z.string().min(10), commands: z.array(z.string().min(1)).min(1) })),
+    exceptions: z.array(z.strictObject({ rule: z.string().regex(/^contexts\/harness\/cli\/[a-z-]+\.yaml$/), why: z.string().min(10), commands: z.array(z.string().min(1)).min(1) })),
 })
 
 type Exceptions = z.infer<typeof exceptionsSchema>
@@ -99,7 +99,7 @@ type Exceptions = z.infer<typeof exceptionsSchema>
 const outcome = (commands: readonly Command[], listed: Exceptions, today: string): string[] => {
     const findings = judge(commands)
     // An orchestrator that still does the work itself is known by name only: it is done with when its definition says orchestrator, which the lint rule then holds it to.
-    const undone = commands.filter(({ verb }) => verb.orchestrator !== true).map(({ verb }) => `HARNESS-CLI-4 ${spellingOf(verb)}`)
+    const undone = commands.filter(({ verb }) => verb.orchestrator !== true).map(({ verb }) => `contexts/harness/cli/tool-or-orchestrator.yaml ${spellingOf(verb)}`)
     const known = new Set([...findings.map((finding) => `${finding.rule} ${finding.subject}`), ...undone])
     const excepted = listed.exceptions.flatMap((entry) => entry.commands.map((command) => `${entry.rule} ${command}`))
     return [
@@ -142,47 +142,47 @@ const at = (file: string, verb: AnyVerb): Command => ({ file, verb })
 const none: Exceptions = { schema: "starci/cli-structure", until: "2099-01-01", owner: "spec", exceptions: [] }
 const red = (commands: readonly Command[], listed: Exceptions = none, today = "2026-12-24"): string[] => outcome(commands, listed, today)
 
-void test("HARNESS-CLI-2: a command sits in the folder of its first word, and that word is a group", () => {
+void test("contexts/harness/cli/group.yaml: a command sits in the folder of its first word, and that word is a group", () => {
     assert.deepEqual(red([at("command/npm/ci.ts", verbOf(["npm", "ci"])), at("command/check/check.ts", verbOf(["check"])), at("command/version.ts", verbOf(["version"]))]), [])
-    assert.match(red([at("command/npm/ci.ts", verbOf(["docker", "build"]))]).join(), /^HARNESS-CLI-2: starci docker build: its file lies in command\/npm\/\. Move it to command\/docker\//)
-    assert.match(red([at("core/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^HARNESS-CLI-2: starci deps check: "deps" is no command group/)
-    assert.match(red([at("command/lint.ts", verbOf(["lint"]))]).join(), /^HARNESS-CLI-2: starci lint: "lint" is no command group/)
+    assert.match(red([at("command/npm/ci.ts", verbOf(["docker", "build"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci docker build: its file lies in command\/npm\/\. Move it to command\/docker\//)
+    assert.match(red([at("core/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci deps check: "deps" is no command group/)
+    assert.match(red([at("command/lint.ts", verbOf(["lint"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci lint: "lint" is no command group/)
 })
 
-void test("HARNESS-CLI-6: a command that only reads is red; a check, a change and the CLI's word about itself are not", () => {
-    assert.match(red([at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))]).join(), /^HARNESS-CLI-6: starci host status: it only reads\. Read the file, git, gh, docker/)
+void test("contexts/harness/cli/reading.yaml: a command that only reads is red; a check, a change and the CLI's word about itself are not", () => {
+    assert.match(red([at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))]).join(), /^contexts\/harness\/cli\/reading\.yaml: starci host status: it only reads\. Read the file, git, gh, docker/)
     assert.deepEqual(red([at("command/check/pins.ts", verbOf(["check", "pins"], { effect: "read", judges: true })), at("command/version.ts", verbOf(["version"], { effect: "read" })), at("command/host/up.ts", verbOf(["host", "up"], { effect: "host" }))]), [])
 })
 
-void test("HARNESS-CLI-7: a second name of a command and a help text that offers an old one are red", () => {
+void test("contexts/harness/cli/one-name.yaml: a second name of a command and a help text that offers an old one are red", () => {
     const check = verbOf(["check"])
     const twin = at("command/release/gate.ts", { ...check, path: ["release", "gate"] })
-    assert.match(red([at("command/check/check.ts", check), twin]).join(), /^HARNESS-CLI-7: starci release gate: it is a second name of "check"/)
+    assert.match(red([at("command/check/check.ts", check), twin]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci release gate: it is a second name of "check"/)
     const flag = verbOf(["check"], { flags: { release: { kind: "boolean", summary: "the same as --level full" }, base: { kind: "string", summary: "the commit to compare with" } } })
-    assert.match(red([at("command/check/check.ts", flag)]).join(), /^HARNESS-CLI-7: starci check --release: its help offers an old or second spelling/)
-    assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^HARNESS-CLI-7: starci npm ci: /)
+    assert.match(red([at("command/check/check.ts", flag)]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci check --release: its help offers an old or second spelling/)
+    assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci npm ci: /)
     assert.deepEqual(red([at("command/host/guard.ts", verbOf(["host", "guard"], { summary: "refuse npm ci, install and their aliases before they run" }))]), [])
 })
 
-void test("HARNESS-CLI-10: a command or a flag named migrate or sync is red; the migrations of a database are not", () => {
-    assert.match(red([at("command/app/sync.ts", verbOf(["app", "sync"]))]).join(), /HARNESS-CLI-10: starci app sync: no command migrates or syncs code\. Let a check show the lines expected and found/)
-    assert.match(red([at("command/lane/sync-runner.ts", verbOf(["lane", "sync-runner"]))]).join(), /HARNESS-CLI-10: starci lane sync-runner: /)
+void test("contexts/harness/cli/app-code.yaml: a command or a flag named migrate or sync is red; the migrations of a database are not", () => {
+    assert.match(red([at("command/app/sync.ts", verbOf(["app", "sync"]))]).join(), /contexts\/harness\/cli\/app-code\.yaml: starci app sync: no command migrates or syncs code\. Let a check show the lines expected and found/)
+    assert.match(red([at("command/lane/sync-runner.ts", verbOf(["lane", "sync-runner"]))]).join(), /contexts\/harness\/cli\/app-code\.yaml: starci lane sync-runner: /)
     const flag = verbOf(["check"], { flags: { migrate: { kind: "boolean", summary: "write the new form" }, async: { kind: "boolean", summary: "return at once" } } })
-    assert.deepEqual(red([at("command/check/check.ts", flag)]).map((line) => line.slice(0, 39)), ["HARNESS-CLI-10: starci check --migrate:"])
-    assert.ok(!red([at("command/db/migrate.ts", verbOf(["db", "migrate"]))]).join().includes("HARNESS-CLI-10"))
+    assert.deepEqual(red([at("command/check/check.ts", flag)]).map((line) => line.split(" --migrate:")[0]), ["contexts/harness/cli/app-code.yaml: starci check"])
+    assert.ok(!red([at("command/db/migrate.ts", verbOf(["db", "migrate"]))]).join().includes("contexts/harness/cli/app-code.yaml"))
 })
 
 void test("the exceptions only shrink: one that breaks nothing, one past its date and one named twice are red", () => {
     const reads = at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))
-    const listed: Exceptions = { ...none, exceptions: [{ rule: "HARNESS-CLI-6", why: "goes with the move", commands: ["host status"] }] }
+    const listed: Exceptions = { ...none, exceptions: [{ rule: "contexts/harness/cli/reading.yaml", why: "goes with the move", commands: ["host status"] }] }
     assert.deepEqual(red([reads], listed), [])
-    assert.deepEqual(red([], listed), ["HARNESS-CLI-6 host status is no exception any more: delete it from policy/cli.yaml"])
+    assert.deepEqual(red([], listed), ["contexts/harness/cli/reading.yaml host status is no exception any more: delete it from policy/cli.yaml"])
     assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of policy\/cli\.yaml ran out on 2026-12-23/)
-    assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["HARNESS-CLI-6 host status is named twice in policy/cli.yaml"])
+    assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["contexts/harness/cli/reading.yaml host status is named twice in policy/cli.yaml"])
 })
 
-void test("HARNESS-CLI-4: a command listed as an orchestrator to be leaves the list when its definition says orchestrator", () => {
-    const listed: Exceptions = { ...none, exceptions: [{ rule: "HARNESS-CLI-4", why: "becomes an orchestrator", commands: ["lane gate"] }] }
+void test("contexts/harness/cli/tool-or-orchestrator.yaml: a command listed as an orchestrator to be leaves the list when its definition says orchestrator", () => {
+    const listed: Exceptions = { ...none, exceptions: [{ rule: "contexts/harness/cli/tool-or-orchestrator.yaml", why: "becomes an orchestrator", commands: ["lane gate"] }] }
     assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"]))], listed), [])
-    assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"], { orchestrator: true }))], listed), ["HARNESS-CLI-4 lane gate is no exception any more: delete it from policy/cli.yaml"])
+    assert.deepEqual(red([at("command/lane/gate.ts", verbOf(["lane", "gate"], { orchestrator: true }))], listed), ["contexts/harness/cli/tool-or-orchestrator.yaml lane gate is no exception any more: delete it from policy/cli.yaml"])
 })

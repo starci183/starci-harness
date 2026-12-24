@@ -30,7 +30,7 @@ rows:
   - row: decision
     when: the actions end one task and differ in rank (a form, a dialog, a page head)
     use: Button
-    how: "separate buttons: way out, alternative, `primary` last (CTA-5), in the same order at every width"
+    how: "separate buttons: way out, alternative, `primary` last (`ui/structure/action/group-order`), in the same order at every width"
     not: { DropdownMenu: "a way out must be seen" }
     story: page-examples-core--settings
     check: lint `starci-fe/single-commit-per-render`

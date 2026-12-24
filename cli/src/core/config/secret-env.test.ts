@@ -23,9 +23,9 @@ const put = (root: string, text: string): void => {
 
 /** Makes `root` a harness checkout: what isHarnessCheckout asks for. */
 const harnessAt = (root: string): void => {
-    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(root, dir), { recursive: true })
+    mkdirSync(join(root, "cli"), { recursive: true })
     writeFileSync(join(root, "cli", "package.json"), "{}")
-    writeFileSync(join(root, "contexts", "README.md"), "# Contexts\n")
+    writeFileSync(join(root, "hfs.json"), '{ "kind": "runtime" }')
 }
 
 /** A host with a harness home at `<root>/.claude` and an app below it; `installed` is the root of the CLI the app installed. */
@@ -108,7 +108,7 @@ void test("a lane-built CLI in a linked worktree finds the owner's secret.env in
     assert.ok(identity.read() === FIXTURE_KEY, "the main checkout's SOPS_AGE_KEY is the identity")
     assert.equal(identity.label, secretEnvIn(main))
     // a worktree whose main checkout is not a harness checkout adds nothing
-    rmSync(join(main, "contexts"), { recursive: true, force: true })
+    rmSync(join(main, "hfs.json"))
     assert.deepEqual(secretEnvFiles(outside, lane), [secretEnvIn(lane)])
 })
 

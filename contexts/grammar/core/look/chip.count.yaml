@@ -1,5 +1,5 @@
 ask: What does a count look like?
+answer: "A full pill, medium, everywhere."
 rows:
-  - { when: anywhere, then: "a full pill, medium" }
   - { when: "neutral, on a grey tab track or a current item", then: white }
   - { when: on an icon, then: with a hairline ring of the ground }

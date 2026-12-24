@@ -4,5 +4,5 @@ answer: >-
   `hfs.json`: the back end `be`, the front end `fe` and the root workspace packages `packages`. Any set of them that is not empty is a project.
 held: [R399]
 paths: [<app>/hfs.json]
-see: [project/shape/side-repository, project/shape/missing-side, contexts/hfs/README.md]
+see: [project/shape/side-repository, project/shape/missing-side, hfs/declaration]
 code: PROJECT-1

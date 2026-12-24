@@ -8,5 +8,4 @@ never:
   - "built inside one app first, to be taken out later"
   - a copy in an app that patches a gap of the package
 held: [review]
-code: CONTRIB-22
 see: [package, update/rule/business-of-an-app]

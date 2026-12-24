@@ -138,7 +138,7 @@ export const checkHeavySitesVerb = defineVerb({
     run: () => {
         const source = join(runtimeRoot(), "cli", "src")
         const bypasses = heavyBypasses(source)
-        const lines = bypasses.length === 0 ? ["every heavy spawn goes through the one door"] : [...bypasses.map((site) => `${site.file}:${String(site.line)}: ${site.text}`), "HARNESS-CLI-5: start a heavy command with run() of cli/src/shared/heavy. A start that is no heavy work gets an entry of LIGHT with its reason (core/check/heavy-sites.ts)"]
+        const lines = bypasses.length === 0 ? ["every heavy spawn goes through the one door"] : [...bypasses.map((site) => `${site.file}:${String(site.line)}: ${site.text}`), "contexts/harness/cli/heavy-child.yaml: start a heavy command with run() of cli/src/shared/heavy. A start that is no heavy work gets an entry of LIGHT with its reason (core/check/heavy-sites.ts)"]
         return Promise.resolve({ data: { source, bypasses, verdict: bypasses.length === 0 ? "green" : "red" }, message: [...lines, `verdict: ${bypasses.length === 0 ? "green" : "red"}`].join("\n"), exitCode: bypasses.length === 0 ? 0 : 1 })
     },
 })

@@ -1,5 +1,7 @@
 ask: "What follows a hotfix?"
 rows:
+  - { when: "a dev sync runs, `HOTFIX_SYNC_BUSY`, or the rebase conflicts", then: nothing lands and the edit is still there }
+  - { when: the restart or the health check fails, then: "the landing stands, the output says it and the exit is red" }
   - when: in an app
     then: >-
       its stack restarts at once: only the api or the web it reaches, or the full steps of the dev sync after a change of a lockfile, manifest,
@@ -8,5 +10,3 @@ rows:
     then: >-
       a new CLI copy for the machine when the CLI, infra, contexts or skills changed; the dev line and an immediate sync of every app when a
       package they consume changed; else nothing
-  - { when: the restart or the health check fails, then: "the landing stands, the output says it and the exit is red" }
-  - { when: "a dev sync runs, `HOTFIX_SYNC_BUSY`, or the rebase conflicts", then: nothing lands and the edit is still there }

@@ -8,4 +8,3 @@ rows:
       its commit is no longer main's tip" }
 held: [".github/workflows/{promote,ci,publish}.yml"]
 see: [harness/publish/order, lane/branch/harness-branches]
-code: CONTRIB-20

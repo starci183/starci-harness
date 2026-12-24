@@ -7,7 +7,7 @@ import type { Ledger, RunProcess } from "./types.js"
 
 /**
  * The table `runs` of the host store: one row per run, written before its process exists and once more when it ends, so a reader can say exactly what
- * runs, what waits and what a run came to (contexts/harness/run-ledger.md is the contract of its readers). It is a record, never a lock: the pool admits
+ * runs, what waits and what a run came to (contexts/harness/run/ is the contract of its readers). It is a record, never a lock: the pool admits
  * by its own rows.
  *
  * A row names two processes. The holder (`pid`) is the CLI process that opened it and is the only one that can write its end; the child (`child_pid`) is
