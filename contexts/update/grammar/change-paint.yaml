@@ -10,7 +10,7 @@ do:
   - After a change to a token, ramp or layer, look at every family and mode. It moves every component, and an app will shoot all its shapes for it.
 never:
   - a colour, radius, font family, shadow or duration in a component rule or in TS
-  - a need of Offset Pop's palette that drives a rule of Core
+  - "a palette of Core's own: Core stands on HeroUI's. Offset Pop may keep its own, and its needs never drive a rule of Core"
   - an app's colours judged; contrast belongs to a family's own defaults, in its own stories
 held:
   - "starci-grammar/no-literal, no-literal-look: a literal (R363)"

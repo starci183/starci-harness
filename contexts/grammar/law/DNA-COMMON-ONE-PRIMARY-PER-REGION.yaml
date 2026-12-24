@@ -11,4 +11,4 @@ data:
       [data-component="PageHeader"]) *, [inert] *)'
     op: "<="
     value: 1
-  owner: CTA-1
+  owner: ui/structure/action/primary-count

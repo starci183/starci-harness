@@ -102,7 +102,7 @@ export const engineOfRule = (rule: Pick<CatalogRule, "enforcers">): string => {
 }
 
 /**
- * The one-owner gaps of the catalog (contexts/project/lint.md PROJECT-LINT-7): every rule declares the condition it covers and the engine that
+ * The one-owner gaps of the catalog (contexts/lane/lint/one-owner.yaml): every rule declares the condition it covers and the engine that
  * owns it, no two rules cover one condition or carry one failure code, a rule two engines judge says how they split it, and an enforcer serves
  * one rule unless `sharedEnforcers` says why it serves several.
  */

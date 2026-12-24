@@ -186,9 +186,13 @@ const issues = (error: z.ZodError): string => error.issues.map((issue) => `${iss
 
 const firstLine = (error: unknown): string => (error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error))
 
+/** Whether a reader needs this file, by its path and its text; parsing is what costs, so who needs few says which. */
+export type Wants = (file: string, text: string) => boolean
+
 /** What the readers of the folders fill in together. */
 interface Gathered {
     readonly knowledge: string
+    readonly wants: Wants
     families: readonly string[]
     readonly abouts: Map<string, About>
     readonly constraints: Constraint[]
@@ -199,6 +203,7 @@ interface Gathered {
 /** Reads one file and hands on what it says, or keeps its fault. */
 const take = <T>(into: Gathered, file: string, schema: z.ZodType<T>, use: (data: T, lines: number) => void): void => {
     const text = read(join(into.knowledge, file))
+    if (!into.wants(file, text)) return
     let raw: unknown
     try {
         raw = parse(text)
@@ -243,9 +248,9 @@ const takeFile = (into: Gathered, domain: Domain, file: string): void => {
     })
 }
 
-/** Reads every truth of `knowledge` (contexts/). A file that is not its form is a fault and is left out. */
-export const readTruthTree = (knowledge: string): TruthTree => {
-    const into: Gathered = { knowledge, families: grammarFamilies(join(knowledge, "grammar")), abouts: new Map(), constraints: [], truths: [], faults: [] }
+/** Reads every truth of `knowledge` (contexts/) that `wants` takes, else all of them. A file that is not its form is a fault and is left out. */
+export const readTruthTree = (knowledge: string, wants: Wants = () => true): TruthTree => {
+    const into: Gathered = { knowledge, wants, families: grammarFamilies(join(knowledge, "grammar")), abouts: new Map(), constraints: [], truths: [], faults: [] }
     const filesOf = (folder: string): string[] => yamlUnder(join(knowledge, folder)).map((path) => relative(knowledge, path).replaceAll("\\", "/"))
     for (const domain of DOMAINS) for (const file of filesOf(domain)) takeFile(into, domain, file)
     for (const file of filesOf("constraints")) take(into, file, constraint, (data, lines) => void into.constraints.push({ ...data, job: posix.basename(file, ".yaml"), file, lines }))

@@ -9,5 +9,5 @@ data:
     where: { metric: background-color, op: "=", value: { token: --accent } }
     op: "<="
     value: { threshold: budgets.commitPerView.max }
-  owner: CTA-1
+  owner: ui/structure/action/primary-count
   followUp: "Offset Pop: an Alert action and a commit Button are both pink in one view"

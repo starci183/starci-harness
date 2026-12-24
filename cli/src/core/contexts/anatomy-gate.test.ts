@@ -16,8 +16,8 @@ const judge = (rules: string, runtime?: string): { kinds: string[]; planned: str
         put(root, "contexts/hfs/rules.yaml", rules)
         put(root, "contexts/hfs/slots.yaml", "slots: []\n")
         if (runtime !== undefined) put(root, RUNTIME_CATALOG, runtime)
-        mkdirSync(join(root, "contexts", "code", "be"), { recursive: true })
-        put(root, "contexts/code/fe/page.md", "R100 and R101 and R102 are taught here.\n")
+        put(root, "contexts/code/about.yaml", "holds: how code is written\n")
+        put(root, "contexts/code/page.yaml", "ask: What is a page?\nanswer: A route.\nwhy: R100, R101 and R102 hold it.\n")
         const verdict = judgeAnatomy(join(root, "contexts"))
         return { kinds: verdict.red.map((gap) => gap.kind), planned: verdict.planned.map((rule) => rule.id) }
     } finally {

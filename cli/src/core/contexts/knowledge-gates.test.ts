@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { judgeAnatomy } from "./anatomy-gate.js"
-import { judgeDnaIds, judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -16,27 +16,27 @@ const sandbox = (): { root: string; knowledge: string; done: () => void } => {
     return { root, knowledge: join(root, "contexts"), done: () => { rmSync(root, { recursive: true, force: true }); } }
 }
 
-void test("a rule no living page names has no doc; a generated section index does not count", () => {
+void test("a rule no truth of any domain names has no doc; the catalog itself and the index do not count", () => {
     const { root, knowledge, done } = sandbox()
     try {
-        put(root, "contexts/hfs/rules.yaml", "rules:\n  - id: R100\n  - id: R101\n  - id: R102\n")
-        put(root, "contexts/code/fe/ui.md", "R100 is taught here.\n")
-        put(root, "contexts/hfs/notes.yaml", "R101 only in data.\n")
-        put(root, "contexts/project/work-sections.md", "R102 only in a generated index.\n")
-        assert.deepEqual(judgeRuleDocs(knowledge).map((finding) => finding.subject), ["R101", "R102"])
+        put(root, "contexts/hfs/rules.yaml", "rules:\n  - id: R100\n  - id: R101\n  - id: R102\n  - id: R103\n")
+        put(root, "contexts/code/fe/ui.yaml", "held: [R100]\n")
+        put(root, "contexts/lane/check/fast.yaml", "held: [R101]\n")
+        put(root, "contexts/hfs/slot/app/page.yaml", "held: [R102]\n")
+        put(root, "contexts/index/part/hfs.md", "R103\n")
+        assert.deepEqual(judgeRuleDocs(knowledge).map((finding) => finding.subject), ["R102", "R103"])
     } finally {
         done()
     }
 })
 
-const LOOK = "# Look\n\n## Field\n\nText.\n\n## Chip and status\n"
-const CONTRACT = "grammars: [core, offset-pop]\n"
+const INDEX = "holds: how each component looks\nfamilies: [core, offset-pop]\n"
 
 /** A knowledge tree of two families with the given ui pages. */
 const split = (pages: Record<string, string>, use: (knowledge: string, root: string) => void): void => {
     const { root, knowledge, done } = sandbox()
     try {
-        const files = { "grammar/contract.yaml": CONTRACT, "grammar/core/look.md": LOOK, "grammar/offset-pop/look.md": LOOK, ...pages }
+        const files = { "grammar/about.yaml": INDEX, ...pages }
         for (const [path, content] of Object.entries(files)) put(root, `contexts/${path}`, content)
         use(knowledge, root)
     } finally {
@@ -44,82 +44,60 @@ const split = (pages: Record<string, string>, use: (knowledge: string, root: str
     }
 }
 
-void test("a ui page in neutral words, with its families only inside links to their pages, is clean", () => {
+void test("a ui truth in neutral words, with its families only in the paths of their files, is clean", () => {
     const page = [
-        "A field parts from its ground ([core](../../grammar/core/look.md#field), [Offset",
-        "Pop](../../grammar/offset-pop/look.md#field)). Generous white space, `white-space: nowrap`, white-space.",
-        "The core of it: tone `pink` reads `--grammar-pink`, `@starci/grammar/core/ext/graph` in `src/core/ext/graph.tsx`; `DNA-OFFSET-POP-HARD-SHADOWS` judges it.",
-        "```css",
-        "color: white;",
-        "```",
+        "ask: How does a field part from its ground?",
+        "answer: As the family draws it. Generous white space, `white-space: nowrap`, white-space.",
+        "why: The core of it, tone `pink` reads `--grammar-pink`, `@starci/grammar/core/ext/graph` in `src/core/ext/graph.tsx`.",
+        "held: [DNA-OFFSET-POP-HARD-SHADOWS]",
+        "see: [grammar/core/look/field, grammar/offset-pop/look/field]",
         "",
     ].join("\n")
-    split({ "ui/components/field.md": page, "ui/composition-sections.md": "Core is white (generated).\n", "code/fe/ui.md": "Core is white.\n" }, (knowledge) => {
-        assert.deepEqual([...judgeUiFamilies(knowledge), ...judgeFamilyLooks(knowledge)], [])
+    split({ "ui/use/field/ground.yaml": page, "code/fe/ui.yaml": "answer: Core is white.\n" }, (knowledge) => {
+        assert.deepEqual(judgeUiFamilies(knowledge), [])
     })
 })
 
-void test("a ui page that names a family, a paint word or a family sheet is named with its line and where the sentence belongs", () => {
+void test("a ui truth that names a family, a paint word or a family sheet is named with its line and where the sentence belongs", () => {
     const cases: [string, RegExp][] = [
-        ["In Core a field has a shadow.", /ui\/field\.md:3 says "Core".*belongs in contexts\/grammar\/core\/look\.md \(/],
+        ["In Core a field has a shadow.", /ui\/field\.yaml:3 says "Core".*belongs in contexts\/grammar\/core\/look\/ \(/],
         ["The grammar `core` has it.", /"core"/],
-        ["Offset Pop draws a line.", /"Offset Pop".*belongs in contexts\/grammar\/offset-pop\/look\.md \(/],
+        ["Offset Pop draws a line.", /"Offset Pop".*belongs in contexts\/grammar\/offset-pop\/look\/ \(/],
         ["See `offset-pop-ticket--ready`.", /"offset-pop"/],
-        ["[Offset Pop](../grammar/contract.md) has it.", /"Offset Pop"/],
-        ["A White card on the gray ground, grey, pink or violet.", /"White", "gray", "grey", "pink", "violet".*core\/look\.md and contexts\/grammar\/offset-pop\/look\.md/],
+        ["A White card on the gray ground, grey, pink or violet.", /"White", "gray", "grey", "pink", "violet".*core\/look\/ and contexts\/grammar\/offset-pop\/look\//],
         ["Owner `src/core/look-fields.css`.", /"src\/core\/look-fields\.css"/],
         ["Owner `src/offset-pop/theme.css`.", /says "src\/offset-pop\/theme\.css", and/],
     ]
     for (const [sentence, says] of cases) {
-        split({ "ui/field.md": `# Field\n\n${sentence}\n` }, (knowledge) => {
+        split({ "ui/field.yaml": `ask: How does it look?\nanswer: >-\n  ${sentence}\n` }, (knowledge) => {
             const found = judgeUiFamilies(knowledge)
-            assert.deepEqual(found.map((finding) => finding.subject), ["contexts/ui/field.md:3"], sentence)
+            assert.deepEqual(found.map((finding) => finding.subject), ["contexts/ui/field.yaml:3"], sentence)
             assert.match(found[0]?.detail ?? "", says)
         })
     }
 })
 
-void test("the families come from contract.yaml, and a contract that lists none is itself a finding", () => {
-    const page = { "ui/field.md": "Core and Paper Cut.\n" }
-    split({ ...page, "grammar/contract.yaml": "grammars: [paper-cut]\n" }, (knowledge) => {
+void test("the families come from the about.yaml of the Grammar, and one that lists none is itself a finding", () => {
+    const page = { "ui/field.yaml": "answer: Core and Paper Cut.\n" }
+    split({ ...page, "grammar/about.yaml": "holds: x\nfamilies: [paper-cut]\n" }, (knowledge) => {
         assert.match(judgeUiFamilies(knowledge)[0]?.detail ?? "", /says "Paper Cut", and/)
     })
-    split({ ...page, "grammar/contract.yaml": "base: common\n" }, (knowledge) => {
-        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/grammar/contract.yaml"])
+    split({ ...page, "grammar/about.yaml": "holds: x\n" }, (knowledge) => {
+        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/grammar/about.yaml"])
     })
 })
 
-void test("the look pages keep the same headings in the same order", () => {
-    const drift = (look: string): string[] => {
-        let details: string[] = []
-        split({ "ui/field.md": "# Field\n", "grammar/offset-pop/look.md": look }, (knowledge) => { details = judgeFamilyLooks(knowledge).map((finding) => finding.detail); })
-        return details
-    }
-    assert.match(drift("## Field\n").join("\n"), /^contexts\/grammar\/offset-pop\/look\.md has no "## Chip and status", which contexts\/grammar\/core\/look\.md:7 has/)
-    assert.match(drift(`${LOOK}\n## Card\n`).join("\n"), /^contexts\/grammar\/core\/look\.md has no "## Card", which contexts\/grammar\/offset-pop\/look\.md:9 has/)
-    assert.match(drift("## Chip and status\n\n## Field\n").join("\n"), /look\.md:1 has "## Chip and status" where .* has "## Field".*same order/)
-    assert.match(drift(`${LOOK}\n## Field\n`).join("\n"), /look\.md:9 has "## Field" where .* has none/)
-})
-
-void test("a family without a look page, and a component page linking to a heading no look page has, are findings", () => {
-    split({ "grammar/contract.yaml": "grammars: [core, offset-pop, paper-cut]\n", "ui/components/chip.md": "# Chip\n\n[core](../../grammar/core/look.md#chips) [core](../../grammar/core/look.md#chip-and-status)\n" }, (knowledge) => {
-        const found = judgeFamilyLooks(knowledge)
-        assert.deepEqual(found.map((finding) => finding.subject), ["contexts/grammar/paper-cut/look.md", "contexts/ui/components/chip.md:3"])
-        assert.match(found[1]?.detail ?? "", /look\.md#chips.*#field, #chip-and-status/)
+void test("a ui truth that names a family makes the anatomy gate red", () => {
+    split({ "ui/about.yaml": "holds: a screen\n", "ui/field.yaml": "ask: How does it look?\nanswer: As in Core.\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n" }, (knowledge) => {
+        assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY"])
     })
 })
 
-void test("both findings make the anatomy gate red", () => {
-    split({ "ui/field.md": "In Core.\n", "grammar/offset-pop/look.md": "## Field\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n", "code/be/page.md": "Text.\n", "code/fe/page.md": "Text.\n" }, (knowledge) => {
-        assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY", "ANATOMY_FAMILY_LOOK_HEADINGS"])
-    })
-})
-
-void test("a DNA id is cited only while the contract declares it; a family of ids needs one id under its name", () => {
+void test("a DNA id is cited only while a law has it; a family of ids needs one id under its name", () => {
     split(
         {
-            "grammar/contract.yaml": `${CONTRACT}mustKeep:\n  core:\n    - { id: DNA-CORE-ONE, law: "one" }\n`,
-            "ui/page.md": "Held by `DNA-CORE-ONE`, `DNA-CORE-*`, `DNA-CORE-GONE` and `DNA-COMMON-*`.\n",
+            "grammar/law/DNA-CORE-ONE.yaml": "ask: Which?\nanswer: one\ndata: { role: root, measure: { kind: source }, owner: fixture }\n",
+            "ui/page.yaml": "why: Held by `DNA-CORE-ONE`, `DNA-CORE-*`, `DNA-CORE-GONE` and `DNA-COMMON-*`.\n",
         },
         (knowledge) => {
             assert.deepEqual(judgeDnaIds(knowledge).map((finding) => finding.subject).sort((left, right) => left.localeCompare(right)), ["DNA-COMMON-*", "DNA-CORE-GONE"])

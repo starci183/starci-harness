@@ -3,7 +3,7 @@ answer: A prop carries a fact the caller knows at run time; the component turns 
 paths: ["packages/grammar/src/core/**/index.tsx", "packages/grammar/src/core/*Context.tsx"]
 do:
   - Ask who knows the value, `grammar/rule/change/prop.choose.source`.
-  - Say it in the order of `grammar/rule/change/grammar-law.3`.
+  - "Say it in this order: a typed field, a named slot, `children` only on a frame (`grammar/rule/change/prop.fact`)."
   - Make an illegal state not compile, with a discriminated union, and a field required when the look depends on it, as `empty` on a list.
   - Keep the default right. A prop almost everyone sets is a wrong default.
   - Stay in the budget, `grammar/rule/change/prop.budget`.
