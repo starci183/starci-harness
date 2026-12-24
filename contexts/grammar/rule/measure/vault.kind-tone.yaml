@@ -1,0 +1,8 @@
+id: vault.kind-tone
+ask: Which tone names the kind of a thing in the vault?
+scope: every grammar
+rows:
+  - { when: a note in running text, then: accent }
+  - { when: "a record, in text or in the graph", then: success }
+  - { when: a note in the graph, then: "muted, and the one that is open accent" }
+view: { page: contract.md, heading: Vault, order: 10 }

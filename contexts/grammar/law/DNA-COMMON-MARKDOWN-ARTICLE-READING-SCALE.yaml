@@ -1,12 +1,11 @@
 id: DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE
 scope: common
 role: page
-law: "A long-form published Markdown (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and
-  --grammar-type-reading-title-size for h2) with no app-side `!` override."
+law: "Markdown of `kind=\"article\"` takes the size and line of the reading ramp."
 measure:
   kind: style
   select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]'
   checks:
     - { metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }
     - { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }
-owner: grammar/contract.md
+owner: markdown.kinds

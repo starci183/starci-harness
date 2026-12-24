@@ -1,7 +1,6 @@
 id: DNA-COMMON-FRAGMENT-REASON
 scope: common
 role: fragment
-law: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits; the reason serves the lint and is listed by
-  the Fragment inventory."
+law: "A Fragment names its reason, a literal that says why no Grammar component fits."
 measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
-owner: ui/components/fragment.md
+owner: fragment.use

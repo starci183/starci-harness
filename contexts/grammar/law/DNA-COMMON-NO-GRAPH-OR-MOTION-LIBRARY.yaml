@@ -1,16 +1,7 @@
 id: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
 scope: common
 role: fragment
-law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki,
-  beautiful-mermaid; react-dropzone; @assistant-ui/react; @remotion/player, whose compositions an app writes with `remotion` itself) are imported only
-  inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily,
-  src/core/ext/chat and src/core/ext/remotion), and declared only as optional peers; the core entry, Common and the families never import an ext or
-  its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through
-  @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown,
-  @starci/grammar/core/ext/dropzone (EVERY upload), @starci/grammar/core/ext/chat (EVERY chat with an assistant) and @starci/grammar/core/ext/remotion
-  (EVERY Remotion composition, CompositionPlayer), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer
-  (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation
-  library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens
-  drive."
+law: >-
+  A library that an ext wraps is imported in that ext alone, never in Common, the core, a family or an app; an animation library is imported nowhere.
 measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
-owner: ui/components/fragment.md
+owner: ext.direction

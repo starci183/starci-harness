@@ -1,9 +1,9 @@
 id: DNA-COMMON-TOC-ACTIVE-LOCATION
 scope: common
 role: sticky-aside-and-anchor-nav
-law: "TableOfContents marks the active section link with aria-current=\"location\" across both flat items and grouped anchor lists."
+law: "The current link of a TableOfContents has no underline."
 measure:
   kind: style
   select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
   checks: [ { metric: text-decoration-line, op: "=", value: none } ]
-owner: ui/components/lesson.md
+owner: contents.form

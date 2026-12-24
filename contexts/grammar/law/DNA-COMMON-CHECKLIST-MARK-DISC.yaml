@@ -1,9 +1,7 @@
 id: DNA-COMMON-CHECKLIST-MARK-DISC
 scope: common
 role: checklist
-law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph
-  through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for
-  neutral)."
+law: "The mark of every CheckList point is a round disc of one size."
 measure:
   kind: style
   select: '[data-component="CheckList"] .starci-core-checklist-mark'
@@ -11,4 +9,4 @@ measure:
     - { metric: width, op: "=", value: { token: --grammar-tile-item-size } }
     - { metric: height, op: "=", value: { token: --grammar-tile-item-size } }
     - { metric: border-radius, op: "=", value: "50%" }
-owner: grammar/contract.md
+owner: checklist.mark

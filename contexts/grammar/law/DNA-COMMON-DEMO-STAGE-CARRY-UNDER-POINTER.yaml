@@ -1,7 +1,6 @@
 id: DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER
 scope: common
 role: motion
-law: "A DemoStageCarry card rides above the stage's scenes and below every stage pointer: its layer sits under the pointer layer
-  (--grammar-demo-stage-z-pointer, 40)."
+law: "A carried card lies above the scenes of a DemoStage and below its pointer."
 measure: { kind: style, select: '[data-component="DemoStageCarry"]', metric: z-index, op: "<", value: 40 }
-owner: core/ext/demo
+owner: demo.carry

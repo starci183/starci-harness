@@ -1,8 +1,7 @@
 id: DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL
 scope: common
 role: motion
-law: "Under reduced motion every DemoStageTiles tile rests fully drawn at its place (opacity 1) and the fuse flash is never drawn, whatever frame the
-  reel is at."
+law: "Under reduced motion every tile of DemoStageTiles rests fully drawn and no flash is."
 measure:
   kind: style
   context: { reducedMotion: reduce }
@@ -10,4 +9,4 @@ measure:
   cases:
     - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: opacity, value: "1" }
     - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-flash', metric: display, value: none }
-owner: core/ext/demo
+owner: motion.static-first

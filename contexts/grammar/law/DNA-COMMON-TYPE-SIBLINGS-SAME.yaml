@@ -1,11 +1,10 @@
 id: DNA-COMMON-TYPE-SIBLINGS-SAME
 scope: common
 role: root
-law: "Blocks of one level draw their heading, and each role of their own lines, in one size and weight; a bare Heading level 2 or 3 is the
-  title.section role, the type of a Section title (ui/presentation.md T2)."
+law: "Blocks of one level draw their heading, and each role of their lines, in one size and weight."
 measure:
   kind: uniform
   select: ':is(:is(h2, h3, h4).starci-core-section-title, [data-component="Heading"][data-scale="standard"]:is([data-level="2"], [data-level="3"]))'
   metric: [ font-size, font-weight ]
   op: "="
-owner: ui/presentation.md
+owner: type.level

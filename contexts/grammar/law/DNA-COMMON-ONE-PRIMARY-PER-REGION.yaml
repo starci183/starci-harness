@@ -1,10 +1,7 @@
 id: DNA-COMMON-ONE-PRIMARY-PER-REGION
 scope: common
 role: button
-law: "A region (a card: SurfaceCard; a Section or PaneSection; a Dialog, AlertDialog or Drawer; the page head, PageHeader) holds at most one filled
-  primary Button (variant primary) of its own; a Button inside a region nested in it counts for that inner region, border and danger never count, and
-  neither does a region behind an open modal (inert) or in a catalog story. The finding names the region; the fix keeps one primary Button and sets
-  the others to border."
+law: "A region (card, section, pane section, overlay, page head) holds at most one primary Button of its own; a nested region counts for itself."
 measure:
   kind: count
   scope: ':is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"],
@@ -14,4 +11,4 @@ measure:
     [data-component="PageHeader"]) *, [inert] *)'
   op: "<="
   value: 1
-owner: CTA-1; ui/components/button.md (the CTA rule); lint single-commit-per-render
+owner: CTA-1

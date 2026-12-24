@@ -1,9 +1,9 @@
 id: DNA-COMMON-VISUALLY-HIDDEN-CLIP
 scope: common
 role: visually-hidden
-law: "VisuallyHidden clips screen-reader-only text to a 1px off-flow box so assistive technology reads it without affecting visual layout."
+law: "VisuallyHidden takes no room in the layout: its box is clipped and out of the flow."
 measure:
   kind: style
   select: '[data-component="VisuallyHidden"]'
   checks: [ { metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden } ]
-owner: ui/components/fragment.md
+owner: visually-hidden.use

@@ -1,6 +1,6 @@
 id: DNA-OFFSET-POP-PARITY-CUSTOM
 scope: offset-pop
 role: root
-law: offset-pop re-skins paint and arrangement only inside its scope; anatomy, roles and behaviour stay HeroUI's.
+law: "Offset Pop re-skins paint and arrangement inside its own scope; anatomy, roles and behaviour stay HeroUI's."
 measure: { kind: source, check: "parity:custom" }
-owner: grammar/heroui.md
+owner: heroui.parity-mode

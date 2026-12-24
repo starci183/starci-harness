@@ -1,14 +1,12 @@
 id: DNA-COMMON-ONE-ACCENT-FILL
 scope: common
 role: button
-law: "A view shows at most budgets.commitPerView buttons in the accent fill, the commit; the page behind an open modal does not count. A catalog story
-  that draws variants side by side is not one view: each labelled state of a Matrix is a view of its own (DNA-COMMON-ONE-ACCENT-FILL-PER-STATE) and a
-  story marked parameters.grammar.catalog (every size, every placement) is outside the count."
+law: "A view keeps the budget of accent buttons. The page behind an open modal and a story marked as a catalog do not count."
 measure:
   kind: count
   select: 'document [data-component="Button"]:not([inert] *, [data-story-state] *, [data-story-catalog] *)'
   where: { metric: background-color, op: "=", value: { token: --accent } }
   op: "<="
   value: { threshold: budgets.commitPerView.max }
-owner: CTA-1; lint single-commit-per-render
+owner: CTA-1
 followUp: "Offset Pop skeleton-parity content story: Alert action and commit are both pink"

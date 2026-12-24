@@ -1,0 +1,7 @@
+id: radio-group.shape
+ask: Who picks the shape of a RadioGroup?
+scope: every grammar
+answer: "The Grammar, from what its options say: a colour, a preview, a price, a sentence, a logo, or a few short labels. An app may ask for plain
+  text or rows, nothing else."
+see: [ option.logo ]
+view: { page: contract.md, heading: Radio group, order: 10 }

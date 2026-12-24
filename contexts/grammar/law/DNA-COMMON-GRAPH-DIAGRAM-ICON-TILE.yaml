@@ -1,12 +1,11 @@
 id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
 scope: common
-role: icon-tile
-law: "Diagram logo and edit chips in core/ext/graph compose IconTile via DiagramChipContext (data-grammar-in-diagram) and remain round; no global
-  [data-tile-tone] or external Avatar cropping wrapper exists."
+role: diagram
+law: "An IconTile in a diagram stays round."
 measure:
   kind: style
   select: '[data-component="IconTile"][data-grammar-in-diagram]'
   metric: radius
   op: "="
   value: { token: --grammar-radius-round }
-owner: contract roles.icon-tile
+owner: host.owner

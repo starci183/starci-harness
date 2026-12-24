@@ -1,7 +1,6 @@
 id: DNA-COMMON-TYPE-LEAD-PAGE-ONLY
 scope: common
 role: root
-law: "The reading.body, reading.title and lead roles are the page's own narration, standing directly on the page; inside a Section, a card, an
-  Accordion item or a Disclosure the copy is body (ui/presentation.md T3)."
+law: "The reading and lead roles stand directly on the page; inside a block the copy is `body`."
 measure: { kind: source, check: "lint:starci-grammar/type-nesting" }
-owner: ui/presentation.md
+owner: type.reading

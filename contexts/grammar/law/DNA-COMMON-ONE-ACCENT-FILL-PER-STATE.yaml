@@ -1,7 +1,7 @@
 id: DNA-COMMON-ONE-ACCENT-FILL-PER-STATE
 scope: common
 role: button
-law: "Each labelled state of a story Matrix is one view: it shows at most budgets.commitPerView buttons in the accent fill."
+law: "Each labelled state of a story Matrix is a view of its own and keeps the budget of accent buttons."
 measure:
   kind: count
   scope: '[data-story-state]'
@@ -9,6 +9,5 @@ measure:
   where: { metric: background-color, op: "=", value: { token: --accent } }
   op: "<="
   value: { threshold: budgets.commitPerView.max }
-owner: CTA-1; lint single-commit-per-render
-# --- tabs, fields
+owner: CTA-1
 followUp: "Offset Pop: an Alert action and a commit Button are both pink in one view"

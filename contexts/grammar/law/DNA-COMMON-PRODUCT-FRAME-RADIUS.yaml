@@ -1,11 +1,11 @@
 id: DNA-COMMON-PRODUCT-FRAME-RADIUS
 scope: common
 role: product-frame
-law: "A ProductFrame uses the Common surface corner radius."
+law: "A ProductFrame takes the surface corner."
 measure:
   kind: style
   select: '[data-component="ProductFrame"]'
   metric: border-top-left-radius
   op: "="
   value: { token: --grammar-radius-surface }
-owner: contract roles.product-frame
+owner: role.product-frame

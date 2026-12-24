@@ -1,10 +1,9 @@
 id: DNA-COMMON-SPLIT-PANE-SEPARATOR
 scope: common
 role: resizable-split-pane
-law: "Each resize handle in ResizableSplitPane is a focusable vertical ARIA separator carrying aria-label, aria-valuenow, aria-valuemin and
-  aria-valuemax."
+law: "The handle of a split pane is an ARIA separator with a resize cursor."
 measure:
   kind: style
   select: '[data-component="ResizableSplitPane"] [role="separator"]'
   checks: [ { metric: cursor, op: "=", value: col-resize } ]
-owner: ui/components/pane-grid.md
+owner: split-pane.keys

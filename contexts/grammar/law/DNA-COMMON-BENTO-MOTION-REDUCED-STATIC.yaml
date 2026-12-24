@@ -1,8 +1,7 @@
 id: DNA-COMMON-BENTO-MOTION-REDUCED-STATIC
 scope: common
 role: bento-grid
-law: "Under reduced motion the moving parts of a bento tile stand still and complete: a long CheckList shows every row unclipped and a Meter fill runs
-  no rise."
+law: "Under reduced motion a bento tile is still and complete: every row of a long CheckList shows and a Meter does not rise."
 measure:
   kind: style
   context: { reducedMotion: reduce }
@@ -13,4 +12,4 @@ measure:
     - select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill'
       metric: animation-name
       value: none
-owner: ui/components/data-views.md
+owner: motion.static-first

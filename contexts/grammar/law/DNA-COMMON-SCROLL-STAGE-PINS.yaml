@@ -1,6 +1,6 @@
 id: DNA-COMMON-SCROLL-STAGE-PINS
 scope: common
 role: motion
-law: "With motion allowed, the frame of a ScrollStage sticks under the site header across its step runway."
+law: "With motion allowed the frame of a ScrollStage sticks."
 measure: { kind: style, select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, op: "=", value: sticky }
-owner: contract roles.motion
+owner: motion.pieces

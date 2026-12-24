@@ -1,8 +1,7 @@
 id: DNA-COMMON-BENTO-CHECKLIST-TRACK
 scope: common
 role: bento-grid
-law: "In a BentoCell a CheckList of more than three rows shows the bento track view (--grammar-bento-track-view) and slides through the rest; three
-  rows or fewer stand still."
+law: "In a BentoCell a CheckList of more than three rows shows the track view and slides through the rest; three rows or fewer stand still."
 measure:
   kind: style
   op: "="
@@ -16,4 +15,4 @@ measure:
     - select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])'
       metric: animation-name
       value: none
-owner: ui/components/data-views.md
+owner: bento.cell

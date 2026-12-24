@@ -1,11 +1,11 @@
 id: DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN
 scope: common
 role: step-sequence
-law: "A hole of a chained StepSequence always stands between two stages: no gap item is the last item of its list."
+law: "A hole of a chained StepSequence is never the last item of its list."
 measure:
   kind: count
   scope: '[data-component="StepSequence"]:has(.starci-core-step-sequence-gap)'
   select: '.starci-core-step-sequence-list > .starci-core-step-sequence-gap:last-child'
   op: "="
   value: 0
-owner: contract roles.step-sequence
+owner: step-sequence.relation

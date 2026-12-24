@@ -1,9 +1,7 @@
 id: DNA-COMMON-SECTION-BAND-INK-CALLOUT
 scope: common
 role: section
-law: "On a callout band (Section sectionRole=callout, the --foreground ground) every Heading, default and muted Text and the section title take the
-  band's own ink, --background (the muted line at the secondary emphasis), never --foreground on --foreground; a card standing on the band is not the
-  band (A21)."
+law: "On a callout band the default and the muted copy take `--background`, never the foreground on itself."
 measure:
   kind: style
   select: '[data-component="Section"][data-grammar-section-role="callout"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"],
@@ -11,4 +9,4 @@ measure:
   metric: color
   op: "="
   value: { token: --background }
-owner: contract roles.section
+owner: section.role

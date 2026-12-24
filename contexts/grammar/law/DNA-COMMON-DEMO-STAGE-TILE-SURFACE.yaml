@@ -1,11 +1,11 @@
 id: DNA-COMMON-DEMO-STAGE-TILE-SURFACE
 scope: common
 role: motion
-law: "A DemoStageTiles tile stands on the surface ground with the Common surface corner, whatever frame it is drawn at."
+law: "A tile of DemoStageTiles stands on the surface ground at the surface corner, in every frame."
 measure:
   kind: style
   select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile'
   checks:
     - { metric: background-color, op: "=", value: { token: --surface } }
     - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
-owner: core/ext/demo
+owner: role.motion

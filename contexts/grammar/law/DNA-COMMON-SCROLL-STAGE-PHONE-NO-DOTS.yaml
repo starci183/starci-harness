@@ -1,7 +1,7 @@
 id: DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS
 scope: common
 role: motion
-law: "On a phone a ScrollStage hides its vertical progress dots so they never crowd stage content."
+law: "On a phone a ScrollStage draws no step dots."
 measure:
   kind: style
   context: { viewport: 390x844 }
@@ -9,4 +9,4 @@ measure:
   metric: display
   op: "="
   value: none
-owner: contract roles.motion
+owner: motion.pieces

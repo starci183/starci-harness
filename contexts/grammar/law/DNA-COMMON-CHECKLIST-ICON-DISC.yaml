@@ -1,8 +1,7 @@
 id: DNA-COMMON-CHECKLIST-ICON-DISC
 scope: common
 role: checklist
-law: "An icon bullet (a CheckList item with its own icon, A21) draws its glyph on the same round toned disc as the check: on the accent list tone the
-  disc ground is --accent-soft and the glyph --accent-soft-foreground, never the solid accent and never a bare glyph."
+law: "A point's own icon stands on the same toned disc as the check: soft ground, soft foreground."
 measure:
   kind: style
   select: '[data-component="CheckList"] [data-grammar-checklist-icon="true"] .starci-core-checklist-mark[data-grammar-tone="accent"]'
@@ -10,4 +9,4 @@ measure:
     - { metric: background-color, op: "=", value: { token: --accent-soft } }
     - { metric: color, op: "=", value: { token: --accent-soft-foreground } }
     - { metric: width, op: "=", value: { token: --grammar-tile-item-size } }
-owner: grammar/contract.md
+owner: checklist.mark

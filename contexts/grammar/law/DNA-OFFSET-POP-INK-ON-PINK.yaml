@@ -1,10 +1,10 @@
 id: DNA-OFFSET-POP-INK-ON-PINK
 scope: offset-pop
 role: button
-law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does
-  too, so the ink does not flip with the theme (grammar/offset-pop/README.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in
-  both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no
-  text on the pink and is not measured."
+law: "Text on a pink fill is ink, `--accent-foreground`, in the light and the dark theme alike."
+why: >-
+  White or cream on this pink cannot be read, so the ink does not flip with the theme. An element without words of its own, a bar or a rule, is not
+  measured.
 measure:
   kind: style
   select: '*:not(:empty, [data-slot="switch-control"])'
@@ -12,4 +12,4 @@ measure:
   metric: color
   op: "="
   value: { token: --accent-foreground }
-owner: O-2; grammar/offset-pop/README.md
+owner: offset-pop.why.pink

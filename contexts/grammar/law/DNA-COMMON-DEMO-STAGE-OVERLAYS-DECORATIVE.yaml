@@ -1,11 +1,11 @@
 id: DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE
 scope: common
 role: motion
-law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam in @starci/grammar/core/ext/demo) are aria-hidden and non-interactive."
+law: "The spotlight, the pointer and the beam of a DemoStage are hidden from assistive technology."
 measure:
   kind: attr
   select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])'
   metric: aria-hidden
   op: "="
   value: "true"
-owner: core/ext/demo
+owner: demo.overlays

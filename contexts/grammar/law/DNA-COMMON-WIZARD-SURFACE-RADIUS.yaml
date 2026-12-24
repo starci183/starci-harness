@@ -1,6 +1,6 @@
 id: DNA-COMMON-WIZARD-SURFACE-RADIUS
 scope: common
 role: wizard
-law: "A Wizard container uses the Common surface corner radius."
+law: "A Wizard takes the surface corner."
 measure: { kind: style, select: '[data-component="Wizard"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
-owner: contract roles.wizard
+owner: role.wizard

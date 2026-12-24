@@ -1,7 +1,6 @@
 id: DNA-COMMON-ONE-HIGHLIGHT-CARD
 scope: common
 role: card
-law: "A page holds at most one highlighted card (SurfaceCard isHighlight): its edge is the neutral --border, the one colour a short streak in the
-  danger or warning tone travelling round it (still at the top-left under reduced motion)."
+law: "A page holds at most one highlighted card."
 measure: { kind: count, select: 'document [data-grammar-surface-highlight]', op: "<=", value: 1 }
-owner: ui/components/card.md
+owner: role.card

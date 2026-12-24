@@ -1,6 +1,6 @@
 id: DNA-COMMON-MENU-DANGER
 scope: common
 role: menu
-law: A destructive menu item carries the danger tone.
+law: "A destructive menu item carries the danger tone."
 measure: { kind: source, check: "lint:starci-grammar/destructive-menu-entry-needs-danger-tone" }
-owner: CTA-4
+owner: menu.danger

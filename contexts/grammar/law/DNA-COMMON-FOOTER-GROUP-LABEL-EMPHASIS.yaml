@@ -1,11 +1,11 @@
 id: DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS
 scope: common
 role: shell
-law: "Footer owns its default group label emphasis (foreground ink, section-title size and semibold weight) with no look prop."
+law: "A Footer draws the label of a link group in the foreground at the size of a section title."
 measure:
   kind: style
   select: '[data-component="Footer"] .starci-core-footer-group-label'
   checks:
     - { metric: color, op: "=", value: { token: --foreground } }
     - { metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }
-owner: contract roles.shell
+owner: role.shell

@@ -1,8 +1,7 @@
 id: DNA-COMMON-SECTION-BAND-INK-BRAND
 scope: common
 role: section
-law: "On a brand band (Section sectionRole=brand, the --accent ground) every Heading, default and muted Text takes the band's own ink,
-  --accent-foreground (A21)."
+law: "On a brand band the default and the muted copy take `--accent-foreground`."
 measure:
   kind: style
   select: '[data-component="Section"][data-grammar-section-role="brand"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"],
@@ -10,4 +9,4 @@ measure:
   metric: color
   op: "="
   value: { token: --accent-foreground }
-owner: contract roles.section
+owner: section.role

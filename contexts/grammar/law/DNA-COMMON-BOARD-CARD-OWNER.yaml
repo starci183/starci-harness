@@ -1,13 +1,11 @@
 id: DNA-COMMON-BOARD-CARD-OWNER
 scope: common
 role: data-views
-law: "ListRow is the single owner of the Board card face: Board and BoardCardGhost provide BoardCardContext, and ListRow self-stamps
-  data-grammar-board-card (card | ghost) to draw its surface ground, border and radius (and popover lift for ghost) without cross-component
-  Board->ListRow overrides."
+law: "A Board card, live or lifted, draws its own face on the surface ground at the surface corner."
 measure:
   kind: style
   select: '.starci-core-list-row[data-grammar-board-card]:not([data-grammar-row-origin="true"])'
   checks:
     - { metric: background-color, op: "=", value: { token: --surface } }
     - { metric: border-radius, op: "=", value: { token: --grammar-radius-surface } }
-owner: contract roles.data-views
+owner: host.owner

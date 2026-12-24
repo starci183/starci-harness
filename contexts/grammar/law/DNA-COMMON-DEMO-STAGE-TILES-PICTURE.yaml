@@ -1,11 +1,11 @@
 id: DNA-COMMON-DEMO-STAGE-TILES-PICTURE
 scope: common
 role: motion
-law: "A DemoStageTiles field (@starci/grammar/core/ext/demo) is one picture: role img named by its label, its tiles aria-hidden."
+law: "A field of DemoStageTiles is one picture, named by its label."
 measure:
   kind: attr
   op: "="
   cases:
     - { select: '[data-component="DemoStageTiles"]', metric: role, value: img }
     - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: aria-hidden, value: "true" }
-owner: core/ext/demo
+owner: demo.overlays

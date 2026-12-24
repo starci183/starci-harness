@@ -1,7 +1,7 @@
 id: DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC
 scope: common
 role: motion
-law: "Under reduced motion a ScrollStage does not pin and hides its step-progress dots."
+law: "Under reduced motion a ScrollStage neither pins nor draws its dots."
 measure:
   kind: style
   context: { reducedMotion: reduce }
@@ -9,4 +9,4 @@ measure:
   cases:
     - { select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, value: static }
     - { select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, value: none }
-owner: contract roles.motion
+owner: motion.static-first

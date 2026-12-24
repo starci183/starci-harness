@@ -1,6 +1,6 @@
 id: DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED
 scope: common
 role: workflow-graph
-law: "The frame of a placeholder step card (a step not set up yet, stepCardFrame facts.isPlaceholder) draws a dashed line."
+law: "A step card that is not set up yet has a dashed line."
 measure: { kind: style, select: '.starci-step-frame[data-placeholder="true"]', metric: border-top-style, op: "=", value: dashed }
-owner: contract roles.workflow-graph
+owner: role.workflow-graph

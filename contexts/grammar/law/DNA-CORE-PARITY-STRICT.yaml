@@ -1,6 +1,6 @@
 id: DNA-CORE-PARITY-STRICT
 scope: core
 role: root
-law: core changes HeroUI through tokens only; every other deviation is a declared override in grammar/wrappers.yaml.
+law: "Core changes HeroUI by tokens alone; every other departure is declared in the component's vendor file."
 measure: { kind: source, check: "parity:strict" }
-owner: grammar/heroui.md; grammar/wrappers.yaml
+owner: heroui.parity-mode

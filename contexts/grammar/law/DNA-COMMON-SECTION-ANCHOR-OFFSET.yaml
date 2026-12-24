@@ -1,6 +1,6 @@
 id: DNA-COMMON-SECTION-ANCHOR-OFFSET
 scope: common
 role: section
-law: "A Section with id sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
+law: "A Section with an `id` sets a scroll margin."
 measure: { kind: style, select: '[data-component="Section"][id]', checks: [ { metric: scroll-margin-top, op: ">", value: 0px } ] }
-owner: contract roles.section
+owner: section.anchor

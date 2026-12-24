@@ -1,8 +1,7 @@
 id: DNA-COMMON-STEP-SEQUENCE-GAP-WARNING
 scope: common
 role: step-sequence
-law: "A hole in a chained StepSequence is drawn in the warning tone: its words read --warning-soft-foreground on the --warning-soft ground, inside a
-  dashed edge."
+law: "A hole of a chained StepSequence stands on the warning's soft pair in a dashed edge."
 measure:
   kind: style
   select: '[data-component="StepSequence"] .starci-core-step-sequence-gap'
@@ -10,4 +9,4 @@ measure:
     - { metric: color, op: "=", value: { token: --warning-soft-foreground } }
     - { metric: background-color, op: "=", value: { token: --warning-soft } }
     - { metric: border-top-style, op: "=", value: dashed }
-owner: contract roles.step-sequence
+owner: step-sequence.relation

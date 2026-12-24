@@ -1,7 +1,6 @@
 id: DNA-COMMON-TOKENS-BOUND
 scope: common
 role: root
-law: Every contract colour role resolves to a value, the app's own, the family's default theme.css or HeroUI's own; none is left undefined. The
-  extension pair (info) is optional and reads as accent when unset.
+law: "Every colour token resolves to a value: the app's, the family's or HeroUI's."
 measure: { kind: tokens, metric: { contract: tokens.colour }, op: set }
-owner: contract tokens
+owner: token.colour

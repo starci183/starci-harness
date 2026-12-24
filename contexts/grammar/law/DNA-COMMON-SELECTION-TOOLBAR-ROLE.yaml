@@ -1,6 +1,6 @@
 id: DNA-COMMON-SELECTION-TOOLBAR-ROLE
 scope: common
 role: editor-menus
-law: "A SelectionToolbar exposes role=toolbar and uses the Common surface corner radius."
+law: "A SelectionToolbar exposes the role `toolbar`."
 measure: { kind: attr, select: '[data-component="SelectionToolbar"]', metric: role, op: "=", value: toolbar }
-owner: contract roles.editor-menus
+owner: role.editor-menus

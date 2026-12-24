@@ -1,8 +1,7 @@
 id: DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET
 scope: common
 role: section
-law: "A card standing on a callout or brand band paints its own ground, so the default Text inside it reads the page's --foreground again, never the
-  band's ink (A21)."
+law: "Copy in a card that stands on a band reads the page's foreground again."
 measure:
   kind: style
   select: '[data-component="Section"]:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) [data-component="SurfaceCard"]
@@ -10,4 +9,4 @@ measure:
   metric: color
   op: "="
   value: { token: --foreground }
-owner: contract roles.section
+owner: section.role

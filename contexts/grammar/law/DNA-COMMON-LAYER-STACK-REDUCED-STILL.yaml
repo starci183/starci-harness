@@ -1,7 +1,7 @@
 id: DNA-COMMON-LAYER-STACK-REDUCED-STILL
 scope: common
 role: motion
-law: "Under reduced motion a LayerStack is still and complete: every layer at full opacity, no float."
+law: "Under reduced motion a LayerStack is still, with every layer at full strength."
 measure:
   kind: style
   context: { reducedMotion: reduce }
@@ -9,4 +9,4 @@ measure:
   cases:
     - { select: '[data-component="LayerStack"] .starci-core-layer-stack-layer', metric: opacity, value: "1" }
     - { select: '[data-component="LayerStack"] .starci-core-layer-stack-picture', metric: animation-name, value: none }
-owner: contract roles.motion
+owner: motion.static-first

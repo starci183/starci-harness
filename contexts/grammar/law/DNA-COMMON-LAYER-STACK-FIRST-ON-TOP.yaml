@@ -1,7 +1,7 @@
 id: DNA-COMMON-LAYER-STACK-FIRST-ON-TOP
 scope: common
 role: motion
-law: "In a spread LayerStack the first layer given stands at the top edge of the stack, and it is painted last (above the others)."
+law: "The first layer given to a LayerStack stands at the top edge of a spread stack and is painted last."
 measure:
   kind: style
   op: "="
@@ -12,4 +12,4 @@ measure:
     - select: '[data-component="LayerStack"] .starci-core-layer-stack-layer[data-grammar-layer-stack-position="0"]'
       metric: z-index
       value: auto
-owner: contract roles.motion
+owner: role.motion

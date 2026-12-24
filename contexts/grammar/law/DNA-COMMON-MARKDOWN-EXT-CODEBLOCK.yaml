@@ -1,7 +1,6 @@
 id: DNA-COMMON-MARKDOWN-EXT-CODEBLOCK
 scope: common
 role: page
-law: "Fenced code and diff blocks rendered by @starci/grammar/core/ext/markdown compose Grammar's core CodeBlock ([data-component='CodeBlock']) with
-  no duplicated .starci-md-pre or .starci-md-line code grid."
+law: "Fenced code and diffs in the markdown ext are the core's CodeBlock, never a second code grid."
 measure: { kind: count, scope: '.starci-md', select: '.starci-md-pre, .starci-md-line', op: "=", value: 0 }
-owner: grammar/contract.md
+owner: host.owner

@@ -1,11 +1,11 @@
 id: DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT
 scope: common
 role: step-sequence
-law: "The current step of a narrated StepSequence carries the accent edge, the same as a focal step."
+law: "The current step of a narrated StepSequence has the accent edge."
 measure:
   kind: style
   select: '[data-component="StepSequence"] .starci-core-step-sequence-item[data-grammar-step-current="true"]'
   metric: border-top-color
   op: "="
   value: { token: --accent }
-owner: contract roles.step-sequence
+owner: step-sequence.current

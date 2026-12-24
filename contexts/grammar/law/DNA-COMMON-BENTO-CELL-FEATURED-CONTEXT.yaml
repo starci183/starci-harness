@@ -1,12 +1,11 @@
 id: DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT
 scope: common
 role: bento-grid
-law: "BentoCell is layout-only (no card chrome) and publishes BentoContext when isFeatured; nested SurfaceCard owns its featured edge via
-  data-grammar-in-bento-featured."
+law: "A featured BentoCell draws nothing: the card in it stamps itself featured and draws its own edge."
 measure:
   kind: attr
   select: '[data-component="BentoCell"][data-grammar-bento-featured="true"] [data-grammar-in-bento-featured="true"]'
   metric: data-grammar-in-bento-featured
   op: "="
   value: "true"
-owner: ui/components/data-views.md
+owner: bento.cell
