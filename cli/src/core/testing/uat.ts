@@ -33,10 +33,10 @@ const readData = <T>(file: string, schema: z.ZodType<T>): T => {
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = schema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
@@ -45,7 +45,7 @@ export const loadUat = (dir: string = locateChecks()): UatConfig => {
     const config = readData(join(dir, "uat.yaml"), uatSchema)
     const pins = join(locateContexts(), "stack", "pins.yaml")
     const version = readData(pins, pinsSchema).images[config.image.pin]?.version
-    if (version === undefined) throw new Refusal("OPS_INVALID", `${pins} holds no image pin ${config.image.pin}`)
+    if (version === undefined) throw new Refusal("INFRA_INVALID", `${pins} holds no image pin ${config.image.pin}`)
     return { ...config, image: `${config.image.image}:${version}` }
 }
 

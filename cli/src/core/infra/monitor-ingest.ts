@@ -66,18 +66,18 @@ export type IngestApp = z.infer<typeof appSchema> & { readonly id: string }
 /** Reads and checks infra/vps/monitor/ingest.yaml (beside components.yaml): every app, a host and a label used once. */
 export const loadIngestApps = (dir: string): IngestApp[] => {
     const file = join(dir, "ingest.yaml")
-    if (!existsSync(file)) throw new Refusal("OPS_INVALID", `the ingest runs but ${file} registers no app`)
+    if (!existsSync(file)) throw new Refusal("INFRA_INVALID", `the ingest runs but ${file} registers no app`)
     const parsed = fileSchema.safeParse(parse(readFileSync(file, "utf8")))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const apps = Object.entries(parsed.data.apps).map(([id, app]) => ({ ...app, id }))
     for (const key of ["host", "label"] as const) {
         const seen = new Set<string>()
         for (const app of apps) {
-            if (seen.has(app[key])) throw new Refusal("OPS_INVALID", `${file}: two apps share the ${key} ${app[key]}; each app has its own`)
+            if (seen.has(app[key])) throw new Refusal("INFRA_INVALID", `${file}: two apps share the ${key} ${app[key]}; each app has its own`)
             seen.add(app[key])
         }
     }
-    if (apps.length === 0) throw new Refusal("OPS_INVALID", `${file} registers no app`)
+    if (apps.length === 0) throw new Refusal("INFRA_INVALID", `${file} registers no app`)
     return apps
 }
 

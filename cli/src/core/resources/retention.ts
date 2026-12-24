@@ -9,6 +9,6 @@ const schema = z.strictObject({ hostEvents: count, slotEvents: count, memoryProf
 /** Private overrides are validated before opening the machine database. */
 export const retentionLimits = (): HistoryLimits => {
     const result = schema.safeParse(runtimeConfig("retention.yaml"))
-    if (!result.success) throw new Refusal("OPS_INVALID", ".config/retention.yaml: " + z.prettifyError(result.error))
+    if (!result.success) throw new Refusal("INFRA_INVALID", ".config/retention.yaml: " + z.prettifyError(result.error))
     return result.data
 }

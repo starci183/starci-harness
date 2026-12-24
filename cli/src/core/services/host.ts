@@ -125,10 +125,10 @@ export const loadHost = (dir: string = locateInfra()): HostConfig => {
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = hostSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
@@ -143,7 +143,7 @@ const expandToken = (token: string): string =>
         if (name === "state") return stateBase()
         if (name === "shared-state") return sharedStateBase()
         if (name === "runtime") return runtimeRoot()
-        if (name === "starci") throw new Refusal("OPS_INVALID", `{starci} must be a whole argv token, not part of ${token}`)
+        if (name === "starci") throw new Refusal("INFRA_INVALID", `{starci} must be a whole argv token, not part of ${token}`)
         const variable = name.slice("env:".length)
         const value = process.env[variable]
         if (value === undefined || value === "") throw new Refusal("HOST_ENV_MISSING", `${token} names ${variable}, which is not set on this host`)

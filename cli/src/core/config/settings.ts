@@ -110,7 +110,7 @@ const effective = (root: string, file: string): Document => {
 
 const documentOf = (file: string, text: string): Document => {
     const doc = parseDocument(text)
-    if (doc.errors.length > 0) throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${doc.errors.map((error) => error.message).join("; ")}`)
+    if (doc.errors.length > 0) throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${doc.errors.map((error) => error.message).join("; ")}`)
     return doc
 }
 

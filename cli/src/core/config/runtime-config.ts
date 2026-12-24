@@ -19,14 +19,14 @@ const object = (value: unknown): value is Settings => typeof value === "object" 
 
 const read = (file: string): Settings => {
     const value: unknown = parse(readFileSync(file, "utf8"))
-    if (!object(value)) throw new Refusal("OPS_INVALID", `${file} must contain a mapping`)
+    if (!object(value)) throw new Refusal("INFRA_INVALID", `${file} must contain a mapping`)
     return value
 }
 
 const overlay = (defaults: Settings, local: Settings): Settings => {
     const result = { ...defaults }
     for (const [name, value] of Object.entries(local)) {
-        if (["__proto__", "prototype", "constructor"].includes(name)) throw new Refusal("OPS_INVALID", `invalid config key ${name}`)
+        if (["__proto__", "prototype", "constructor"].includes(name)) throw new Refusal("INFRA_INVALID", `invalid config key ${name}`)
         const base = defaults[name]
         result[name] = object(base) && object(value) ? overlay(base, value) : value
     }
@@ -53,7 +53,7 @@ export const runtimeConfig = (name: string, local?: string): Settings => {
     try {
         return overlay(defaults, read(file))
     } catch (error) {
-        throw new Refusal("OPS_INVALID", `${file}: ${String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file}: ${String(error)}`)
     }
 }
 

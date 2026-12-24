@@ -28,7 +28,7 @@ export type TelegramConfig = z.infer<typeof configSchema>
 /** Loads and validates .config.example/telegram.yaml with the override of `local` (default the harness .config/) over it. */
 export const loadTelegram = (local?: string): TelegramConfig => {
     const parsed = configSchema.safeParse(runtimeConfig("telegram.yaml", local))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `telegram.yaml is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `telegram.yaml is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 

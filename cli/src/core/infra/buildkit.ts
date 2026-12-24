@@ -58,7 +58,7 @@ export const BUILDKIT_SERVICE = "buildkit"
 export const buildkitFolder = (infraDir: string): string => join(infraDir, "vps", "services", BUILDKIT_SERVICE)
 
 const readText = (file: string): string => {
-    if (!existsSync(file)) throw new Refusal("OPS_INVALID", `${file} is missing: the buildkit service is the folder's service.yaml, compose.yaml and buildkitd.toml`)
+    if (!existsSync(file)) throw new Refusal("INFRA_INVALID", `${file} is missing: the buildkit service is the folder's service.yaml, compose.yaml and buildkitd.toml`)
     return readFileSync(file, "utf8")
 }
 
@@ -71,12 +71,12 @@ export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService 
         raw = parse(readText(file))
     } catch (error: unknown) {
         if (error instanceof Refusal) throw error
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = serviceSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const service = parsed.data
-    if (!service.socket.path.startsWith(`${service.socket.dir}/`) || service.socket.path.slice(service.socket.dir.length + 1).includes("/")) throw new Refusal("OPS_INVALID", `${file}: socket.path must be a file directly in socket.dir`)
+    if (!service.socket.path.startsWith(`${service.socket.dir}/`) || service.socket.path.slice(service.socket.dir.length + 1).includes("/")) throw new Refusal("INFRA_INVALID", `${file}: socket.path must be a file directly in socket.dir`)
     return { ...service, folder, composeTemplate: readText(join(folder, "compose.yaml")), tomlTemplate: readText(join(folder, "buildkitd.toml")) }
 }
 
@@ -84,7 +84,7 @@ export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService 
 export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
     const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))
-    if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("OPS_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
+    if (tag !== `${service.buildctl.version}-rootless`) throw new Refusal("INFRA_INVALID", `the buildkit image ${image} is not ${service.buildctl.version}-rootless, the release buildctl is pinned at: raise both together`)
     return image
 }
 
@@ -114,7 +114,7 @@ const tokensOf = (service: BuildkitService, image: string): Readonly<Record<stri
 const fill = (template: string, tokens: Readonly<Record<string, string>>, name: string): string =>
     template.replace(/\{\{([a-zA-Z.]+)\}\}/g, (_all, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${name} names {{${key}}}, which the buildkit service does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${name} names {{${key}}}, which the buildkit service does not fill`)
         return value
     })
 

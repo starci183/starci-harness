@@ -116,7 +116,7 @@ export const heavyDefaults = {
 /** Validates merged rules; `file` names them in the refusal. */
 export const parseHeavyRules = (raw: unknown, file = ".config/heavy.yaml"): HeavyRules => {
     const parsed = heavySchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 

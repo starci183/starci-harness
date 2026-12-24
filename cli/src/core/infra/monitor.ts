@@ -103,19 +103,19 @@ export const loadMonitorComponents = (policy: VpsPolicy, infraDir: string, kind:
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
-    if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("OPS_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("INFRA_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
     // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
     const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
-    for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("OPS_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
+    for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("INFRA_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
     for (const [name, component] of Object.entries(parsed.data.components))
-        for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
+        for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("INFRA_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
     for (const [name, component] of Object.entries(parsed.data.components))
         for (const other of Object.keys(component.appendCommand ?? {}))
-            if (!Array.isArray(parsed.data.components[other]?.service?.command)) throw new Refusal("OPS_INVALID", `${file}: ${name} appends to the command of ${other}, which is no component with a service command`)
+            if (!Array.isArray(parsed.data.components[other]?.service?.command)) throw new Refusal("INFRA_INVALID", `${file}: ${name} appends to the command of ${other}, which is no component with a service command`)
     return parsed.data.components
 }
 
@@ -187,7 +187,7 @@ export const botCodeDir = (): string => fileURLToPath(new URL("./monitor-bot/", 
 /** The monitor bot's code files: every compiled module of its folder but the specs, their source-map comment dropped. */
 export const botCodeFiles = (dir: string = botCodeDir()): Record<string, string> => {
     const names = readdirSync(dir).filter((name) => name.endsWith(".js") && !name.endsWith(".test.js")).sort((left, right) => left.localeCompare(right))
-    if (!names.includes("main.js")) throw new Refusal("OPS_INVALID", `the monitor bot's code is not built in ${dir} (npm run build in cli)`)
+    if (!names.includes("main.js")) throw new Refusal("INFRA_INVALID", `the monitor bot's code is not built in ${dir} (npm run build in cli)`)
     return Object.fromEntries(names.map((name) => [`monitor-bot/${name}`, readFileSync(join(dir, name), "utf8").replace(/\n\/\/# sourceMappingURL=.*\s*$/, "\n")]))
 }
 
@@ -229,7 +229,7 @@ const TOKEN = /\{\{([A-Za-z0-9_.-]+)\}\}/g
 const fill = (text: string, tokens: Readonly<Record<string, string>>, where: string): string =>
     text.replaceAll(TOKEN, (_whole, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${where} names {{${key}}}, which the monitoring plan does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${where} names {{${key}}}, which the monitoring plan does not fill`)
         return value
     })
 
@@ -256,7 +256,7 @@ const readText = (dir: string, rel: string): string => {
     try {
         return readFileSync(join(dir, rel), "utf8")
     } catch {
-        throw new Refusal("OPS_INVALID", `the monitoring file ${rel} is not in ${dir}`)
+        throw new Refusal("INFRA_INVALID", `the monitoring file ${rel} is not in ${dir}`)
     }
 }
 
@@ -355,7 +355,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     const viaBot = on("monitor-bot")
     // Alertmanager's own telegram receivers need the sealed chat; a bot that has only its owner username is routed by the monitor bot alone
     // (the run holds it by name otherwise: alerts.ts routableAlerts).
-    if (!viaBot && facts.alertBots.some((bot) => !bot.chat)) throw new Refusal("OPS_INVALID", "an alert bot with an owner username and no sealed chat needs the monitor bot (routableAlerts holds it)")
+    if (!viaBot && facts.alertBots.some((bot) => !bot.chat)) throw new Refusal("INFRA_INVALID", "an alert bot with an owner username and no sealed chat needs the monitor bot (routableAlerts holds it)")
     const bots = facts.alertBots.length > 0
     const filled: FilledFile[] = []
     if (on("alertmanager")) {
@@ -414,7 +414,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const appended = selected.flatMap((other) => components[other]?.appendCommand?.[name] ?? [])
         if (appended.length > 0) service.command = [...(service.command as string[]), ...appended]
         const text = JSON.stringify(service)
-        if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
+        if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("INFRA_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounted = Object.entries(component.secrets ?? {}) as [MonitorSecret, string][]
         const botMounts = name === tokenHolder ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
         for (const [secret] of mounted) secrets.add(secret)

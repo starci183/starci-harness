@@ -180,7 +180,7 @@ const readYaml = (file: string): unknown => {
     try {
         return parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
 }
 
@@ -188,7 +188,7 @@ const readYaml = (file: string): unknown => {
 export const loadVpsPolicy = (dir: string = locateInfra()): VpsPolicy => {
     const file = join(dir, "vps", "policy.yaml")
     const parsed = policySchema.safeParse(readYaml(file))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     // byFamily and repository are records over the family enum, so the schema already holds one entry per family.
     return parsed.data
 }
@@ -315,12 +315,12 @@ const pinsFile = (infraDir: string): string => join(dirname(infraDir), "contexts
 export const resolveImages = <K extends string>(refs: Readonly<Record<K, { readonly image: string; readonly pin: string }>>, infraDir: string = locateInfra()): Record<K, string> => {
     const file = pinsFile(infraDir)
     const parsed = pinsSchema.safeParse(readYaml(file))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const out = {} as Record<K, string>
     for (const [key, ref] of Object.entries(refs) as [K, { readonly image: string; readonly pin: string }][]) {
         const version = parsed.data.images[ref.pin]?.version
-        if (version === undefined) throw new Refusal("OPS_INVALID", `the image pin ${ref.pin} of ${key} is not in ${file} images`)
-        if (!/@sha256:[0-9a-f]{64}$/.test(version)) throw new Refusal("OPS_INVALID", `${file} images.${ref.pin} is pinned without a digest; a managed server runs digests only`)
+        if (version === undefined) throw new Refusal("INFRA_INVALID", `the image pin ${ref.pin} of ${key} is not in ${file} images`)
+        if (!/@sha256:[0-9a-f]{64}$/.test(version)) throw new Refusal("INFRA_INVALID", `${file} images.${ref.pin} is pinned without a digest; a managed server runs digests only`)
         out[key] = `${ref.image}:${version}`
     }
     return out
@@ -330,14 +330,14 @@ export const resolveImages = <K extends string>(refs: Readonly<Record<K, { reado
 export const resolvePins = (policy: VpsPolicy, infraDir: string = locateInfra()): VpsPins => {
     const file = pinsFile(infraDir)
     const parsed = pinsSchema.safeParse(readYaml(file))
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is not in the shape infra/vps/policy.yaml reads: ${z.prettifyError(parsed.error)}`)
     const image = (ref: { readonly image: string; readonly pin: string }): string => {
         const version = parsed.data.images[ref.pin]?.version
-        if (version === undefined) throw new Refusal("OPS_INVALID", `infra/vps/policy.yaml names image pin ${ref.pin}, which ${file} images lacks`)
-        if (!/@sha256:[0-9a-f]{64}$/.test(version)) throw new Refusal("OPS_INVALID", `${file} images.${ref.pin} is pinned without a digest; a managed server runs digests only`)
+        if (version === undefined) throw new Refusal("INFRA_INVALID", `infra/vps/policy.yaml names image pin ${ref.pin}, which ${file} images lacks`)
+        if (!/@sha256:[0-9a-f]{64}$/.test(version)) throw new Refusal("INFRA_INVALID", `${file} images.${ref.pin} is pinned without a digest; a managed server runs digests only`)
         return `${ref.image}:${version}`
     }
     const docker = parsed.data.hosts?.[policy.docker.pin]?.version
-    if (docker === undefined || !/^\d+\.\d+\.\d+$/.test(docker)) throw new Refusal("OPS_INVALID", `infra/vps/policy.yaml names docker pin ${policy.docker.pin}, which ${file} hosts lacks as an exact x.y.z version`)
+    if (docker === undefined || !/^\d+\.\d+\.\d+$/.test(docker)) throw new Refusal("INFRA_INVALID", `infra/vps/policy.yaml names docker pin ${policy.docker.pin}, which ${file} hosts lacks as an exact x.y.z version`)
     return { docker, uiServer: image(policy.ui.server), uiAgent: image(policy.ui.agent), connector: image(policy.ingress.tunnel.connector), edge: image(policy.edge.proxy) }
 }

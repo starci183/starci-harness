@@ -41,7 +41,7 @@ export const lanePruneInstallsVerb = defineVerb({
     run: async (context, flags) => {
         const rules = loadSlotRules()
         const janitor = rules.janitor
-        if (janitor === undefined) throw new Refusal("OPS_INVALID", ".config/slots.yaml declares no janitor (idleHours, dirs)")
+        if (janitor === undefined) throw new Refusal("INFRA_INVALID", ".config/slots.yaml declares no janitor (idleHours, dirs)")
         const idleHours = flags["idle-hours"] === undefined ? janitor.idleHours : Number(flags["idle-hours"])
         if (!Number.isFinite(idleHours) || idleHours < 0) throw new Refusal("CLI_USAGE", `--idle-hours takes a number of hours, not "${String(flags["idle-hours"])}"`)
         const root = slotRoot(flags.dir, rules)

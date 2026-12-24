@@ -104,7 +104,7 @@ void test("the guard refuses every unsafe shape of a compose file by name", () =
     assert.throws(() => renderBuildkit(unsafe, image), refused("BUILDKIT_RENDER_UNSAFE"))
     const tcp = { ...service, tomlTemplate: service.tomlTemplate.replace('address = ["unix://{{socket.path}}"]', 'address = ["unix://{{socket.path}}", "tcp://0.0.0.0:1234"]') }
     assert.throws(() => renderBuildkit(tcp, image), refused("BUILDKIT_RENDER_UNSAFE"))
-    assert.throws(() => renderBuildkit({ ...service, composeTemplate: `${service.composeTemplate}\n# {{unknown.token}}` }, image), refused("OPS_INVALID"))
+    assert.throws(() => renderBuildkit({ ...service, composeTemplate: `${service.composeTemplate}\n# {{unknown.token}}` }, image), refused("INFRA_INVALID"))
 })
 
 const shAvailable = spawnSync("sh", ["-c", "exit 0"], { windowsHide: true }).status === 0

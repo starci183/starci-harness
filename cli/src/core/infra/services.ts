@@ -103,17 +103,17 @@ export const loadService = (policy: VpsPolicy, infraDir: string, name: string): 
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
-        throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        throw new Refusal("INFRA_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("INFRA_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const service = parsed.data
     for (const [component, entry] of Object.entries(service.components))
-        for (const needed of entry.requires ?? []) if (service.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${component} requires ${needed}, which is no component`)
+        for (const needed of entry.requires ?? []) if (service.components[needed] === undefined) throw new Refusal("INFRA_INVALID", `${file}: ${component} requires ${needed}, which is no component`)
     if (service.model !== undefined) {
         const fallback = service.model.variants[service.model.default]
-        if (fallback === undefined) throw new Refusal("OPS_INVALID", `${file}: model.default ${service.model.default} is no variant`)
-        if (fallback.reindex !== false) throw new Refusal("OPS_INVALID", `${file}: the default model variant cannot be one that forces a reindex`)
+        if (fallback === undefined) throw new Refusal("INFRA_INVALID", `${file}: model.default ${service.model.default} is no variant`)
+        if (fallback.reindex !== false) throw new Refusal("INFRA_INVALID", `${file}: the default model variant cannot be one that forces a reindex`)
     }
     return { ...service, name, dir }
 }
@@ -207,7 +207,7 @@ const TOKEN = /\{\{([A-Za-z0-9_.-]+)\}\}/g
 const fill = (text: string, tokens: Readonly<Record<string, string>>, where: string): string =>
     text.replaceAll(TOKEN, (_whole, key: string) => {
         const value = tokens[key]
-        if (value === undefined) throw new Refusal("OPS_INVALID", `${where} names {{${key}}}, which the shared-service plan does not fill`)
+        if (value === undefined) throw new Refusal("INFRA_INVALID", `${where} names {{${key}}}, which the shared-service plan does not fill`)
         return value
     })
 
@@ -251,13 +251,13 @@ export const renderService = (service: SharedService, selected: readonly string[
         if (component === undefined) throw new Refusal("VPS_SERVICE_COMPONENT", `${name} is no component of ${service.name}`)
         const tokens = tokensOf(component)
         const own = fillDeep(component.service ?? {}, tokens, `components.yaml ${name}.service`) as Record<string, unknown>
-        if (/\$(?!\$)/.test(JSON.stringify(own).replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
+        if (/\$(?!\$)/.test(JSON.stringify(own).replaceAll("$$", ""))) throw new Refusal("INFRA_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounts = Object.entries(component.configs ?? {}).map(([rel, target]) => {
             let text: string
             try {
                 text = readFileSync(join(service.dir, rel), "utf8")
             } catch {
-                throw new Refusal("OPS_INVALID", `the config ${rel} of ${service.name} is not in ${service.dir}`)
+                throw new Refusal("INFRA_INVALID", `the config ${rel} of ${service.name} is not in ${service.dir}`)
             }
             files[rel] = fill(text, tokens, rel)
             const key = rel.replaceAll(/[^a-z0-9]+/gi, "_").toLowerCase()
