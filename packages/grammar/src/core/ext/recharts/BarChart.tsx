@@ -88,7 +88,7 @@ export const BarChart = <Row extends ChartRow>({
         <ChartFrame component="BarChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsBarChart data={[...data]} margin={{ top: showValues || capacity !== undefined ? 24 : 8, right: 8, bottom: 0, left: 0 }}>
-                    {cartesianParts(axes, xKey, yKey, undefined, yValues)}
+                    {cartesianParts(axes, xKey, undefined, yValues)}
                     {capacity === undefined ? null : (
                         <ReferenceLine
                             y={capacity.value}

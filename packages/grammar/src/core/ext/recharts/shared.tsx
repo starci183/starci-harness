@@ -107,9 +107,9 @@ export type ChartTooltipProps = {
     readonly payload?: readonly TooltipPayload[]
     readonly formatX: (value: string | number) => string
     readonly formatY: (value: number) => string
-    /** The series name shown beside its value, from props. */
-    readonly seriesLabel: string
-    /** With several series (an `AreaChart` with `series`), the name of each payload row in order; the first falls back to `seriesLabel`. */
+    /** The app's name of a single series, shown before its value. Left out, the value stands alone. */
+    readonly seriesLabel?: string
+    /** With several series (an `AreaChart` with `series`), the name of each payload row in order. */
     readonly seriesLabels?: readonly string[]
 }
 
@@ -126,7 +126,7 @@ export const CHART_TOOLTIP_STYLE: CSSProperties = {
 
 const STRONG_STYLE = { fontWeight: "var(--grammar-weight-semibold)" } as const
 
-/** The tooltip: the x value muted, then one line per series, `name: value`. */
+/** The tooltip: the x value muted, then one line per series, `name: value`, or the value alone for a series without a name. */
 export const ChartTooltip = ({ active, label, payload, formatX, formatY, seriesLabel, seriesLabels }: ChartTooltipProps) => {
     if (active !== true || payload === undefined || payload.length === 0) return null
     const x = typeof label === "number" || typeof label === "string" ? formatX(label) : ""
@@ -136,10 +136,10 @@ export const ChartTooltip = ({ active, label, payload, formatX, formatY, seriesL
             {payload.map((entry, index) => {
                 const raw = entry.value
                 const y = typeof raw === "number" ? formatY(raw) : String(raw ?? "")
-                const name = seriesLabels?.[index] ?? (index === 0 ? seriesLabel : "")
+                const name = seriesLabels?.[index] ?? (index === 0 ? seriesLabel : undefined)
                 return (
-                    <div key={`${index}-${name}`}>
-                        {name}: <strong style={STRONG_STYLE}>{y}</strong>
+                    <div key={index}>
+                        {name === undefined ? null : `${name}: `}<strong style={STRONG_STYLE}>{y}</strong>
                     </div>
                 )
             })}

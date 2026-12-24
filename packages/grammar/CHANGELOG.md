@@ -15,6 +15,8 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a status inside a filled `Badge` reads the badge's ink, not its own tone on the soft ground (1.98:1 before).
 - Fixed: a `Badge` on a border or a wire stands on its surface mask, so its words and glyph read the tone itself, not the soft ink (Core).
 - Fixed: the words of a `Dropzone` under a dragged file or after refusing one read the soft ink on its tint.
+- Fixed: a page body, a page-level state and a chat in a `report` page take the whole height when a phone's bottom bar is hidden, and give it back when the bar is shown, mounted or removed, with no window resize.
+- Fixed: the tooltip of a `BarChart`, `LineChart` or `AreaChart` with one series and no `seriesLabel` shows the value alone, never the data key; several series keep their names.
 - Changed (Offset Pop): danger words, field errors, the failed delivery and its dashes read the plain `--danger`; `--offset-pop-error`, the ink-mixed red, is gone.
 - Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
 - Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
