@@ -20,7 +20,7 @@ steps in order, for every task. Steps 2 to 6 write the five parts of your plan.
 7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. Then begin, with the `start` of the hook.
 8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and a drawing is committed before the code of its screen. A result calls for
    another flow, or you touch a file of one: steps 5 and 6 for it, before you go on.
-9. **End**: [close the plan](contexts/every-task/report.yaml), each row with its `kept` and nothing new in the change that no row opened; then the `end` of the hook, and last the report. The work failed or stops halfway:
+9. **End**: [close the plan](contexts/every-task/report.yaml), each row with its `kept`, but for acts of a later step, and nothing new in the change that no row opened; then the `end` of the hook, and last the report. The work failed or stops halfway:
    the hook's `stopped`, and the report all the same.
 
 - **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the

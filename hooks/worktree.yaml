@@ -10,7 +10,7 @@ start:
   - do: "until that install stands `starci` is the CLI of the harness checkout; from then on an app is judged by the one its install brought (`contexts/lane/worktree/which-cli.yaml`)"
 end:
   - do: "open this file again, before the first step below: what you read at the start is long gone by now, and closing from memory leaves something open"
-  - do: "the plan is closed, each row with its `kept` and nothing new in the diff that no row opened (`contexts/every-task/report.yaml`): what is missing or made up is mended before it lands"
+  - do: "the plan is closed, each row with its `kept`, but for acts of a later step, and nothing new in the diff that no row opened (`contexts/every-task/report.yaml`): what is missing or made up is mended before it lands"
   - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator names
       (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"

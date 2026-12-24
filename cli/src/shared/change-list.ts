@@ -63,6 +63,9 @@ const WRITTEN: readonly { readonly kind: NewKind; readonly where: RegExp; readon
     { kind: "operation", where: /(?:^|\/)schema\.graphql$/u, pattern: /^(\w+)(?:\([^)]*\))?:/gu },
     // a number of two digits or more that stands by itself: a name, a date or the class of a style has none, nor a line of comment
     { kind: "number", where: /^(?!.*(?:\.spec\.|\.test\.|\/__tests__\/)).*\.tsx?$/u, pattern: /(?<!^(?:\/\/|\/?\*).*)(?:^|[\s(,:=<>*/+[])(-?(?:\d[\d_]*\d|\d+\.\d+))(?![\w.-])/gu },
+    // one digit says something only by its name: a constant, or a key of a setting somebody wrote (a hash or a version is none)
+    { kind: "number", where: /^(?!.*(?:\.spec\.|\.test\.|\/__tests__\/)).*\.tsx?$/u, pattern: /^(?:export )?const (\w+)(?:: number)? = (-?\d)(?![\w.])/gu },
+    { kind: "number", where: /^(?!(?:.*\/)?(?:messages|gallery|canvas)\/).*\.(?:ya?ml|json)$/u, pattern: /^(?:- )?"?(?!version\b)([a-z_]+)"?: (-?\d+(?:\.\d+)?)(?=,?(?:\s*#.*)?$)/giu },
 ]
 
 /** Lines a machine wrote are nobody's choice. */
@@ -72,13 +75,13 @@ const isGenerated = (file: string): boolean => /(?:^|\/)(?:package-lock\.json|ge
 export const changeList = (diff: string, flows: readonly Flow[], app: boolean): ChangeList => {
     const changed = changedOf(diff).filter(({ file }) => !isGenerated(file))
     // Compared with what the whole change takes away: a thing that only moved to another file is not new.
-    const gone = new Map(WRITTEN.map((written) => [written.kind, new Set(changed.filter(({ file }) => written.where.test(file)).flatMap((one) => found(one.gone, written.pattern)))]))
+    const gone = new Map(WRITTEN.map((written) => [written, new Set(changed.filter(({ file }) => written.where.test(file)).flatMap((one) => found(one.gone, written.pattern)))]))
     const news = changed.filter(({ isGone }) => !isGone).flatMap((one) => {
         const own = one.isNew || one.from !== undefined ? ownThing(one.file) : undefined
         const isMoved = own !== undefined && one.from !== undefined && ownThing(one.from)?.what === own.what
         return [
             ...(own === undefined || isMoved ? [] : [{ ...own, file: one.file }]),
-            ...WRITTEN.filter(({ where }) => where.test(one.file)).flatMap(({ kind, pattern }) => [...new Set(found(one.added, pattern))].filter((what) => gone.get(kind)?.has(what) !== true).map((what) => ({ kind, what, file: one.file }))),
+            ...WRITTEN.filter(({ where }) => where.test(one.file)).flatMap((written) => [...new Set(found(one.added, written.pattern))].filter((what) => gone.get(written)?.has(what) !== true).map((what) => ({ kind: written.kind, what, file: one.file }))),
         ]
     })
     return {
@@ -88,8 +91,8 @@ export const changeList = (diff: string, flows: readonly Flow[], app: boolean): 
 }
 
 /**
- * The most lines the list is shown whole in. Landings of up to 16 files came to 2 to 28 lines, one of 444 files to 1,102: nothing lies between, and nobody
- * reads the second.
+ * The most lines the list is shown whole in. Of fourteen landings of an app those of up to 16 files came to 28 lines at most, those of 48 files and more to 137
+ * and more: nothing lies between, and nobody reads the second.
  */
 const READABLE = 40
 

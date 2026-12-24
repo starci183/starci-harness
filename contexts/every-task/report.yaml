@@ -4,7 +4,8 @@ answer: "With the plan itself, each row of it answered by the change. The first 
 do:
   - "Open each file of `strict` once more and write `kept`: for each act the file and line, the command with its outcome, or the question with its answer; `not done` and why. What can still be done is done first.
       An act of a later step, as the look on dev, gets its entry when that step is done; a `not touched` row gets `-` once the diff bears it out. Bad: `done`."
-  - "Go through the diff: ask of each thing that is new, a component, a text, a number, a setting, a field, a picture, the three questions of `creative/made-up`. What has neither its place nor a row of `zone` is taken out."
+  - "Go through the diff: ask of each thing that is new, a component, a text, a number, a setting, a field, a picture, the three questions of `creative/made-up`. What has neither its place nor a row of `zone` is taken out. The gate lists them, also for whoever reviews a landing
+      (`lane/land/status`)."
   - "Say what you made and where it is or runs, what you saw of it working, and what nobody looked at. A run that has not ended is pending and what you could not read is missing, never green."
   - "Say in a line each what you decided yourself; last what only the owner can choose or do, one question each, with a picture when it is about looks (`every-task/owner-question`)."
   - "A rule was missing, untrue or against another one: `harness: <its file>, <what it should say>`."

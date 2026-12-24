@@ -35,7 +35,7 @@ void test("a library, a key, a table, a column and an operation are named", () =
 })
 
 void test("a number of the code is named, one of a spec or a generated file is not", () => {
-    assert.deepEqual(news(part("be/src/a.ts", "+const limit = 90 * 24\n+const one = 1\n+const name = utf8")), ["number 90", "number 24"])
+    assert.deepEqual(news(part("be/src/a.ts", "+const limit = 90 * 24\n+const name = utf8")), ["number 90", "number 24"])
     assert.deepEqual(news(part("be/src/a.spec.ts", "+const limit = 90")), [])
     assert.deepEqual(changeList(part("package-lock.json", '+ "left-pad": "^1.3.0"'), FLOWS, true).files, [])
 })
@@ -52,6 +52,12 @@ void test("what only moved is not new, in one file or to another; a route at ano
     assert.deepEqual(news(part("be/src/a.ts", "-const limit = 90") + part("be/src/limits.ts", "+const limit = 90", true)), [])
     assert.deepEqual(news(renamed("fe/apps/web/src/app/old/page.tsx", "fe/apps/web/src/app/new/page.tsx")), ["route fe/apps/web/src/app/new/page.tsx"])
     assert.deepEqual(news(renamed("fe/apps/web/src/components/blocks/Menu/index.tsx", "fe/apps/web/src/components/frames/Menu/index.tsx")), [])
+})
+
+void test("one digit is named as the value of a constant or of a key in a setting, not elsewhere", () => {
+    assert.deepEqual(news(part("be/src/a.ts", "+export const MAX_TRIES = 3\n+    if (tries > 5) return\n+slice(0, 1)")), ["number MAX_TRIES: 3"])
+    assert.deepEqual(news(part("be/config/limits.yaml", "+  atMost: 3   # a day\n+  seconds: 40\n+  day: 2026-12-24\n+  name: x3\n+version: 4\n+  35f8ab448744: 689")), ["number atMost: 3", "number seconds: 40"])
+    assert.deepEqual(news(part("be/config/limits.json", '-  "tries": 5\n+  "tries": 5,\n+  "wait": 2')), ["number wait: 2"])
 })
 
 void test("a date, a style, a comment and the version of a package are no new number or library; a very long text breaks nothing", () => {
