@@ -4,6 +4,6 @@ answer: >-
   with the harness's one age identity, never printed.
 rows:
   - { when: "`status [--set <id>]`", then: "read-only: per backup set, repository, newest copies (takenAt, digest, items, sealed bytes against the cap)" }
-  - { when: "`verify --set <id> [--from <commit>]`", then: "read-only full verify of one copy" }
+  - { when: "`verify --set <id> [--from <commit>]`", then: "read-only full verify of one copy; refuses `DATA_SYNC_SNAPSHOT_MISSING`, `DATA_SYNC_OTHER_ENVIRONMENT`, `DATA_IDENTITY_MISSING`" }
   - { when: "`sync --set <id> --from <commit> [--execute]`", then: "dry by default; imports the snapshot in `merge` mode and prints created, updated, unchanged, removed" }
 held: [packages/hfs/src/data-verb.spec.mts]

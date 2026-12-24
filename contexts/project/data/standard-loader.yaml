@@ -5,7 +5,8 @@ do:
   - "Doors: each store is reached by its `adapter.command`, served with `serveStore` (`STACK_SEED_STORE_COMMAND` when none)."
   - "`restoreFrom` imports every store dry in `mirror` mode (a refused key refuses the pin; `removed` counts what the standard no longer names), then in `merge` mode; `STACK_SEED_DOOR_REFUSED`."
   - "Write the receipt (export digest, outcome) only after every store applied; a refusal writes none, so the next bring-up retries."
+  - "A dry run plans each pin from the receipts and opens no door."
 never:
   - "Remove a row."
-  - "For a set with `completeness: ext:<check>`: read anything (it is the project's; a dry run opens no door)."
+  - "For a set with `completeness: ext:<check>`: read anything (it is the project's)."
 held: [R435]

@@ -1,7 +1,7 @@
 code: PROJECT-STACKS-18
 ask: How does a Swarm stack move to new runtime names?
 answer: >-
-  In one maintenance window: standby, volume copy, adopt, with no empty instance on the public hosts. The environment declares its origin once,
+  In one maintenance window: standby, volume copy, adopt (each dry until `--execute`, each executed run one attempt recorded under the deploy lock of the stack it acts on), with no empty instance on the public hosts. The environment declares its origin once,
   `deploy.renamedFrom: {stack, releasesBase?, volumes: {new: old}}`; a rebuildable store is left out and starts empty. Old stack, volumes, secrets
   and releases stay through the hold period, then `renamedFrom` goes.
 why: A plain deploy of a new stack name takes a first start, which refuses a populated database, and working around it exposed an empty instance.
