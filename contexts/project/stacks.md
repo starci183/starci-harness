@@ -130,7 +130,7 @@ An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.
 `QueueSchedulerDefinition`s (BE-BACKGROUND-1, BE-QUEUES-3). Periodic batch and maintenance jobs (`migrate`, `bootstrap`,
 `seed`, `queues prune`, `queues resume`, `data`) run as cluster-scheduled container jobs (`k8s Job` / `k8s CronJob`, or
 a declared Swarm `replicated-job` component started by a declared `role: scheduler` component) invoking the ops `cli`
-image (`<project>/cli`, built from `be/apps/cli`) (BE-JOBS-6, BE-CLI-1). Never a host crontab, systemd timer or
+image (`<project>/cli`, built from `be/apps/cli`) (BE-QUEUES-3, BE-CLI-1). Never a host crontab, systemd timer or
 deploy-script loop (R250, R268). The command owns its completion, retry and overlap; a healthy scheduler container is no
 proof that the job finished.
 

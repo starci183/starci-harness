@@ -37,7 +37,7 @@ Why: a library used in two places has two configurations, two failure behaviours
 
 - When code must run something later → a typed queue producer and a job (BE-QUEUES-1, BE-JOBS-4), never `setTimeout`
   or a cron decorator; on a schedule → a BullMQ `QueueSchedulerDefinition` in the worker or a cluster-scheduled
-  `be/apps/cli` command (BE-JOBS-6, BE-QUEUES-3).
+  `be/apps/cli` command (BE-QUEUES-3).
 
 Enforced by: `infra-import-owner`, `third-party-import-owner` (R90, R279, R328, R331), `no-ambient-id` (R142).
 

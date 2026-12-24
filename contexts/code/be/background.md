@@ -27,7 +27,7 @@ with an explicit `transports: [...]` list for custom 24/7 Lego assembly:
   single-purpose trigger-kind folder under `be/src/features/*`, so moving from a 1-Core `server` to split `api` + `worker`
   (or separate services) is an app-composition change only, with zero feature rewrite.
 - **`kind: "cli"`** (`be/apps/cli`): the ops command-line app invoked by cluster-scheduled container jobs (`k8s CronJob`
-  or Swarm `replicated-job`) for periodic batch and maintenance work (BE-JOBS-6, BE-CLI-1); never a host crontab.
+  or Swarm `replicated-job`) for periodic batch and maintenance work (BE-QUEUES-3, BE-CLI-1); never a host crontab.
 - **`kind: "client-cli"`** (`be/apps/<client-cli>`): a standalone published client command-line app (BE-CLI-5).
 
 Recurring queue work is owned by BullMQ schedulers in the `worker` app (or a `server` app declaring the `jobs` transport;

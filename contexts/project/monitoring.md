@@ -305,19 +305,10 @@ The contract an install follows:
 
 ## Consul
 
-Consul is off by default. It is offered only for a workload outside Swarm or for use across several hosts. Swarm already does what Consul
-would do on a single VPS:
+Consul is off by default. It is offered only for a workload outside Swarm or for use across several hosts: on one server Swarm already discovers, checks
+and replaces tasks, and Prometheus and Alloy read Swarm natively. Turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the server's door
+with auth, and Prometheus scrapes its own metrics. The app block has no Consul field.
 
-- **Discovery**: its embedded DNS answers `<service>` (the VIP) and `tasks.<service>` (every task). The stack always uses the full swarm
-  name (`<stack>_<component>`, `tasks.<stack>_<component>`) and every service sets `dns_search: ["."]`: a container inherits the host's
-  resolv.conf, and a short name the embedded DNS does not answer is completed by the host's search domain, whose provider wildcard answers
-  with the server's public IP.
-- **Health**: it replaces a failing task by its healthcheck and rolls an update back by `update_config`.
-- **Scraping**: Prometheus discovers Swarm natively (`dockerswarm_sd_configs`, the roles tasks, services and nodes), and so does Alloy
-  (`discovery.docker` over the same socket proxy).
-
-On one VPS, a Consul server would be a single-node raft with no HA, plus registration code that no part of the stack reads. The local
-smoke test showed the opted-in services found, scraped and their logs kept without Consul (see the lane report of train 182).
-
-When Consul is turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the server's door with auth, and Prometheus scrapes
-its own metrics. The app block has no Consul field.
+The stack always uses the full swarm name (`<stack>_<component>`, `tasks.<stack>_<component>`) and every service sets `dns_search: ["."]`. A container
+inherits the host's resolv.conf, and a short name the embedded DNS does not answer is completed by the host's search domain, whose provider wildcard
+answers with the server's public IP.

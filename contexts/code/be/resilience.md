@@ -33,19 +33,12 @@ decides what a failure means, in one place:
   (`ECONNRESET`, `40001`, `/timeout/`) to decide it, since a second list drifts from the judge's (R432 `BE_FAILURE_CLASS_BY_TEXT`). A back end
   with an app-side job outbox applies this judge in the runner of its `platform/jobs` ([jobs.md](jobs.md)). An event consumer's delivery that fails transiently is redelivered;
   any other goes to its dead letter at once under its class, where a person's requeue resumes it (BE-EVENT-BUS-4, BE-EVENT-BUS-6).
-- A `transient` failure with starts left is tried again on the job's ladder, DECLARED once per class of flow in the app's
-  `job-ladders.policy.ts`: `background` (nobody waits: seconds, such as 5, 10 and 20) or `waited` (a person waits: minutes, such as
-  1, 2, 4 and 8), with the pause the ladder declares (BE-JOBS-7). A delivery started past
-  its ladder is a dead letter without running.
-- Any other failure, and a transient one on its last start, is a dead letter: the job is parked as `failed_awaiting_fix` under the
-  build that ran it (`JobClaims.park`), never as a silent final one, and ONE item for a person is raised per park episode through
-  `FlowAlerts`, with the job id and the request's correlation id. The app binds `FlowAlerts` to its person's UI, which lists
-  `JobClaims.awaitingFix()` and offers "resume now"; until it does, the item is a log line.
-- A dead letter is handed back by a new build (every class), by the periodic sweep (only transient dead letters, a bounded number of
-  times, without a new item) and by a person's resume, which opens a new episode (BE-JOBS-7). It goes back to its queue under
-  `<jobKey>:r<n>` and claims its own row again, so its recorded steps (`claims.advance`) and the outputs they stored are kept, and a
-  pivot never repeats: an outside effect is settled in the effect ledger under its key (BE-JOBS-3) and a resumed job finds it
-  settled; a saga transition keeps its version fence.
+- A `transient` failure with starts left is handed back to the queue and tried again on the job's ladder. A ladder is DECLARED once per class of
+  flow, its number of tries and the pause before each, in `job-ladders.policy.ts` of `platform/jobs`, never in a job or a flow: `background` (nobody
+  waits: seconds, such as 5, 10 and 20) or `waited` (a person waits: minutes, such as 1, 2, 4 and 8). The numbers are the app's, and a change of
+  them is one edit of that policy. The broker's own attempt count is a ceiling above every ladder.
+- Any other failure, a transient one on its last start and a delivery past its ladder are a dead letter: how it is parked, raised to a person and handed
+  back is [jobs.md](jobs.md) BE-JOBS-7.
 - A flow moves forward only: no step undoes another by machine. A failure leaves a typed failed or stopped row a person sees. A flow
   that declares an undo (BE-SAGA-1) runs it as an ordinary forward step when a person presses it.
 - A step that only informs is a side step (BE-SAGA-5): its failure is recorded and raised and the run goes on, never parked. A run a
