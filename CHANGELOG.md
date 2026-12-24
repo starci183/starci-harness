@@ -2,6 +2,34 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
+
+- Changed: one pool for all heavy work, in MiB and cores, with no RAM kept in reserve. Its rules are one file, `.config/heavy.yaml` (example: `.config.example/heavy.yaml`). It replaces the heavy keys of `resources.yaml`, `liveness.yaml` and `formula/`, among them `probe`, which is `smoke` now. Every other check of memory before a command is gone. The queue is fair between root runs.
+
+- Changed: a command nothing measured starts ahead of the queue once 8 GB are free, one such at a time on the host. A type check, lint, test or build is a smoke: stopped after 3 minutes, then run for real at its peak so far times 1.5. An install, an app's build, a uat run and a call with `restartable: false` are never stopped: they are measured whole, and under the commit floor nothing else starts until they end or the commit recovers.
+
+- Changed: a first figure comes from the nearest evidence: the same family in the same folder, in the folders beside it, in any folder, then what 95 of 100 jobs of the kind on this host stay under, then the kind's cap. A new package of nivoos books 717 MiB for its type check instead of 8192. A `docker build`, which nobody can read inside the daemon, books what the app builds of the host stay under.
+
+- Fixed: every measured figure reaches `heavyMemoryMiB` of the app. A figure without a variant used to be dropped when the command also had one with a variant.
+
+- Added: `starci npm ci`, `install`, `run`, `exec`, `install-local`, `publish-local` and `publish-dev`, and `starci docker build`, `up` and `down`: each does one thing, through the pool. They never write through a linked `node_modules`, and never delete a volume or an image.
+
+- Breaking: `starci deps` and `starci slot run npm` are gone, with no alias. `starci npm` takes their place; the deps gate is part of `starci app check`.
+
+- Added: an orchestrator names steps, and each step is a command of the CLI (`cli/src/shared/orchestrate/`). `starci app check` runs this way. `contexts/harness/cli.md` holds the nine rules of the CLI, and lint and `starci check shape` hold them.
+
+- Changed: a run that its deadline, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
+
+- Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`.
+
+- Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
+
+- Known limits: a large row of an older CLI copy can keep room from others until its command ends. Containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
+
+- App follow-up: raise `starci-harness` and `@starci/hfs` together. A script or workflow that calls `starci slot run npm -- <command>` calls `starci npm ci`, `npm run <script>` or `npm exec -- <program>` instead, and `starci deps <verb>` is `starci npm <verb>`.
+
 ## 1.0.27 - 2026-12-24
 
 - New: the heavy governor probes a command nothing measured (`probe` of resources.yaml: tsc, eslint and test). It starts at once while the free RAM, nothing subtracted, is at least `probe.minFreeMb` (8192) and no other probe runs; at `probe.maxSeconds` (180) only its own process trees are stopped and it queues again booked at its peak times `probe.margin` (1.5), a partial figure the first complete run replaces. The commit floor is its only other stop. Installs, app builds, compose up, servers, world suites, publish, pack, prepare and fixing lints are never probed; a package build is left out of the default kinds (a stopped build leaves a dist that counts as built).
