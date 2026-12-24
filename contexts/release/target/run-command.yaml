@@ -1,5 +1,18 @@
-ask: "How does an app create its first account without anybody seeing the password?"
+ask: "Where does a declared one-off command of a k3s unit run, and what does the chart need for it?"
 answer: >-
-  The app declares the command in `deploy.k3s.commands.<name>`. It runs there with a password made on the server, which comes back encrypted to the
-  declared age recipients. Only the declared arguments come from the caller; who that is says `release/target/k3s-who-deploys`.
+  Inside a Deployment that is already up: the one its entry in `deploy.k3s.commands.<name>` names as `deployment` (and `container`). Nothing is started
+  for it, no Job and no pod; without that Deployment, or with none of its pods running, nothing runs. Only the declared arguments come from the
+  caller; who that is says `release/target/k3s-who-deploys`.
+rows:
+  - when: "the image of a service holds the command, compiled in"
+    then: "the Deployment of that service"
+  - when: "it is a command of the ops `cli`, whose image the chart runs in Jobs only"
+    then: >-
+      the chart gets a Deployment of the `cli` image first, in the release before the command is needed or in the same one. Its container has a `command` of
+      its own that only waits, since the entry point of the image is the cli; the environment, Secrets and mounts are those of the chart's cli jobs, and
+      its memory fits the heaviest declared command. The `argv` is then `node be/dist/apps/cli/src/main.js <group> <command>`
+  - when: "it makes an account, such as the first one, and nobody may see the password"
+    then: "the password is made on the server, reaches the command on its stdin, and comes back encrypted to the declared age recipients"
 held: [STACK_RUN_COMMAND_UNDECLARED, STACK_RUN_COMMAND_ARG, "`packages/hfs/stack/run-command.mts`"]
+paths: ["<app>/.starcistacks/application-stacks.yaml", "<app>/charts/**"]
+see: [project/stacks/one-off-commands, code/be/cli/ops-app]

@@ -1,3 +1,15 @@
-ask: "What if a back-end change truly has to be seen before it lands?"
-answer: "Its api alone runs, under the lock of the stack, for as long as it is looked at. A second web server never runs."
+ask: "How is a back-end change seen before it lands?"
+answer: >-
+  Its api alone runs, from the worktree of the lane, beside the api of the stack: only as the one command the lock `stack` holds, and only as long as it
+  is looked at. It uses the shared database, so it needs a change that asks for no migration.
+do:
+  - "Build the back end in the worktree. What to start stands in the process of that api under `environments.<env>/<stack>.local.processes`: `serve.argv`, in `serve.cwd` or else its `cwd`."
+  - "Set in the shell what that entry sets: every key of its `env`, with `${port.<name>}` as the declared port, and for each name in its `files` a variable `<KEY>_FILE`, the path of a file in the host-local custody the running stack has filled. The address of the database is such a file too. Which folder that is, and how the database files are named, says `project/dev-stack/ops-command`. Name the path; never print what a file holds."
+  - "`PORT` is a port of its own, since the api of the stack holds the declared one: a free one below base + 80 that no process declares (`project/dev-stack/port-table`). A value by which the api calls itself takes the same port."
+  - "Look by requests to `http://127.0.0.1:<that port>`. The web of the stack stays on the api of the stack. Then end the command: the lock is let go with it."
+never:
+  - start it without the lock, or keep it when nobody looks; an api that works off background jobs takes those of the stack, with code that has not landed
+  - "apply the migration of the change for it: what needs one is seen in a spec with a database of its own (`code/be/test`), or on the stack after the landing"
+  - a second web server
 held: [review]
+see: [lane/stack/may-touch, lane/stack/migration]

@@ -6,5 +6,6 @@ rows:
       not pushed
   - { when: a hotfix, then: "the coordinator alone edits the checkout, under the dev lock" }
   - { when: "look at it, and shoot it", then: "yes" }
-  - { when: "without that, start it, install or edit the main checkout, apply a migration to the shared database, run a second api against it", then: never }
+  - { when: "see a back-end change before it lands", then: "run a second api against it, only under the lock `stack` and as `lane/stack/api-before-landing` says; without the lock never" }
+  - { when: "without being given it, start or restart it, install or edit the main checkout, apply a migration to the shared database", then: never }
 see: [lane/lock/taken-by, lane/hotfix/what]

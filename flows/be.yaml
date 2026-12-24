@@ -45,7 +45,8 @@ steps:
       exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p tsconfig.json`; for a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have
       no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the
       commit hook and the gate do; what is red only for that, they judge"
-  - do: "it has to be seen before it lands: `starci lane lock stack -- <the command that starts the api>`, and only as long as you look"
+  - do: "it has to be seen before it lands: `starci npm run build:be --kind build`, then, with the environment and the port of its own that `lane/stack/api-before-landing` names, `starci
+      lane lock stack -- node <the built main.js of the api>`, and only as long as you look"
   - run: starci app emit
   - do: "the contract files it wrote belong to the change. Only that command writes them, as `code/shared/scripts/generated-code` says: it cannot run here, they stay as they are, and the
       report says the contract is not emitted; a caller of a changed operation is mended in the same worktree, by its own flow"
