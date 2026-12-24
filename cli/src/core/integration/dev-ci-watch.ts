@@ -5,6 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { startRelayed } from "../../shared/relay.js"
+import { skipsCi } from "../../shared/skip-ci.js"
 import { landPaths, writeJsonWhole, writeStatus } from "../landing/lane-state.js"
 import type { LaneStatus } from "../landing/lane-state.js"
 import { loadDevSettings } from "../services/machines.js"
@@ -17,7 +18,7 @@ import { loadDevSettings } from "../services/machines.js"
  * name (`ciWatch.notifySession`). A green one of an app starts its automatic release (`afterGreen`, core/app/release-auto.ts). The watcher never blocks or
  * reverts dev: a red dev is fixed by a lane.
  */
-export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable"
+export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable" | "skipped"
 
 /** One GitHub run of the sha, as `gh run list --json` gives it. */
 export interface DevCiRun {
@@ -182,9 +183,14 @@ export const watcherScript = (dir: string, running: string = mainScript(), exist
 
 /**
  * Starts the watch of a landed sha detached (the relay), so the landing returns at once; its output goes to `<lanes>/_land-status/_dev-ci/<sha>.log`.
- * A failure to start is said, never thrown: the landing stands.
+ * A failure to start is said, never thrown: the landing stands. A commit GitHub starts no run for (shared/skip-ci.ts) is not watched: its verdict is `skipped` at once.
  */
 export const startDevCiWatch = async (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void, start: typeof startRelayed = startRelayed): Promise<void> => {
+    if (await skipsCi(root, sha)) {
+        writeDevCiVerdict(dir, lanes, { sha, state: "skipped", reason: "the commit says [skip ci]: GitHub starts no run", runs: [], at: new Date().toISOString() })
+        say(`dev CI of ${sha.slice(0, 10)}: skipped by the commit itself, so nothing is watched`)
+        return
+    }
     const log = join(landPaths(dir).status, "_dev-ci", `${sha}.log`)
     try {
         const { script, note } = watcherScript(dir)

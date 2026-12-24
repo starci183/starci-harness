@@ -12,6 +12,7 @@ import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../landing/land-pr
 import type { LandProfileName } from "../landing/land-profile.js"
 import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../services/machines.js"
 import type { LaneBatchSettings } from "../services/machines.js"
+import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { cleanupLanded } from "../landing/land-cleanup.js"
 import { commitGenerated } from "../landing/lane-generated.js"
 import { removeWorktreeFolder } from "../landing/land.js"
@@ -304,6 +305,16 @@ const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: 
 const droppedDetail = (out: LeftOutLane, branch: string, remote: string): string =>
     `LANE_LAND_CONFLICT: ${remote} moved while ${branch} gated and conflicts with lane ${out.lane} (${out.detail}): the gate was green, the lane was dropped from the landing and the rest landed; merge ${remote} into the lane, resolve, run lane gate --push on it, then lane batch again`
 
+/** The commit a group lands as: its tip, or, when GitHub cannot install that tree, one commit of the same tree on top that starts no CI. */
+const landedTip = async (group: BatchGroup, say: (line: string) => void): Promise<string> => {
+    const tip = (await gitOut(group.worktree, ["rev-parse", "HEAD"])).out
+    const skip = (await skipsCi(group.worktree, tip)) ? undefined : await skipCiOf(group.worktree, tip, say)
+    if (skip === undefined) return tip
+    const made = await gitOut(group.worktree, [...COMMIT, "commit-tree", `${tip}^{tree}`, "-p", tip, "-m", withSkipCi(`${group.branch}: no CI`, skip)])
+    if (!made.ok || !(await gitOut(group.worktree, ["update-ref", "HEAD", made.out, tip])).ok) throw new Refusal("LANE_BATCH_COMMIT", `git commit-tree on ${group.branch}: ${made.err}`)
+    return made.out
+}
+
 /**
  * Lands a green group on `into` as it is, its merge commits kept (never squashed), under the dev lock: fetch; when the land branch's tip is not in the
  * group's history (it moved while the group gated: judged by ancestry, never by a remote ref read after the gate, which another fetch may already have
@@ -337,7 +348,7 @@ const landGroup = async (gated: BatchGroup, given: { readonly dir: string; reado
                 await recheckMoved({ root: group.worktree, profile: given.profile, lane: group.branch, remote, base, fix: "fix it in the lane that breaks it, then run lane batch again", say }, deps)
                 rechecked = true
             }
-            const sha = (await gitOut(group.worktree, ["rev-parse", "HEAD"])).out
+            const sha = await landedTip(group, say)
             say(`landing ${group.branch} (${String(group.lanes.length)} lane(s), one merge commit each) as ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
             const pushed = await deps.push(group.worktree, given.profile, sha, into)
             if (pushed.exitCode === 0) return { sha, base, rechecked, group, dropped }

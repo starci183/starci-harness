@@ -5,6 +5,9 @@ Earlier history is in git.
 ## Unreleased
 
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
+- Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
+
+- Fixed: `npm install-local --restore` without a record says what to do. Committed local pins are listed with the edits to make by hand; `git checkout --` is advised only when they are not committed.
 
 - Added: one door for heavy work, `run()` of `cli/src/shared/heavy/`. Every command that compiles, lints, tests, builds, installs or starts containers goes through it: it writes a row of `runs` in core.sqlite before anything starts, waits for its turn, starts one child and records its end, its peak and its log. `starci check heavy-sites` refuses a start past it.
 

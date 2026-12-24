@@ -531,3 +531,26 @@ void test("the pass covers one push of one commit to dev while its process lives
 void test("the commit message carries the subject and the Hotfix: trailer", () => {
     assert.equal(hotfixMessage("  fix x ", { files: 2, lines: 7, ok: true }), "hotfix: fix x\n\nHotfix: 2 file(s) / 7 line(s)\n")
 })
+
+/** A lockfile whose one harness package comes from `host`. */
+const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+
+void test("a hotfix onto a dev whose lockfile names the local registry says [skip ci], though the hotfix itself touches no lockfile; one onto npm's pins does not", async (t) => {
+    for (const [host, skips] of [["http://127.0.0.1:4873", true], ["https://registry.npmjs.org", false]] as const) {
+        const world = scratch(t)
+        writeFileSync(join(world.pusher, "package-lock.json"), lockFrom(host))
+        gitIn(world.pusher, "add", ".")
+        gitIn(world.pusher, "commit", "-q", "-m", "another landing's pins")
+        gitIn(world.pusher, "push", "-q", "origin", "dev")
+        const moved = gitIn(world.origin, "rev-parse", "dev")
+        writeFileSync(join(world.checkout, "a.txt"), "two\n")
+        const seen = seenOf()
+        const done = await land(world, fakeDeps(seen))
+        const message = gitIn(world.origin, "log", "-1", "--format=%B", "dev")
+        assert.equal(message.includes("[skip ci] package-lock.json: "), skips, message)
+        assert.match(message, /^hotfix: fix the typo\n[\s\S]*\nHotfix: 1 file\(s\)/u)
+        assert.deepEqual([gitIn(world.origin, "rev-parse", "dev"), gitIn(world.origin, "rev-parse", "dev^")], [done.sha, moved], "one commit on the dev that moved")
+        assert.equal(gitIn(world.checkout, "status", "--porcelain"), "")
+        assert.notEqual(seen.passes[0], undefined, "the pass covers the commit that is pushed")
+    }
+})

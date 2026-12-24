@@ -127,3 +127,30 @@ void test("dev holding a commit the branch lacks gets ONE merge commit of both; 
     assert.equal(gitIn(otherOrigin, "rev-parse", "dev"), before)
     assert.equal(existsSync(landPaths(otherDir).devLock), false)
 })
+
+/** A lockfile whose one harness package comes from `host`. */
+const lockFrom = (host: string): string => `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: `${host}/@starci/hfs/-/hfs-6.2.2.tgz` } } }, null, 2)}\n`
+
+void test("an integration tip that installs from the local registry reaches dev under a commit that says [skip ci]: one more commit over a fast-forward, or the merge commit itself", async (t) => {
+    for (const ahead of [false, true]) {
+        const { app, origin, dir } = scratch(t)
+        if (ahead) {
+            writeFileSync(join(app, "hotfix.txt"), "hotfix\n")
+            gitIn(app, "add", ".")
+            gitIn(app, "commit", "-q", "-m", "hotfix on dev")
+            gitIn(app, "push", "-q", "origin", "dev")
+        }
+        gitIn(app, "switch", "-q", "dev2")
+        writeFileSync(join(app, "package-lock.json"), lockFrom("http://127.0.0.1:4873"))
+        gitIn(app, "add", ".")
+        gitIn(app, "commit", "-q", "-m", "local pins pushed by hand")
+        gitIn(app, "push", "-q", "origin", "dev2")
+        gitIn(app, "switch", "-q", "dev")
+        const [dev, tip] = [gitIn(origin, "rev-parse", "dev"), gitIn(origin, "rev-parse", "dev2")]
+        const done = await promote({ root: app, from: "dev2", execute: true, dir, say: () => undefined }, fakeDeps([]))
+        assert.equal(done.kind, ahead ? "merge" : "fast-forward")
+        assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev"), /^promote dev2 .*\n\n\[skip ci\] package-lock\.json: /u)
+        assert.deepEqual([gitIn(origin, "rev-parse", "dev^1"), gitIn(origin, "rev-parse", "dev^2")], [dev, tip])
+        if (!ahead) assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev2^{tree}"))
+    }
+})

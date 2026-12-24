@@ -123,7 +123,8 @@ One verb gates and lands (PROJECT-BRANCH-2):
    package publishes the dev line (`starci npm publish-dev`); and the app's dev checkout (`devSync.repos`), or after a harness publish every app's, is
    marked for its debounced sync (`starci dev sync-runner`, [project/cicd.md](../project/cicd.md) "The debounced dev sync"). A lane never runs
    the sync of the shared checkout itself.
-4. The landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
+4. A landing whose lockfile names a registry of this machine says `[skip ci]` ([packages.md](packages.md) "The local registry"): its verdict is `skipped` and nothing is watched.
+   Any other landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
    cli/src/core/integration/dev-ci-watch.ts). The watcher reads the push runs of the sha
    (`gh run list --commit`) until they settle or `ciWatch.minutes` (45) of `.config/settings.yaml` passes, and writes the verdict (`green`, `red`,
    `superseded` when a newer push cancelled the run, `pending` past the limit, `none`, `unreadable`) into `<lanes>/_land-status/_dev-ci/<sha>.json`

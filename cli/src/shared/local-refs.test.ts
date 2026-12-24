@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { captureGitSync } from "../../shared/git.js"
+import { captureGitSync } from "./git.js"
 import { isLoopbackHost, judgeLocalRegistry, localReferences, NPMJS_FLAGS } from "./local-refs.js"
 
 const lock = (resolved: string): string => `{\n  "packages": {\n    "node_modules/@starci/grammar": {\n      "version": "0.21.0",\n      "resolved": "${resolved}"\n    }\n  }\n}\n`

@@ -7,6 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { devCiFile, devCiVerdict, startDevCiWatch, watchDevCi, watcherScript } from "./dev-ci-watch.js"
 import type { CiWatchDeps, DevCiRun } from "./dev-ci-watch.js"
+import { captureGitSync } from "../../shared/git.js"
 import { landPaths, writeStatus } from "../landing/lane-state.js"
 import type { LaneStatus } from "../landing/lane-state.js"
 
@@ -140,4 +141,29 @@ void test("a green verdict runs the step after green (an app's automatic release
     assert.deepEqual(after, [`${SHA.slice(0, 9)} true true`])
     await watchDevCi({ root: dir, dir, sha: SHA, lanes: [], limitMs: 60_000, say: () => undefined }, { ...fake([[run(1, "completed", "failure")]], []), afterGreen })
     assert.equal(after.length, 1)
+})
+
+void test("a landed commit that says [skip ci] is not watched: no watcher starts, and the lane's verdict is skipped at once", async (t) => {
+    const dir = scratch(t)
+    const git = (...args: string[]): string => {
+        const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], dir)
+        assert.equal(run.exitCode, 0, run.stderr)
+        return run.stdout.trim()
+    }
+    git("init", "-q")
+    const landed = (message: string): string => {
+        git("commit", "-q", "--allow-empty", "-m", message)
+        return git("rev-parse", "HEAD")
+    }
+    let started = 0
+    const start = (): Promise<number> => Promise.resolve(++started)
+    const skipped = landed("land lane a onto dev\n\n[skip ci] package-lock.json: installs from this machine")
+    writeStatus(dir, { lane: "a", state: "landed", sha: skipped, laneSha: "a".repeat(40), branch: "lane/a" })
+    const said: string[] = []
+    await startDevCiWatch(dir, dir, skipped, ["a"], (line) => said.push(line), start)
+    assert.equal(started, 0)
+    assert.match(said[0] ?? "", /skipped by the commit itself, so nothing is watched/u)
+    assert.equal((JSON.parse(readFileSync(join(landPaths(dir).status, "a.json"), "utf8")) as { ci?: { state: string } }).ci?.state, "skipped")
+    await startDevCiWatch(dir, dir, landed("land lane b onto dev"), ["b"], () => undefined, start)
+    assert.equal(started, 1)
 })

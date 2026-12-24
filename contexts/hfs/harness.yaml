@@ -171,7 +171,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-refs.test.ts, local-refs.ts, local-registry.test.ts,
+            app-publishes.test.ts, app-publishes.ts, dev-local.test.ts, dev-local.ts, local-registry.test.ts,
             local-registry.ts, lock-integrity.ts, lockfile.ts, npm-copy.ts, pack-stamped.test.ts, pack-stamped.ts, packages.test.ts, packages.ts,
             peer-line.test.ts, peer-line.ts, pin-data.test.ts, publish-pins.test.ts, publish-pins.ts, push-gate.ts, same-version.test.ts,
             tarball.test.ts, tarball.ts, workspace-pins.ts

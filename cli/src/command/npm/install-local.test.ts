@@ -1,12 +1,12 @@
 // The app side of the local registry: the argument forms, the pin edits an install and its restore make.
 // Real files in a scratch folder with the state base pointed at a temp folder; built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
-import { installRecordFile, parseRequested, readInstallRecord, withPin, writeInstallRecord } from "./install-local.js"
+import { installRecordFile, parseRequested, readInstallRecord, restoreLocal, withPin, writeInstallRecord } from "./install-local.js"
 import { isHarnessPackage, packageName, pinsOf, parseManifest } from "../../core/deps/packages.js"
 
 void test("a package argument is a name, scoped or not, with an optional version", () => {
@@ -82,3 +82,31 @@ void test("the install record lands in the untracked tool cache, never in .starc
     assert.equal(existsSync(join(root, ".starciwork")), false)
 })
 
+void test("--restore without a record: uncommitted local pins go back with git; committed ones are named with what to edit by hand", async (t) => {
+    const root = scratch(t)
+    const git = (...args: string[]): void => {
+        const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], root)
+        assert.equal(run.exitCode, 0, run.stderr)
+    }
+    const put = (version: string, host: string): void => {
+        writeFileSync(join(root, "package.json"), `${JSON.stringify({ name: "app", devDependencies: { "@starci/hfs": version, "@starci/tsconfig": "2.1.1" } }, null, 2)}\n`)
+        writeFileSync(join(root, "package-lock.json"), `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version, resolved: `${host}/@starci/hfs/-/hfs-${version}.tgz` } } }, null, 2)}\n`)
+    }
+    put("6.2.2", "https://registry.npmjs.org")
+    git("add", ".")
+    git("commit", "-q", "-m", "npm pins")
+    put("6.2.3", "http://127.0.0.1:4873")
+    const refused = (check: (message: string) => void) => (error: { code?: string; message?: string }): boolean => {
+        assert.equal(error.code, "INSTALL_LOCAL_NO_RECORD")
+        check(error.message ?? "")
+        return true
+    }
+    await assert.rejects(restoreLocal(root), refused((message) => { assert.match(message, /and HEAD does not: put .* back with git checkout -- <file>, then starci npm ci$/u) }))
+    git("commit", "-q", "-am", "local pins")
+    await assert.rejects(restoreLocal(root), refused((message) => {
+        assert.match(message, /and so does HEAD: git checkout gives the same lines back\. By hand:/u)
+        assert.match(message, /1\. set each pin to a version npm serves .*: package\.json devDependencies @starci\/hfs 6\.2\.3$/mu)
+        assert.match(message, /2\. delete .*: package-lock\.json:\d+$/mu)
+        assert.match(message, /3\. run starci npm install <name>@<that version>/u)
+    }))
+})
