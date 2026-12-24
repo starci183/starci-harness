@@ -3,9 +3,10 @@ answer: "The stages stand in this order, and one starts only when the one before
 rows:
   - { when: "drawn", then: "a canvas page with the states `media/canvas/states` asks for, at 1440 and 390, `drafted`; the code starts at once" }
   - { when: "recorded, in a gallery of shapes", then: "the record of each part, before its code (`media/shape/when-written`)" }
+  - { when: "recorded, in a gallery that still has screens", then: "nothing yet: its `screen.yaml` comes with the last row" }
   - { when: "coded", then: "each drawn state, with the components its frame draws, and `built` in `design.json` in the same commit" }
   - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it" }
-  - { when: "accepted, in a gallery of shapes", then: "the pictures and the review of every shape (`media/shape/shots`, `media/shape/review`); this ends the order" }
-  - { when: "accepted, in a gallery that still has screens", then: "the shots of every screen it reaches in `gallery/pages/<area>/<screen>/` with its `screen.yaml`, taken from the running code and never drawn; then one other agent reviews the whole gallery (`media/ui-change/review`)" }
+  - { when: "accepted, in a gallery of shapes", then: "the pictures and the review of every shape (`media/shape/shots`, `media/shape/review`), in a stage of its own with the flow `review`, by an agent that did not build it, once the owner has said yes on dev; this ends the order" }
+  - { when: "accepted, in a gallery that still has screens", then: "in a stage of its own with the flow `review`, once the owner has said yes on dev: the shots of every screen it reaches in `gallery/pages/<area>/<screen>/` with its `screen.yaml`, taken from the running code and never drawn; then an agent that did not build it reviews them (`media/ui-change/review`)" }
 held: [review]
-see: [media/canvas/lifecycle, media/shape/record, media/shape/review]
+see: [every-task/stage, media/canvas/lifecycle, media/shape/record, media/shape/review]

@@ -4,4 +4,4 @@ rows:
   - { when: "`blocks/<Name>/`", then: "a folder of `components/blocks`, cut out of its page" }
   - { when: "`pages/<Name>/`", then: "the regions of a page as a whole; inner differences belong to the block, so usually one to three shapes" }
   - { when: "`layouts/<Name>/`", then: "the frame round the pages, with the page masked" }
-  - { when: "`overlays/<Name>/`", then: "a dialog, drawer, menu or picker, without what it covers" }
+  - { when: "`overlays/<Name>/`", then: "a dialog, drawer, menu or picker, without what it covers: a record of its own, also when one page or block alone opens it" }

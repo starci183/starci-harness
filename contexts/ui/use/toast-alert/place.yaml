@@ -1,6 +1,8 @@
 ask: Where does a notice stand?
 rows:
 - {when: an `Alert`, then: 'on the canvas at the top of what it concerns, before the collection; two with one cause are one'}
+- when: two about the same thing with different causes
+  then: 'the `negative` one first, since it holds the one filled `action` (`ui/structure/action/primary-owner`); the other keeps a quieter one'
 - {when: a read that failed, then: 'no alert: the failure stands where the content would, and a failed route keeps its chrome and title'}
 - {when: running work with a place on the page, then: never carried by a toast}
 - {when: a result that matters later, then: never a toast alone}

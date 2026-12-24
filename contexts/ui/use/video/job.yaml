@@ -1,7 +1,13 @@
 ask: What is a `Video` for?
-answer: Playing one video in a box holding its ratio, loading nothing until it is near the reader.
+answer: >-
+  Playing one video in a box holding its ratio, loading nothing until it is near the reader. Another file in the same place asks every choice of a
+  video again: tracks, sources, ratio, start and poster.
 held: [starci-grammar/no-raw-media]
 see:
+- ui/use/video/video.choose.captions
+- ui/use/video/video.choose.sources
+- ui/use/video/video.choose.ratio
+- ui/use/video/video.choose.behaviour
 - ui/pick/read/video.choose.player
 - grammar/rule/read/video.load
 - grammar/rule/read/media.native

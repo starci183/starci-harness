@@ -1,6 +1,11 @@
-ask: When is a shape record written?
-answer: >-
-  In the same change as a new thing or a new part, before the code; a record with no picture or review may name a `source` not there yet. An app
-  starts the shelf with its first record; from then every block is in one, and a page record's `at` covers its route.
+ask: Which record of a screen or a part is written when?
+rows:
+  - when: the gallery keeps shapes
+    then: "`shape.yaml`, in the same change as the new or changed thing and before its code: `purpose`, `questions`, the parts and shapes, and in `considered` every
+      option weighed, the dropped ones too, with why (`media/shape/record`). `review` stays `null`, and `source` may name what is not there yet"
+  - when: the gallery has only screens
+    then: "`screen.yaml`, after the code and the owner's OK (`media/screen-record/owner-ok`); nothing is written before the code"
+  - when: the app starts to keep shapes
+    then: "with its first record; from then every block is in one, and a page record's `at` covers its route"
 held: [HFS_APP_GALLERY_SHAPE_MISSING]
-see: [media/screen-record/when-used, media/screen-record/owner-ok]
+see: [media/shape/shelves, media/screen-record/when-used]

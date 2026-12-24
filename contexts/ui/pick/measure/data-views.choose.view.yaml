@@ -47,7 +47,7 @@ rows:
     when: one whole in parts, each part read as an amount, or all parts against one quota
     use: ProportionBar
     how: "`total` and `rest` when the whole is a quota; what is left stays empty track, never a part of its own"
-    not: { DonutChart: "it says percents, and has no place for what is left" }
+    not: { DonutChart: "it says percents, and has no place for what is left", Meter: "right for one amount with no parts: state.choose.progress:goal" }
     story: navigation-data-proportionbar--of-a-total
     check: "type: `empty` required"
   - row: segments

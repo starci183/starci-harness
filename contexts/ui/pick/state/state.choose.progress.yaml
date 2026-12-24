@@ -8,10 +8,10 @@ rows:
   - row: goal
     when: one amount against its limit or its goal, which may go up and down (a quota used, storage left)
     use: Meter
-    how: "`label`, `value`, `maxValue`, `valueLabel`; `tone=\"foreground\"` beside a main button. A whole of several parts: data-views.choose.view"
+    how: "`label`, `value`, `maxValue`, `valueLabel`; `tone=\"foreground\"` beside a main button. A whole of several parts: data-views.choose.view:proportion"
     not: { Progress: "it promises an end, a quota has none", DonutChart: "a ring for one figure, with no parts to weigh" }
     story: leaves--meter
-    see: data-views.choose.view
+    see: data-views.choose.view:proportion
     check: "type: `label` and `value` are required"
   - row: count
     when: a few pieces, counted at a glance, and some are done (3 of 5 papers handed in); which ones is not the question
