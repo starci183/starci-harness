@@ -25,17 +25,14 @@ An id below that no row holds by machine is the owner's eye or a UAT run: it say
 
 ### GRAMMAR-NO-TESTS The Grammar carries no tests and no shots
 
-The owner, 2026-11-26: "xóa tests grammars và ghi rules chặt vì useless", then "Grammar chụp hình làm gì code ra story dc r? Đọc
-code là dc mà? Bỏ vụ chụp hình đi, xoá luôn".
-
 `packages/grammar` carries no `*.spec.*`, no `*.test.*`, no snapshot (`*.snap.json`), no `specs/`, `spec/`, `tests/`, `test/`,
 `__tests__/`, `e2e/` or `proof/` folder, no spec tsconfig and no test-runner config (`jest`, `vitest`, `playwright`), no pixel
 baseline, and no screenshot: no shoot script, no `shots/` folder, no picture committed as evidence. A Grammar lane takes no
 pictures of the Grammar and links none. A Grammar change is proven by what it writes, read in review: the component's code, its
 stories (the state each story draws is the proof that the component draws it), its row in
 [contract.yaml](../grammars/contract.yaml) and its section in the family's context ([common.md](../grammars/common.md),
-[core.md](../grammars/core/README.md) or [offset-pop.md](../grammars/offset-pop/README.md)); [grammars/contributing.md](../grammars/contributing.md)
-"Proof by reading" says what a lane changes. A story's `play` function holds no assertion (`expect`, `waitFor` as a check, a
+[core.md](../grammars/core/README.md) or [offset-pop.md](../grammars/offset-pop/README.md)); [prove-and-review](../update/grammar/prove-and-review.md)
+says what a lane changes. A story's `play` function holds no assertion (`expect`, `waitFor` as a check, a
 hand-written `throw` on a measured value): it exists only to drive the hover, open or typing the story needs. No theme proof,
 render proof, play runner or shot judges the Grammar. Its `npm test` is typecheck, the static checks (`check:loading`,
 `check:client`, `check:tones`, `check:type`, `check:hooks`, `check:libraries`), lint and build; CI and `starci check` call that one

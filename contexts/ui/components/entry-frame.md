@@ -58,4 +58,4 @@ The app supplies its form, translated copy, identity, legal navigation and artwo
 
 ## Rules
 
-LAYOUT-2, RESPONSIVE-1, PADDING-7; CONTRIB-21 and the Grammar contribution laws.
+LAYOUT-2, RESPONSIVE-1, PADDING-7; CONTRIB-21 and the [Grammar laws](../../update/grammar/README.md#the-grammar-laws).

@@ -147,7 +147,7 @@ Four states cover every region that reads data (skeleton, content, error, empty)
 | Decision | Table |
 |---|---|
 | Gap, margin and padding by component and by relation | [presentation](presentation.md#space), "The table" |
-| Which tier may do what | [contributing](../grammars/contributing.md#which-tier) |
+| Which tier may do what | [choose-tier](../update/grammar/choose-tier.md#which-tier) |
 | An object or a collection, and where the label sits | [card](components/card.md) `card.choose.role` and `card.choose.label` |
 | What behind a mark picks its colour token | [presentation](presentation.md#type) `tone.choose.pair` |
 | Loading, error and empty by what a region reads | [loading](loading.md) `loading.choose.status` |

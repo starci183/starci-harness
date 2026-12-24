@@ -35,4 +35,4 @@ selection control. The app supplies the date, translated label and current-date 
 
 ## Rules
 
-LAYOUT-2, TRUTH-1, ACCENT-1; CONTRIB-21 and the Grammar contribution laws.
+LAYOUT-2, TRUTH-1, ACCENT-1; CONTRIB-21 and the [Grammar laws](../../update/grammar/README.md#the-grammar-laws).

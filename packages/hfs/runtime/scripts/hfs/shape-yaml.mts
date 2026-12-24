@@ -20,7 +20,7 @@ export const SHAPE_SCHEMA = 2;
 export const DATA_DIR = 'data';
 /** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
 export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
-/** Where a finding is fixed: on the page, in the Grammar, or in the rule (contexts/grammars/contributing.md, finding.choose.root). */
+/** Where a finding is fixed: on the page, in the Grammar, or in the rule (contexts/update/grammar/mend-a-finding.md, finding.choose.root). */
 export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law'] as const);
 export const MAX_REVIEW_ROUNDS = 4;
 

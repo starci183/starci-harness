@@ -74,6 +74,8 @@ export const corpusFiles = (root: string): string[] => {
 
 /** The scope of a corpus file. */
 export const scopeOf = (path: string): SearchScope => {
+    // The pages for the moment of a Grammar change belong to the Grammar's scope: a search of `ui,grammars` has to find them.
+    if (path.startsWith("contexts/update/grammar/") || path === "contexts/update/app/take-grammar-version.md") return "grammars"
     const folder = /^contexts\/([^/]+)\//.exec(path)?.[1]
     const scope = SEARCH_SCOPES.find((item) => item === folder)
     return scope ?? "harness"

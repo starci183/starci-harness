@@ -5,16 +5,16 @@
 Every file of `contexts/` with its size, the first sentence it opens with, its sections and the ids it names. A Kernel
 reads this index instead of the whole tree, then opens only the files its tasks need and names them in each contract.
 
-- [README.md](../README.md) · 21 KB — Read this file first, in this repository or in any app the harness drives.
-  - sections: Load order · Two layers of context · Harness · Authority · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
+- [README.md](../README.md) · 22 KB — Read this file first, in this repository or in any app the harness drives.
+  - sections: Load order · Two layers of context · Harness · Update · Authority · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
 - [authority/README.md](../authority/README.md) · 6 KB — This folder defines edit, commit, merge, push and publication authority.
   - sections: Three tiers of checks · Roles · Worktrees · Not enforced yet
 - [authority/branch.md](../authority/branch.md) · 2 KB — Every edit on any branch or worktree, by any role, is code, then at most one fast check of what it touched, then a commit and a hand-off.
   - sections: What a branch runs · What a branch never runs
 - [authority/ci.md](../authority/ci.md) · 2 KB — CI is the critic.
-- [authority/lanes.md](../authority/lanes.md) · 37 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
+- [authority/lanes.md](../authority/lanes.md) · 36 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
   - sections: The lane's name and its folder · Slots · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
-- [authority/packages.md](../authority/packages.md) · 11 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
+- [authority/packages.md](../authority/packages.md) · 12 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
   - sections: The local registry: an urgent package change is used at once · Grammar edits are content only
 - [authority/wave.md](../authority/wave.md) · 1 KB — A wave is one scoped round on the merged tree before a push.
   - sections: The scope decision comes first · Reuse and repair
@@ -145,7 +145,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An author tests what it changed and runs only those tests · SHARED-TEST-3 An author picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 - [code/shared/typing.md](../code/shared/typing.md) · 6 KB — How strict the compiler is and which spellings tell it something it cannot check.
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
-- [grammars/README.md](../grammars/README.md) · 16 KB — A grammar is the visual language an app's UI is drawn in.
+- [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
 - [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
@@ -153,8 +153,6 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: What a grammar provides · The shared scale · Button variant · Roles
 - [grammars/contract.yaml](../grammars/contract.yaml) · 147 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 155 more
-- [grammars/contributing.md](../grammars/contributing.md) · 23 KB — How a component enters `@starci/grammar`, or a prop enters a component.
-  - sections: The laws · Something looks wrong: fix it at its root · The question to ask first · Field, context or component · One job · Naming · Which tier · Props · Composition · Where it goes · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Proof by reading · Review of a Grammar change
 - [grammars/core/README.md](../grammars/core/README.md) · 7 KB — `core` is the product and workspace grammar and looks exactly like HeroUI: a soft neutral ground, white raised surfaces, one accent.
   - sections: Material and why · How core fills the contract · Departures · Lint
 - [grammars/core/layout.md](../grammars/core/layout.md) · 17 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
@@ -187,7 +185,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: HARNESS-CLI-1 cli/src holds four things · HARNESS-CLI-2 A folder of command/ is a command group · HARNESS-CLI-3 Imports go down, never sideways · HARNESS-CLI-4 A command is a tool or an orchestrator · HARNESS-CLI-5 A heavy child starts only through shared/heavy · HARNESS-CLI-6 No command that only reads · HARNESS-CLI-7 One command, one name · HARNESS-CLI-8 The tool protects, the contexts decide · HARNESS-CLI-9 Adding a command, changing the structure · HARNESS-CLI-10 No command writes an app's code into another form · Until cli/src/core is empty
 - [harness/host-config.md](../harness/host-config.md) · 18 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
-- [harness/host.md](../harness/host.md) · 31 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
+- [harness/host.md](../harness/host.md) · 32 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
 - [harness/managed-vps.md](../harness/managed-vps.md) · 45 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
   - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Backup copies · Remote BuildKit · Doors under the owner's domain · Who may run what
@@ -220,7 +218,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/check-cache.md](../project/check-cache.md) · 92 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
   - sections: The operating procedure · The command surface · Progress and the run log · When a run is full · Layout and format · The journal · The fingerprint · Trust · Which step reuses what · ESLint · Unit coverage · Sonar and Codecov · CI parity · Orchestration · The memory plan · The slot, the templates and adoption · The law · Edge cases · Flags, CI and side keys · The harness's own cache · Read with
   - ids: Machine-local
-- [project/cicd.md](../project/cicd.md) · 89 KB — Every StarCi app gets one delivery pipeline in its `.github/`, rendered by @starci/hfs from the `@starci/hfs` templates: a release push builds the release's images and pushes them ...
+- [project/cicd.md](../project/cicd.md) · 88 KB — Every StarCi app gets one delivery pipeline in its `.github/`, rendered by @starci/hfs from the `@starci/hfs` templates: a release push builds the release's images and pushes them ...
   - sections: Dev and prod · Triggers and what runs · The runner · The pipeline graph · Promotion · Database migrations · Secrets and access · Gates · Records · Sources · Read with
 - [project/desktop.md](../project/desktop.md) · 12 KB — A project that offers its web app as an installable program (macOS, Windows, Linux) declares a desktop app.
   - sections: PROJECT-DESKTOP-1 The desktop app is a Tauri shell around the deployed web app · PROJECT-DESKTOP-2 The tree: rendered files, owned files, ignored files · PROJECT-DESKTOP-3 Building: locally with Rust, in CI for a release · PROJECT-DESKTOP-4 Keys and certificates: CI secrets, never files · What a project needs to adopt it
@@ -241,7 +239,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/shared-services.md](../project/shared-services.md) · 13 KB — A managed VPS can run opt-in shared services beside the app stacks, the way it runs the monitoring stack (monitoring.md): one harness-owned stack per service per server, deployed ...
   - sections: PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle · PROJECT-SHARED-SERVICES-2 The embeddings server · PROJECT-SHARED-SERVICES-3 The key · PROJECT-SHARED-SERVICES-4 A unit opts in · Refusals · Before the first `up` on a server
   - ids: opt-in
-- [project/stacks.md](../project/stacks.md) · 129 KB — `.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments, what each one starts, how traffic enters, where its secrets ...
+- [project/stacks.md](../project/stacks.md) · 128 KB — `.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments, what each one starts, how traffic enters, where its secrets ...
   - sections: PROJECT-STACKS-1 One root per app, laid out as environment then stack · PROJECT-STACKS-2 The manifest declares everything the app runs and reads · PROJECT-STACKS-3 Two kinds of unit, each with its runbook · PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must · PROJECT-STACKS-5 Secrets are sealed, granted least and never regenerated · PROJECT-STACKS-6 Every runbook declares the same operations · PROJECT-STACKS-7 CI holds names; every value stays with its consumer · PROJECT-STACKS-8 Quality services are declared and required · PROJECT-STACKS-9 A remote application API is consumed, not administered · PROJECT-STACKS-10 Local runs · PROJECT-STACKS-11 A customised service is an image the app builds, the same in every environment · PROJECT-STACKS-12 Seed data lives in the seed levels of the stack · PROJECT-STACKS-13 Data lives in seed copies: a standard is how a thing is born, a backup is what it became · PROJECT-STACKS-14 Every store that must be kept has an adapter; every copy is written through a driver · PROJECT-STACKS-15 An object store a dev environment runs has a public route; links are built on it, never on the loopback · Read with · PROJECT-STACKS-16 A stack command whose output is withheld still names why it failed · PROJECT-STACKS-17 Monitoring is the server's, opted into per environment · PROJECT-STACKS-21 Shared services are the server's, opted into per environment · PROJECT-STACKS-22 One web image per sha; its public config is read at runtime · PROJECT-STACKS-18 Moving a stack to new runtime names: standby, copy, adopt · PROJECT-STACKS-19 A Postgres major upgrade is a dump and restore into a declared new volume · PROJECT-STACKS-20 A unit pending its cutover: reported, never deployed
   - ids: shop-backup, shop-standard
 - [project/statics.md](../project/statics.md) · 10 KB — An app's own images and videos (empty-state illustrations, hero art, a product video) are not code and not user data.
@@ -295,18 +293,18 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · The rhythm · Variants · Size · States · Owner split · Rules · A labelled Switch needs its description (SWITCH-LABEL-DESCRIPTION) · A Switch has two kinds (SWITCH-KIND)
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
-- [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
+- [ui/components/graph.md](../ui/components/graph.md) · 88 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
-  - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 26 KB — Contract: Avatar and IconTile.
+  - sections: Job · Choose · IconTile sizes: 48, 40, 20 · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/image.md](../ui/components/image.md) · 6 KB — Contract: Image.
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
 - [ui/components/lesson.md](../ui/components/lesson.md) · 9 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 33 KB — Contract: List and Table.
+- [ui/components/list-table.md](../ui/components/list-table.md) · 32 KB — Contract: List and Table.
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
   - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core
@@ -316,7 +314,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · The chat surfaces · The chat frame · Structured message cards and Markdown in a message · The card keyboard · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
 - [ui/components/motion.md](../ui/components/motion.md) · 7 KB — Contract: motion.
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
-- [ui/components/page-header.md](../ui/components/page-header.md) · 17 KB — Contract: Page, Section.
+- [ui/components/page-header.md](../ui/components/page-header.md) · 16 KB — Contract: Page, Section.
   - sections: Job · The trail on a phone · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
 - [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 19 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
@@ -330,7 +328,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Leading icon · Compact · Rules
 - [ui/components/sidebar.md](../ui/components/sidebar.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · The tone of a count · The count of the "more" item · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
-- [ui/components/tabs.md](../ui/components/tabs.md) · 15 KB — Contract: Tabs.
+- [ui/components/tabs.md](../ui/components/tabs.md) · 14 KB — Contract: Tabs.
   - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
@@ -355,7 +353,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: The four states · What the Grammar takes · The code · The region carries it · Choose · Rules
 - [ui/presentation.md](../ui/presentation.md) · 53 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
   - sections: Space · Type · Paint · Room · Relations at a glance
-- [ui/proof.md](../ui/proof.md) · 21 KB — Proof exists only after render.
+- [ui/proof.md](../ui/proof.md) · 20 KB — Proof exists only after render.
   - sections: Who holds each proof · Lenses and verdicts · Accessibility (gating) · Contrast (gating) · Focus (gating) · Motion (gating) · Render truth (gating) · Taste (scored) · UX (scored) · Anatomy source and brand (provenance)
   - ids: AUDIT-1, AUDIT-2, AUDIT-3, AUDIT-4, GRAMMAR-NO-TESTS, code-native
 - [ui/proof/README.md](../ui/proof/README.md) · 1 KB — Data the proof lenses read.
@@ -364,6 +362,30 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Why one ramp · One control size · The phone · The ramp · Drawn height and target size are two facts · How each component sits on the ramp · What travels with a step · The icon table · The spacing roles · Density
 - [ui/situations.md](../ui/situations.md) · 49 KB — An author says what the thing is; the grammar decides how it looks.
   - sections: The situations · Icon and mark sizes · Loading · Where the other decision tables live
+- [update/README.md](../update/README.md) · 4 KB — Find the moment you are in and read its page before the first edit.
+  - sections: The general laws · When you ask the owner
+- [update/app/take-grammar-version.md](../update/app/take-grammar-version.md) · 2 KB — Green types say that nothing is missing, not that it looks right: somebody opens the pictures.
+- [update/app/take-version.md](../update/app/take-version.md) · 3 KB — In a lane of its own, from the local registry first, with the changelog as the work list and every edit made by hand.
+- [update/grammar/README.md](../update/grammar/README.md) · 4 KB — Open this page before any change to `@starci/grammar`, then the one page of what you are about to do.
+  - sections: The Grammar laws · Who decides
+- [update/grammar/add-component.md](../update/grammar/add-component.md) · 3 KB — A component enters the Grammar only when nothing there can do its job.
+- [update/grammar/add-prop.md](../update/grammar/add-prop.md) · 2 KB — A prop carries a fact the caller knows at run time; the component turns it into a look.
+- [update/grammar/change-behaviour.md](../update/grammar/change-behaviour.md) · 2 KB — The vendor owns roles, keyboard and focus; the Grammar keeps them, names every part, and stays importable from a server.
+- [update/grammar/change-family.md](../update/grammar/change-family.md) · 2 KB — Common owns every renderer; a family owns its paint and its few own components.
+- [update/grammar/change-look.md](../update/grammar/change-look.md) · 2 KB — A look is changed in the component's own section, seen at phone width in both families and both modes, and checked where the part is used.
+- [update/grammar/change-paint.md](../update/grammar/change-paint.md) · 3 KB — An app must be able to theme every component with HeroUI's tokens alone.
+- [update/grammar/change-rule.md](../update/grammar/change-rule.md) · 2 KB — A rule judges how the Grammar is composed and what was invented beside it, never how a component looks.
+- [update/grammar/choose-tier.md](../update/grammar/choose-tier.md) · 3 KB — The folder is the tier, and the tier says what a component may import, hold and take.
+  - sections: Which tier
+- [update/grammar/mend-a-finding.md](../update/grammar/mend-a-finding.md) · 2 KB — A fault is mended where it lives, once, never on the page where somebody happened to see it.
+- [update/grammar/prove-and-review.md](../update/grammar/prove-and-review.md) · 2 KB — A Grammar change is proven by four records that say the same thing, read by another agent.
+- [update/grammar/release.md](../update/grammar/release.md) · 2 KB — A Grammar change is a patch, written once for the app that will take it.
+- [update/grammar/remove-or-rename.md](../update/grammar/remove-or-rename.md) · 2 KB — The general page says how something goes.
+- [update/harness/add-command-or-flag.md](../update/harness/add-command-or-flag.md) · 2 KB — A command does one thing, and a flag carries only what differs from call to call.
+- [update/harness/change-code.md](../update/harness/change-code.md) · 2 KB — The smallest change in the place that owns the behaviour, with its spec and its version.
+- [update/harness/change-rule.md](../update/harness/change-rule.md) · 2 KB — A rule, its check, its spec and its message change together, and every app that turns red is told what to edit.
+- [update/harness/change-shared-state.md](../update/harness/change-shared-state.md) · 3 KB — Older copies of the CLI read and hold the same things as yours, at the same time, and you cannot change them.
+- [update/harness/remove-or-rename.md](../update/harness/remove-or-rename.md) · 2 KB — The old form goes completely, in one change, and each app follows when it takes the version.
 - [vendor/README.md](../vendor/README.md) · 3 KB — The grammar is built on HeroUI (`@heroui/react` with `@heroui/styles`; the version is pinned in stack/pins.yaml).
   - sections: The vendor reference is generated, not kept here
 - [vendor/heroui.md](../vendor/heroui.md) · 11 KB — HeroUI v3 is a set of compound components over React Aria: each component is a root plus named parts, the behaviour and accessibility come from React Aria, and the paint is vendor ...

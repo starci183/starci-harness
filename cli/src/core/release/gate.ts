@@ -441,7 +441,7 @@ export const checkVerb = defineVerb({
         const verdict = findings.length === 0 ? "green" : "red"
         const ran = gate.steps.filter((step) => step.ok === true || step.ok === false).length
         const reusedCount = gate.steps.filter((step) => step.ok === "reused").length
-        // A Grammar component changed without its story or its contract and context (contexts/grammars/contributing.md "Proof by reading"): a notice for the review, never red.
+        // A Grammar component changed without its story or its contract and context (contexts/update/grammar/prove-and-review.md): a notice for the review, never red.
         const notices = level === "dev" ? grammarProofNoticesIn(root, plan.changed) : []
         const skipped = gate.steps.filter((step) => step.ok === "skipped").length
         const lines = [

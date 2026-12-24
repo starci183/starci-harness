@@ -6,11 +6,15 @@ Whenever a new product-agnostic runtime concept arises across apps, birth it dir
 Fix package defects in the package itself. Use a [tier 1 branch](branch.md) in the harness repository.
 
 1. Open a [harness lane](lanes.md) for the package edit.
-2. Edit and commit there. Bump only the package you changed, in the commit that changes it; a
-   package that requires it moves only when it needs the new API. A CHANGELOG holds a `## <version>` section with a one-line summary for the
-   version being released; versioned history starts at beta.
+2. Edit and commit there. Bump only the package you changed, in the lane's last commit; a
+   package that requires it moves only when it needs the new API. Its CHANGELOG gets a `## <version>` section: one line for
+   what changed, and `App follow-up:` with the edit an app has to make, or `none`.
 3. Publish the changed package to the local registry, the one build a branch takes, and install it in the app (below).
 4. Hand the lane and commit to the person responsible for landing it.
+
+From an app's session, `starci pkg branch` cuts the package edit branch `pkg/<app>-<topic>` into a harness worktree of its own, and `starci pkg handoff`
+records that branch and its committed head for the role that merges and publishes it. After a change to a package's dependencies, `starci check publish-shape`
+refuses a `file:`, `link:` or `workspace:` specifier and a private sibling that would ship.
 
 For package proof, `starci pkg test <package>` runs the package's typecheck, lint and specs at the package edit.
 Use the [check tiers](README.md) to decide when to run it. The lane lands on dev, and the [CI train](ci.md)
@@ -88,10 +92,10 @@ repository installs them as it installs a harness package: `starci npm install-l
 
 ## Grammar edits are content only
 
-A Grammar edit changes content: a component, its CSS, its props, a story for a state it newly renders, the component's row in [contract.yaml](../grammars/contract.yaml) and its section in the family's context ([grammars/contributing.md](../grammars/contributing.md) "Proof by reading"). Its proof is
+A Grammar edit changes content: a component, its CSS, its props, a story for a state it newly renders, the component's row in [contract.yaml](../grammars/contract.yaml) and its section in the family's context ([prove-and-review](../update/grammar/prove-and-review.md)). Its proof is
 the package's `typecheck`, its static checks (`check:*`), its literal lint and `build` (`npm test` runs exactly those), and its stories and contract, read in review. The lint is ESLint and Stylelint config
 (`eslint.config.ts`, `stylelint.config.ts`): a component or stylesheet holds no hardcoded colour, radius, type size, shadow,
-motion, opacity or off-scale spacing, and reads a token or a ramp of `src/common/ramps.css`. It adds no spec, test, snapshot, test folder, test helper or test-runner config ([proof](../ui/proof.md) GRAMMAR-NO-TESTS, the owner on 2026-11-26: "xóa tests grammars và ghi rules chặt vì useless"; the shape gate slot `never.grammar-tests` refuses one) and no screenshot (`never.grammar-shots`);
+motion, opacity or off-scale spacing, and reads a token or a ramp of `src/common/ramps.css`. It adds no spec, test, snapshot, test folder, test helper or test-runner config ([proof](../ui/proof.md) GRAMMAR-NO-TESTS; the shape gate slot `never.grammar-tests` refuses one) and no screenshot (`never.grammar-shots`);
 it runs no DNA measurement locally; it bumps and re-pins only `@starci/grammar`. Its look is proven by its stories and contract, read by the reviewer and the
 owner, never by a picture; the DNA gate is run on demand ([ci.md](ci.md)), and a defect is fixed in the component, and the rule changes only if the rule was wrong. Apps on the Grammar keep no
 front-end tests either (`SHARED-TEST-1`).

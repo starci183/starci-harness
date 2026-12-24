@@ -21,7 +21,8 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | task | read |
 |---|---|
 | operate the harness, check a change or land a lane | [StarCi](../skills/starci/SKILL.md), then `starci explain <group>` for the verbs you call |
-| edit the harness itself (`cli/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
+| edit the harness itself, or take a new harness version into an app | [update/README.md](update/README.md) and the page it names for your moment, [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
+| change the Grammar (a component, a prop, a look, a token, a story, its lint) | [update/grammar/README.md](update/grammar/README.md) and the one page it names, then [authority/packages.md](authority/packages.md) "Grammar edits are content only" |
 | draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | `skills/claude-design/SKILL.md` (`/claude-design`), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | author app code or UI | "Reading order by task" below and the files it routes you to (and [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22 before introducing any new general runtime capability); a change a user can see starts with its approved board section, or canvas page in an app without a board ([project/gallery.md](project/gallery.md) PROJECT-GALLERY-7); the app's own `hfs.json` and `.starciwork/`, its `concepts/` before any design ([project/work.md](project/work.md) PROJECT-WORK-7) |
@@ -84,6 +85,13 @@ Before you send a brief, a plan or an answer, check it:
 | [harness/check-cache.md](harness/check-cache.md) | the harness repository's own committed check cache (`.cache/check/`): its key, who reuses it (lane gate, full gate, CI), forged records and the nightly verify |
 | [harness/presence-audit.md](harness/presence-audit.md) | every hfs rule and contexts law that requires something to exist, classified by whether a check refuses its absence |
 | [harness/capabilities.yaml](harness/capabilities.yaml) | each capability of the harness (checking, git, install, publish, cache) with its one owner module and the reimplementations still to fold in (PROJECT-LINT-7) |
+
+## Update
+
+| file | holds |
+|---|---|
+| [update/README.md](update/README.md) | which page to read at the moment of a change, the general laws, and what is asked of the owner |
+| [update/grammar/README.md](update/grammar/README.md) | the same for a change of the Grammar, with its numbered laws and who decides |
 
 ## Authority
 

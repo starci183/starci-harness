@@ -8,8 +8,8 @@
 
 ## Proof
 
-<!-- What you ran: the CLI's typecheck, lint and build, `node cli/dist/main.js check loosening`, the scratch-repository
-     proof of a CLI change (CONTRIB-1), or `npm test` in a changed package (CONTRIB-2). -->
+<!-- What you ran: the CLI's typecheck, lint and build, `node cli/dist/main.js check loosening`, the spec and the
+     scratch-repository run of a CLI change (CONTRIB-1), or `npm test` in a changed package (CONTRIB-2). -->
 
 - [ ] `cd cli && npm run typecheck && npm run lint && npm run build`
 - [ ] `node cli/dist/main.js check loosening` and `node cli/dist/main.js check secrets`

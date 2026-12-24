@@ -22,10 +22,6 @@ slot or landing script; every step that coordinates with other lanes is a verb.
 
 ## Slots
 
-The owner's rule, in his words:
-
-> "phải nhả slot khi xong việc, phải mapping 1-1 để kill process nếu cần biện pháp mạnh tay"
-
 Every slot maps 1-1 to the OS process doing the work, is released the moment that work ends, and can be killed through, its whole process tree, as a last
 resort. Every slot of the host is a row of core.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
@@ -148,7 +144,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    A landing then sweeps the markers earlier landings left, with the same guard, and clears the marker of a folder that is gone. A shell of the caller that
    stands in another lane's worktree keeps that one. It judges no further marker after 60 seconds, prints what went and what stays with why, and never
    fails the landing.
-   **The agent finishes its own landing** (owner 2026-12-24: "Với lane rồi nhớ xóa worktree"). `kept: pid <n> ... works there` is nearly always the shell of
+   **The agent finishes its own landing**. `kept: pid <n> ... works there` is nearly always the shell of
    the agent that landed. It leaves the folder, runs `starci lane remove <worktree> --execute` from outside it, and reports the landing only with the
    worktree gone or with the reason it is not. The branch stays. Held by review.
 
@@ -159,10 +155,6 @@ each changed package once, gates once and halves a red batch until the failing l
 machine's settings is true, and `lane gate` is the same either way ([../project/cicd.md](../project/cicd.md) "Batch landing").
 
 ### Landing into an integration branch
-
-The owner's rule, in his words:
-
-> "lane riêng vào dev2 và khi nào yêu cầu thì vào dev"
 
 A repository may name an integration branch its lanes land into instead of dev (`landInto` of its `devSync.repos` entry, or `lane gate --push --land
 --into <branch>` for one landing). Every step above then runs on that branch: `lane gate` merges `origin/<branch>`, and `--land` lands under the
@@ -213,12 +205,6 @@ A lane never adds an hfs exception (that needs the owner: stop and report), neve
 pre-push hook needs `.husky/_` present. Before every commit run `git diff --cached --stat`.
 
 ## Hotfix
-
-The owner's rule, in his words:
-
-> ".claude thêm 1 phần là hot fix, ví dụ không cần mở lane thì fix thẳng ở chat và restart dev lại luôn hiểu không? trừ khi việc fix quá nặng. xác định rõ scope."
-
-> "hotfix là sửa xong chạy lại luôn, không gate gì hết"
 
 A hotfix is a small fix the **coordinator** makes directly in the app's dev checkout from the chat, with no lane and no worktree, landed on dev and restarted at
 once. It is coordinator-only (`owner`, `coordinator`): a subagent never runs `starci hotfix`; it works in a lane.
@@ -289,12 +275,6 @@ alone, while that `hotfix land` process lives and for at most 10 minutes; there 
 gate any other way. An app whose pinned `starci-harness` predates this build still runs the fast level on a hotfix push, which is slow but correct: bump the pin.
 
 ## Shots and looks: the one web and one api server of the app
-
-The owner's rule, in his words:
-
-> "chốt vậy chỉ có 1 next server fe chạy thôi, lane xong f5 lại, chấp nhận giật ở fe"
-
-> "Tương tự 1 be server"
 
 Each app runs ONE web (Next) server and ONE api server (with its workers, one stack): the shared dev stack's. A lane never starts a web or api
 server of its own to look or to shoot. It lands, the dev sync brings the change into the shared checkout, and the lane looks at the running
