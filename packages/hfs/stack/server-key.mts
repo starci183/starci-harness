@@ -5,8 +5,11 @@
 //              root); only `age-keygen -y` (the public recipient) comes back. Locally the recipient joins the environment's rule
 //              beside the owner key, is recorded as deploy.remote.serverRecipient, and every member is wrapped again (sops
 //              updatekeys: the owner identity opens the data key only, no value is decrypted).
-//   --rotate   a new identity is staged at <identity>.next, the members are wrapped to it, the server swaps it in keeping the old
-//              file as <identity>.retired-<UTC stamp> until the owner deletes it, then the old recipient leaves the rule.
+//   --rotate   a rotation is a matter of the machine, not of one unit: every unit of this repository sealed to the server's key
+//              (recorded recipient, rule or member) is found, and the owner identity must open all their members before the server
+//              is touched. A new identity is staged at <identity>.next, all of them are wrapped to it beside the old one, the server
+//              swaps it in keeping the old file as <identity>.retired-<UTC stamp>, then the old recipient leaves every rule. Until
+//              the swap is proven both stand, so a run that breaks locks nothing out. Another repository's units cannot be seen.
 //   --backup   refused: the server key is never copied into a repository. Its break-glass backup lives only in the harness
 //              repository's break-glass environment; an app's CI reads its own CI key (a recipient of the environment) instead.
 // The server is reached only through the deploy's own transport (remote.mts withRunner): the same host, user and key source.
@@ -17,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { configuredRecipients, environmentRecipients } from '../runtime/scripts/hfs/secret-init.mjs';
 import { recordServerRecipient } from '../runtime/scripts/hfs/secret-standard.mjs';
 import { sealedFiles } from '../runtime/scripts/hfs/secret-store.mjs';
+import { envelopeOf } from '../runtime/scripts/hfs/secret-document.mjs';
 import { AGE_INSTALL, installAge } from './age-install.mjs';
 import { STACKS_DIR, STACKS_FILE, loadDeployConfig } from './config.mjs';
 import type { DeployConfig } from './config.mjs';
@@ -149,36 +153,77 @@ function ensureTool(run: Runner, execute: boolean | undefined, lines: string[]):
   return true;
 }
 
-/** Wraps every member of the environment again to its rule (sops updatekeys); names only. */
-function reseal(config: DeployConfig, seam: Sops, lines: string[]): void {
-  const members = sealedFiles(config.secretsDir);
-  for (const name of members) seam.updateKeys(path.join(config.secretsDir, name));
-  lines.push(members.length ? `wrapped ${members.length} member${members.length === 1 ? '' : 's'} of ${config.env} again: ${members.join(', ')}` : `${config.env} has no sealed member yet`);
+/** One unit of the repository as a seal sees it: where its members are and which rule of .sops.yaml is theirs. */
+interface SealedUnit { repoRoot: string; env: string; secretsDir: string }
+
+/** Wraps every member of the unit again to its rule (sops updatekeys); names only. */
+function reseal(unit: SealedUnit, seam: Sops, lines: string[]): void {
+  const members = sealedFiles(unit.secretsDir);
+  for (const name of members) seam.updateKeys(path.join(unit.secretsDir, name));
+  lines.push(members.length ? `wrapped ${members.length} member${members.length === 1 ? '' : 's'} of ${unit.env} again: ${members.join(', ')}` : `${unit.env} has no sealed member yet`);
 }
 
-/** Puts `add` on the environment's rule and takes `remove` off it, every other recipient (the owner key) kept, then reseals. */
-function sealTo(ctx: StackContext, config: DeployConfig, { add = [], remove = [] }: { add?: string[]; remove?: string[] }, lines: string[]): void {
+/** Puts `add` on the unit's rule and takes `remove` off it, every other recipient (the owner key) kept, then reseals. */
+function sealTo(ctx: StackContext, unit: SealedUnit, { add = [], remove = [] }: { add?: string[]; remove?: string[] }, lines: string[]): void {
   try {
-    environmentRecipients(config.repoRoot, config.env, { add, remove, owner: () => { throw new Error('owner is not named here'); }, stdout: (text: string) => lines.push(text.trimEnd()) });
+    environmentRecipients(unit.repoRoot, unit.env, { add, remove, owner: () => { throw new Error('owner is not named here'); }, stdout: (text: string) => lines.push(text.trimEnd()) });
   } catch (error) {
     throw refusal('STACK_SERVER_KEY_RULE', (error as Error).message);
   }
-  reseal(config, ctx.sops, lines);
+  reseal(unit, ctx.sops, lines);
 }
 
-/** The environment's rule must already name a recipient other than the server's (the owner key), which every seal keeps. */
-function requireOwnerRecipient(config: DeployConfig, server: string[] = []): void {
-  let rule: string[] = [];
-  try { rule = configuredRecipients(config.repoRoot, path.join(config.secretsDir, 'member.enc.yaml')); } catch { rule = []; }
-  if (!rule.some((recipient) => !server.includes(recipient)))
-    throw refusal('STACK_SERVER_KEY_NO_OWNER', `the ${config.env} rule of .sops.yaml names no owner key, so the server key would be its only recipient: starci app secret recipients --env ${config.env} --add owner --execute`);
+/** The recipients the unit's rule of .sops.yaml names; none when no rule covers it. */
+function ruleOf(unit: SealedUnit): string[] {
+  try { return configuredRecipients(unit.repoRoot, path.join(unit.secretsDir, 'member.enc.yaml')); } catch { return []; }
+}
+
+/** The unit's rule must already name a recipient other than the server's (the owner key), which every seal keeps. */
+function requireOwnerRecipient(unit: SealedUnit, server: string[] = []): void {
+  if (!ruleOf(unit).some((recipient) => !server.includes(recipient)))
+    throw refusal('STACK_SERVER_KEY_NO_OWNER', `the ${unit.env} rule of .sops.yaml names no owner key, so the server key would be its only recipient: starci app secret recipients --env ${unit.env} --add owner --execute`);
 }
 
 /** The members need the owner identity to be wrapped again: refused before the server is touched. */
-function requireOwnerIdentity(ctx: StackContext, config: DeployConfig): void {
-  const [first] = sealedFiles(config.secretsDir);
-  if (first) ctx.sops.requireIdentity?.(path.join(config.secretsDir, first));
+function requireOwnerIdentity(ctx: StackContext, unit: SealedUnit): void {
+  const [first] = sealedFiles(unit.secretsDir);
+  if (first) ctx.sops.requireIdentity?.(path.join(unit.secretsDir, first));
 }
+
+/** Every member of every unit must open with the owner identity, or a rotation would stop halfway: asked before anything changes. */
+function requireEveryMemberOpens(ctx: StackContext, units: readonly SealedUnit[]): void {
+  for (const unit of units)
+    for (const name of sealedFiles(unit.secretsDir)) {
+      const file = path.join(unit.secretsDir, name);
+      ctx.sops.requireIdentity?.(file);
+      ctx.sops.requireOpens?.(file);
+    }
+}
+
+/** True when a member's own envelope names the recipient (a unit left half done by an earlier run). */
+function memberNames(file: string, recipient: string): boolean {
+  try { return envelopeOf(readFileSync(file, 'utf8')).recipients.includes(recipient); } catch { return false; }
+}
+
+/** A declared unit sealed to the server's key, and whether its declaration has a deploy remote to record the next one in. */
+type MachineUnit = SealedUnit & { remote: boolean };
+
+/**
+ * Every unit of the repository that lives on this server's key: its recorded `serverRecipient`, its rule or a member of it
+ * names `old`; the unit named by --env is one of them in any case.
+ */
+function unitsSealedTo(repoRoot: string, named: string, old: string): MachineUnit[] {
+  const declaration = parseYaml(readFileSync(path.join(repoRoot, STACKS_DIR, STACKS_FILE), 'utf8'));
+  return Object.entries((declaration?.environments ?? {}) as Record<string, { deploy?: { remote?: { serverRecipient?: unknown } } } | null>).flatMap(([env, block]) => {
+    const unit: MachineUnit = { repoRoot, env, secretsDir: path.join(repoRoot, STACKS_DIR, ...env.split('/'), 'secrets'), remote: Boolean(block?.deploy?.remote) };
+    const sealed = env === named || block?.deploy?.remote?.serverRecipient === old || ruleOf(unit).includes(old) ||
+      sealedFiles(unit.secretsDir).some((name) => memberNames(path.join(unit.secretsDir, name), old));
+    return sealed ? [unit] : [];
+  });
+}
+
+/** What a rotation cannot do: said in the dry run and after a run. */
+export const OTHER_REPOSITORIES = 'a unit of another repository on this machine cannot be seen from here: its next deploy cannot open its members until `starci app secret server-key --env <its unit> --execute` was run in that repository, so keep the old identity file until each of them was done';
 
 const asRoot = (run: Runner, script: string): RemoteResult => run(AS_ROOT, { input: script });
 
@@ -215,22 +260,28 @@ async function rotateKey(ctx: StackContext, config: DeployConfig, { execute }: S
     if (current.status === 5) throw refusal('STACK_SERVER_KEY_NONE', `the server holds no ${SERVER_AGE_IDENTITY} to rotate: starci app secret server-key --env ${config.env} --execute`);
     const old = recipientOf(current, 'age-keygen -y');
     const retired = retiredName(ctx);
+    const units = unitsSealedTo(config.repoRoot, config.env, old);
+    const names = units.map((unit) => unit.env);
+    const sealed = `${units.length} unit${units.length === 1 ? '' : 's'} of this repository: ${names.join(', ')}`;
     if (!execute) {
-      lines.push(`dry run: would stage a new identity at ${SERVER_AGE_IDENTITY}.next, wrap every member of ${config.env} to it beside ${old} and the owner key, swap it in keeping the old file as ${retired}, then remove ${old} from the rule (--execute)`);
-      return { ok: true, lines, data: { env: config.env, identity: SERVER_AGE_IDENTITY, previous: old, execute } };
+      lines.push(`dry run: would stage a new identity at ${SERVER_AGE_IDENTITY}.next, wrap every member of ${sealed} to it beside ${old} and the owner key, swap it in keeping the old file as ${retired}, then remove ${old} from their rules (--execute)`);
+      lines.push(OTHER_REPOSITORIES);
+      return { ok: true, lines, data: { env: config.env, units: names, identity: SERVER_AGE_IDENTITY, previous: old, execute } };
     }
-    requireOwnerIdentity(ctx, config);
-    requireOwnerRecipient(config, [old]);
+    for (const unit of units) requireOwnerRecipient(unit, [old]);
+    requireEveryMemberOpens(ctx, units);
     const next = recipientOf(asRoot(run, ensureIdentityScript(`${SERVER_AGE_IDENTITY}.next`)), 'age-keygen');
     lines.push(`staged ${SERVER_AGE_IDENTITY}.next on the server; public recipient ${next}`);
-    sealTo(ctx, config, { add: [next] }, lines);
-    recordServerRecipient(config.repoRoot, config.env, next);
+    // Every unit takes the new key beside the old one before the server changes, so a run that stops here locks nothing out.
+    for (const unit of units) sealTo(ctx, unit, { add: [next] }, lines);
+    for (const unit of units.filter((each) => each.remote)) recordServerRecipient(config.repoRoot, unit.env, next);
     const swapped = recipientOf(asRoot(run, swapIdentityScript(SERVER_AGE_IDENTITY, retired)), 'the identity swap');
     if (swapped !== next) throw failure('STACK_SERVER_KEY_SWAP', `the server's identity reads ${swapped} after the swap, not the staged ${next}`);
     lines.push(`swapped the new identity in; the old one is kept on the server as ${retired} until the owner deletes it`);
-    sealTo(ctx, config, { remove: old === next ? [] : [old] }, lines);
-    lines.push(`recorded environments.${config.env}.deploy.remote.serverRecipient: ${next}; ${old} left the ${config.env} rule`);
-    return { ok: true, lines, data: { env: config.env, identity: SERVER_AGE_IDENTITY, recipient: next, previous: old, retired, execute } };
+    for (const unit of units) sealTo(ctx, unit, { remove: old !== next && ruleOf(unit).includes(old) ? [old] : [] }, lines);
+    lines.push(`rotated ${sealed}; each records serverRecipient ${next}, and ${old} left their rules`);
+    lines.push(OTHER_REPOSITORIES);
+    return { ok: true, lines, data: { env: config.env, units: names, identity: SERVER_AGE_IDENTITY, recipient: next, previous: old, retired, execute } };
   });
 }
 

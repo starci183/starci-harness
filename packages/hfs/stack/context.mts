@@ -70,6 +70,8 @@ export interface Sops {
   updateKeys(file: string): void;
   /** Refuses up front when the owner identity is unreachable (optional: a spec double has none). */
   requireIdentity?(file: string): void;
+  /** Refuses a member the identity cannot open, keeping nothing of it (server-key --rotate, before the server is touched). */
+  requireOpens?(file: string): void;
   /** Where the age identity was found; a seam without it (a spec double) decides for itself. */
   identity?: { source: string | null; looked: string[] } | undefined;
 }
