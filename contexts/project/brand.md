@@ -70,8 +70,8 @@ pattern as the gallery rules ([gallery.md](gallery.md) PROJECT-GALLERY-1). An ap
 
 Before it draws a screen, writes an image brief or runs an image tool, an agent reads `.starcistacks/brand/` whole: `brand.md` for the name, the
 token names and the voice, `illustration.md` for the concept and the placements, `illustration.yaml` and `media.yaml` for the base prompts, and the reference
-images. `/claude-design` ([skills/design/SKILL.md](../../skills/design/SKILL.md)) and the UI flow of the harness skill
-([skills/starci/references/screen.md](../../skills/starci/references/screen.md)) start there, and a brief for an image states
+images. [`/design`](../../skills/design/SKILL.md) and the UI flow of the harness skill
+([screen.md](../../skills/starci/references/screen.md)) start there, and a brief for an image states
 the prompt as `basePrompt.text` plus the `subject`, never a prompt written from memory. A colour is named by its token, never by a value;
 an illustration is placed only where `illustration.md` allows. The gallery and canvas rules ([gallery.md](gallery.md) PROJECT-GALLERY-6,
 PROJECT-GALLERY-7) decide how a page is approved; this page decides what its pictures are made from.
@@ -84,7 +84,7 @@ and their 404, 500 and offline pages are the same shared components ([FE-STATE-P
 ([gallery.md](gallery.md) PROJECT-GALLERY-6) follows the same source:
 
 - `.starcistacks/canvas/tokens.css` is generated from the brand file by `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` (`--check` writes nothing and exits 1 when it is stale): a stamp line (the brand file's path and the sha256 of its text), then the brand layer byte for byte. Run it after every brand change and commit the result.
-- A canvas generator under `.starcistacks/canvas/gen/` holds no colour literal (a hex, a colour function, a named colour in a colour property, a Tailwind arbitrary or palette colour class); it writes `var(--token)` over `tokens.css`. The claude-design copy `gen/kit/` (the board's own chrome) is outside the rule.
+- A canvas generator under `.starcistacks/canvas/gen/` holds no colour literal (a hex, a colour function, a named colour in a colour property, a Tailwind arbitrary or palette colour class); it writes `var(--token)` over `tokens.css`. The copy of the design kit in `gen/kit/` (the board's own chrome) is outside the rule.
 
 Enforced by (R445, `packages/hfs/runtime/scripts/hfs/rules/brand-one.mts`):
 

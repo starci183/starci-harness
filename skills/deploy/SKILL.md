@@ -13,7 +13,8 @@ disable-model-invocation: true
    Verify the tag commit, green CI verdict, image references, promotion prerequisites and pause state against
    [the pipeline](../../contexts/project/cicd.md#the-pipeline-graph). Check for an existing deployment before dispatch.
 2. Follow [Deploy targets](../../contexts/project/edition.md#deploy-targets) and the unit's runbook. For automatic
-   delivery follow the existing job. For manual k3s delivery check the active login against
+   delivery follow the existing job. A Swarm unit deployed by hand is `starci app stack deploy --env <env> --tag <tag>`,
+   a dry run until `--execute`. For manual k3s delivery check the active login against
    `deploy.dispatch.actors` and run from the app checkout with the resolved inputs (a unit that also declares `deploy.auto`
    needs no manual run: its tag run deploys it):
 
@@ -22,11 +23,10 @@ disable-model-invocation: true
    ```
 
 3. Match the run's actor, tag and SHA. Inspect preflight, migration and seed hooks, revision, rollout and every
-   declared HTTP check. If a chart declares workloads, an empty readiness list proves nothing. Verify the expected
-   names and versions using the unit's supported checks. Report missing evidence. On failure check the rollback
+   declared HTTP check, and the expected workload names and versions
+   ([Deploy targets](../../contexts/project/edition.md#deploy-targets)). Report missing evidence. On failure check the rollback
    result and migration state before retrying. Follow [Database migrations](../../contexts/project/cicd.md#database-migrations).
 4. For approved follow-up operations use the app's own workflow and runbook. Review infrastructure plans before
-   apply and enforce the approved limits on the exact plan applied. For credential changes use
-   [managed VPS](../../contexts/harness/managed-vps.md) primitives and the declared member. Keep values on the server,
-   land ciphertext through a lane, prove the new access works before retiring the old identity and report only
-   non-secret evidence. Record run links, live revision, HTTP results and unresolved steps.
+   apply and enforce the approved limits on the exact plan applied. For a credential change follow
+   [PROJECT-STACKS-5](../../contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated) with
+   the [managed VPS](../../contexts/harness/managed-vps.md) primitives and the declared member. Record run links, live revision, HTTP results and unresolved steps.

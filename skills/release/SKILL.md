@@ -35,11 +35,22 @@ tag CI deploys every `deploy.auto` environment. To release, a lane raises the ve
 4. An environment with `deploy.auto` deploys from the tag run itself: follow its deploy job to green. Any other unit
    is deployed by [deploy](../deploy/SKILL.md), also routine once the tag is green ([rule 5](../../contexts/harness/rules.md)).
 
-## Harness
+## Harness: the train
 
-The train runs by itself (PROJECT-BRANCH-3 item 4): a green `ci` of dev starts promote.yml (`starci release promote --execute`: the release check,
-the release record, `release push`'s judgements, main fast-forwarded), main's green `ci` publishes, and publish.yml's back-merge job brings main back
-into dev; no one's OK is awaited ([rule 5](../../contexts/harness/rules.md)). Following it is reading its runs (`gh run list --workflow promote.yml`,
-then `starci check ci --sha <main's commit>`), and a red one is a failure to fix in a lane on dev, never a step to take by hand. Only when CI cannot
-run the train, follow [the release reference](../starci/references/release.md) for the push, CI and publication by hand under
-[CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis).
+The train runs by itself ([PROJECT-BRANCH-3](../../contexts/project/branches.md#project-branch-3-the-harness-repository-itself-has-dev-and-main-too)
+item 4). Follow its runs: `gh run list --workflow promote.yml`, then `starci check ci --sha <main's commit>`. A red run is fixed in a
+lane on dev.
+
+## Harness, when CI cannot
+
+Only when CI cannot run the train. Each command without `--execute` is a dry run.
+
+1. In a clean checkout of dev's tip, `starci release promote` says what the train would do.
+2. In a clean checkout, `main` fast-forwarded to that commit: `starci check --release`, `starci release push`, then `starci release push --execute`.
+3. `starci check ci --sha <commit>` until it is green.
+4. `starci release publish` prints the plan. Show it to the owner and, on a yes for those packages and versions
+   ([rule 5](../../contexts/harness/rules.md#hard-rules), [CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis)), run it with `--execute`.
+5. `starci release back-merge`, then with `--execute`: main back into dev.
+
+The refusals of these commands are in [the CLI's README](../../cli/README.md). Report the pushed commit, the published
+versions and the CI verdict, saying so while CI is pending.

@@ -93,6 +93,8 @@ slot or rule is the authority, not this page.
 
 ## Deploy targets
 
+- A deploy is proved by what runs: every expected workload name and version is checked. Where a chart declares workloads, an empty
+  readiness list proves nothing.
 - The back end deploys to the Swarm stack; the database deploys through its own workflow. Owners: slots
   `app.ci-stack-deploy`, `app.ci-db`, `app.ci-images`.
 - An app may declare, next to a Swarm stack such as `prod/saas`, a unit whose `runtime` is `k3s` and whose `deploy.kind` is `k3s`: a stack `control`

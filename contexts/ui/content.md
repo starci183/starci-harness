@@ -45,6 +45,11 @@ Write the right column the first time. When the reader needs the raw fact (to se
 An internal id never names a thing on screen (a uuid, a PSID, a file key, a numeric run id as a title): the thing's own business name does.
 English engine text never reaches a business reader; the app writes its own Vietnamese sentence for each situation.
 
+## CONTENT-4 A drawing carries real sample data
+
+A drawn screen reads like the product on a working day: natural copy in the app's default locale and real-looking records (names, amounts with
+their currency, dates as the locale writes them). No placeholder text and no external image: a picture is inline SVG, a person an initials avatar.
+
 ## How it is held
 
 - The UI audit's content lenses **business**, **hand-composed** and **tech-leak** ([../project/gallery.md](../project/gallery.md)

@@ -159,7 +159,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
 
 ## PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status
 
-The design pass (`/claude-design`; [skills/design/SKILL.md](../../skills/design/SKILL.md) owns how it is drawn and produced) is
+The design pass ([`/design`](../../skills/design/SKILL.md) holds its steps) is
 the gallery drawn before code: it takes the business of an existing or planned page and draws its best UX on the app's Grammar, for the owner
 for the page to be coded from. No owner approval gates the build (owner decision 2026-11-25): an agent drafts, builds, and the owner fixes later if needed; the same holds for NIVO and StarCi Next. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
 the gate judges.
@@ -194,10 +194,17 @@ the gate judges.
 
    A state the page cannot reach is not drawn. The design draws 1440 and 390, and the gallery round of the built page shoots the same two
    (PROJECT-GALLERY-1 item 2); no other width is drawn, shot, compared or recorded.
-3. **The note is the screen's `explain.md`.** Each drawn screen carries one note in the format of PROJECT-GALLERY-2 item 1 (front matter,
-   introduction, one region per region with its `Vì sao`, `Luật` and `Grammar` lines); what it says, the real operations and Grammar elements and
-   the `cần Grammar` and `cần API` marks, is the [Method of the skill](../../skills/design/SKILL.md#method). When the page is built, the
-   note is copied as that screen's `explain.md`; the gallery never holds a second wording.
+3. **The note is the screen's `explain.md`, and the drawing is composed, not copied.** Each drawn screen carries one note in the format of
+   PROJECT-GALLERY-2 item 1 (front matter, introduction, one region per region with its `Vì sao`, `Luật` and `Grammar` lines), and it names the
+   real back-end operations the screen uses and the Grammar elements that draw it. When the page is built, the note is copied as that screen's
+   `explain.md`; the gallery never holds a second wording.
+   - A screen is composed from the business read in the code and from the Grammar. The current page's layout is never copied or redrawn: the
+     current page only tells which jobs exist.
+   - A Grammar element the screen needs and the Grammar lacks is drawn anyway, marked `cần Grammar: <what>` in the frame and on that region's
+     `Grammar:` line, and listed in the report as a Grammar request. It never stops the drawing and is no question for the owner.
+   - A back-end operation, query or field the screen needs and the code lacks is drawn as if it existed, named `cần API: <operation>` in the
+     note's introduction beside the operations that exist, and listed in the report; it is built with the page. It never stops the drawing either.
+   - Only a choice of what the business wants goes to the owner.
 4. **`design.json`.** One manifest records the status of every designed screen:
    ```json
    {
@@ -215,10 +222,13 @@ the gate judges.
    - `drafted`: the lead, when the screen is drawn on the board. A redraw of an approved screen returns it to `drafted` and drops `approvedAt` and
      `shots`.
    - `approved`: optional, the lead, when the drawing is settled (the owner's "đẹp" is welcome, never required). It sets
-     `approvedAt` and drops any `shots`. A `drafted` page may be built without it: the code lane goes `drafted` to `built`.
+     `approvedAt` and drops any `shots`, and the area goes into `areas` once all its screens are approved. A `drafted` page may be built without it: the code lane goes `drafted` to `built`.
    - `built`: the code lane that builds the screen: it codes the page (with every `cần API` operation of its notes), saves the screen's shots in
      `gallery/pages/<area>/<screen>/` at 1440 and 390, copies the approved note as its `explain.md`, and records the sha256 of the 1440 and
-     390 PNGs.
+     390 PNGs:
+     ```
+     node -e "const c=require('crypto'),f=require('fs');for(const w of ['1440','390'])console.log(w,c.createHash('sha256').update(f.readFileSync('gallery/pages/<area>/<screen>/'+w+'.png')).digest('hex'))"
+     ```
    - `matches` (final): the lead or a reviewer, never the lane that built it, after the final critique of PROJECT-GALLERY-7 item 3 and after comparing
      the shots with the approved frames; it records the sha256 of the shots it compared and `matchedAt` (a full ISO timestamp with its zone, `matches`
      only). It requires the section `## Phương án đã cân nhắc` in the screen's `explain.md`: a screen without that record is not final.
@@ -284,7 +294,7 @@ same order until it adopts a board.
    draws every screen it changes in every named state at 1440 and 390, from the Grammar's components and the app's tokens, raises `revision` and
    drops `approvedAt`. The owner may look at the revision on the board (the gallery's `#/board`) and fixes it later if needed; nothing waits for an approval
    (owner decision 2026-11-25), so the lead may set `approvedAt` (a full ISO timestamp with its zone) when the revision is settled, and the code lane starts at once. In an app
-   with a canvas, the screen's page is drawn with `/claude-design` and set `drafted` (PROJECT-GALLERY-6 item 5).
+   with a canvas, the screen's page is drawn with `/design` and set `drafted` (PROJECT-GALLERY-6 item 5).
 2. **Then the code, copying the board.** The code lane builds the screens of the drawn revision, each state with the components its section
    draws; a section's `planned` mark goes once its route is coded. In an app with a canvas the same commit records the page's build in `design.json` (`built`).
 2b. **Look on dev with real data.** Green gates and gallery shots from clean demo data prove nothing about the page the owner opens next, and
@@ -314,7 +324,7 @@ same order until it adopts a board.
    **The record** is `considered` in each touched `screen.yaml` (`## Phương án đã cân nhắc` in an `explain.md` not migrated yet, and the canvas
    page's note): each option weighed, including the ones the builder and the drawing chose, with why it was chosen or rejected. An option that was
    not weighed is not a final screen. In an app with a canvas, only then does the reviewer move the page `built` → `matches`, setting `matchedAt`.
-   The critic brief template is in [skills/design/references/production.md](../../skills/design/references/production.md#the-final-critique-another-agent-after-code).
+   `starci audit run` and `starci shape review` print the brief the critic is given.
    The owner gives feedback on the finished screens gradually, never all at once; a `matches` page from before this rule is listed as not final yet.
 5. **Who is bound.** Every author of a UI change: people and agents alike. A change that touches no visible
    region (a rename, a refactor, a type fix) needs no drawing.
@@ -385,7 +395,7 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
    codes too. A malformed audit block (a lens missing from a round, a verdict outside the three, notes missing, rounds not numbered 1.., an `at` that is not ISO with its zone, a bad `baseline`) is
    `HFS_APP_GALLERY_SCREEN_INVALID`, judged for every screen in the hfs family, and still blocks: it is a broken file, not a missing audit.
 4. **`starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`** prepares a round: it takes the sha256 of `1440.png` and `390.png`, writes the next round into screen.yaml as seven
-   open lenses, writes full-resolution CROPS beside the shots (`1440-first.png`, `1440-header.png`, `390-first.png`, `390-header.png`: the first viewport and the header region, cut at the shot's own pixel density, never scaled; a screen folder may hold them) and prints the brief an auditor agent reads (the crops first, then the shots at full size, the seven lenses with the layout lens's checklist, the laws: PROJECT-GALLERY-7, the DNA laws of the Grammar contract, ui-on-grammar, the owner rules).
+   open lenses, writes full-resolution CROPS beside the shots (`1440-first.png`, `1440-header.png`, `390-first.png`, `390-header.png`: the first viewport and the header region, cut at the shot's own pixel density, never scaled; a screen folder may hold them) and prints the brief an auditor agent reads (the crops first, then the shots at full size, the seven lenses with the layout lens's checklist, the laws: PROJECT-GALLERY-7, the DNA laws of the Grammar contract, the UI reading order, the owner rules).
    **The harness never calls a model.** The auditor is a separate agent (a subagent or another lane) given the brief; it fills the round, the builder fixes and shoots again, and `run` opens the next round.
    `starci audit cycle <area>/<screen> --reason <why>` closes the current cycle into `considered` (one chosen entry: the reason, the rounds and their dates, the last verdict of each lens,
    builder and auditor; the rounds stay in git history) and starts an empty audit, so the next `starci audit run` prepares round 1 of the new cycle.
