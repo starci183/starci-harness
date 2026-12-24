@@ -4,7 +4,7 @@ rows:
   - { when: "`deploy.auto: true` and `deploy.dispatch.actors`", then: every green release tag that one of these logins pushed }
   - { when: "only `deploy.auto: true`", then: "every green release tag, by CI" }
   - { when: "only `deploy.dispatch.actors`", then: only a run on a release tag that one of these logins started }
-  - { when: neither, then: "someone by hand, `starci app stack deploy --tag v<version> --execute`" }
+  - { when: neither, then: "someone by hand, on a release tag" }
 why: >-
   CI deploys a cluster only from inside a GitHub Environment, so `deploy.auto` also needs `deploy.remote` and custody `environment`, never
   `ci-key`.

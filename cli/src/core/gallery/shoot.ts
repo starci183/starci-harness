@@ -2,7 +2,7 @@ import { existsSync } from "node:fs"
 import { createConnection } from "node:net"
 import { join } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { Refusal } from "../../shared/errors.js"
+import { Refusal, UsageError } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { lanesRoot } from "../resources/lanes.js"
@@ -66,10 +66,24 @@ export interface ShootArgvOptions {
     readonly command: readonly string[]
     readonly port?: number | undefined
     readonly screens?: string | undefined
+    readonly shapes?: string | undefined
+    readonly skeletons?: boolean | undefined
     readonly member?: string | undefined
     readonly widths?: string | undefined
     readonly localWeb?: string | undefined
     readonly out?: string | undefined
+}
+
+/** The shooter's arguments for the shapes of a gallery (`all`, or filters `<kind>s`, `<kind>s/<Name>`, `<kind>s/<Name>/<shape>`); none when no shape is asked for. */
+const shapeArgs = ({ screens, shapes, skeletons }: ShootArgvOptions): readonly string[] => {
+    if (shapes === undefined) {
+        if (skeletons === true) throw new UsageError("--skeletons goes with --shapes: it shoots their skeletons in their place")
+        return []
+    }
+    if (screens !== undefined) throw new UsageError("pass one of --shapes and --screens: a run shoots the shapes of a gallery or its screens")
+    const filters = shapes.split(",").map((part) => part.trim()).filter((part) => part !== "")
+    if (filters.length === 0 || filters.some((filter) => filter.startsWith("-"))) throw new UsageError("--shapes takes all or a comma list of <kind>s, <kind>s/<Name> and <kind>s/<Name>/<shape>")
+    return ["--shapes", ...(skeletons === true ? ["--skeletons"] : []), ...(filters.includes("all") ? [] : filters)]
 }
 
 /** Builds the capture command argv: explicit `-- <command...>` when provided, else `@starci/gallery/shooter-cli` when `gallery/shoot.json` exists. */
@@ -90,7 +104,7 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
             "gallery/shoot.json exists, but @starci/gallery/shooter-cli was not found in gallery/node_modules or node_modules (install @starci/gallery >= 0.1.30)",
         )
     }
-    const argv: string[] = [process.execPath, cliPath]
+    const argv: string[] = [process.execPath, cliPath, ...shapeArgs(options)]
     if (options.screens !== undefined) argv.push("--screens", options.screens)
     if (options.member !== undefined) argv.push("--member", options.member)
     if (options.widths !== undefined) argv.push("--widths", options.widths)
@@ -103,7 +117,7 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
  * `starci test shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
  * web server, the shared dev stack's (contexts/lane/stack/servers.yaml): a lane never starts a web or api server of its own to shoot or look.
  * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
- * `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
+ * `--shapes`, `--skeletons`, `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
  */
 export const testShootVerb = defineVerb({
     path: ["test", "shoot"],
@@ -114,6 +128,8 @@ export const testShootVerb = defineVerb({
     flags: {
         command: { kind: "rest", summary: "the app's capture command and its arguments, after -- ({port} and {url} are replaced); optional when gallery/shoot.json exists" },
         screens: { kind: "string", summary: "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)" },
+        shapes: { kind: "string", summary: "shoot the shapes of gallery/shapes in place of the screens: all, or a comma list of <kind>s, <kind>s/<Name>, <kind>s/<Name>/<shape>" },
+        skeletons: { kind: "boolean", summary: "with --shapes: shoot their skeletons in their place, to check them" },
         member: { kind: "string", summary: "seeded member seat forwarded to @starci/gallery/shooter-cli (--member)" },
         widths: { kind: "string", summary: "comma-separated widths forwarded to @starci/gallery/shooter-cli (--widths)" },
         "local-web": { kind: "string", summary: "local web origin forwarded to @starci/gallery/shooter-cli (--local-web)" },
@@ -132,6 +148,8 @@ export const testShootVerb = defineVerb({
             command: flags.command,
             port,
             screens: flags.screens,
+            shapes: flags.shapes,
+            skeletons: flags.skeletons,
             member: flags.member,
             widths: flags.widths,
             localWeb: flags["local-web"],

@@ -126,7 +126,7 @@ test('a broken connection whose consequence is folded fails; open at the top it 
   accepted([region('consequence', 'open', { urgent: true, actions: ['Kết nối lại'] }), ...rest]);
 });
 
-test('the starter screens are schema 2 and valid; audit run, cycle and the brief keep the places', () => {
+test('the starter screens are schema 2 and valid; ui-audit, ui-audit-close and the brief keep the places', () => {
   const pages = fileURLToPath(new URL('../templates/app/skeleton/gallery/pages/', import.meta.url));
   const ids = fs.readdirSync(pages).flatMap((area) => fs.readdirSync(path.join(pages, area)).map((screen) => `${area}/${screen}`));
   assert.ok(ids.length >= 6);

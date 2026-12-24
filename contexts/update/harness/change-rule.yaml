@@ -17,8 +17,8 @@ never:
   - a sentence that says a check exists when none does (`update/rule/claim`)
   - the name or the business of one app in a rule, an example or a fixture (`update/rule/app-business`)
 held:
-  - "starci contexts anatomy: a code two rules claim, a rule without a page, a catalog that differs from the one hfs ships"
-  - "starci check loosening: an exception"
+  - "ANATOMY_CODE_TWO_RULES, ANATOMY_RULE_NO_DOC, ANATOMY_CATALOG_DRIFT: a code two rules claim, a rule without a page, a catalog that differs from the one hfs ships"
+  - "cli/src/core/check/loosening.ts: an exception"
   - the check's own spec
   - review
 see: [update/grammar/change-rule, grammar/rule/change/rule.choose.home]

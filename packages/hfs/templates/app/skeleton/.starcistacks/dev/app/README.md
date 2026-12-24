@@ -16,7 +16,7 @@ migrations run as the database's `core_migrator` login (under `SET ROLE core_own
 another environment. The `storage` service takes the `storage` member's `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` as its root
 credentials, the keys the api signs with.
 
-**Ports.** Every host port derives from `local.basePort` (R389, PROJECT-STACKS-10): web on the base, the api on base + 1, the compose services
+**Ports.** Every host port derives from `local.basePort` (R389, contexts/project/dev-stack/base-port.yaml): web on the base, the api on base + 1, the compose services
 from base + 80 (`db` base + 90, the `mail` SMTP and web UI base + 91 and base + 92, the `storage` S3 API and console base + 93 and base + 94), so
 two apps run side by side on one machine.
 

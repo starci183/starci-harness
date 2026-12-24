@@ -46,8 +46,8 @@ const mayHold = (file: string): boolean => {
 }
 
 const placeProblem = ({ verb, file }: Command): string | undefined => {
-    const [first, second] = verb.path
-    const homes = second === undefined ? [`command/${first}.ts`, `command/${first}/${first}.ts`] : [`command/${first}/${second}.ts`]
+    const [first, ...words] = verb.path
+    const homes = words.length === 0 ? [`command/${first}.ts`, `command/${first}/${first}.ts`] : [`command/${first}/${words.join("-")}.ts`]
     if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (contexts/harness/cli/structure-change.yaml, contexts/update/harness/add-command-or-flag.yaml)`
     const folder = /^command\/([^/]+?)(?:\.ts$|\/)/.exec(file)?.[1]
     return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group (contexts/update/harness/add-command-or-flag.yaml)`

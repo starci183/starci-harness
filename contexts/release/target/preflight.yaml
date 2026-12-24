@@ -1,5 +1,6 @@
 ask: "What is checked on a cluster before a release builds anything?"
 answer: >-
-  `starci app stack preflight --execute`; without `--execute` it only prints the plan and proves nothing. It checks that helm, kubectl and age work there, that the chart renders with the values, that every Secret and key the
-  workloads read exists or is made, and that each declared probe answers. It changes nothing but short probe pods. A red one stops the images.
+  That helm, kubectl and age work there, that the chart renders with the values, that every Secret and key the workloads read exists or is made, and
+  that each declared probe answers. It changes nothing but short probe pods, and only a run on the cluster proves anything, not its plan. A red one
+  stops the images.
 held: [the `STACK_PREFLIGHT_*` codes, "`packages/hfs/stack/preflight.mts`"]

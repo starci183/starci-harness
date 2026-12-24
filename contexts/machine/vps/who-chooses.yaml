@@ -1,6 +1,5 @@
-ask: Who chooses the order of the vps primitives?
+ask: Who chooses the order in which a server is worked on?
 answer: >-
-  The agent, by the facts of `vps scan` against the install file; the CLI holds idempotent primitives only, never an engine of choices. The order of
-  steps is the `/install-vps` skill.
+  The agent, by the facts of a scan against the install file; the CLI holds idempotent primitives only, never an engine of choices.
 held: [review]
-see: [machine/server]
+see: [machine/server, machine/vps/facts]

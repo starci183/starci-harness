@@ -1,6 +1,6 @@
 when: "you are the coordinator, the change is small as `contexts/lane/hotfix/what.yaml` says, and it stays within `contexts/lane/hotfix/limits.yaml`"
 steps:
-  - do: "stand in the dev checkout of the repository. No worktree and no flow, but every rule holds: open the truth of what you change first"
-  - do: "`git status` shows no change of somebody else in the files you will touch, and `starci dev sync-runner --status --dir <checkout>` shows no sync at work"
-  - do: "it grows past the limits or needs thinking while you work: `starci hotfix abort --execute`, then `hooks/start/worktree`"
-closes: small
+  - do: "stand in the dev checkout of the repository (`checkout` of its entry under `devSync` in `.config/settings.yaml`). The CLI of both small hooks is the one in
+      `<lanes>/_cli-current`. No worktree and no flow, but every rule holds: open the truth of what you change first"
+  - do: "`git status` shows no change of somebody else in the files you will touch, and `starci lane pull-runner --status --dir <checkout>` shows no sync at work"
+  - do: "it grows past the limits or needs thinking while you work: take the edit back as `stopped` of `hooks/end/small` says, then `hooks/start/worktree`"

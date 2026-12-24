@@ -1,6 +1,6 @@
 ask: Does a machine without Rust fail the desktop checks?
 answer: >-
-  No: nothing in `starci app check`, the sync, the hooks or the gates runs cargo; they read the declaration, tree and config as files. `build`,
-  `dev` and `keygen` refuse without it (`DESKTOP_TOOLCHAIN_MISSING`, exit 2) and say CI builds the installers. A `--target` of another system is
-  refused (`DESKTOP_TARGET_HOST`).
+  No: nothing in the app check, the sync, the hooks or the gates runs cargo; they read the declaration, tree and config as files. Only
+  building an installer here, running the window here and making the updater key need it (`DESKTOP_TOOLCHAIN_MISSING`). An installer for another
+  system is refused (`DESKTOP_TARGET_HOST`).
 why: An installer is built on its own system, so the release builds each on its own runner.

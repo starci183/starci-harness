@@ -1,30 +1,11 @@
 ---
 name: install-vps
 description: >-
-  Install or repair a managed VPS from its one file .config/vps/<id>.yaml: scan the box, choose the `starci vps` primitives,
-  dry run them, get the owner's yes, execute and verify. Only on an explicit /install-vps <id> request or explicit native
-  skill selection.
+  Install or repair a managed VPS from its one file .config/vps/<id>.yaml. Only on an explicit /install-vps <id> request or
+  explicit native skill selection.
 disable-model-invocation: true
 ---
 
 # Install a VPS
 
-The rules are `contexts/machine/server.yaml`: what the harness installs and what it leaves alone
-(`contexts/machine/vps/other-software.yaml`), the
-`contexts/machine/vps/install-file.yaml` and how a server is reached
-(`contexts/machine/vps/keys-only.yaml`). `starci` is the harness checkout's CLI
-(`contexts/harness/state/base.yaml`); `starci explain <word>` prints a command's flags.
-
-1. **The file.** `.config/vps/<id>.yaml`. When it is missing: `starci config init` for the folder, then
-   `starci vps import <id> --from <config folder>` (both dry until `--execute`; the shape is `contexts/machine/vps/install-shape.yaml`). A server with
-   no inventory entry (`VPS_SERVER_UNKNOWN`) is added by the owner with `starci vps add`.
-2. **Plan offline:** `starci vps plan <id> --app <checkout>`, one `--app` for each participating app.
-3. **Read the box:** `starci vps scan <id>`, and `starci vps doctor <id>` when you need a verdict.
-4. **Choose** the primitives by `contexts/machine/vps/facts.yaml`. A fact the table
-   does not cover: tell the owner what the scan says and what you propose. A step no primitive fits is a script for
-   `starci vps exec <id> --script <file>`.
-5. **Dry run** every chosen command (without `--execute`) and read each plan.
-6. **Ask once:** show the scan's relevant lines and the numbered commands, one yes or no for that box.
-7. **Execute** on the yes, in order, with `--execute`; stop at the first failure and report its output and the rollback its plan printed.
-8. **Verify:** request each URL of the file's `verify` list, then `starci host doctor --host <id>` and `starci vps doctor <id>`. Report each primitive's
-   outcome and each URL's answer; a red result is reported as red.
+Begin at [AGENTS.md](../../AGENTS.md). The flow is [flows/server.yaml](../../flows/server.yaml).

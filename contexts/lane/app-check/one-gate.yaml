@@ -1,4 +1,4 @@
-ask: "How do I run a part of the app check?"
+ask: "What does a run of single gates prove?"
 answer: >-
-  With `--gate <name>`, repeated for several, and `--side be|fe|packages` for the lint of one side. It judges those alone and gives no verdict on
-  the cache or on the parity with CI. The jobs of CI use it; an agent that wants a verdict runs the whole.
+  Those gates alone, or the lint of one side; it gives no verdict on the cache or on the parity with CI. The jobs of CI run so; an agent that wants
+  a verdict runs the whole.

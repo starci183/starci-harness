@@ -2,4 +2,4 @@ ask: "How does an app use a PostgreSQL extension?"
 answer: >-
   From the ones the StarCi image holds, `ruleParams.db.extensions` of `contexts/hfs/slots.yaml`, created `with schema extensions`; `pgmq` alone
   fixes its own schema. `pg_cron`, `pg_net` and `supabase_vault` do not exist there.
-held: ["`app check --gate db`"]
+held: [the db gate of the app check]

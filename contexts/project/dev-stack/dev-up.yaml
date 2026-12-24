@@ -1,4 +1,4 @@
-ask: What does stack up do on dev?
+ask: In which order does a dev environment come up?
 do:
   - "Check the host table and open the dev custody."
   - "Run the setup (install, codegen) and start the compose services under the heavy-command governor (database, Mailpit, MinIO), with `docker compose up --build`, and wait for health."

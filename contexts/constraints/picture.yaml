@@ -1,8 +1,0 @@
-when: you draw a canvas, shoot or review a gallery, or make an image or a film
-paths: ["<app>/gallery/**", "<app>/.starcistacks/brand/**", "<app>/.starcistacks/canvas/**", "<app>/statics/**"]
-needs:
-  - { know: "how the brand sheet is read: colours, typeface, mark and what a picture never shows", where: media/brand, missing: stop }
-  - { know: "in the folder of this sort of picture (brand, canvas, gallery, statics, film): what it is for, its sizes, its files, and the steps and their commands", where: media, missing: stop }
-  - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
-  - { know: "who looks at it, and says yes", where: media/ui-change, missing: leave }
-  - { know: "the steps and their commands to dev", where: lane/land, missing: stop }

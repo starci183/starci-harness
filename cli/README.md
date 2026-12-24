@@ -5,7 +5,7 @@ The npm package `starci-harness` is the `starci` command (its bins `starci` and 
 in a checkout builds it (`prepare`, which builds nothing where no `src/` is, as in an installed package);
 `prepublishOnly` gates on typecheck and lint. `npm pack` and `npm publish` build in `prepack` instead (their `prepare`
 builds nothing), which then copies the runtime's `infra/`,
-`contexts/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
+`contexts/`, `flows/`, `hooks/`, `skills/`, the harness documents and `LICENSE` into the package (`files` of
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data. The checks a change must pass are in
 [CONTRIBUTING.md](../CONTRIBUTING.md); publishing is CI's ([workflows](../contexts/harness/publish/workflows.yaml)). The CLI runs the
 `@starci` packages its lockfile installs, so `check pins` (`core/check/cli-pins.ts`, a CI gate) and `release publish`
@@ -334,7 +334,7 @@ runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
 `@starci/hfs`), `release push` and an executed `app release`.
-Use a [harness lane](../contexts/lane/land/steps.yaml) for a package fix and the package's own `npm test` for its checks.
+Use a [worktree of the harness](../hooks/start/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real

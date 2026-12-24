@@ -1,6 +1,6 @@
 ask: How does an app get the key of a shared service?
 answer: >-
-  `vps grant --service` opens the sealed file and runs `starci app secret set --env <env> ai EMBEDDINGS_API_KEY --from-file` (`project/secrets/sealed-form`):
-  the app's own sealed copy, which its deploy turns into its own versioned Swarm secret (`<stack>-embeddings-api-key-v<hash>`). The key is declared
-  in the environment's `secrets:` as the grant prints.
+  As its own sealed copy (`project/secrets/sealed-form`): the grant opens the sealed file of the server and seals the key into the member `ai` of the
+  environment, reaching no server. The app's deploy turns it into its own versioned Swarm secret (`<stack>-embeddings-api-key-v<hash>`). The key is declared
+  in the environment's `secrets:`, as the grant prints it.
 held: ['cli/src/core/infra/services.ts']

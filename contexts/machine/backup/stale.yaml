@@ -1,5 +1,5 @@
 ask: How does the owner learn a backup is old?
 answer: >-
   Each run writes to `<to>/pull.log`; with no successful pull or no newer dump for ten days a daily desktop notification and `<to>/BACKUP IS OLD.txt`
-  stand, and `host backup` and `host doctor --host local` say it too.
+  stand, and every check of this machine says it too.
 held: [review]

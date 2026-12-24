@@ -117,7 +117,7 @@ for (const [entry, file] of [
     assert.equal(findings.length, 1, JSON.stringify(findings));
     const expected = file.split('/').slice(0, file.startsWith('.starcistacks/production') || file.startsWith('.starcistacks/control') ? 2 : 3).join('/');
     assert.equal(findings[0]!.path, expected);
-    assert.match(findings[0]!.message ?? '', /one-level layout .*by hand \(contexts\/project\/stacks\.md PROJECT-STACKS-1\)/);
+    assert.match(findings[0]!.message ?? '', /one-level layout .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
   });
 }
 
@@ -125,7 +125,7 @@ test(`${SHAPE}: a declaration whose environment carries its config directly (a o
   const old = DECLARATION.replace('  dev/self-hosted:\n    status: supported\n', '  dev:\n    status: supported\n    runtime: docker-compose\n');
   const findings = shape(t, { ...UNITS, '.starcistacks/application-stacks.yaml': old });
   assert.equal(findings.length, 1, JSON.stringify(findings));
-  assert.match(findings[0]!.message ?? '', /environments\.dev is the one-level layout .*by hand \(contexts\/project\/stacks\.md PROJECT-STACKS-1\)/);
+  assert.match(findings[0]!.message ?? '', /environments\.dev is the one-level layout .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
 });
 
 test(`${SHAPE}: a unit whose stack stacks: does not declare is refused`, (t) => {
@@ -142,7 +142,7 @@ test('the unit verbs refuse an app on the one-level layout before reading it, an
   assert.deepEqual(unitArgv('check', ['--env', 'prod'], root), ['--env', 'prod'], 'the check verb keeps its own --env local|prod');
   assert.throws(() => unitArgv('db', ['migrate', '--env', 'dev'], root), /STACKS_UNIT_AMBIGUOUS/);
   write(root, { '.starcistacks/application-stacks.yaml': 'environments:\n  production:\n    runtime: docker-swarm\n' });
-  assert.throws(() => unitArgv('stack', ['status'], root), /STACKS_LEGACY_LAYOUT: environments\.production .*by hand \(contexts\/project\/stacks\.md PROJECT-STACKS-1\)/);
+  assert.throws(() => unitArgv('stack', ['status'], root), /STACKS_LEGACY_LAYOUT: environments\.production .*by hand \(contexts\/project\/stacks\/home\.yaml\)/);
 });
 
 test('the deploy workflows take environment and stack: GitHub Environment <env>-<stack>, a hyphenated stack, the control dispatch gate, and promotion only where a stack has staging and prod', () => {

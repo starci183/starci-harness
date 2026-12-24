@@ -1,4 +1,4 @@
 ask: "How long does a lock last?"
 answer: >-
   As long as its process. The lock of a process that ended lets go by itself; the lock of one that was killed is dropped by the next command, on
-  evidence that the process is gone. Age is no evidence, and nothing is released by hand. `starci lane remove` drops every lock held for its lane.
+  evidence that the process is gone. Age is no evidence, and nothing is released by hand. Removing the worktree of a lane drops every lock held for it.

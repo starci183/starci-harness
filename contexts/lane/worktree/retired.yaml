@@ -1,2 +1,0 @@
-ask: "How are the worktrees of retired projects collected?"
-answer: "`starci worktree gc`, a dry run until `--execute`."

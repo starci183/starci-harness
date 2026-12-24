@@ -833,6 +833,16 @@ export const CATALOG = {
               "summary": "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)"
             },
             {
+              "name": "shapes",
+              "type": "string",
+              "summary": "shoot the shapes of gallery/shapes in place of the screens: all, or a comma list of <kind>s, <kind>s/<Name>, <kind>s/<Name>/<shape>"
+            },
+            {
+              "name": "skeletons",
+              "type": "boolean",
+              "summary": "with --shapes: shoot their skeletons in their place, to check them"
+            },
+            {
               "name": "member",
               "type": "string",
               "summary": "seeded member seat forwarded to @starci/gallery/shooter-cli (--member)"
@@ -1352,7 +1362,7 @@ export const CATALOG = {
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge contexts/: each truth asks one question and answers it once, every name of a truth or a command leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
+          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
           "flags": [
             {
               "name": "execute",
@@ -1367,7 +1377,7 @@ export const CATALOG = {
             {
               "name": "only",
               "type": "string",
-              "summary": "judge one folder of contexts/ (code/be/error): its gaps alone, no generated file"
+              "summary": "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file"
             },
             {
               "name": "side",
@@ -1423,12 +1433,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "guard": {
-          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the truths of contexts/ that hold for that file",
+          "summary": "judge a shell command line before it runs: an npm, pnpm or yarn command that writes node_modules (ci, install, i, uninstall, update, prune, dedupe, rebuild, link and their aliases), chained, in the background or wrapped (&&, ;, |, &, start /b, cmd /c, sh -c), is refused when its target node_modules is a junction or symlink or another worktree's node_modules links to it; --hook reads a pre-tool hook's JSON on stdin and prints the deny decision, and for a file edit names the flows and the truths of contexts/ that hold for that file",
           "flags": [
             {
               "name": "hook",
               "type": "boolean",
-              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the truths that hold for an edited file"
+              "summary": "read the host's pre-tool hook input ({ tool_input: { command } or { file_path }, cwd }) on stdin and print its answer: a deny decision, or the flows and truths that hold for an edited file"
             }
           ],
           "positional": [
@@ -1888,7 +1898,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "scan": {
-          "summary": "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the skill /install-vps decides)",
+          "summary": "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the flow server decides)",
           "flags": [],
           "positional": [
             {

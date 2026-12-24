@@ -1,5 +1,5 @@
 ask: "What does a lane never do?"
 answer: >-
-  It never uses `--no-verify`, never force-pushes, and never adds an exception to a harness rule: that is the owner's, so it stops and reports. It
-  never touches the shared stack, except as `lane/stack/may-touch` allows.
-held: ["`starci check loosening`", review]
+  It never uses `--no-verify`, never force-pushes, never pushes to `dev` or `main` by hand, and never adds an exception to a harness rule: that is
+  the owner's, so it stops and reports. It never touches the shared stack, except as `lane/stack/may-touch` allows.
+held: [the scan for loosening, review]

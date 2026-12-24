@@ -5,5 +5,5 @@ rows:
   - when: it changes nothing a user or a module can observe
     then: "warning, one of the closed list `STYLE` of `@starci/eslint-canon-be`, with its reason"
 why: "An app lands with no lint error at all, so an error has to be worth stopping for. No repository changes a level, and nothing is ever `off`."
-held: [the canon factories refuse another level, "`starci app check --gate lint`"]
+held: [the canon factories refuse another level, the lint gate of the app check]
 code: PROJECT-LINT-6

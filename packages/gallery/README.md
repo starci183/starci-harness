@@ -37,9 +37,10 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 
 An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/shape/record.yaml)) gets the view "Shape" (`#/shapes`): its blocks, pages, layouts and overlays, one record
 `gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of, then what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and what was weighed. Loading is no shape, so no skeleton is shown.
-`gallery-shooter --shapes [<kind>s/<Name>[/<shape>] ...]` takes the pictures from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
+`starci test shoot --shapes <list>` takes the pictures, against the web server that already runs. The list is `all`, or `<kind>s`, `<kind>s/<Name>` and `<kind>s/<Name>/<shape>` with commas between.
+It starts this package's module `@starci/gallery/shooter-cli`; the package declares no command of its own. The pictures come from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
 build keeps the names) or by `select`, a layout is the window with its `main` masked, an overlay is the dialog, menu or list its `actions` open, a page is the whole page.
-`--skeletons` shoots the skeletons instead, to compare each with the shape it borrows.
+`--skeletons` beside `--shapes` shoots the skeletons instead, to compare each with the shape it borrows.
 
 ## API
 

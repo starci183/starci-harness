@@ -1,8 +1,8 @@
 ask: "How is an app released?"
 answer: >-
-  By raising the version of its root `package.json` in a lane; that is the request. When the CI of that commit on `dev` is green, the watcher runs
-  `starci app auto-release --sha <commit> --execute` on this machine: the full check, the release record, the annotated tag, then `main` and the tag
-  in one push. The tag's CI builds the images and deploys every unit with `deploy.auto`.
+  By raising the version of its root `package.json` in a lane; that is the request. When the CI of that commit on `dev` is green, the watcher on
+  this machine releases it: the full check, the release record, the annotated tag, then `main` and the tag in one push. The tag's CI builds the
+  images and deploys every unit with `deploy.auto`.
 why: No human step stands between a green `dev` and production. A `dev` whose version has a tag already releases nothing.
-held: ["`starci app auto-release`", R388]
+held: ["`cli/src/core/app/release-auto.ts`", R388]
 see: [release/train/cut, release/train/red-release, release/train/owner-yes, release/deploy/phases]

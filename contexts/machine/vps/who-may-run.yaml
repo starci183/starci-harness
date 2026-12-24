@@ -1,5 +1,5 @@
-ask: Who may run the vps verbs?
+ask: Who may change a server?
 answer: >-
-  The acting verbs take `roles: owner`. `starci vps doctor` is read-only but opens the sealed logins with the owner key, so it works only where
-  `SOPS_AGE_KEY` is.
-held: [review]
+  The owner, or an agent on the owner's yes for that run. A check of a server only reads, but it opens the sealed logins with the owner key, so it works
+  only where `SOPS_AGE_KEY` is.
+held: ["`roles: owner` of each verb that changes a server"]

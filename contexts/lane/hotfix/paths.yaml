@@ -1,9 +1,9 @@
 ask: "Which files does a hotfix take?"
 rows:
   - { when: the manifests and lockfiles the dev sync rewrote for the local registry, then: never; they are the sync's }
-  - { when: "in the harness checkout, without `--only`", then: "none: `--only` is needed, since other work lies there (`HOTFIX_ONLY_REQUIRED`)" }
-  - when: with `--only`
+  - { when: "in the harness checkout, when no path is named", then: "none: each path has to be named, since other work lies there (`HOTFIX_ONLY_REQUIRED`)" }
+  - when: paths are named
     then: >-
       exactly the named paths, a folder ending in a slash; another tracked change refuses `HOTFIX_FOREIGN`, a named path without a change
       `HOTFIX_ONLY_UNCHANGED`
-  - { when: in an app without `--only`, then: every tracked change; no untracked file }
+  - { when: "in an app, when no path is named", then: every tracked change; no untracked file }

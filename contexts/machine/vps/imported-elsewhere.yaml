@@ -1,5 +1,5 @@
 ask: What if a machine was imported under another private folder?
 answer: >-
   Its sealed login, tunnel token and `cloudflare.enc.yaml` are in that `STARCI_CONFIG_DIR`, since the inventory travels with no checkout: the owner
-  copies them into this host's `.config/vps/`, or names a key file with `starci vps set <name> --ssh-key <path>`.
+  copies them into this host's `.config/vps/`, or names a key file for that machine.
 held: [review]

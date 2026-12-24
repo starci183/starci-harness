@@ -1,6 +1,6 @@
 ask: How does a builder reach BuildKit?
 answer: >-
   Over ssh, no open port: buildkitd listens on `/run/starci-buildkit/buildkitd.sock` only; BuildKit's ssh helper runs `buildctl dial-stdio` as the
-  locked, docker-less account `starci-build`, whose root-owned key lines force the gate command that admits nothing else. One line per repository, by
-  `starci vps build-key` alone.
+  locked, docker-less account `starci-build`, whose root-owned key lines force the gate command that admits nothing else. One line per repository,
+  written by the harness alone, never by hand.
 held: [cli/src/core/infra/buildkit.ts]

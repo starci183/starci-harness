@@ -1,0 +1,40 @@
+when: "you install, repair or look at a server: its access, a service on it that apps share, a public name, its monitoring, its runners; or you change a credential that is live"
+paths: [".config/vps/**"]
+guideline:
+  - { know: "what a role of a server means, what its file declares, and how it is reached", where: machine/vps, missing: stop, cli: starci vps scan <id> }
+  - { know: "what a step may do to others on that server, and which one waits for the owner", where: every-task, missing: stop }
+  - { know: "which shared services it may run, what they need, and whether there is room", where: machine/shared-services, missing: stop, cli: starci vps plan <id> }
+  - { know: "how a secret is declared, who holds it, and who gets it", where: project/secrets, missing: stop }
+  - { know: "how a public name is reached, and what guards it", where: machine/doors, missing: stop }
+  - { know: "what it is watched with, and who receives its alerts", where: machine/monitoring, missing: leave }
+  - { know: "how runners and a remote builder stand beside apps", where: machine/runners, missing: leave }
+steps:
+  - do: "its file `.config/vps/<id>.yaml` is missing: `starci config init`, then `starci vps import <id> --from <folder>`, each dry, then with `--execute`"
+  - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added with `--generate-key`, and the owner pastes the printed key into its
+      `authorized_keys` through the provider. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
+  - do: >-
+      it is registered and its entry has to change: read the entry in `.config/settings.yaml`, then one value a call. Roles, always the whole list:
+      `starci host config set settings.machines.<id>.roles '["app-host","ci"]'`. One service on or off:
+      `starci host config set 'settings.machines.<id>.services["ci.jenkins"]' false`. A setting of a service:
+      `starci host config set 'settings.machines.<id>.settings["ci.gh-runners"].repos' '["<owner>/<name>"]'`. The login:
+      `starci host config set settings.machines.<id>.sshKey <path>`, and so `host`, `user` and `port`
+  - run: starci vps plan <id> --app <checkout>    # offline, one --app for each app on it
+  - run: starci vps scan <id>    # the facts, judged by nothing
+  - run: starci host doctor --host <id>    # what runs of its roles
+  - do: "choose each primitive by its fact (`machine/vps/facts`) and leave out what is right already:
+      `starci vps bootstrap <id>` (users, ssh, firewall, Docker);
+      `starci vps up <id>`, with `--service <name>` for one alone (what its roles turn on, monitoring, runners and shared services too);
+      `starci vps restart <id> --service <name>`; `starci vps down <id> --service <name>`;
+      `starci vps domain add <id> <name> --to <target>`, after the owner's `starci vps cloudflare set-token`;
+      `starci vps grant <id> --app <path> --env <env>` and `starci vps revoke` (access of a project, or with `--service` the key of a shared service);
+      `starci vps deploy-key rotate <id> --member <file>`, after a green deploy `retire`;
+      `starci vps build-key add <id> --repo <owner>/<name>`; `starci vps seal <id>` (a value the server made);
+      `starci app secret server-key --env <env>/<stack>` (its own identity); `starci app alerts --env <env>/<stack>` (the bot of an app)"
+  - do: "a live credential: change it at the declared member and by the grant of the one who uses it. The login of a database on a cluster: `starci app stack rotate-login --env <env>/<stack>`. The key CI deploys
+      with: `starci app stack ci-key --env <env>/<stack>` prints the steps of the owner"
+  - do: "a plan of infrastructure (`machine/vps/plan-review`): show it first, and apply exactly that plan"
+  - do: "no primitive does a step: write it as a script and run `starci vps exec <id> --script <file>`"
+  - do: "run every chosen command without `--execute` and read each plan, with the way back it prints"
+  - do: "ask the owner once for this server: the lines of the scan that matter and the numbered commands, one yes or no"
+  - do: "on the yes run them in that order with `--execute`. Stop at the first that fails; report what it printed and its way back"
+  - do: "what a command wrote into an app (a sealed key, a recipient, a bot) is committed there by a stage of that app, with the flow `stack`"

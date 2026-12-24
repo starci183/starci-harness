@@ -10,7 +10,7 @@ import type { PlacedFile } from "./place-chunk.js"
 import { assertNotRemoving, removeLockOf } from "../worktree/remove-lock.js"
 
 /**
- * The shared install of a lane (contexts/lane/land/steps.yaml): a fresh worktree of an app gets its node_modules from a reference install whose
+ * The shared install of a lane (contexts/lane/worktree/install.yaml): a fresh worktree of an app gets its node_modules from a reference install whose
  * lockfile and manifests are byte for byte its own, instead of a full `npm ci`.
  *
  * The reference is a per-repository cache entry under the lanes folder (`<lanes>/_install-cache/<repo>/<key>`), made once per key by COPYING the app's dev checkout's

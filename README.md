@@ -38,10 +38,12 @@ npx starci-harness explain lane                 # lane commands and flags
 
 ## How it works
 
-Read the [coding guide](skills/starci/SKILL.md) and open a [lane](contexts/lane/land/steps.yaml) for each independent change.
-Use `starci app check` as you edit an app. Run integration and end-to-end tests on request.
-Once the change is ready, `starci lane gate --push --land` checks it and lands it on dev under the repository lock.
-The [release procedure](skills/release/SKILL.md) covers promotion to main and publication.
+An agent starts at [AGENTS.md](AGENTS.md). A task is cut into stages, and each stage has a hook that opens and closes it and the flows between:
+
+- [flows/](flows) say how each kind of job is done: what must be known, the steps, their commands.
+- [hooks/](hooks) say how a stage begins and ends: a change gets a [worktree of its own](hooks/start/worktree.yaml) and [lands on dev](hooks/end/worktree.yaml) through one gate.
+- [contexts/](contexts/index/main.md) hold the rules, one question a file, and name no command.
+- [cli/](cli/README.md) holds the commands, each a small tool.
 
 ## The parts
 
@@ -54,7 +56,8 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | [contexts/](contexts/index/main.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm, one line each in its README |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
-| `skills/` | the order of steps of one job each, called by name; a skill holds no rule, it links to `contexts/` |
+| [flows/](flows) and [hooks/](hooks) | the order of steps and their commands: a job, and the start and end of a stage |
+| `skills/` | doors called by name, each leading to a flow |
 
 ## Build from source
 

@@ -5,7 +5,7 @@ do:
   - part: a setting
     steps:
       - Change the schema, its default and its line in `.config.example/` together. The default keeps what the host does today.
-      - "Land the code first. Write the key into the real `.config/` with `starci config set`, and only when every copy knows it. The schemas are strict: one unknown key makes an
+      - "Land the code first. The key goes into the real `.config/` only when every copy knows it. The schemas are strict: one unknown key makes an
         older copy refuse every command that reads the file."
       - A key that goes or gets a new name leaves the real file first, so that every copy runs on its default; then the code without it lands; then the new key follows step 2. If a
         copy requires the key, land a version with a default for it first.
@@ -18,7 +18,7 @@ do:
       - Give one whose content changes a new key, so that no copy reads what another wrote.
   - part: a worktree
     steps:
-      - Remove one only with `starci lane remove`, or by landing it. The removal refuses while another worktree links into it.
+      - "One goes by landing it or by the removal of the harness, never by hand (`lane/worktree/remove`). The removal refuses while another worktree links into it."
 never:
   - a key written into the real `.config/` to try it out while other lanes run
   - another meaning, unit or set of values under an existing key; that is a new one

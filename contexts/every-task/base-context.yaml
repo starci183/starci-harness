@@ -1,6 +1,6 @@
 ask: Where do I find what a task is about, before I look for the rules?
 answer: "In the repository itself: the business, which repository and files, and how it works today. `contexts/` holds none of it. Go round these places until all of it is clear; only then take
-  `contexts/constraints/<job>.yaml`."
+  the `guideline` of your flows."
 do:
   - "The prompt: what the owner wants, and which words in it you cannot place yet."
   - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services."

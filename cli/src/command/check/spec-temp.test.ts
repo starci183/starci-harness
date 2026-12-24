@@ -1,4 +1,4 @@
-// A spec of this repository leaves no temporary folder behind (contexts/update/harness/change-code.yaml step 3): where one makes a folder with `mkdtemp`, its package's
+// A spec of this repository leaves no temporary folder behind (contexts/update/harness/change-code.yaml): where one makes a folder with `mkdtemp`, its package's
 // test run loads .github/scripts/spec-temp.mts, or the spec file removes the folder itself. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"

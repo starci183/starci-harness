@@ -196,7 +196,7 @@ test(`screen.yaml questions (contexts/ui/words/business-first.yaml): optional, a
   assert.match(doc('Một câu'), /questions is the 2 or 3/);
 });
 
-test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone, and audit run writes it back as ISO`, (t) => {
+test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone, and ui-audit writes it back as ISO`, (t) => {
   const pyyaml = '2026-11-19 12:00:00.425000+00:00';
   const doc = (at: string) => parseScreen(screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [{ ...round(1), at }, round(2)], escalate: null, baseline: { at, rounds: 2 } } }), 'customers/list').audit;
   assert.deepEqual(doc(pyyaml), []);
@@ -227,7 +227,7 @@ test(`a malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID; open lenses are
   assert.ok(!codesOf(open.root).includes('HFS_APP_GALLERY_SCREEN_INVALID'), codesOf(open.root).join(','));
 });
 
-test(`audit run records nothing after a cycle's round 4; audit cycle closes it into considered and run opens round 1`, (t) => {
+test(`ui-audit records nothing after a cycle's round 4; ui-audit-close closes it into considered and ui-audit opens round 1`, (t) => {
   const four = [round(1, { layout: 'open' }), round(2, { layout: 'open' }), round(3, { layout: 'open' }), round(4, { layout: 'open' })];
   const { root } = app(t, screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: four, escalate: 'needs owner: layout' } }));
   write(root, `${FOLDER}/1440.png`, 'new-wide');
@@ -258,7 +258,7 @@ test(`audit run records nothing after a cycle's round 4; audit cycle closes it i
   assert.equal(uiauditMain(['cycle', 'customers/list', '--reason', 'x'], nothing.io), 1);
 });
 
-test(`audit run records the baseline the first time the rounds pass, and a new cycle keeps it`, (t) => {
+test(`ui-audit records the baseline the first time the rounds pass, and a new cycle keeps it`, (t) => {
   const { root } = app(t, screen());
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');
@@ -283,7 +283,7 @@ test(`R395 reads screen.yaml, flags an invalid one and the route coverage counts
   assert.ok(!legacy.includes('HFS_APP_GALLERY_EXPLAIN_MISSING') && !legacy.includes('HFS_APP_GALLERY_ROUTE_MISSING'), legacy.join(','));
 });
 
-test(`audit run records the shots and writes ten open lenses`, (t) => {
+test(`ui-audit records the shots and writes ten open lenses`, (t) => {
   const { root } = app(t, screen({ audit: null }));
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');

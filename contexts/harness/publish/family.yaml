@@ -7,5 +7,5 @@ rows:
   - { when: "a pin of a package the CLI requires is raised", then: "the CLI's requirement and lockfile in the same commit when npm serves the version, else CI does it (`harness/publish/cli-follow`)" }
 never:
   - "a peer range wider than one minor: a canon is tested against one runtime"
-held: [packages/hfs/src/canon-pins.spec.mts, starci check pins]
+held: [packages/hfs/src/canon-pins.spec.mts, CLI_PIN_SKEW]
 see: [update/grammar/release, package/registry/peer-line]

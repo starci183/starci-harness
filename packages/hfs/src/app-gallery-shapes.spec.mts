@@ -160,7 +160,7 @@ test('the brief sends the reviewer to the audit page and the pictures, never to 
   const beside = 'gallery/shapes/overlays/Cancel';
   const root = repo(t, { [FILE]: V2, [`${beside}/shape.yaml`]: V2.replace('kind: block', 'kind: overlay'), [`${beside}/waiting.390.png`]: 'x', 'gallery/data/checkout/order.json': '{}', 'fe/apps/web/src/components/blocks/Order/index.tsx': CODE, ...shots });
   const { out } = run(root, 'review', 'blocks/Order', ...MODELS);
-  assert.match(out, /contexts\/ui\/audit\.md[\s\S]*Order\/waiting\.390\.png[\s\S]*Order\/waiting\.1440\.png[\s\S]*Cancel\/waiting\.390\.png[\s\S]*blocks\/Order\/shape\.yaml: open it at question 7/u);
+  assert.match(out, /contexts\/ui\/judge\/order\.yaml[\s\S]*Order\/waiting\.390\.png[\s\S]*Order\/waiting\.1440\.png[\s\S]*Cancel\/waiting\.390\.png[\s\S]*blocks\/Order\/shape\.yaml: open it at question 7/u);
   assert.doesNotMatch(out, /Mã QR|SurfaceCard|What did the reader come here to do/u);
 });
 
