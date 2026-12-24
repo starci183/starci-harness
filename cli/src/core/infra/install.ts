@@ -133,7 +133,7 @@ export const componentCommands = (catalog: HostRoles, component: Component, id: 
         case "docker":
             return [{ argv: ["vps", "bootstrap", id], local: false, why: "Docker comes with bootstrap (it needs the ops user and its docker group); bootstrap adopts an engine already there and adapts to what else runs on the box" }]
         case "k3s":
-            throw new Refusal("VPS_COMPONENT_NOT_BUILT", "k3s is declared, not built (ops/host-roles.yaml app-host engines: k3s declared): the app stacks run on the swarm; installing k3s is a lane of its own")
+            throw new Refusal("VPS_COMPONENT_NOT_BUILT", "k3s is declared, not built (infra/roles.yaml app-host engines: k3s declared): the app stacks run on the swarm; installing k3s is a lane of its own")
         case "edge": {
             if (options.ip !== undefined && !IP.test(options.ip)) throw new Refusal("VPS_COMPONENT_INVALID", `--ip ${options.ip} is no IP address`)
             return [
@@ -142,7 +142,7 @@ export const componentCommands = (catalog: HostRoles, component: Component, id: 
             ]
         }
         case "monitor":
-            return [{ argv: ["vps", "monitor", "up", id], local: false, why: "the monitoring stack of ops/vps/monitor/components.yaml and the server file" }]
+            return [{ argv: ["vps", "monitor", "up", id], local: false, why: "the monitoring stack of infra/vps/monitor/components.yaml and the server file" }]
         case "buildkit": {
             for (const repo of options.repos) if (!REPO.test(repo)) throw new Refusal("VPS_COMPONENT_INVALID", `--repo ${repo} is no <owner>/<name>`)
             return [...turnOn("starci.buildkit", []), hostUp, ...options.repos.map((repo) => ({ argv: ["vps", "build-key", "add", id, "--repo", repo], local: false, why: `the remote BuildKit key of ${repo} and its Actions secrets` }))]

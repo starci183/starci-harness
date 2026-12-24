@@ -6,7 +6,7 @@ import { inOrder } from "../../shared/sequential.js"
 import type { Project } from "../state/work.js"
 
 /**
- * The `release` notices of the owner's channel (ops/telegram.yaml `notices`): a run of a workflow `releaseWorkflows` names (the harness's promote.yml and
+ * The `release` notices of the owner's channel (.config.example/telegram.yaml `notices`): a run of a workflow `releaseWorkflows` names (the harness's promote.yml and
  * publish.yml) that failed. The release chain runs with no human step (contexts/harness/rules.md rule 5), so a red step is a failure to fix, told once per
  * run, never a question: nothing waits for the owner's answer. The runs are read from GitHub (`gh run list` in each registered repository), at most once
  * every `releasePollMinutes` per repository and workflow. An app's automatic release runs on this machine (core/app/release-auto.ts, after its dev CI is

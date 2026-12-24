@@ -71,7 +71,7 @@ const aptUpdate = (server: ManagedServer): string => (server.family === "debian"
 
 /**
  * What else runs on the box, read-only, as shell variables every bootstrap step reads before it acts: PANELS (the control panels of
- * ops/vps.yaml `bootstrap.coexist` found by their folders, comma-joined), LISTEN (what listens on its ports and is not Docker) and FW
+ * infra/vps/policy.yaml `bootstrap.coexist` found by their folders, comma-joined), LISTEN (what listens on its ports and is not Docker) and FW
  * (the firewall already active: csf, firewalld, ufw or none). The harness owns only the stacks it installs: these facts make a step
  * adapt (adopt the firewall, keep the panel's logins), never refuse.
  */
@@ -155,7 +155,7 @@ const sshd = (policy: VpsPolicy): PlanStep => {
     const lines = (entries: [string, string][]): string[] => entries.map(([key, value]) => `${key} ${value}`)
     const all = Object.entries(policy.bootstrap.sshd)
     const safe = all.filter(([key]) => !keep.has(key))
-    const head = "# Written by `starci vps bootstrap` (ops/vps.yaml bootstrap.sshd); a later edit is overwritten."
+    const head = "# Written by `starci vps bootstrap`; a later edit is overwritten."
     const write = (content: string): string =>
         writeIfChanged(file, content, "644", `if ! sshd -t; then if [ -f ${file}.starci-prev ]; then mv ${file}.starci-prev ${file}; else rm -f ${file}; fi; echo "sshd -t refused the settings; the previous file is back" >&2; exit 4; fi; systemctl reload ssh 2>/dev/null || systemctl reload sshd;`)
     return {
@@ -169,7 +169,7 @@ grep -qE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config.d/\\*\\.conf' /et
 if [ -f ${file} ]; then cp -p ${file} ${file}.starci-prev; else rm -f ${file}.starci-prev; fi
 if [ -n "$PANELS" ]; then
 R=$(
-${write([head, "# A control panel runs here: password and root logins stay the box's (ops/vps.yaml bootstrap.coexist.sshdKeep).", ...lines(safe)].join("\n"))}
+${write([head, "# A control panel runs here: password and root logins stay the box's (the policy's bootstrap.coexist.sshdKeep).", ...lines(safe)].join("\n"))}
 )
 rm -f ${file}.starci-prev
 R=$(printf '%s\\n' "$R" | tail -n 1)
@@ -456,7 +456,7 @@ echo changed`,
 /** The Swarm UI stack file: Portainer CE on the shared network, its agent global, no port published. */
 export const uiStackFile = (policy: VpsPolicy, pins: VpsPins): string =>
     [
-        "# Written by `starci vps ui up` (ops/vps.yaml ui): no port is published; the server's tunnel or proxy is the only door.",
+        "# Written by `starci vps ui up`: no port is published; the server's tunnel or proxy is the only door.",
         'version: "3.8"',
         "services:",
         "  agent:",
@@ -642,7 +642,7 @@ export const edgeStackFile = (policy: VpsPolicy, pins: VpsPins): string => {
         "--metrics.prometheus.entryPoint=metrics",
     ]
     return [
-        "# Written by `starci vps edge up` (ops/vps.yaml edge): Traefik on 80 and 443 of the box, routing to labelled swarm services.",
+        "# Written by `starci vps edge up`: Traefik on 80 and 443 of the box, routing to labelled swarm services.",
         'version: "3.8"',
         "services:",
         "  proxy:",

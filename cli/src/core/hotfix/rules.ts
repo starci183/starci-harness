@@ -17,7 +17,7 @@ const hotfixSchema = z.strictObject({
 /** The limits of a hotfix (ops/hotfix.yaml). */
 export type HotfixRules = z.infer<typeof hotfixSchema>
 
-/** Loads and validates ops/hotfix.yaml from the ops folder (STARCI_OPS_DIR honoured). */
+/** Loads and validates ops/hotfix.yaml from the ops folder. */
 export const loadHotfixRules = (dir: string = locateOps()): HotfixRules => {
     const file = join(dir, "hotfix.yaml")
     let raw: unknown

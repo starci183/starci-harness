@@ -1,6 +1,6 @@
 # Contributing to the harness
 
-These rules hold for every edit of this repository: `cli/`, `ops/`, `policy/`, `contexts/`, `packages/`, `skills/`
+These rules hold for every edit of this repository: `cli/`, `infra/`, `ops/`, `policy/`, `contexts/`, `packages/`, `skills/`
 and the root documents. Read [contexts/README.md](contexts/README.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
 a task can name the ids it applied.
 
@@ -52,7 +52,7 @@ A second copy is a defect even while both agree.
 | other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
 | check presets and the uat image | `ops/checks.yaml`, `ops/uat.yaml` |
 | lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
-| shared operational declarations | [ops/README.md](ops/README.md) |
+| what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in [host.md](contexts/harness/host.md) |
 | gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/shared/state/ledger.ts` |
@@ -82,7 +82,7 @@ A change is a change to a concept, never a line added beside the rules that alre
 harness for that concept, then:
 
 1. **Name it.** Write down the concept the change touches and every term, rule id and synonym it goes by.
-2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `ops/`, `policy/`, `skills/`,
+2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `infra/`, `ops/`, `policy/`, `skills/`,
    `cli/src/`, `cli/README.md`, the root documents) and read each hit in its paragraph, not as a line.
 3. **Rewrite those places.** Rules A, B, C and D that the change touches become A', B', C' and D', so the general rule is
    true with the change. A new sentence is written only when the concept had no home, and then in its owner (CONTRIB-4).
@@ -114,7 +114,7 @@ code or remove the claim.
 
 ### CONTRIB-9 Data is data
 
-`ops/` and `policy/` hold declarative YAML the CLI validates; a key no code reads is
+`infra/`, `ops/` and `policy/` hold declarative YAML the CLI validates; a key no code reads is
 deleted. Numbers live there once and are never repeated in prose.
 
 ### CONTRIB-10 General checks only

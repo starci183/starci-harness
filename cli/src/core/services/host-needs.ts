@@ -7,14 +7,15 @@ import type { HostRoles } from "./host-roles.js"
 import { allMachines, LOCAL, readMachines } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { inLevel, isUnitId } from "../../shared/stack-units.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
+import { recipientPolicyFile } from "../infra/policy.js"
 
 /**
  * The host services an app environment needs (contexts/harness/host.md "What an app needs"), declared in its
  * `.starcistacks/application-stacks.yaml` as `environments.<env>/<stack>.hostServices`:
  *
  *   hostServices:
- *     machine: sv-hk-1                # optional; else the server its deploy.remote.serverRecipient belongs to (ops/vps/recipients.yaml), else local
+ *     machine: sv-hk-1                # optional; else the server its deploy.remote.serverRecipient belongs to (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), else local
  *     needs:
  *       starci.embed: [local, sv-hk-1]  # the machines that may serve it, in the order the app tries them; [] is the target machine alone
  *
@@ -78,16 +79,15 @@ export const readHostNeeds = (text: string, file: string): HostNeeds[] => {
     })
 }
 
-/** The server id whose key a recipient is, by ops/vps/recipients.yaml `servers.<id>.server`; null when none is. */
-export const serverOfRecipient = (recipient: string, opsDir: string = locateOps()): string | null => {
-    const file = join(opsDir, "vps", "recipients.yaml")
-    if (!existsSync(file)) return null
+/** The server id whose key a recipient is, by packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml `servers.<id>.server`; null when none is. */
+export const serverOfRecipient = (recipient: string, infraDir: string = locateInfra()): string | null => {
+    const file = recipientPolicyFile(infraDir)
     const servers = asRecord(asRecord(parse(readFileSync(file, "utf8"))).servers)
     return Object.entries(servers).find(([, entry]) => asRecord(entry).server === recipient)?.[0] ?? null
 }
 
 /** The machine an environment lands on: its declared machine, the server of its recipient, else this host. */
-export const targetOf = (needs: HostNeeds, opsDir: string = locateOps()): string => needs.machine ?? (needs.serverRecipient === null ? null : serverOfRecipient(needs.serverRecipient, opsDir)) ?? LOCAL
+export const targetOf = (needs: HostNeeds, infraDir: string = locateInfra()): string => needs.machine ?? (needs.serverRecipient === null ? null : serverOfRecipient(needs.serverRecipient, infraDir)) ?? LOCAL
 
 /** One environment's verdict. */
 export interface NeedsVerdict {
@@ -142,14 +142,14 @@ const hostMachines = (): MachinesRead => {
  * catalog are read only once an environment declares something, and a host without either (a CI runner) judges nothing: `stack deploy` on a
  * runner refused HOST_STATE_NOT_FOUND before it started, for an app that declares no hostServices.
  */
-export const requireHostServices = (cwd: string, env?: string, read?: MachinesRead, opsDir?: string): NeedsVerdict[] => {
+export const requireHostServices = (cwd: string, env?: string, read?: MachinesRead, infraDir?: string): NeedsVerdict[] => {
     const file = stacksFileOf(cwd)
     if (file === undefined) return []
     const declared = readHostNeeds(readFileSync(file, "utf8"), file).filter((needs) => env === undefined || needs.env === env || (!isUnitId(env) && (env === "dev" || env === "staging" || env === "prod") && inLevel(needs.env, env)))
     if (declared.length === 0) return []
     const machines = read ?? hostMachines()
     if (!machines.exists) return declared.map((needs) => ({ env: needs.env, target: needs.machine ?? LOCAL, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no settings.yaml (${machines.file}); the machines live on the owner's host, never in the repository` }))
-    const ops = opsDir ?? locateOps()
+    const ops = infraDir ?? locateInfra()
     const catalog = loadHostRoles(ops)
     const verdicts = declared.map((needs) => judgeNeeds(catalog, machines, needs, targetOf(needs, ops)))
     const refused = verdicts.filter((verdict) => verdict.state === "refused")

@@ -269,10 +269,10 @@ does not undo the landing: it is reported and the exit is red.
 *App repo.* The restart is `dev sync` told where the checkout was before the hotfix (`since`): light, or the full sync steps when a lockfile or manifest, a migration, a
 schema or a workspace package changed, the output saying which.
 
-*Harness.* (1) When the hotfix touches `cli/`, `ops/`, `policy/`, `contexts/` or `skills/`, a new `<lanes>/_cli-<sha9>` worktree of the pushed commit is made (`git worktree
+*Harness.* (1) When the hotfix touches `cli/`, `infra/`, `ops/`, `policy/`, `contexts/` or `skills/`, a new `<lanes>/_cli-<sha9>` worktree of the pushed commit is made (`git worktree
 add --detach`, `npm ci` and `npm run build` in its `cli/`, under the heavy governor) and the junction `<lanes>/_cli-current` is repointed to it by renaming a new junction
 into place, so the next command of the machine runs the hotfix; a failed build leaves the junction where it was and the exit is red, and old copies stay for the janitor.
-(2) When the hotfix's own files change a package the apps consume (a package folder, `cli/`, `ops/` or `policy/`; never `contexts/`, `skills/` or Markdown, which
+(2) When the hotfix's own files change a package the apps consume (a package folder, `cli/`, `infra/`, `ops/` or `policy/`; never `contexts/`, `skills/` or Markdown, which
 no app runs), the dev line is published (`starci npm publish-dev`: `X.Y.Z-dev.N` of each changed package and of every package that pins one, never a committed pin); a docs
 or contexts hotfix publishes nothing and restarts and syncs no app, and says so. A package whose dev build fails is printed with its cause and the exit is red, while
 the packages published beside it still reach the apps. (3) After a

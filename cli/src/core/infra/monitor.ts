@@ -17,17 +17,17 @@ import { shellQuote } from "./ssh.js"
 
 /**
  * The shared monitoring stack of a managed VPS (`starci vps monitor up`, contexts/project/monitoring.md). Every component is one entry of
- * ops/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
+ * infra/vps/monitor/components.yaml and one toggle: its default, turned on or off by the server's file. The plan assembles the stack file
  * and the config files of exactly the components that run (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
  * Nothing here reaches a server; a secret's value reaches it only on the step's stdin (ssh.ts), never in the plan.
  *
- * The CI stack of a server (`starci vps ci up`, ops/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
+ * The CI stack of a server (`starci vps ci up`, infra/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
  * built by this same machinery: every function takes the stack it works on (`StackName`, the monitoring stack unless said), and reads that
- * stack's name, network and components file from its block of ops/vps.yaml.
+ * stack's name, network and components file from its block of infra/vps/policy.yaml.
  */
 
-/** A component stack of a server: the monitoring stack, or the CI stack (each its own block of ops/vps.yaml, components file, folder and verb). */
+/** A component stack of a server: the monitoring stack, or the CI stack (each its own block of infra/vps/policy.yaml, components file, folder and verb). */
 export type StackName = "monitor" | "ci"
 
 const NAME = /^[a-z][a-z0-9-]*$/
@@ -93,12 +93,12 @@ const componentOf = (components: Readonly<Record<string, MonitorComponent>>, nam
     return component
 }
 
-/** The folder of a stack's files: ops/vps/monitor (or ops/vps/ci) beside its components file. */
-export const monitorDir = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): string => join(opsDir, posix.dirname(policy[kind].components))
+/** The folder of a stack's files: infra/vps/monitor (or infra/vps/ci) beside its components file. */
+export const monitorDir = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): string => join(infraDir, posix.dirname(policy[kind].components))
 
-/** Loads and validates the components file of a stack: ops/vps/monitor/components.yaml, or ops/vps/ci/components.yaml. */
-export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
-    const file = join(opsDir, policy[kind].components)
+/** Loads and validates the components file of a stack: infra/vps/monitor/components.yaml, or infra/vps/ci/components.yaml. */
+export const loadMonitorComponents = (policy: VpsPolicy, infraDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
+    const file = join(infraDir, policy[kind].components)
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
@@ -335,7 +335,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         }
     }
     const files: Record<string, string> = {}
-    const header = `# Written by \`starci vps ${kind} up\` (ops/vps/${kind}); a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps ${kind} up\`; a later edit is overwritten.\n`
     // The ingest of customer installs (monitor-ingest.ts): its gateway's and pipelines' files, its instance dashboards and alert rules.
     const ingest = kind === "monitor" ? renderIngest(dir, self.stack, on) : { files: {}, dashboards: [], alerts: [], apps: [] }
     Object.assign(files, ingest.files)
@@ -477,7 +477,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
               }
             : {}),
     }
-    files["stack.yml"] = `# Written by \`starci vps ${kind} up\` from ops/vps/${kind}/components.yaml: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
+    files["stack.yml"] = `# Written by \`starci vps ${kind} up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
     return { files, secrets: [...secrets], doors, alertBots: on(tokenHolder) ? facts.alertBots : [], filled }
 }
 
@@ -546,5 +546,5 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
 }
 
 /** The images of the selected components (of either stack), pinned by contexts/stack/pins.yaml. */
-export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], opsDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), opsDir)
+export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], infraDir: string): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), infraDir)

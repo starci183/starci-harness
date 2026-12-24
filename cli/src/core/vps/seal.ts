@@ -14,7 +14,7 @@ import type { VpsData, VpsScope } from "./shared.js"
 
 /**
  * `starci vps seal` and `starci vps deploy-key`: changes to a sealed member of an app environment whose rule names a managed server's own key
- * (ops/vps/recipients.yaml `servers.<id>.server`, the environment's `deploy.remote.serverRecipient`) and which no dev machine opens. Every value is
+ * (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml `servers.<id>.server`, the environment's `deploy.remote.serverRecipient`) and which no dev machine opens. Every value is
  * read, made and written ON that server, as root under its key (`/root/.config/sops/age/keys.txt`, made there by `starci app secret server-key`):
  * the member's ciphertext goes to the server on ssh's stdin, `sops set` changes it there, and only the new ciphertext, fingerprints and names come
  * back. The member file is then rewritten here, and the change lands through a lane like any sealed member.
@@ -79,8 +79,8 @@ export const memberShape = (text: string, file: string): { keys: string[]; recip
 
 /** The server's own recipient, which the member must be sealed to: else the server key cannot open it and nothing is sent. */
 export const requireServerRecipient = (scope: VpsScope, member: SealedMember): string => {
-    const recipient = serverRecipientOf(scope.server.id, scope.opsDir)
-    if (recipient === null) throw new Refusal("VPS_SEAL_NO_SERVER_KEY", `ops/vps/recipients.yaml names no key of ${scope.server.id} (servers.${scope.server.id}.server): run starci app secret server-key for an environment on it first`)
+    const recipient = serverRecipientOf(scope.server.id, scope.infraDir)
+    if (recipient === null) throw new Refusal("VPS_SEAL_NO_SERVER_KEY", `packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml names no key of ${scope.server.id} (servers.${scope.server.id}.server): run starci app secret server-key for an environment on it first`)
     if (!member.recipients.includes(recipient)) throw new Refusal("VPS_SEAL_NOT_SEALED_TO_SERVER", `${member.file} is not sealed to the key of ${scope.server.id} (${recipient}): its rule must name it, and the member be resealed, before the server can change it`)
     return recipient
 }

@@ -46,7 +46,7 @@ const telegramStatus = (config: ReturnType<typeof loadTelegram>): VerbResult<unk
  * reads the bot's updates once and stores the chat that wrote to it (the owner sends the bot a message first; `--chat` picks one
  * of several) in the host store, never in a repository; facts older than that moment are never sent. `status` reports the
  * channel without calling Telegram; `notify` sends every fact due once (the bridge does it every cycle); `bridge <run|status>`
- * runs the bridge as the host service or reports its liveness (core/connect/bridge.ts). The bot token (ops/telegram.yaml
+ * runs the bridge as the host service or reports its liveness (core/connect/bridge.ts). The bot token (.config.example/telegram.yaml
  * tokenVariable) is read by the secret loader, from the environment or the harness .config/secret.env, and refused TELEGRAM_NOT_CONFIGURED when
  * neither sets it.
  */

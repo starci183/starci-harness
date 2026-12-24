@@ -71,13 +71,26 @@ const presetSchema = z.object({
 
 const presetsFileSchema = z.object({ schema: z.literal("starci/check-presets"), presets: z.record(z.string(), presetSchema) })
 export type CheckPreset = z.infer<typeof presetSchema>
-export const locateOps = (): string => {
+/**
+ * The folders of the tree this CLI stands in that hold `name`: beside the CLI (the copy a published package carries), else beside cli/
+ * in a checkout. `declared`, when set, is tried first.
+ */
+const locate = (name: string, marker: string, declared: string | undefined, refusal: string): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
-    const candidates = [process.env.STARCI_OPS_DIR, join(packageRoot, "ops"), join(packageRoot, "..", "ops")].filter((path): path is string => path !== undefined)
-    const found = candidates.find((path) => existsSync(join(path, "checks.yaml")) && existsSync(join(path, "README.md")))
-    if (found === undefined) throw new Refusal("OPS_NOT_FOUND", `no ops/ folder with checks.yaml and README.md (looked in ${candidates.join(", ")})`)
+    const candidates = [declared, join(packageRoot, name), join(packageRoot, "..", name)].filter((path): path is string => path !== undefined && path !== "")
+    const found = candidates.find((path) => existsSync(join(path, marker)))
+    if (found === undefined) throw new Refusal(refusal, `no ${name}/ folder with ${marker} (looked in ${candidates.join(", ")})`)
     return found
 }
+
+/** The infra/ folder (roles.yaml, catalog/, host/, vps/): STARCI_INFRA_DIR, else the one of this CLI's tree. */
+export const locateInfra = (): string => locate("infra", "roles.yaml", process.env.STARCI_INFRA_DIR, "INFRA_NOT_FOUND")
+
+/** The ops/ folder (checks.yaml, uat.yaml, hotfix.yaml) of this CLI's tree. */
+export const locateOps = (): string => locate("ops", "checks.yaml", undefined, "OPS_NOT_FOUND")
+
+/** A tracked example of this CLI's tree, `.config.example/<name>`: the shipped default of a setting .config/ may override. */
+export const exampleFile = (name: string): string => join(locate(".config.example", name, undefined, "OPS_NOT_FOUND"), name)
 
 const invalid = (file: string, message: string): Refusal => new Refusal("OPS_INVALID", `${file} is invalid: ${message}`)
 

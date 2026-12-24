@@ -155,7 +155,7 @@ const aliases = z.array(z.strictObject({ domain: z.string().regex(DOMAIN), depre
 /** Every addon field; which ones an addon carries decides its kind (addonKind). */
 const addon = z.strictObject({
     on: z.union([z.string(), z.array(z.string())]).optional(),
-    /** The catalog entry the addon is (ops/host-config/catalog): its install, limits, domains, auth, health, backup and monitor wiring. */
+    /** The catalog entry the addon is (infra/catalog): its install, limits, domains, auth, health, backup and monitor wiring. */
     use: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/).optional(),
     /** A catalog addon that already runs on the host as this swarm service (`<stack>_<service>`): judged and routed, never deployed. */
     adopt: z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,120}$/).optional(),
@@ -586,7 +586,7 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
 export const COMPONENT_PORTS: Readonly<Record<string, number>> = { grafana: 3000, prometheus: 9090, alertmanager: 9093, loki: 3100, tempo: 3200, pyroscope: 4040, victoriametrics: 8428, ingest: 8080, gatus: 8080, glitchtip: 8000, opencost: 9090 }
 
 /** Who guards an exposed component the file does not say: Grafana its own login, the ingest gateway itself (it checks every push's token at
- * its app's verify URL, ops/vps/monitor/ingest.yaml; a basic-auth in front would refuse the installs' Bearer tokens), else the edge basic-auth. */
+ * its app's verify URL, infra/vps/monitor/ingest.yaml; a basic-auth in front would refuse the installs' Bearer tokens), else the edge basic-auth. */
 const defaultAuth = (componentName: string): "basic" | "app" | "public" => (componentName === "grafana" ? "app" : componentName === "ingest" ? "public" : "basic")
 
 /** The derived host names of an addon's exposed components: `<component>.<domain>`, with the port and who guards it. */

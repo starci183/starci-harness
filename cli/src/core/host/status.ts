@@ -25,17 +25,17 @@ export const describeMachine = (status: MachineStatus): string => {
     ].join("\n")
 }
 
-/** `starci host status [ids]`: every service of ops/host.yaml up, down or not installed, with its evidence; changes nothing. */
+/** `starci host status [ids]`: every service of infra/host/services.yaml up, down or not installed, with its evidence; changes nothing. */
 export const hostStatusVerb = defineVerb({
     path: ["host", "status"],
-    summary: "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
+    summary: "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of infra/host/services.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/host-status",
     flags: {
         ids: { kind: "rest", summary: "the services to report (default every service), or one host name whose host file exists" },
         ...HOST_FILE_FLAGS,
-        stack: { kind: "string", summary: "select a stack from ops/host.yaml (starci includes the native monitor when installed)" },
+        stack: { kind: "string", summary: "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)" },
         host: { kind: "string", summary: "a machine of settings.yaml: report each service its roles turn on (running, adopted, partial, missing, unsupported, unbuilt), its image drift and config drift (the files its deployer would write now against the server's, read-only) as findings, the gaps, and the endpoints of every served model in router order (`--json` data.endpoints, what the apps' ai-router reads)" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {

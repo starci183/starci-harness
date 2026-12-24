@@ -18,8 +18,8 @@ export interface CliCopy {
     readonly path?: string
 }
 
-/** The trees the built CLI reads or embeds: its sources, its ops, its policy, the contexts its search index is built from and the skills it ships. */
-const CLI_INPUTS = /^(?:cli|ops|policy|contexts|skills)\//u
+/** The trees the built CLI reads or embeds: its sources, its infra, its ops, its policy, the contexts its search index is built from and the skills it ships. */
+const CLI_INPUTS = /^(?:cli|infra|ops|policy|contexts|skills)\//u
 
 /** Whether a hotfix of `files` changes what the built CLI is. Pure. */
 export const cliCopyNeeded = (files: readonly string[]): boolean => files.some((file) => CLI_INPUTS.test(file.replaceAll("\\", "/")))
@@ -102,7 +102,7 @@ const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().spl
  */
 export const rebuildCliCopy = async (given: { readonly root: string; readonly dir: string; readonly sha: string; readonly files: readonly string[]; readonly say: (line: string) => void }, ports: CliCopyPorts = realCliCopyPorts): Promise<CliCopy> => {
     const { root, dir, sha, say } = given
-    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, ops/, policy/, contexts/, skills/)" }
+    if (!cliCopyNeeded(given.files)) return { state: "skipped", note: "the hotfix changes nothing the CLI is built from (cli/, infra/, ops/, policy/, contexts/, skills/)" }
     const copy = join(dir, cliCopyName(sha))
     try {
         if (!ports.built(copy)) {

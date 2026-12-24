@@ -24,7 +24,7 @@ custom script that repeats becomes a primitive in a lane.
 
 `starci` is `node <runtime root>/cli/dist/main.js`, run from the harness checkout (private `.config/vps/` holds the gitignored
 inventory `.config/vps/servers/<id>.yaml` + `.config/vps/servers/<id>.enc.yaml`, `.config/vps/<id>.yaml`, and
-`.config/vps/cloudflare.enc.yaml`; `ops/vps/server.example.yaml` is the tracked template).
+`.config/vps/cloudflare.enc.yaml`; `.config.example/vps/server.example.yaml` is the tracked template).
 
 ## The principle: coexist, never refuse
 
@@ -37,7 +37,7 @@ The goal is that the file's `verify` URLs answer 200.
 | command | does |
 |---|---|
 | `starci vps scan <id>` | the box's facts, read-only |
-| `starci vps doctor <id>` | the box judged against ops/vps.yaml, read-only |
+| `starci vps doctor <id>` | the box judged against infra/vps/policy.yaml, read-only |
 | `starci vps bootstrap <id>` | ops user, sshd, firewall ports, intrusion guard, Docker; adapts to what else is there |
 | `starci vps install docker <id>` | Docker, through bootstrap (it adopts an engine already there) |
 | `starci vps install edge <id> [--ip <addr>]` | Traefik on 80/443 (`vps edge up`), then its secondary address (`vps edge address`) |
@@ -70,7 +70,7 @@ The goal is that the file's `verify` URLs answer 200.
 `starci vps scan <id>` prints, read-only: the OS, a control panel, the non-Docker listeners on 80/443, the firewall with its open TCP
 ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys, and
 from the server file its ssh port, ingress mode and edge address with the Docker pin. `starci vps doctor <id>` judges the same box
-against ops/vps.yaml when you need a verdict.
+against infra/vps/policy.yaml when you need a verdict.
 
 ## 3. Facts to primitives
 

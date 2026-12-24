@@ -1,4 +1,4 @@
-// The addon catalog (ops/host-config/catalog) and a host file that uses it: every entry loads, every pin resolves to a digest, every alert an
+// The addon catalog (infra/catalog) and a host file that uses it: every entry loads, every pin resolves to a digest, every alert an
 // entry names is a rule of the monitoring stack; `use:` parses into the entry's kind and the category's active tool; a broken use is refused
 // with its typed code; the plan renders a stack entry, holds an unsealed one as needs-seal with its seal command, adopts an adopted one, and
 // prints the budget per category; the edge routes each tool host, a door in h2c and the active tool's aliases; no secret value is rendered.
@@ -16,11 +16,11 @@ import type { Observed, ObservedService } from "./probe.js"
 import { catalogStack, helmChart, sealsOf, secretLines, stackStep } from "./providers/catalog.js"
 import { HostConfigError, parseHostConfig } from "./schema.js"
 import type { HostConfig } from "./schema.js"
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 
 const catalog = defaultCatalog()
-const opsDir = locateOps()
-const pinned = hostImages(opsDir, catalog)
+const infraDir = locateInfra()
+const pinned = hostImages(infraDir, catalog)
 const images: Images = { ...pinned }
 
 const HOST = `host: cat-1
@@ -144,10 +144,10 @@ void test("every alert an entry names is a rule of the monitoring stack (alerts.
             Object.values(record).forEach(collect)
         }
     }
-    collect(parse(readFileSync(join(opsDir, "vps", "monitor", "alerts.yml"), "utf8")))
-    collect(parse(readFileSync(join(opsDir, "vps", "monitor", "components.yaml"), "utf8")))
+    collect(parse(readFileSync(join(infraDir, "vps", "monitor", "alerts.yml"), "utf8")))
+    collect(parse(readFileSync(join(infraDir, "vps", "monitor", "components.yaml"), "utf8")))
     for (const entryValue of Object.values(catalog.entries)) for (const alert of entryValue.monitor.alerts) assert.ok(rules.has(alert), `${entryValue.id} names ${alert}`)
-    const dashboards = parse(readFileSync(join(opsDir, "vps", "monitor", "components.yaml"), "utf8")) as { components: Record<string, { dashboards?: string[] }> }
+    const dashboards = parse(readFileSync(join(infraDir, "vps", "monitor", "components.yaml"), "utf8")) as { components: Record<string, { dashboards?: string[] }> }
     assert.ok(dashboards.components.grafana?.dashboards?.includes("grafana/dashboards/deployments.json"))
 })
 

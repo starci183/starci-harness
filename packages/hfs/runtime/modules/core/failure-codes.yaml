@@ -4624,11 +4624,11 @@ HFS_MASTER_PLAN_MISSING:
 HFS_SOPS_RECIPIENTS:
   title: "Each environment's .sops.yaml rule names exactly its recipient set"
   title_vi: "Rule .sops.yaml của một môi trường không đúng bộ recipient"
-  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (R451, PROJECT-STACKS-5): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới cùng khóa backup của server đó, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong ops/vps/recipients.yaml là identity riêng của app, không được phép."
+  meaning_vi: "Rule mà sops dùng cho member của một môi trường không nêu đúng bộ recipient của policy (R451, PROJECT-STACKS-5): dev chỉ có recipient của harness (`age173qf…`); staging và production có đúng khóa của VPS mà môi trường deploy tới cùng khóa backup của server đó, và không bao giờ có khóa harness. Một recipient không phải khóa nào được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml là identity riêng của app, không được phép."
   causes_vi:
     - "`starci app secret init` đã sinh một identity riêng cho app."
     - "Rule staging hoặc production còn khóa harness hoặc khóa owner cũ."
-    - "Mức độ là dữ liệu: khi `enforce` của ops/vps/recipients.yaml (hoặc của server) còn false, mọi phát hiện R451 chỉ là cảnh báo ở mọi env; khi true thì là lỗi, `--env local` chỉ liệt kê, `--env prod` chặn."
+    - "Mức độ là dữ liệu: khi `enforce` của packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml (hoặc của server) còn false, mọi phát hiện R451 chỉ là cảnh báo ở mọi env; khi true thì là lỗi, `--env local` chỉ liệt kê, `--env prod` chặn."
   nextStep_vi: "Dev: `starci app secret recipients --env dev --add <harness> --remove <khóa riêng> --execute`, rồi seal lại từng member. Staging/production: ghi rule `age: <khóa server>,<khóa backup>` và reseal member TRÊN server bằng khóa server (sops updatekeys, không ghi plaintext ra đĩa); máy dev chỉ giữ nửa public."
   kind: check-finding
   localOnly: true
@@ -4646,12 +4646,12 @@ HFS_SOPS_IDENTITY_MISMATCH:
 HFS_SOPS_RECIPIENT_UNDECLARED:
   title: "An environment's recipient set resolves to declared public keys"
   title_vi: "Bộ recipient của một môi trường chưa xác định được"
-  meaning_vi: "Môi trường cần khóa server và khóa backup (R451), nhưng nó chưa ghi `deploy.remote.serverRecipient`, server đó chưa được khai trong ops/vps/recipients.yaml, hoặc khóa backup của server chưa được tạo."
+  meaning_vi: "Môi trường cần khóa server và khóa backup (R451), nhưng nó chưa ghi `deploy.remote.serverRecipient`, server đó chưa được khai trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml, hoặc khóa backup của server chưa được tạo."
   causes_vi:
     - "Môi trường production chưa chạy `starci app secret server-key --env <env> --execute`."
     - "Khóa backup của VPS chưa được tạo (lane backup-key và break-glass GitHub)."
     - "Cảnh báo khi `enforce` còn false; khi true, `--env local` chỉ liệt kê, `--env prod` chặn."
-  nextStep_vi: "Tạo khóa server bằng `starci app secret server-key --env <env> --execute`, khai server và khóa backup (chỉ nửa public) trong ops/vps/recipients.yaml của harness, rồi bump @starci/hfs."
+  nextStep_vi: "Tạo khóa server bằng `starci app secret server-key --env <env> --execute`, khai server và khóa backup (chỉ nửa public) trong packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml của harness, rồi bump @starci/hfs."
   kind: check-finding
   localOnly: true
 

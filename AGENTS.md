@@ -4,7 +4,7 @@ Before planning, reading source or running a verb, read [contexts/README.md](con
 what to read for your task, where state lives, how a project is found and the hard rules.
 
 This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`. Tracked policy and
-templates live in `ops/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
+templates live in `infra/`, `ops/` and `.config.example/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
 disposable runtime state lives in `.runtime/` (git-ignored), never in a product repository ([contexts/harness/state.md](contexts/harness/state.md)).
 When you delegate or change directory, pass this checkout's path and the project root on explicitly.
 

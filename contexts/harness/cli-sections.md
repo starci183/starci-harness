@@ -24,7 +24,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
     - Package sources · `cli/README.md#package-sources` · 2 KB — An app pins npm versions of its `@starci` packages in committed files, and the lockfile resolves every one from npm.
       - CI verdict and publication · `cli/README.md#ci-verdict-and-publication` · 4 KB — `check ci` (`core/check/ci.ts`) reads a commit's verdict from `gh run list --commit <sha>` and from the runs of `publish.yml` named `publish <sha>` (GitHub files a `workflow_run` ...
       - A local registry · `cli/README.md#a-local-registry` · 7 KB — `starci npm publish-local` publishes a package edit to an npm registry on this machine and `starci npm install-local` installs it into an app like npm, with no worktree of the ...
-    - The host · `cli/README.md#the-host` · 6 KB — ops/host.yaml declares each service, its check, startup and installation procedure.
+    - The host · `cli/README.md#the-host` · 6 KB — infra/host/services.yaml declares each service, its check, startup and installation procedure.
     - Roles and machines · `cli/README.md#roles-and-machines` · 3 KB — `starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths.
     - Host secrets · `cli/README.md#host-secrets` · 3 KB — `core/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the process environment, else from `.config/secret.env` at the harness root ...
-    - Telegram release alerts · `cli/README.md#telegram-release-alerts` · 1 KB — The Telegram bridge uses ops/telegram.yaml for release failure alerts.
+    - Telegram release alerts · `cli/README.md#telegram-release-alerts` · 1 KB — The Telegram bridge uses .config.example/telegram.yaml for release failure alerts.

@@ -14,7 +14,7 @@ Act only within the owner's recorded scope. Selecting this skill grants no addit
 ## Resolve once, carry everywhere
 
 - **Runtime root**: the harness checkout that holds this skill, two folders up from this file (it holds
-  `cli/`, `ops/`, `policy/`, `contexts/`). Shared policy and templates live in `ops/` (git-tracked); installation-private
+  `cli/`, `infra/`, `ops/`, `policy/`, `contexts/`). Shared policy and templates live in `infra/`, `ops/` and `.config.example/` (git-tracked); installation-private
   overrides for the defaults in `.config.example/`, settings and sealed envelopes live in `<runtime root>/.config/` (git-ignored: `settings.yaml`, `vps/<id>.yaml`,
   `vps/servers/<id>.yaml`, `vps/servers/<id>.enc.yaml`, `vps/cloudflare.enc.yaml`); disposable runtime state lives in
   `<runtime root>/.runtime/` (git-ignored: `machine.sqlite`, `projects/<ledger_id>/`, caches, locks, logs).

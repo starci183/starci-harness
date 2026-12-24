@@ -35,11 +35,11 @@ secretKeys:
   - TELEGRAM_BOT_TOKEN
   - OPENROUTER_API_KEY
   - SOPS_AGE_KEY
-  # The shared SonarQube group of ops/host.yaml (sonar-postgres, sonar, sonar-bootstrap, sonar-tunnel): `host up` hands them to the compose process alone.
+  # The shared SonarQube group of infra/host/services.yaml (sonar-postgres, sonar, sonar-bootstrap, sonar-tunnel): `host up` hands them to the compose process alone.
   - SONARQUBE_DB_PASSWORD
   - SONARQUBE_ADMIN_PASSWORD
   - CLOUDFLARE_TUNNEL_TOKEN
-  # The host embeddings door of ops/host.yaml (embeddings-gate, embeddings-tunnel): the bearer token apps send, and the run token of
+  # The host embeddings door of infra/host/services.yaml (embeddings-gate, embeddings-tunnel): the bearer token apps send, and the run token of
   # the locally managed tunnel starci-host-services. An app receives the bearer token through `app secret set ... --from-host EMBEDDINGS_API_KEY`.
   - EMBEDDINGS_API_KEY
   - HOST_SERVICES_TUNNEL_TOKEN
@@ -53,9 +53,9 @@ refusedPaths:
   - name: private-config
     glob: ".config/**"
   - name: vps-inventory
-    glob: "ops/vps/servers/**"
+    glob: "infra/vps/servers/**"
   - name: vps-inventory
-    glob: "ops/vps/**/*.enc.yaml"
+    glob: "infra/vps/**/*.enc.yaml"
 # Key names refused anywhere, a sealed envelope included (its keys are plaintext): a regex source matched against a whole key name
 # followed by `:` or `=`, any case. A server is reached by key only (contexts/harness/managed-vps.md), so a password key such as
 # VPS_PASSWORD or ROOT_PASSWORD names a credential nothing keeps. A key whose value is a reference to a secret, never the secret (a

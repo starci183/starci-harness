@@ -11,7 +11,7 @@ not on npm yet whose own jobs were green, from the tarballs those jobs packed, a
 bumped version is the act of publishing: coded is usable, and publishing is CI's ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20 owns the jobs, which
 checks gate each, the refusals, the fallback and the secret). A failed publish makes its commit red for `starci check ci`; the next push
 publishes whatever is still missing. publish.yml's back-merge job then brings main back into dev. A failed train, publish or back-merge reaches
-the owner's channel as a failure to fix (ops/telegram.yaml `release`). Which suites each
+the owner's channel as a failure to fix (.config.example/telegram.yaml `release`). Which suites each
 profile's CI runs is `ci` of [policy/quality.yaml](../../policy/quality.yaml); the workflows are
 [.github/workflows/ci.yml](../../.github/workflows/ci.yml) and publish.yml.
 

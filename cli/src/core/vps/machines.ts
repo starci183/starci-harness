@@ -7,7 +7,7 @@ import { BACKUP_SERVICE } from "../services/backup-pull.js"
 import { backupSummary } from "../host/backup.js"
 import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../services/machines.js"
 import type { Machine, MachinesRead } from "../services/machines.js"
-import { inventoryDir, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
+import { inventoryDir, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
@@ -109,13 +109,13 @@ export interface RegisterInput extends LoginFlags {
  * inventory file of the same name when it exists and no --host is given), and its roles. A name settings.yaml holds is refused (`vps set`
  * changes it); `local` is this host, registered already.
  */
-export const registerMachine = (input: RegisterInput, opsDir: string = locateFleetOps()): { readonly data: VpsData; readonly lines: string[] } => {
+export const registerMachine = (input: RegisterInput, infraDir: string = locateFleetInfra()): { readonly data: VpsData; readonly lines: string[] } => {
     if (!MACHINE_NAME.test(input.name)) throw new UsageError(`${input.name} is no machine name (lower-case letters, digits and dashes, 2 to 32 long)`)
-    const catalog = loadHostRoles(opsDir)
+    const catalog = loadHostRoles(infraDir)
     const read = readMachines()
     if (input.name === LOCAL && read.doc.machines[LOCAL] === undefined && input.host !== undefined) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host; it needs no address (`starci vps set local --roles ...` changes its roles)")
     if (read.doc.machines[input.name] !== undefined) throw new Refusal("HOST_MACHINE_EXISTS", `${input.name} is in settings.yaml already; \`starci vps set ${input.name} --roles ...\` changes it, \`starci vps remove ${input.name}\` forgets it`)
-    const policy = loadVpsPolicy(opsDir)
+    const policy = loadVpsPolicy(infraDir)
     const inventoryFile = join(inventoryDir(policy), `${input.name}.yaml`)
     const importFile = input.import ?? (input.host === undefined && existsSync(inventoryFile) ? inventoryFile : undefined)
     const imported = importFile === undefined ? {} : importedFields(parse(readFileSync(importFile, "utf8")), importFile)
@@ -136,7 +136,7 @@ const NAME_FLAG = { kind: "string", summary: "the machine's name in settings.yam
 /** `starci vps show <name>`: one machine of settings.yaml with the services its roles turn on; reads only the file. */
 export const vpsShowVerb = defineVerb({
     path: ["vps", "show"],
-    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
+    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (infra/roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/vps-show",
@@ -180,7 +180,7 @@ export const vpsSetVerb = defineVerb({
         user: { kind: "string", summary: "the login user" },
         port: { kind: "string", summary: "its ssh port" },
         "ssh-key": { kind: "string", summary: "the private key file ssh logs in with (the path is kept, never the key)" },
-        setting: { kind: "list", summary: "<role>.<service>.<key>=<value>, repeatable: a service setting of ops/host-roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it" },
+        setting: { kind: "list", summary: "<role>.<service>.<key>=<value>, repeatable: a service setting of infra/roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it" },
     },
     run: (_context, flags): Promise<VerbResult<VpsData>> => {
         const catalog = loadHostRoles()

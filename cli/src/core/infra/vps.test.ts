@@ -1,4 +1,4 @@
-// The managed-VPS seams without a server or the network: ops/vps.yaml and the example server load and validate, the dry-run
+// The managed-VPS seams without a server or the network: infra/vps/policy.yaml and the example server load and validate, the dry-run
 // planners give idempotent steps that hold no secret, the probes are judged from fixed output, the Cloudflare planning is pure and
 // its http seam keeps the token in the header, and the secret scan refuses a tracked server file and a password key.
 import assert from "node:assert/strict"
@@ -21,25 +21,25 @@ import { placementIds } from "./placement-files.js"
 import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const pins = resolvePins(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
-const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(opsDir, "vps"))
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const pins = resolvePins(policy, infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
+const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(infraDir, "vps"))
 
 const variant = (patch: Record<string, unknown>): ManagedServer => {
     const raw = { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ...patch }
-    return parseServer(policy, raw, exampleFile, join(opsDir, "vps"))
+    return parseServer(policy, raw, exampleFile, join(infraDir, "vps"))
 }
 
-void test("ops/vps.yaml loads, holds no host, and its pins resolve to digests and an exact engine version", () => {
+void test("infra/vps/policy.yaml loads, holds no host, and its pins resolve to digests and an exact engine version", () => {
     assert.equal(policy.ingress.domain, "starci.org")
     assert.match(pins.uiServer, /^portainer\/portainer-ce:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.uiAgent, /^portainer\/agent:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.connector, /^cloudflare\/cloudflared:[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.edge, /^traefik:v[\d.]+@sha256:[0-9a-f]{64}$/)
     assert.match(pins.docker, /^\d+\.\d+\.\d+$/)
-    const text = readFileSync(join(opsDir, "vps.yaml"), "utf8")
+    const text = readFileSync(join(infraDir, "vps", "policy.yaml"), "utf8")
     assert.doesNotMatch(text, /\b(?:\d{1,3}\.){3}\d{1,3}\b/, "no IP address in the tracked policy")
 })
 
@@ -48,7 +48,7 @@ void test("the example server validates; a bad id, an unknown os and a file name
     assert.equal(example.firewallKind, "ufw")
     assert.equal(example.ingressMode, "tunnel")
     assert.throws(() => variant({ id: "Bad_Id" }), /VPS_SERVER_INVALID|invalid/)
-    assert.throws(() => variant({ os: "windows" }), /no OS ops\/vps.yaml osFamilies knows/)
+    assert.throws(() => variant({ os: "windows" }), /no OS infra\/vps\/policy.yaml osFamilies knows/)
     assert.throws(() => parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as object), id: "other" }, exampleFile, "."), /named after its id/)
     assert.equal(variant({ os: "almalinux" }).firewallKind, "firewalld")
     assert.equal(variant({ firewall: "csf" }).firewallKind, "csf")
@@ -357,12 +357,12 @@ void test("the secret scan refuses a tracked server file and a password key anyw
         [
             ...new Set(
                 refusedPathHits(
-                    [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml", "ops/vps/server.example.yaml", "ops/vps.yaml"],
+                    [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "infra/vps/servers/a1.yaml", "infra/vps/servers/a1.enc.yaml", "infra/vps/cloudflare.enc.yaml", ".config.example/vps/server.example.yaml", "infra/vps/policy.yaml"],
                     rules,
                 ).map((hit) => hit.file),
             ),
         ],
-        [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml"],
+        [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "infra/vps/servers/a1.yaml", "infra/vps/servers/a1.enc.yaml", "infra/vps/cloudflare.enc.yaml"],
     )
     const key = ["VPS", "PASSWORD"].join("_")
     assert.deepEqual(refusedKeyFindings(`${key}: x`, rules), ["server-password-key"])
@@ -378,8 +378,8 @@ void test("the secret scan refuses a tracked server file and a password key anyw
     assert.deepEqual(refusedKeyFindings(`  secrets: {a: {generate: hex32}, ${dockerSecret}: hunter2hunter2}`, rules), ["server-password-key"])
     // An assigned secret whose value is a file:// reference names the file the service reads, never the credential.
     const secretKey = ["AUTHENTIK", "SECRET", "KEY"].join("_")
-    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "file:///run/secrets/secret-key"`), [])
-    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "q8Zr2Lw0Vt5Kp1Xn"`), ["assigned-secret"])
+    assert.deepEqual(lineFindings("infra/catalog/auth.yaml", `${secretKey}: "file:///run/secrets/secret-key"`), [])
+    assert.deepEqual(lineFindings("infra/catalog/auth.yaml", `${secretKey}: "q8Zr2Lw0Vt5Kp1Xn"`), ["assigned-secret"])
     const envelope = ["+++ b/x.enc.yaml", "@@ -0,0 +1,2 @@", `+${key}: ENC[AES256_GCM,data:abc,type:str]`, "+sops: {}"].join("\n")
     assert.deepEqual(
         scanDiff(envelope, [], () => `${key}: ENC[AES256_GCM,data:abc]\nsops: {}\n`, rules).map((hit) => hit.pattern),

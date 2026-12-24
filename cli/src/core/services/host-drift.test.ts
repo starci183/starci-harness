@@ -19,9 +19,9 @@ import type { DesiredFile } from "../infra/drift.js"
 import { loadMonitorComponents, monitorDesiredFiles, monitorDir, monitorImages, renderMonitor, selectComponents } from "../infra/monitor.js"
 import { loadVpsPolicy } from "../infra/policy.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const catalog = loadHostRoles(opsDir)
-const policy = loadVpsPolicy(opsDir)
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const catalog = loadHostRoles(infraDir)
+const policy = loadVpsPolicy(infraDir)
 
 const remote = (id: string): Placement => {
     const placement = placementOf(catalog, id, "remote")
@@ -39,8 +39,8 @@ const boxScope = (t: { after: (fn: () => void) => void }): MachineScope => {
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(dir, { recursive: true, force: true })
     })
-    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,monitor,edge" }, opsDir)
-    return machineScope("box-1", opsDir)
+    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "app-host,monitor,edge" }, infraDir)
+    return machineScope("box-1", infraDir)
 }
 
 /** The server's Docker: every monitor component of the box at its pin, 1/1; Portainer and Traefik under other names (adopted), Traefik off its pin. */
@@ -49,7 +49,7 @@ const observedBox = (scope: MachineScope): ReturnType<typeof readObserved> => {
     for (const id of scope.services) {
         const placement = remote(id)
         if (placement.via !== "vps-monitor") continue
-        const images = placementImages(placement, opsDir)
+        const images = placementImages(placement, infraDir)
         placement.components.forEach((component, index) => lines.push(`svc starci-monitor_${component}|1/1|${images[index] ?? ""}`))
     }
     lines.push(`svc proxy_traefik|1/1|traefik:v3.1.0@sha256:${"a".repeat(64)}`, "ctr portainer|portainer/portainer-ce:2.33.8|")
@@ -58,14 +58,14 @@ const observedBox = (scope: MachineScope): ReturnType<typeof readObserved> => {
 
 const judged = (scope: MachineScope): ServiceState[] => {
     const seen = observedBox(scope)
-    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), opsDir), seen, new Set()))
+    return scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), infraDir), seen, new Set()))
 }
 
 /** The monitor files `vps monitor up` renders for the default components (the files its `cmp -s` compares before it redeploys). */
 const monitorFiles = (): DesiredFile[] => {
-    const components = loadMonitorComponents(policy, opsDir)
+    const components = loadMonitorComponents(policy, infraDir)
     const selected = selectComponents(components)
-    const render = renderMonitor(policy, monitorDir(policy, opsDir), components, selected, monitorImages(components, selected, opsDir), { target: { kind: "local" }, alertBots: [] })
+    const render = renderMonitor(policy, monitorDir(policy, infraDir), components, selected, monitorImages(components, selected, infraDir), { target: { kind: "local" }, alertBots: [] })
     return monitorDesiredFiles(render, "/opt/starci/monitor")
 }
 

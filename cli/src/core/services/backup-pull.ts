@@ -8,7 +8,7 @@ import { Refusal } from "../../shared/errors.js"
 import type { SettingValue } from "./host-roles.js"
 
 /**
- * The service `backup.pull` of ops/host-roles.yaml: copies the newest age-encrypted database dump of each named app from its registry repository
+ * The service `backup.pull` of infra/roles.yaml: copies the newest age-encrypted database dump of each named app from its registry repository
  * to a folder of this machine (contexts/harness/managed-vps.md "Backup copies"). A dump is an OCI artifact tagged with its UTC time; the manifest and the file
  * are held to their sha256 digests before a copy counts, and only a verified copy lets older ones go. The copy stays encrypted: nothing here
  * decrypts, names or asks for the key that opens it.

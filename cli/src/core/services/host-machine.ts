@@ -8,7 +8,7 @@ import type { HostRoles, Placement, ServedModel, Site } from "./host-roles.js"
 import { sharedStateBase } from "../../shared/state/ledger.js"
 import { allMachines, LOCAL, machineNamed, readMachines, siteOf } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
-import { locateFleetOps } from "../infra/policy.js"
+import { locateFleetInfra } from "../infra/policy.js"
 import type { RunnerObservation } from "../infra/runner.js"
 import { shellQuote } from "../infra/ssh.js"
 
@@ -24,19 +24,19 @@ export interface MachineScope {
     readonly machine: Machine
     readonly site: Site
     readonly catalog: HostRoles
-    readonly opsDir: string
+    readonly infraDir: string
     readonly services: readonly string[]
     readonly read: MachinesRead
     readonly machines: Readonly<Record<string, Machine>>
 }
 
 /** Resolves a machine of settings.yaml (`local` always) with the services its roles turn on. */
-export const machineScope = (name: string, opsDir: string = locateFleetOps(), read: MachinesRead = readMachines()): MachineScope => {
-    const catalog = loadHostRoles(opsDir)
+export const machineScope = (name: string, infraDir: string = locateFleetInfra(), read: MachinesRead = readMachines()): MachineScope => {
+    const catalog = loadHostRoles(infraDir)
     const machines = allMachines(read, catalog.local)
     const machine = machineNamed(machines, name)
     validateChoice(catalog, machine, name)
-    return { name, machine, site: siteOf(name), catalog, opsDir, services: machineServices(catalog, machine), read, machines }
+    return { name, machine, site: siteOf(name), catalog, infraDir, services: machineServices(catalog, machine), read, machines }
 }
 
 /** What a server's Docker runs, as one read-only probe prints it. */
@@ -134,7 +134,7 @@ export const judgeRemote = (id: string, summary: string, placement: Placement, i
         ...observed.containers.filter((container) => repos.has(imageRepository(container.image)) && !observed.services.some((service) => container.name.startsWith(`${service.name}.`))).map((container) => ({ as: container.name, image: container.image, replicas: null })),
     ]
     if (elsewhere.length > 0) return { ...base, state: "adopted", evidence: `runs as ${elsewhere.map((item) => item.as).join(", ")} (not ${placement.stack}): adopted, recorded and checked, never redeployed or restarted`, found: elsewhere, drift: driftOf(images, elsewhere), configDrift: [] }
-    if (placement.via === "host-compose" && !registry.has(placement.project)) return { ...base, state: "unbuilt", evidence: `its definition (ops/${placement.dir}) and its host-compose adapter are not built yet (HOST_SERVICE_UNBUILT); nothing is deployed for it`, found: [], drift: [], configDrift: [] }
+    if (placement.via === "host-compose" && !registry.has(placement.project)) return { ...base, state: "unbuilt", evidence: `its definition (infra/${placement.dir}) and its host-compose adapter are not built yet (HOST_SERVICE_UNBUILT); nothing is deployed for it`, found: [], drift: [], configDrift: [] }
     return { ...base, state: "missing", evidence: `no ${placement.kind === "swarm-stack" ? "stack" : "compose project"} ${placement.stack} and nothing runs ${[...repos].join(" or ") || "it"}`, found: [], drift: [], configDrift: [] }
 }
 
@@ -143,7 +143,7 @@ export const unsupported = (catalog: HostRoles, id: string, site: Site): Service
     id,
     summary: roleService(catalog, id).summary,
     state: "unsupported",
-    evidence: `ops/host-roles.yaml gives ${id} no on.${site} placement (HOST_SERVICE_UNSUPPORTED): turn it off on this machine with \`starci vps set <name> --roles -${id}\``,
+    evidence: `infra/roles.yaml gives ${id} no on.${site} placement (HOST_SERVICE_UNSUPPORTED): turn it off on this machine with \`starci vps set <name> --roles -${id}\``,
     kind: null,
     via: null,
     found: [],
@@ -154,9 +154,9 @@ export const unsupported = (catalog: HostRoles, id: string, site: Site): Service
 })
 
 /** The pinned images of a placement, or none when a pin cannot be read (the judgement still runs; the refusal comes at deploy). */
-export const imagesOf = (placement: Placement, opsDir: string): string[] => {
+export const imagesOf = (placement: Placement, infraDir: string): string[] => {
     try {
-        return placementImages(placement, opsDir)
+        return placementImages(placement, infraDir)
     } catch {
         return []
     }
@@ -201,8 +201,8 @@ const deployOf = (placement: Placement): string => {
     if (placement.via === "vps-ui") return "starci vps ui up <name> --execute"
     if (placement.via === "vps-edge") return "starci vps edge up <name> --execute"
     if (placement.via === "host-schedule") return `register the job ${placement.schedule.name} with this machine's scheduler`
-    if (placement.via === "gh-runners") return "the runners' deployer (ops/vps.yaml runner, the machine's ci.gh-runners settings: a token per repository read with gh, on stdin only)"
-    return `the ${placement.project} host-compose adapter (ops/${placement.dir})`
+    if (placement.via === "gh-runners") return "the runners' deployer (infra/vps/policy.yaml runner, the machine's ci.gh-runners settings: a token per repository read with gh, on stdin only)"
+    return `the ${placement.project} host-compose adapter (infra/${placement.dir})`
 }
 
 /** How an update that never turns healthy is rolled back: each Swarm service of the stack to its previous spec; a compose project keeps no previous version. */

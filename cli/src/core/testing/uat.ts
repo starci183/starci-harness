@@ -26,7 +26,7 @@ const uatSchema = z.object({
 /** ops/uat.yaml, validated: the pinned Playwright image and the bounds of one run. */
 export type UatConfig = z.infer<typeof uatSchema>
 
-/** Loads and validates ops/uat.yaml from the ops folder (STARCI_OPS_DIR honoured). */
+/** Loads and validates ops/uat.yaml from the ops folder. */
 export const loadUat = (dir: string = locateOps()): UatConfig => {
     const file = join(dir, "uat.yaml")
     let raw: unknown

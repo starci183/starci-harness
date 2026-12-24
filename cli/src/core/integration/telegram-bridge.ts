@@ -27,7 +27,7 @@ const repositoryProjects = async (): Promise<{ readonly repo: string; readonly p
     return found.flat()
 }
 
-/** The failed runs of the automatic release workflows (ops/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
+/** The failed runs of the automatic release workflows (.config.example/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
 const releaseNotices = async (since: string, config: TelegramConfig): Promise<Notice[]> => {
     if (!config.notices.includes("release")) return []
     const repositories = await repositoryProjects()

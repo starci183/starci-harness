@@ -4,8 +4,8 @@
 
 The harness stores policy, configuration and runtime state in separate directories.
 
-- **`ops/`** (git-tracked) holds shared policy, catalogs, and templates (`ops/*.yaml`, `ops/vps/server.example.yaml`,
-  `ops/host/stack/`, `ops/vps/{monitor,ci,services}/`). No installation-private setting or sealed envelope lives here.
+- **`infra/`, `ops/` and `.config.example/`** (git-tracked) hold shared policy, catalogs, and templates (`infra/`, `ops/*.yaml`,
+  `.config.example/vps/server.example.yaml`). No installation-private setting or sealed envelope lives here.
 - **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `heavy.yaml`, `slots.yaml`
   and `retention.yaml`. The CLI loads each default and then applies the matching
   private file when present. Nested mappings merge by key. A local list replaces the entire default list

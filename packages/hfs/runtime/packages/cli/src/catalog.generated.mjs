@@ -1136,7 +1136,7 @@ export const CATALOG = {
     "host": {
       "verbs": {
         "status": {
-          "summary": "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
+          "summary": "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of infra/host/services.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
           "flags": [
             {
               "name": "dir",
@@ -1151,7 +1151,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
+              "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1225,7 +1225,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "catalog": {
-          "summary": "`catalog list`: the addon catalog (ops/host-config/catalog: 13 categories, each tool's platforms, install, pinned version, limits and UI host); `catalog test --id <id> | --all`: deploy entries with what they require into a throwaway docker:dind (swarm, docker) or rancher/k3s (k3s) sandbox on this machine's docker, judge them running, and remove the sandbox; never a real host",
+          "summary": "`catalog list`: the addon catalog (infra/catalog: 13 categories, each tool's platforms, install, pinned version, limits and UI host); `catalog test --id <id> | --all`: deploy entries with what they require into a throwaway docker:dind (swarm, docker) or rancher/k3s (k3s) sandbox on this machine's docker, judge them running, and remove the sandbox; never a real host",
           "flags": [
             {
               "name": "id",
@@ -1277,12 +1277,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "up": {
-          "summary": "start the host services of ops/host.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (ops/host-roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
+          "summary": "start the host services of infra/host/services.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (infra/roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
           "flags": [
             {
               "name": "stack",
               "type": "string",
-              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
+              "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1310,12 +1310,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "down": {
-          "summary": "stop the named host services of ops/host.yaml (and what requires them) that declare a stop; data and volumes are never removed",
+          "summary": "stop the named host services of infra/host/services.yaml (and what requires them) that declare a stop; data and volumes are never removed",
           "flags": [
             {
               "name": "stack",
               "type": "string",
-              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
+              "summary": "select a stack from infra/host/services.yaml (starci includes the native monitor when installed)"
             }
           ],
           "positional": [
@@ -1363,7 +1363,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "uninstall": {
-          "summary": "remove the schedules and launchers of the host services; StarCi tasks ops/host.yaml does not declare are never touched",
+          "summary": "remove the schedules and launchers of the host services; StarCi tasks infra/host/services.yaml does not declare are never touched",
           "flags": [
             {
               "name": "execute",
@@ -1467,7 +1467,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "doctor": {
-          "summary": "judge one managed server against ops/vps.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
+          "summary": "judge one managed server against infra/vps/policy.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
           "flags": [],
           "positional": [
             {
@@ -1479,7 +1479,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "add": {
-          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (infra/roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
           "flags": [
             {
               "name": "host",
@@ -1577,7 +1577,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "show": {
-          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
+          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (infra/roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
           "flags": [],
           "positional": [
             {
@@ -1619,7 +1619,7 @@ export const CATALOG = {
             {
               "name": "setting",
               "type": "list",
-              "summary": "<role>.<service>.<key>=<value>, repeatable: a service setting of ops/host-roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it"
+              "summary": "<role>.<service>.<key>=<value>, repeatable: a service setting of infra/roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it"
             }
           ],
           "positional": [
@@ -1644,7 +1644,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "bootstrap": {
-          "summary": "bring a managed server to ops/vps.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
+          "summary": "bring a managed server to infra/vps/policy.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
           "flags": [
             {
               "name": "execute",
@@ -1798,7 +1798,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds before ssh is killed (default ops/vps.yaml ssh.commandTimeoutSeconds, at most 3600)"
+              "summary": "seconds before ssh is killed (default infra/vps/policy.yaml ssh.commandTimeoutSeconds, at most 3600)"
             },
             {
               "name": "execute",
@@ -1816,7 +1816,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "swarm": {
-          "summary": "`swarm init <id>`: make a managed server a one-manager Docker swarm advertised on its address, with the shared overlay network of ops/vps.yaml; a dry run until --execute, idempotent",
+          "summary": "`swarm init <id>`: make a managed server a one-manager Docker swarm advertised on its address, with the shared overlay network of infra/vps/policy.yaml; a dry run until --execute, idempotent",
           "flags": [
             {
               "name": "execute",
@@ -1922,7 +1922,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "edge": {
-          "summary": "`edge up <id>`: deploy Traefik as the swarm stack of ops/vps.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
+          "summary": "`edge up <id>`: deploy Traefik as the swarm stack of infra/vps/policy.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
           "flags": [
             {
               "name": "execute",
@@ -1950,7 +1950,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "monitor": {
-          "summary": "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (ops/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
+          "summary": "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (infra/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
           "flags": [
             {
               "name": "local",
@@ -1993,7 +1993,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ci": {
-          "summary": "`ci up <id>` (or `up --local`): deploy the CI stack of a managed server that hosts the role ci (ops/vps/ci/components.yaml: a shared Jenkins controller configured as code, its plugins pinned, no Docker socket, behind the server's door with its own sealed admin password), a stack of its own (starci-ci) beside the monitoring stack, digests pinned, with its memory budget; a dry run until --execute",
+          "summary": "`ci up <id>` (or `up --local`): deploy the CI stack of a managed server that hosts the role ci (infra/vps/ci/components.yaml: a shared Jenkins controller configured as code, its plugins pinned, no Docker socket, behind the server's door with its own sealed admin password), a stack of its own (starci-ci) beside the monitoring stack, digests pinned, with its memory budget; a dry run until --execute",
           "flags": [
             {
               "name": "local",
@@ -2021,12 +2021,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "service": {
-          "summary": "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
+          "summary": "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from infra/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
           "flags": [
             {
               "name": "service",
               "type": "string",
-              "summary": "the shared service, a folder of ops/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)",
+              "summary": "the shared service, a folder of infra/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)",
               "required": true
             },
             {
@@ -2193,7 +2193,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "domain": {
-          "summary": "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of ops/vps.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
+          "summary": "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of infra/vps/policy.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
           "flags": [
             {
               "name": "to",

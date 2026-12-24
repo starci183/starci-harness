@@ -944,7 +944,7 @@ $defs:
         additionalProperties: false
         properties:
           network:
-            description: "The external attachable overlay network the shared Prometheus scrapes on (default starci-monitor, ops/vps.yaml monitor.network)."
+            description: "The external attachable overlay network the shared Prometheus scrapes on (default starci-monitor, infra/vps/policy.yaml monitor.network)."
             type: string
             pattern: '^[a-z][a-z0-9_-]*$'
           logs:
@@ -1059,7 +1059,7 @@ $defs:
               urlEnv: {description: "The variable the URL is set in (default EMBEDDINGS_BASE_URL).", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
       hostServices:
         description: >-
-          Optional: the host services this environment needs (the harness's ops/host-roles.yaml, contexts/harness/host.md "What an app needs"),
+          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/harness/host.md "What an app needs"),
           judged by the starci CLI against the owner host's own config.yaml (the machines are never in a repository). `starci app check --env prod`
           and `starci app stack deploy` refuse HOST_SERVICE_MISSING when no machine of a need's list hosts the service, HOST_ROLE_MISSING when the
           server the environment lands on lacks the app-host role, and HOST_MACHINE_UNKNOWN when config.yaml does not know it; a host with no
@@ -1069,7 +1069,7 @@ $defs:
         required: [needs]
         properties:
           machine:
-            description: "The machine the environment lands on; default the server its deploy.remote.serverRecipient belongs to (the harness ops/vps/recipients.yaml), else local."
+            description: "The machine the environment lands on; default the server its deploy.remote.serverRecipient belongs to (the harness packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml), else local."
             type: string
             pattern: '^[a-z][a-z0-9-]{0,30}[a-z0-9]$'
           needs:

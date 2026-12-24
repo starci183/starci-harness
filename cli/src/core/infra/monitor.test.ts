@@ -1,5 +1,5 @@
 // The shared monitoring stack rendered without a server: the default components' files hold every token filled, the generic alerts of
-// the house standard (replicas, postgres, redis, the edge's 5xx rate, a probe failing 2 minutes, the host thresholds of ops/vps.yaml
+// the house standard (replicas, postgres, redis, the edge's 5xx rate, a probe failing 2 minutes, the host thresholds of infra/vps/policy.yaml
 // health), the swarm-tasks and edge jobs, logs kept 7 days; and the alert routing of PROJECT-MONITORING-5: each app's own bot, read from
 // its sealed alert member on the server, host alerts to every app's bot once, the rest held behind a null receiver; never the harness bot.
 // Built with the CLI, run by `npm test`.
@@ -19,21 +19,21 @@ import type { MonitorFacts } from "./monitor.js"
 import { loadVpsPolicy, parseServer, resolvePins } from "./policy.js"
 import { chooseModel, loadService, renderService, selectServiceComponents, serviceImages } from "./services.js"
 
-const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
-const policy = loadVpsPolicy(opsDir)
-const components = loadMonitorComponents(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "server.example.yaml")
-const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
+const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
+const policy = loadVpsPolicy(infraDir)
+const components = loadMonitorComponents(policy, infraDir)
+const exampleFile = join(infraDir, "..", ".config.example", "vps", "server.example.yaml")
+const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(infraDir, "vps", "example.yaml"), join(infraDir, "vps"))
 
 const render = (facts: MonitorFacts, toggles: Record<string, boolean> = {}): Readonly<Record<string, string>> => {
     const selected = selectComponents(components, toggles, facts.alertBots.length > 0)
-    return renderMonitor(policy, monitorDir(policy, opsDir), components, selected, monitorImages(components, selected, opsDir), facts).files
+    return renderMonitor(policy, monitorDir(policy, infraDir), components, selected, monitorImages(components, selected, infraDir), facts).files
 }
 
 interface Rule { alert: string; expr: string; for?: string }
 const rulesOf = (files: Readonly<Record<string, string>>): Rule[] => (parse(files["alerts.yml"] ?? "") as { groups: { rules: Rule[] }[] }).groups.flatMap((group) => group.rules)
 
-void test("the default stack fills every token, keeps logs 7 days and metrics 30 days, and reads the host thresholds from ops/vps.yaml health", () => {
+void test("the default stack fills every token, keeps logs 7 days and metrics 30 days, and reads the host thresholds from infra/vps/policy.yaml health", () => {
     const files = render({ target: { kind: "server", server }, alertBots: [] })
     // a Grafana dashboard's own {{device}} legends are Grafana's, not the plan's
     for (const [rel, text] of Object.entries(files)) if (!rel.endsWith(".json")) assert.doesNotMatch(text, /\{\{[A-Za-z0-9_.-]+\}\}/, `${rel} holds an unfilled token`)
@@ -63,7 +63,7 @@ void test("Prometheus keeps one series per task Swarm wants running and scrapes 
     assert.ok(stack.services.prometheus?.networks.includes("edge"))
     const local = parse(render({ target: { kind: "local" }, alertBots: [] })["stack.yml"] ?? "") as { services: Record<string, { networks: string[] }> }
     assert.equal(local.services.prometheus?.networks.includes("edge"), false, "the local swarm has no edge network")
-    const edgeFile = edgeStackFile(policy, resolvePins(policy, opsDir))
+    const edgeFile = edgeStackFile(policy, resolvePins(policy, infraDir))
     assert.match(edgeFile, /--entrypoints\.metrics\.address=:8082/)
     assert.match(edgeFile, /--metrics\.prometheus\.entryPoint=metrics/)
     assert.doesNotMatch(edgeFile, /published: 8082/, "the metrics entrypoint is published on no port")
@@ -190,9 +190,9 @@ void test("every in-stack address of the whole monitor stack is the full swarm n
 })
 
 void test("the embeddings stack reaches its model by the swarm name and every service sets dns_search to the root", () => {
-    const service = loadService(policy, opsDir, "embeddings")
+    const service = loadService(policy, infraDir, "embeddings")
     const selected = selectServiceComponents(service)
-    const rendered = renderService(service, selected, serviceImages(service, selected, opsDir), chooseModel(service, undefined, false)).files
+    const rendered = renderService(service, selected, serviceImages(service, selected, infraDir), chooseModel(service, undefined, false)).files
     assert.deepEqual(shortNames(rendered, [service.stack], Object.keys(service.components)), [])
     assert.match(rendered.Caddyfile ?? "", new RegExp(`reverse_proxy ${service.stack}_model:11434 `))
     const services = (parse(rendered["stack.yml"] ?? "") as { services: Record<string, { dns_search?: string[] }> }).services

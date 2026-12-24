@@ -1,14 +1,14 @@
 // shared-services.mts - the optional shared-service opt-in of a Swarm environment (`environments.<env>/<stack>.services` of .starcistacks/application-stacks.yaml,
-// contexts/project/shared-services.md): which of the server's shared services (`starci vps service up <id> --service <name>`, ops/vps/services/<name>/)
+// contexts/project/shared-services.md): which of the server's shared services (`starci vps service up <id> --service <name>`, infra/vps/services/<name>/)
 // this stack calls. Absent, nothing here runs and the render is byte for byte what it was. Present, the render (render.mts) joins each consumer to the
 // service's external network, sets its endpoint URL, and grants the sealed key the service's gate checks. Generic: a service is a name, a network, a URL
-// and a key; the harness catalog (ops/vps/services/<name>/components.yaml `app`) holds the same defaults the table below does.
+// and a key; the harness catalog (infra/vps/services/<name>/components.yaml `app`) holds the same defaults the table below does.
 import { DEPLOY_CONFIG_CODE } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { refusal } from './errors.mjs';
 import type { SecretGrant } from './config.mjs';
 
 /**
- * The shared services an environment can opt in to, with the defaults the harness catalog declares (`app` of ops/vps/services/<name>/components.yaml):
+ * The shared services an environment can opt in to, with the defaults the harness catalog declares (`app` of infra/vps/services/<name>/components.yaml):
  * the external attachable overlay network the gate answers on, the URL a consumer calls there, the variable the URL is set in, and the sealed key the
  * consumer sends as its bearer token.
  */

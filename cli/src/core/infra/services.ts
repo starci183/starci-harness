@@ -13,7 +13,7 @@ import { shellQuote } from "./ssh.js"
 
 /**
  * The opt-in shared services of a managed VPS (`starci vps service up|status|down|grant <id> --service <name>`, contexts/project/shared-services.md).
- * Each is one catalog entry, ops/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
+ * Each is one catalog entry, infra/vps/services/<name>/components.yaml: one stack per server, its components toggled like the monitoring stack's,
  * its images pinned by digest, its limits, reservations, rollouts and retention its own, and what it needs from the box declared so `up` can
  * refuse a service that does not fit. A service with a `model` pins the model by digest; a variant other than the default is an explicit choice
  * of one server's file and forces a reindex. Nothing here reaches a server; the gate's key reaches it only on the step's stdin (ssh.ts).
@@ -84,20 +84,20 @@ export interface SharedService extends z.infer<typeof fileSchema> {
 }
 
 /** The catalog folder of the policy, absolute. */
-export const servicesDir = (policy: VpsPolicy, opsDir: string): string => join(opsDir, policy.services.dir)
+export const servicesDir = (policy: VpsPolicy, infraDir: string): string => join(infraDir, policy.services.dir)
 
 /** The names of the catalog: every folder of it that holds a components.yaml. */
-export const serviceNames = (policy: VpsPolicy, opsDir: string): string[] => {
-    const dir = servicesDir(policy, opsDir)
+export const serviceNames = (policy: VpsPolicy, infraDir: string): string[] => {
+    const dir = servicesDir(policy, infraDir)
     if (!existsSync(dir)) return []
     return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && NAME.test(entry.name) && existsSync(join(dir, entry.name, "components.yaml"))).map((entry) => entry.name).sort((left, right) => left.localeCompare(right))
 }
 
-/** Loads and validates ops/vps/services/<name>/components.yaml; a name the catalog lacks is refused naming the catalog. */
-export const loadService = (policy: VpsPolicy, opsDir: string, name: string): SharedService => {
-    const names = serviceNames(policy, opsDir)
-    if (!names.includes(name)) throw new Refusal("VPS_SERVICE_UNKNOWN", `${name} is no shared service of ${servicesDir(policy, opsDir)}; the catalog holds ${names.join(", ") || "nothing"}`)
-    const dir = join(servicesDir(policy, opsDir), name)
+/** Loads and validates infra/vps/services/<name>/components.yaml; a name the catalog lacks is refused naming the catalog. */
+export const loadService = (policy: VpsPolicy, infraDir: string, name: string): SharedService => {
+    const names = serviceNames(policy, infraDir)
+    if (!names.includes(name)) throw new Refusal("VPS_SERVICE_UNKNOWN", `${name} is no shared service of ${servicesDir(policy, infraDir)}; the catalog holds ${names.join(", ") || "nothing"}`)
+    const dir = join(servicesDir(policy, infraDir), name)
     const file = join(dir, "components.yaml")
     let raw: unknown
     try {
@@ -239,7 +239,7 @@ export const renderService = (service: SharedService, selected: readonly string[
         ...(model === null ? {} : { "model.name": model.variant.name, "model.digest": model.variant.digest, "model.id": model.variant.digest.slice(0, 12), "model.manifest": manifestPath(model.variant.name) }),
     }
     const tokensOf = (component: ServiceComponent): Record<string, string> => ({ ...base, ...Object.fromEntries(Object.entries(component.retention).map(([key, value]) => [`retention.${key}`, String(value)])) })
-    const header = `# Written by \`starci vps service up\` from ops/vps/services/${service.name}; a later edit is overwritten.\n`
+    const header = `# Written by \`starci vps service up\` for the service ${service.name}; a later edit is overwritten.\n`
     const files: Record<string, string> = {}
     const configs: Record<string, { file: string; name: string }> = {}
     const services: Record<string, unknown> = {}
@@ -302,8 +302,8 @@ export const renderService = (service: SharedService, selected: readonly string[
 }
 
 /** The images of the selected components, pinned by contexts/stack/pins.yaml. */
-export const serviceImages = (service: SharedService, selected: readonly string[], opsDir: string): Record<string, string> =>
-    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), opsDir)
+export const serviceImages = (service: SharedService, selected: readonly string[], infraDir: string): Record<string, string> =>
+    resolveImages(Object.fromEntries(selected.map((name) => [name, service.components[name]?.image ?? { image: "", pin: "" }])), infraDir)
 
 /** The secret a service step reads from its environment: the gate's key. */
 export const SERVICE_KEY = "SERVICE_KEY" as const
@@ -449,7 +449,7 @@ export interface RunningShared {
     readonly reserveCpus: number
 }
 
-/** What capacity `vps service up` always leaves to the apps (ops/vps.yaml services.capacity). */
+/** What capacity `vps service up` always leaves to the apps (infra/vps/policy.yaml services.capacity). */
 export interface Keep {
     readonly memoryMb: number
     readonly cpus: number

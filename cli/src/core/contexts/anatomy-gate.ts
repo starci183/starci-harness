@@ -174,8 +174,8 @@ const readParsed = <T>(file: string, schema: z.ZodType<T>): T => {
 
 const gap = (kind: GapKind, subject: string, detail: string): Gap => ({ code: GAP_CODES[kind], kind, subject, detail })
 
-// A path a law cites: under contexts/, packages/, policy/ or ops/ of the harness, with an optional `#anchor`.
-const LAW_PATH = /\b((?:contexts|packages|policy|ops)\/[\w./-]*[\w/])(#[\w-]+)?/g
+// A path a law cites: under contexts/, packages/, policy/, infra/ or ops/ of the harness, with an optional `#anchor`.
+const LAW_PATH = /\b((?:contexts|packages|policy|infra|ops)\/[\w./-]*[\w/])(#[\w-]+)?/g
 
 /** The paths a rule's law cites, as written (`contexts/stack/pins.yaml#peers`). */
 const lawPaths = (law: string): string[] => [...new Set([...law.matchAll(LAW_PATH)].map((match) => match[0]))]

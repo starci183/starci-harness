@@ -1,4 +1,4 @@
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps, resolvePins } from "../infra/policy.js"
+import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra, resolvePins } from "../infra/policy.js"
 import type { ManagedServer, VpsPins, VpsPolicy } from "../infra/policy.js"
 import { describePlan } from "../infra/plan.js"
 import type { VpsPlan } from "../infra/plan.js"
@@ -21,22 +21,22 @@ export const SERVER_ID = { kind: "string", summary: "the server id (its .config/
 /** The json data of a vps verb: a plain object of what it planned, found or did. */
 export type VpsData = Readonly<Record<string, unknown>>
 
-/** The policy, its ops folder and a server of the inventory. */
+/** The policy, its infra folder and a server of the inventory. */
 export interface VpsScope {
     readonly policy: VpsPolicy
-    readonly opsDir: string
+    readonly infraDir: string
     readonly server: ManagedServer
 }
 
 /** Loads the policy and one server. */
 export const scopeOf = (id: string): VpsScope => {
-    const opsDir = locateFleetOps()
-    const policy = loadVpsPolicy(opsDir)
-    return { policy, opsDir, server: loadServer(policy, id, inventoryDir(policy)) }
+    const infraDir = locateFleetInfra()
+    const policy = loadVpsPolicy(infraDir)
+    return { policy, infraDir, server: loadServer(policy, id, inventoryDir(policy)) }
 }
 
 /** The policy's pins of a scope. */
-export const pinsOf = (scope: VpsScope): VpsPins => resolvePins(scope.policy, scope.opsDir)
+export const pinsOf = (scope: VpsScope): VpsPins => resolvePins(scope.policy, scope.infraDir)
 
 /** Refuses an action operand the verb does not take. */
 export const requireAction = <A extends string>(action: string, actions: readonly A[], verb: string): A => {

@@ -27,7 +27,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    every row of the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through
    the managed pre-push hook, never forced, never `--no-verify`). Its tag CI then builds the images and deploys every `deploy.auto` environment. A red
    step refuses `APP_RELEASE_AUTO_RED`, pushes nothing past itself and is recorded under `<lanes>/_land-status/_release/`, which the owner's channel
-   tells as a failure to fix (ops/telegram.yaml `release`), never a question. `starci app auto-release` without `--execute` says what it would release.
+   tells as a failure to fix (.config.example/telegram.yaml `release`), never a question. `starci app auto-release` without `--execute` says what it would release.
 
 **Enforced by** (R388):
 
@@ -159,7 +159,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    the harness's dev lock when run on a workstation; a push refused because dev moved is judged again, and a landing that loses its push to it merges
    the new dev and pushes again, `LAND_PUSH_TRIES`). One train runs at a time (concurrency group `promote-main`, never cancelled; a waiting run is
    replaced by a newer one, whose dev holds it), so a train batches whatever landed while the previous one ran. A failed train, publication or
-   back-merge fails its run and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never a question; it is fixed in a lane on
+   back-merge fails its run and reaches the owner's channel as a failure to fix (.config.example/telegram.yaml `release`), never a question; it is fixed in a lane on
    `dev`, and the next green `dev` releases. `release promote` without `--execute` says what the train would do, and `release push --execute` on a
    workstation stays the step when CI cannot run the train.
 5. CI (`.github/workflows/ci.yml`) runs on pushes of and pull requests into both branches: the FAST level on `dev` (no sonar, no Grammar theme

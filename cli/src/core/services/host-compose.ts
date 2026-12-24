@@ -1,25 +1,25 @@
-import { locateOps } from "../config/ops.js"
+import { locateInfra } from "../config/ops.js"
 import { buildkitDesiredFiles, buildkitDoctorScript, buildkitDownPlan, buildkitImage, buildkitUpPlan, loadBuildkit, renderBuildkit } from "../infra/buildkit.js"
 import type { DesiredFile } from "../infra/drift.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
 import type { VpsPlan } from "../infra/plan.js"
 
 /**
- * The integration point of a `host-compose` service of ops/host-roles.yaml (a host-level docker compose project under
+ * The integration point of a `host-compose` service of infra/roles.yaml (a host-level docker compose project under
  * /opt/starci/services/<project>, never a Swarm stack): the deployer `host up --execute` hands a missing one to, its rollback, and the real
  * call `host doctor` makes. BuildKit (`starci.buildkit`, rootless, never privileged, no docker socket) is the first: lane t190-buildkit builds
- * its definition (ops/vps/services/buildkit/) and registers its adapter in HOST_COMPOSE_ADAPTERS under its project name `buildkit`. Until an
+ * its definition (infra/vps/services/buildkit/) and registers its adapter in HOST_COMPOSE_ADAPTERS under its project name `buildkit`. Until an
  * adapter is registered, `host status` and `host up` report the service HOST_SERVICE_UNBUILT and deploy nothing for it.
  */
 export interface HostComposeAdapter {
     /** The compose project (`project` of the placement). */
     readonly project: string
     /** The idempotent plan that renders the project's files, seals what it needs from the key model and runs `docker compose up -d`. */
-    readonly up: (policy: VpsPolicy, server: ManagedServer, opsDir: string) => VpsPlan
+    readonly up: (policy: VpsPolicy, server: ManagedServer, infraDir: string) => VpsPlan
     /** The rollback: `docker compose -p <project> down` (its volumes stay). */
     readonly down: (policy: VpsPolicy, server: ManagedServer) => VpsPlan
     /** The files `up` writes before it runs compose (the same render), for the read-only config drift of `host up|status|doctor --host`. */
-    readonly files: (policy: VpsPolicy, server: ManagedServer, opsDir: string) => DesiredFile[]
+    readonly files: (policy: VpsPolicy, server: ManagedServer, infraDir: string) => DesiredFile[]
     /** The doctor's real call, run on the server: its last line is `ok <evidence>` or `fail <why>` (BuildKit: `buildctl debug workers` over the gate). */
     readonly ping: (server: ManagedServer) => string
 }
@@ -35,19 +35,19 @@ elif [ "$(docker inspect --format '{{.HostConfig.Privileged}}' "$ID")" != false 
 elif [ -z "$WORKERS" ]; then echo "fail starci-build gets no workers through the socket"
 else echo "ok workers $WORKERS"; fi`
 
-/** BuildKit (`starci.buildkit`): the rootless compose project of ops/vps/services/buildkit. */
+/** BuildKit (`starci.buildkit`): the rootless compose project of infra/vps/services/buildkit. */
 export const BUILDKIT_ADAPTER: HostComposeAdapter = {
     project: "buildkit",
-    up: (_policy, server, opsDir) => {
-        const service = loadBuildkit(opsDir)
-        return buildkitUpPlan(service, renderBuildkit(service, buildkitImage(service, opsDir)), server.id)
+    up: (_policy, server, infraDir) => {
+        const service = loadBuildkit(infraDir)
+        return buildkitUpPlan(service, renderBuildkit(service, buildkitImage(service, infraDir)), server.id)
     },
-    files: (_policy, _server, opsDir) => {
-        const service = loadBuildkit(opsDir)
-        return buildkitDesiredFiles(service, renderBuildkit(service, buildkitImage(service, opsDir)))
+    files: (_policy, _server, infraDir) => {
+        const service = loadBuildkit(infraDir)
+        return buildkitDesiredFiles(service, renderBuildkit(service, buildkitImage(service, infraDir)))
     },
-    down: (_policy, server) => buildkitDownPlan(loadBuildkit(locateOps()), server.id),
-    ping: () => [buildkitDoctorScript(loadBuildkit(locateOps())), BUILDKIT_VERDICT.trim()].join("\n"),
+    down: (_policy, server) => buildkitDownPlan(loadBuildkit(locateInfra()), server.id),
+    ping: () => [buildkitDoctorScript(loadBuildkit(locateInfra())), BUILDKIT_VERDICT.trim()].join("\n"),
 }
 
 /** The registered host-compose adapters, by project. */

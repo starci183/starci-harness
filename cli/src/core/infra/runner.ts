@@ -9,10 +9,10 @@ import { megabytes } from "./services.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The GitHub Actions runners of a machine, the service `ci.gh-runners` of ops/host-roles.yaml, deployed by `starci host up --host <name>`
+ * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci host up --host <name>`
  * (contexts/harness/managed-vps.md "GitHub Actions runners"). The runners share a box with any other role because their user is never in the
  * host's docker group: each job talks to a rootless Docker of that user alone, every process of the user runs in its systemd slice under the caps
- * of ops/vps.yaml `runner.capacity`, and its home is a loop-mounted disk image of its own. This module holds the pure half: the settings, the
+ * of infra/vps/policy.yaml `runner.capacity`, and its home is a loop-mounted disk image of its own. This module holds the pure half: the settings, the
  * read-only probe and its judge, the plan steps, the observation and the readers of GitHub's runner list. A registration or remove token is a
  * step secret the deployer reads at run time and puts on the script's stdin (ssh.ts); a step, its print and its argv never hold one. Nothing here
  * reaches a server or GitHub.
@@ -21,7 +21,7 @@ import { shellQuote } from "./ssh.js"
 /** The service id. */
 export const RUNNER_SERVICE = "ci.gh-runners"
 
-/** ops/vps.yaml `runner`. */
+/** infra/vps/policy.yaml `runner`. */
 export type RunnerPolicy = VpsPolicy["runner"]
 
 /** A machine's runner settings: the repositories, the runners per repository and the custom labels. */
@@ -49,7 +49,7 @@ export const runnerSettings = (policy: RunnerPolicy, raw: Readonly<Record<string
     if (!Array.isArray(repos) || !Array.isArray(labels) || typeof count !== "number") throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE} takes repos (a list), count (a number) and labels (a list)`)
     for (const repo of repos) if (!isRunnerRepo(repo)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos: ${repo} is no GitHub repository <owner>/<name>`)
     if (new Set(repos.map((repo) => repoSlug(repo))).size !== repos.length) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos names one repository twice`)
-    if (!Number.isInteger(count) || count < 0 || count > policy.maxCount) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.count takes a whole number from 0 to ${String(policy.maxCount)} (ops/vps.yaml runner.maxCount); ${String(count)} is not`)
+    if (!Number.isInteger(count) || count < 0 || count > policy.maxCount) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.count takes a whole number from 0 to ${String(policy.maxCount)} (infra/vps/policy.yaml runner.maxCount); ${String(count)} is not`)
     if (labels.length === 0) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels takes at least one label`)
     for (const label of labels) {
         if (!LABEL.test(label)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels: ${label} is no runner label (letters, digits, dot, dash, underscore)`)
@@ -232,7 +232,7 @@ export const hostRefusals = (policy: VpsPolicy, server: Pick<ManagedServer, "id"
     const allowed = allowance(runner, probe, roles)
     if (caps.memoryMb > allowed.memoryMb) {
         const share = besideApps(probe, roles) ? `${String(Math.round(runner.capacity.maxShareBesideApps * 100))}% of ${gb(probe.totalMb)}, beside an environment's stack` : `${gb(probe.totalMb)} less ${runner.capacity.keepMemory}`
-        reasons.push(`${String(runners)} runners cap at ${gb(caps.memoryMb)} of memory (${runner.capacity.memoryPerJob} each, ops/vps.yaml runner.capacity); the box allows ${gb(allowed.memoryMb)} (${share}), which holds ${String(fittingCount(runner, probe, roles, settings.repos.length))} per repository: \`starci vps set <name> --setting ${RUNNER_SERVICE}.count=<n>\` or a larger box`)
+        reasons.push(`${String(runners)} runners cap at ${gb(caps.memoryMb)} of memory (${runner.capacity.memoryPerJob} each, infra/vps/policy.yaml runner.capacity); the box allows ${gb(allowed.memoryMb)} (${share}), which holds ${String(fittingCount(runner, probe, roles, settings.repos.length))} per repository: \`starci vps set <name> --setting ${RUNNER_SERVICE}.count=<n>\` or a larger box`)
     }
     const growMb = caps.diskMb - probe.imageMb
     const keepMb = megabytes(policy.services.capacity.keepDisk)
@@ -301,7 +301,7 @@ echo "$C"`,
 const sliceStep = (policy: RunnerPolicy, caps: RunnerCaps): PlanStep => {
     const weight = String(policy.capacity.weight)
     const slice = [
-        "# Written by `starci host up` (ci.gh-runners, ops/vps.yaml runner.capacity): every process of the runner's user, its rootless Docker and its job containers.",
+        "# Written by `starci host up` (ci.gh-runners): every process of the runner's user, its rootless Docker and its job containers.",
         "[Slice]",
         `MemoryHigh=${String(Math.floor(caps.memoryMb * 0.9))}M`,
         `MemoryMax=${String(caps.memoryMb)}M`,

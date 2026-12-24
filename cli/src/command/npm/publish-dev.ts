@@ -35,7 +35,7 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
  */
 
 /** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */
-const CLI_TREES = ["contexts/", "ops/", "policy/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
+const CLI_TREES = ["contexts/", "infra/", "ops/", "policy/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
 
 const CLI_DIR = "cli"
 

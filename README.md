@@ -48,7 +48,7 @@ npx starci-harness explain        # run it once, nothing installed
 npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
-The npm package `starci-harness` carries the built CLI with its `ops/`, `policy/`, `contexts/` and the search index.
+The npm package `starci-harness` carries the built CLI with its `infra/`, `ops/`, `policy/`, `contexts/` and the search index.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
 ([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
 
@@ -72,7 +72,8 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | folder | holds |
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
-| [ops/](ops/README.md) | check presets, host services, release alerts and UAT |
+| [infra/](contexts/harness/host.md) | what is put on a machine: roles, host services, the addon catalog and the server stacks |
+| `ops/` | check presets, hotfix limits and UAT |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
 | [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
@@ -101,11 +102,11 @@ a folder outside any StarCi tree show every verb. The groups:
 |---|---|
 | `check`, `release` | scoped gates, CI verdict, release planning and publication |
 | `lane` | an app's `dev` landing ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-2): a lane gates and lands itself as ONE squashed commit on `dev` (`lane gate --push --land`: under the dev lock, the newest dev merged in, a fast re-check only when dev moved, never forced), its app's dev checkout is marked for the debounced sync (`dev sync-runner`), each landed lane leaves its outcome in a status file (`lane status`); and a lane worktree is removed only by `lane remove`, which unlinks every junction as a link first |
-| `config` | the harness settings: list, get and set a key of the ops/ yaml that owns it, validated before it is written |
-| `host` | the services of [ops/host.yaml](ops/host.yaml) and [ops/host-roles.yaml](ops/host-roles.yaml) this machine or a managed VPS runs: `status`, `up`, `down`, `install`, `uninstall`, `load`, `guard`, and pure read-only `doctor` (service & embedding-parity probe) |
+| `config` | the harness settings: list, get and set a key of the yaml that owns it, validated before it is written |
+| `host` | the services of [infra/host/services.yaml](infra/host/services.yaml) and [infra/roles.yaml](infra/roles.yaml) this machine or a managed VPS runs: `status`, `up`, `down`, `install`, `uninstall`, `load`, `guard`, and pure read-only `doctor` (service & embedding-parity probe) |
 | `os` | local-host escape hatch: `os exec --script <file>` (owner-only, dry run with sha256 first, `install-guard` enforced, audited in `.runtime/os-exec.log`) |
 | `ops` | local-host maintenance: `ops reap` stops orphaned harness runs, and `ops reap --temp` sweeps stale OS temp files safely |
-| `connect` | Telegram release alerts ([ops/telegram.yaml](ops/telegram.yaml)) |
+| `connect` | Telegram release alerts ([.config.example/telegram.yaml](.config.example/telegram.yaml)) |
 | `uat`, `test` | browser walks in the pinned image and explicitly requested suites |
 | `app` | one product repository: what an app declares, its Sonar scope, and the app commands of `@starci/hfs` (scaffold, sync, check, add, emit, coverage, ci, db, secret, stack, release), run in-process with their arguments forwarded as typed (`starci app <verb> --help` prints @starci/hfs's help); a product pins `starci-harness` as its devDependency and its hooks and CI run `npx --no-install starci app ...` |
 
@@ -116,7 +117,7 @@ change affects. Its `plan` job measures a pull request from its base and a push 
 succeeded (else its parent), and `starci release affected` names the packages to test, each with the siblings it needs
 (including local dependencies) and whether the harness job runs. CI runs one `gates` job per light gate over the whole tree (anatomy, anchor and search-index checks of
 `contexts/`, the loosening, secret and shape gates, and `check pins`: the CLI's `@starci` packages at their pins), one `package` job per affected package (install and build its siblings
-and itself, its declarations name `.js`, its specs), the `harness` job when `cli/`, `contexts/`, `ops/`, `policy/`
+and itself, its declarations name `.js`, its specs), the `harness` job when `cli/`, `contexts/`, `infra/`, `ops/`, `policy/`
 or a package the CLI requires changed (the CLI's typecheck, lint and build), and the Sonar new-code gate. A change under `.github/`, a manual run or an unreadable base checks
 everything. The `ci` job is the one required check, green when every job the plan needed passed. A newer push cancels the `ci` run
 still going for an older commit, on main too; the new run tests the whole tree. Publication is a separate workflow,
