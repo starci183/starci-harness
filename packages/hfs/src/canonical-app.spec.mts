@@ -1,5 +1,4 @@
-// The canonical spellings of the app verbs, proven through `main`: scaffold --cwd, add service|spec|image, check --staged, sync (dry by
-// default, --execute writes), slot, world, lint --json --out,
+// The canonical spellings of the app verbs, proven through `main`: scaffold --cwd, add service|spec|image, check --staged, slot, world, lint --json --out,
 // the managed hook and scripts that call them, and that an old spelling is an unknown verb or flag (exit 2, nothing written).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -9,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { main } from './main.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets, renderRepo } from '../sync/index.mjs';
+import { nativeCommand, orchestrateWith, outcomeStep } from './fixtures/orchestrate.mts';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string) => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true as const }; };
@@ -125,6 +125,52 @@ test('the pre-commit guard refuses a managed file that differs from its template
   assert.match(found.out, /^HFS_SONAR_CONFIG sonar-project\.properties differs from its template; apply the diff$/m);
   assert.ok(found.out.includes(`\n      -sonar.cpd.exclusions=hand/**\n      +${wanted}\n`), found.out);
   assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'the check writes nothing');
+});
+
+/** The scaffolded app is not installed: its codegen is answered, every other child runs. */
+const withoutCodegen = orchestrateWith((step) => (step.command === 'npm run' ? Promise.resolve(outcomeStep(step.id, { status: 0, signal: null, stdout: '', stderr: '' })) : nativeCommand(step)));
+
+/** What a check printed under the finding of a managed file, with its indent taken off: the diff, or the whole text of a missing one. */
+const shownFor = (out: string, file: string): string | undefined => {
+  const lines = out.split('\n');
+  const missing = lines.findIndex((line) => line.endsWith(` ${file} is missing; create it with the text below`));
+  const start = missing < 0 ? lines.indexOf(`      --- a/${file}`) : missing + 1;
+  if (start < 0) return undefined;
+  const end = lines.findIndex((line, index) => index > start && !line.startsWith('      '));
+  return `${lines.slice(start, end).map((line) => line.slice(6)).join('\n')}\n`;
+};
+
+test('from the printed text alone every managed file of an app is made right: the diffs apply as they stand, and a missing file is its text', async (t) => {
+  const root = await scaffolded(t);
+  const { targets } = await renderRepo(root, { presets: bundledPresets() });
+  const whole = targets.filter((target) => target.mode === 'file' && target.content.split('\n').length > 8);
+  const removed = new Set(whole.filter((_, index) => index % 5 === 0).map((target) => target.path));
+  assert.ok(whole.length > 40 && removed.size > 8, 'more files than a group of findings lists');
+  const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+  const right = new Map(whole.map((target) => [target.path, read(target.path)]));
+  for (const { path: file } of whole) {
+    if (removed.has(file)) { fs.rmSync(path.join(root, file)); continue; }
+    const lines = (right.get(file) as string).split('\n');
+    lines.splice(-2, 0, 'one line too many');
+    lines.splice(Math.floor(lines.length / 2), 1);
+    lines[0] = `${lines[0]} by hand`;
+    fs.writeFileSync(path.join(root, file), lines.join('\n'));
+  }
+  const staged = await run(['check', '--staged'], { cwd: root });
+  assert.equal(staged.code, 1, staged.err);
+  const full = await run(['check', '--gate', 'hfs', '--env', 'local'], { cwd: root, presets: bundledPresets(), orchestrate: withoutCodegen });
+  assert.equal(full.code, 1, full.err);
+  for (const { path: file } of whole) {
+    const shown = shownFor(staged.out, file);
+    assert.ok(shown !== undefined, `${file} is not shown`);
+    assert.equal(shownFor(full.out, file), shown, `the full check shows ${file} whole`);
+    if (removed.has(file)) { fs.writeFileSync(path.join(root, file), shown); continue; }
+    fs.writeFileSync(path.join(root, 'by-hand.patch'), shown);
+    git(root, '-c', 'core.autocrlf=false', 'apply', 'by-hand.patch');
+  }
+  for (const [file, text] of right) assert.equal(read(file), text, file);
+  const clean = await run(['check', '--staged'], { cwd: root });
+  assert.equal(clean.code, 0, clean.out);
 });
 
 test('slot names the slot that owns a path', async (t) => {

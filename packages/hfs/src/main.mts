@@ -426,8 +426,10 @@ function printFindingGroup(code: string, list: Dynamic[], out: (text: string) =>
   const label = `${String(first.level).toUpperCase()}${typeof first.cutover === 'string' ? `, CUTOVER PENDING (${first.cutover}), REPORT ONLY` : first.local === true && first.report === true ? ', LOCAL, REPORT ONLY' : first.report === true ? ', REPORT ONLY' : ''}`;
   if (first.engine) out(`\n[${label}] ${code} x${list.length}\n`);
   else out(`\n[${label}] ${code} x${list.length}: ${first.titleVi}\n  ${first.whyVi}\n  -> ${first.nextStepVi}\n`);
-  for (const finding of list.slice(0, PER_CODE_LIMIT)) out(`  - ${finding.message}\n${differenceText(finding.difference)}`);
-  if (list.length > PER_CODE_LIMIT) out(`  ... and ${list.length - PER_CODE_LIMIT} more (use --json for all)\n`);
+  // What an agent applies by hand is the only place that shows what the file must say: it is never cut off.
+  const shown = list.filter((finding, index) => index < PER_CODE_LIMIT || finding.difference !== undefined);
+  for (const finding of shown) out(`  - ${finding.message}\n${differenceText(finding.difference)}`);
+  if (list.length > shown.length) out(`  ... and ${list.length - shown.length} more (use --json for all)\n`);
 }
 
 function printCheck(result: Dynamic, out: (text: string) => unknown): void {
