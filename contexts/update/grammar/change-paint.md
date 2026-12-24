@@ -10,8 +10,8 @@ An app must be able to theme every component with HeroUI's tokens alone.
 **Do**
 
 - Read HeroUI's tokens first, with no literal fallback and no private token in front. Size and weight come from the Common type ramp.
-- Take the pair: a tint is `x-soft` and the words on it `x-soft-foreground`. Words in a tone always read `x-soft-foreground`, with or without a ground. `x` alone is for a mark: a dot, a border, a ring, a wire, an effect.
-- Let the two edge chips of a step card (run status on the top edge, trigger count on the bottom edge) follow the node instead: the card's own surface as ground, the node's tone on border and effects only, words in `x-foreground`. A chip inside the card is an ordinary Chip.
+- Paint a tone by its ground: [tone.by-ground](../../grammar/rule/paint/tone.by-ground.yaml).
+- Let the two edge chips of a step card (run status on the top edge, trigger count on the bottom edge) follow the node instead: the card's own surface is the ground and the tone is the node's. A chip inside the card is an ordinary Chip.
 - Keep Core on HeroUI's palette, with none of its own. Offset Pop may keep its own; its needs never drive a rule of Core.
 - Let an app add a tone with four tokens in its theme and one `GrammarToneRegistry` declaration.
 - Derive a new token from HeroUI's, with a default. A public token is a row of the [theme contract](../../grammar/theme-contract.md).

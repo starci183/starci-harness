@@ -1,0 +1,10 @@
+id: tone.by-ground
+ask: Which token does a tone paint with?
+scope: every grammar
+answer: The ground decides, for every tone x.
+rows:
+  - { when: "on an `x-soft` ground", then: "`x-soft-foreground`, words, numbers and glyphs" }
+  - { when: "on a solid `x` ground", then: "`x-foreground`" }
+  - { when: "anywhere else", then: "`x`, words, numbers, glyphs, edges, rings, dots, wires" }
+held: [check-tone-tokens]
+view: { page: contract.md, heading: Tone, order: 20 }

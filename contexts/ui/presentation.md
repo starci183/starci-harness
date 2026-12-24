@@ -368,21 +368,12 @@ Type per region (counts: `type.region`, `type.view` in [proof/thresholds.yaml](p
 | TONE-2 | muted | a line that recedes because something beside it carries the meaning; every lowest-rank line; heading level 4 |
 | TONE-3 | accent | one short span whose emphasis is already decided; never a paragraph, never repeated across peers |
 
-Status is never a tone choice: success, warning, danger and information belong to the owners that carry them. What sits
-behind a mark picks its colour token, by name, in every theme.
+Status is never a tone choice: success, warning, danger and information belong to the owners that carry them.
 
-Choice `tone.choose.pair`: which token a status tone x paints with. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| on-tint | the content sits on a background of the tone: a tint, a tinted tile, a tinted band | the pair `x-soft` (the ground) with `x-soft-foreground` (the content) | story `status-pair--bare-marks` |
-| solid | the content sits on a solid fill of the tone | the fill `x` with `x-foreground` | judgement |
-| alone | a mark stands alone: no background of the tone behind it (a bare glyph, a count, a title on the page or on a neutral surface) | `x` itself | judgement |
-| accent | the accent painted as text, on the page or on its tint | `--accent` alone, where the family lets its accent be text ([core](../grammar/core/README.md#material-and-why), [offset-pop](../grammar/offset-pop/look.md#type)); else, and on its tint, `--accent-soft-foreground` | judgement |
+Which token a tone paints with is [tone.by-ground](../grammar/rule/paint/tone.by-ground.yaml).
 
 The app sets the values of `x`, `x-soft` and `x-foreground` in its own CSS and no gate judges them;
-a family's default tones are proved at `contrast.statusSoft` and `contrast.text` in the package's stories. A family may
-name an exception for a bare mark ([core](../grammar/core/look.md#chip-and-status), [offset-pop](../grammar/offset-pop/look.md#chip-and-status)).
+a family's default tones are proved at `contrast.statusSoft` and `contrast.text` in the package's stories.
 
 ## Paint
 
