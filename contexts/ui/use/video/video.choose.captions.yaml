@@ -1,7 +1,11 @@
 ask: Which tracks does a video carry?
-answer: Those of every row that is true.
+answer: >-
+  Those of every row that is true. The file of each lies beside its film under the name `media/statics/key` gives it, and the track names it by `staticsKey`. Statics
+  mostly come from another origin than the page: then the `Video` takes `crossOrigin="anonymous"`, and the store must allow the origin of the page, or neither film
+  nor track loads.
 rows:
 - {row: spoken, when: speech or relevant sounds, then: 'a `captions` WebVTT track, `isDefault` on the app''s language'}
 - {row: translated, when: speech translated, then: one `subtitles` track per language with `srcLang`}
 - {row: silent, when: nothing said or heard, then: 'no track, never a placeholder'}
 held: [review]
+see: [media/statics/key]
