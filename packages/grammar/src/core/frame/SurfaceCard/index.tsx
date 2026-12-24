@@ -34,6 +34,7 @@ import {
 export type {
     AvatarData, BadgeData, CardHead, Figure, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../../surfaceCardData.js"
+import { Stand, useStanding } from "../../standingContext.js"
 
 /** A group inside a labelled section: named by a Sublabel 8px above the card, never by a second Label; `sublabel` and `label` are never given together. */
 type Sublabelled = { readonly sublabel: string; readonly label?: undefined; readonly ariaLabel?: string }
@@ -159,6 +160,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
     const featured = useIsFeaturedSurface()
+    const { isOnHost, isInOverlay } = useStanding()
     const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
@@ -194,6 +196,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
+    // A second card on a white host, with no ground of its own, is a grey fill for what stands in it.
+    const isFill = isOnHost === true && props.isHighlight !== true && tileGround === undefined && !isFeatured
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -208,6 +212,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
             data-grammar-surface-featured={isFeatured ? "true" : undefined}
+            data-grammar-in-overlay={isInOverlay === true ? "true" : undefined}
             data-grammar-in-bento-featured={inBentoFeatured ? "true" : undefined}
             {...(props.isHighlight === true || tileGround !== undefined ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
@@ -215,6 +220,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
+            <Stand isOnHost isRaised {...(isFill ? { isOnFill: true } : {})}>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>
@@ -247,6 +253,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
                     )}
                 </span>
             )}
+            </Stand>
         </Card.Content>
     )
 

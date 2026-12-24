@@ -8,6 +8,7 @@ import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { RowEdgeTone, RowGroundTone } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 /** A table of this many columns or fewer fits its container (its columns shrink to their words); a wider one keeps its natural width and scrolls. */
 const FIT_COLUMNS = 4
@@ -997,6 +998,7 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-cards={isCards ? "true" : "false"}
             data-grammar-table-fill={fill ? "true" : "false"}
         >
+            <Stand isRaised>
             {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
                 {resizable ? <HeroTable.ResizableContainer onResizeEnd={onResizeEnd}>{content}</HeroTable.ResizableContainer> : content}
             </HeroTable.ScrollContainer>}
@@ -1009,6 +1011,7 @@ export const DataTable = <Row extends DataTableRow>({
                     <PaneHostContext.Provider value="table-footer">{footer}</PaneHostContext.Provider>
                 </HeroTable.Footer>
             )}
+            </Stand>
         </HeroTable>
     )
     return table

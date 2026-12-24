@@ -9,6 +9,7 @@ import { IconTile } from "./leaf/IconTile/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
 import { TablerCloudOff, TablerFileUnknown, TablerLock, TablerWifiOff } from "./leaf/Icon/tabler.js"
 import { Text } from "./leaf/Text/index.js"
+import { Stand } from "./standingContext.js"
 
 /**
  * The four states of a region, and who owns them (contexts/ui/loading.md).
@@ -123,9 +124,11 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             data-grammar-empty-mark="glyph"
             {...(error.scope === "page" ? { "data-grammar-empty-scope": "page" } : {})}
         >
-            {mark.isFailure
-                ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
-                : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
+            <Stand slot="error-mark">
+                {mark.isFailure
+                    ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
+                    : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
+            </Stand>
             <div className="starci-core-notice-copy" data-contract="GAP-1">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
                 {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}

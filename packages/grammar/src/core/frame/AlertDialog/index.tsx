@@ -7,6 +7,7 @@ import type { PresentationState } from "../../../common/state.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, vendorStatusFor, type OverlayOpenState } from "../../overlayScope.js"
 import { Button } from "../../leaf/Button/index.js"
+import { Stand } from "../../standingContext.js"
 
 export type AlertDialogProps = OverlayOpenState & {
     /** The question being confirmed; the dialog's accessible name. */
@@ -136,7 +137,7 @@ export const AlertDialog = ({
                         }
                         return (
                             <>
-                            <SurfaceNesting host="overlay">
+                            <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                                 <HeroAlertDialog.Header className="starci-core-overlay-header">
                                     <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon" />
                                     <div className="starci-core-overlay-heading-group">
@@ -159,7 +160,7 @@ export const AlertDialog = ({
                                             : <Button variant="primary" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>}
                                     </span>
                                 </HeroAlertDialog.Footer>
-                            </SurfaceNesting>
+                            </Stand></SurfaceNesting>
                             </>
                         )
                     }}

@@ -12,6 +12,7 @@ import type { MarkState } from "../../statusMark.js"
 import { fileKindOf, type DropzoneFileKind, type DropzoneRejection } from "./files.js"
 import type { DropzoneLabels, DropzoneStatusCounts } from "./labels.js"
 import { TablerArchive, TablerCloudUpload, TablerFile, TablerFileText, TablerMovie, TablerMusic, TablerPhoto, TablerTable } from "../../leaf/Icon/tabler.js"
+import { Stand } from "../../standingContext.js"
 
 /** The upload state of one file, driven by the app: waiting in the queue, uploading (with `progress`), done, or failed. */
 export type DropzoneItemStatus = "waiting" | "uploading" | "done" | "error"
@@ -79,7 +80,7 @@ const DropzoneRow = ({ item, labels, onRetry }: { readonly item: DropzoneItem; r
             <Icon source={KIND_ICON[fileKindOf(item.name, item.type)]} usage="control" />
         </span>
         <div className="starci-core-dropzone-row-main">
-            <Text role="body" overflow="truncate">{item.name}</Text>
+            <Stand slot="dropzone-name"><Text role="body" overflow="truncate">{item.name}</Text></Stand>
             <Progress label={labels.progressOf(item.name)} value={progressOfItem(item)} tone="success" />
         </div>
         <div className="starci-core-dropzone-row-status">
@@ -141,8 +142,10 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
                 </div>
                 {phase === "over" ? null : (
                     <div className="starci-core-dropzone-actions">
-                        <Button variant="border" isDisabled={isDisabled} onPress={onChooseFiles}>{labels.chooseFiles}</Button>
-                        {folders ? <Button variant="border" isDisabled={isDisabled} onPress={onChooseFolder}>{labels.chooseFolder}</Button> : null}
+                        <Stand slot="dropzone-actions">
+                            <Button variant="border" isDisabled={isDisabled} onPress={onChooseFiles}>{labels.chooseFiles}</Button>
+                            {folders ? <Button variant="border" isDisabled={isDisabled} onPress={onChooseFolder}>{labels.chooseFolder}</Button> : null}
+                        </Stand>
                     </div>
                 )}
             </div>

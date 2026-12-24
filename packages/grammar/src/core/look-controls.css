@@ -170,13 +170,15 @@
      * CONTROLS ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. The grey fill of a quiet button, of an unchosen mark and of a switch that is off is the
      * ground's own grey there, so they lost their shape: the button and the mark are white, the track is mixed from the ink.
      */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"]):not([data-grammar-button-ground], [data-grammar-host-ground]):not(.starci-core-message-bubble-body .starci-core-inset *) {
+    /* @grammar-owner: Button, IconButton */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]) {
         background: var(--surface) !important;
     }
 
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"]):not([data-grammar-button-ground], [data-grammar-host-ground]):not(.starci-core-message-bubble-body .starci-core-inset *):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"])[data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill][data-grammar-on-fill]:not([data-grammar-button-ground], [data-grammar-host-ground]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
         background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
     }
+    /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
 
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]):not(.starci-core-message-bubble-body .starci-core-inset *) {
         --field-background: var(--surface) !important;
@@ -189,9 +191,6 @@
 
     /* @grammar-owner: AvatarGroup */
     /* A cluster's seam ring is the colour of the ground it stands on: white inside a card or overlay, the page grey elsewhere. */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, [data-component="AlertDialog"], [data-component="Drawer"]) :is(.starci-core-avatar[data-grammar-in-avatar-group="grid"], .starci-core-avatar-group-count[data-grammar-cluster-slot]) {
-        box-shadow: 0 0 0 var(--grammar-hairline) var(--surface) !important;
-    }
 
     /* @grammar-owner: Checkbox, RadioGroup */
     /* An unchosen mark is HeroUI's field with a thin muted ring, so it is seen on white and on grey alike. Invalid keeps its ring. */

@@ -9,7 +9,7 @@ import { createContext, useContext, type ReactNode } from "react"
  */
 export type GroundHost =
     | { readonly kind: "toast" }
-    | { readonly kind: "alert"; readonly isLoading?: boolean }
+    | { readonly kind: "alert"; readonly isLoading?: boolean; readonly tone?: string }
     | { readonly kind: "band" }
     | { readonly kind: "key"; readonly keyKind: "primary" | "danger" | "plain"; readonly layout: "rows" | "list" }
     | { readonly kind: "tinted" }

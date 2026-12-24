@@ -6,6 +6,7 @@ import { usePaneHost } from "../../paneContext.js"
 import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole } from "../../../common/typeRoles.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useBandInk } from "../../bandInkContext.js"
+import { useStanding } from "../../standingContext.js"
 
 export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole }
 
@@ -158,6 +159,7 @@ export const Text = ({
 }: TextProps) => {
     const inPaneHeader = usePaneHost() === "pane-header"
     const { onAccent } = useOutgoingBubble()
+    const { slot } = useStanding()
     const band = useBandInk()
     const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
@@ -175,6 +177,7 @@ export const Text = ({
             data-tier="leaf"
             data-component="Text"
             data-grammar-in-pane-header={inPaneHeader ? "" : undefined}
+            data-grammar-slot={slot === "dropzone-name" ? slot : undefined}
             data-role={role}
             data-tone={resolvedTone}
             data-strong={isStrong ? "true" : undefined}

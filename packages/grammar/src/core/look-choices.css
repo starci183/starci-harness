@@ -249,11 +249,13 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-actions {
         margin-block-start: 0 !important;
     }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-actions > .starci-core-button {
+    /* @grammar-owner: Button */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-slot="dropzone-actions"] {
         border-color: transparent !important;
         background: var(--default) !important;
         color: var(--default-foreground) !important;
     }
+    /* @grammar-owner: FileDropzone */
     .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-detail {
         order: 1 !important;
         flex: 0 0 100% !important;
@@ -305,7 +307,8 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-status {
         margin-inline-start: auto !important;
     }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-main > [data-component="Text"] {
+    /* @grammar-owner: Text */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Text"][data-grammar-slot="dropzone-name"] {
         overflow: visible !important;
         text-overflow: clip !important;
         white-space: normal !important;

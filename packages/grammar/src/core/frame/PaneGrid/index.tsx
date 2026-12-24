@@ -40,6 +40,7 @@ import {
     type PaneResponsive,
     type PaneTrack,
 } from "./layout.js"
+import { Stand } from "../../standingContext.js"
 
 export type { PaneInset } from "../../paneContext.js"
 export type { PaneBreakpoint, PaneByBreakpoint, PaneResponsive, PaneTrack } from "./layout.js"
@@ -244,7 +245,7 @@ export const Pane = (props: PaneProps) => {
             </PaneSection>
         </PaneHostContext.Provider>
     )
-    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true">{headBand}{children}</div>
+    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true" data-grammar-in-pane="true">{headBand}{children}</div>
     const body = scroll
         ? (
             <VerticalScrollRegionPart
@@ -260,14 +261,14 @@ export const Pane = (props: PaneProps) => {
     const footed = footer === undefined ? body : (
         <>
             {scroll ? body : <div className="starci-core-pane-body" data-grammar-pane-body="true">{body}</div>}
-            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true">
-                <div className="starci-core-pane-stack">
+            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true" data-grammar-in-pane="true">
+                <div className="starci-core-pane-stack" data-grammar-in-pane="true">
                     <PaneHostContext.Provider value="pane-footer">{footer}</PaneHostContext.Provider>
                 </div>
             </div>
         </>
     )
-    const content = <PaneContext.Provider value={pane}>{footed}</PaneContext.Provider>
+    const content = <PaneContext.Provider value={pane}><Stand isInPane>{footed}</Stand></PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",

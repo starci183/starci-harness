@@ -1,8 +1,11 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /** The most keys one keyboard row holds; a longer row is split into rows of this many, in order, so no key is lost. */
 export const CARD_KEYBOARD_ROW_MAX = 3
@@ -108,7 +111,8 @@ const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly ki
  */
 export const CardKeyboard = (props: CardKeyboardProps) => {
     const placement = props.placement ?? "inside"
-    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, "data-contract": "BOUNDARY-3 A11Y-2" } as const
+    const { bubble } = useStanding()
+    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, "data-contract": "BOUNDARY-3 A11Y-2", ...(bubble === undefined ? {} : { "data-grammar-in-bubble": "true", "data-grammar-bubble-card": bubble.isCard ? "true" : "false" }) } as const
     if (props.kind === "settled") {
         return props.line.trim() === "" ? null : (
             <div {...base}>

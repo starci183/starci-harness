@@ -202,7 +202,7 @@ const AlertInner = (props: AlertProps) => {
             status={vendorStatusFor(meaning)}
             className="starci-core-alert"
         >
-            <GroundScope value={{ kind: "alert", isLoading }}>
+            <GroundScope value={{ kind: "alert", isLoading, tone }}>
             {leading !== undefined ? (
                 <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>
             ) : isCallout ? null : (

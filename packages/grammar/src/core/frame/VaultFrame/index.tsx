@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type Pointe
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { TablerLayoutSidebar, TablerLayoutSidebarRight } from "../../leaf/Icon/tabler.js"
 import { Drawer } from "../Drawer/index.js"
+import { Stand } from "../../standingContext.js"
 
 /** The two side panes of a vault. */
 export type VaultSide = "left" | "right"
@@ -187,7 +188,7 @@ export const VaultFrame = ({
             {!phone && shown.left ? (
                 <>
                     <aside className="starci-core-vault-pane" data-pane="left" aria-label={leftLabel}>
-                        {left}
+                        <Stand isInVaultPane>{left}</Stand>
                     </aside>
                     <ResizeHandle side="left" label={leftLabel} width={widths.left} onWidth={setWidth("left")} onSettle={settle("left")} />
                 </>
@@ -222,7 +223,7 @@ export const VaultFrame = ({
                 <>
                     <ResizeHandle side="right" label={rightLabel} width={widths.right} onWidth={setWidth("right")} onSettle={settle("right")} />
                     <aside className="starci-core-vault-pane" data-pane="right" aria-label={rightLabel}>
-                        {right}
+                        <Stand isInVaultPane>{right}</Stand>
                     </aside>
                 </>
             ) : null}

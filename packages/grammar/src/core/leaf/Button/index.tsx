@@ -9,6 +9,7 @@ import { tooltipContentClassName } from "../../tooltipClassName.js"
 import { BrandMark, type BrandMarkName } from "../BrandMark/index.js"
 import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
  * THE FOUR LOOKS (owner, 2026-11-22: "chỉ có danger, border, và primary thôi, k có tertiary nữa"; `link` approved 2026-12-02: "icon as link").
@@ -266,6 +267,10 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     } = props
     const variant: ButtonVariant = props.variant ?? "border"
     const hostGround = useGroundContext()
+    const { isOnFill, isFillRefused, slot } = useStanding()
+    const fillAttr = isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}
+    const slotAttr = slot === "dropzone-actions" ? { "data-grammar-slot": slot } : {}
+    const alertAttr = hostGround?.kind === "alert" && hostGround.tone !== undefined ? { "data-grammar-alert-tone": hostGround.tone } : {}
     const hostAttrs =
         hostGround === null
             ? {}
@@ -308,6 +313,9 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 data-grammar-variant={variant}
                 {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
                 {...hostAttrs}
+                {...fillAttr}
+                {...alertAttr}
+                {...slotAttr}
                 {...toneAttr}
                 data-size={size}
                 {...glyphSides}
@@ -340,6 +348,9 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             data-grammar-variant={variant}
             {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
             {...hostAttrs}
+                {...fillAttr}
+                {...alertAttr}
+                {...slotAttr}
             {...toneAttr}
             data-size={size}
             {...glyphSides}

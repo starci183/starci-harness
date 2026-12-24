@@ -11,6 +11,7 @@ import { HeroPause } from "../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 /** `current` is the reader's own step. `running` is the current step while the system works on it: its ring turns. `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
 export type StepperStepState = "complete" | "current" | "running" | "upcoming" | "error" | "paused"
@@ -233,7 +234,7 @@ const StepperMarkers = ({
                 const content = <>
                     <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
                         <MarkerContext.Provider value="stepper">
-                            {markerOf(step, index, state, renderMarker, face)}
+                            <Stand step={{ state, mark: face }}>{markerOf(step, index, state, renderMarker, face)}</Stand>
                         </MarkerContext.Provider>
                     </span>
                     <span className="starci-core-step-copy">

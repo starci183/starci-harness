@@ -6,6 +6,7 @@ import { useId, type CSSProperties, type ReactNode } from "react"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
+import { Stand } from "../../standingContext.js"
 
 export type DialogSize = "sm" | "md" | "lg" | "full"
 
@@ -104,7 +105,7 @@ export const Dialog = ({
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog"
                 >
-                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                         <header className="starci-core-overlay-header">
                             <div className="starci-core-overlay-heading-group">
                                 <h2 id={titleId} className="starci-core-overlay-title">{title}</h2>
@@ -118,7 +119,7 @@ export const Dialog = ({
                         {footer === undefined ? null : (
                             <footer className="starci-core-overlay-footer">{typeof footer === "function" ? footer(noop) : footer}</footer>
                         )}
-                    </SurfaceNesting></LoadingScope>
+                    </Stand></SurfaceNesting></LoadingScope>
                 </section>
             </div>
         )
@@ -159,7 +160,7 @@ export const Dialog = ({
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                             <HeroModal.Header className="starci-core-overlay-header">
                                 <div className="starci-core-overlay-heading-group">
                                     <HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading>
@@ -177,7 +178,7 @@ export const Dialog = ({
                                     {typeof footer === "function" ? footer(close) : footer}
                                 </HeroModal.Footer>
                             )}
-                        </SurfaceNesting></LoadingScope>
+                        </Stand></SurfaceNesting></LoadingScope>
                         </>
                     )}
                 </HeroModal.Dialog>

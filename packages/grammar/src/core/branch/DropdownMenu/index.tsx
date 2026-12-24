@@ -11,6 +11,7 @@ import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { kbdChordContent } from "../../leaf/Kbd/index.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
+import { StandingReset } from "../../standingContext.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
 
@@ -202,7 +203,7 @@ export const DropdownMenu = ({
                 <HeroDropdown.Popover
                     data-grammar-overlay-surface="menu"
                     data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         aria-label={item.label}
                         onAction={handleAction}
@@ -212,7 +213,7 @@ export const DropdownMenu = ({
                     >
                         {renderEntries(item.submenu)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             </HeroDropdown.SubmenuTrigger>
         )
     }
@@ -301,7 +302,7 @@ export const DropdownMenu = ({
                     placement={placement}
                     data-grammar-overlay-surface="menu"
                     data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         onAction={handleAction}
                         data-tier="branch"
@@ -312,7 +313,7 @@ export const DropdownMenu = ({
                     >
                         {renderEntries(entries)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             )}
         </HeroDropdown>
     )

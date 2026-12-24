@@ -12,6 +12,7 @@ import { Avatar, avatarClusterCells, avatarGroupSlots, vendorAvatarSize, type Av
 import { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
 import type { NoChildren } from "../../tier.js"
 import type { ToneSlot } from "../../toneSlot.js"
+import { StandingReset, useStanding } from "../../standingContext.js"
 
 export { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
 
@@ -211,6 +212,7 @@ const MemberList = ({ id, label, items, agentLabel }: { readonly id: string; rea
  * list (`aria-expanded`, `aria-controls`).
  */
 const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", photo, overflowLabel, describe, agentLabel, hasMemberList = true }: AvatarGroupProps) => {
+    const raisedAttr = useStanding().isRaised === true ? { "data-grammar-on-raised": "true" } : {}
     const cells = layout === "grid" ? avatarClusterCells(items.length) : []
     const { shown, hidden } = layout === "grid"
         ? { shown: cells.filter((cell) => cell.kind === "member").length, hidden: items.length >= 4 ? items.length - 3 : 0 }
@@ -235,7 +237,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
         >
             {photo !== undefined ? <Avatar name={label} src={photo} size={size} isDecorative /> : items.length === 0 ? <Avatar name={label} size={size} isDecorative /> : cells.map((cell) => {
                 if (cell.kind === "count") return (
-                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-contract="A11Y-2" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} key="count" role="img">
+                    <span aria-label={overflowLabel(cell.hidden)} className="starci-core-avatar-group-count" data-contract="A11Y-2" data-grammar-avatar-count="true" data-grammar-cluster-slot={cell.slot} {...raisedAttr} key="count" role="img">
                         <OverflowCount count={cell.hidden} text={String(cell.total)} />
                     </span>
                 )
@@ -316,7 +318,7 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                     data-grammar-overlay-surface="popover"
                     data-grammar-avatar-popover="true"
                 >
-                    <MemberList id={listId} label={label} items={items} agentLabel={agentLabel} />
+                    <StandingReset isOnHost isInOverlay isRaised><MemberList id={listId} label={label} items={items} agentLabel={agentLabel} /></StandingReset>
                 </AriaPopover>
             ) : null}
         </span>

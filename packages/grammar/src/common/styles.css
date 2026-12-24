@@ -2439,7 +2439,8 @@
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
 
     /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
-    .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
+    /* @grammar-owner: ListRow */
+    .grammar-common-root .starci-core-list-row[data-grammar-in-list="settings"] .starci-core-list-row-description {
         overflow: visible !important;
         white-space: normal !important;
         text-overflow: clip !important;
@@ -2739,7 +2740,10 @@
     /* The box and the corner of the 40 button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
     .starci-core-list-row-skeleton-action[data-grammar-skeleton-more] { inline-size: var(--starci-core-control-min-size); }
-    .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-pill) !important; }
+    .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; }
+    /* @grammar-owner: Skeleton */
+    .starci-core-skeleton[data-grammar-slot="row-action-skeleton"] { border-radius: var(--grammar-radius-pill) !important; }
+    /* @grammar-owner: ListRow */
 
     .starci-core-list-row-detail {
         display: flex;
