@@ -65,9 +65,9 @@ export type K3sCommandArgKind = 'token' | 'text';
  * One named one-shot command of a k3s environment (`deploy.k3s.commands.<name>`, run by `starci app stack run-command`): `argv` is fixed in the repository and
  * runs inside `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each as `--<name> <value>`,
  * two separate argv entries. `stdin: generated-password` is the one input source: the server makes a password, pipes it on the command's stdin, and returns it
- * only encrypted with age to `recipients`.
+ * only encrypted with age to `recipients`. A command that reads no password declares neither: nothing is made, stored or sent (`stdin` null, no recipients).
  */
-export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password'; recipients: string[] }
+export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password' | null; recipients: string[] }
 /** One reachability probe of `stack preflight`, run from inside the cluster before the images are built: an HTTP(S) `url` (2xx or 3xx) or a TCP `tcp` `host:port`. */
 export interface K3sProbe { name: string; url: string | null; tcp: string | null }
 /**
@@ -675,12 +675,12 @@ const MAX_ARGS = 8;
 const MAX_RECIPIENTS = 16;
 
 /**
- * `deploy.k3s.commands`: `{ <name>: { deployment, container?, argv, args?, stdin: generated-password, recipients } }`. The argv is fixed here; `args` maps each
+ * `deploy.k3s.commands`: `{ <name>: { deployment, container?, argv, args?, stdin?: generated-password, recipients? } }` (`stdin` and `recipients` together or not at all). The argv is fixed here; `args` maps each
  * argument the caller gives to its kind; every recipient is an age public key and appears once.
  */
 function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
   if (block === undefined) return {};
-  if (!plain(block)) { c.problem('deploy.k3s.commands', 'must map each command name to { deployment, container?, argv, args?, stdin: generated-password, recipients }'); return {}; }
+  if (!plain(block)) { c.problem('deploy.k3s.commands', 'must map each command name to { deployment, container?, argv, args?, stdin?: generated-password, recipients? }'); return {}; }
   const out: Record<string, K3sCommand> = {};
   for (const [name, entry] of Object.entries(block as Record<string, Block>)) {
     const at = `deploy.k3s.commands.${name}`;
@@ -700,11 +700,15 @@ function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
         else args[arg] = kind as K3sCommandArgKind;
       }
     }
-    if (entry.stdin !== 'generated-password') c.problem(`${at}.stdin`, 'must be generated-password: the server makes a password, pipes it on stdin and returns it only encrypted to the recipients');
-    const recipients = Array.isArray(entry.recipients) ? entry.recipients : [];
-    if (recipients.length === 0 || recipients.length > MAX_RECIPIENTS || new Set(recipients).size !== recipients.length) c.problem(`${at}.recipients`, `must list 1 to ${MAX_RECIPIENTS} distinct age public keys (age1...): only their holders can read the password`);
-    stringList(c, `${at}.recipients`, recipients, AGE_RECIPIENT);
-    out[name] = { deployment: entry.deployment, container: entry.container ?? null, argv, args, stdin: 'generated-password', recipients };
+    const password = entry.stdin !== undefined || entry.recipients !== undefined;
+    const recipients = password && Array.isArray(entry.recipients) ? entry.recipients : [];
+    if (password) {
+      if (entry.stdin === undefined) c.problem(`${at}.stdin`, 'recipients are named only for a password: declare `stdin: generated-password` with them, or drop `recipients`');
+      else if (entry.stdin !== 'generated-password') c.problem(`${at}.stdin`, 'must be generated-password: the server makes a password, pipes it on stdin and returns it only encrypted to the recipients');
+      if (recipients.length === 0 || recipients.length > MAX_RECIPIENTS || new Set(recipients).size !== recipients.length) c.problem(`${at}.recipients`, `must list 1 to ${MAX_RECIPIENTS} distinct age public keys (age1...): only their holders can read the password; a command that reads no password declares neither \`stdin\` nor \`recipients\``);
+      stringList(c, `${at}.recipients`, recipients, AGE_RECIPIENT);
+    }
+    out[name] = { deployment: entry.deployment, container: entry.container ?? null, argv, args, stdin: password ? 'generated-password' : null, recipients };
   }
   return out;
 }

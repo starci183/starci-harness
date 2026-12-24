@@ -3,7 +3,7 @@
 // A release tag run of ci.yml runs it first, and the images job waits for it; a manual deploy of k3s-deploy.yml runs it before `stack deploy`. It changes nothing on the
 // cluster but one short probe pod per declared probe, and fails fast with a named reason:
 //   tools    helm and kubectl answer on the server as the deploy user reaches them (through passwordless sudo when deploy.k3s.sudo says so, else with the kubeconfig
-//            readable without sudo) and reach the cluster; with deploy.k3s.commands, age is usable by the deploy user or installable without sudo (run-command);
+//            readable without sudo) and reach the cluster; with a command of deploy.k3s.commands that has a password, age is usable by the deploy user or installable without sudo (run-command);
 //   render   the chart renders with the environment's value files and the generated values (`helm template` on the server, hooks included);
 //   sealed   every key a Secret the deploy makes (deploy.k3s.secrets, the registry pull Secret) takes from its sealed member is there (the values stay in memory);
 //   secrets  every Secret and key the rendered manifests reference (env secretKeyRef, envFrom secretRef, secret and projected volumes, imagePullSecrets; an optional
@@ -232,7 +232,7 @@ export async function preflightK3s(ctx: StackContext, config: DeployConfig, opti
   const { preflight, commands } = k3s.k3s;
   // Refused here too, before the images are built: a pinned standard nothing says how to load (STACK_K3S_SEED_UNDECLARED).
   const seeds = seedState(k3s);
-  const withAge = Object.keys(commands).length > 0;
+  const withAge = Object.values(commands).some((command) => command.stdin !== null);
   const plan = [
     `preflight: ${k3s.k3s.release} in ${k3s.k3s.namespace}: the server tools (helm, kubectl${withAge ? ', age for run-command' : ''}) as the deploy user reaches them`,
     `preflight: helm template of ${k3s.k3s.chart} with ${k3s.k3s.values.join(', ')} and the generated values${named ? '' : ` (image tag ${PLACEHOLDER_TAG}: no image is pulled by a render)`}`,

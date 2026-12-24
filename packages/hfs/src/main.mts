@@ -320,6 +320,7 @@ const VERB_USAGE: Record<string, string[]> = {
     'starci app stack restart --env <env> --process <name>[,<name>] [--execute] [--timeout <seconds>] [--watch] [--json]',
     'starci app stack down --env <env> [--execute] [--json]',
     'starci app stack logs --env <env> --service <name> [--lines <n>] [--json]',
+    '  run-command: a declared command with `stdin: generated-password` and `recipients` gets a password made on the server, returned only encrypted; one that declares neither reads none',
   ],
   release: Object.entries(RELEASE_FLAGS).map(([action, spec]) => line(`starci app release ${action}`, specUsage(spec))),
   secret: SECRET_VERBS.map((verb: string) => line(`starci app secret ${verb}`, secretUsage(verb))),

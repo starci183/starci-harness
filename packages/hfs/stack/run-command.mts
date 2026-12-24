@@ -1,5 +1,6 @@
 // run-command.mts - `starci app stack run-command`: runs one command an app declares (`deploy.k3s.commands.<name>`) inside a workload of a k3s environment,
 // with a password made on the server on its stdin, and returns that password only encrypted with age to the recipients the declaration names.
+// A command that declares no `stdin` (and so no recipients) reads no password: nothing is made, encrypted or installed, and it runs with an empty stdin.
 //   starci app stack run-command --env <env>/<stack> --command <name> [--arg <key>=<value> ...] [--execute]
 // The argv is fixed in the repository; the caller gives only the declared arguments, each checked against its kind (token or text) and passed as
 // `--<key> <value>`, two separate argv entries of `kubectl exec -i ... -- <argv>` (never a shell string the server re-parses). One `--arg` may hold several
@@ -42,6 +43,9 @@ export const OUTPUT_MARK = '-----STARCI COMMAND OUTPUT-----';
 export const WITHHELD_MARK = '-----STARCI COMMAND OUTPUT WITHHELD-----';
 const ARMOR = /^-----BEGIN AGE ENCRYPTED FILE-----\n[A-Za-z0-9+/=\n]+\n-----END AGE ENCRYPTED FILE-----$/u;
 const ARMOR_END = '-----END AGE ENCRYPTED FILE-----';
+
+/** What a command without a password says, in the dry run and after a run. */
+export const NO_PASSWORD = 'no password: the command declares none, so nothing is generated, stored or sent';
 
 /** The argument pairs of the `--arg` values: `key=value` words start a pair, other words continue its value with one space. */
 export function parseArgs(values: readonly string[] = []): Record<string, string> {
@@ -94,18 +98,34 @@ export function runCommandScript(k3s: K3sDeploy['k3s'], input: { command: K3sCom
   const tool = prefixOf(k3s);
   const fail = (message: string): string => `{ echo ${shellQuote(message)} >&2; exit 1; }`;
   const { command } = input;
-  return [
+  const head = [
     'set -euo pipefail', 'umask 077',
-    USER_AGE_PATH,
+    ...(command.stdin === null ? [] : [USER_AGE_PATH]),
     `k() { ${tool}kubectl "$@"; }`,
     `ns=${shellQuote(k3s.namespace)}`, `target=${shellQuote(`deployment/${command.deployment}`)}`,
     `container=(${command.container ? `-c ${shellQuote(command.container)}` : ''})`,
-    `recipients=(${command.recipients.map((recipient) => `-r ${shellQuote(recipient)}`).join(' ')})`,
     `cmd=(${input.argv.map(shellQuote).join(' ')})`,
+  ];
+  const present = `k get "$target" --namespace "$ns" >/dev/null 2>&1 || ${fail(`deployment ${command.deployment} is not in namespace ${k3s.namespace}: nothing was run`)}`;
+  // Without a password: the command alone, its stdin empty (this script itself arrives on bash's stdin).
+  if (command.stdin === null) {
+    return [
+      ...head,
+      present,
+      'status=0',
+      'out=$(k exec --namespace "$ns" "$target" ${container[@]+"${container[@]}"} -- "${cmd[@]}" 2>&1 </dev/null) || status=$?',
+      'out=$(printf \'%s\\n\' "$out" | tail -n 40)',
+      'if [ "$status" -ne 0 ]; then printf \'%s\\n\' "$out" >&2; echo "the command exited $status" >&2; exit 3; fi',
+      `echo ${shellQuote(OUTPUT_MARK)}; printf '%s\\n' "$out"`,
+    ].join('\n');
+  }
+  return [
+    ...head,
+    `recipients=(${command.recipients.map((recipient) => `-r ${shellQuote(recipient)}`).join(' ')})`,
     // 1. nothing runs unless the password can be returned encrypted and the workload is there.
     `command -v age >/dev/null 2>&1 || ${fail('age is not installed on the server: nothing was run')}`,
     `printf 'probe' | age -a "\${recipients[@]}" >/dev/null 2>&1 || ${fail('age cannot encrypt to the declared recipients: nothing was run')}`,
-    `k get "$target" --namespace "$ns" >/dev/null 2>&1 || ${fail(`deployment ${command.deployment} is not in namespace ${k3s.namespace}: nothing was run`)}`,
+    present,
     // 2. the password, made here: 32 letters and digits with each class present.
     "pw=''",
     'for attempt in 1 2 3 4 5 6 7 8; do',
@@ -154,6 +174,14 @@ export function readAnswer(stdout: string): { armor: string; output: string[]; w
   return { armor, output: rest, withheld: false };
 }
 
+/** The output of a successful script of a command without a password; anything else is refused with nothing of it shown. */
+export function readOutput(stdout: string): string[] {
+  const lines = stdout.replaceAll('\r', '').split('\n');
+  if (lines.shift() !== OUTPUT_MARK) throw failure('STACK_RUN_COMMAND_OUTPUT', 'the server answered in an unknown shape: none of it is shown');
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  return lines;
+}
+
 /** `stack run-command`: dry run unless --execute. See the head of this file. */
 export async function runCommand(ctx: StackContext, config: DeployConfig, options: RunCommandOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
   const k3s = reachable(k3sOf(config), 'run-command');
@@ -161,22 +189,29 @@ export async function runCommand(ctx: StackContext, config: DeployConfig, option
   const { command, argv } = commandArgv(name, k3s.k3s.commands, parseArgs(options.args));
   const target = `deployment/${command.deployment}${command.container ? ` (container ${command.container})` : ''}`;
   const names = { command: name, deployment: command.deployment, container: command.container, namespace: k3s.k3s.namespace, argv, recipients: command.recipients };
+  const password = command.stdin !== null;
   const plan = [
-    `run-command: ${name} in ${target} of ${k3s.k3s.namespace}: kubectl exec -i -- ${argv.join(' ')}`,
+    `run-command: ${name} in ${target} of ${k3s.k3s.namespace}: kubectl exec ${password ? '-i ' : ''}-- ${argv.join(' ')}`,
     'run-command: a password of 32 letters and digits is made on the server and piped on the command\'s stdin; it is never an argument, an environment variable or a file',
     `run-command: only when the command exits 0, the password is printed encrypted with age (ASCII armor) to ${command.recipients.length} recipient${command.recipients.length === 1 ? '' : 's'}: ${command.recipients.join(', ')}`,
     'run-command: the command\'s output is shown unless it carries the password; nothing runs when age cannot encrypt to the recipients',
   ];
+  if (!password) plan.splice(1, plan.length, `run-command: ${NO_PASSWORD}`);
   if (options.execute !== true) return { ok: true, lines: [...plan.map((line) => `dry run: would ${line}`), 'dry run: nothing was run; add --execute'], data: { ...names, ran: false } };
   return withRunner(ctx, config, options, deps, (run, notes): ActionResult => {
     const lines = [...notes];
     const problems: string[] = [];
-    installAgeForUser(run, { note: (text: string) => { lines.push(text); }, bad: (text: string) => { problems.push(text); } });
+    if (password) installAgeForUser(run, { note: (text: string) => { lines.push(text); }, bad: (text: string) => { problems.push(text); } });
     if (problems.length) throw failure('STACK_RUN_COMMAND_NO_AGE', `age is not on the server and could not be installed: ${problems.join('; ')}; nothing was run`);
     const made = run('bash -s', { input: runCommandScript(k3s.k3s, { command, argv }) });
     if (made.status !== 0) {
       const said = `${made.stderr}\n${made.stdout}`.replaceAll('\r', '').split('\n').map((line) => line.trim()).filter(Boolean).slice(-6);
       throw failure('STACK_RUN_COMMAND', `${name} did not complete (exit ${made.status}): ${said.join(' | ').slice(0, 600)}`);
+    }
+    if (!password) {
+      const output = readOutput(made.stdout);
+      lines.push(`ran: ${name} in ${target} of ${k3s.k3s.namespace}`, ...output.map((line) => `output: ${line}`), NO_PASSWORD);
+      return { ok: true, lines, data: { ...names, ran: true, output, withheld: false, ciphertext: null } };
     }
     const answer = readAnswer(made.stdout);
     lines.push(`ran: ${name} in ${target} of ${k3s.k3s.namespace}`);

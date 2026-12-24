@@ -4,7 +4,9 @@ rows:
   - { when: "the app declares a `seed-backup` set for the unit", then: "the one that has a fresh copy of that set made now, beside the scheduled ones (`project/data/backup-job`)" }
   - { when: "the unit runs a worker", then: "the one for `queues resume`, which asks the worker to take parked jobs back (`code/be/jobs/resume`)" }
   - { when: "the unit runs on Swarm", then: "it stands in `deploy.tasks.<name>`: service, command, time limit; the caller gives the name and nothing else" }
-  - { when: "the unit runs on k3s", then: "it stands in `deploy.k3s.commands.<name>`; an argument, as the id of one job, is declared in its `args`, and `stdin` and `recipients` are always asked for, also of a command that reads no password" }
+  - { when: "the unit runs on k3s", then: "it stands in `deploy.k3s.commands.<name>`; an argument, as the id of one job, is declared in its `args`" }
+  - { when: "the k3s command reads a password, as the first account does", then: "it declares `stdin: generated-password` and the age `recipients` who may read it, always both" }
+  - { when: "the k3s command reads no password, as `queues resume`", then: "it declares neither `stdin` nor `recipients`: nothing is made, stored or sent" }
 why: Without the declaration the day it is needed ends in a hand-made command on the server.
 held: [review]
 paths: ["<app>/.starcistacks/application-stacks.yaml"]

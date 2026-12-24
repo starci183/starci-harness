@@ -12,7 +12,7 @@ import { loadDeployConfig } from '../stack/config.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { stackMain } from '../stack/cli.mjs';
 import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stacks-deploy.mjs';
-import { OUTPUT_MARK, WITHHELD_MARK, commandArgv, parseArgs, readAnswer, runCommand, runCommandScript } from '../stack/run-command.mjs';
+import { OUTPUT_MARK, WITHHELD_MARK, commandArgv, parseArgs, readAnswer, readOutput, runCommand, runCommandScript } from '../stack/run-command.mjs';
 import { USER_AGE_PATH, userAgeInstallScript } from '../stack/age-install.mjs';
 import type { Runner } from '../stack/remote.mjs';
 import crypto from 'node:crypto';
@@ -390,4 +390,55 @@ test('the script: an age only in the user\'s own folder (not on PATH) encrypts t
   const { ran, stdin, encrypted } = realRun({ HOME: home.replaceAll('\\', '/') }, false);
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(encrypted, stdin, 'the user-owned age encrypted the password the command received');
+});
+
+// --- a command that reads no password -------------------------------------------------------------------------------------------------------------
+
+const noPassword = (text: string): string => text.replace('            stdin: generated-password\n', '').replace(`            recipients: [${OWNER}, ${CI}]\n`, '');
+
+test('a command may declare neither stdin nor recipients; one without the other is refused in words', () => {
+  assert.equal(problems(noPassword), '');
+  const { config } = setup(noPassword);
+  assert.equal(config().k3s?.commands['staff-bootstrap']?.stdin, null);
+  assert.deepEqual(config().k3s?.commands['staff-bootstrap']?.recipients, []);
+  assert.match(problems((text) => text.replace('            stdin: generated-password\n', '')), /staff-bootstrap\.stdin: recipients are named only for a password: declare `stdin: generated-password` with them, or drop `recipients`/);
+  assert.match(problems((text) => text.replace(`            recipients: [${OWNER}, ${CI}]\n`, '')), /staff-bootstrap\.recipients: must list 1 to 16 distinct age public keys.*a command that reads no password declares neither/);
+});
+
+test('without a password nothing is made, encrypted or installed, and the dry run and the run say so', async () => {
+  const { ctx, config } = setup(noPassword);
+  const options = { command: 'staff-bootstrap', args: ['username=thay name=Thay'] };
+  const dry = await runCommand(ctx, config(), options, fakeRunner().deps);
+  assert.match(dry.lines.join('\n'), /no password: the command declares none, so nothing is generated, stored or sent/);
+  assert.doesNotMatch(dry.lines.join('\n'), /encrypted with age/);
+  const { calls, deps } = fakeRunner({ status: 0, stdout: `${OUTPUT_MARK}\nresumed 2 jobs\n` });
+  const result = await runCommand(ctx, config(), { ...options, execute: true }, deps);
+  assert.deepEqual(calls.map((call) => call.command), ['bash -s']);
+  const script = calls[0]!.input as string;
+  assert.doesNotMatch(script, /\bage\b|urandom|recipients|exec -i/);
+  assert.deepEqual(result.data?.output, ['resumed 2 jobs']);
+  assert.equal(result.data?.ciphertext, null);
+  assert.match(result.lines.join('\n'), /no password: the command declares none, so nothing is generated, stored or sent/);
+});
+
+test('the script without a password: the command runs with an empty stdin, and a failure says its exit code', { skip: !bashFound }, () => {
+  const run = (extra: Record<string, string> = {}) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-run-command-np-'));
+    roots.push(dir);
+    const bin = path.join(dir, 'bin');
+    const log = path.join(dir, 'log');
+    for (const folder of [bin, log]) fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(bin, 'kubectl'), FAKE_KUBECTL, { mode: 0o755 });
+    const k3s = setup(noPassword).config().k3s!;
+    const script = runCommandScript(k3s, commandArgv('staff-bootstrap', k3s.commands, { username: 'thay', name: 'Thay' }));
+    const ran = spawnSync('bash', ['-s'], { input: script, encoding: 'utf8', env: { ...process.env, PATH: `${bin.replaceAll('\\', '/')}${path.delimiter}${process.env.PATH}`, LOG: log.replaceAll('\\', '/'), ...extra } });
+    return { ran, stdin: fs.readFileSync(path.join(log, 'exec.stdin'), 'utf8') };
+  };
+  const ok = run();
+  assert.equal(ok.ran.status, 0, ok.ran.stderr);
+  assert.equal(ok.stdin, '');
+  assert.deepEqual(readOutput(ok.ran.stdout), ['created admin thay (id-1)', 'warning: something']);
+  const failed = run({ EXEC_STATUS: '1' });
+  assert.equal(failed.ran.status, 3);
+  assert.match(failed.ran.stderr, /the command exited 1/);
 });
