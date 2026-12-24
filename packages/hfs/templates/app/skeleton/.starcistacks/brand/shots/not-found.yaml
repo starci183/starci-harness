@@ -1,4 +1,4 @@
-# One picture, one file: `starci brand draw not-found` prints its prompt, `--execute` draws it (contexts/project/brand.md PROJECT-BRAND-6). Only `subject` is a must.
+# One picture, one file: `starci app brand draw not-found` prints its prompt, `--execute` draws it (contexts/project/brand.md PROJECT-BRAND-6). Only `subject` is a must.
 subject: a paper map unfolded on a table, its marked path ending at a missing corner
 story: somebody followed the path with care, and the place they wanted was never on this map
 composition: the map fills the middle third, seen a little from above; the missing corner is where the eye ends

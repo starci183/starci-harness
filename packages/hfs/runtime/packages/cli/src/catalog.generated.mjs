@@ -483,6 +483,18 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+        "brand": {
+          "summary": "draw <shot>: the one way a project draws a picture (PROJECT-BRAND-6): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
         "data": {
           "summary": "status and verify the seed-backup copies of an environment and sync a snapshot into the same environment (dry until --execute, merge mode); refuses another environment's snapshot (DATA_SYNC_OTHER_ENVIRONMENT) and a non-empty target without a young backup (DATA_SYNC_TARGET_UNPROTECTED)",
           "flags": [],
@@ -792,22 +804,6 @@ export const CATALOG = {
         },
         "status": {
           "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "brand": {
-      "verbs": {
-        "draw": {
-          "summary": "the one way a project draws a picture (PROJECT-BRAND-6): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
           "flags": [],
           "positional": [
             {

@@ -1,4 +1,4 @@
-// `starci brand draw` (emit/brand-draw.mts, emit/codex.mts; contexts/project/brand.md PROJECT-BRAND-6): the prompt joined from the brand and a shot, and a drawing through a stand-in Codex that is a real
+// `starci app brand draw` (emit/brand-draw.mts, emit/codex.mts; contexts/project/brand.md PROJECT-BRAND-6): the prompt joined from the brand and a shot, and a drawing through a stand-in Codex that is a real
 // child process laid out as npm installs it on Windows. No spec reaches the real Codex, a key or the network.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

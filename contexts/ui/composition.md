@@ -511,7 +511,7 @@ over a field, a description, an error or an action. Every other form, including 
 carries no signature moment. A promotional strip never sits on a working page. Proof: TASTE-8, BRAND-2.
 
 ### DISCIPLINE-4 Generated images carry their provenance and show no real person or brand
-A picture of the project is drawn by `starci brand draw` from the app's brand and a shot of its own ([PROJECT-BRAND-6](../project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-brand-draw)),
+A picture of the project is drawn by `starci app brand draw` from the app's brand and a shot of its own ([PROJECT-BRAND-6](../project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-app-brand-draw)),
 into the app's statics folder ([project/statics.md](../project/statics.md)), beside the `<name>.prompt.yaml` that says what it was drawn from and, once a person has looked, who approved it. The app reads
 it through a statics key, never a committed copy. An image the product generates at runtime is a draft in object storage and is public only after a person approves it. It never shows a real person or
 a third-party brand. Proof: BRAND-2; judgement (no gate reads the files yet).

@@ -45,7 +45,7 @@ Earlier history is in git.
 
 - Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
 
-- Added: `starci brand draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
+- Added: `starci app brand draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
 
 ## 1.0.27 - 2026-12-23
 
