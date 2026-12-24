@@ -21,7 +21,7 @@ A row suggests: another component is right when the part's `why` says so. Everyt
 product spec (.starcistacks)
   -> COMPOSITION   regions, rank, actions, states, emphasis   decided before any DOM; no CSS value repairs it
   -> PRESENTATION  values on app-owned boundaries             space, type, paint, room; the grammar owns the inside
-  -> RENDER        the grammar's components at their sizes     scale.md places every control on one ramp
+  -> RENDER        the grammar's components at their sizes     scale.md: the step, the target, the density
   -> PROOF         observe the rendered page only             gating lenses + scored lenses + thresholds
 ```
 
@@ -35,7 +35,7 @@ product spec (.starcistacks)
 | [the layout page](../grammar/core/layout.md) | one page per grammar ([core](../grammar/core/layout.md), [offset-pop](../grammar/offset-pop/layout.md)): how each place is drawn there, and its whole pages by the reader's job: a picture, a table of regions and places, a link to the page's file | starting any page: open the file of the one with the same job, from the app's own grammar |
 | [the look page](../grammar/core/look.md) | one page per grammar ([core](../grammar/core/look.md), [offset-pop](../grammar/offset-pop/look.md)), the same headings in both: how a field, a button, a card, a notice and the rest are drawn there | drawing or judging anything these pages describe in neutral words, from the app's own grammar |
 | [loading.md](loading.md) | what drives a loading flag, who draws the skeleton, the laws of a loading state (R367) | drawing a region that waits for reads |
-| [scale.md](scale.md) | the one size ramp, the touch floor, density, how every control aligns | choosing a size, or building a grammar component |
+| [scale.md](scale.md) | which step a control takes, the floor of a target, density | choosing a size |
 | [components/](components/README.md) | one page per component role: job, choice against neighbours, variants, sizes, states, owner split | picking a component |
 | [presentation.md](presentation.md) | space, type, paint, room and how they relate | writing layout classes on an app-owned boundary |
 | [proof.md](proof.md) + [proof/thresholds.yaml](proof/thresholds.yaml) | lenses, verdict arithmetic, every numeric threshold as data | auditing a render or running UAT |
@@ -44,9 +44,9 @@ product spec (.starcistacks)
 
 | Owner | Owns | Never holds |
 | --- | --- | --- |
-| `contexts/ui` | the choice and the reason: which component, which rank, which step of the ramp, which owner | a family's values, class names, the Button vendor mapping, lint logic |
-| the grammar contract ([../grammar/contract.md](../grammar/contract.md)) and the package that implements it (`@starci/grammar`, grammars [core](../grammar/core/README.md) and [offset-pop](../grammar/offset-pop/README.md)) | components, props, anatomy, token and role names, the size ramp values, the intent x placement map | product facts |
-| [../grammar/](../grammar/README.md) | why each family chooses its values, its departures | universal rules |
+| `contexts/ui` | the choice and the reason: which component, which rank, which step of the ramp, which owner | a value, a class name, one family's look, lint logic |
+| the grammar contract ([../grammar/contract.md](../grammar/contract.md)) and the package that implements it (`@starci/grammar`, grammars [core](../grammar/core/README.md) and [offset-pop](../grammar/offset-pop/README.md)) | components, props, anatomy, the names and values of tokens and roles | product facts |
+| [../grammar/](../grammar/README.md) | what no code can say of the components: why, when and what never, for every grammar and for each family | how to choose between two components |
 | [../grammar/heroui.md](../grammar/heroui.md) | what HeroUI ships and what a grammar must keep | when to use a component |
 | lint and gates | enforcement: the canon lint (universal), the grammar lint (the contract's API), the HFS checks, the parity gate; a page cites a rule id and never restates what it flags | |
 | the app | product facts, data, copy keys, routes, and layout CSS on the boundaries it owns | anything else |
@@ -62,8 +62,7 @@ are [checks/](../checks/README.md), not this tree.
 Every interface decision belongs to exactly one of three layers, and no layer does another's job:
 
 1. **DNA, by the machine.** The grammar package gives the components and the constraints that make a grammar what it
-   is (a label outside its card, a full-bleed divider, no surface inside a surface, the control height, chip padding
-   equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement (a law nobody can measure is not in this layer); which constraints
+   is (a full-bleed divider, no surface inside a surface, one control height), and the gates refuse a violation. These are constraints, never judgement (a law nobody can measure is not in this layer); which constraints
    a grammar holds and which gate enforces each is owned by [grammar/README.md](../grammar/README.md).
 2. **Choice, by the authoring model.** Which component, variant and spacing step goes where follows from the reader's question ([think.md](think.md)) and the
    grammar's choices. The rows suggest: a choice names the row it took, or the fact that made it do otherwise.
@@ -98,7 +97,7 @@ depends on it links there. A component that one grammar lacks keeps its page her
 | --- | --- |
 | spec or direction writer | think.md, the layout page of the app's grammar (its top, one model page), its `pick.md`, one choice file per part, then composition.md LAYOUT-7 and LAYOUT-8 (each region's place, then its ground) |
 | implementer | the page's `shape.yaml` (written with think.md if it is missing), the layout and look pages of the app's grammar, the pages of the components used, then scale.md and presentation.md for the layout it writes itself |
-| grammar author | scale.md, components/*, presentation.md, ../grammar/heroui.md, ../grammar/ |
+| grammar author | [../update/README.md](../update/README.md), then the truths it names |
 | auditor, UAT | audit.md, then proof.md and proof/thresholds.yaml for what is measured |
 
 ## How the rules work

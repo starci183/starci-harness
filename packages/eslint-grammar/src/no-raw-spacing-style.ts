@@ -4,7 +4,7 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * THE SPACING ROLES (SPACING-ROLES; contexts/ui/scale.md "The spacing roles"). A distance between two things an app
+ * THE SPACING ROLES (SPACING-ROLES; contexts/grammar/rule/space). A distance between two things an app
  * places is a ROLE the Grammar resolves (`Stack gap`, `Cluster gap`, `Grid`, `PaneSection`, `Page`, the inset of a Grammar box), never
  * a raw value. The class-string half is the canon's `starci-fe/no-spacing-utility` (R350); this rule is the `style` half.
  *
@@ -63,7 +63,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raw-spacing-style": noRawSpacingStyle,
 }
 
-defineFamilyRules(rules, "contexts/ui/scale.md#the-spacing-roles")
+defineFamilyRules(rules, "contexts/grammar/common.md#spacing-one-scale-roles-for-gaps-and-levels-for-insets")
 
 /** Every raw spacing style in app source is an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-spacing-style": "error" }

@@ -1,0 +1,6 @@
+id: space.divider
+ask: How wide is a divider?
+scope: every grammar
+answer: The full width of its card, pane or list. Padding sits on the bands beside it, never on an ancestor of the divider.
+held: [review]
+view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 59.7 }

@@ -1,0 +1,13 @@
+id: map.example-import
+ask: How does an import of a model page read in an app?
+scope: every grammar
+rows:
+  - { when: "`'../../../common/index.js'`", then: "`'@starci/grammar/<family>'`" }
+  - { when: "`'../../../<path>/index.js'`", then: "`'@starci/grammar/<path>'`" }
+  - { when: "`TablerX as IconX from '../../../core/leaf/Icon/tabler.js'`", then: "`IconX from '@tabler/icons-react'`" }
+  - { when: "a page beside it, `'./overview.js'`", then: "that file is copied too" }
+why: The model pages live in the package's own stories, so they import its files and stay compiled with it.
+held: ["check:examples"]
+view:
+  - { page: core/layout.md, heading: The pages, order: 800 }
+  - { page: offset-pop/layout.md, heading: The pages, order: 800 }

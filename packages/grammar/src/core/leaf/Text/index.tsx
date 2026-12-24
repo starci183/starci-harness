@@ -30,7 +30,7 @@ export type TextProps = {
     /**
      * The type role of the line: its size, line height, weight and (for the muted roles) its tone. Without one the line is `body`.
      *
-     * Three laws hold the roles together (contexts/ui/presentation.md "Nesting and siblings"):
+     * Three laws hold the roles together (contexts/grammar/rule/type):
      * - NESTED NOT LARGER (DNA-COMMON-TYPE-NESTED-NOT-LARGER): a line inside a block (a `Section`, a `SurfaceCard`, an `Accordion`
      *   item, a `Disclosure`) is never larger than that block's own heading, in size or weight, at any depth.
      * - SIBLINGS SAME (DNA-COMMON-TYPE-SIBLINGS-SAME): blocks of one level draw the same role in the same size and weight.

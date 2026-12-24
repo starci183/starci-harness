@@ -1,4 +1,5 @@
 id: elevation
 ask: Which token lifts a surface?
 setBy: app
-tokens: [ shadow-surface ]
+tokens: [ surface-shadow ]
+view: { page: theme-contract.md, heading: Public tokens, order: 54 }

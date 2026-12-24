@@ -77,4 +77,4 @@ export const rules: Record<string, Rule.RuleModule> = {
   "site-type-role": siteTypeRole,
 }
 
-defineFamilyRules(rules, "contexts/ui/presentation.md#the-site-group")
+defineFamilyRules(rules, "contexts/grammar/common.md#type")

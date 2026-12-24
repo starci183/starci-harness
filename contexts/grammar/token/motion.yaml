@@ -23,3 +23,4 @@ tokens:
   - --grammar-bento-track-view
 why: Durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage. They are Common's ramps; a family overrides a step on
   its own root.
+view: { page: theme-contract.md, heading: Public tokens, order: 61 }

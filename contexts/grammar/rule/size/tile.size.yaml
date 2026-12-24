@@ -1,0 +1,9 @@
+id: tile.size
+ask: Which size does an icon tile take?
+scope: every grammar
+rows:
+  - { when: "it leads a row", then: "`row`, the height of a control" }
+  - { when: "it stands beside a page title or in an empty state", then: "`head`" }
+held: [types]
+see: [icon.size]
+view: { page: contract.md, heading: Avatar, order: 61 }

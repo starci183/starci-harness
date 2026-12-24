@@ -39,7 +39,7 @@ Write the right column the first time. When the reader needs the raw fact (to se
 
 **No typed arrows or marks** ("Không dùng ký tự mũi tên gõ tay; hướng đi là icon của Grammar"): a direction or a change ("from → to", "Bước 1 → Bước 2",
 "Xem thêm →") is never an arrow character in the copy; it is the Grammar's arrow icon, `Link`'s arrow or `Button endArrow`. A check or a cross ("✓ Xong",
-"✗ Lỗi") is never a character either: it is the Grammar's status mark (`InlineStatus`) or the Heroicons check or x (lint
+"✗ Lỗi") is never a character either: it is the Grammar's status mark (`InlineStatus`) or a check or x through `Icon` (lint
 `starci-grammar/no-typed-arrow`, [components/button.md](components/button.md)).
 
 An internal id never names a thing on screen (a uuid, a PSID, a file key, a numeric run id as a title): the thing's own business name does.
@@ -56,4 +56,4 @@ their currency, dates as the locale writes them). No placeholder text and no ext
   PROJECT-GALLERY-8 item 2): the auditor's judgement against this concept, with no word list.
 - The lane brief names the screen's questions before code (PROJECT-GALLERY-10).
 - The Grammar contract laws `DNA-COMMON-CONTENT-BUSINESS-FIRST` and
-  `DNA-COMMON-SCREEN-OWNER-REVIEWED` ([../grammar/contract.yaml](../grammar/contract.yaml)).
+  `DNA-COMMON-SCREEN-OWNER-REVIEWED` (`contexts/grammar/law/`).

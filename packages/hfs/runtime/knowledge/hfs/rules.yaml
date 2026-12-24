@@ -4845,7 +4845,7 @@ rules:
     failureCodes: ["FE_GRAMMAR_LITERAL"]
     enforcers:
       - {kind: runtime, id: no-literal-look, at: packages/grammar/scripts/lint/eslint-plugin.mts}
-    docs: [contexts/grammar/README.md#grammar-lint]
+    docs: [contexts/grammar/common.md#lint]
     templateNa: "A template ships no Grammar source."
     proves:
       - {path: packages/grammar/scripts/lint/eslint-plugin.mts, codes: [FE_GRAMMAR_LITERAL]}

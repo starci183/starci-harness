@@ -1,0 +1,8 @@
+id: phone.layer
+ask: What does a floating layer become on a phone?
+scope: every grammar
+rows:
+  - { when: "it is a side `Drawer`", then: "a sheet over the full screen" }
+  - { when: "it is a `Popover`", then: "a sheet at the bottom" }
+held: [review]
+view: { page: common.md, heading: The phone, order: 83 }

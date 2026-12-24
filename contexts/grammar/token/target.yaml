@@ -2,4 +2,7 @@ id: target
 ask: Which tokens give a part drawn smaller than a finger its room?
 setBy: common
 tokens: [ --starci-core-control-min-size, --grammar-touch-size ]
-why: 40 and 44, the room of a part drawn smaller.
+why: What is drawn and what can be pressed are two facts. A control is pressed where it is drawn; only a smaller part (an option, a calendar day, the clear glyph of a field) takes
+  a minimum size or an invisible area, and it is never drawn taller for it.
+see: [ "contexts/ui/proof.md#accessibility-gating" ]
+view: { page: common.md, heading: One control size, order: 47 }

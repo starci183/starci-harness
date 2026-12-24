@@ -1,15 +1,13 @@
 id: size
-ask: Which heights does a control have?
-owner: common
-steps:
-  md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size)
-  lg: a landing hero call to action only
-increments: equal # reference 40 / 48 px, held at every breakpoint; no step below 40
-control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
-rule: every control is one height, 40, in one row or not (a toolbar, a page head, a form, a card, a drawer, a pane head, a phone)
-labels: badges, status dots and glyphs keep their own smaller scales
-target:
-  # drawn height and hit area are separate facts
-  floors: [ coarse, fine ] # values: ../ui/proof/thresholds.yaml target.coarse, target.fine
-  rule: a control is pressed where it is drawn, at 40; only a part drawn smaller takes a minimum size or an invisible area
-    (tokens.ownedByCommon.target), never a taller look
+ask: How tall is a control?
+answer: >-
+  Every control has one height, the height of a field, wherever it stands: on a page, in a bar, a form, a card, a drawer or a row, alone or beside others, on a desk and on a
+  phone. A filled width changes no height.
+rows:
+  - { when: "it is the call to action of a landing hero", then: "`lg`, once in a view; the only other step" }
+  - { when: "it is a chip, a count, a status dot or a glyph", then: "its own smaller scale: it labels and is not pressed" }
+  - { when: "it is the row, the head or the bar that holds a control", then: "at least the height of the control" }
+why: A row is read as one object, so controls of different heights read as an error, not as a rank. Emphasis is the look's job.
+held: [starci-grammar/one-control-size, starci-fe/control-height]
+see: [scale.choose.step, token.control-height, token.target]
+view: { page: common.md, heading: One control size, order: 45 }

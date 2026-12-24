@@ -2,7 +2,7 @@
 
 Law module: `table-cell-type.ts`. Finding code: `FE_TABLE_CELL_TYPE`. Knowledge: `contexts/ui/presentation.md#type`.
 
-The text of a table cell or a list row is read in a column of equals, so it takes the final type scale: 14px for the text (the primary 14 / 500 `<Text isStrong>`, the secondary 14 muted; `sm` equals `md`) and 12px only for small names (`<Text size="xs" tone="muted">`: meta, count, timestamp). A Text above 14 (`lg`, `xl`, `figure`), a `Heading`, a `Label` or an `h1`-`h6` there is a heading drawn in a list.
+The text of a table cell or a list row is read in a column of equals, so it takes the size of body copy (`sm` equals `md`), and the small one only for small names (`<Text size="xs" tone="muted">`: meta, count, timestamp). A larger Text (`lg`, `xl`, `figure`), a `Heading`, a `Label` or an `h1`-`h6` there is a heading drawn in a list.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 

@@ -103,7 +103,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raw-type-size": noRawTypeSize,
 }
 
-defineFamilyRules(rules, "contexts/ui/presentation.md#the-type-roles")
+defineFamilyRules(rules, "contexts/grammar/common.md#type")
 
 /** Every raw type size in app source is an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-type-size": "error" }

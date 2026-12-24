@@ -1,8 +1,10 @@
 id: theme.soft-ramp
-ask: What may the soft ramps paint?
+ask: What may the soft tints (`x-soft`) paint?
 scope: every grammar
-answer: >-
-  Marks only: chips, badges, dots and other small marks of a tone. A card, a tile, a pane, a panel or any large area takes the surface tokens of the palette.
-why: The ramps carry a hue, the neutral one too, so a soft ground would tint a whole region off the palette.
+rows:
+  - { when: "the Grammar paints it", then: "marks (chips, badges, dots), and the few boxes a component tints itself: a toned tile, a spotlight card, an Alert" }
+  - { when: "an app paints a box of its own", then: "never; its ground is a surface token" }
+why: The ramps carry a hue, the neutral one too, so a region tinted by an app falls off the palette.
 held: [starci-grammar/soft-ground]
+see: [card.tile-tone, tone.by-ground]
 view: { page: theme-contract.md, heading: Hard boundaries, order: 24 }

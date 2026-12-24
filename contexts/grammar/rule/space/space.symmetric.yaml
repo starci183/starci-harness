@@ -1,0 +1,6 @@
+id: space.symmetric
+ask: May a closed box have more room on one side?
+scope: every grammar
+answer: No. Its block sides are equal and its inline inset is at most one step away from them; more separation is the parent's gap, and comfort of reading comes from the measure.
+held: [review]
+view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 59 }

@@ -1,11 +1,11 @@
 id: button-variant
-ask: Which looks does a Button have?
-owner: common
-# One prop, four looks (danger, border, primary, link: 0.64.51 "icon as link"); no intent, step, placement or solid-ink look.
-variants: [ primary, border, danger, link ]
-default: border
-vendor: { primary: primary, border: outline, danger: danger, link: ghost } # heroui.md "Button"
-tone: { of: primary, values: [ accent, info, success, warning ] } # the colour of a primary, never a look of its own
-hostContext: "GroundContext (A10-02): Toast, Alert, CardKeyboard and header bars (TopBar, EntryFrame, SiteHeader) provide GroundContext; Button and
-  IconButton stamp their own data-grammar-host-ground / data-grammar-in-key attributes and own all look rules in their own CSS section (0
-  cross-component overrides, no look props)"
+ask: How loud does each look of a Button ask?
+rows:
+  - { when: "`primary`", then: "the one act the view is for; the only solid fill, in the accent or in the colour `tone` names" }
+  - { when: "`border`, the default", then: "a second act beside it, or any act of a tool" }
+  - { when: "`danger`", then: "an act that destroys" }
+  - { when: "`link`", then: "nothing painted: content that can be pressed, such as a glyph or a name" }
+why: There is one prop and no other look; a tone is the colour of a primary and never a look of its own.
+held: [types]
+see: [button.choose.variant, vendor.button, host.owner]
+view: { page: contract.md, heading: Button, order: 5 }

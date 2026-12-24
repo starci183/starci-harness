@@ -1,0 +1,9 @@
+id: phone.sideways
+ask: May a page scroll sideways?
+scope: every grammar
+answer: >-
+  Never. Every layout component is at most as wide as its parent and has no minimum width of its own, and a long unbroken word breaks inside its box. Only a strip or a table may
+  scroll sideways, inside its own box.
+held: [review]
+see: [tabs.overflow, table.narrow]
+view: { page: common.md, heading: The phone, order: 81 }

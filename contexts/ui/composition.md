@@ -26,8 +26,8 @@ Three ideas hold the whole layer together:
 | tails a live log | `Terminal` |
 | reports an outcome authority settled | `Badge`, `StatusDot` or another state owner |
 | reports a verified measurement 0-100 | `Progress` / `Meter` with its label and value; a `Meter` inside a dense row takes `size="sm"` |
-| the principal figure of an overview cell | `Text role="figure"` (24 / 32 / 500, FONT-5) |
-| feels important but matches no role | name the job in the spec first; no type utility stands in for a rank: a size is one of the ten type roles ([presentation](presentation.md) "The type roles"), `<Text role>` or `starci-type-<role>`, and `starci-grammar/no-raw-type-size` reports a raw one |
+| the principal figure of an overview cell | `Text role="figure"` (FONT-5) |
+| feels important but matches no role | name the job in the spec first; no type utility stands in for a rank: a text takes a type role ([type.role](../grammar/rule/type/type.role.yaml)), and `starci-grammar/no-raw-type-size` reports a raw one |
 
 ### HIERARCHY-2 One anchor per region
 Each region has exactly one strongest semantic anchor (a `Section` title, a `Heading` or a labelled surface). A status
@@ -89,17 +89,9 @@ inside an empty or failed region forwards pending through that region's owner (`
 An owner that publishes no pending prop is a grammar gap, not an app substitute.
 
 ### CTA-6 Four looks
-A Button has four looks, one prop: `variant` is `primary`
-(solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
-`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot: a per-cell action repeated down a
-`DataTable`, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
-an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call
-to action and the command of a settings row or of a decision that waits ("Đổi", "Duyệt báo giá") are `border` or `primary`. At most one primary per view,
-text navigation stays a `Link`, every button is 40 tall with the hand cursor on hover (lint `starci-grammar/link-placement` warns on a misplaced `link`).
-The app picks the look from the spec's facts by the decision table `button.choose.variant`
-([components/button.md](components/button.md#choose)): the press destroys something, it is `danger`; it is the region's one next step, it is
-`primary`; a button in a tight spot (a repeated table cell action, a narrow frame head, inside another control, one of several same-kind icon actions) is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
-depends on where the Button sits ([../grammar/contract.md](../grammar/contract.md#button-variant)).
+The look says how loud an act asks ([token.button-variant](../grammar/token/button-variant.yaml)), and the app picks it from the spec's facts, never from the place: choice
+`button.choose.variant` ([components/button.md](components/button.md#choose)). At most one primary per view, and text navigation stays a `Link`. Lint:
+`starci-grammar/link-placement`.
 
 ### CTA-1 One primary per view
 A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit). It is the
@@ -144,7 +136,7 @@ status tone; no tile takes accent to say who a peer is. A mark never replaces th
 
 ### ACCENT-3 Selection, destination, command and focus stay distinct
 Each resolves to its own owner and treatment, and each carries a non-colour cue (state attribute, outline,
-indicator geometry, weight). A destination in body copy is identifiable at rest by its weight (a Link is HeroUI's own: 500, no underline until hovered, text.md "Link and Sublabel"). Proof: COLOR-3.
+indicator geometry, weight). A destination in body copy is identifiable at rest ([link.look](../grammar/rule/go/link.look.yaml)). Proof: COLOR-3.
 
 ### ACCENT-4 An accent fill states a real measurement
 A progress fill presents a verified value from authority and nothing else; an unresolved value is a skeleton; a
@@ -167,7 +159,7 @@ treatments is the same in every state and at every width. The commit is the one 
 no second full-strength painted slab (accent, or an inverted band) shares a working page's first screen with
 it, and figures, headers and summaries stay on neutral surfaces. A full-strength slab carries no copy and no
 control (SURFACE-6), so it is never a KPI band; it is used only as the page's signature moment (DISCIPLINE-3), on
-an overview or an entry page. Accent budget: the primary accent is the one main CTA of a view; a link inside a sentence is the foreground, underlined, and spends none of it. A standalone secondary or navigation link (back, cancel, legal footer) is `Link variant="plain"` (foreground); an informative `Alert` is neutral. Proof: TASTE-5.
+an overview or an entry page. Accent budget: the primary accent is the one main CTA of a view; a link inside a sentence spends none of it. A standalone secondary or navigation link (back, cancel, legal footer) is `Link variant="plain"` (foreground); an informative `Alert` is neutral. Proof: TASTE-5.
 
 ## 4. State and feedback
 
@@ -295,23 +287,8 @@ the reader cannot tell which one holds the other (LAYOUT-6). See [components/lis
 
 Which component: [pick/read/grid.content](pick/read/grid.content.yaml) `grid.choose.content`.
 
-What each kind of `Grid` does once it is picked:
-
-| Kind | Tracks |
-| --- | --- |
-| `week` | one-column agenda in a narrow container, seven tracks at the medium container width |
-| `week-summary` | one, four and seven tracks by container width, same reading order |
-| `sections` | one column, two equal tracks in a wide workspace viewport; a theme may draw a hairline between the two tracks with `--starci-core-grid-section-divider` (default none), never before the row-start column nor in one column |
-| `pair` | one column, two equal tracks when their container supports both measures; `relation="narrative-media"` 5/7 tracks from 48rem |
-| `featured` | one reading column or three symmetric tracks, preserving source order |
-| `cards` | the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too |
-| `form` | aligned control rows, `text-field.choose.columns` |
-| `main-rail` | one primary and one rail; `isDivided` draws one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) |
-
-Each kind's gap holds the proximity law ([presentation](presentation.md#space) G6): `cards`, `week` and `week-summary` inline (8),
-`sections`, `pair`, `featured` and `form` section (24), `main-rail` region (32). These kinds name content relations. An independent working region is not one portion of a reading pair, and a
-featured focus is not a primary task with an asymmetric rail. Their types own the slots and their styles own every
-threshold and gap; an author does not choose a kind for a desired width or breakpoint.
+What each kind promises: [grid.kinds](../grammar/rule/read/grid.kinds.yaml). A kind names a relation of contents: an independent working region is not one portion of a reading
+pair, and a featured focus is not a primary task beside a rail. The type owns its slots, the style its thresholds and gaps, so an author never picks a kind for a width.
 
 ### LAYOUT-1 Which regions exist
 One task with no support is one region. Support the reader consults alongside the task is a rail with a named
@@ -326,7 +303,7 @@ the drop zone, links a list of inputs with an "add" command), with no separate s
 A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` are workspaces, `document` is a scrolling site page of full-width sections, outside the report-or-workspace choice; a `layout` that disagrees with its `chrome` throws `PAGE_LAYOUT_CHROME_MISMATCH`), and never a mix. Ask: is there a persistent selection column or a
 full-height chat or editor? Then B, else A.
 
-- **A, report page** (`chrome="standard"`): its sections and object cards stack on the page ground ([presentation](presentation.md) "The ground is the family's") in ONE direction, a vertical column 24 apart.
+- **A, report page** (`chrome="standard"`): its sections and object cards stack on the page ground ([presentation](presentation.md) "The ground is the family's") in ONE direction, a vertical column at the section gap.
   Side by side only for sibling cards of the same role and height (figure cells, short equal cards). A card beside a column of
   other cards is two axes and is refused, and so are cards of different kinds in one row. Lint `starci-grammar/layout-two-axis`.
 - **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes. Side
@@ -437,14 +414,13 @@ opens other views becomes a panel inside the tab.
 | Id | Rule |
 | --- | --- |
 | FE-APP-SHELL-1 | One shell owns the frame: a fixed viewport, a persistent navbar with one full-width separator, an optional sidebar; sidebar and main scroll independently; the document never scrolls; regions sit flush. Inline navigation shows on wide viewports only, with a leading drawer below them. |
-| FE-APP-SHELL-2 | Every bar control shares the bar-control height ([scale.md](scale.md)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar is 64 high by default, 56 `compact`, or `density="adaptive"`: 64 from 48rem and 52 below it, its controls staying the md 40; no law fixes the bar height. |
-| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, still at the bar-control height, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) when every entry is a plain link, `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never hand-built: what does not fit the row moves into the three-line menu, no label wraps and no control is under 40px at 320, 360 and 390 ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
-| FE-APP-SHELL-4 | On compact widths the navbar keeps identity, search, notifications and account; a row of the same band height below it holds only the named navigation opener; the drawer opens from the leading edge, holds all groups plus language and theme, traps focus, closes on destination, backdrop or Escape. No tab row. The one bottom bar is the Grammar `BottomNav` as the `compactNavigation` of the `WorkspaceShell` (three to five places, its more place a bottom sheet; the phone slot, drawn below 48rem); a hand-made bottom tab bar and a `BottomNav` anywhere else are refused (R316). |
+| FE-APP-SHELL-2 | Every bar control has the one control height ([token.size](../grammar/token/size.yaml)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar's own height is its `density`; it never changes its controls. |
+| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, with the same controls, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) when every entry is a plain link, `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never hand-built ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
+| FE-APP-SHELL-4 | On compact widths the navbar keeps identity, search, notifications and account; a row of the same band height below it holds only the named navigation opener; the drawer opens from the leading edge, holds all groups plus language and theme, traps focus, closes on destination, backdrop or Escape. No tab row. The one bottom bar is the Grammar `BottomNav` as the `compactNavigation` of the `WorkspaceShell` ([shell.phone](../grammar/rule/frame/shell.phone.yaml)); a hand-made bottom tab bar and a `BottomNav` anywhere else are refused (R316). |
 | FE-APP-SHELL-5 | A create action lives on the page whose content it changes, never in the navbar. |
 | FE-APP-SHELL-6 | A collapsed sidebar is an icon rail: one icon-only item per destination, tooltip labels, count badges, persisted per user, settings-type groups at the bottom. |
 
-Lint: `navbar-control-size`. The shell's component and prop names are the grammar contract's
-([../grammar/contract.md](../grammar/contract.md)).
+Lint: `navbar-control-size`. The shell itself: [Shell](../grammar/contract.md#shell).
 
 ## 7. Responsive
 
@@ -463,9 +439,8 @@ breakpoint governs a region a composition owns. Values belong to the composition
 Exactly one form of a composition exists at a time; the other leaves no layout or accessibility footprint.
 
 ### RESPONSIVE-5 The page tiers
-Grammar owns every breakpoint of a page, through `Page layout` and `PaneGrid`; an app writes no media query. Desktop is from 1280, tablet 768
-to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles of [presentation](presentation.md)): no size changes with the width. Page inset 32 / 24 / 16; the gap between a report page's cards 24, 12 on a phone
-(`--grammar-card-gap`); content at most 1280 wide (`--grammar-content-max`).
+Grammar owns every breakpoint of a page, through `Page layout` and `PaneGrid`; an app writes no media query. Only two spaces change with the width
+([space.breakpoint](../grammar/rule/space/space.breakpoint.yaml)), and no type size does.
 
 | Piece | Desktop | Tablet | Phone |
 | --- | --- | --- | --- |

@@ -8,7 +8,7 @@ type AssertNoXsSize = 'xs' extends NonNullable<G.AvatarProps['size']> ? false : 
 
 /**
  * Compile-time proof (checked by `tsc -p tsconfig.stories.json`):
- * - `Avatar` has zero look props (`ring`, `stacked`) and keeps the `scale.md` ramp (`sm` | `md` | `lg`, no `xs`).
+ * - `Avatar` has zero look props (`ring`, `stacked`) and keeps its size ramp (`sm` | `md` | `lg`, no `xs`).
  * - `AvatarGroup` varies `Avatar` strictly through `AvatarGroupContext`.
  */
 export type AvatarGroupContextContractProof = readonly [

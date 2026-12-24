@@ -38,7 +38,7 @@ export const Accordion: Story = {
 };
 
 /**
- * One caret, one side (`ui/scale.md` the caret table): in every part that folds something in place it ends the head like HeroUI's accordion: an Accordion head, a Disclosure
+ * One caret, one side (contexts/grammar/rule/icon/icon.caret.yaml): in every part that folds something in place it ends the head like HeroUI's accordion: an Accordion head, a Disclosure
  * (row and quiet), a code block's fold and the phone contents bar. Closed it points down, open it turns up (-180); never before the label.
  */
 export const CaretAtTheEnd: Story = {

@@ -1,0 +1,9 @@
+id: space.panes
+ask: What separates two regions that stand side by side?
+scope: every grammar
+rows:
+  - { when: "they are panes that touch", then: "a divider and no gap" }
+  - { when: "they are cards", then: "the gap of their `Grid` kind and no divider" }
+why: Mixed, the reader cannot tell a pane from an object.
+held: [review]
+view: { page: common.md, heading: "Spacing: one scale, roles for gaps and levels for insets", order: 59.6 }

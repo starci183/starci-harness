@@ -1,0 +1,9 @@
+id: avatar.size
+ask: Which size does an avatar take?
+scope: every grammar
+rows:
+  - { when: "it leads a row, or stands in a bar beside controls", then: "`md`, the height of a control" }
+  - { when: "it stands beside text, in a cell or in a chip", then: "`sm`" }
+  - { when: "it is alone: the identity being edited, or the one a page is about", then: "`lg`; never in a list, a group or a head" }
+held: [types]
+view: { page: contract.md, heading: Avatar, order: 60 }

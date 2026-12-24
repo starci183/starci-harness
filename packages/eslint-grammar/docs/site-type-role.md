@@ -1,8 +1,8 @@
 # Site type role
 
-Law module: `site-type-role.ts`. Finding code: `FE_SITE_TYPE_ROLE`. Knowledge: `contexts/ui/presentation.md#the-site-group`.
+Law module: `site-type-role.ts`. Finding code: `FE_SITE_TYPE_ROLE`. Knowledge: `contexts/grammar/common.md#type`.
 
-The Grammar has a site group of five type roles for the public marketing site: `display.hero`, `display.section`, `display.figure`, `lead` and `title.card` ([presentation](../../../contexts/ui/presentation.md) "The site group"). The group is for the public site only, never the console.
+The Grammar has a site group of five type roles for the public marketing site: `display.hero`, `display.section`, `display.figure`, `lead` and `title.card` ([type.site](../../../contexts/grammar/rule/type/type.site.yaml)). The group is for the public site only, never the console.
 
 ## `starci-grammar/site-type-role`
 

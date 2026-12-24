@@ -36,3 +36,4 @@ tokens:
   - field-shadow
 why: "HeroUI's semantic variables. A grammar declares none on its root: its default palette is the optional theme.css, and a token neither sets is
   HeroUI's own."
+view: { page: theme-contract.md, heading: Public tokens, order: 50 }

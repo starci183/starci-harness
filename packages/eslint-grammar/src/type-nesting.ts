@@ -6,7 +6,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context } from "./lib/types.ts"
 
 /**
- * THE TYPE NESTING LAW (TYPE-NESTING, contexts/ui/presentation.md "Nesting and siblings"; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
+ * THE TYPE NESTING LAW (TYPE-NESTING, contexts/grammar/rule/type; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
  * DNA-COMMON-TYPE-LEAD-PAGE-ONLY). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
  * block's own heading, and the reading and lead sizes are the page's own narration, never a nested block's.
  *
@@ -95,4 +95,4 @@ export const rules: Record<string, Rule.RuleModule> = {
   "type-nesting": typeNesting,
 }
 
-defineFamilyRules(rules, "contexts/ui/presentation.md#nesting-and-siblings")
+defineFamilyRules(rules, "contexts/grammar/common.md#type")
