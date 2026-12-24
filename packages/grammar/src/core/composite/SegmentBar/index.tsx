@@ -18,6 +18,8 @@ export type SegmentBarSeries = {
     readonly label: string
     /** The segment's tone. Left out, the series take accent, success, warning, danger and neutral in order (the quiet mode: the first the ink, the rest muted). */
     readonly tone?: SegmentBarTone
+    /** The series' amount over all the rows, already written by the app ("43 GB"); stands after its name in the legend. */
+    readonly valueLabel?: string
 }
 
 /** One row: a category (a channel, a person, a service) with an amount per series. */
@@ -67,7 +69,8 @@ const toneOf = (series: SegmentBarSeries, index: number, quiet: boolean): Segmen
 
 /**
  * Rows of bars on ONE scale (the longest row's sum is the full track), each bar split into the series' segments, a legend of the series under the rows and each row's own reading at
- * its end ("4 / 10"). Where `ProportionBar` is one whole, this is several wholes told against each other (leads by channel and how many of them booked). The track is HeroUI
+ * its end ("4 / 10"). Where `ProportionBar` is one whole, this is several wholes told against each other (leads by channel and how many of them booked).
+ * Bars over the same parts are rows of ONE chart, a total among them, so one legend names them. Every row's track starts and ends at the same place, whatever its words. The track is HeroUI
  * ProgressBar's (8px at md, its corner, never a pill). A list for assistive technology: every row reads "label, reading". No axis and no animation.
  */
 export const SegmentBar = ({ label, series, rows, empty, isLoading: ownLoading, error, size = "md", quiet = false }: SegmentBarProps) => {
@@ -127,6 +130,7 @@ export const SegmentBar = ({ label, series, rows, empty, isLoading: ownLoading, 
                     <li key={one.id} className="starci-core-segment-legend-item">
                         <span className="starci-core-segment-dot" aria-hidden="true" data-grammar-tone={toneOf(one, index, quiet)} />
                         <span>{isLoading ? <Skeleton shape="text" /> : one.label}</span>
+                        {one.valueLabel === undefined || isLoading ? null : <span className="starci-core-segment-legend-value">{one.valueLabel}</span>}
                     </li>
                 ))}
             </ul>

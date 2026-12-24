@@ -8,6 +8,7 @@ import {
     Spinner as HeroSpinner,
     type Key,
 } from "@heroui/react"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { useState, type ReactNode } from "react"
 import {
     FieldDescription,
@@ -128,7 +129,7 @@ const ComboBoxControl = ({
                     {...(isPending ? { "aria-busy": true } : {})}
                 />
                 <HeroComboBox.Trigger className="starci-core-combo-box-trigger">
-                    {isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" className="starci-core-field-spinner" /> : undefined}
+                    {isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" className="starci-core-field-spinner" /> : <HeroChevronDown aria-hidden="true" data-slot="combo-box-trigger-default-icon" />}
                 </HeroComboBox.Trigger>
             </HeroComboBox.InputGroup>
             <FieldDescription>{field.description}</FieldDescription>

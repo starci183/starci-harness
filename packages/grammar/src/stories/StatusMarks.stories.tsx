@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TablerCalendar, TablerMessages, TablerFileText, TablerMail, TablerSpeakerphone, TablerShoppingBag, TablerSparkles, TablerUserPlus } from '../core/leaf/Icon/tabler.js';
+import { HeroDocumentText, HeroSparkles } from '../core/leaf/Icon/heroicons.js';
+import { HeroCalendar, HeroChatBubbleLeftRight, HeroEnvelope, HeroMegaphone, HeroShoppingBag, HeroUserPlus } from './heroicons.js';
 import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
@@ -82,19 +83,19 @@ export const WhichIsWhich: Story = {
     <Matrix maxWidth={880}>
       <State label="A run list: the workflow's icon on the state's plate, the status trails as glyph + words + time" direction="column">
         <G.Section kind="list" title="Việc trợ lý làm hôm nay" empty={null} items={[
-          { id: 'r1', title: 'Trả lời khách hỏi giá', description: 'Chị Lan · Zalo', leading: { icon: TablerMessages, state: 'done' }, value: <G.InlineStatus state="done" label="Đã xong" meta="09:12" /> },
-          { id: 'r2', title: 'Tạo đơn hàng', description: 'Anh Minh · Facebook', leading: { icon: TablerShoppingBag, state: 'running' }, value: <G.InlineStatus state="running" label="Đang chạy" meta="1 phút" /> },
-          { id: 'r3', title: 'Gửi báo giá', description: 'Chị Hoa · Zalo', leading: { icon: TablerFileText, state: 'waiting' }, value: <G.InlineStatus state="waiting" label="Chờ bạn duyệt" meta="5 phút" /> },
-          { id: 'r4', title: 'Gửi email cảm ơn', description: 'Khách mới', leading: { icon: TablerMail, state: 'error' }, value: <G.InlineStatus state="error" label="Lỗi" meta="09:20" /> },
-          { id: 'r5', title: 'Đăng bài khuyến mãi', description: 'TikTok', leading: { icon: TablerSpeakerphone, state: 'skipped' }, value: <G.InlineStatus state="skipped" label="Bỏ qua" /> },
-          { id: 'r6', title: 'Chào khách mới', description: 'Lúc 18:00', leading: { icon: TablerUserPlus, state: 'notRun' }, value: <G.InlineStatus state="notRun" label="Chưa chạy" /> },
+          { id: 'r1', title: 'Trả lời khách hỏi giá', description: 'Chị Lan · Zalo', leading: { icon: HeroChatBubbleLeftRight, state: 'done' }, value: <G.InlineStatus state="done" label="Đã xong" meta="09:12" /> },
+          { id: 'r2', title: 'Tạo đơn hàng', description: 'Anh Minh · Facebook', leading: { icon: HeroShoppingBag, state: 'running' }, value: <G.InlineStatus state="running" label="Đang chạy" meta="1 phút" /> },
+          { id: 'r3', title: 'Gửi báo giá', description: 'Chị Hoa · Zalo', leading: { icon: HeroDocumentText, state: 'waiting' }, value: <G.InlineStatus state="waiting" label="Chờ bạn duyệt" meta="5 phút" /> },
+          { id: 'r4', title: 'Gửi email cảm ơn', description: 'Khách mới', leading: { icon: HeroEnvelope, state: 'error' }, value: <G.InlineStatus state="error" label="Lỗi" meta="09:20" /> },
+          { id: 'r5', title: 'Đăng bài khuyến mãi', description: 'TikTok', leading: { icon: HeroMegaphone, state: 'skipped' }, value: <G.InlineStatus state="skipped" label="Bỏ qua" /> },
+          { id: 'r6', title: 'Chào khách mới', description: 'Lúc 18:00', leading: { icon: HeroUserPlus, state: 'notRun' }, value: <G.InlineStatus state="notRun" label="Chưa chạy" /> },
         ]} />
       </State>
       <State label="A chat run card (MessageBubble content=card): the workflow's icon on its state's plate, the status as (A) beside the title">
         <G.MessageBubble
           content="card"
           meta="09:14"
-          avatar={<G.IconTile source={TablerFileText} state="waiting" />}
+          avatar={<G.IconTile source={HeroDocumentText} state="waiting" />}
           body={
             <G.Stack gap="inline">
               <G.Cluster gap="inline" align="center"><G.Text role="label.item">Báo giá cho chị Hoa</G.Text><G.InlineStatus state="waiting" label="Chờ bạn duyệt" /></G.Cluster>
@@ -105,10 +106,10 @@ export const WhichIsWhich: Story = {
         />
       </State>
       <State label="IconTile: one round 40px plate; identity tiles in their tone, then every status, then a subject on every state">
-        <G.IconTile source={TablerMessages} />
-        <G.IconTile source={TablerMessages} tone="accent" />
+        <G.IconTile source={HeroChatBubbleLeftRight} />
+        <G.IconTile source={HeroChatBubbleLeftRight} tone="accent" />
         {G.MARK_STATES.map((state) => <G.IconTile key={state} state={state} />)}
-        {G.MARK_STATES.map((state) => <G.IconTile key={`s-${state}`} source={TablerShoppingBag} state={state} />)}
+        {G.MARK_STATES.map((state) => <G.IconTile key={`s-${state}`} source={HeroShoppingBag} state={state} />)}
       </State>
       <State label="InlineStatus (A): every state">
         {G.MARK_STATES.map((state) => <G.InlineStatus key={state} state={state} label={{ done: 'Đã xong', running: 'Đang chạy', waiting: 'Chờ duyệt', error: 'Lỗi', skipped: 'Bỏ qua', notRun: 'Chưa chạy' }[state]} />)}
@@ -143,7 +144,7 @@ export const SubjectTile: Story = {
             <State label={`${theme}: IconTile activity, every run state and rest, at the head (48), row (40) and item (20) sizes`} direction="column">
               {(['head', 'row', 'item'] as const).map((size) => (
                 <G.Cluster key={size} gap="row" align="center">
-                  {G.TILE_ACTIVITIES.map((activity) => <G.IconTile key={activity} source={activity === 'ask' ? TablerSparkles : TablerMessages} activity={activity} size={size} ariaLabel={ACTIVITY_WORDS[activity]} />)}
+                  {G.TILE_ACTIVITIES.map((activity) => <G.IconTile key={activity} source={activity === 'ask' ? HeroSparkles : HeroChatBubbleLeftRight} activity={activity} size={size} ariaLabel={ACTIVITY_WORDS[activity]} />)}
                 </G.Cluster>
               ))}
             </State>
@@ -154,7 +155,7 @@ export const SubjectTile: Story = {
                   id: activity,
                   title: { running: 'Bắt khách từ tin nhắn', inProgress: 'Soạn mẫu báo giá', needsYou: 'Duyệt giảm giá 15%', ask: 'Chọn mẫu báo giá', pending: 'Đợi tiền về đơn #1042', done: 'Gửi báo giá', error: 'Đăng đa kênh theo giờ', expired: 'Duyệt hoàn tiền', stopped: 'Nhắc lịch hẹn', idle: 'Báo cáo ngày' }[activity],
                   description: 'Sales AI',
-                  leading: { icon: activity === 'ask' ? TablerSparkles : TablerMessages, activity },
+                  leading: { icon: activity === 'ask' ? HeroSparkles : HeroChatBubbleLeftRight, activity },
                   value: badge === undefined ? <G.Text tone="muted">{ACTIVITY_WORDS[activity]}</G.Text> : <G.Badge tone={badge}>{ACTIVITY_WORDS[activity]}</G.Badge>,
                 };
               })} />
@@ -168,9 +169,9 @@ export const SubjectTile: Story = {
               }))} />
             </State>
             <State label={`${theme}: the 20 inside a sentence (a workflow named in a line of text)`} direction="column">
-              <G.Text>Luồng <G.IconTile source={TablerShoppingBag} activity="running" size="item" ariaLabel="Đang chạy" /> Tạo đơn hàng đang chạy bước 2/4.</G.Text>
-              <G.Text>Luồng <G.IconTile source={TablerFileText} activity="needsYou" size="item" ariaLabel="Chờ bạn" /> Gửi báo giá đang chờ bạn duyệt.</G.Text>
-              <G.Text>Luồng <G.IconTile source={TablerCalendar} activity="error" size="item" ariaLabel="Lỗi" /> Đăng đa kênh lỗi lúc 09:12.</G.Text>
+              <G.Text>Luồng <G.IconTile source={HeroShoppingBag} activity="running" size="item" ariaLabel="Đang chạy" /> Tạo đơn hàng đang chạy bước 2/4.</G.Text>
+              <G.Text>Luồng <G.IconTile source={HeroDocumentText} activity="needsYou" size="item" ariaLabel="Chờ bạn" /> Gửi báo giá đang chờ bạn duyệt.</G.Text>
+              <G.Text>Luồng <G.IconTile source={HeroCalendar} activity="error" size="item" ariaLabel="Lỗi" /> Đăng đa kênh lỗi lúc 09:12.</G.Text>
             </State>
           </Matrix>
         </div>
@@ -240,11 +241,11 @@ const people: ReadonlyArray<G.AvatarGroupItem> = [
   { id: 'binh', name: 'Phạm Bình', seed: 'm-binh' },
 ];
 const channels: ReadonlyArray<G.AvatarGroupItem> = [
-  { id: 'zalo', name: 'Zalo', mark: { logo: <TablerMessages /> } },
-  { id: 'fb', name: 'Facebook', mark: { logo: <TablerSpeakerphone />, tone: 'strong' } },
-  { id: 'mail', name: 'Email', mark: { logo: <TablerMail /> } },
-  { id: 'shop', name: 'Shopee', mark: { logo: <TablerShoppingBag />, tone: 'strong' } },
-  { id: 'tt', name: 'TikTok', mark: { logo: <TablerUserPlus /> } },
+  { id: 'zalo', name: 'Zalo', mark: { logo: <HeroChatBubbleLeftRight /> } },
+  { id: 'fb', name: 'Facebook', mark: { logo: <HeroMegaphone />, tone: 'strong' } },
+  { id: 'mail', name: 'Email', mark: { logo: <HeroEnvelope /> } },
+  { id: 'shop', name: 'Shopee', mark: { logo: <HeroShoppingBag />, tone: 'strong' } },
+  { id: 'tt', name: 'TikTok', mark: { logo: <HeroUserPlus /> } },
 ];
 const more = (count: number) => `${count} nữa`;
 
@@ -361,8 +362,8 @@ export const IconSizes: Story = {
         <G.Text role="caption">Zalo · <G.InlineStatus state="error" label="Lỗi" /></G.Text>
       </State>
       <State label="A Badge with an icon: the 20px chip icon">
-        <G.Badge tone="accent" startContent={<G.Icon source={TablerSparkles} usage="control" />}>Mới</G.Badge>
-        <G.Badge tone="info" startContent={<G.Icon source={TablerCalendar} usage="control" />}>Hôm nay</G.Badge>
+        <G.Badge tone="accent" startContent={<G.Icon source={HeroSparkles} usage="control" />}>Mới</G.Badge>
+        <G.Badge tone="info" startContent={<G.Icon source={HeroCalendar} usage="control" />}>Hôm nay</G.Badge>
       </State>
     </Matrix>
   ),
@@ -459,7 +460,7 @@ export const ItemTiles: Story = {
                 { id: 'l1', title: 'HTTP', description: 'Frontend gọi backend qua một request.', leading: { step: 1 }, href: '#l1' },
                 { id: 'l2', title: 'Database', description: 'Orders được lưu bền vững.', leading: { step: 2 }, href: '#l2' },
                 { id: 'l3', title: 'Cache', description: 'Đọc nhanh mà không hỏi database.', leading: { step: 3, tone: 'accent' }, href: '#l3' },
-                { id: 'l4', title: 'Queue', description: 'Payments xử lý sau, không chặn request.', leading: { icon: TablerCalendar } },
+                { id: 'l4', title: 'Queue', description: 'Payments xử lý sau, không chặn request.', leading: { icon: HeroCalendar } },
               ]} />
             </State>
             <State label={`${theme}: header 40 beside list 24`} direction="column">
@@ -486,9 +487,9 @@ export const ItemTiles: Story = {
 export const NarrowRowsAndPinkChip: Story = {
   render: () => {
     const rows: ReadonlyArray<G.ListRowData> = [
-      { id: 't1', title: 'Chị Lan hỏi giá combo gội đầu', description: 'Zalo · 2 phút trước', leading: { icon: TablerMessages, activity: 'ask' }, value: 'Sales AI', badges: [{ label: 'Hỏi bạn', tone: 'pink' }], action: { label: 'Trả lời', press: noop }, actionPlacement: 'end' },
-      { id: 't2', title: 'Anh Minh đặt lịch thứ bảy', description: 'Facebook · 5 phút trước', leading: { icon: TablerCalendar, activity: 'needsYou' }, value: 'Thu Trang', badges: [{ label: 'Chờ bạn', tone: 'warning' }], action: { label: 'Duyệt', press: noop }, actionPlacement: 'end' },
-      { id: 't3', title: 'Gửi báo giá cho chị Hoa', description: 'Email · 09:12', leading: { icon: TablerFileText, activity: 'running' }, value: 'Sales AI', badges: [{ label: 'Đang chạy', tone: 'info', isDot: true }], action: { label: 'Mở', press: noop }, actionPlacement: 'end' },
+      { id: 't1', title: 'Chị Lan hỏi giá combo gội đầu', description: 'Zalo · 2 phút trước', leading: { icon: HeroChatBubbleLeftRight, activity: 'ask' }, value: 'Sales AI', badges: [{ label: 'Hỏi bạn', tone: 'pink' }], action: { label: 'Trả lời', press: noop }, actionPlacement: 'end' },
+      { id: 't2', title: 'Anh Minh đặt lịch thứ bảy', description: 'Facebook · 5 phút trước', leading: { icon: HeroCalendar, activity: 'needsYou' }, value: 'Thu Trang', badges: [{ label: 'Chờ bạn', tone: 'warning' }], action: { label: 'Duyệt', press: noop }, actionPlacement: 'end' },
+      { id: 't3', title: 'Gửi báo giá cho chị Hoa', description: 'Email · 09:12', leading: { icon: HeroDocumentText, activity: 'running' }, value: 'Sales AI', badges: [{ label: 'Đang chạy', tone: 'info', isDot: true }], action: { label: 'Mở', press: noop }, actionPlacement: 'end' },
     ];
     return (
       <G.Stack gap="section">

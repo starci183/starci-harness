@@ -7,6 +7,7 @@ import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { ChatThreadContext } from "../../hostContexts.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useRegisterDrawerChat } from "../../outgoingBubbleContext.js"
+import { usePageChrome } from "../../paneContext.js"
 
 export type ChatFrameProps = {
     /** The thread's accessible name (its `role="log"` region). */
@@ -72,11 +73,13 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
     useRegisterDrawerChat()
     const isLoading = useIsLoading(ownLoading)
     const threadRef = useFollowNewest(scrollRef)
+    const pageChrome = usePageChrome()
     const isEmpty = !isLoading && error === undefined && empty !== undefined && Children.toArray(messages).length === 0
     const content = !isLoading && error !== undefined ? <ErrorView error={error} /> : isEmpty ? empty : <LoadingScope isLoading={isLoading}>{messages}</LoadingScope>
     return (
         <SurfaceNesting host="chat">
             <div
+                {...(pageChrome?.chrome === "standard" ? { "data-grammar-in-standard-page": "true" } : {})}
                 className="starci-core-chat-frame"
                 data-component="ChatFrame"
                 data-tier="frame"

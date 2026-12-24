@@ -11,6 +11,7 @@ import { MessageMarkdown } from "./MessageMarkdown.js"
 import { CardKeyboard, isEmptyKeyboard, type CardKeyboardData, type CardKeyboardRows } from "../CardKeyboard/index.js"
 import type { NoChildren } from "../../tier.js"
 import { ReactionPill, topReaction, useReactionBursts, type MessageReaction } from "./Reactions.js"
+import { Stand } from "../../standingContext.js"
 
 export type { MessageReaction } from "./Reactions.js"
 export { REACTION_EMOJI } from "./reactionEmoji.js"
@@ -149,7 +150,9 @@ const THREAD_LINES = [2, 1, 3] as const
 
 const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => {
     const ownFace = useContext(OwnMessageFaceContext)
+    const bubble = { side, isCard: false, isSkeleton: true, inBody: false }
     return (
+    <Stand bubble={bubble}>
     <div
         aria-hidden="true"
         className="starci-core-message-bubble"
@@ -164,10 +167,13 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
         {hasAvatar ? <div className="starci-core-message-bubble-avatar"><Skeleton shape="circle" size="md" /></div> : null}
         <div className="starci-core-message-bubble-stack">
             <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing" && ownFace === "accent", isPicking: false }}>
-                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body">
+                    <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" ? { isOnFill: true } : {})}><Skeleton shape="text" lines={lines} /></Stand>
+                </div>
             </OutgoingBubbleContext.Provider>
         </div>
     </div>
+    </Stand>
     )
 }
 
@@ -201,6 +207,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const isOnAccent = useContext(OwnMessageFaceContext) === "accent" && side === "outgoing"
     const bodyHost = useMemo(() => ({ onAccent: isOnAccent, isPicking }), [isOnAccent, isPicking])
     const actionsHost = useMemo(() => ({ onAccent: false, isPicking }), [isPicking])
+    const bubble = { side, isCard: content === "card", isSkeleton: false, inBody: false }
     const bodyElement = (
         <div
             className="starci-core-message-bubble-body"
@@ -212,7 +219,9 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             {...(replyKeyboard === undefined ? {} : { "data-grammar-card-reply": "true" })}
         >
             <OutgoingBubbleContext.Provider value={bodyHost}>
-                {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
+                <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" || content === "card" ? { isOnFill: true } : {})}>
+                    {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
+                </Stand>
             </OutgoingBubbleContext.Provider>
         </div>
     )
@@ -225,6 +234,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     )
     const avatarVisible = groupPosition === "single" || groupPosition === "last"
     return (
+        <Stand bubble={bubble}>
         <div
             ref={root}
             {...(id === undefined ? {} : { id })}
@@ -287,6 +297,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             </div>
             {actions == null || actionsPlacement !== "inline" ? null : actionsToolbar}
         </div>
+        </Stand>
     )
 }
 

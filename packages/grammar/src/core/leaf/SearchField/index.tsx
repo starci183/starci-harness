@@ -2,6 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { SearchField as HeroSearchField, Spinner as HeroSpinner } from "@heroui/react"
+import { HeroXMark } from "../Icon/heroicons.js"
 import type { ClipboardEvent } from "react"
 import {
     FieldDescription,
@@ -118,7 +119,9 @@ const SearchFieldControl = ({
                 <HeroSearchField.ClearButton
                     className="starci-core-search-field-clear"
                     {...(clearLabel === undefined ? {} : { "aria-label": clearLabel })}
-                />
+                >
+                    <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
+                </HeroSearchField.ClearButton>
             </HeroSearchField.Group>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>

@@ -193,7 +193,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 isIconOnly
                 onPress={() => menu.onOpenChange(!menu.isOpen)}
                 type="button"
-                variant="outline"
+                variant="ghost"
                 {...(menu.controls === undefined ? {} : { "aria-controls": menu.controls })}
             >
                 {menu.icon}

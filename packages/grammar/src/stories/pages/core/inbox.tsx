@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TablerUser as IconUser } from '../../../core/leaf/Icon/tabler.js';
+import { HeroUser as UserIcon } from '../../heroicons.js';
 import { Avatar, Button, ChatFrame, DescriptionList, Divider, Link, ListBox, MessageBubble, Page, Pane, PaneGrid, PaneHeader, PaneSection, RadioGroup, SearchField, Section, Stack, Textarea } from '../../../common/index.js';
 
 const noop = (): void => undefined;
@@ -53,7 +53,7 @@ export const InboxPage = () => {
         <Pane area="room" content="chat" label="Trò chuyện với Trần Thu Hà">
           <ChatFrame
             label="Tin nhắn với Trần Thu Hà"
-            header={<PaneHeader headingLevel={2} mark={patient} title="Trần Thu Hà" description="Hẹn 14:00 hôm nay, trị nám buổi 3" back={{ label: 'Về danh sách', onPress: () => { setOpen(null); } }} drawerOpener={{ pane: 'aside', icon: IconUser, label: 'Về chị Hà' }} />}
+            header={<PaneHeader headingLevel={2} mark={patient} title="Trần Thu Hà" description="Hẹn 14:00 hôm nay, trị nám buổi 3" back={{ label: 'Về danh sách', onPress: () => { setOpen(null); } }} drawerOpener={{ pane: 'aside', icon: UserIcon, label: 'Về chị Hà' }} />}
             footer={<Textarea label="Trả lời chị Hà" isLabelHidden placeholder="Trả lời qua Zalo" startAction={{ glyph: 'attach', label: 'Gửi ảnh hoặc tệp', onPress: noop }} send={{ label: 'Gửi', onPress: noop }} onSubmitShortcut={noop} />}
           >
             <Divider label="Hôm qua" />

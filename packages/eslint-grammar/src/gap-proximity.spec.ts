@@ -47,6 +47,9 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: BLOCK, code: code("<Form><Stack gap=\"section\"><Input label=\"Name\" /><Select label=\"Role\" /></Stack></Form>") },
       { filename: BLOCK, code: code("<Fieldset><Stack gap=\"section\"><Field label=\"A\" /><G.Input label=\"B\" /></Stack></Fieldset>") },
       { filename: BLOCK, code: code("<Form>{ok && <Stack gap=\"section\"><Input label=\"Name\" /></Stack>}</Form>") },
+      // a form on a page is a Section and a Form (or a Fieldset): the section's gap is its head to its body
+      { filename: BLOCK, code: code("<Section><Form><Stack gap=\"section\"><Input label=\"Name\" /></Stack></Form></Section>") },
+      { filename: BLOCK, code: code("<Section>{ok && <Fieldset />}</Section>") },
       // main-rail is compared with nothing, in either direction
       { filename: BLOCK, code: code("<Grid kind=\"main-rail\" rail={<Stack gap=\"region\" />}><Stack gap=\"region\" /></Grid>") },
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Grid kind=\"main-rail\" /></Stack>") },
@@ -56,6 +59,8 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: SCRIPT, code: code("<Stack gap=\"row\"><Stack gap=\"region\" /></Stack>") },
     ],
     invalid: [
+      // the Form is exempt in a Section only: a plain section stack there, or a form in a row stack, is still too wide
+      { filename: BLOCK, code: code("<Section><Stack gap=\"section\"><Input label=\"Name\" /></Stack></Section>"), errors: [wide] },
       // equal and wider, direct
       { filename: BLOCK, code: code("<Stack gap=\"row\"><Stack gap=\"row\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"inline\"><Cluster gap=\"section\" /></Stack>"), errors: [wide] },

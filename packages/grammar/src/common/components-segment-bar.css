@@ -6,13 +6,15 @@
 @layer starci-grammar-common {
     .starci-core-segment-bar { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); container: starci-core-segment / inline-size; }
 
-    .starci-core-segment-rows { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; }
+    /* The list holds the columns and every row takes them over, so the value column is as wide as the widest reading and all tracks are one length. */
+    .starci-core-segment-rows { display: grid; min-width: 0; grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; }
     /* @grammar-owner: SegmentBar */
 
     .starci-core-segment-row {
         display: grid;
         min-width: 0;
-        grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
         align-items: center;
         gap: var(--grammar-inline-gap);
     }
@@ -30,8 +32,8 @@
     .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); }
 
     /* Where the container is narrow the reading drops under the label so the track keeps its length. */
-    @container starci-core-segment (max-width: 22rem) {
-        .starci-core-segment-row { grid-template-columns: minmax(0, 1fr) auto; }
+    @container starci-core-segment (max-width: 30rem) {
+        .starci-core-segment-rows { grid-template-columns: minmax(0, 1fr) auto; }
         .starci-core-segment-track { grid-column: 1 / -1; grid-row: 2; }
     }
 }
@@ -42,6 +44,7 @@
     }
     .starci-core-segment-label { color: var(--foreground) !important;
     }
+    .starci-core-segment-legend-value { color: var(--foreground) !important; font-variant-numeric: tabular-nums !important; }
     .starci-core-segment-value { color: var(--muted) !important; font-variant-numeric: tabular-nums !important; text-align: end !important;
     }
     .starci-core-segment-legend-item { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;

@@ -14,6 +14,7 @@ import { PaneHostContext, usePageChrome } from "../../paneContext.js"
 import type { Figure, ListRowData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 import { SectionCaption, SectionHead, type SectionHeadProps } from "./head.js"
+import { Stand } from "../../standingContext.js"
 
 export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
 
@@ -196,7 +197,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
                     {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
                     data-contract="MARGIN-0 PADDING-0 GAP-0"
                 >
-                    {listRows(list, isLoading)}
+                    <Stand isRaised list={{ layout: list.layout ?? "rows" }}>{listRows(list, isLoading)}</Stand>
                 </Rows>
             )}
         </>

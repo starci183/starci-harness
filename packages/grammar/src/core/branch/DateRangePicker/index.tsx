@@ -8,6 +8,8 @@ import {
     type DateValue,
     type RangeValue,
 } from "@heroui/react"
+import { HeroCalendarDays } from "../../leaf/Icon/heroicons.js"
+import { Icon } from "../../leaf/Icon/index.js"
 import {
     FieldDescription,
     FieldErrorText,
@@ -92,7 +94,7 @@ const DateRangePickerControl = ({
                 <DateSegments slot="end" />
                 <HeroDateField.Suffix className="starci-core-date-suffix">
                     <HeroDateRangePicker.Trigger className="starci-core-date-trigger">
-                        <HeroDateRangePicker.TriggerIndicator />
+                        <HeroDateRangePicker.TriggerIndicator><Icon source={HeroCalendarDays} usage="control" /></HeroDateRangePicker.TriggerIndicator>
                     </HeroDateRangePicker.Trigger>
                 </HeroDateField.Suffix>
             </HeroDateField.Group>

@@ -19,6 +19,7 @@ import type { NoChildren } from "../../tier.js"
 import { useRefuseInCardActions, useTabsLineDefault } from "../../zoneContext.js"
 import { usePaneHost } from "../../paneContext.js"
 import { BoardStageNameContext } from "../../boardStageNameContext.js"
+import { Stand } from "../../standingContext.js"
 
 /** One stable peer destination rendered by the Core tab object. */
 export type TabItem = {
@@ -713,7 +714,7 @@ const TabsInner = (props: TabsProps) => {
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : (
                     <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>
-                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge>}
+                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Stand nav={{ kind: "tab", isCurrent: item.id === currentKey }}><Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge></Stand>}
                     </span>
                 )}
             </span>

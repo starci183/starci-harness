@@ -8,6 +8,7 @@ import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { OverlayFooter } from "../Dialog/index.js"
+import { Stand } from "../../standingContext.js"
 
 /** Edge the sheet slides from. `bottom` is the mobile bottom sheet. */
 export type DrawerPlacement = "left" | "right" | "top" | "bottom"
@@ -105,7 +106,7 @@ export const Drawer = ({
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isOnHost: true, isInOverlay: true })} isRaised>
                             {hasHandle ? <HeroDrawer.Handle data-grammar-drawer-handle="true" className="starci-core-drawer-handle" /> : null}
                             <HeroDrawer.Header className="starci-core-overlay-header">
                                 {leading === undefined ? null : <span className="starci-core-overlay-leading" data-grammar-overlay-leading="true">{leading}</span>}
@@ -125,7 +126,7 @@ export const Drawer = ({
                                     {typeof footer === "function" ? footer(close) : footer}
                                 </HeroDrawer.Footer>
                             )}
-                        </SurfaceNesting></LoadingScope>
+                        </Stand></SurfaceNesting></LoadingScope>
                         </>
                     )}
                 </HeroDrawer.Dialog>

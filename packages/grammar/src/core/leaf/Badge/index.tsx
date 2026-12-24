@@ -13,6 +13,7 @@ import { useCustomTone } from "../../useCustomTone.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useOverlayCountHost } from "../../overlayCountContext.js"
 import { useOnEdge } from "../../edgeSlotContext.js"
+import { useStanding } from "../../standingContext.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
 export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
@@ -106,6 +107,12 @@ const BadgeInner = (props: BadgeProps) => {
     const countHost = useOverlayCountHost()
     const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
     const onEdge = useOnEdge()
+    const { bubble, isRaised, nav } = useStanding()
+    const standingAttrs = {
+        ...(bubble?.inBody === true ? { "data-grammar-bubble-body": bubble.side } : {}),
+        ...(isRaised === true ? { "data-grammar-on-raised": "true" } : {}),
+        ...(nav === undefined ? {} : { "data-grammar-nav": nav.kind, "data-grammar-nav-current": nav.isCurrent === true ? "true" : "false" }),
+    }
     if (kind === "count") {
         return (
             <span
@@ -117,6 +124,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-loading={isLoading ? "true" : "false"}
                 {...(countHost === "overlay" ? { "data-grammar-overlay-count": "true" } : {})}
                 {...(countHost === null ? {} : { "data-grammar-count-host": countHost })}
+                {...standingAttrs}
                 ref={custom.ref}
                 {...custom.attrs}
                 className={isLoading ? `starci-core-badge-count ${SKELETON_CLASS_NAME}` : "starci-core-badge-count"}
@@ -141,6 +149,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-badge-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
                 {...hostAttr}
+                {...standingAttrs}
                 {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
                 ref={custom.ref}
                 {...custom.attrs}
@@ -151,7 +160,7 @@ const BadgeInner = (props: BadgeProps) => {
                 {...(isLoading ? { "aria-hidden": true } : isLive ? { role: "status", "aria-live": "polite" as const } : {})}
             >
                 <StatusDotMark tone={dotTone} echo={isLive} />
-                <ChipHostContext.Provider value="badge">
+                <ChipHostContext.Provider value={{ host: "badge", tone: dotTone }}>
                     <span className="starci-core-badge-dot-label">{capitaliseFirst(startContent === undefined ? children ?? " " : <>{startContent}{children}</>)}</span>
                 </ChipHostContext.Provider>
             </Chip>
@@ -168,6 +177,7 @@ const BadgeInner = (props: BadgeProps) => {
             data-grammar-on-edge={onEdge ? "true" : undefined}
             data-loading={isLoading ? "true" : "false"}
             {...hostAttr}
+            {...standingAttrs}
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             ref={custom.ref}
             {...custom.attrs}
@@ -176,7 +186,7 @@ const BadgeInner = (props: BadgeProps) => {
             size="sm"
             {...(isLoading ? { "aria-hidden": true, className: SKELETON_CLASS_NAME } : {})}
         >
-            <ChipHostContext.Provider value="badge">
+            <ChipHostContext.Provider value={{ host: "badge", tone }}>
                 {tone === "muted" && !isLoading ? (
                     <span className="starci-core-badge-muted">{content}{children ?? " "}</span>
                 ) : (

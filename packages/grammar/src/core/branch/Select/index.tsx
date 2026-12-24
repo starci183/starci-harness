@@ -11,6 +11,7 @@ import {
     Spinner as HeroSpinner,
     type Key,
 } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import { useState, type ReactNode } from "react"
 import {
     FieldDescription,
@@ -103,7 +104,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={option.descriptionLines ?? presentation.descriptionLines}>{option.description}</HeroDescription>
                     </div>
                 )}
-                <HeroListBox.ItemIndicator />
+                <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>
             </HeroListBox.Item>
         ))}
     </>

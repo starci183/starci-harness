@@ -20,6 +20,7 @@ import {
     type ReactNode,
 } from "react"
 import { roomInPort } from "../../scrollPort.js"
+import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
 import { PageToolbar, toolbarOfRow, type TabRows } from "../PageToolbar/index.js"
@@ -40,6 +41,7 @@ import {
     type PaneResponsive,
     type PaneTrack,
 } from "./layout.js"
+import { Stand } from "../../standingContext.js"
 
 export type { PaneInset } from "../../paneContext.js"
 export type { PaneBreakpoint, PaneByBreakpoint, PaneResponsive, PaneTrack } from "./layout.js"
@@ -244,7 +246,7 @@ export const Pane = (props: PaneProps) => {
             </PaneSection>
         </PaneHostContext.Provider>
     )
-    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true">{headBand}{children}</div>
+    const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true" data-grammar-in-pane="true">{headBand}{children}</div>
     const body = scroll
         ? (
             <VerticalScrollRegionPart
@@ -260,14 +262,14 @@ export const Pane = (props: PaneProps) => {
     const footed = footer === undefined ? body : (
         <>
             {scroll ? body : <div className="starci-core-pane-body" data-grammar-pane-body="true">{body}</div>}
-            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true">
-                <div className="starci-core-pane-stack">
+            <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true" data-grammar-in-pane="true">
+                <div className="starci-core-pane-stack" data-grammar-in-pane="true">
                     <PaneHostContext.Provider value="pane-footer">{footer}</PaneHostContext.Provider>
                 </div>
             </div>
         </>
     )
-    const content = <PaneContext.Provider value={pane}>{footed}</PaneContext.Provider>
+    const content = <PaneContext.Provider value={pane}><Stand isInPane>{footed}</Stand></PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",
@@ -461,8 +463,18 @@ const useHeadRowMode = () => {
 const STACKED_UNDER_PX = 768
 /** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
 const WIDE_FROM_PX = 1120
-/** The areas that hold the content a list opens; every other pane is a side pane. */
-const CONTENT_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+/** The areas whose pane is a surface of its own; every other pane stands on the page ground. */
+const SURFACE_AREAS: ReadonlySet<string> = new Set(["main", "room", "thread", "chat"])
+
+const areaOf = (pane: Element) => pane.getAttribute("data-grammar-pane-area") ?? ""
+
+/** The pane is a surface itself: a declared well of cards and a pane that only holds a grid of its own are not. */
+const isSurface = (pane: Element) => SURFACE_AREAS.has(areaOf(pane))
+    && !(pane.getAttribute("data-grammar-pane-content") === "cards" && pane.hasAttribute("data-grammar-pane-content-explicit"))
+    && pane.querySelector(".starci-core-pane-grid") === null
+
+/** The pane shows a surface: it is one, or a pane of the grid it holds is one. */
+const showsSurface = (pane: Element) => isSurface(pane) || [...pane.querySelectorAll(".starci-core-pane")].some(isSurface)
 
 /**
  * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
@@ -491,13 +503,15 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // In one column a pane has nothing beside it: a side pane is then the page itself, and its lists stand as a page's do (LAYOUT-8). The content pane keeps its own ground.
-            const isOneColumn = areaRows.length > 0 && areaRows.every((row) => new Set(row.slice(1, -1).split(" ")).size === 1)
+            // A pane without a surface stands on the page ground, so its lists stand as a page's do (LAYOUT-8), at every width; only beside a pane that has a surface are they bare.
+            const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
+            const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
             for (const pane of tracks.children) {
-                const area = pane.getAttribute("data-grammar-pane-area") ?? ""
-                const isSide = !CONTENT_AREAS.has(area) || (pane.getAttribute("data-grammar-pane-content") === "cards" && pane.hasAttribute("data-grammar-pane-content-explicit"))
-                if (isOneColumn && isSide && areaRows.some((row) => row === `"${area}"`)) pane.setAttribute("data-grammar-pane-alone", "true")
-                else pane.removeAttribute("data-grammar-pane-alone")
+                const area = areaOf(pane)
+                const ownRows = shownRows.filter((row) => row.has(area))
+                const isBesideSurface = ownRows.some((row) => [...row].some((other) => other !== area && surfaceAreas.has(other)))
+                if (ownRows.length > 0 && !isSurface(pane) && !isBesideSurface) pane.setAttribute("data-grammar-pane-ground", "page")
+                else pane.removeAttribute("data-grammar-pane-ground")
                 if (footAreas.includes(area)) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
                 else pane.removeAttribute("data-grammar-pane-foot")
             }
@@ -689,7 +703,9 @@ const PaneDrawer = ({ pane, placement, models }: {
                                 aria-label={props.closeLabel}
                                 className="starci-core-pane-drawer-close"
                                 data-contract="SURFACE-2 TONE-1"
-                            />
+                            >
+                                <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
+                            </Drawer.CloseTrigger>
                             <Drawer.Body className="starci-core-pane-drawer-body" data-contract="OVERFLOW-2 PADDING-0">
                                 <VerticalScrollRegionPart
                                     aria-label={props.collapseLabel}

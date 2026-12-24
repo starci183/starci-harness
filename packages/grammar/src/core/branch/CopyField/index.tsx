@@ -7,7 +7,7 @@ import { useOverlayContainer } from "../../overlayScope.js"
 import { FieldSkeletonScope, StaticFieldError, fieldStateAttributes } from "../../leaf/Field/index.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerAlertCircle, TablerCircleCheck, TablerCopy } from "../../leaf/Icon/tabler.js"
+import { HeroCheckCircle, HeroDocumentDuplicate, HeroExclamationCircle } from "../../leaf/Icon/heroicons.js"
 
 type CopyFieldBase = {
     /** The visible accessible name of the value. */
@@ -152,7 +152,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
 
     const describedBy = [descriptionId, failed ? errorId : undefined].filter((part) => part !== undefined).join(" ")
     const actionName = state === "copied" ? copiedLabel : copyLabel
-    const Glyph = state === "copied" ? TablerCircleCheck : failed ? TablerAlertCircle : TablerCopy
+    const Glyph = state === "copied" ? HeroCheckCircle : failed ? HeroExclamationCircle : HeroDocumentDuplicate
     const announcement = state === "copied" ? copiedLabel : failed ? copyErrorLabel : ""
     const showsTooltip = lastFour === undefined && isTruncated && !isLoading
 

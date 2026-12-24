@@ -306,9 +306,9 @@
         display: contents;
     }
 
-    /* Two labels too long for one line: both buttons at the full width, the deciding one first, never one alone on a line of its own. */
+    /* Two labels too long for one line: both buttons at the full width in their own order, so the commit is the last one (CTA-5), never one alone on a line of its own. */
     .starci-core-overlay-footer[data-grammar-footer-stack="true"] {
-        flex-flow: column-reverse nowrap;
+        flex-flow: column nowrap;
         align-items: stretch;
     }
 
@@ -333,7 +333,7 @@
 
     @media (max-width: 30rem) {
         .starci-core-overlay-footer {
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: stretch;
         }
 
@@ -1332,7 +1332,7 @@
     }
     [data-grammar-menu-item][data-grammar-tone="danger"] :is(.starci-core-icon, [data-slot="label"]) {
         /* Words, so the ink of the danger pair: the fill itself is under 4.5:1 on a menu. */
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
     }
     .starci-core-toaster-more {
         border: 1px solid var(--border) !important;

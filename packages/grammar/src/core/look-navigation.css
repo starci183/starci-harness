@@ -66,9 +66,11 @@
             inset-inline: 1rem !important;
         }
         /* A neutral count would vanish on the track: unselected tabs give it the white ground. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs:not(.starci-core-top-bar-subnavigation *) .tabs__tab:not([aria-selected="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
+        /* @grammar-owner: Badge */
+        .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"][data-grammar-nav="tab"][data-grammar-nav="tab"][data-grammar-nav-current="false"]:not([data-loading="true"]):not(.starci-core-top-bar-subnavigation *) {
             background-color: var(--surface) !important;
         }
+        /* @grammar-owner: Tabs */
         /* The fold menu is its own small track after the strip; holding the selected tab it shows the same pill. */
         /* The fit counts the tabs and a 64 menu, not the two tracks' own padding nor the gap between them: the frame is that much narrower and its last part takes it back. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-folds="true"] {
@@ -215,26 +217,28 @@
 
         /* @grammar-owner: Stepper */
         /* HeroUI's chain: a check on a faint plate, the reader's step on ink, what is ahead a dashed ring; the line is a hairline, dashed after the last finished step. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-marker .starci-core-icon-tile:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]) {
+        /* @grammar-owner: IconTile */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host]:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]) {
             background: var(--default) !important;
             color: var(--muted) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-marker .starci-core-icon-tile:is([data-grammar-step-progress="todo"], [data-grammar-mark-state="notRun"]) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host]:is([data-grammar-step-progress="todo"], [data-grammar-mark-state="notRun"]) {
             border: var(--grammar-hairline) dashed var(--muted) !important;
             box-shadow: none !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-mark="symbol"][data-grammar-step-state="current"] .starci-core-step-marker .starci-core-icon-tile {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host][data-grammar-marker-host][data-grammar-host-step-mark="symbol"][data-grammar-host-step-state="current"] {
             background: var(--default) !important;
             color: var(--foreground) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="running"] .starci-core-step-marker .starci-core-icon-tile[data-grammar-step-progress="current"] {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host][data-grammar-marker-host][data-grammar-host-step-state="running"][data-grammar-step-progress="current"] {
             background: var(--default) !important;
             color: var(--foreground) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="running"] .starci-core-step-marker .starci-core-icon-tile[data-grammar-mark-state="running"] {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-grammar-marker-host="stepper"][data-grammar-marker-host][data-grammar-marker-host][data-grammar-host-step-state="running"][data-grammar-mark-state="running"] {
             border-color: var(--foreground) var(--foreground) var(--border) var(--border) !important;
             background: transparent !important;
         }
+        /* @grammar-owner: Stepper */
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-label {
             font-weight: var(--grammar-weight-medium) !important;
         }
@@ -311,8 +315,8 @@
         color: var(--starci-core-sidebar-selected-foreground, var(--foreground)) !important;
     }
     /* A neutral count would vanish on that fill. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]),
-    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
+    /* @grammar-owner: Badge */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"]:is([data-grammar-nav="sidebar"], [data-grammar-nav="bottom-nav"])[data-grammar-nav-current="true"]:not([data-loading="true"]) {
         background-color: var(--surface) !important;
     }
     /* @grammar-owner: BottomNav */
@@ -360,7 +364,9 @@
         inset-block-start: calc(-1 * var(--grammar-identity-gap)) !important;
         inset-inline: calc(100% - var(--_glyph-pad) - var(--grammar-identity-gap)) auto !important;
     }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav .starci-core-badge-count:not([data-grammar-count-host="avatar-overflow"])[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
+    /* @grammar-owner: Badge */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-badge-count[data-grammar-nav="bottom-nav"]:not([data-grammar-count-host="avatar-overflow"])[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
+    /* @grammar-owner: BottomNav */
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item:is([data-grammar-current="true"], [data-pressed="true"]) .starci-core-bottom-nav-glyph { background: var(--default) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-pressed="true"] .starci-core-bottom-nav-glyph { background: color-mix(in oklab, var(--default), var(--foreground) 8%) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon,

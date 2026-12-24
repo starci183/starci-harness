@@ -2,6 +2,8 @@
 
 import { LoadingScope } from "../../regionScope.js"
 import { Description as HeroDescription, Dropdown as HeroDropdown, Header as HeroHeader, Kbd as HeroKbd, Label as HeroLabel, Separator as HeroSeparator, Switch as HeroSwitch } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
+import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
 import type { ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
@@ -11,6 +13,7 @@ import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { kbdChordContent } from "../../leaf/Kbd/index.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
+import { StandingReset } from "../../standingContext.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
 
@@ -156,7 +159,7 @@ export const DropdownMenu = ({
         const badgeText = iconButtonBadgeText(item.badge)
         const content = (
             <>
-                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator />}
+                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator>{selectionTick}</HeroDropdown.ItemIndicator>}
                 {item.description === undefined ? icon : icon === null ? null : <div data-grammar-menu-icon-slot="true">{icon}</div>}
                 {item.description === undefined ? <HeroLabel>{item.label}</HeroLabel> : (
                     <div data-grammar-menu-copy="true">
@@ -168,7 +171,7 @@ export const DropdownMenu = ({
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
                 )}
-                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator />}
+                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator><HeroChevronRight aria-hidden="true" /></HeroDropdown.SubmenuIndicator>}
             </>
         )
         const itemElement = (
@@ -202,7 +205,7 @@ export const DropdownMenu = ({
                 <HeroDropdown.Popover
                     data-grammar-overlay-surface="menu"
                     data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         aria-label={item.label}
                         onAction={handleAction}
@@ -212,7 +215,7 @@ export const DropdownMenu = ({
                     >
                         {renderEntries(item.submenu)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             </HeroDropdown.SubmenuTrigger>
         )
     }
@@ -301,7 +304,7 @@ export const DropdownMenu = ({
                     placement={placement}
                     data-grammar-overlay-surface="menu"
                     data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         onAction={handleAction}
                         data-tier="branch"
@@ -312,7 +315,7 @@ export const DropdownMenu = ({
                     >
                         {renderEntries(entries)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             )}
         </HeroDropdown>
     )

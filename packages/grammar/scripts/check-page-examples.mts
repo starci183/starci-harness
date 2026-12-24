@@ -26,7 +26,7 @@ interface ModelPage {
 
 /** Whether an app can write this import of a page file: react, a page beside it, a Tabler icon, or a published entry of the package. */
 const isOpenToApps = (from: string, family: string): boolean => {
-    if (from === "react" || from.startsWith("./") || from.endsWith("/core/leaf/Icon/tabler.js")) return true
+    if (from === "react" || from.startsWith("./") || from.endsWith("/heroicons.js")) return true
     const path = from === "../../../common/index.js" ? family : /^(?:\.\.\/){3}(.+)\/index\.js$/u.exec(from)?.[1]
     return path !== undefined && `./${path}` in published
 }

@@ -10,7 +10,7 @@ import { SurfaceCard } from "../../frame/SurfaceCard/index.js"
 import { Avatar } from "../../leaf/Avatar/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
-import { TablerArrowDown, TablerCheck, TablerCopy, TablerRefresh } from "../../leaf/Icon/tabler.js"
+import { HeroArrowDown, HeroArrowPath, HeroCheck, HeroDocumentDuplicate } from "../../leaf/Icon/heroicons.js"
 import { InlineStatus } from "../../leaf/InlineStatus/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import { formatValue, toolStatusOf } from "./model.js"
@@ -105,7 +105,7 @@ const CopyMessage = ({ text, label }: { readonly text: string; readonly label: s
             timer.current = setTimeout(() => setCopied(false), 2000)
         }, () => setCopied(false))
     }
-    return <IconButton variant="link" source={copied ? TablerCheck : TablerCopy} label={label} onPress={copy} />
+    return <IconButton variant="link" source={copied ? HeroCheck : HeroDocumentDuplicate} label={label} onPress={copy} />
 }
 
 /** The actions under an assistant turn: copy its words, and on the last one, while nothing runs, retry it. */
@@ -114,7 +114,7 @@ export const AiChatMessageActions = ({ text, labels, onRetry }: { readonly text:
     return (
         <div className="starci-ai-chat-message-actions" data-grammar-ai-chat-actions="true">
             {text === "" ? null : <CopyMessage text={text} label={labels.copy} />}
-            {onRetry === undefined ? null : <IconButton variant="link" source={TablerRefresh} label={labels.retry} onPress={onRetry} />}
+            {onRetry === undefined ? null : <IconButton variant="link" source={HeroArrowPath} label={labels.retry} onPress={onRetry} />}
         </div>
     )
 }
@@ -122,7 +122,7 @@ export const AiChatMessageActions = ({ text, labels, onRetry }: { readonly text:
 /** Back to the newest message, shown only while the reader is scrolled up. */
 export const AiChatJumpToLatest = ({ label, onPress }: { readonly label: string; readonly onPress: () => void }) => (
     <div className="starci-ai-chat-latest" data-grammar-ai-chat-latest="true">
-        <IconButton source={TablerArrowDown} isFloating label={label} onPress={onPress} />
+        <IconButton source={HeroArrowDown} isFloating label={label} onPress={onPress} />
     </div>
 )
 

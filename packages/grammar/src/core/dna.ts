@@ -7,11 +7,9 @@
  *
  * Every colour pair the family's CSS combines clears WCAG AA in light and dark, measured
  * through the resolved scope, HeroUI's vendor variables included. `accent` is the
- * brand FILL (white text on it, and the focus ring); where the accent is painted as TEXT - links,
- * the current tab label, the section eyebrow, the soft accent pairing - the family
- * reads `accentText`, which is themed because the violet fill is too dark to read on the dark
- * canvas (3.95:1) and a hair too light on the secondary surface (4.44:1). `accentSoft` is the
- * selected/soft tint that `accentText` and `muted` both stay AA on.
+ * brand FILL (white text on it, and the focus ring); `accentText` is the ink on an accent-soft
+ * ground, themed per scheme. `accentSoft` is the selected/soft tint that `accentText` and
+ * `muted` both stay AA on.
  */
 import { COMMON_SPACING_SCALE } from "../common/spacing.js"
 export const STARCI_CORE_DNA = Object.freeze({

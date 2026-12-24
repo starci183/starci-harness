@@ -1,19 +1,15 @@
 import { useState, type ReactElement, type ReactNode } from "react"
 import { FlowGraph, SchemaMap, type FlowLegendItem, type FlowNode, type FlowStatusLabels, type GraphEdge, type GraphPositions, type SchemaEntity } from "../../src/core/ext/graph/index.ts"
+import { BoltIcon, FlagIcon, MailIcon, UserIcon } from "./icons.tsx"
 
 /** The words of the demo, as an app would pass them in its own language. */
 export const WORDS: FlowStatusLabels = { done: "Xong", running: "Đang chạy", wait: "Chờ", error: "Lỗi", skipped: "Bỏ qua", todo: "Chưa chạy" }
 const SKIPPED = "Bỏ qua"
 
-const Glyph = ({ d }: { readonly d: string }): ReactElement => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d={d} />
-    </svg>
-)
-const bolt = <Glyph d="M13 2 4 14h7l-1 8 9-12h-7z" />
-const mail = <Glyph d="M4 6h16v12H4zM4 7l8 6 8-6" />
-const user = <Glyph d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
-const flag = <Glyph d="M5 21V4h11l-2 4 2 4H5" />
+const bolt = <BoltIcon />
+const mail = <MailIcon />
+const user = <UserIcon />
+const flag = <FlagIcon />
 const avatar = <span style={{ display: "block", inlineSize: "100%", blockSize: "100%", background: "var(--accent)" }} />
 
 const common = {

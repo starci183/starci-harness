@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { Matrix } from './fixtures.js';
 import { State } from './fixtures.js';
-import { TablerCalendar } from '../core/leaf/Icon/tabler.js';
+import { HeroCalendar } from './heroicons.js';
 
 const meta: Meta = {
   title: 'Forms/SearchField',
@@ -49,7 +49,7 @@ export const ToolbarSearch: Story = {
         <div data-story-toolbar="true">
           <G.Cluster gap="inline" align="end">
             <G.SearchField label="Search orders" measure="toolbar" placeholder="Search" />
-            <G.Select label="Period" appearance="compact" icon={TablerCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="week" />
+            <G.Select label="Period" appearance="compact" icon={HeroCalendar} options={[{ id: "week", label: "This week" }, { id: "month", label: "This month" }]} defaultValue="week" />
           </G.Cluster>
         </div>
       </State>

@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { PaneHostContext } from "../../paneContext.js"
 
 export type DocsFrameProps = {
     /** The primary reading article. */
@@ -54,7 +57,7 @@ export const DocsFrame = ({
                 <div className="starci-core-docs-frame-article">{children}</div>
                 {hasAside ? (
                     <aside className="starci-core-docs-frame-aside" aria-label={asideLabel}>
-                        {aside}
+                        <PaneHostContext.Provider value="docs-aside">{aside}</PaneHostContext.Provider>
                     </aside>
                 ) : null}
             </div>

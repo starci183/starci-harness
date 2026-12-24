@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { parseDate, parseTime } from "@internationalized/date"
 import * as G from "../common/index.js"
-import { Matrix, State, noop } from "./fixtures.js"
+import { BellGlyph, Matrix, State, noop } from "./fixtures.js"
 
 /*
  * Every component, loading. The same page is drawn ready and in a loading region (a SurfaceCard that carries
@@ -29,7 +29,7 @@ const Page = ({ isLoading }: { readonly isLoading?: boolean }) => (
         <G.Cluster gap="inline">
             <G.Button variant="border" onPress={noop}>Cancel</G.Button>
             <G.Button variant="primary" onPress={noop} {...(isLoading === undefined ? {} : { isLoading })}>Approve 3 orders</G.Button>
-            <G.IconButton label="Refresh" variant="border" source={BellIcon} onPress={noop} />
+            <G.IconButton label="Refresh" variant="border" source={BellGlyph} onPress={noop} />
             <G.TextAction onPress={noop}>View history</G.TextAction>
             <G.Link href="#details">Details</G.Link>
         </G.Cluster>
@@ -80,8 +80,4 @@ export const EveryComponentLoading: Story = {
             <State label="Loading: the region carries the flag; chrome keeps its words and goes inert, data is geometry" direction="column"><Page isLoading /></State>
         </Matrix>
     ),
-}
-
-function BellIcon(props: React.SVGProps<SVGSVGElement>) {
-    return <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth={2} {...props}><path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /></svg>
 }

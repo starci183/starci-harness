@@ -2,11 +2,17 @@
 
 import { textLength } from "../../textMeasure.js"
 import { AlertDialog as HeroAlertDialog } from "@heroui/react"
+import type { GlyphName } from "../../leaf/Icon/glyphs.js"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import type { PresentationState } from "../../../common/state.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, vendorStatusFor, type OverlayOpenState } from "../../overlayScope.js"
 import { Button } from "../../leaf/Button/index.js"
+import { Stand } from "../../standingContext.js"
+
+/** The glyph of the question's tone, as an `Alert` of that tone draws it. */
+const TONE_GLYPH: Readonly<Record<PresentationState, GlyphName>> = { informative: "info", affirmative: "success", cautionary: "warning", negative: "danger", pending: "info", neutral: "info", unavailable: "info" }
 
 export type AlertDialogProps = OverlayOpenState & {
     /** The question being confirmed; the dialog's accessible name. */
@@ -136,9 +142,9 @@ export const AlertDialog = ({
                         }
                         return (
                             <>
-                            <SurfaceNesting host="overlay">
+                            <SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                                 <HeroAlertDialog.Header className="starci-core-overlay-header">
-                                    <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon" />
+                                    <HeroAlertDialog.Icon status={vendorStatusFor(tone)} className="starci-core-alert-dialog-icon">{inlineGlyph(TONE_GLYPH[tone], {}, "row")}</HeroAlertDialog.Icon>
                                     <div className="starci-core-overlay-heading-group">
                                         <HeroAlertDialog.Heading className="starci-core-overlay-title">{title}</HeroAlertDialog.Heading>
                                         {description === undefined ? null : (
@@ -159,7 +165,7 @@ export const AlertDialog = ({
                                             : <Button variant="primary" isPending={pending} isDisabled={isConfirmDisabled} onPress={confirm}>{confirmLabel}</Button>}
                                     </span>
                                 </HeroAlertDialog.Footer>
-                            </SurfaceNesting>
+                            </Stand></SurfaceNesting>
                             </>
                         )
                     }}

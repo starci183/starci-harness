@@ -16,7 +16,7 @@ import {
 } from "../../leaf/Field/index.js"
 import type { ChoiceOption, ChoiceOrientation } from "../CheckboxGroup/index.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerCheck, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { HeroCheck, HeroPlus } from "../../leaf/Icon/heroicons.js"
 import { radioGroupAppearanceOf, radioVerdictOf } from "./rules.js"
 
 /**
@@ -237,7 +237,7 @@ const RadioGroupControl = ({
                                     {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
-                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
+                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
                                 {extra == null ? null : <FieldDescription>{isDataLoading ? <SkeletonPlaceholder>{extra}</SkeletonPlaceholder> : extra}</FieldDescription>}
@@ -260,9 +260,9 @@ const RadioGroupControl = ({
                             onChange={(event) => choose(event.currentTarget.value)}
                         />
                         <span className="starci-core-choice-swatch" aria-hidden="true" {...(isOwnColor ? { style: { "--_choice-color": current } as CSSProperties } : {})}>
-                            {isOwnColor ? null : <TablerPlus />}
+                            {isOwnColor ? null : <HeroPlus />}
                         </span>
-                        {isOwnColor ? <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span> : null}
+                        {isOwnColor ? <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span> : null}
                     </label>
                 ) : null}
                 {isOwnColor && field.name !== undefined ? <input type="hidden" name={field.name} value={current} /> : null}

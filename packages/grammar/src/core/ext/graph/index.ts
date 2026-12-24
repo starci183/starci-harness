@@ -41,8 +41,7 @@ export {
     type PlacedGraphReader,
     type PlacedGraphReaderLine,
 } from "./placed/PlacedGraph.js"
-export { CornerUpLeft, type TriggerKind } from "./steps/glyphs.js"
-export { TRIGGER_KIND_ICONS } from "./steps/triggerIcons.js"
+export { TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/triggerIcons.js"
 export { RoundStrip, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
 export { ROUND_STRIP_MAX, roundStripItems } from "./steps/roundStripItems.js"
 export { STEP_EDIT_TAGS, hasTopChip, stepEditTag, stepSlotOf, type StepEditTag, type StepEditTagLabels, type StepSlotSlots } from "./steps/slots.js"

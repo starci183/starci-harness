@@ -1,13 +1,16 @@
 "use client"
 
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
+import { HeroCheck } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { RowEdgeTone, RowGroundTone } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 /** A table of this many columns or fewer fits its container (its columns shrink to their words); a wider one keeps its natural width and scrolls. */
 const FIT_COLUMNS = 4
@@ -391,7 +394,7 @@ const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) =>
     <HeroCheckbox className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
         <HeroCheckbox.Content>
             <HeroCheckbox.Control className="starci-core-data-table-check">
-                <HeroCheckbox.Indicator />
+                <HeroCheckbox.Indicator>{selectionTick}</HeroCheckbox.Indicator>
             </HeroCheckbox.Control>
         </HeroCheckbox.Content>
     </HeroCheckbox>
@@ -819,7 +822,7 @@ export const DataTable = <Row extends DataTableRow>({
                             <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
                                 <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
                                 <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                    <HeroCheck />
                                 </span>
                             </label>
                         ) : null}
@@ -904,7 +907,7 @@ export const DataTable = <Row extends DataTableRow>({
                             <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
                                 <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
                                 <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                    <HeroCheck />
                                 </span>
                             </label>
                         ) : null}
@@ -997,6 +1000,7 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-cards={isCards ? "true" : "false"}
             data-grammar-table-fill={fill ? "true" : "false"}
         >
+            <Stand isRaised>
             {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
                 {resizable ? <HeroTable.ResizableContainer onResizeEnd={onResizeEnd}>{content}</HeroTable.ResizableContainer> : content}
             </HeroTable.ScrollContainer>}
@@ -1009,6 +1013,7 @@ export const DataTable = <Row extends DataTableRow>({
                     <PaneHostContext.Provider value="table-footer">{footer}</PaneHostContext.Provider>
                 </HeroTable.Footer>
             )}
+            </Stand>
         </HeroTable>
     )
     return table

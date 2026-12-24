@@ -221,7 +221,7 @@
     /* @grammar-owner: TextAction */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"]{
         border-block-end-color: var(--accent) !important;
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
 
     /* @grammar-owner: Button */

@@ -5,6 +5,7 @@ import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { PaneGrowContext, PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { useStanding } from "../../standingContext.js"
 
 export type PaneSectionProps = {
     readonly children: ReactNode
@@ -54,6 +55,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const paneHost = usePaneHost()
     const headRow = usePaneHeadRow()
     const pageChrome = usePageChrome()
+    const { isInPane } = useStanding()
     const isLoading = useIsLoading(ownLoading)
     const childHost = paneHost === "pane-head-slot-filter" ? "pane-head-slot-filter" : "pane-section"
     const body = !isLoading && error !== undefined ? <ErrorView error={error} /> : <LoadingScope isLoading={isLoading}>{content}</LoadingScope>
@@ -67,6 +69,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const selfHost = paneHost === "pane-head-slot" || paneHost === "pane-head-slot-tabs" || paneHost === "pane-head-slot-filter" || paneHost === "pane-footer" ? paneHost : undefined
     const shared = {
         "data-component": "PaneSection",
+        ...(isInPane === true ? { "data-grammar-in-pane": "true" } : {}),
         ...(pageChrome?.chrome === "panes" ? { "data-grammar-in-panes-page": "true" } : {}),
         "data-tier": "frame",
         "data-grammar-pane-head": headRow === "row" || headRow === "lone" ? headRow : undefined,

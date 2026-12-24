@@ -2,7 +2,18 @@ import { type StepRunStatus } from "./steps/state.js"
 import { stepStateTone } from "./steps/stateRules.js"
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
 import type { IconSource } from "../../index.js"
-import { createElement as h } from "react"
+import {
+    HeroArrowPath,
+    HeroArrowsRightLeft,
+    HeroBars3,
+    HeroCheckCircle,
+    HeroClock,
+    HeroCodeBracket,
+    HeroIdentification,
+    HeroJoinPaths,
+    HeroPlay,
+    HeroSparkles,
+} from "../../leaf/Icon/heroicons.js"
 import type { StepCardFrameFacts, StepCardKind, StepCardRowTone } from "./StepCard.js"
 
 // The kinds, tones, glyphs and lines of a step card: plain values, which a server component can read too.
@@ -69,28 +80,18 @@ export const STEP_CARD_KIND_TONE: Readonly<Record<StepCardKind, IconTileTone>> =
     join: "neutral",
 }
 
-/** A Heroicons-24-outline-style glyph: one or more paths, stroke 1.5, round ends. */
-const glyph =
-    (...paths: readonly string[]): IconSource =>
-    (props) =>
-        h(
-            "svg",
-            { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-            ...paths.map((d, index) => h("path", { key: index, d })),
-        )
-
 /** The glyph of each kind, used when the app gives the step no icon of its own. */
 export const STEP_CARD_GLYPHS: Readonly<Record<StepCardKind, IconSource>> = {
-    action: glyph("M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"),
-    ai: glyph("M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z", "M18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"),
-    wait: glyph("M12 6v6h4.5", "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"),
-    branch: glyph("M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"),
-    approval: glyph("M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z", "M9.75 9.75a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z", "M5.25 15.75c.4-1.3 1.6-2.25 3-2.25s2.6.95 3 2.25"),
-    code: glyph("M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"),
-    end: glyph("M9 12.75 11.25 15 15 9.75", "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"),
-    loop: glyph("M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"),
-    parallel: glyph("M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"),
-    join: glyph("M3.75 6.75h4.5l4.5 5.25-4.5 5.25h-4.5", "M12.75 12h7.5m0 0-3-3m3 3-3 3"),
+    action: HeroPlay,
+    ai: HeroSparkles,
+    wait: HeroClock,
+    branch: HeroArrowsRightLeft,
+    approval: HeroIdentification,
+    code: HeroCodeBracket,
+    end: HeroCheckCircle,
+    loop: HeroArrowPath,
+    parallel: HeroBars3,
+    join: HeroJoinPaths,
 }
 
 /**

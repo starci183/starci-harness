@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react"
 
 /** Provided by Badge so InlineStatus sizes itself in its own section (edge slots are owned by EdgeSlotContext). */
-export type ChipHost = "badge"
+export type ChipHost = { readonly host: "badge"; readonly tone: string }
 
 export const ChipHostContext = createContext<ChipHost | null>(null)
 

@@ -10,6 +10,7 @@ import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 import { Drawer } from "../Drawer/index.js"
 import { BOTTOM_NAV_MAX_PLACES, BOTTOM_NAV_MIN_PLACES, type BottomNavItem, type BottomNavMore } from "./data.js"
+import { Stand } from "../../standingContext.js"
 
 export type BottomNavProps = NoChildren & {
     /** The places of the bar, in order: two to four with a `more`, three to five without. */
@@ -83,9 +84,11 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
                     } as const
                     return (
                         <li key={item.id} className="starci-core-bottom-nav-place">
+                            <Stand nav={{ kind: "bottom-nav", isCurrent }}>
                             {item.href === undefined
                                 ? <AriaButton {...common} {...nameProps(item)} type="button" {...(isCurrent ? { "aria-current": "page" as const } : {})}><PlaceContent {...item} /></AriaButton>
                                 : <AriaLink {...common} {...nameProps(item)} href={item.href} {...(isCurrent ? { "aria-current": "page" as const } : {})}><PlaceContent {...item} /></AriaLink>}
+                            </Stand>
                         </li>
                     )
                 })}
@@ -105,7 +108,7 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
                                     {...nameProps(more)}
                                     type="button"
                                 >
-                                    <PlaceContent {...more} />
+                                    <Stand nav={{ kind: "bottom-nav", isCurrent: moreIsCurrent }}><PlaceContent {...more} /></Stand>
                                 </AriaButton>
                             )}
                         >

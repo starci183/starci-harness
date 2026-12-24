@@ -1,7 +1,7 @@
 "use client"
 
 import { IconButton } from "./leaf/IconButton/index.js"
-import { TablerDots } from "./leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "./leaf/Icon/heroicons.js"
 
 export type RowMoreProps = {
     /** The accessible name ("Thêm thao tác: Bảng giá dịch vụ"). */
@@ -16,4 +16,4 @@ export type RowMoreProps = {
  * one control size, 40, in a list row and inside a nav item alike (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE).
  * Contract: A11Y-2 (named by the app's label).
  */
-export const RowMore = ({ label }: RowMoreProps) => <IconButton variant="link" part="row-more" source={TablerDots} label={label} />
+export const RowMore = ({ label }: RowMoreProps) => <IconButton variant="link" part="row-more" source={HeroEllipsisHorizontal} label={label} />

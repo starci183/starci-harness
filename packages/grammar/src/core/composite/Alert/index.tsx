@@ -12,7 +12,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerAlertCircle, TablerAlertTriangle, TablerChevronRight, TablerCircleCheck, TablerInfoCircle } from "../../leaf/Icon/tabler.js"
+import { HeroCheckCircle, HeroChevronRight, HeroExclamationCircle, HeroExclamationTriangle, HeroInformationCircle } from "../../leaf/Icon/heroicons.js"
 import { keepUnit } from "../../textMeasure.js"
 
 export type AlertUrgency = "polite" | "assertive"
@@ -155,7 +155,7 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * outline glyph at its native 24px and stroke, in the banner's soft foreground on the soft box, with NO tile and no plate; pending's spinner is 24px.
  */
 const ALERT_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, ComponentType<SVGProps<SVGSVGElement>>>> = {
-    informative: TablerInfoCircle, affirmative: TablerCircleCheck, cautionary: TablerAlertTriangle, negative: TablerAlertCircle, neutral: TablerInfoCircle, unavailable: TablerInfoCircle,
+    informative: HeroInformationCircle, affirmative: HeroCheckCircle, cautionary: HeroExclamationTriangle, negative: HeroExclamationCircle, neutral: HeroInformationCircle, unavailable: HeroInformationCircle,
 }
 
 /** The mark of a meaning, drawn as Heroicons ships it: 24 by 24, its own outline stroke, in the banner's ink. */
@@ -203,7 +203,7 @@ const AlertInner = (props: AlertProps) => {
             status={vendorStatusFor(meaning)}
             className="starci-core-alert"
         >
-            <GroundScope value={{ kind: "alert", isLoading }}>
+            <GroundScope value={{ kind: "alert", isLoading, tone }}>
             {leading !== undefined ? (
                 <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>
             ) : isCallout ? null : (
@@ -231,7 +231,7 @@ const AlertInner = (props: AlertProps) => {
                             {action.href === undefined || isLoading
                                 ? <button type="button" className="starci-core-alert-row-press" onClick={action.onAction} disabled={isLoading}><span className="starci-core-alert-row-press-label">{action.label}</span></button>
                                 : <a className="starci-core-alert-row-press" href={action.href}><span className="starci-core-alert-row-press-label">{action.label}</span></a>}
-                            <TablerChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
+                            <HeroChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
                         </>
                     ) : (
                         <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>

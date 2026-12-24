@@ -2,6 +2,7 @@
 
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Description as HeroDescription, Header as HeroHeader, Label as HeroLabel, ListBox as HeroListBox, Separator as HeroSeparator, type Selection } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { usePaneContext } from "../../paneContext.js"
@@ -192,7 +193,7 @@ export const ListBox = ({
                 </div>
             )}
             {item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>}
-            {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator />}
+            {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>}
             </>
         </HeroListBox.Item>
     )

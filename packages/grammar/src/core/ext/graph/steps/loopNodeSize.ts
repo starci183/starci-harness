@@ -4,24 +4,14 @@ import { STEP_CARD, STEP_PILL } from "../stepCardSize.js"
 import { triggersWords } from "./triggersWords.js"
 import type { IconSource } from "../../../index.js"
 import { STEP_CARD_GLYPHS } from "../stepCardLook.js"
-import { createElement as h } from "react"
+import { HeroListCheck } from "../../../leaf/Icon/heroicons.js"
 import type { LoopVariant, LoopNodeText } from "./LoopNode.js"
 
 // The size, ports and glyphs of a loop node: plain values, which a server component can read too.
 
-/** A Heroicons-24-outline-style glyph: one or more paths, stroke 1.5, round ends. */
-const glyph =
-    (...paths: readonly string[]): IconSource =>
-    (props) =>
-        h(
-            "svg",
-            { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-            ...paths.map((d, index) => h("path", { key: index, d })),
-        )
-
 /** The glyph of each loop when the app gives none: a list with checks for `forEach`, the repeat arrows for `until`. */
 export const LOOP_GLYPHS: Readonly<Record<LoopVariant, IconSource>> = {
-    forEach: glyph("M10.5 6.75h9.75M10.5 12h9.75m-9.75 5.25h9.75", "m3.75 6.75 1.5 1.5 2.25-2.25", "m3.75 12 1.5 1.5 2.25-2.25", "m3.75 17.25 1.5 1.5 2.25-2.25"),
+    forEach: HeroListCheck,
     until: STEP_CARD_GLYPHS.loop,
 }
 

@@ -2847,9 +2847,9 @@ FE_STYLE_TOKEN_ONLY:
     - "Có tệp *.module.css hoặc selector class trong CSS của app"
     - "globals.css chứa thứ ngoài @import, @source và khối token, hoặc import sai thứ tự"
     - "@media dùng breakpoint ngoài thang của grammar"
-    - "brand.css thiếu cặp mềm của một tông trạng thái ở sáng hoặc tối, chữ mềm dưới 3:1 trên nền nhạt hoặc nền trang, --foreground dưới 4.5:1, hoặc giá trị màu không phân giải được"
-    - "Component tô chữ hoặc icon bằng text-success, text-danger, fill-warning, stroke-info (tông đặc) thay vì text-<tông>-soft-foreground"
-  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trạng thái dùng text-<tông>-soft-foreground (R61; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
+    - "brand.css thiếu cặp mềm của một tông trạng thái ở sáng hoặc tối, chữ mềm dưới 3:1 trên nền nhạt, --foreground dưới 4.5:1, hoặc giá trị màu không phân giải được"
+    - "Component tô chữ hoặc icon sai token của nền: text-<tông> trên nền <tông>-soft, hoặc text-<tông>-soft-foreground trên nền khác"
+  nextStep_vi: "Bỏ CSS riêng, dùng component và token của grammar; giá trị màu thương hiệu chỉ khai ở modules/brand/brand.css cho cả sáng và tối, đủ cặp mềm cho mọi tông trạng thái; chữ và icon trên nền <tông>-soft dùng text-<tông>-soft-foreground, trên nền khác dùng text-<tông> (R61; FE-RULE-OWNERSHIP: contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_SUBSCRIPTION_NO_SNAPSHOT:

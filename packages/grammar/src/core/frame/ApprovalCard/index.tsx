@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { Button } from "../../leaf/Button/index.js"
-import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
 import { SchemaForm, type SchemaFormDecision, type SchemaFormField, type SchemaFormLabels, type SchemaFormMark, type SchemaFormMeter, type SchemaFormPath, type SchemaFormValue } from "../SchemaForm/index.js"
@@ -68,7 +68,7 @@ export const ApprovalCard = ({ title, meta, schema, value, editable = [], onSave
             <Button variant="primary" isPending={approve.isPending === true} isDisabled={isEditing} onPress={approve.press}>{approve.label}</Button>
             {canEdit ? <Button aria-pressed={isEditing} onPress={() => setDraft(isEditing ? null : value)}>{labels.edit}</Button> : null}
             {open === undefined ? null : <Button variant="border" href={open.href}>{open.label}</Button>}
-            {menu === undefined ? null : <DropdownMenu placement="top end" entries={menu.entries} trigger={<IconButton label={menu.label} source={TablerDots} variant="border" />} />}
+            {menu === undefined ? null : <DropdownMenu placement="top end" entries={menu.entries} trigger={<IconButton label={menu.label} source={HeroEllipsisHorizontal} variant="border" />} />}
         </>
     )
     return (

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { TablerBell, TablerCalendar, TablerInbox, TablerMenu2, TablerSearch, TablerUser } from '../core/leaf/Icon/tabler.js';
+import { HeroBars3, HeroBell, HeroInbox, HeroMagnifyingGlass } from '../core/leaf/Icon/heroicons.js';
+import { HeroCalendar, HeroUser } from './heroicons.js';
 import { noop } from './fixtures.js';
 import { SearchGlyph } from './fixtures.js';
 import { BellGlyph } from './fixtures.js';
@@ -27,10 +28,10 @@ const NAV_GROUPS: ReadonlyArray<G.SidebarGroup> = [
     id: 'main',
     label: 'Vận hành',
     items: [
-      { id: 'home', label: 'Tổng quan', href: '#home', source: TablerInbox },
-      { id: 'calendar', label: 'Lịch hẹn', href: '#calendar', source: TablerCalendar, badge: 4 },
-      { id: 'customers', label: 'Khách hàng', href: '#customers', source: TablerUser },
-      { id: 'search', label: 'Tra cứu', href: '#search', source: TablerSearch },
+      { id: 'home', label: 'Tổng quan', href: '#home', source: HeroInbox },
+      { id: 'calendar', label: 'Lịch hẹn', href: '#calendar', source: HeroCalendar, badge: 4 },
+      { id: 'customers', label: 'Khách hàng', href: '#customers', source: HeroUser },
+      { id: 'search', label: 'Tra cứu', href: '#search', source: HeroMagnifyingGlass },
     ],
   },
 ];
@@ -42,7 +43,7 @@ export const DefaultWithSidebarAndRail: Story = {
         header={
           <G.TopBar
             brand={<G.Text isStrong>NIVO Chi nhánh Quận 1</G.Text>}
-            actions={<G.IconButton variant="border" source={TablerBell} label="Thông báo" onPress={noop} />}
+            actions={<G.IconButton variant="border" source={HeroBell} label="Thông báo" onPress={noop} />}
           />
         }
         navigation={<G.Sidebar label="Điều hướng chính" groups={NAV_GROUPS} selectedKey="home" />}
@@ -51,7 +52,7 @@ export const DefaultWithSidebarAndRail: Story = {
           title: 'Điều hướng chính',
           openLabel: 'Mở danh mục',
           closeLabel: 'Đóng',
-          source: TablerMenu2,
+          source: HeroBars3,
           rowTitle: 'Tổng quan',
           content: <G.Sidebar label="Điều hướng chính" presentation="drawer" groups={NAV_GROUPS} selectedKey="home" />,
         }}

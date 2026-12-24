@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from "react"
 import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
+import { StandingReset } from "../../standingContext.js"
 
 /** Where the tooltip sits relative to its trigger: above, below, or (0.64.43) after it, for a trigger in a vertical column (a vault's ribbon). */
 export type TooltipPlacement = "top" | "bottom" | "end"
@@ -39,7 +40,7 @@ export const Tooltip = ({ content, trigger, placement = "top" }: TooltipProps) =
                     data-tier="branch"
                     data-grammar-tooltip-content="true"
                 >
-                    {content}
+                    <StandingReset>{content}</StandingReset>
                 </HeroTooltip.Content>
             )}
         </HeroTooltip>

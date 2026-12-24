@@ -271,6 +271,19 @@
         border-color: var(--muted) !important;
         box-shadow: none !important;
     }
+    /* A select, a date and a code box in error are edged by their red border alone; the ink edge or a red outline beside it would be a second line. */
+    /* @grammar-owner: Field */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.select__trigger, .date-input-group),
+    .grammar-common-root[data-grammar-family="offset-pop"] .input-otp__slot[data-invalid="true"] {
+        border-color: var(--danger) !important;
+        outline: none !important;
+    }
+    /* Focused in error the ring is red too: never a red edge inside the accent. */
+    .grammar-common-root[data-grammar-family="offset-pop"].grammar-common-root[data-grammar-family="offset-pop"] :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.select__trigger, .date-input-group):is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"].grammar-common-root[data-grammar-family="offset-pop"] .input-otp__slot[data-invalid="true"][data-active="true"] {
+        outline: 3px solid var(--danger) !important;
+        outline-offset: 2px !important;
+    }
     /* wrong: a torn bottom edge, an icon and the sentence that fixes it; the vendor's red ring would be a second outline */
     /* @grammar-owner: Input, Textarea, SearchField */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control > :is(.starci-core-input-field, .input-group), .starci-core-textarea-control, .starci-core-search-field-group):not(:focus, :focus-within) {
@@ -497,6 +510,9 @@
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-target]:is([data-focus-visible="true"], :has(:focus-visible)) [data-grammar-choice-control] {
         outline: 3px solid var(--focus) !important;
         outline-offset: 0.5rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-invalid="true"], [data-grammar-invalid="true"]) [data-grammar-choice-target]:is([data-focus-visible="true"], :has(:focus-visible)) [data-grammar-choice-control] {
+        outline-color: var(--danger) !important;
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"],
@@ -1034,9 +1050,11 @@
         color: var(--warning-foreground) !important;
     }
     /* These two grounds stay bright in dark, where a status in the badge would keep the pale words of the soft pair: it takes the badge's ink. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-tone="success"], [data-tone="warning"]):not([data-kind="count"]) .starci-core-inline-status {
+    /* @grammar-owner: InlineStatus */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-inline-status[data-grammar-in-chip="badge"]:is([data-grammar-chip-tone="success"], [data-grammar-chip-tone="warning"])[data-grammar-chip-tone][data-grammar-chip-tone] {
         color: inherit !important;
     }
+    /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"])::before {
         border-style: dashed !important;

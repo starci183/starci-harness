@@ -8,7 +8,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { overlayOpenProps, useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
-import { TablerArrowBackUp, TablerDotsVertical, TablerMoodSmile, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { HeroArrowUturnLeft, HeroEllipsisVertical, HeroFaceSmile, HeroPlus } from "../../leaf/Icon/heroicons.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 export { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
@@ -86,7 +86,7 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
         >
             {anchor}
             <HeroPopover {...overlayOpenProps({ isOpen: pickerOpen, onOpenChange: setPickerOpen })}>
-                <HeroButton {...ACTION} aria-label={labels.react} data-grammar-message-action="react"><Icon source={TablerMoodSmile} usage="control" /></HeroButton>
+                <HeroButton {...ACTION} aria-label={labels.react} data-grammar-message-action="react"><Icon source={HeroFaceSmile} usage="control" /></HeroButton>
                 {container === null ? null : (
                     <HeroPopover.Content
                         UNSTABLE_portalContainer={container}
@@ -116,14 +116,14 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                                     data-grammar-message-emoji-more="true"
                                     onClick={() => { setPickerOpen(false); onMore() }}
                                     type="button"
-                                ><Icon source={TablerPlus} usage="control" /></button>
+                                ><Icon source={HeroPlus} usage="control" /></button>
                             )}
                         </HeroPopover.Dialog>
                     </HeroPopover.Content>
                 )}
             </HeroPopover>
             {onReply === undefined ? null : (
-                <HeroButton {...ACTION} aria-label={labels.reply} data-grammar-message-action="reply" onPress={onReply}><Icon source={TablerArrowBackUp} usage="control" /></HeroButton>
+                <HeroButton {...ACTION} aria-label={labels.reply} data-grammar-message-action="reply" onPress={onReply}><Icon source={HeroArrowUturnLeft} usage="control" /></HeroButton>
             )}
             {!hasMenu ? null : (
                 <DropdownMenu
@@ -132,7 +132,7 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
                     onOpenChange={setMenuOpen}
                     placement={messageActionsMenuPlacement(side)}
                     {...(onMenuAction === undefined ? {} : { onAction: onMenuAction })}
-                    trigger={<HeroButton {...ACTION} aria-label={labels.more} data-grammar-message-action="more"><Icon source={TablerDotsVertical} usage="control" /></HeroButton>}
+                    trigger={<HeroButton {...ACTION} aria-label={labels.more} data-grammar-message-action="more"><Icon source={HeroEllipsisVertical} usage="control" /></HeroButton>}
                 />
             )}
         </div>

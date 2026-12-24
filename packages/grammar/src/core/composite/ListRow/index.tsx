@@ -22,9 +22,10 @@ import { LinkHostContext } from "../../linkHostContext.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { BadgeData, ItemAction, ItemLeading, ListRowData } from "../../surfaceCardData.js"
-import { TablerGripVertical } from "../../leaf/Icon/tabler.js"
+import { HeroGripVertical } from "../../leaf/Icon/heroicons.js"
 import { RowMore } from "../../RowMore.js"
 import { useInSidePanel } from "../../sidePanelContext.js"
+import { Stand, useStanding } from "../../standingContext.js"
 
 /** The gutter mark of a diff row (0.37.28): plus, the true minus sign, tilde; monospace, so the three stand in one column of their own. */
 const DIFF_GLYPHS = { added: "+", removed: "−", changed: "~" } as const
@@ -155,6 +156,8 @@ const narrowCommandOf = (row: ListRowData, hasLeading: boolean): "action" | "con
 const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: ListRowProps & { readonly dragDom?: RowDragDom | undefined }) => {
     const state = row.state ?? "neutral"
     const boardRole = useBoardCardRole()
+    // A Board card is a white ground for what stands in it.
+    const boardGround = boardRole === null ? {} : { isRaised: true }
     const treatment = treatmentFor(state)
     const hasLeading = row.leading !== undefined
     const hasMark = !hasLeading && treatment.mark === "check"
@@ -168,6 +171,12 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const drag = row.drag
     const hintId = useId()
     const inSidePanel = useInSidePanel()
+    const { list, isInPane, isInVaultPane } = useStanding()
+    // Where the row stands: the list section it is a row of, and a pane around it.
+    const standingAttrs = {
+        ...(list === undefined ? {} : { "data-grammar-in-list": list.layout }),
+        ...(isInPane === true || isInVaultPane === true ? { "data-grammar-in-pane": "true" } : {}),
+    }
     const isFoot = row.actionPlacement === "foot"
     // A narrow row never puts its "..." on a line of its own: it stays at the end of the first line (not for a foot row, nor for commands hidden at rest).
     const isRowMenu = row.menu !== undefined && row.actionPlacement !== "foot" && row.actionsAtRest !== "hidden"
@@ -210,11 +219,13 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     }
     if (isLoading) {
         return (
+            <Stand {...boardGround}>
             <li
                 aria-hidden="true"
                 className={`${staticRowClassName} starci-core-list-row`}
                 data-grammar-row="true"
                 {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
+                {...standingAttrs}
                 data-component="ListRow"
                 data-tier="composite"
                 {...(boardRole === null ? {} : { "data-grammar-board-card": boardRole })}
@@ -265,14 +276,16 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {row.detail == null ? null : <div className="starci-core-list-row-detail" data-contract="GAP-3">{row.detail}</div>}
                 {hasActions && isFoot ? skeletonActions : null}
             </li>
+            </Stand>
         )
     }
     return (
-        <>
+        <Stand {...boardGround}>
             <li
                 className={`${staticRowClassName} starci-core-list-row`}
                 data-grammar-row="true"
                 {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
+                {...standingAttrs}
                 data-grammar-row-more-host="true"
                 data-component="ListRow"
                 data-tier="composite"
@@ -304,7 +317,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 data-contract="GAP-3 PADDING-4 BOUNDARY-3"
             >
                 {drag?.keyHint === undefined ? null : <span id={hintId} hidden>{drag.keyHint}</span>}
-                {drag === undefined ? null : <span className="starci-core-list-row-grip" aria-hidden="true"><Icon source={TablerGripVertical} usage="text" /></span>}
+                {drag === undefined ? null : <span className="starci-core-list-row-grip" aria-hidden="true"><Icon source={HeroGripVertical} usage="text" /></span>}
                 {row.diff === undefined && row.leading === undefined && !hasMark ? null : (
                     <span className="starci-core-list-row-leading">
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}
@@ -356,7 +369,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {/* foot (0.55.1): the commands follow the detail in the reading and focus order, on a row of their own */}
                 {hasActions && isFoot ? actions : null}
             </li>
-        </>
+        </Stand>
     )
 }
 

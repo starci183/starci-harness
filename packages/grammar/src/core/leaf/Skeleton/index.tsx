@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useFramedGround } from "../../framedGroundContext.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
  * `text` lines of copy, `rect` media of an aspect, `circle` a round mark (an avatar). The box shapes take the exact box of what they stand for (0.53.0,
@@ -47,7 +48,13 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  */
 export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size = "md", width, height, radius, kind = "compact" }: SkeletonProps) => {
     const { onAccent } = useOutgoingBubble()
-    const accentAttr = onAccent ? { "data-grammar-on-accent": "true" } : {}
+    const { bubble, slot } = useStanding()
+    // What the bone stands in, then the reader's own accent face.
+    const accentAttr = {
+        ...(onAccent ? { "data-grammar-on-accent": "true" } : {}),
+        ...(bubble?.isSkeleton === true ? { "data-grammar-bubble-bone": bubble.side } : {}),
+        ...(slot === "row-action-skeleton" ? { "data-grammar-slot": slot } : {}),
+    }
     if (shape === "box" || shape === "field" || shape === "button" || shape === "switch") {
         // the geometry of the named shapes is the stylesheet's (ramps.css); a caller's width and height ride on custom properties, never a literal here
         const sized = {

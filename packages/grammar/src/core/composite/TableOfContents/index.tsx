@@ -84,7 +84,7 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
     const [ownActive, setOwnActive] = useState<string | undefined>(flatItems[0]?.id)
     const [isOpen, setOpen] = useState(false)
     const host = usePaneHost()
-    const collapses = kind === "rail" && host === "primary-rail"
+    const collapses = kind === "rail" && (host === "primary-rail" || host === "docs-aside")
     const listId = useId()
     const active = activeId ?? ownActive
 

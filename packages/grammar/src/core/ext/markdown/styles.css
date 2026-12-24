@@ -96,15 +96,15 @@
     }
     .starci-md-highlight-note[data-tone="neutral"] { color: var(--default-soft-foreground) !important;
     }
-    .starci-md-highlight-note[data-tone="accent"] { color: var(--accent-soft-foreground) !important;
+    .starci-md-highlight-note[data-tone="accent"] { color: var(--accent) !important;
     }
-    .starci-md-highlight-note[data-tone="info"] { color: var(--info-soft-foreground) !important;
+    .starci-md-highlight-note[data-tone="info"] { color: var(--info) !important;
     }
-    .starci-md-highlight-note[data-tone="success"] { color: var(--success-soft-foreground) !important;
+    .starci-md-highlight-note[data-tone="success"] { color: var(--success) !important;
     }
-    .starci-md-highlight-note[data-tone="warning"] { color: var(--warning-soft-foreground) !important;
+    .starci-md-highlight-note[data-tone="warning"] { color: var(--warning) !important;
     }
-    .starci-md-highlight-note[data-tone="danger"] { color: var(--danger-soft-foreground) !important;
+    .starci-md-highlight-note[data-tone="danger"] { color: var(--danger) !important;
     }
     .starci-md-figure-art {
         border: 1px solid var(--border) !important;

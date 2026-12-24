@@ -860,13 +860,13 @@
         color: var(--danger) !important;
     }
     .starci-graph-diagram-message-text[data-tone="success"] {
-        color: var(--success-soft-foreground) !important;
+        color: var(--success) !important;
     }
     .starci-graph-diagram-message-text[data-tone="accent"] {
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
     .starci-graph-diagram-message-text[data-tone="info"] {
-        color: var(--info-soft-foreground) !important;
+        color: var(--info) !important;
     }
     .starci-graph-diagram-message-number {
         color: var(--muted) !important;
@@ -962,7 +962,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-graph-diagram-tag {
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
         font-size: var(--grammar-type-caption-size) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-type-caption-line) !important;

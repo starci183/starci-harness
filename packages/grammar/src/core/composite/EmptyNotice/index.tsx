@@ -15,6 +15,7 @@ import { useInChatThread } from "../../hostContexts.js"
 import { useInGrowingBand, usePaneHost } from "../../paneContext.js"
 import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 /**
  * The picture of the two system pages, the 404 and the 500: decorative art the app delivers
@@ -226,7 +227,7 @@ export const EmptyNotice = ({
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}
         className="starci-core-empty-notice"
     >
-        {isLine ? null : isAllClear ? <IconTile state="done" size="head" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
+        {isLine ? null : isAllClear ? <Stand slot="all-clear-mark"><IconTile state="done" size="head" /></Stand> : media?.illustration === undefined ? <Stand slot="empty-mark"><IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /></Stand> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
         <div className="starci-core-notice-copy" data-contract="GAP-1">
             <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}

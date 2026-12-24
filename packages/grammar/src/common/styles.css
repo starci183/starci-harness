@@ -180,7 +180,7 @@
      * rule reads `--accent` unchanged. A text link paints no accent: it is `--link`, the foreground (components-navigation.css).
      */
     .starci-core-text-action[data-appearance="tab"][data-current="true"] {
-        --accent: var(--accent-soft-foreground);
+        --accent: var(--accent);
     }
 
     /* The reader's system colours replace the theme whatever the app set. */
@@ -521,9 +521,16 @@
         width: max-content;
     }
 
+    /* On a phone the filter tabs take their own line. A wider column, the reading measure too, keeps them on one row with a compact control. */
+    @container starci-core-section-filter (max-width: 30rem) {
+        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    }
+
     @container starci-core-section-filter (max-width: 48rem) {
         /* The same selectors as the wide shares above, so the narrow step outranks none of them by accident and wins by order. */
-        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="SearchField"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="Select"][data-grammar-select-appearance="field"] {
             min-width: 0;
@@ -2323,7 +2330,7 @@
      * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding: its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
-    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail) .starci-core-section-list,
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail, .starci-core-docs-frame-navigation) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
         --_row-fill-reach: var(--grammar-inline-gap);
@@ -2454,7 +2461,8 @@
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
 
     /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
-    .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
+    /* @grammar-owner: ListRow */
+    .grammar-common-root .starci-core-list-row[data-grammar-in-list="settings"] .starci-core-list-row-description {
         overflow: visible !important;
         white-space: normal !important;
         text-overflow: clip !important;
@@ -3820,6 +3828,12 @@
 
     .starci-core-sidebar[data-presentation="drawer"] {
         width: 100%;
+    }
+
+    /* In an overlay the row words stand on the title's line, the row's ground one inline step outside them. */
+    .starci-core-sidebar[data-presentation="drawer"] .starci-core-sidebar-list {
+        margin-inline: var(--_overlay-list-shift) !important;
+        padding-inline: var(--_overlay-list-pad) !important;
     }
 
     .starci-core-sidebar[data-presentation="rail"] {
@@ -8349,7 +8363,7 @@
     }
 
     .starci-core-tabs-frame:is([data-grammar-tabs-kind="views"], [data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"])) .starci-core-tabs .tabs__tab[aria-selected="true"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     /* @grammar-owner: Tabs */
@@ -8357,7 +8371,7 @@
     .starci-core-tabs-more{ color: var(--muted) !important; font-size: var(--grammar-text-sm) !important;
     }
 
-    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent-soft-foreground) !important; font-weight: var(--grammar-weight-medium) !important;
+    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent) !important; font-weight: var(--grammar-weight-medium) !important;
     }
 
     .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after{
@@ -8531,7 +8545,7 @@
         line-height: var(--grammar-type-caption-line) !important;
     }
 
-    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     .starci-core-list-row[data-grammar-in-side-panel="true"]{
@@ -9416,7 +9430,7 @@
     .starci-core-file-button-note{ color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
     }
 
-    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger) !important;
     }
     /* @grammar-owner: Select */
 
@@ -9844,19 +9858,19 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-inline-status[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="success"]{ color: var(--success) !important;
     }
 
-    .starci-core-inline-status[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="info"]{ color: var(--info) !important;
     }
 
-    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent) !important;
     }
 
-    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning) !important;
     }
 
-    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;
@@ -9962,14 +9976,14 @@
         box-shadow: none !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
         outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
         outline-offset: 0 !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         outline: none !important;
     }
     /* @grammar-owner: Heading */
@@ -10051,16 +10065,16 @@
         color: var(--muted) !important;
     }
 
-    .starci-core-text[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-text[data-tone="info"]{ color: var(--info) !important;
     }
 
-    .starci-core-text[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-text[data-tone="success"]{ color: var(--success) !important;
     }
 
-    .starci-core-text[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-text[data-tone="warning"]{ color: var(--warning) !important;
     }
 
-    .starci-core-text[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-text[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     [data-component="Text"][data-grammar-on-accent]{ color: inherit !important;
@@ -10145,7 +10159,7 @@
     }
 
     .starci-core-text-action[data-appearance="destructive"]{
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-medium) !important;
         text-decoration-line: underline !important;
     }
@@ -10204,7 +10218,7 @@
     }
 
     .starci-core-text-action[data-appearance="disclosure"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-semibold) !important;
     }
 
@@ -10715,7 +10729,7 @@
     /* @grammar-owner: Skeleton */
 
     .starci-core-skeleton[data-grammar-on-accent="true"]{
-        background-color: color-mix(in oklab, var(--accent-soft-foreground) 16%, transparent) !important;
+        background-color: color-mix(in oklab, var(--accent) 16%, transparent) !important;
     }
     /* @grammar-owner: Quote */
 

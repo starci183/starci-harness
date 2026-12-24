@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { DropdownMenu, type DropdownMenuEntry } from "../../branch/DropdownMenu/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
-import { TablerChevronDown, TablerDatabase, TablerFileText, TablerFolder } from "../../leaf/Icon/tabler.js"
+import { HeroChevronDown, HeroCircleStack, HeroDocumentText, HeroFolder } from "../../leaf/Icon/heroicons.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { RowMore } from "../../RowMore.js"
@@ -55,7 +55,7 @@ const DRAG_TYPE = "application/x-starci-file-tree"
 const LONG_PRESS_MS = 500
 const OPEN_ON_HOVER_MS = 700
 
-const KIND_GLYPH = { folder: TablerFolder, note: TablerFileText, record: TablerDatabase } as const
+const KIND_GLYPH = { folder: HeroFolder, note: HeroDocumentText, record: HeroCircleStack } as const
 
 /** Every node with its depth and parent, in the tree's order. */
 const walkAll = (nodes: readonly FileTreeNode[], depth = 0, parentId: string | null = null, rows: Row[] = []): Row[] => {
@@ -410,7 +410,7 @@ export const FileTree = (props: FileTreeProps) => {
                         )}
                         {isFolder ? (
                             <span className="starci-core-file-tree-caret" data-open={isOpen ? "true" : "false"} aria-hidden="true">
-                                <Icon source={TablerChevronDown} usage="text" />
+                                <Icon source={HeroChevronDown} usage="text" />
                             </span>
                         ) : null}
                     </div>

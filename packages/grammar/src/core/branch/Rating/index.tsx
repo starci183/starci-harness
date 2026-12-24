@@ -1,6 +1,7 @@
 "use client"
 
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
+import { HeroStar } from "../../leaf/Icon/heroicons.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useState, type ReactNode } from "react"
 import type { NoChildren } from "../../tier.js"
@@ -24,12 +25,6 @@ export type RatingProps = NoChildren & {
     /** Form field name for the native radio set. */
     readonly name?: string
 }
-
-const StarGlyph = () => (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="starci-core-rating-glyph" data-contract="A11Y-2">
-        <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
-    </svg>
-)
 
 const fillFor = (position: number, value: number): "full" | "half" | "empty" => {
     if (value >= position) return "full"
@@ -59,7 +54,7 @@ const RatingControl = ({
     const generatedName = useId()
     const current = value ?? uncontrolled
     const positions = Array.from({ length: max }, (_, index) => index + 1)
-    const glyph = icon ?? <StarGlyph />
+    const glyph = icon ?? <HeroStar aria-hidden="true" className="starci-core-rating-glyph" data-contract="A11Y-2" />
 
     if (isReadOnly) {
         return (

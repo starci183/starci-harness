@@ -26,6 +26,7 @@ import {
 } from "./classNames.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
+import { Stand } from "../../standingContext.js"
 
 export type SidebarItem = {
     readonly id: string
@@ -271,7 +272,7 @@ export const Sidebar = ({
                                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? itemPresentation.descriptionLines}>{item.description}</HeroDescription>
                                     </div>
                                 )}
-                                {badgeText === null ? null : <OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}><Badge kind="count" tone={item.badgeTone ?? "neutral"}>{badgeText}</Badge></span></OverlayCountContext.Provider>}
+                                {badgeText === null ? null : <Stand nav={{ kind: "sidebar", isCurrent: selectedKey === item.id }}><OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}><Badge kind="count" tone={item.badgeTone ?? "neutral"}>{badgeText}</Badge></span></OverlayCountContext.Provider></Stand>}
                                 {trailingId === undefined ? null : <span id={trailingId} className={sidebarItemTrailingClassName}>{item.trailing}</span>}
                             </ListBox.Item>
                         )})}
@@ -301,7 +302,7 @@ export const Sidebar = ({
                             >
                                 <Icon source={moreSource ?? more.source} usage="control" />
                                 {collapsed ? null : <span className={sidebarItemLabelClassName} data-contract="FLOW-4 FONT-2">{moreName}</span>}
-                                {moreBadgeText === null ? null : <OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={moreTone}><Badge kind="count" tone={moreTone}>{moreBadgeText}</Badge></span></OverlayCountContext.Provider>}
+                                {moreBadgeText === null ? null : <Stand nav={{ kind: "sidebar", isCurrent: moreCurrent !== undefined }}><OverlayCountContext.Provider value={collapsed ? "overlay" : null}><span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={moreTone}><Badge kind="count" tone={moreTone}>{moreBadgeText}</Badge></span></OverlayCountContext.Provider></Stand>}
                                 {collapsed || moreCurrent === undefined ? null : <span aria-hidden="true" className="starci-core-sidebar-item-trailing" data-grammar-sidebar-more-mark="true"><Icon source={more.source} usage="control" /></span>}
                             </HeroButton>
                         }

@@ -7,9 +7,10 @@ import { Badge } from "../Badge/index.js"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
-import { DismissGlyph } from "./dismissGlyph.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
  * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
@@ -114,8 +115,13 @@ const IconButtonFace = ({
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
+    const { isOnFill, isFillRefused } = useStanding()
+    const standingAttrs = {
+        ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
+        ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
+    }
     const variant = BUTTON_VENDOR_VARIANT[look]
-    const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
+    const source = givenSource ?? (givenGlyph === undefined ? HeroXMark : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading
     const glyph = isLoading ? null : isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : <Icon source={source} usage="control" />
@@ -128,6 +134,7 @@ const IconButtonFace = ({
                 data-active={isActive ? "true" : "false"}
                 data-variant={look}
                 {...hostGroundAttr}
+                {...standingAttrs}
                 data-size={size}
                 data-floating={isFloating ? "true" : "false"}
                 data-loading={isLoading ? "true" : "false"}
@@ -154,6 +161,7 @@ const IconButtonFace = ({
         data-active={isActive ? "true" : "false"}
         data-variant={look}
         {...hostGroundAttr}
+                {...standingAttrs}
         data-size={size}
         data-floating={isFloating ? "true" : "false"}
         data-loading={isLoading ? "true" : "false"}

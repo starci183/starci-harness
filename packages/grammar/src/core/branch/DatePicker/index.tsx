@@ -9,6 +9,9 @@ import {
     RangeCalendar as HeroRangeCalendar,
     type DateValue,
 } from "@heroui/react"
+import { HeroCalendarDays } from "../../leaf/Icon/heroicons.js"
+import { Icon } from "../../leaf/Icon/index.js"
+import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import {
     FieldDescription,
     FieldErrorText,
@@ -37,9 +40,9 @@ export type DatePickerProps = NoChildren & FieldControlProps & {
 export const PickerCalendar = () => (
     <HeroCalendar className="starci-core-calendar" data-grammar-calendar="single">
         <HeroCalendar.Header className="starci-core-calendar-header">
-            <HeroCalendar.NavButton slot="previous" className="starci-core-calendar-nav" />
+            <HeroCalendar.NavButton slot="previous" className="starci-core-calendar-nav">{inlineGlyph("chevron-start")}</HeroCalendar.NavButton>
             <HeroCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroCalendar.NavButton slot="next" className="starci-core-calendar-nav" />
+            <HeroCalendar.NavButton slot="next" className="starci-core-calendar-nav">{inlineGlyph("chevron-end")}</HeroCalendar.NavButton>
         </HeroCalendar.Header>
         <HeroCalendar.Grid className="starci-core-calendar-grid">
             <HeroCalendar.GridHeader>{(day) => <HeroCalendar.HeaderCell>{day}</HeroCalendar.HeaderCell>}</HeroCalendar.GridHeader>
@@ -52,9 +55,9 @@ export const PickerCalendar = () => (
 export const PickerRangeCalendar = () => (
     <HeroRangeCalendar className="starci-core-calendar" data-grammar-calendar="range">
         <HeroRangeCalendar.Header className="starci-core-calendar-header">
-            <HeroRangeCalendar.NavButton slot="previous" className="starci-core-calendar-nav" />
+            <HeroRangeCalendar.NavButton slot="previous" className="starci-core-calendar-nav">{inlineGlyph("chevron-start")}</HeroRangeCalendar.NavButton>
             <HeroRangeCalendar.Heading className="starci-core-calendar-heading" />
-            <HeroRangeCalendar.NavButton slot="next" className="starci-core-calendar-nav" />
+            <HeroRangeCalendar.NavButton slot="next" className="starci-core-calendar-nav">{inlineGlyph("chevron-end")}</HeroRangeCalendar.NavButton>
         </HeroRangeCalendar.Header>
         <HeroRangeCalendar.Grid className="starci-core-calendar-grid">
             <HeroRangeCalendar.GridHeader>{(day) => <HeroRangeCalendar.HeaderCell>{day}</HeroRangeCalendar.HeaderCell>}</HeroRangeCalendar.GridHeader>
@@ -112,7 +115,7 @@ const DatePickerControl = ({
                 <DateSegments />
                 <HeroDateField.Suffix className="starci-core-date-suffix">
                     <HeroDatePicker.Trigger className="starci-core-date-trigger">
-                        <HeroDatePicker.TriggerIndicator />
+                        <HeroDatePicker.TriggerIndicator><Icon source={HeroCalendarDays} usage="control" /></HeroDatePicker.TriggerIndicator>
                     </HeroDatePicker.Trigger>
                 </HeroDateField.Suffix>
             </HeroDateField.Group>

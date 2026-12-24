@@ -13,7 +13,7 @@ import { NO_GLYPH } from "./glyphs.js"
 import { endMarker, markerAngle, unitFrom, type Marker } from "./markers.js"
 import { ERD_DEFAULT_FIELDS, ERD_WIDTH, HEAD_PORT, erdPortId, erdPortY, erdStructureKey, resolveErd, type ErdEdge, type ErdModel, type ErdNode } from "./model.js"
 import type { ErdMapProps } from "./types.js"
-import { TablerLink } from "../../../leaf/Icon/tabler.js"
+import { HeroLink } from "../../../leaf/Icon/heroicons.js"
 import { FILE_GLYPHS } from "../../../fileGlyph.js"
 
 const CORNER = 12
@@ -125,7 +125,7 @@ const EntityView = ({ data }: NodeProps<EntityRfNode>): ReactElement => {
                               : h("span", { className: "starci-erd-field", title: row.field.label }, h(Text, { as: "span", role: "body", overflow: "truncate" }, row.field.label)),
                           row.links !== undefined && row.linksTo !== undefined
                               ? // The core's Link to the entity the field points at, after the link icon.
-                                h("span", { className: "starci-erd-type starci-erd-link" }, h(Icon, { source: TablerLink, usage: "text" }), h(Link, { href: `#${row.linksTo}`, variant: "plain", onFollow: () => { open(row.linksTo ?? "") }, children: row.links }))
+                                h("span", { className: "starci-erd-type starci-erd-link" }, h(Icon, { source: HeroLink, usage: "text" }), h(Link, { href: `#${row.linksTo}`, variant: "plain", onFollow: () => { open(row.linksTo ?? "") }, children: row.links }))
                               : row.field.file !== undefined
                                 ? // The file mark: the glyph of the kind, then the type words (the kind and, for a list, "many" in the app's words).
                                   h("span", { className: "starci-erd-type starci-erd-file" }, h(Icon, { source: FILE_GLYPHS[row.field.file.kind], usage: "text" }), row.field.type === undefined ? null : h(Text, { as: "span", role: "caption" }, row.field.type))

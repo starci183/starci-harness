@@ -5,8 +5,9 @@ import { useNestedQuote } from "../../nestedBlockContext.js"
 import { ChatThreadContext } from "../../hostContexts.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
-import { TablerQuote } from "../../leaf/Icon/tabler.js"
+import { HeroQuote } from "../../leaf/Icon/heroicons.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
+import { useStanding } from "../../standingContext.js"
 
 export type QuoteProps = {
     /**
@@ -37,6 +38,8 @@ export type QuoteProps = {
 const QuoteInner = ({ children, text, source, byline, isLoading = false }: QuoteProps) => {
     const isNested = useNestedQuote()
     const { onAccent } = useOutgoingBubble()
+    const { bubble } = useStanding()
+    const bubbleAttr = bubble?.inBody === true ? { "data-grammar-bubble-body": bubble.side, "data-grammar-bubble-card": bubble.isCard ? "true" : "false" } : {}
     // A family may draw a quote inside a thread its own way; Core does not.
     const inChat = useContext(ChatThreadContext)
     if (isLoading) {
@@ -44,6 +47,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             <blockquote
                 aria-hidden="true"
                 className="starci-core-quote"
+                {...bubbleAttr}
                 data-component="Quote"
                 data-contract="INSET-NESTED STATE-8"
                 data-grammar-skeleton="true"
@@ -58,6 +62,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
     return (
         <blockquote
             className="starci-core-quote"
+                {...bubbleAttr}
             data-component="Quote"
             data-contract="INSET-NESTED STATE-8"
             data-grammar-quote-nested={isNested ? "true" : undefined}
@@ -66,7 +71,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             {...(inChat ? { "data-grammar-in-chat": "" } : {})}
         >
             {/* Opens with the quote mark; decorative, the blockquote already says it is a quote. */}
-            <TablerQuote className="starci-core-quote-mark" aria-hidden />
+            <HeroQuote className="starci-core-quote-mark" aria-hidden />
             {source == null ? null : <span className="starci-core-quote-source">{source}</span>}
             <span className="starci-core-quote-words">{children ?? text}</span>
             {byline == null ? null : <span className="starci-core-quote-byline">{byline}</span>}
