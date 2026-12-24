@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
-import { callerOf } from "./call.js"
+import { callerOf, profileOf } from "./call.js"
 import { readCommandLine } from "../command-line.js"
 import { Refusal } from "../errors.js"
 import { runOn } from "../heavy/index.js"
@@ -139,6 +139,11 @@ void test("a step whose verb has a row of its own when typed has it here too, un
     const rows = all.slice(all.findIndex((row) => row.label === "spec outer"))
     const [outer] = rows
     assert.deepEqual(rows.map((row) => [row.label, row.mode, row.state, row.parent_id]), [["spec outer", "coordinator", "passed", null], ["deps write", "coordinator", "passed", outer?.id], ["check one", "coordinator", "passed", outer?.id]])
+})
+
+void test("app check has a row for its own process, and app emit none beside the one its plan writes", () => {
+    assert.equal(profileOf(verb(["app", "check"], { effect: "local-write" }), {}), "check")
+    assert.equal(profileOf(verb(["app", "emit"], { effect: "local-write" }), {}), undefined)
 })
 
 void test("a registry of hundreds of commands reads a step in little time", () => {

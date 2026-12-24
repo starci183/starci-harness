@@ -1,11 +1,12 @@
 // R383: the pre-push gate runs the commands of the app's managed CI that no other family runs. The build and audit families read
 // them from the rendered workflow (never restated), leave CI's own expressions and NODE_OPTIONS to CI, give a build its own SWC cache root, and a step
 // that fails locally is CI_PARITY_STEP_FAILED with its last lines.
+import type { CommandRun } from '../cache/steps.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildCacheEnv, familyOfStep, parityStepsOf, runParityFamilies, shellArgv, swcBindingCacheFor, type ParityRun } from '../cache/parity-family.mjs';
+import { buildCacheEnv, familyOfStep, parityStepsOf, runParityFamilies, shellArgv, swcBindingCacheFor } from '../cache/parity-family.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
@@ -87,7 +88,7 @@ test('on Windows a build gets a short SWC native binding cache under the user pr
 test('a step that fails locally is CI_PARITY_STEP_FAILED naming the job, the step and its last lines; the families report every step', async (t) => {
   const app = mkdtemp(t, 'starci-parity-run-');
   const calls: { kind: string; argv: readonly string[]; env: NodeJS.ProcessEnv }[] = [];
-  const run: ParityRun = async (request) => {
+  const run: CommandRun = async (request) => {
     calls.push({ kind: request.kind, argv: request.argv, env: request.env });
     const failing = request.argv.at(-1)?.includes('turbo') === true;
     return { status: failing ? 1 : 0, stdout: failing ? 'Error occurred prerendering page "/"\nExport encountered errors' : '', stderr: '' };
@@ -110,7 +111,7 @@ test('the database migration step runs as CI runs it: a drift is a failure, a ho
   assert.equal(steps[0]?.run, 'npm run db:lint && npx starci app db drift');
   const env = { STARCI_CACHE_HOME: path.join(app, 'home') };
   const outcome = async (status: number, stdout: string) => {
-    const run: ParityRun = async () => ({ status, stdout, stderr: '' });
+    const run: CommandRun = async () => ({ status, stdout, stderr: '' });
     return runParityFamilies(createFakeSession({ root: app }), { repoRoot: app, families: new Set(['build']), env, run, steps });
   };
   const drift = await outcome(1, 'BE_ENTITY_SCHEMA_DRIFT: entity manifest lacks CHECK constraint chk_x');

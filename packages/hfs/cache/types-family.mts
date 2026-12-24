@@ -251,7 +251,7 @@ export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot:
     const launch = hidden.length > 0 ? [TSC_LAUNCH, typescriptModule, hiddenFile] : [tsc];
     const result = completedNode(await runHeavyNode(execute, {
       kind: 'tsc', cacheMode: !full && fs.existsSync(buildInfo) ? 'cache' : 'no-cache', label: `app check types tsc ${program.name}`, args: [...launch, '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
-      cwd: appRoot, maxBuffer: 256 * 1024 * 1024,
+      cwd: appRoot, workloadDir: folder, maxBuffer: 256 * 1024 * 1024,
     }), 'tsc');
     return { status: result.status ?? 1, ...splitListedFiles(`${result.stdout}${result.stderr}`) };
   };

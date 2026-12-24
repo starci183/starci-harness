@@ -13,8 +13,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NIVOOS_PACKAGE_CHECK, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks } from '../cache/nivoos-package-check.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import { NIVOOS_PACKAGE_CHECK, declaredNivoosPackages, nivoosCli, runNivoosPackageChecks, workbenchInstalled } from '../cache/nivoos-package-check.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import { declaredPackageScopes } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-shape.mjs';
 import { dependsOnNivoosSdk, nivoosPackagesOf, nivoosSideProblems } from '../runtime/scripts/hfs/nivoos-side.mjs';
@@ -229,9 +229,9 @@ const cliFiles = (script: string): Record<string, string> => ({
 });
 
 /** The parity port as a plain child: what the governed one runs, and every argv it was asked for. */
-function recordingRun(): { run: ParityRun; asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] } {
+function recordingRun(): { run: CommandRun; asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] } {
   const asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] = [];
-  const run: ParityRun = async ({ kind, label, cwd, argv, env }) => {
+  const run: CommandRun = async ({ kind, label, cwd, argv, env }) => {
     asked.push({ kind, label, cwd, argv });
     const [command = '', ...args] = argv;
     const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' });
@@ -279,15 +279,21 @@ test('HFS_NIVOOS_PACKAGE_CHECK: without the nivoos CLI nothing runs and the find
   assert.ok(nivoosCli(scoped, 'biz')?.endsWith('main.js'), 'the published CLI @starci/nivoos-cli provides the nivoos bin');
 });
 
-const WORKBENCH = { 'packages/biz/workbench/sales/package.json': JSON.stringify({ name: 'sales', dependencies: { vite: '1.0.0' } }), 'packages/biz/workbench/sales/package-lock.json': '{}' };
+/** A lockfile of one dependency at `version`, and a platform package npm may leave out; the record npm keeps of an install has the same shape. */
+const lockOf = (version: string, optional = true): string => JSON.stringify({ lockfileVersion: 3, packages: { ...(optional ? { 'node_modules/vite-win32': { version: '1.0.0', optional: true } } : {}), 'node_modules/vite': { version, integrity: `sha512-${version}` } } });
+const LOCK = lockOf('1.0.0');
+const WORKBENCH = { 'packages/biz/workbench/sales/package.json': JSON.stringify({ name: 'sales', dependencies: { vite: '1.0.0' } }), 'packages/biz/workbench/sales/package-lock.json': LOCK };
 const STAMP = 'packages/biz/workbench/sales/node_modules/.package-lock.json';
 
 test('a workbench without node_modules is installed before the package is judged, and a failed install is no verdict and nothing is recorded', async (t) => {
   const root = appWith(t, { ...cliFiles('process.exit(0);\n'), ...WORKBENCH });
   const calls: string[] = [];
-  const installing: ParityRun = async ({ kind, label, cwd, argv }) => {
+  const installing: CommandRun = async ({ kind, label, cwd, argv, env }) => {
     calls.push(`${kind}:${label}`);
-    if (kind === 'install') { fs.mkdirSync(path.join(cwd, 'node_modules'), { recursive: true }); fs.writeFileSync(path.join(root, STAMP), '{}'); return { status: 0, stdout: '', stderr: '' }; }
+    if (kind === 'install') {
+      assert.deepEqual(argv, ['npm', 'ci']);
+      assert.equal(env['npm_config_ignore_scripts'], 'true', 'no install script of the workbench runs');
+      fs.mkdirSync(path.join(cwd, 'node_modules'), { recursive: true }); fs.writeFileSync(path.join(root, STAMP), lockOf('1.0.0', false)); return { status: 0, stdout: '', stderr: '' }; }
     return { status: 0, stdout: argv.join(' '), stderr: '' };
   };
   const ok = await runNivoosPackageChecks({ repoRoot: root, run: installing, env: process.env });
@@ -295,9 +301,16 @@ test('a workbench without node_modules is installed before the package is judged
   assert.deepEqual(ok.findings, []);
   calls.length = 0;
   await runNivoosPackageChecks({ repoRoot: root, run: installing, env: process.env });
-  assert.deepEqual(calls, ['build:app check nivoos package check biz'], 'an installed workbench is not installed again');
+  assert.deepEqual(calls, ['build:app check nivoos package check biz'], 'an installed workbench is not installed again, and the platform package npm left out does not count');
+  fs.writeFileSync(path.join(root, 'packages/biz/workbench/sales/package-lock.json'), lockOf('1.0.1'));
+  assert.equal(workbenchInstalled(root, 'packages/biz/workbench/sales'), false, 'an install of another version, whatever the times of the two files');
+  const unlocked = appWith(t, { ...cliFiles('process.exit(0);\n'), 'packages/biz/workbench/sales/package.json': WORKBENCH['packages/biz/workbench/sales/package.json'] });
+  calls.length = 0;
+  const open = await runNivoosPackageChecks({ repoRoot: unlocked, run: installing, env: process.env });
+  assert.equal(calls.length, 0, 'without a lockfile nothing is installed');
+  assert.match(String(open.findings[0]?.message), /has no package-lock\.json/u);
   const broken = appWith(t, { ...cliFiles('process.exit(0);\n'), ...WORKBENCH });
-  const failing: ParityRun = async ({ kind }) => { calls.push(kind); return { status: 1, stdout: '', stderr: 'ENOTFOUND' }; };
+  const failing: CommandRun = async ({ kind }) => { calls.push(kind); return { status: 1, stdout: '', stderr: 'ENOTFOUND' }; };
   calls.length = 0;
   const red = await runNivoosPackageChecks({ repoRoot: broken, run: failing, env: process.env });
   assert.deepEqual(calls, ['install'], 'a failed install stops the package from being judged');

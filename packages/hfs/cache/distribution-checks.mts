@@ -23,7 +23,7 @@ import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The findings of the family. */
@@ -181,7 +181,7 @@ export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rend
 }
 
 /** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
-export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: ParityRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
+export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
 
 /** Runs the family: its findings and one line per check. An app that tracks no distribution gets none of either. */
 export async function runDistributionChecks(ports: DistributionPorts): Promise<{ findings: CheckFinding[]; lines: string[] }> {

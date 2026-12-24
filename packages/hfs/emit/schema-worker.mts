@@ -1,5 +1,5 @@
 // The child process of `starci app emit` for one app.
-// Prints the schema the app serves on stdout; exit 3 when the app's module graph has no GraphQL server.
+// Prints the schema the app serves on stdout, and nothing when the app's module graph has no GraphQL server.
 // Loads the repository's own typescript, @nestjs/*, graphql and (when installed) class-validator (resolved from the repository, never from hfs).
 //
 // Two steps: (1) the module graph of the app root is read from source (static-graph.mts) and yields the resolver classes the
@@ -28,7 +28,7 @@ try {
 `);
   process.exit(1);
 }
-if (composition === null) process.exit(3);
+if (composition === null) process.exit(0);
 
 // ---- step 2: the classes, loaded ----
 const classOf = installLoader(source, [...composition.resolvers, ...composition.scalars, ...composition.include].map(({ file }) => file)) as (ref: { file: string; name: string }) => any;

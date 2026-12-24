@@ -13,7 +13,7 @@ import { loadReleaseConfig, contextOf, type VerbIo } from '../release/index.mjs'
 import { sonarQualityGate } from '../release/sonar-quality-gate.mjs';
 import { inCacheDir } from './content-index.mjs';
 import { toolCacheDir } from './run-log.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { ContentIndex } from './types.mjs';
 
@@ -61,7 +61,7 @@ export interface SonarScanInput {
   /** The app IO the release gate's connection reads (cwd, env, sops, host identity, the injectable fetch and clock). */
   readonly io: VerbIo;
   /** The heavy command port the scanner runs through. */
-  readonly run: ParityRun;
+  readonly run: CommandRun;
   readonly index: ContentIndex;
   /** Writes `reports/lint.sonar.json` from this run's linter results; called only once the scan is going to run. */
   readonly writeLintReport: () => void;

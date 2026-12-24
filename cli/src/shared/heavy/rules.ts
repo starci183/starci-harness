@@ -39,8 +39,8 @@ export const heavySchema = z.strictObject({
     /** The margin over the average of the last `historySize` peaks. */
     safetyFactor: z.number().min(1),
     historySize: z.number().int().positive(),
-    /** How a command never measured is estimated from its measured family (figure.ts `coldJudgement`). */
-    cold: z.strictObject({ factor: z.number().min(1), peers: z.number().int().positive() }),
+    /** How a command never measured is estimated: from its measured family (figure.ts `coldJudgement`), else from the host's `jobs` or more measured jobs of its kind (`kindFigure`). */
+    cold: z.strictObject({ factor: z.number().min(1), peers: z.number().int().positive(), jobs: z.number().int().positive() }),
     /** What a command that ended too soon to be sampled is recorded as. */
     shortRun: z.strictObject({ mb: z.number().int().positive(), maxMs: z.number().int().positive() }),
     /** How a server is measured and booked once it is up (server.ts). */
@@ -86,7 +86,7 @@ export const heavyDefaults = {
     outside: { passSeconds: 600, drainSeconds: 120 },
     safetyFactor: 1.2,
     historySize: 5,
-    cold: { factor: 2, peers: 3 },
+    cold: { factor: 2, peers: 3, jobs: 20 },
     shortRun: { mb: 1024, maxMs: 1000 },
     server: { upSeconds: 60, measureSeconds: 60, margin: 1.25, idleMinutes: 20, idleCpuPercent: 3 },
     checkMb: 1024,

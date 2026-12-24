@@ -87,7 +87,7 @@ test('every module of the cache that reads another family folder is named in FAM
   }
   // Each module may read its own family's folders; the readers of a folder another family writes are the only cross-family reads.
   const own: Record<string, readonly string[]> = {
-    'boot-entry-check.mts': ['VERDICT_FOLDER'], 'check-verdicts.mts': ['VERDICT_FOLDER'], 'db-family.mts': ['DB_FOLDER'], 'format-family.mts': ['FORMAT_FOLDER'], 'hfs-family.mts': ['HFS_FOLDER', 'SECRETS_FOLDER'],
+    'boot-entry-check.mts': ['VERDICT_FOLDER'], 'check-verdicts.mts': ['VERDICT_FOLDER'], 'db-family.mts': ['DB_FOLDER'], 'format-family.mts': ['FORMAT_FOLDER'], 'hfs-family.mts': ['HFS_FOLDER', 'SECRETS_FOLDER'], 'structure-judge.mts': ['SECRETS_FOLDER'],
     'parity-family.mts': ['BUILD_FOLDER'], 'test-family.mts': ['TEST_FOLDER'], 'types-family.mts': ['TYPES_FOLDER'], 'wiring-family.mts': ['WIRING_FOLDER'],
     'quality-baselines.mts': ['SONAR_FOLDER', 'CODECOV_FOLDER', 'TEST_FOLDER'],
   };

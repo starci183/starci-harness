@@ -149,7 +149,7 @@ export interface Harness { version?: string }
 export interface MachineItem { ruleId: string; message: string; path?: string | null | undefined; line?: number | undefined; column?: number | undefined }
 /** A report of the architecture machine. */
 export interface MachineReport { ok?: boolean; files: number; kinds: string[]; violations: MachineItem[]; errors: MachineItem[] }
-export type MachineFn = (input: { repositoryRoot: string; base?: string | undefined; surface?: Surface | undefined; nativeLint?: ReadonlySet<string> | undefined; paths?: string[] | undefined; fast?: boolean | undefined }) => MachineReport;
+export type MachineFn = (input: { repositoryRoot: string; base?: string | undefined; surface?: Surface | undefined; paths?: string[] | undefined; fast?: boolean | undefined }) => MachineReport;
 /** The result of checkRepo. */
 export interface CheckResult { ok: boolean; repoRoot: string; manifest: string; profile: string | null; apps: readonly unknown[]; tracked: number; findings: CheckFinding[]; counts: Summary }
 /** The result of checkRepository: checkRepo's plus the machine, the fast marker and the optional proof reports. */

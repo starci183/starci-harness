@@ -41,8 +41,17 @@ export const NATIVE_ENFORCERS = Object.freeze([
 ]);
 
 /** A native rule only takes its own machine code. Route handlers and own-token verification stay on the machine. */
-export function nativeLintOwns(files: ReadonlySet<string> | undefined, code: string, file: string): boolean {
-  return files?.has(file) === true && NATIVE_ENFORCERS.some((owner) => belongsTo(owner, { code }));
+const nativeLintOwns = (files: ReadonlySet<string>, violation: SurfaceFinding): boolean =>
+  typeof violation.path === 'string' && files.has(violation.path) && NATIVE_ENFORCERS.some((owner) => owner.codes.includes(codeOf(violation) as string));
+
+/**
+ * The machine's report without what the run's blocking lint judged on `files` (the files it covered; none without them). The machine always judges every file, so
+ * it needs nothing of the lint and its record serves a run with and without one: the delegated violations are left out where the report is read.
+ */
+export function withoutDelegated<T extends { ok?: boolean; violations: SurfaceFinding[]; errors: unknown[] }>(report: T, files: ReadonlySet<string> | undefined): T {
+  if (files === undefined) return report;
+  const violations = report.violations.filter((violation) => !nativeLintOwns(files, violation));
+  return violations.length === report.violations.length ? report : { ...report, violations, ok: violations.length === 0 && report.errors.length === 0 };
 }
 
 export const LINT_ENFORCERS: readonly LintEnforcer[] = Object.freeze([

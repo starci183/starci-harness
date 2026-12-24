@@ -56,7 +56,7 @@ class World {
     const session = createFakeSession({ files, records: { [`lint/${SIDE}`]: records } });
     const outcome = await lintSide({
       session, side: SIDE, sideRoot: this.root, scope: this.scope, stylesheets: [], canons: [this.canon()], styleCanon: null,
-      typescript: () => ts, extraKey: '', gitToken: '', full: null, write: true,
+      typescript: () => ts, generated: [], gitToken: '', full: null, write: true,
       eslint: async (list) => {
         this.calls.push(list === null ? null : [...list]);
         this.onLint?.();

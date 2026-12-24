@@ -2,6 +2,7 @@
 // unchanged keeps its recorded verdict; changed and added paths are formatted again, in batches (sync/format.mts). The records are
 // `check/format/`, sparse: a clean file is a record with its hash and no finding.
 import { formatFindings, formattable, FORMAT, type FormatFinding, type Prettier } from '../sync/format.mjs';
+import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { reconcile } from './jsonl.mjs';
 import { makeReport } from './report.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding } from './types.mjs';
@@ -20,7 +21,7 @@ const asFinding = (found: FormatFinding): Finding => ({ path: found.path, line: 
 const fromFinding = (found: Finding): FormatFinding => ({ code: found.rule, level: 'error', path: found.path, message: found.message });
 
 /** Runs the format family against `session`: decides, formats what must be formatted, replaces the records, reports. */
-export async function runFormatFamily(session: CheckSession, { files, prettier }: { files: readonly string[]; prettier?: Prettier | undefined }): Promise<FormatFamilyResult> {
+export async function runFormatFamily(session: CheckSession, { files, prettier, execute }: { files: readonly string[]; prettier?: Prettier | undefined; execute?: HeavyNodeRun | undefined }): Promise<FormatFamilyResult> {
   const decision = session.decide('format');
   const candidates = formattable(files).filter((file) => session.index.hashOf(file) !== undefined);
   const previous = session.records(FORMAT_FOLDER);
@@ -31,7 +32,7 @@ export async function runFormatFamily(session: CheckSession, { files, prettier }
   const step = session.progress.step('format', STEP, candidates.length);
   step.tick(candidates.length - todo.length, candidates.length - todo.length, 0);
   const judged = await formatFindings({
-    repoRoot: session.root, files: todo, prettier,
+    repoRoot: session.root, files: todo, prettier, execute,
     onProgress: (done) => step.tick(candidates.length - todo.length + done, candidates.length - todo.length, done),
   });
   step.end();

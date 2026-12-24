@@ -81,7 +81,7 @@ export const virtualHost = (over: Partial<Machine> = {}): VirtualHost => {
     })
     const rules = rulesOf({ commitRampSeconds: 0 })
     const machine: Machine = {
-        rules: () => rules, totalMb: 16_384, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
+        rules: () => rules, totalMb: 16_384, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], startsOf: () => new Map(), ci: false,
         nowMs: () => nowMs, sleep, ...over,
     }
     const started: string[] = []
@@ -109,7 +109,7 @@ export const virtualHost = (over: Partial<Machine> = {}): VirtualHost => {
 export const steadyMachine = (rules: Partial<HeavyRules> = {}, over: Partial<Machine> = {}): Machine => {
     const merged = rulesOf({ commitRampSeconds: 0, pollSeconds: 0.05, ...rules })
     const machine: Machine = {
-        rules: () => merged, totalMb: 32_768, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
+        rules: () => merged, totalMb: 32_768, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], startsOf: () => new Map(), ci: false,
         nowMs: Date.now, sleep: (ms) => sleepReal(ms), ...over,
     }
     return machine
@@ -118,7 +118,7 @@ export const steadyMachine = (rules: Partial<HeavyRules> = {}, over: Partial<Mac
 /** A sampler that has read each child as it says, one reading after another and the last for all that follow: what a loaded host would measure is no question of the spec. */
 export const readAs = (...readings: readonly { readonly peak: number; readonly samples: number }[]): DoorHost["probe"] => {
     let at = 0
-    return () => ({ start: () => undefined, finish: () => ({ processes: 1, ...(readings[Math.min(at++, readings.length - 1)] ?? { peak: undefined, samples: 0 }) }) })
+    return () => ({ start: () => undefined, now: () => undefined, finish: () => ({ processes: 1, ...(readings[Math.min(at++, readings.length - 1)] ?? { peak: undefined, samples: 0 }) }) })
 }
 
 /** The door on `machine` and the spec's own store. */

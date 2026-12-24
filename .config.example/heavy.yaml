@@ -29,12 +29,13 @@ outside:
   passSeconds: 600
   drainSeconds: 120
 
-# The figure of a command: the average of its last historySize peaks times safetyFactor; cold estimates it from its family.
+# The figure of a command: the average of its last historySize peaks times safetyFactor; cold estimates it from its family, else from the jobs or more measured jobs of its kind.
 safetyFactor: 1.2
 historySize: 5
 cold:
   factor: 2
   peers: 3
+  jobs: 20
 shortRun:
   mb: 1024
   maxMs: 1000

@@ -5,6 +5,7 @@ import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
 import { captureTool, captureToolSync } from "../exec.js"
 import { bootMs, selfStartMs } from "../process-start.js"
+import { processStarts } from "../process-table.js"
 import { corePath, projectIdFor } from "../state/ledger.js"
 import { withCore } from "../state/store.js"
 import type { LedgerHost } from "./ledger.js"
@@ -208,6 +209,8 @@ export interface Machine {
     readonly cgroup: () => CgroupMemory | null
     /** The disk floor as held now for work in `cwd`. */
     readonly floors: (cwd: string, rules: HeavyRules) => string[]
+    /** When the processes now running as `pids` started, epoch ms; undefined when the OS could not be asked. */
+    readonly startsOf: (pids: readonly number[]) => ReadonlyMap<number, number> | undefined
     /** A CI job: no smoke, and nothing outside the pool to wait for. */
     readonly ci: boolean
     readonly nowMs: () => number
@@ -228,6 +231,7 @@ export const liveMachine = (): Machine => ({
     pageFileMb,
     cgroup: () => (process.platform === "linux" ? cgroupMemory() : null),
     floors: (cwd, rules) => heavyFloors(rules, cwd),
+    startsOf: processStarts,
     ci: process.env.CI === "true" || process.env.CI === "1",
     nowMs: Date.now,
     sleep: (ms) => sleep(ms),

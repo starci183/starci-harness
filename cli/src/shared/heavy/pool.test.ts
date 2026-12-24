@@ -5,7 +5,7 @@ import test from "node:test"
 import { withCore } from "../state/store.js"
 import { cgroupMemory, commitFloorHeld, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
-import { acquire, admission, deadlocked, headTurn, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, release, waitLine } from "./pool.js"
+import { acquire, admission, deadlocked, headTurn, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, recordTaken, release, waitLine } from "./pool.js"
 import type { Readings } from "./pool.js"
 import type { HeavyRules } from "./rules.js"
 import { ownStore, rulesOf, virtualHost } from "./virtual-host-fixture.js"
@@ -174,6 +174,24 @@ void test("with nothing at work a head too large for the memory there is holds n
     assert.deepEqual(host.started, ["check", "one", "two", "three"])
     free = 40 * GB
     await Promise.all([big, check])
+})
+
+void test("a command that takes far less than it booked promises no room to come: a large one waits for nothing and holds nobody", async () => {
+    let free = 5 * GB
+    const host = hostOf({}, { totalMb: 32 * GB, freeMb: () => free })
+    const booked = host.job("booked", { mb: 4 * GB, seconds: 900 })
+    await host.sleep(1)
+    withCore((db) => db.prepare("UPDATE heavy_slots SET weight = ? WHERE id = 'booked'").run(12 * GB))
+    const large = host.job("large", { mb: 10 * GB })
+    await host.sleep(200)
+    const small = host.job("small", { mb: GB, seconds: 10 })
+    await host.sleep(20)
+    assert.deepEqual(host.started, ["booked"], "nothing measured it yet: its 12 GiB would let the large one in")
+    recordTaken("booked", 355)
+    await host.sleep(20)
+    assert.deepEqual(host.started, ["booked", "small"])
+    free = 32 * GB
+    await Promise.all([booked, small, large])
 })
 
 void test("small commands that take more than they book cannot keep a large one out for good", async () => {
@@ -346,16 +364,36 @@ void test("a priority orders the rows of one family and never crosses to another
     assert.deepEqual(host.started, ["whole", "b plain", "a high", "a low"], "it came after b and does not pass it; in its own family it goes first")
 })
 
-void test("a row an older copy wrote counts as its own family, and a turn is not given to one that waits behind this copy's rows", async () => {
+void test("a row of this copy waits under a word older copies do not queue behind, and says `waiting` only while it is owed the next room and fits nowhere", async () => {
+    let free = 8 * GB
+    const host = hostOf({}, { freeMb: () => free })
+    const stateOf = (id: string): unknown => withCore((db) => db.prepare("SELECT state FROM heavy_slots WHERE id = ?").get(id))?.state
+    const runs = host.job("runs", { mb: 8 * GB, seconds: 400 })
+    await host.sleep(1)
+    const large = host.job("large", { mb: 9 * GB })
+    await host.sleep(60)
+    assert.deepEqual([stateOf("large"), rowsOn(host).find((row) => row.id === "large")?.state], ["waits", "waiting"])
+    await host.sleep(120)
+    assert.equal(stateOf("large"), "waiting", "others hold for it now, older copies too")
+    free = 10 * GB
+    await host.sleep(20)
+    assert.equal(stateOf("large"), "waits", "an older copy with other settings could find that it fits, and wait for a start this one does not allow")
+    await Promise.all([runs, large])
+})
+
+void test("room is kept for the head of the older copies every other backfill window, while a command works", async () => {
     const host = hostOf()
-    olderRow({ id: "older runs", state: "running", weight: 8 * GB, pageMb: 0 })
-    const first = host.job("ours", { mb: 9 * GB })
-    olderRow({ id: "older waits", state: "waiting", weight: 6 * GB, pageMb: 0 })
-    // Its own copy starts it only once `ours`, which came first, is gone from the queue: held for it, `next` would never start.
-    await host.job("next", { mb: 4 * GB })
-    assert.deepEqual(host.started, ["next"])
+    olderRow({ id: "older waits", state: "waiting", weight: 10 * GB, pageMb: 0 })
+    const runs = host.job("runs", { mb: 8 * GB, seconds: 700 })
+    await host.sleep(130)
+    const held = host.job("held", { mb: GB, seconds: 10 })
+    await host.sleep(60)
+    assert.deepEqual(host.started, ["runs"])
+    await host.sleep(70)
+    assert.deepEqual(host.started, ["runs", "held"], "never for good: it may not take it")
+    await Promise.all([runs, held])
+    await host.job("nothing works", { mb: GB, seconds: 10 })
     withCore((db) => db.prepare("DELETE FROM heavy_slots WHERE id LIKE 'older%'").run())
-    await first
 })
 
 // Copies of every age share the table.
@@ -389,6 +427,23 @@ void test("the row of a process that is gone is dropped at admission, so nothing
     olderRow({ id: "ghost", state: "running", weight: 16 * GB, pageMb: 0, pid: must(spawnSync(process.execPath, ["-e", ""]).pid) })
     await host.job("after", { mb: 16 * GB })
     assert.deepEqual(host.said, [])
+    assert.equal(rowsOn(host).length, 0)
+})
+
+void test("the row of a holder whose pid runs a later process is dropped by the command next in line, one the OS says nothing of is kept", async () => {
+    const other = process.ppid
+    const recorded = Date.parse("2026-12-24T00:00:00Z")
+    const seen: { start: number | undefined } = { start: undefined }
+    const host = hostOf({}, { startsOf: () => new Map(seen.start === undefined ? [] : [[other, seen.start]]) })
+    olderRow({ id: "reused", state: "running", weight: 16 * GB, pageMb: 0, pid: other })
+    withCore((db) => db.prepare("UPDATE heavy_slots SET pid_start = ? WHERE id = 'reused'").run(new Date(recorded).toISOString()))
+    const next = host.job("next", { mb: GB })
+    await host.sleep(200)
+    seen.start = recorded + 1500
+    await host.sleep(200)
+    assert.deepEqual(host.started, [], "the same process, read twice")
+    seen.start = recorded + 60_000
+    await next
     assert.equal(rowsOn(host).length, 0)
 })
 

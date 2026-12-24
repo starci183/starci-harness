@@ -114,7 +114,7 @@ class World {
     const outcome = await lintSide({
       session, side: SIDE, sideRoot: this.root, scope: this.scope, stylesheets: style ? this.stylesheets : [],
       canons: [options.canon ?? this.canon()], styleCanon: style ? (options.styleCanon ?? this.styleCanon()) : null,
-      typescript: () => ts, extraKey: '', gitToken: options.gitToken ?? '', full: options.full ?? null, write: options.write ?? true,
+      typescript: () => ts, generated: [], gitToken: options.gitToken ?? '', full: options.full ?? null, write: options.write ?? true,
       eslint: async (list) => {
         this.eslintCalls.push(list === null ? null : [...list]);
         const results = (list ?? this.scope).map((file) => this.lintOne(file));
@@ -389,7 +389,7 @@ test('a linter that cannot complete stores nothing and reports its error', async
   const session = createFakeSession({ files: Object.fromEntries(world.walk().map((file) => [`${SIDE}/${file}`, world.text(file)])) });
   const outcome = await lintSide({
     session, side: SIDE, sideRoot: world.root, scope: world.scope, stylesheets: [], canons: [world.canon()], styleCanon: null,
-    typescript: () => ts, extraKey: '', full: null, write: true,
+    typescript: () => ts, generated: [], full: null, write: true,
     eslint: async () => ({ results: [], errors: ['eslint could not complete'] }), stylelint: null,
   });
   assert.deepEqual(outcome.errors, ['eslint could not complete']);

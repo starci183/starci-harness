@@ -1,4 +1,3 @@
-import { nativeLintOwns } from './surface.mjs';
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 import type { ExpressionStatement, Node, SourceFile, Statement, StringLiteral } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
@@ -78,12 +77,12 @@ function routeHandlerViolation(file: GraphFile): ArchitectureViolation | null {
 }
 
 /** The FE machine check of both bans over every source file of the front-end program. */
-export function checkServerActions({ graph, context, nativeLint }: Pick<CheckInput, 'graph' | 'context' | 'nativeLint'>) {
+export function checkServerActions({ graph, context }: Pick<CheckInput, 'graph' | 'context'>) {
   const ts = context.ts;
   const violations: ArchitectureViolation[] = [];
   let routes = 0;
   for (const file of graph.files.values()) {
-    if (!nativeLintOwns(nativeLint, SERVER_ACTION, file.rel)) violations.push(...serverActionViolations(ts, file));
+    violations.push(...serverActionViolations(ts, file));
     const route = routeHandlerViolation(file);
     if (ROUTE_FILE.test(file.rel)) routes += 1;
     if (route) violations.push(route);

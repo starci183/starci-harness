@@ -12,8 +12,23 @@ Versioned history starts at beta; earlier history is in git.
 - Changed: a child's result says how its run ended (`state`), when it ran and the workers it was given. A child that was only `measured` is neither a pass nor a fail: the check goes on to the next child, keeps no record or journal of it and ends `HEAVY_MEASURED`, never green; `stopped` and `lost` are incomplete.
 - Fixed: the steps table counts a child from its admission. A child waiting in the queue read as one that ran, so the parallelism and the RAM peak of a step were too high on a busy host.
 - Changed: `stack doctor` states the machine's RAM against what the environment asks for, not the RAM free at that moment.
+- Fixed: `app emit` starts no worker for an app without an operation table, and one that finds no GraphQL server ends well and prints nothing. Both ended with exit 3 after no time, a failed run that never got a memory figure, so each waited for 8 GiB every time.
 - Removed: `lint/chunk.mts`, which nothing used.
 - Changed: the architecture machine and the unused-symbol rule run in node children of kind `tsc`, one per analysis and side, all handed to the runner at once. They built the TypeScript programs of both sides inside the check's own process.
+- Changed: the architecture machine no longer needs what lint judged. Its record holds every violation of the side, and those the blocking lint of the run already reports are left out when it is read, so a run with lint and one without share the record.
+- Changed: `app check` hands the CLI a plan and starts no process. Each step judges, and every command it needs is a command of the CLI (`npm exec`, `npm run`, `npm ci`) run by the CLI's one orchestrator. `main` takes the port `orchestrate` instead of `runHeavyNode` and `parityRunner`, and the check's own graph runner is gone.
+- Changed: steps that do not wait for each other run together. The generated code and the built packages are made first, by the step `prepare`, so lint and the unit run read them too: in a fresh worktree they used to judge a tree without them.
+- Fixed: `app check --gate lint` generates the app's code and builds its packages before it lints, as a run with `types` or `hfs` did; so do `--fix` and the lint ratchet. A fresh worktree got hundreds of `no-unsafe-*` findings for types that were not there.
+- Fixed: a lint record holds for the generated files it read. The key left them out, so the errors of a lint without them were served after they existed, until `--fresh`. A workspace package counts in it by its sources too: its lockfile entry is a link, so an edit of its types left the lint of its importers as it was.
+- Changed: when the generation or a package build fails, what reads its output is not judged and is named (`not judged: lint, ...`). The failure is the finding, and no branch profile turns it into a report. `types` used to report it, so a run without that gate did not say it.
+- Changed: the rules of the structure step run in a node child of their own. They held close to 1 GB on a large app inside the check's own process, most of it outside the V8 heap.
+- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory and cores nothing booked.
+- Fixed: hashing a file reads it through one fixed buffer, and the last write of a run hashes each file once, not once per record. On a large app the check's own process grew by some 700 MB while it wrote its records.
+- Changed: the steps table shows `took` and `waited`, so a step whose children stood in the queue no longer reads as a slow one.
+- Changed: an ESLint child is `node <file>` with its heap set by the CLI alone; the preload of a bound run is in `NODE_OPTIONS`.
+- Fixed: a child that reached the deadline its step set (the boot proof) is that step's finding. It was reported as an interrupted run, and the check ended without a verdict.
+- Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
+- Removed: the CPU lanes of a check. They bounded one check only; the pool of the host books cores beside memory for all of them.
 
 ## 6.18.78 - 2026-12-24
 

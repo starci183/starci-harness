@@ -128,10 +128,13 @@ const rootScopes = new Set<() => void>()
 /** Tree totals are simultaneous observations. Root-only RSS is a separate high-water mark. */
 export const peakProbe = (interval = 250, source = subscribe): {
     start: (root: number) => void
+    /** What the tree takes now; undefined before the first reading. */
+    now: () => number | undefined
     finish: () => { peak: number | undefined; rootPeak?: number | undefined; samples: number; processes: number; shared?: boolean }
 } => {
     let samples = 0
     let peak: number | undefined
+    let last: number | undefined
     let rootPeak: number | undefined
     let processes = 0
     let unsubscribe: (() => void) | undefined
@@ -151,6 +154,7 @@ export const peakProbe = (interval = 250, source = subscribe): {
             if (process.platform === "win32" && identity !== null && sample.started !== identity) return
             identity = sample.started
             samples++
+            last = sample.mb
             if (root === process.pid) {
                 const rss = rows.find((row) => row.pid === root)?.workingSetMb
                 if (rss !== undefined && rss > 0) rootPeak = Math.max(rootPeak ?? 0, Math.ceil(rss))
@@ -167,5 +171,5 @@ export const peakProbe = (interval = 250, source = subscribe): {
         if (shared) return { peak: undefined, samples: 0, processes: 0, shared, rootPeak: undefined }
         return { peak, samples, processes, ...(rootPeak === undefined ? {} : { rootPeak }) }
     }
-    return { start, finish }
+    return { start, now: () => last, finish }
 }

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { nativeTestNode } from './fixtures/heavy-node.mts';
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ async function probe(t: TestContext, argv: string[]) {
   const calls: { selected: FamilyId[]; full: FamilyId[] | null }[] = [];
   let err = '';
   const code = await main(['check', ...argv], {
-    cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
+    orchestrate: nativeOrchestrate, cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
     checkApp: ({ selected, full }: { selected: Set<FamilyId>; full?: Set<FamilyId> }) => {
       calls.push({ selected: [...selected], full: full === undefined ? null : [...full] });
       throw new Error(PROBE);
@@ -112,7 +112,7 @@ test('a canonical test-only shard dispatches the unchanged full-unit arguments w
   fs.writeFileSync(path.join(bin, 'jest.cjs'), `require('node:fs').writeFileSync(${JSON.stringify(receipt)}, JSON.stringify({ argv: process.argv.slice(2), shard: process.env.STARCI_COVERAGE_SHARD }));`);
   for (const extra of [[]]) {
     let err = '';
-    const code = await main(['check', '--gate', 'test', '--gate=test', '--shard', '1/2', ...extra], { cwd: root, env: {}, runHeavyNode: nativeTestNode, stdout: () => {}, stderr: text => { err += text; } });
+    const code = await main(['check', '--gate', 'test', '--gate=test', '--shard', '1/2', ...extra], { cwd: root, env: {}, orchestrate: nativeOrchestrate, stdout: () => {}, stderr: text => { err += text; } });
     assert.equal(code, 0, err);
     const actual: { argv: string[]; shard: string } = JSON.parse(fs.readFileSync(receipt, 'utf8'));
     assert.ok(actual.argv.includes('--shard=1/2'));

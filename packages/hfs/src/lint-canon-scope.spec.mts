@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { canonScope, nativeLintScope } from '../lint/run.mjs';
+import { canonScope, judgedByLint, nativeLintScope } from '../lint/run.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
@@ -108,4 +108,13 @@ test('the built canons hand the slots a project declares lint fe to the front en
   assert.equal(declared.be.source('packages/kit/src/views/contract/shape.ts'), true, 'a back-end slot declared before the views stays back end');
   assert.equal(declared.fe.source('packages/kit/src/views/contract/shape.ts'), false);
   assert.equal(declared.be.source('packages/kit/src/node/kit.service.ts'), true);
+});
+
+test('only a file the lint really judged is left to it: not one it could not parse, not one outside the rule, and none when a part of the lint failed', () => {
+  const root = path.resolve('side');
+  const file = (name: string, ...ruleIds: (string | null)[]) => ({ filePath: path.join(root, 'src', name), messages: ruleIds.map((ruleId) => ({ ruleId, line: 1, column: 1, severity: 2, message: 'x' })) });
+  const eslint = [file('clean.ts'), file('found.ts', 'starci-be/jwt-alg-pinned'), file('broken.ts', null), file('outside.ts')] as never;
+  const scope = new Set(['src/clean.ts', 'src/found.ts', 'src/broken.ts', 'src/unlinted.ts']);
+  assert.deepEqual([...judgedByLint({ errors: [], eslint }, scope, root)].sort(), ['src/clean.ts', 'src/found.ts']);
+  assert.deepEqual([...judgedByLint({ errors: ['eslint ran out of heap on src/unlinted.ts'], eslint }, scope, root)], []);
 });

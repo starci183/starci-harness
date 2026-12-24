@@ -1,5 +1,5 @@
-// The structure step generates the app's wire types before the hfs rules judge them (FE_WIRE_GENERATED, R52): the generated output is gitignored, and the graph runs the hfs
-// family before `types`, so the first check in a fresh worktree used to be red for a tree whose code was right. The step runs the declared `codegen` when its stamp is
+// The app's wire types are generated before the hfs rules judge them (FE_WIRE_GENERATED, R52): the generated output is gitignored, so the first check in a fresh worktree
+// would be red for a tree whose code is right. The `prepare` step (cache/prepare.mts) runs the declared `codegen` when its stamp is
 // stale or an output is absent, skips it otherwise, and leaves a failed generation to the `types` step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
-import { runStructureStep, type AppPassParts } from '../cache/run.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import { prepareInputs } from '../cache/prepare.mjs';
+import { runAnalysesStep, runStructureStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { analysisNode, appRepo, FILES, GENERATED, PORTABLE } from './check-cache-structure-support.mjs';
@@ -22,7 +23,7 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
   const parts: AppPassParts = {};
   const calls: string[] = [];
   const before: boolean[] = [];
-  const parity: ParityRun = async () => {
+  const command: CommandRun = async () => {
     calls.push('codegen');
     before.push(parts.pass === undefined);
     if (options.fail) return { status: 1, stdout: '', stderr: 'schema unreadable\n' };
@@ -30,7 +31,8 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     fs.writeFileSync(path.join(root, GENERATED), 'export const generated = 1;\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), parity, env: { STARCI_CACHE_HOME: home } }, parts);
+  const input: AppRunInput = { repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), prepared: await prepareInputs({ session, repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command }) };
+  await runStructureStep(input, await runAnalysesStep(input), parts);
   return { calls, before, parts };
 }
 

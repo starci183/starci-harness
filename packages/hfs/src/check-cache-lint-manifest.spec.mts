@@ -41,7 +41,7 @@ async function lint(app: string, records: readonly CacheRecord[]): Promise<{ ask
   const session = createFakeSession({ files, records: { 'lint/be': records }, root: app });
   const asked: (readonly string[] | null)[] = [];
   await lintSide({
-    session, side: 'be', sideRoot: side, scope, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, extraKey: '', full: null, write: true,
+    session, side: 'be', sideRoot: side, scope, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: null, write: true,
     eslint: async (list): Promise<{ results: EslintResult[]; errors: string[] }> => {
       asked.push(list);
       return { results: (list ?? scope).map((file) => ({ filePath: path.join(side, file), messages: [] })), errors: [] };
