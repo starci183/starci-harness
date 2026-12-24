@@ -45,7 +45,7 @@ are two tasks.
 | sides | `sides`, a non-empty subset of `be`, `fe`, `packages`, and `nivoos` (the business packages of `packages/`) | which folders the project has and which checks run (above); `nivoos` is [business-repo.md](business-repo.md); `desktop` (a Tauri shell around a front-end app, folder `desktop/`) is [desktop.md](desktop.md) |
 | contract | `sides.be.apps[].contract`, `graphql` (when absent) or `rest` | the api app's default door ([code/be/transport.md](../code/be/transport.md) BE-TRANSPORT-1) |
 | boot entry | `sides.be.apps[].boot`, `{ module?, export?, factory?, env?, timeoutMs? }` | the composition root a command of the app boots, which the wiring gate composes without listening ([code/be/injection.md](../code/be/injection.md) BE-INJECTION-6) |
-| edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [edition.md](edition.md) |
+| edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [production.md](production.md) |
 | grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammars/README.md)) |
 | docs sites | `docs.sites`, each `{ name, stack, locales, defaultLocale }` | the developer documentation sites at `docs/<site>/`, built with Nextra or Docusaurus in Vietnamese and English ([docs.md](docs.md), R452) |
 | policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [policy/quality.yaml](../../policy/quality.yaml)) |
@@ -105,7 +105,7 @@ rule 10).
 | change UI | [project/gallery.md](gallery.md) PROJECT-GALLERY-7 (the approved canvas page comes first) → [contexts/ui](../ui/README.md) and the app's grammar ([grammars](../grammars/README.md)) → the brand record ([work.md](work.md)) → [code/fe](../code/fe/README.md) → [lint.md](lint.md) |
 | write or change the product's Work | [work.md](work.md) → the concept catalog `concepts/README.md` and the concepts it lists |
 | write or change the Master Plan; map its rules to the gates | [master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1 → `starci app master-plan` (PROJECT-MASTER-PLAN-3) |
-| run, stand up or deploy an environment | [stacks.md](stacks.md) → the edition file ([edition.md](edition.md)) |
+| run, stand up or deploy an environment | [stacks.md](stacks.md) → the edition file ([production.md](production.md)) |
 | keep an image, a video or a prompt of the app; run its own MinIO | [statics.md](statics.md) |
 | write or change an app's docs site | [docs.md](docs.md) → the sources each page documents (the packages, the command lines, `.starciwork/concepts`) |
 | add a gate or a rule | [lint.md](lint.md) PROJECT-LINT-1 → [packages/README.md](../../packages/README.md) or [policy/](../../policy/) |
@@ -129,4 +129,4 @@ rule 10).
 | [statics.md](statics.md) | the repo-owned media of an app: the `statics/` folder and its keys, the storage service, its `storage-init` provisioning and the condition under which every project ships its own MinIO, serving, production |
 | [master-plan-record.md](master-plan-record.md) | the Master Plan `.starciwork/master-plan.yaml`: nine layers of decisions, a reason and always/never rules (R449), the layers each op's brief carries and the stop-and-ask procedure, and the enforcement report of `starci app master-plan` (PROJECT-MASTER-PLAN-1 to 3) |
 | [work.md](work.md) | the `.starciwork` tree and the product's concepts, who writes what, the lanes of the brand and the environments |
-| [edition.md](edition.md) | what the one app edition runs (backing services, patterns, infrastructure, deploy targets, CI, Work), each linked to its owner |
+| [production.md](production.md) | what the one app edition runs (backing services, patterns, infrastructure, deploy targets, CI, Work), each linked to its owner |

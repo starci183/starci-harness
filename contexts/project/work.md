@@ -3,7 +3,7 @@
 `.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the
 product resolves. It is product content, committed with the app; harness state never lives there
 ([contexts/harness/state.md](../harness/state.md)). Which paths the tree may hold is slot `app.starciwork` of
-[hfs/slots.yaml](../hfs/slots.yaml); what the one edition keeps is in [edition.md](edition.md).
+[hfs/slots.yaml](../hfs/slots.yaml); what the one edition keeps is in [production.md](production.md).
 This file owns the tree, the concepts and who writes what.
 
 ## The tree
@@ -101,5 +101,5 @@ Decide the brand once. Deliver and review each environment, reusing valid eviden
 ## Read with
 
 [README.md](README.md) (the life cycle this Work feeds), [anatomy.md](anatomy.md) (where `.starciwork` sits in the
-tree), [stacks.md](stacks.md) (the environments a resource names), [edition.md](edition.md)
+tree), [stacks.md](stacks.md) (the environments a resource names), [production.md](production.md)
 (how much of the tree the edition keeps), [lint.md](lint.md) (which of these facts a machine checks).

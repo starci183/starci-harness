@@ -1,7 +1,7 @@
 # StarCi service images
 
 An image a StarCi app or chart runs is chosen in this order, the owner's rule
-([contexts/project/edition.md](../contexts/project/edition.md) "Shared images and charts"):
+([contexts/project/production.md](../contexts/project/production.md) "Shared images and charts"):
 
 1. **Upstream as is.** An upstream image that works is pinned by digest in [contexts/stack/pins.yaml](../contexts/stack/pins.yaml) and
    used directly; it has no folder here. Examples: the official `redis`, Keycloak, Rancher.

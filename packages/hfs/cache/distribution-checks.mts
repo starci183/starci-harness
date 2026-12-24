@@ -1,4 +1,4 @@
-// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/project/edition.md "Infrastructure the project runs", owner decision 2026-12-10):
+// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/project/production.md "Infrastructure the project runs", owner decision 2026-12-10):
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
 //   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
@@ -171,7 +171,7 @@ export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rend
   const findings: CheckFinding[] = [];
   for (const name of [...use.env].sort()) {
     if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, edition.md "Infrastructure the project runs")` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, production.md "Infrastructure the project runs")` });
   }
   if (images.size > 0) for (const image of [...use.images].sort()) {
     if (images.has(imageName(image))) continue;

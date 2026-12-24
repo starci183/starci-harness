@@ -17,7 +17,7 @@ The exact tree (required, allowed and forbidden paths) is the slot `app.starcist
 [hfs/slots.yaml](../hfs/slots.yaml); the laws are R10 `HFS_STACKS_SHAPE` and the `STACKS_*` rules in
 [hfs/rules.yaml](../hfs/rules.yaml), which name their enforcers. This file gives the reasons and the operating
 rules no slot can express, each under its id; every one without a named rule is held by review. What the app
-runs is in [edition.md](edition.md).
+runs is in [production.md](production.md).
 
 ## PROJECT-STACKS-1 One root per app, laid out as environment then stack
 
@@ -103,7 +103,7 @@ Two kinds, by where the unit runs:
   from the unit's compose files; application processes may run natively against them. Non-secret
   configuration lives under `<env>/<stack>/runtime/{config,env}/`, its seed data in its seed level `<env>/<stack>/seeds/` (PROJECT-STACKS-12).
 - **deployed** (the units of `staging` and `prod`): the app and its dependencies run on a Docker Swarm stack rendered from
-  `<env>/<stack>/infra/swarm/`, or on k3s from `<env>/<stack>/infra/k3s/` ([edition.md](edition.md) "Deploy targets"). Images are immutable and pinned (BE-SERVICES-2 in [code/be/services.md](../code/be/services.md);
+  `<env>/<stack>/infra/swarm/`, or on k3s from `<env>/<stack>/infra/k3s/` ([production.md](production.md) "Deploy targets"). Images are immutable and pinned (BE-SERVICES-2 in [code/be/services.md](../code/be/services.md);
   base images in [stack/pins.yaml](../stack/pins.yaml) `images`), secrets are versioned external Swarm secrets, and
   every service declares healthcheck, placement and rollout (R266, R267, R294).
 
@@ -141,7 +141,7 @@ image (`<project>/cli`, built from `be/apps/cli`) (BE-JOBS-6, BE-CLI-1). Never a
 deploy-script loop (R250, R268). The command owns its completion, retry and overlap; a healthy scheduler container is no
 proof that the job finished.
 
-**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the ops `cli` image (`<project>/cli`), not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the cli image".
+**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the ops `cli` image (`<project>/cli`), not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [production.md](production.md) "An installer backs up, measures and restores through the cli image".
 
 ## PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must
 
@@ -1034,7 +1034,7 @@ values (`STORAGE_ENDPOINT`, `STORAGE_PUBLIC_URL`), the stored value and the read
 
 ## Read with
 
-[edition.md](edition.md), [statics.md](statics.md); slots `app.starcistacks` and `app.plaintext-env` in
+[production.md](production.md), [statics.md](statics.md); slots `app.starcistacks` and `app.plaintext-env` in
 [hfs/slots.yaml](../hfs/slots.yaml); R06, R10, R250 to R253, R266 to R268, R271, R275 to R277, R294, R296 to R299,
 R301, R372 to R375, R400, R426 to R428, R438 to R440, R450 in [hfs/rules.yaml](../hfs/rules.yaml).
 

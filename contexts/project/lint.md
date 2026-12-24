@@ -398,6 +398,6 @@ a business assertion into a project script to bypass a disabled suite is outside
 ## Read with
 
 [README.md](README.md) (the profiles a project picks), [anatomy.md](anatomy.md) (the packages each gate judges),
-[work.md](work.md) (the Work facts listed above), [stacks.md](stacks.md), [edition.md](edition.md)
+[work.md](work.md) (the Work facts listed above), [stacks.md](stacks.md), [production.md](production.md)
 (what the one edition runs), [check-cache.md](check-cache.md) (the committed result
 cache of `app check` and unit coverage).

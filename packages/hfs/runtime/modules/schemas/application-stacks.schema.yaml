@@ -264,7 +264,7 @@ properties:
   ci: {$ref: '#/$defs/ciDeclaration'}
   images:
     description: >-
-      The app's image settings (contexts/project/stacks.md contexts/project/edition.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
+      The app's image settings (contexts/project/stacks.md contexts/project/production.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
       absent, ghcr.io as before. R294 judges it (STACKS_IMAGES_REGISTRY_INVALID).
     type: object
     additionalProperties: false
@@ -822,7 +822,7 @@ $defs:
             items: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[A-Za-z_][A-Za-z0-9_]*)?$'}
       runtime:
         description: >-
-          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/edition.md "Deploy targets"; its deploy block declares kind: k3s
+          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/production.md "Deploy targets"; its deploy block declares kind: k3s
           and k3s, its infra tree is .starcistacks/<env>/<stack>/infra/k3s/ and it declares no composeFiles).
         enum: [docker-compose, docker-swarm, k3s]
       composeFiles:
@@ -1500,7 +1500,7 @@ $defs:
       mirrorGhcr: {type: boolean, default: false}
   deployK3s:
     description: >-
-      How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
+      How a k3s environment is installed (contexts/project/production.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/<stack>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
       refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
@@ -1530,7 +1530,7 @@ $defs:
             keys: {$ref: '#/$defs/deployKeyList'}
       commands:
         description: >-
-          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/edition.md "Deploy targets"): `argv` is fixed here and runs
+          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/production.md "Deploy targets"): `argv` is fixed here and runs
           inside the Deployment `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each passed
           as `--<name> <value>` (two argv entries; `token`: ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, `text`: letters, marks, digits, single spaces, . _ -, at most 80).
           `stdin: generated-password`: the server makes a password, pipes it on the command's stdin and returns it only age-encrypted (ASCII armor) to `recipients`.
@@ -1562,7 +1562,7 @@ $defs:
               items: {type: string, pattern: '^age1[a-z0-9]+$'}
       preflight:
         description: >-
-          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/edition.md "Deploy targets"), besides
+          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/production.md "Deploy targets"), besides
           what it always checks (the chart renders with the value files, every Secret and key the rendered manifests reference exists on the cluster, the server
           tools). Each probe names exactly one of `url` (an HTTP(S) URL that answers 2xx or 3xx) and `tcp` (`host:port` that accepts a connection) and runs in a short
           pod of `image`, a digest-pinned image carrying wget and nc. Probe only what exists before the deploy (an identity provider, a database outside the chart).

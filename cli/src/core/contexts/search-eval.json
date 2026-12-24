@@ -61,7 +61,7 @@
     { "q": "where are machine-wide slot reservations stored", "expect": ["cli/README.md#machine-wide-slots"] },
     { "q": "when may main be pushed", "expect": ["CONTRIB-18", "skills/starci/references/release.md#2-push"] },
     { "q": "who approves publishing a package", "expect": ["CONTRIB-20", "contexts/harness/rules.md#hard-rules", "skills/starci/SKILL.md#approvals", "skills/starci/references/release.md#5-publish"] },
-    { "q": "what does the one app edition run", "expect": ["contexts/project/edition.md#the-app-edition-what-an-app-runs"] },
+    { "q": "what does the one app edition run", "expect": ["contexts/project/production.md#the-app-edition-what-an-app-runs"] },
     { "q": "where does an exception for a banned marker go", "expect": ["policy/loosening.yaml#exceptions", "contexts/harness/rules.md#hard-rules", "CONTRIB-11"] },
     { "q": "which files must an agent never open", "expect": ["policy/security.yaml#neverRead", "contexts/harness/rules.md#hard-rules"] },
     { "q": "knowledge must be product agnostic, where do product records go", "expect": ["contexts/README.md#house-rules-for-editing-contexts"] },

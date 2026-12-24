@@ -1,4 +1,4 @@
-// preflight.mts - `starci app stack preflight`: what a k3s deploy needs, proved BEFORE a release builds anything (contexts/project/edition.md "Deploy targets").
+// preflight.mts - `starci app stack preflight`: what a k3s deploy needs, proved BEFORE a release builds anything (contexts/project/production.md "Deploy targets").
 //   starci app stack preflight --env <env>/<stack> [--tag v<version> | --sha <commit> | --image <service>=<ref>...] [--execute]
 // A release tag run of ci.yml runs it first, and the images job waits for it; a manual deploy of k3s-deploy.yml runs it before `stack deploy`. It changes nothing on the
 // cluster but one short probe pod per declared probe, and fails fast with a named reason:

@@ -14,7 +14,7 @@ triggers a projection recompute (BE-REACTORS-1, BE-REACTORS-3). Its consumer doo
 BE-IDEMPOTENCY-1, its composition BE-BACKGROUND-1, and that it never reaches into the other context BE-PERSISTENCE-11.
 
 The bus is the reusable `@starci/bus` package ([packages/README.md](../../../packages/README.md)), composed through the
-thin glue module `platform/event-bus` ([project/edition.md](../../project/edition.md) "Patterns"). `@starci/bus` ships two
+thin glue module `platform/event-bus` ([project/production.md](../../project/production.md) "Patterns"). `@starci/bus` ships two
 transport adapters behind the same `EventBus` port and transactional outbox + inbox dedupe contract:
 
 - **`EventEmitterTransportAdapter`** (over `eventemitter2`): for 1-Core `server` deployments (BE-BACKGROUND-1), where

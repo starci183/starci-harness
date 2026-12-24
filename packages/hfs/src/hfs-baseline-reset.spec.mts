@@ -22,7 +22,7 @@ const ARCHIVED = 'db/migrations/archive/20250101120000_ancient.sql';
 const BASELINE = 'db/migrations/20261106000000_baseline.sql';
 const OLD_SQL = 'create table public.old (id uuid primary key);\n';
 const SECOND_SQL = 'create table public.items (id uuid primary key);\nalter table public.items enable row level security;\n';
-/** The reset baseline: the base chain concatenated, each file after its source line (edition.md "Resetting the chain to one baseline"). */
+/** The reset baseline: the base chain concatenated, each file after its source line (production.md "Resetting the chain to one baseline"). */
 const BASELINE_SQL = `-- starci:baseline-reset demo-reset-2026-11-05\n\n-- starci:baseline-source 20260101120000_first.sql\n${OLD_SQL}\n-- starci:baseline-source 20260102120000_second.sql\n${SECOND_SQL}`;
 const RESET = { baseline: BASELINE, ruling: 'demo-reset-2026-11-05', date: '2026-11-05', reason: 'a clean database keeps no data worth migrating' };
 

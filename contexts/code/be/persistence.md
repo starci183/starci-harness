@@ -246,7 +246,7 @@ NOBYPASSRLS, named grants only, none on schema `auth`: accounts are reached only
 `anon`, `authenticated` and `service_role` roles of `db/bootstrap.sql` exist NOLOGIN only so migrations written for a
 hosted provider apply; no door logs in as them.
 
-A login's password is rotated on a k3s server by `starci app stack rotate-login` ([edition.md](../../project/edition.md) "Deploy targets"), never by a person typing or an agent holding it:
+A login's password is rotated on a k3s server by `starci app stack rotate-login` ([production.md](../../project/production.md) "Deploy targets"), never by a person typing or an agent holding it:
 the server makes the password, sets it with `ALTER ROLE` and writes it into the named keys of the cluster's Secret; migrations write no role password.
 
 Why: the back end stays the one authorization boundary, and forced RLS keeps a missed `WHERE` from reading another owner's
@@ -267,7 +267,7 @@ migration chain keeps one baseline and is never edited. The one exception is a o
 older chain and the archive while it is not yet on the base branch; exactly one file carries the marker, no older file stays, the baseline
 is that chain concatenated source by source and is judged as it (R213, R259, R431), and once it is on the base the declaration is spent. A
 drop whose readers still exist waits in `db/pending/<kebab>.sql` (slot `app.db.pending`). The procedure, with its proof, is "Resetting the chain to one baseline" of
-[project/edition.md](../../project/edition.md).
+[project/production.md](../../project/production.md).
 
 Why: a view, definer or configuration change can expose rows while the base table looks protected.
 

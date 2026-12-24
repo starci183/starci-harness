@@ -726,7 +726,7 @@ slots:
   - id: app.dist-chart
     since: 3.44.0
     profiles: [app]
-    # The Helm chart of a self-hosted distribution (owner decision 2026-12-10, contexts/project/edition.md "Infrastructure the project runs", R453): one chart per
+    # The Helm chart of a self-hosted distribution (owner decision 2026-12-10, contexts/project/production.md "Infrastructure the project runs", R453): one chart per
     # app at charts/<chart>/ (Chart.yaml, values.yaml, templates/), Helm 3, published as an OCI artifact. The app's own Swarm and compose environments stay in .starcistacks.
     path: "charts/<chart>/"
     presence: optional
@@ -1148,7 +1148,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    # An app declares its units <env>/<stack> (a docker-swarm prod/<stack>, a k3s unit whose infra tree is <env>/<stack>/infra/k3s/: contexts/project/edition.md "Deploy targets"), app runtime config, sealed custody and the seed levels.
+    # An app declares its units <env>/<stack> (a docker-swarm prod/<stack>, a k3s unit whose infra tree is <env>/<stack>/infra/k3s/: contexts/project/production.md "Deploy targets"), app runtime config, sealed custody and the seed levels.
     # The db service supplies the database; schedules are BullMQ job schedulers of platform/queue; production has no Compose or host cron.
     requires: [application-stacks.yaml]
     # Two axes (contexts/project/stacks.md PROJECT-STACKS-1): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
@@ -1257,7 +1257,7 @@ slots:
     since: 3.9.0
   - id: app.db.pending
     profiles: [app]
-    # A destructive migration whose readers still exist (project/edition.md "Resetting the chain to one baseline", step 5): one kebab-named
+    # A destructive migration whose readers still exist (project/production.md "Resetting the chain to one baseline", step 5): one kebab-named
     # file per pending drop, never applied by `starci app db migrate` and judged by no migration rule until it enters db/migrations as a
     # `<ts14>_contract_<name>.sql` stamped after the newest migration, once the previous release no longer reads its targets (R259).
     path: "db/pending/<database>/<name>.sql"
