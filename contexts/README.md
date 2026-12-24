@@ -69,7 +69,7 @@ which keep nothing that was read:
    `ui,grammar` for a screen, `code,hfs,stack` for code; with `--limit 10` whenever the answer decides a brief, a plan, a
    constraint or a refusal.
 3. **The area's page.** Read your row of the load order or of "Reading order by task" and the folder's README (for the
-   grammar contract, its generated [section index](grammar/contract-sections.md)), so a rule the ranking missed is still in view.
+   grammar contract, [contract.md](grammar/contract.md)), so a rule the ranking missed is still in view.
 4. **Open, then cite.** A hit counts once its file is open; cite its id and path. A hit that contradicts what you remembered
    wins.
 
