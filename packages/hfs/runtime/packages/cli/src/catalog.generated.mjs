@@ -1007,12 +1007,12 @@ export const CATALOG = {
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
+          "summary": "judge the knowledge tree and its generated files (the anatomy slices per side, the section indexes) against hfs/slots.yaml and rules.yaml (drift or a gap exits 1); --execute regenerates them, --slice prints one slice",
           "flags": [
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
+              "summary": "rewrite the slices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
             },
             {
               "name": "slice",
