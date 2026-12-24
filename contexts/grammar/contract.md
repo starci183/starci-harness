@@ -1400,6 +1400,11 @@ A rule at the start in the accent, a quote mark, the recessed ground and square 
 
 See [inset.look](rule/read/inset.look.yaml), [core.look.ground.nested](core/look/ground.nested.yaml).
 
+**How large are the words of a quote that stands inside another block?** ([quote.words](rule/read/quote.words.yaml))
+As large as the body: in an `Accordion`, a `Disclosure`, a card or a Section within a Section, the rule at the start and the mark set it apart. Directly on the page it speaks one step up.
+
+See [type.level](rule/type/type.level.yaml).
+
 **What is the tinted box inside a card?** ([inset.look](rule/read/inset.look.yaml))
 An `Inset`: a neutral ground at the nested inset, one corner step below its host, with an optional muted label that names the group. It is no card, yet it refuses a card inside as a card does.
 
