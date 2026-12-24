@@ -197,7 +197,7 @@ Which corner a box takes, by its role. Every corner derives from the one an app 
 | RADIUS-9 | field | `--grammar-radius-field` | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) |
 
 - **A filter is a choice, never a button:** a filter dropdown trigger beside a search field is a Select at the field role, not a pill.
-- In the Grammar a corner names a role (`starci-grammar/no-literal`, which also refuses a step, `--radius` itself or a deleted radius token).
+- In the Grammar a corner names a role (R363 `starci-grammar/no-literal`, which also refuses a step, `--radius` itself or a deleted radius token).
 - A rounded surface that paints or lays out children also clips them.
 
 ## Room
