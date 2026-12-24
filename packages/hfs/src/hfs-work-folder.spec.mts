@@ -38,7 +38,9 @@ test(`HFS_STARCIWORK_FORBIDDEN: the retired folder is one error with the command
   put(...old);
   const about = run(old, true).filter((finding) => String(finding.path).startsWith(LEGACY_WORK_DIR) || String(finding.message).includes(LEGACY_WORK_DIR));
   assert.deepEqual(about.map(({ code, path: file, level }) => ({ code, file, level })), [{ code: LEGACY_WORK_CODE, file: LEGACY_WORK_DIR, level: 'error' }]);
-  assert.ok(String(about[0]?.message).includes(MIGRATE_VERB), String(about[0]?.message));
+  const said = String(about[0]?.message);
+  const steps = [`${MIGRATE_VERB} --execute`, 'starci app sync --execute', 'npm run format'].map((step) => said.indexOf(`\`${step}\``));
+  assert.ok(steps.every((at, index) => at > (steps[index - 1] ?? 0)), `the three commands stand in order: ${said}`);
 });
 
 test(`HFS_STARCIWORK_FORBIDDEN: a folder only on disk is the same one error, and an app without it has none`, (t) => {

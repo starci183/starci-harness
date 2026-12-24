@@ -4781,7 +4781,7 @@ HFS_STARCIWORK_FORBIDDEN:
   causes_vi:
     - "Ứng dụng chưa chạy lệnh chuyển sau khi nâng @starci/hfs"
     - "Nhánh cũ được gộp vào mang theo tệp trong thư mục cũ, hoặc máy còn sót tệp cục bộ ở đó"
-  nextStep_vi: "Chạy `starci app stacks migrate` (chạy thử, liệt kê từng tệp sẽ dời), xem lại rồi chạy với --execute; sau đó `starci app sync --execute` và kiểm tra lại."
+  nextStep_vi: "Chạy `starci app stacks migrate` (chạy thử, liệt kê từng tệp sẽ dời), xem lại rồi chạy lần lượt `starci app stacks migrate --execute`, `starci app sync --execute`, `npm run format` và kiểm tra lại."
   kind: check-finding
 
 HFS_TEXT_CORRUPT:

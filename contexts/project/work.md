@@ -42,7 +42,7 @@ history. `.starcistacks/` admits no `features/` and no root `index.yaml`; an app
 one is refused `HFS_STACKS_SHAPE` (R10).
 
 An app that still keeps its Work in the retired folder beside `.starcistacks/` is refused once, `HFS_STARCIWORK_FORBIDDEN` (R212). `starci app stacks migrate`
-lists every move and `--execute` applies it: the same names, `prompts/` as `writing/`, references rewritten, nothing overwritten; then `starci app sync --execute`.
+lists every move and `--execute` applies it: the same names, `prompts/` as `writing/`, references rewritten, nothing overwritten; then `starci app sync --execute` and `npm run format`.
 
 ## PROJECT-WORK-4 An integration is designed from the provider's current documentation
 
