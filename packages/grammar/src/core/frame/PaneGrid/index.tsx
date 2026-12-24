@@ -19,7 +19,7 @@ import {
     type ReactElement,
     type ReactNode,
 } from "react"
-import { roomInPort } from "../../scrollPort.js"
+import { roomInPort, scrollPortOf } from "../../scrollPort.js"
 import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
@@ -553,6 +553,8 @@ const useChatRoom = (ref: { readonly current: HTMLElement | null }) => {
         window.addEventListener("resize", bound)
         const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(bound)
         resizes?.observe(page)
+        // The port too: a phone's bottom bar that is hidden or shown changes the port and not the page.
+        resizes?.observe(scrollPortOf(grid))
         return () => { resizes?.disconnect(); mutations.disconnect(); window.removeEventListener("resize", bound) }
     }, [ref])
 }

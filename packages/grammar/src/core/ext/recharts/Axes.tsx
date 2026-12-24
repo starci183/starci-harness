@@ -12,7 +12,7 @@ export type ChartAxisProps = ChartFormatters & {
     readonly xAxisLabel?: string
     /** Title of the y axis (e.g. "Orders"). None when omitted. */
     readonly yAxisLabel?: string
-    /** The series name shown beside its value in the tooltip. Defaults to the y key. */
+    /** The series name shown before its value in the tooltip. Left out, a single series shows its value alone. */
     readonly seriesLabel?: string
 }
 
@@ -42,7 +42,6 @@ export const roundTicks = (values: readonly number[]): readonly number[] | undef
 export const cartesianParts = (
     { formatX = asText, formatY = asNumberText, xAxisLabel, yAxisLabel, seriesLabel }: ChartAxisProps,
     xKey: string,
-    yKey: string,
     seriesLabels?: readonly string[],
     yValues?: readonly number[],
 ) => {
@@ -72,7 +71,7 @@ export const cartesianParts = (
     <Tooltip
         key="tip"
         cursor={{ stroke: CHART_GRID_STROKE, fill: "var(--default)" }}
-        content={<ChartTooltip formatX={formatX} formatY={formatY} seriesLabel={seriesLabel ?? yKey} {...(seriesLabels === undefined ? {} : { seriesLabels })} />}
+        content={<ChartTooltip formatX={formatX} formatY={formatY} {...(seriesLabel === undefined ? {} : { seriesLabel })} {...(seriesLabels === undefined ? {} : { seriesLabels })} />}
     />,
 ]
 }

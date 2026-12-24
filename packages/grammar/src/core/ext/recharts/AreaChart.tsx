@@ -83,7 +83,7 @@ export const AreaChart = <Row extends ChartRow>({
                             <AreaFill key={key} id={`${gradientBase}-area-${index}`} color={color} stacked={stacked} />
                         ))}
                     </defs>
-                    {cartesianParts(axes, xKey, yKey, isMulti ? drawn.map(({ label }) => label) : undefined, yValues)}
+                    {cartesianParts(axes, xKey, isMulti ? drawn.map(({ label }) => label) : undefined, yValues)}
                     {capacity === undefined ? null : <ReferenceLine y={capacity.value} stroke={CHART_QUIET_MUTED} strokeDasharray="4 4" ifOverflow="extendDomain" label={{ value: capacity.label, position: "insideTopRight", offset: 6, ...CAPACITY_LABEL }} />}
                     {drawn.map(({ key, label, color, read }, index) => (
                         <Area
