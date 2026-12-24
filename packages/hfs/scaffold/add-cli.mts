@@ -281,6 +281,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
       read("be/skeleton/apps/cli/src/app.module.ts"),
     ],
     ["be/apps/cli/src/compose/platform.ts", read("be/skeleton/apps/cli/src/compose/platform.ts")],
+    ["be/apps/cli/src/compose/integrations.ts", read("be/skeleton/apps/cli/src/compose/integrations.ts")],
     ["be/apps/cli/src/compose/cli.ts", read("be/skeleton/apps/cli/src/compose/cli.ts")],
     ["be/src/tests/fixtures/builders/cli.builder.ts", read("be/skeleton/src/tests/fixtures/builders/cli.builder.ts")],
     ["be/apps/cli/src/cli.env.ts", read("be/skeleton/apps/cli/src/cli.env.ts")],
@@ -360,6 +361,14 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
       "be/src/modules/platform/database/seed-runner.service.spec.ts",
       read("be/skeleton/src/modules/platform/database/seed-runner.service.spec.ts"),
     ],
+    [
+      "be/src/modules/platform/logging/command-failure.service.ts",
+      read("be/skeleton/src/modules/platform/logging/command-failure.service.ts"),
+    ],
+    [
+      "be/src/modules/platform/logging/command-failure.service.spec.ts",
+      read("be/skeleton/src/modules/platform/logging/command-failure.service.spec.ts"),
+    ],
     ["be/src/features/cli/seed/subs/run.cli.ts", SEED_RUN],
     [
       "be/src/features/cli/seed/seed.cli.spec.ts",
@@ -417,12 +426,21 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
     fs.writeFileSync(target, body);
   }
   enableCliDatabase(root);
+  declareCommandFailed(root);
   fs.writeFileSync(nestFile, jsonText(nest));
   fs.writeFileSync(declarationFile, jsonText(declaration));
   fs.writeFileSync(packageFile, packageJsonText(packageManifest));
   const rerendered = writeTargets(root, managedChanges(managedBefore, renderManaged(root, declaration, manifest)));
   return [...files.map(([relative]) => relative), ...rerendered, ...ensureQueuesCli(root)];
 }
+
+/** The log event of a failed command, which an app made before 6.18.78 does not declare. */
+const declareCommandFailed = (root: string): void => {
+  const file = path.join(root, "be/src/modules/platform/logging/logging.log-events.ts");
+  const text = fs.readFileSync(file, "utf8");
+  if (/\bCommandFailed\b/u.test(text)) return;
+  fs.writeFileSync(file, text.replace(/^( *)StartupFailed = .*$/mu, (line, indent: string) => `${line}\n${indent}/** A command of the command line failed; the process exits non-zero. */\n${indent}CommandFailed = "cli.command_failed",`));
+};
 
 /** The managed targets of the app at `root` under a declaration, over the source on disk now. */
 const renderManaged = (root: string, declaration: unknown, manifest: SlotManifest): RenderedTarget[] => {

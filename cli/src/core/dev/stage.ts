@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises"
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit } from "../../shared/git.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * The build-first half of `dev sync` the new tree is installed and built in a staging worktree of the dev checkout while the running
@@ -25,6 +26,11 @@ const git = async (cwd: string, args: readonly string[]): Promise<string> => {
     return run.stdout
 }
 
+const worktree = async (cwd: string, args: readonly string[]): Promise<void> => {
+    const run = await worktreeGit(cwd, args)
+    if (run.exitCode !== 0) throw new Refusal("DEV_SYNC_STAGE", `git worktree ${args.join(" ")} in ${cwd}: ${run.stderr.trim()}`)
+}
+
 /** Makes (or resets) the staging worktree of `root` at `to`, empty of every ignored and untracked file a previous sync left. */
 export const stageTree = async (root: string, to: string): Promise<string> => {
     const staging = stagingPath(root)
@@ -32,8 +38,8 @@ export const stageTree = async (root: string, to: string): Promise<string> => {
     const known = listed.split("\n").some((line) => line.startsWith("worktree ") && resolve(line.slice("worktree ".length)).toLowerCase() === staging.toLowerCase())
     if (!known) {
         if (existsSync(staging)) rmSync(staging, { recursive: true, force: true })
-        await git(root, ["worktree", "prune"])
-        await git(root, ["worktree", "add", "--detach", "--force", staging, to])
+        await worktree(root, ["prune"])
+        await worktree(root, ["add", "--detach", "--force", staging, to])
         return staging
     }
     await git(staging, ["checkout", "--quiet", "--detach", "--force", to])

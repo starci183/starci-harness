@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 - 2026-12-23
+
+- Changed: a `NatsJetStreamTransportAdapter` an app builds itself now also logs the reason and ends the process when its transport is lost for good and no `onClosed` is given. Before, only `BusModule` did, and such an app stayed up and received nothing. An `onClosed` of the app still replaces the default; a spec whose fake consumer ends by itself passes one.
+
 ## 0.1.3 - 2026-12-23
 
 - Fixed: a NATS outage of about 20 seconds or more stopped every consumer and the relay for good while the process stayed up. The client now reconnects without limit and the consumers go on where they stood; events written meanwhile wait in the outbox.

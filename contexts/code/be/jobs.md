@@ -16,10 +16,12 @@ below. Cross-service and cross-context event messaging uses `@starci/bus` ([even
 
 `platform/jobs` owns the job table (a migration of the app under `db/migrations/`), its `jobs.sql.ts`
 and `JobClaims`. `claim` is one atomic upsert keyed by the delivery (the outbox id, without the `:r<n>` a resume adds) that bumps and
-returns `fencingToken`; a finished job or a live claim answers `null`. The runner claims each delivery, calls the processor and
-settles with a guarded `complete`, a `fail` the queue retries, or a `park` (BE-RESILIENCE-2). Nothing else writes the row.
+returns `fencingToken`; a finished job or a live claim answers `null`. A delivery that meets a live claim is not finished: the worker
+holding it may have died, so `heldUntil` answers when that claim ends and the delivery is put back until then. The runner claims
+each delivery, calls the processor and settles with a guarded `complete`, a `fail` the queue retries, or a `park` (BE-RESILIENCE-2). Nothing else writes the row.
 
-Why: a read-modify-write claim races, and a second writer defeats the fence.
+Why: a read-modify-write claim races, a second writer defeats the fence, and a delivery completed against the claim of a dead
+worker would lose the job without a trace.
 
 Enforced by: `job-write-owner` (R157), `sql-owner` (R86).
 
@@ -150,8 +152,8 @@ A dead letter is handed back, each time as `<jobKey>:r<resume_count>` (the `:` i
 - the periodic sweep (`parked-jobs:sweep`, a BullMQ `QueueSchedulerDefinition` in the worker) hands back only
   transient dead letters, a bounded number of times each, without a new item;
 - a person's resume (`ParkedJobResumeRequestsService.request(jobId)` from an `api` or `cli` process — `cli queues resume
-  [--job <id>]` — where `api` and `cli` compose `JobsModule.register({ requestsOnly: true, connection })` with
-  `QueueModule.register({ isGlobal: true, outboxOnly: true })`, or `ParkedJobResumerService.resume({ jobId })` inside
+  [--job <id>]` — where `api` and `cli` compose `JobsModule.register({ requestsOnly: true, connection, schema })` with
+  `QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`, or `ParkedJobResumerService.resume({ jobId })` inside
   the `worker`) hands back one job and opens a new episode with its own item.
 
 A resumed job claims its own row again, so its recorded steps and its settled effects are kept and nothing repeats.
@@ -174,8 +176,8 @@ the page. The jobs platform gives it the door's two halves and nothing that woul
 
 - the list is `JobClaims.awaitingFix()`: each `ParkedJob` carries `jobId`, `kind` (its queue), `failureClass`, `reason`,
   `parkedAt`, `parkedBuild` and `resumeCount`, which the page shows as one work item each;
-- the action from an `api` or `cli` process (which composes `JobsModule.register({ requestsOnly: true, connection })` and
-  `QueueModule.register({ isGlobal: true, outboxOnly: true })`) is `ParkedJobResumeRequestsService.request(jobId)`,
+- the action from an `api` or `cli` process (which composes `JobsModule.register({ requestsOnly: true, connection, schema })` and
+  `QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`) is `ParkedJobResumeRequestsService.request(jobId)`,
   which writes the resume request through the outbox for the worker's `ParkedJobResumerService` to redeliver; inside the
   `worker` process that holds the queue it is `ParkedJobResumerService.resume({ jobId })`, answering how many jobs went
   back (0 for an id that is not parked: the page reports it and refreshes);

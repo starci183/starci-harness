@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
-import { assertWorktreeHooks, declaresHusky, healWorktreeHooks, materialiseHooks, requiredHooksPath } from "./worktree.js"
+import { assertWorktreeHooks, declaresHusky, healWorktreeHooks, hooksReminder, materialiseHooks, requiredHooksPath } from "./worktree.js"
 
 const git = (cwd: string, ...args: string[]): string => {
     const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t.t", "-c", "commit.gpgsign=false", ...args], cwd)
@@ -94,6 +94,20 @@ void test("a seat start heals a worktree that lacks its generated hooks, and a c
     git(worktree, "add", ".")
     git(worktree, "commit", "-q", "-m", "change")
     assert.equal(existsSync(join(worktree, ".gate-ran")), true, "the product's pre-commit ran for the commit")
+})
+
+void test("a worktree without its hooks folder is told in one line, once per run and never on CI, until the folder is there", async (t) => {
+    const { root, worktree } = product(t, true)
+    git(root, "config", "core.hooksPath", ".husky/_")
+    const env: NodeJS.ProcessEnv = {}
+    const line = await hooksReminder(join(worktree, ".husky"), env)
+    assert.match(line ?? "", /^starci: commits in .+ are NOT judged: .+does not exist.+run starci lane hooks there$/u)
+    assert.equal(line?.includes("\n"), false)
+    assert.equal(await hooksReminder(worktree, env), undefined, "a command it starts does not say it again")
+    assert.equal(await hooksReminder(worktree, { CI: "true" }), undefined)
+    assert.equal(await hooksReminder(tmpdir(), {}), undefined, "a folder of no repository is no failure")
+    await healWorktreeHooks(worktree, worktree)
+    assert.equal(await hooksReminder(worktree, {}), undefined)
 })
 
 void test("a seat start refuses a checkout whose hooks cannot be healed", async (t) => {

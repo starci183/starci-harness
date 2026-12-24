@@ -139,7 +139,7 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
  */
 export const publishLocalTarball = async (given: { readonly tarball: string; readonly dir: string; readonly name: string; readonly version: string; readonly port: number; readonly npmrc: string; readonly scratch: string }): Promise<void> => {
     const { tarball, dir, name, version, port, npmrc, scratch } = given
-    const published = await withHeavySlot("build", `npm publish ${name}@${version}`, dir, {}, (held) => captureNpm(["publish", tarball, "--tag", LOCAL_TAG, "--provenance=false", "--userconfig", npmrc, ...registryFlags(port)], scratch, held.options))
+    const published = await withHeavySlot("build", `npm publish ${name}@${version}`, dir, { restartable: false }, (held) => captureNpm(["publish", tarball, "--tag", LOCAL_TAG, "--provenance=false", "--userconfig", npmrc, ...registryFlags(port)], scratch, held.options))
     if (published.exitCode !== 0) throw stepFailed(`npm publish of ${name}@${version} to ${registryUrl(port)}`, published)
     const view = await captureNpm(["view", `${name}@${version}`, "version", ...registryFlags(port)], scratch)
     if (view.exitCode !== 0 || view.stdout.trim() !== version) throw new Refusal("PUBLISH_NOT_CONFIRMED", `${name}@${version} is not readable from ${registryUrl(port)} after publishing`)

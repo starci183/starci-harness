@@ -104,7 +104,7 @@ export const createWorkerOptions = (env: WorkerEnv): WorkerOptions => env
 `;
 
 const workerComposePlatform = (
-  database: string,
+  { name: database, schema }: { readonly name: string; readonly schema: string },
   entitiesConst: string,
   { hasQueue, hasJobs }: { hasQueue: boolean; hasJobs: boolean },
 ): string => {
@@ -136,6 +136,7 @@ const workerComposePlatform = (
       "        isGlobal: true,",
       "        ...options.queue,",
       `        connections: [entityManagerToken(${JSON.stringify(database)})],`,
+      `        schema: ${JSON.stringify(schema)},`,
       `        schedulers: ${schedulers},`,
       "    }),",
     ] : []),
@@ -144,6 +145,7 @@ const workerComposePlatform = (
       "        isGlobal: true,",
       "        ...options.jobs,",
       `        connection: entityManagerToken(${JSON.stringify(database)}),`,
+      `        schema: ${JSON.stringify(schema)},`,
       "    }),",
     ] : []),
   ];
@@ -194,7 +196,7 @@ export function ensureWorkerApp({ root, manifest = loadSlotManifest() }: { root:
     ["be/apps/worker/src/app.module.ts", workerAppModule()],
     ["be/apps/worker/src/worker.env.ts", workerEnv(db.name, { hasQueue, hasJobs })],
     ["be/apps/worker/src/worker.options.ts", workerOptions()],
-    ["be/apps/worker/src/compose/platform.ts", workerComposePlatform(db.name, entitiesConst, { hasQueue, hasJobs })],
+    ["be/apps/worker/src/compose/platform.ts", workerComposePlatform(db, entitiesConst, { hasQueue, hasJobs })],
     ["be/apps/worker/src/compose/jobs.ts", workerComposeJobs()],
   ];
 

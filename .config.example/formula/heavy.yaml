@@ -37,6 +37,12 @@ caps:
     capMb: 3072
   uat:
     capMb: 4096
+tools:
+  helm: 1024
+  terraform: 1024
+  kubeconform: 1024
+  shellcheck: 1024
+  docker-compose-up: 4096
 plan:
   parent:
     baseMb: 1024

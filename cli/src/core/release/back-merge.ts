@@ -7,6 +7,7 @@ import { lockScope, profileNameFor } from "../landing/land-profile.js"
 import { Refusal } from "../../shared/errors.js"
 import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * The main -> dev back-merge of a release train. A train lands dev on main (the FULL gate, then `release push`), and `release publish` (publish.yml)
@@ -17,7 +18,11 @@ import { defineVerb } from "../../shared/verb.js"
 /** The git seam of the back-merge: a spec drives it without a repository. */
 export type BackMergeGit = (cwd: string, args: readonly string[]) => Promise<{ readonly ok: boolean; readonly out: string; readonly err: string }>
 
-const realGit: BackMergeGit = gitOutcome
+const realGit: BackMergeGit = async (cwd, args) => {
+    if (args[0] !== "worktree") return gitOutcome(cwd, args)
+    const run = await worktreeGit(cwd, args.slice(1))
+    return { ok: run.exitCode === 0, out: run.stdout.trim(), err: run.stderr.trim() }
+}
 
 /** How dev stands to main: holding it already, behind it only (a fast-forward), or apart (a merge commit). */
 export type BackMergeKind = "in-sync" | "fast-forward" | "merge"

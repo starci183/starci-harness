@@ -97,10 +97,9 @@ export class BullmqQueueTransportClient implements QueueTransport {
     work(handler: QueueHandler, concurrency: number): Promise<void> {
         const worker = this.factory.worker(
             handler.queue,
-            async (job) => {
-                await handler.handle(this.deliveryOf(handler.queue, job))
-            },
-            { ...this.connection(), concurrency },
+            async (job) => handler.handle(this.deliveryOf(handler.queue, job)),
+            // The delivery after the last allowed stop still reaches the handler, which parks the job; BullMQ alone would drop it in silence.
+            { ...this.connection(), concurrency, maxStalledCount: ATTEMPTS },
         )
         worker.on("error", (cause) => this.logger.error(QueueLogEvent.WorkerFailed, cause, { queue: handler.queue }))
         this.workers.push(worker)
@@ -141,7 +140,7 @@ export class BullmqQueueTransportClient implements QueueTransport {
             queue,
             correlationId: correlationId ?? this.ids.next(),
             payload: data.payload,
-            attempt: job.attemptsMade + 1,
+            attempt: job.attemptsMade + job.stalledCounter + 1,
         }
     }
 

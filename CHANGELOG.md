@@ -2,6 +2,13 @@
 
 Earlier history is in git.
 
+## 1.0.27 - 2026-12-24
+
+- New: the heavy governor probes a command nothing measured (`probe` of resources.yaml: tsc, eslint and test). It starts at once while the free RAM, nothing subtracted, is at least `probe.minFreeMb` (8192) and no other probe runs; at `probe.maxSeconds` (180) only its own process trees are stopped and it queues again booked at its peak times `probe.margin` (1.5), a partial figure the first complete run replaces. The commit floor is its only other stop. Installs, app builds, compose up, servers, world suites, publish, pack, prepare and fixing lints are never probed; a package build is left out of the default kinds (a stopped build leaves a dist that counts as built).
+- Fixed: a head of the queue too large for the memory the host has no longer holds the commands that fit behind it while nothing works: the outside drain holds the queue only while a command is at work (2026-12-24 05:08, 13 commands waited 21 minutes).
+- Changed: helm, kubeconform and shellcheck start at 1024 MiB as terraform does (`heavy.tools`), not at the 12288 of an app build.
+- Changed: a RAM reserve of 0 (`ramReserveMb`) is documented and held by specs; the shipped default stays 16384.
+
 ## 1.0.26 - 2026-12-23
 
 - Changed: the CLI requires @starci/hfs@6.18.77, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

@@ -16,6 +16,9 @@ slot or landing script; every step that coordinates with other lanes is a verb.
   global or another checkout's CLI reports false pin drift. `HFS_CLI_HFS_SKEW` means reinstall, never `STARCI_ALLOW_CLI_SKEW`. A harness
   lane is gated by the CLI build the coordinator names (a `_cli-<sha>` worktree of the harness); `lane gate` warns at its start when that build
   lacks commits of dev that change cli/, ops/ or policy/, since it would judge by rules dev no longer holds.
+- **The hooks** of a new worktree are missing: `git worktree add` leaves out what git ignores, and the folder `core.hooksPath` names (husky's `.husky/_`) is
+  generated. Git then skips every hook without a word, so a commit goes in unjudged. Run `starci lane hooks` right after `git worktree add`; it needs no
+  install. `slot run`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
 
 ## Slots
 
@@ -28,7 +31,7 @@ resort. Every slot of the host is a row of core.sqlite, that every CLI copy reso
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
 
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
-reserves memory in MiB for each compiler, linter, build, install or test run. Demand comes from the job’s recent peaks, the app declaration or the initial process budget. The host sets its ceiling, pagefile fraction, reserves and disk thresholds in `.config/resources.yaml`
+reserves memory in MiB for each compiler, linter, build, install or test run. Demand comes from the job’s recent peaks, the app declaration or the initial process budget; a command nothing measured is probed first: it starts at once to be measured and, stopped at its limit, queues again on what it took. The host sets its ceiling, pagefile fraction, reserves and disk thresholds in `.config/resources.yaml`
 ([defaults](../../.config.example/resources.yaml)). A gate acquires resources as its steps start. Running web and API servers
 hold no queue reservations.
 

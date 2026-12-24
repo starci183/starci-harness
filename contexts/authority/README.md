@@ -36,6 +36,10 @@ any depth with lstat without entering one, unlinks each as a link and verifies i
 `git worktree remove --force`, `git worktree prune` and a lstat-checked delete of what is left. The branch is kept. A lane that lands with
 `lane gate --push --land` is removed this way by the verb itself once dev is pushed (`--keep` skips it; [lanes.md](lanes.md) "Gate and land" step 5).
 
+The CLI runs `git worktree add`, `remove` and `prune` one at a time per repository (`cli/src/core/worktree/worktree-turn.ts`), because git fails on a worktree
+folder another git is still writing or deleting. The lock lies in the git common dir and is held only while the git command runs; the lock of a process that is
+gone is taken over, and a wait past 10 minutes fails with `WORKTREE_TURN_BUSY` and the holder's pid. A git typed by hand takes no lock.
+
 ## Not enforced yet
 
 The CLI holds part of this folder. Until the code below lands, the rest is held by review:

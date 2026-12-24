@@ -4,6 +4,8 @@ export enum LoggingLogEvent {
     ServerStarted = "server.started",
     /** The service failed before it could serve; the process exits non-zero. */
     StartupFailed = "server.startup_failed",
+    /** A command of the command line failed; the process exits non-zero. */
+    CommandFailed = "cli.command_failed",
     /** An ordinary Nest framework lifecycle message. */
     FrameworkLog = "platform.logging.framework.log",
     /** A Nest framework warning. */

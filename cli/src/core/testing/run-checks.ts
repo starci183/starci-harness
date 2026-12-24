@@ -17,10 +17,14 @@ export interface CommandOptions {
     /** Variables for this run's child only (a world run's cache and worker switches); a custody key of the same name wins. */
     readonly env?: Readonly<Record<string, string>>
 }
+/**
+ * A world suite's run (integration, e2e, contract) under its heavy slot. Never probed (`restartable: false`): its globalSetup starts the world's containers and
+ * migrates its databases, and a contract may reach a provider's sandbox, all of which a stop part way leaves behind.
+ */
 export const heavyCommand = async (argv: readonly string[], cwd: string, options: CommandOptions): Promise<ToolRun> => {
     const { custody, keysOf, env, ...rest } = options
     const given = custody === undefined ? env : { ...env, ...custody.env }
-    const ran = await withHeavySlot("test", argv.slice(0, 3).join(" "), cwd, given === undefined ? rest : { ...rest, env: given }, async (held) => withOomNote(await captureCommand(testWorkerArgs(argv, held), cwd, held.options), held))
+    const ran = await withHeavySlot("test", argv.slice(0, 3).join(" "), cwd, { ...rest, restartable: false, ...(given === undefined ? {} : { env: given }) }, async (held) => withOomNote(await captureCommand(testWorkerArgs(argv, held), cwd, held.options), held))
     const run = custody === undefined ? ran : { ...ran, stdout: scrubbed(ran.stdout, custody.values), stderr: scrubbed(ran.stderr, custody.values) }
     if (run.exitCode !== 0 && keysOf !== undefined) await assertKeysHanded(`${run.stdout}
 ${run.stderr}`, keysOf)

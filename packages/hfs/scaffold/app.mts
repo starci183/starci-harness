@@ -485,6 +485,8 @@ const DEFERRED_GENERATOR_FILES = new Set([
   'src/modules/platform/database/migration-runner.service.spec.ts',
   'src/modules/platform/database/seed-runner.service.ts',
   'src/modules/platform/database/seed-runner.service.spec.ts',
+  'src/modules/platform/logging/command-failure.service.ts',
+  'src/modules/platform/logging/command-failure.service.spec.ts',
   'src/modules/platform/primitives/sequence.policy.ts',
 ]);
 /** The be sources the add verbs copy when an app first needs them (`add cli`), never the starter: the cli runners and the cli app head. */

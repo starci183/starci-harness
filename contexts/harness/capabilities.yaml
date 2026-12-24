@@ -11,6 +11,8 @@ capabilities:
     scope: [cli/src]
     marks: ['ok: run\.exitCode === 0, out: run\.stdout\.trim\(\)']
     owners: [cli/src/shared/git.ts]
+    known:
+      cli/src/core/release/back-merge.ts: reads a worktree run of the per-repository worktree turn (worktreeGit) as an outcome; gitOutcome runs git itself and takes no turn
   - id: git-merge-or-abort
     summary: merge a ref, and on a conflict collect the files and abort the merge
     scope: [cli/src]
@@ -25,8 +27,6 @@ capabilities:
     owners: [cli/src/core/worktree/worktree-remove.ts, cli/src/core/landing/land.ts]
     known:
       cli/src/core/release/back-merge.ts: removes its scratch worktree raw; call land.ts removeWorktreeFolder
-      cli/src/core/release/cut.ts: removes its scratch worktree raw; call land.ts removeWorktreeFolder
-      cli/src/core/testing/clean-verify.ts: removes its scratch worktree raw; call land.ts removeWorktreeFolder
   - id: local-registry-publish
     summary: npm publish of a packed tarball to the local registry, read back before it counts
     scope: [cli/src]

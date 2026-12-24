@@ -5,6 +5,7 @@ import { isOutOfMemory } from "./lane-state.js"
 import { cacheLaneInstall, followsBase, sharedInstall } from "../dependencies/shared-install.js"
 import { withSlot } from "../resources/slots.js"
 import type { loadSlotRules } from "../resources/slots.js"
+import { healWorktreeHooks } from "../worktree/worktree.js"
 
 /**
  * The install of a worktree of an app before it is checked or pushed (contexts/authority/lanes.md "The install of a fresh lane is shared"): under an `npm`
@@ -34,7 +35,7 @@ export interface InstallWorktree {
 /** Installs `root`; refuses LANE_GATE_INSTALL with the tail of a failed `npm ci`. */
 export const installWorktree = async (given: InstallWorktree): Promise<InstallSource> => {
     const { root, holder, slots, rules, wait, say } = given
-    return withSlot(slots, rules, "npm", holder, { waitSeconds: wait, say }, async (taken) => {
+    const source = await withSlot(slots, rules, "npm", holder, { waitSeconds: wait, say }, async (taken) => {
         const runScript = async (script: string): Promise<boolean> => (await withHeavySlot("install", `${holder}: npm run ${script}`, root, {}, (held) => captureNpm(["run", script, "--ignore-scripts", "--silent"], root, held.options))).exitCode === 0
         if (given.force) say("--install: npm ci, no shared install")
         else {
@@ -52,4 +53,7 @@ export const installWorktree = async (given: InstallWorktree): Promise<InstallSo
         if (!given.force && followsBase(root, given.ref)) say(await cacheLaneInstall(root, slots))
         return "npm ci"
     })
+    // The install writes the hooks folder when the app has a prepare script; a tree still without it gets it here, since git would skip every hook in silence.
+    await healWorktreeHooks(root, root).catch((error: unknown) => { say(`the hooks were not written: ${error instanceof Error ? error.message : String(error)}`) })
+    return source
 }

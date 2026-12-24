@@ -1,6 +1,6 @@
 import type { EntityManager } from "typeorm"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
-import type { QueueOptions } from "./queue.options"
+import type { QueueLocation, QueueOptions } from "./queue.options"
 import type { QueueOutbox, QueueRedelivery, QueueWorkerRegistry } from "./queue.port"
 import type { QueueFactory, QueueTransport } from "./queue-transport.port"
 
@@ -27,6 +27,9 @@ export const QUEUE_FACTORY: unique symbol = Symbol("platform.queue.factory")
 
 /** Injects the options of the queues. Parameter type: QueueOptions. */
 export const InjectQueueOptions = (): TypedParameterDecorator<QueueOptions> => injector<QueueOptions>(QUEUE_OPTIONS)
+
+/** Injects where the queue outbox is, known to both registrations. Parameter type: QueueLocation. */
+export const InjectQueueLocation = (): TypedParameterDecorator<QueueLocation> => injector<QueueLocation>(QUEUE_OPTIONS)
 
 /** Injects the QueueOutbox port. Parameter type: QueueOutbox. */
 export const InjectQueueOutbox = (): TypedParameterDecorator<QueueOutbox> => injector<QueueOutbox>(QUEUE_OUTBOX)

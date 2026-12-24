@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.26 - 2026-12-24
+
+- Changed: built and tested against @starci/hfs 6.18.78; no rule changes.
+
 ## 3.28.25 - 2026-12-22
 
 - Distinguish numeric enum tags from secret values when a member name ends in Token.

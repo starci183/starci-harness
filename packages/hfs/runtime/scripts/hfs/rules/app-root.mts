@@ -30,6 +30,7 @@ import { testTopologyFindings } from './test-topology.mjs';
 import { testInfraPlacementFindings } from './test-infra-placement.mjs';
 import { databaseFunctionFindings } from './database-functions.mjs';
 import { workerStartFindings } from './worker-start.mjs';
+import { cliFailureFindings } from './cli-failure.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTypescript } from '../../lib/package-at.mjs';
@@ -60,6 +61,7 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, ph
     ...(be ? kindFindings({ files: all, repo, repoRoot }) : []),
     ...(be ? crossDatabaseSqlFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     ...(be ? databaseFunctionFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
+    ...(be ? cliFailureFindings({ repoRoot, files: all, repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     ...(be ? workerStartFindings({ repoRoot, files: all, repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     ...(be ? testInfraPlacementFindings({ repoRoot, files: all }) : []),
     ...(be && fe ? feContractFindings({ repoRoot, files: all }) : []),

@@ -13,7 +13,7 @@ Features under `be/src/features/*` stay single-purpose Lego blocks grouped by tr
 with an explicit `transports: [...]` list for custom 24/7 Lego assembly:
 
 - **`kind: "api"`** (`be/apps/<api-app>`): serves request/response and push doors only (HTTP, GraphQL, Webhooks,
-  Realtime). It writes queue outbox rows (`QueueModule.register({ isGlobal: true, outboxOnly: true })`) and never composes
+  Realtime). It writes queue outbox rows (`QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`) and never composes
   BullMQ processors or workers (`features/jobs/*`), outbox relays, BullMQ schedulers, message consumers, reactors, sagas,
   or background timers.
 - **`kind: "worker"`** (`be/apps/<worker-app>`): the dedicated background queue and message daemon required in split

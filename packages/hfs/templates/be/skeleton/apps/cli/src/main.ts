@@ -3,7 +3,7 @@ import { CommandFactory } from "nest-commander"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
 import { SystemIds } from "@modules/platform/ids"
-import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { createCommandFailureHandler, createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { readCliEnv } from "./cli.env"
 import { createCliAppOptions } from "./cli.options"
@@ -17,6 +17,7 @@ const bootstrap = async (): Promise<void> => {
             logger.error(LoggingLogEvent.StartupFailed, error, { service: "cli" })
             process.exit(1)
         },
+        serviceErrorHandler: createCommandFailureHandler(logger),
     })
 }
 

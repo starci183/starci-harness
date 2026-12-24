@@ -17,6 +17,7 @@ import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
 import { publishDev } from "../deps/publish-dev.js"
 import { requestDevSync } from "./sync-runner.js"
+import { worktreeGit } from "../worktree/worktree-turn.js"
 
 /**
  * `starci dev promote`: dev takes the integration branch its lanes land into (contexts/project/branches.md PROJECT-BRANCH-4), only when the owner asks.
@@ -70,7 +71,7 @@ export const inAppWorktree = async <T>(given: { readonly repo: string; readonly 
     const rules = loadSlotRules()
     const slots = slotRoot(lanes, rules)
     const tree = join(lanes, `_${holder}`)
-    const added = await captureGit(["worktree", "add", "--detach", tree, sha], repo)
+    const added = await worktreeGit(repo, ["add", "--detach", tree, sha])
     if (added.exitCode !== 0) throw new Refusal(`${label}_WORKTREE`, `git worktree add ${tree}: ${added.stderr.trim()}`)
     try {
         await installWorktree({ root: tree, holder, slots, rules, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })

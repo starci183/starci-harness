@@ -2,6 +2,7 @@ import { isRecord } from "@starci/common"
 import type { ErrorParams } from "@starci/common"
 import { AckPolicy, StorageType, StringCodec, connect as natsConnect } from "nats"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
+import { endProcess } from "../end-process.ts"
 import { assertValidTopic } from "../events.ts"
 import { natsDurableName } from "./nats-durable-name.ts"
 import type { DomainEventEnvelope, MessageDelivery, MessageSubscription, MessageTransportAdapter } from "../types.ts"
@@ -51,7 +52,7 @@ export interface NatsJetStreamAdapterOptions {
     readonly onError?: ((error: unknown) => void) | undefined
     /**
      * Called once when the transport can deliver nothing more in this process: the connection closed for good, or a consumer ended, without `close()` or
-     * `unsubscribe()`. The app ends the process or stops being ready; `BusModule` ends the process by default.
+     * `unsubscribe()`. Without it the adapter logs the reason and ends the process; an app that gives its own must stop reporting itself ready.
      */
     readonly onClosed?: ((error: BusError) => void) | undefined
 }
@@ -132,7 +133,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     readonly #stream: string
     readonly #connectFn: NatsConnectFn
     readonly #onError: ((error: unknown) => void) | undefined
-    readonly #onClosed: ((error: BusError) => void) | undefined
+    readonly #onClosed: (error: BusError) => void
     #lost = false
     #connection: NatsConnectionLike | null = null
     #jetstream: NatsJetStreamLike | null = null
@@ -149,7 +150,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
         this.#stream = options.stream ?? DEFAULT_STREAM
         this.#connectFn = options.connectFn ?? defaultConnectFn
         this.#onError = options.onError
-        this.#onClosed = options.onClosed
+        this.#onClosed = options.onClosed ?? endProcess
     }
 
     /** Configured NATS JetStream stream name. */
@@ -246,7 +247,7 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     #reportLost(params: ErrorParams, cause: unknown): void {
         if (this.#lost) return
         this.#lost = true
-        this.#onClosed?.(new BusError(BUS_ERROR_CODES.TransportClosed, { params, cause }))
+        this.#onClosed(new BusError(BUS_ERROR_CODES.TransportClosed, { params, cause }))
     }
 
     #requireJetStream(): NatsJetStreamLike {

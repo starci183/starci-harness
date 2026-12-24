@@ -4,16 +4,14 @@ import { InjectClock, type Clock } from "@modules/platform/clock"
 import { callDbFunction } from "@modules/platform/database"
 import { databaseRetention } from "@modules/platform/queue"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
-import { InjectJobsManagers } from "./jobs.decorators"
+import { InjectJobsLocation, InjectJobsManagers } from "./jobs.decorators"
+import type { JobsLocation } from "./jobs.options"
 
 /** Maximum completed jobs deleted in one database batch. */
 export const JOBS_PRUNE_BATCH = 2000
 
 /** Upper bound on batches per invocation so a single run always terminates in bounded time. */
 const MAX_PRUNE_BATCHES = 100
-
-/** Database schema that owns `job_prune_by_kind`. */
-const JOBS_SCHEMA = "public"
 
 /** One row returned by `job_prune_by_kind` (bigint arrives as text). */
 interface PruneBatchRecord {
@@ -43,6 +41,7 @@ export class JobPruneService {
     constructor(
         @InjectJobsManagers() private readonly managers: ReadonlyArray<EntityManager>,
         @InjectClock() private readonly clock: Clock,
+        @InjectJobsLocation() private readonly location: JobsLocation,
     ) {}
 
     /** Runs `job_prune_by_kind` in bounded batches until a batch deletes fewer than `JOBS_PRUNE_BATCH` jobs or `maxBatches` is reached. */
@@ -54,7 +53,7 @@ export class JobPruneService {
         let effectRows = 0
         let batches = 0
         for (let pass = 0; pass < maxBatches; pass += 1) {
-            const [row] = await callDbFunction<PruneBatchRecord>(manager, `${JOBS_SCHEMA}.job_prune_by_kind`, [
+            const [row] = await callDbFunction<PruneBatchRecord>(manager, `${this.location.schema}.job_prune_by_kind`, [
                 now,
                 JOBS_PRUNE_BATCH,
                 databaseRetention,
