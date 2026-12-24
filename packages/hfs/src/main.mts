@@ -316,7 +316,8 @@ const VERB_USAGE: Record<string, string[]> = {
     // The dev actions of a docker-compose environment (stack/local-cli.mts); prepare, status and verify above answer them too.
     'starci app stack cutover [--json]',
     'starci app stack doctor --env <env> [--json]',
-    'starci app stack up --env <env> [--execute] [--timeout <seconds>] [--only <service>] [--json]',
+    'starci app stack up --env <env> [--execute] [--timeout <seconds>] [--only <service>] [--with <process>[,<process>]] [--watch] [--json]',
+    'starci app stack restart --env <env> --process <name>[,<name>] [--execute] [--timeout <seconds>] [--watch] [--json]',
     'starci app stack down --env <env> [--execute] [--json]',
     'starci app stack logs --env <env> --service <name> [--lines <n>] [--json]',
   ],

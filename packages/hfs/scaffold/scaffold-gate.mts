@@ -14,12 +14,12 @@ export class ScaffoldRefusal extends Error {
 
 /**
  * The refusal of a pattern noun whose topic carries an `adapter` (R212) and no templates in this package: generating the topic's
- * general file tree would write paths its adapter does not have. The pattern is written by hand on the topic's declared adapter until
+ * general file tree would write paths its adapter does not have. The pattern is written by hand, from the truths of its topic, until
  * the package carries its templates.
  */
 export class AdapterRefusal extends ScaffoldRefusal {
   constructor(command: string, topics: readonly string[]) {
-    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write it by hand on the adapter the topic declares (knowledge/patterns/be/${topics[0]}.yaml adapter)`);
+    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write its files by hand, as contexts/code/be/${topics[0]}/ says`);
     this.name = 'AdapterRefusal';
   }
 }

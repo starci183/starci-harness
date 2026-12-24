@@ -176,7 +176,7 @@ test(`the audit block is part of the screen.yaml schema; what the rounds found i
 test(`the three content lenses (business, hand-composed, tech-leak): a round carries all ten; a round from before them carries the seven core ones`, () => {
   assert.deepEqual([...CONTENT_LENSES], ['business', 'hand-composed', 'tech-leak']);
   assert.equal(LENSES.length, CORE_LENSES.length + CONTENT_LENSES.length);
-  for (const lens of CONTENT_LENSES) assert.match(LENS_MEANING[lens], /content\.md|contexts\/ui\/pick/);
+  for (const lens of CONTENT_LENSES) assert.match(LENS_MEANING[lens], /contexts\/ui\/(?:words|pick)/);
   const doc = (rounds: unknown[]) => parseScreen(screen({ audit: { builder: { agent: 'Lane-A' }, auditor: { agent: 'lane-b' }, rounds, escalate: null } }), 'customers/list').audit;
   const legacy = (n: number) => ({ n, at: '2026-11-19T12:00:00Z', lenses: Object.fromEntries(Object.entries(round(n).lenses).filter(([lens]) => !(CONTENT_LENSES as readonly string[]).includes(lens))) });
   assert.deepEqual(doc([legacy(1), legacy(2)]), [], 'a round from before the content lenses stays valid');

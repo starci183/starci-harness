@@ -9,13 +9,12 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const topic = parseYaml(fs.readFileSync(path.join(root, 'runtime/knowledge/patterns/be/realtime.yaml'), 'utf8'));
-interface ConfigEntry { path: string; spec: string; template: string }
+interface ConfigEntry { path: string; template: string }
 // reason: `topic` is parsed YAML (parseYaml returns any); the entry is typed on the way out.
 const config: ConfigEntry = topic.files.find((entry: ConfigEntry) => entry.path === 'src/modules/platform/realtime/realtime-config.mapper.ts');
 
 test('realtime config uses the logic-role mapper name in the knowledge and template', () => {
   assert.ok(config);
-  assert.equal(config.spec, 'src/modules/platform/realtime/realtime-config.mapper.spec.ts');
   assert.equal(path.basename(config.template), 'realtime-config.mapper.ts.tpl');
   assert.ok(fs.existsSync(path.join(root, 'templates/be/patterns', config.template)));
 });

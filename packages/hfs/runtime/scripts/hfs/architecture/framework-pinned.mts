@@ -1,5 +1,5 @@
 // framework-pinned.mts - the Next.js files that only load from a source root (the directory holding
-// app/). Authored once in knowledge/patterns/fe/folder.yaml FE-FOLDER-1 (frameworkPinnedRootFiles), never
+// app/). Listed in knowledge/patterns/fe/folder.yaml (frameworkPinnedRootFiles), never
 // hard-coded here. Read by the architecture
 // check (FE_SOURCE_LAYOUT_INVALID).
 //
@@ -21,16 +21,15 @@ function unavailable(file: string, detail: string): Error {
 function load(file: string): { files: Set<string> } {
   const cached = cache.get(file);
   if (cached) return cached;
-  // reason: parsed-YAML boundary; the rule row is validated field by field below.
-  let rule;
+  // reason: parsed-YAML boundary; the list is validated below.
+  let list;
   try {
-    rule = parseYaml(fs.readFileSync(file, 'utf8'))?.rules?.find((item: { id?: unknown } | null) => item?.id === 'FE-FOLDER-1');
+    list = parseYaml(fs.readFileSync(file, 'utf8'))?.frameworkPinnedRootFiles;
   } catch (error) {
     throw unavailable(file, `cannot be read (${(error as { message?: unknown }).message ?? error}).`);
   }
-  const list = rule?.frameworkPinnedRootFiles;
   if (!Array.isArray(list) || !list.length || list.some((name: unknown) => typeof name !== 'string' || !EXACT_NAME.test(name as string))) {
-    throw unavailable(file, 'FE-FOLDER-1 frameworkPinnedRootFiles must be a nonempty list of exact file names.');
+    throw unavailable(file, 'frameworkPinnedRootFiles must be a nonempty list of exact file names.');
   }
   const loaded = { files: new Set(list) };
   if (file === FRAMEWORK_PINNED_KNOWLEDGE) cache.set(file, loaded);
