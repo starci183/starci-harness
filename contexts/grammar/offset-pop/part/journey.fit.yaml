@@ -1,4 +1,4 @@
 ask: What does a `Journey` do when its stops do not fit?
 rows:
-  - { when: a road of more than seven stops, then: "it scrolls in its own box, to the current one" }
-  - { when: a strip too narrow for its stops, then: "it shows the pawn, the current name and the count" }
+  - { when: "a `strip` too narrow for its stops, however many", then: "it shows the pawn, the current name and the count" }
+  - { when: a `road` of more than seven stops, then: "it scrolls in its own box, to the current one" }

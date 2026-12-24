@@ -1,8 +1,8 @@
 ask: How wide does a region of a Core page stand?
 rows:
-  - { when: "rows, facts, fields", then: "`measure=\"reading\"`" }
-  - { when: "a table, a board, a chart, key figures, cards", then: the default }
   - when: a page with both
     then: the default when the table or the figures are its main job, `reading` when they only support one object, as the invoices of a plan do
   - when: a short list under a wide table
     then: wide when its rows carry a value worth reading across; else it is a `DescriptionList`, whose value stands beside its name
+  - { when: "rows, facts, fields", then: "`measure=\"reading\"`" }
+  - { when: "a table, a board, a chart, key figures, cards", then: the default }

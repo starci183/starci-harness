@@ -1,8 +1,8 @@
 ask: What does each place of a part look like on Offset Pop?
 rows:
-  - { when: "`open`", then: "one thing: a ticket, a sentence and its big button, or one list; never a second region of the same weight" }
   - { when: "`open`, urgent", then: "the whole screen says it: what happened as the title, the pawn fallen on that stop, what is safe, one button" }
   - { when: "`open`, many records", then: "rows of a name and one line, the whole row pressed; no table, no column, no filter bar, a search field when the list is long" }
+  - { when: "`open`, anything else", then: "one thing: a ticket, a sentence and its big button, or one list; never a second region of the same weight" }
   - { when: "`setting`", then: "a row that opens its own screen, or a `Switch` on the row" }
   - { when: "`accordion`", then: "not used: what is not worth a row is another screen, or is left out" }
   - { when: "`dialog`", then: "a yes or no, never a form" }

@@ -1,8 +1,8 @@
 ask: How does a zone for files look?
 rows:
-  - { when: empty, then: a quiet field with a 2px dashed edge; the wide `Dropzone` has its title and a grey pick button on one line }
   - { when: files over it, then: a solid ink edge on `--default` }
   - { when: failed or refused, then: a danger edge; the wide zone also a faint danger ground }
   - { when: the picture is in, then: a solid hairline }
+  - { when: empty, then: a quiet field with a 2px dashed edge; the wide `Dropzone` has its title and a grey pick button on one line }
   - { when: the rows of files under it, then: "bare: an extension badge on `--default`, the name in full, an ink bar and the percent or \"done\"" }
 see: [upload.choose.role]

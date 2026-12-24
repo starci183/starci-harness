@@ -1,7 +1,6 @@
 ask: How is a `Switch` drawn?
-answer: A white thumb on a pill track.
+answer: >-
+  A white thumb on a pill track: solid accent when on; when off `--default`, a step darker on a grey box, so the track keeps its shape.
 rows:
-  - { when: "off", then: "`--default`, a step darker on a grey box, so the track keeps its shape" }
-  - { when: "on", then: solid accent }
   - { when: "`kind=\"compact\"`", then: "the small track of HeroUI, `sm`" }
   - { when: a `toggle` without glyphs, then: "the middle track, `md`; with glyphs, the large one" }
