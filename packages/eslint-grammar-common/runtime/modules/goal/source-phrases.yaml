@@ -79,8 +79,7 @@ phrases:
     form: ['chỉnh sửa', 'tạo mới', 'cài đặt', 'đăng nhập']
     dashboard: ['tổng quan', 'trang chủ']
 
-  # scripts/work/grammar-proposal.mjs MD_FIELDS - the section markers of a
-  # markdown grammar proposal in either language.
+  # The section markers of a markdown grammar proposal in either language.
   proposal:
     gap: ['không có', 'thiếu']
     anatomy: ['giải phẫu']

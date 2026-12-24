@@ -115,7 +115,7 @@ items:
     title: each fe app builds with its own env
     requires: "the build job builds every fe app with that app's own public build values (static NEXT_PUBLIC_* from the declaration), never a shared env"
     covers: [app-ci]
-    by: [render packages/hfs/sync/ci-commands.mjs, R300 FE_PUBLIC_BUILD_ARG_MISSING]
+    by: [render packages/hfs/managed/ci-commands.mjs, R300 FE_PUBLIC_BUILD_ARG_MISSING]
   - id: required-providers
     title: Codecov and Sonar are required, nothing continues on error
     requires: "no step or job sets continue-on-error; a Codecov upload sets fail_ci_if_error: true; no Codecov or Sonar step has an availability probe or an `if` that reads a secret, CODECOV_TOKEN or SONAR_TOKEN (the sonar job refuses a missing token with its own failing step); a red step is red"
@@ -142,7 +142,7 @@ items:
     title: the rendered CI is prettier's output
     requires: "every rendered managed workflow is byte-identical to prettier's output with the canon config"
     covers: [app-ci]
-    by: [self-check rendered-prettier, render packages/hfs/sync]
+    by: [self-check rendered-prettier, render packages/hfs/managed]
   - id: context-validity
     title: expressions use only the contexts available at their key
     requires: "GitHub Actions expressions read only contexts available at their workflow key"

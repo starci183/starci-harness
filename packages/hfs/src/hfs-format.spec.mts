@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
-import { formatFindings, loadPrettier } from '../sync/format.mjs';
+import { formatFindings, loadPrettier } from '../managed/format.mjs';
 
 const CODE = 'HFS_FORMAT';
 const prettierRoot = path.dirname(createRequire(import.meta.url).resolve('prettier/package.json'));

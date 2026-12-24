@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderTargets } from '../sync/index.mjs';
-import type { AppSourceFacts, Presets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { AppSourceFacts, Presets } from '../managed/index.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { globExpression } from '../runtime/scripts/lib/glob.mjs';
 

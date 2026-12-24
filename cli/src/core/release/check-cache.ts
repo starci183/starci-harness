@@ -34,7 +34,6 @@ export const CACHED_STEPS = {
     build: "build",
     typecheck: "types",
     declarations: "declarations",
-    bundles: "bundles",
     lint: "lint",
     test: "test",
 } as const
@@ -505,11 +504,10 @@ export const readRunVerdict = async (root: string, run: VerifyRun): Promise<stri
     }
 }
 
-/** The cached steps CI's `package (...)` job runs on a package, by its npm scripts: its build and the declarations check, its `npm test`, its `bundles:check`. Pure. */
+/** The cached steps CI's `package (...)` job runs on a package, by its npm scripts: its build and the declarations check, its `npm test`. Pure. */
 export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => [
     ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
     ...(scripts.test === undefined ? [] : (["test"] as const)),
-    ...(scripts["bundles:check"] === undefined ? [] : (["bundles"] as const)),
 ]
 
 /** What CI may reuse: per package of the plan, whether every step its job runs has a green record at the trusted base; and the forged records of the commit. */

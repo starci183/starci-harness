@@ -1,6 +1,6 @@
 // proves: HFS_WORK_AGENT_DATA
 // The managed .gitignore block admits every Work file the slots of .starcistacks/ list and refuses agent output beside it, so the commit hook's hygiene
-// (sync/hygiene.mts) never refuses a file `starci app check` accepts, and refuses what it does not. Live failure: the writing rules of StarCi Next were a declared
+// (managed/hygiene.mts) never refuses a file `starci app check` accepts, and refuses what it does not. Live failure: the writing rules of StarCi Next were a declared
 // slot while the ignore file still refused them, so every commit of one was rejected.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
-import { hygieneFindings, judge } from '../sync/hygiene.mjs';
+import { hygieneFindings, judge } from '../managed/hygiene.mjs';
 
 const template = fs.readFileSync(path.join(import.meta.dirname, '..', 'templates', 'app', 'gitignore'), 'utf8').split('\n').filter((line) => !line.includes('{{')).join('\n');
 const ADMITTED = ['master-plan.yaml', 'brand/brand.md', 'brand/index.yaml', 'brand/assets/direction/list.html', 'concepts/README.md', 'concepts/orders.md', 'concepts/index.yaml', 'concepts/orders/index.yaml',

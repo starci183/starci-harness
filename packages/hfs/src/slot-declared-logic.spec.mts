@@ -12,7 +12,7 @@ import { coverageScope, isMeasured, jestCoverage, sonarCoverageExclusions, witho
 import { slotLogicProblems } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { coverageBelowReport } from '../runtime/scripts/hfs/rules/coverage-below.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { jestCoverageSource } from '../sync/index.mjs';
+import { jestCoverageSource } from '../managed/index.mjs';
 import { APP, cleanup, gitAdd, installTypeScript, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 
 const manifest = loadSlotManifest();

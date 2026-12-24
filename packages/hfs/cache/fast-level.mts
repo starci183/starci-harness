@@ -18,7 +18,7 @@ import { createJestEnvironment, type JestEnvironment } from './test-family.mjs';
 import type { FamilyId } from './types.mjs';
 import { PACKAGES, eslintRepository, hasPackagesLint, lintScopeOf, runLinter, type LinterRunner } from '../lint/run.mjs';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { stylelintFindings } from '../report/stylelint-findings.mjs';
+import { stylelintFindings } from '../lint/stylelint-findings.mjs';
 
 /** The levels of `app check`: `full` (the default, every gate, the main cut and the release verbs) and `dev` (the fast level of a landing on dev). */
 export const CHECK_LEVELS = ['full', 'dev'] as const;

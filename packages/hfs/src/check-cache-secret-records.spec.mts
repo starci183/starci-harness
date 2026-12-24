@@ -11,7 +11,7 @@ import { safeSecretRecords } from '../cache/secret-records.mjs';
 import { parseRecords } from '../cache/jsonl.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
 import { messageDigest, SECRETS_CACHE_FILE, secretRecordFaults } from '../runtime/scripts/lib/secret-records.mjs';
-import { hygieneFindings, judge } from '../sync/hygiene.mjs';
+import { hygieneFindings, judge } from '../managed/hygiene.mjs';
 import { appRepo, FAKE_KEY, FILES, runPass, write } from './check-cache-structure-support.mjs';
 
 const CACHE_SECRETS = '.starcistacks/cache/check/secrets';

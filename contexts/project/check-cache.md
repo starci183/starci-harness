@@ -170,7 +170,7 @@ state and stay out of git; `.starcistacks/cache/` holds results only. The journa
 The managed `.github/workflows/cache-verify.yml` (slot `app.ci-cache-verify`) proves the trust every CI run and the release check put in the committed cache. It is
 sharded the way `ci.yml` is, so it fits the CI time of a large app: a matrix of jobs, one per family the cache holds records of (`hfs`, `secrets`, `format`, `db`,
 `wiring`, `types`, `test`, `build`) and the `lint` family once per side (`be`, `fe`, `packages`), each running
-`starci app check --env prod --fresh --gate <family> [--side <side>]` (`ciVerifyShards` of `packages/hfs/sync/ci-commands.mts`, the sides the lint matrix of `ci.yml` names). A job
+`starci app check --env prod --fresh --gate <family> [--side <side>]` (`ciVerifyShards` of `packages/hfs/managed/ci-commands.mts`, the sides the lint matrix of `ci.yml` names). A job
 recomputes its family from scratch and fails when the committed records are not the ones it produced (the job asserts that
 `git status` shows the cache folder unchanged; `app check` itself reports the difference as the info finding `HFS_CHECK_CACHE_UNWARMED`); the `verdict` job is green only when every shard is. A job's timeout is `timeoutVerify`, the largest of the lint, test and build
 timeouts of `ci.jobs`. The audit and the Sonar scan keep no record and are not shards. The unit run is one job (`--gate test --fresh`): its records and its coverage threshold are

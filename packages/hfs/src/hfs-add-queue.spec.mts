@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { addKind } from '../scaffold/add.mjs';

@@ -16,9 +16,9 @@ import { allChildren, completedNode, isHostHeld, isMeasured, isNodeExecutionRefu
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
-import { STYLE_GLOB } from '../sync/index.mjs';
-import { eslintBudgetMinutes } from '../sync/ci-commands.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { STYLE_GLOB } from '../managed/index.mjs';
+import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
+import { byCodeUnit } from './order.mjs';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';

@@ -15,7 +15,7 @@
 //     tracks it (an untracked target is generated during the build); a copied tsconfig's relative `extends` and `references` are copied. Test files (`*.spec.*`,
 //     `*.test.*`, a `tests`, `test` or `__tests__` folder) are no part of an image build and are not read;
 //   - the canon root inputs: an image that builds a workspace copies hfs.json (the root a package reads a shared folder from) and statics/brand when the repository
-//     holds it (R187; the scaffold writes both into every image, sync/index.mts `imageFiles`).
+//     holds it (R187; the scaffold writes both into every image, managed/index.mts `imageFiles`).
 // Every tracked Dockerfile is judged with the app root as its build context, as the images workflow builds it. The imports are read with TypeScript's own
 // pre-processor and a tsconfig as TypeScript resolves it (monorepo.mts does the same), never by a regular expression.
 import { isBuiltin } from 'node:module';

@@ -155,7 +155,7 @@ the authority, not this page.
   Secret and the app's Secrets are made on the cluster by the owner (a `deploy.k3s.secrets` entry would open more members with the same key, so an
   environment that keeps its Secrets owner-made declares none). The runner must reach `VPS_HOST:VPS_PORT` over SSH (ci.runner decides where the jobs
   run). Owners: R294, R251 (`HFS_DEPLOY_WORKFLOW`), ci-standard (`deploy-` jobs call stack-deploy.yml or k3s-deploy.yml),
-  [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts).
+  [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`managed/stack-images.mts`](../../packages/hfs/managed/stack-images.mts).
 - **A chart's migration Job adopts a hand-built database.** A chart's migration hook runs the ops `cli` image (`<project>/cli`, built from `be/apps/cli`): `starci app db adopt
   --database <name> --db-url-env <N>_DB_URL --if-pending --execute`, then `starci app db migrate --database <name> --db-url-env <N>_DB_URL --execute`, with
   `STARCI_DB_ARMED=1`. A database whose chain was applied by hand (psql) has tables and no ledger; it declares
@@ -215,13 +215,13 @@ the authority, not this page.
   and the generated `images.yml` builds and publishes it to the registry above on every push and release tag like db and storage, without any `deploy.images`
   entry naming it (one may: R399 reads a listed name as a stack image). R294 refuses a malformed, duplicated, `db`, `storage` or side-app name and a missing
   Dockerfile (`STACKS_IMAGE_JOB_INVALID`). Owners: [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts)
-  (`normalizeImageJobs`), [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts), slot `app.ci-images`.
+  (`normalizeImageJobs`), [`managed/stack-images.mts`](../../packages/hfs/managed/stack-images.mts), slot `app.ci-images`.
 - One app may publish several images: a `deploy.images` entry takes its own published name `image` (default its app), so the app's Dockerfile is built
   once per name with that entry's `buildArgs` (an app: `admin` built with `NEXT_PUBLIC_ADMIN_MODE=saas` for customers, `admin-control` with
   `NEXT_PUBLIC_ADMIN_MODE=control` for its own `control` stack). images.yml gets one matrix entry per name, `stack build-args --image <name>` prints
   its values, and the repository is `<host>/<namespace>/<image>`. R294 refuses an `image` equal to its app or to another image's app, and two services
   that publish one name with different build values. Owners: [`stack-deploy-config.mts`](../../packages/hfs/runtime/scripts/hfs/stack-deploy-config.mts),
-  [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts).
+  [`managed/stack-images.mts`](../../packages/hfs/managed/stack-images.mts).
 - A release tag also publishes the app's Helm charts: the top-level `images.charts` lists `{path: charts/<name>, repository: oci://<host>/<namespace>/...}`,
   and the `chart` job of images.yml (after the images) packages each at the tag version (`helm package --version <v> --app-version <v>`, whatever
   Chart.yaml says), logs in with `images.registry.pushSecret` and runs `helm push`. Per-project images and charts go to the project's own registry

@@ -13,7 +13,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { bypassesIn } from '../runtime/scripts/lib/bypass-markers.mjs';
 import { bypassMarkerFindings } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
-import { judge as hygieneJudge, runWorkHygiene } from '../sync/hygiene.mjs';
+import { judge as hygieneJudge, runWorkHygiene } from '../managed/hygiene.mjs';
 import { FORBIDDEN, LOOKALIKES } from './fixtures/loosening/forms.mjs';
 import { FORBIDDEN_INDEX, LOOKALIKES_INDEX } from './fixtures/bypass-index.mjs';
 

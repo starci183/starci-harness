@@ -8,7 +8,7 @@ import { found, readText } from './read.mjs';
 import { databasesOf } from '../databases.mjs';
 import { loadSlotManifest } from '../slots.mjs';
 import { isActiveMigration } from './database-constants.mjs';
-import { byCodeUnit } from '../../../../report/order.mjs';
+import { byCodeUnit } from '../../../../lint/order.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
 
 export const DB_FUNCTION_MISSING = 'DB_FUNCTION_MISSING';

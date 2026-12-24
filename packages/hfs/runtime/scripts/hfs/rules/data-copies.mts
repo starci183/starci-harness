@@ -1,6 +1,6 @@
 // data-copies.mts - R400: data lives in seed copies, never in code (contexts/project/data.md PROJECT-STACKS-13). One judgement, two gates:
 //   - the hfs check of `starci app check`, at the root of an app (a code project): dataBoundaryFindings over the tracked tree;
-//   - the commit hook's hygiene guard (`starci app check --staged`, sync/hygiene.mts) over any repository: a COPY REPOSITORY is judged by
+//   - the commit hook's hygiene guard (`starci app check --staged`, managed/hygiene.mts) over any repository: a COPY REPOSITORY is judged by
 //     dataCopyFindings, any other repository by dataInCodeFindings.
 // A copy repository is a repository whose root holds no hfs.json and whose root manifest.json carries `schema: "starci/data-manifest"`:
 // the manifest the driver wrote is the declaration, so no second file states it. A code project (hfs.json) is never one, whatever it tracks.

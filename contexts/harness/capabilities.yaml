@@ -53,7 +53,7 @@ capabilities:
     owners: []
   - id: app-lint
     summary: linting an app, which only its own `starci app check` (the lint family) does
-    scope: [packages/hfs/templates, packages/hfs/sync, packages/hfs/stack, packages/hfs/release]
+    scope: [packages/hfs/templates, packages/hfs/managed, packages/hfs/stack, packages/hfs/release]
     marks: ['(?:npx (?:--no-install )?|npm exec -- )eslint\b']
     owners: []
     known:

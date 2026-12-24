@@ -151,7 +151,7 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
 }
 
 /**
- * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/kubernetes`, `@starci/swarm`, ...):
+ * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/bus`, ...):
  * jest's CommonJS runtime cannot load them, so their files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as
  * node_modules. There is no list to keep: the packages are found from the install, by what each one's own package.json says (`isEsmOnly`), so a new package of ours
  * or a third party's is compiled the day it is installed.

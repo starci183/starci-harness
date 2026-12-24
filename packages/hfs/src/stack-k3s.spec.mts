@@ -17,7 +17,7 @@ import { stackContext } from '../stack/context.mjs';
 import { deployK3s, generatedValues, imageReferences, installScript, manifests, renderK3s, rollbackK3s, statusK3s, verifyK3s } from '../stack/k3s.mjs';
 import { filesBelow, packBase64 } from '../stack/k3s-pack.mjs';
 import { stackMain } from '../stack/cli.mjs';
-import { readDeclaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
+import { readDeclaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
 import type { Runner } from '../stack/remote.mjs';
 
 const REGISTRY = { host: 'registry.nivo.vn', namespace: 'nivo', pushSecret: { username: 'REGISTRY_USERNAME', password: 'REGISTRY_PASSWORD' }, pullSecret: { name: 'nivo-registry', member: 'registry', usernameKey: 'REGISTRY_PULL_USER', passwordKey: 'REGISTRY_PULL_TOKEN' } };

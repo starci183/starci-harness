@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { stacksRuntimeFindings } from '../runtime/scripts/hfs/rules/stacks-runtime.mjs';
 import { checkApplicationStacks, trackedStacksGateFindings } from '../runtime/scripts/hfs/stacks-gate.mjs';
 import { applicationStackFindings } from '../runtime/scripts/hfs/starcistacks-runtime.mjs';
-import { checkStarciStacks } from '../runtime/scripts/gates/starcistacks.mjs';
 import { DECLARATION_SCHEMA } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { SwarmFixture } from './helpers/swarm-stack-fixture.mjs';
 import { swarmFixture, swarmService } from './helpers/swarm-stack-fixture.mjs';
@@ -30,7 +29,6 @@ test('the application stack gates require the exact unversioned declaration id',
     const rejected = schema !== DECLARATION_SCHEMA;
     const result = checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app', deploymentModelFile: fixture.modelFile });
     assert.equal(result.errors.some(item => item.code === 'schema-invalid'), rejected, String(schema));
-    assert.equal(checkStarciStacks(fixture.root).findings.some(item => item.code === 'STACKS_DECLARATION_INVALID'), rejected, String(schema));
   }
 });
 
@@ -41,7 +39,6 @@ test(`${code}: accepts pinned Swarm runtime through the app and stack gates`, t 
   assert.deepEqual(checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors.filter(item => item.code === code), []);
   assert.deepEqual(trackedStacksGateFindings(runtimeContext(fixture)).filter(item => item.code === code), []);
-  assert.deepEqual(checkStarciStacks(fixture.root).findings.filter(item => item.code === code), []);
 });
 
 test(`${code}: rejects an unpinned Swarm image through the app and stack gates`, t => {
@@ -53,7 +50,6 @@ test(`${code}: rejects an unpinned Swarm image through the app and stack gates`,
   assert.ok(checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors.some(item => item.code === code));
   assert.ok(trackedStacksGateFindings(runtimeContext(fixture)).some(item => item.code === code));
-  assert.ok(checkStarciStacks(fixture.root).findings.some(item => item.code === code));
 });
 
 function developmentFixture(t: TestContext, runtime: string) {

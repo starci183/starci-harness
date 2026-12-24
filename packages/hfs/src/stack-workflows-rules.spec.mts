@@ -12,8 +12,8 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { deployScanFindings } from '../runtime/scripts/hfs/rules/deploy-scan.mjs';
 import { isDockerfile } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { imageFiles, renderTargets, type ResolvedApp } from '../sync/index.mjs';
-import type { DeclaredStack } from '../sync/stack-images.mjs';
+import { imageFiles, renderTargets, type ResolvedApp } from '../managed/index.mjs';
+import type { DeclaredStack } from '../managed/stack-images.mjs';
 import { APP, PRESETS, cleanup, gitAdd, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 
 // reason: the stub carries only the facts the workflow templates read.

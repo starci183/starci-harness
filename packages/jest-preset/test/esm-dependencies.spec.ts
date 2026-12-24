@@ -35,7 +35,7 @@ test('an ESM-only dependency the detector cannot see (no signal in its package.j
   assert.match(result.output, /Unexpected token 'export'/);
 });
 
-test('every ESM-only @starci package of this repository is loadable through jest once installed (the publish check that would have caught @starci/kubernetes and @starci/swarm)', (t) => {
+test('every ESM-only @starci package of this repository is loadable through jest once installed (the publish check of an ESM-only package)', (t) => {
   // a back end's unit suite imports the back-end packages: those the pins do not mark as front-end, and none of the lint, style and config tooling
   const pins = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8');
   const frontEnd = new Set([...pins.matchAll(/^\s*'@starci\/([a-z0-9-]+)':\s*\{[^}]*side: fe/gm)].map((match) => match[1]));
@@ -59,12 +59,12 @@ test('every ESM-only @starci package of this repository is loadable through jest
     }
     Object.assign(files, pkg('be', fields.name, fields as Record<string, unknown>));
   }
-  assert.ok(ids.includes('@starci/swarm') && ids.includes('@starci/kubernetes') && ids.includes('@starci/common'), 'the packages are read');
+  assert.ok(ids.includes('@starci/bus') && ids.includes('@starci/common'), 'the packages are read');
   const { root } = workspace(t, files);
   const result = jestLoad(root, ids);
   assert.doesNotMatch(result.output, /Unexpected token 'export'/, 'an ESM-only @starci package is not detected');
   assert.equal(result.status, 0, result.output);
-  assert.ok(compiles(path.join(root, 'be'))('/a/node_modules/@starci/swarm/dist/index.js'));
+  assert.ok(compiles(path.join(root, 'be'))('/a/node_modules/@starci/bus/dist/index.js'));
 });
 
 test('drift the manifest cannot show fails the jest run: a require entry under a CommonJS-marked dist/cjs whose file is really ESM (what check esm-dist catches at publish)', (t) => {

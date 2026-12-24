@@ -3,12 +3,13 @@ import path from "node:path";
 import { resolveAppDeclaration } from "../runtime/scripts/hfs/slots.mjs";
 import type { SlotManifest } from "../runtime/scripts/hfs/manifest-shape.mjs";
 import { bundledPins } from "../runtime/scripts/hfs/canon-pins.mjs";
-import { appScripts, appSource, bundledPresets, imageFiles, renderTargets, settleSource, TEMPLATES_DIR, writeTargets, type AppSourceFacts, type RenderedTarget, type ResolvedApp } from "../sync/index.mjs";
+import { appScripts, appSource, bundledPresets, imageFiles, renderTargets, settleSource, TEMPLATES_DIR, type AppSourceFacts, type RenderedTarget, type ResolvedApp } from "../managed/index.mjs";
+import { writeTargets } from "./write-targets.mjs";
 import { ScaffoldError } from "./service.mjs";
 import { jsonText, packageJsonText } from "./app.mjs";
 import { registerPackageExports } from "./package-exports.mjs";
 import { ensureQueuesCli } from "./queues-cli.mjs";
-import { byCodeUnit } from "../report/order.mjs";
+import { byCodeUnit } from "../lint/order.mjs";
 
 const read = (relative: string) =>
   fs

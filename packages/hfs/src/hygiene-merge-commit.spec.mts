@@ -1,6 +1,6 @@
 // proves: HFS_PLAINTEXT_SECRET
 // proves: HFS_BYPASS_MARKER
-// The staged guard of a MERGE commit (sync/hygiene.mts, `starci app check --staged` in the pre-commit hook) judges what the commit changes against the
+// The staged guard of a MERGE commit (managed/hygiene.mts, `starci app check --staged` in the pre-commit hook) judges what the commit changes against the
 // merged-in parent (MERGE_HEAD), never the content that branch brought in: that content is already on the branch it came from, where that branch's own
 // gates own it (the NIVO dev-green-2 incident: a lane merging dev was refused for findings it did not write). A conflict resolution that adds a
 // plaintext secret or a bypass marker is a change of the merge and is still refused, and a commit that is no merge is judged as before.
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { mergeParentOf, runWorkHygiene } from '../sync/hygiene.mjs';
+import { mergeParentOf, runWorkHygiene } from '../managed/hygiene.mjs';
 
 const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
 const git = (cwd: string, ...args: string[]): void => {

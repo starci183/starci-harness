@@ -1,7 +1,7 @@
 // managed-templates-canon.spec.mts - every managed TypeScript file is a fixed point of the canon it ships with.
 // `app check` requires a managed file byte for byte, and `app check --gate lint --fix` rewrites it to the canon's autofix output, so a
 // render the autofix would change (a value import and a type import of one module left split, a merge laid out differently from
-// Prettier) leaves an app that can never be green: sync reports HFS_SYNC_DRIFT on the file lint just fixed. For the app
+// Prettier) leaves an app that can never be green: sync reports HFS_MANAGED_FILE_DRIFT on the file lint just fixed. For the app
 // declaration the spec renders the whole managed set (`renderRepo`, the very targets sync writes), lints every back-end and front-end
 // TypeScript target with the real built canon with `fix: true` semantics, and asserts the autofix changes nothing and nothing remains
 // to report.
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
 import type { Linter } from 'eslint';
 import type { LockResult } from '../scaffold/app.mjs';
-import { bundledPresets, renderRepo } from '../sync/index.mjs';
+import { bundledPresets, renderRepo } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';

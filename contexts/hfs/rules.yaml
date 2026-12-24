@@ -115,7 +115,6 @@ rules:
       - {kind: hfs, id: stacks-runtime}
       - {kind: hfs, id: stacks-evidence-runtime}
       - {kind: hfs, id: starcistacks-runtime}
-      - {kind: hfs, id: starcistacks-runtime-gate}
     covers: repo/hfs-stacks-shape
   - id: R11
     code: HFS_SONAR_CONFIG

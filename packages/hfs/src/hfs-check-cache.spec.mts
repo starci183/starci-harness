@@ -15,7 +15,7 @@ import { resolveTrust, FORGED, STALE, MISSING } from '../cache/trust.mjs';
 import { runFormatFamily } from '../cache/format-family.mjs';
 import { git } from '../cache/git.mjs';
 import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
-import type { Prettier } from '../sync/format.mjs';
+import type { Prettier } from '../managed/format.mjs';
 
 /** A prettier double: a text with `;;` is unformatted. */
 const prettier: Prettier = {

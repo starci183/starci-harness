@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { addModuleImport } from './add-compose.mjs';
 import { ScaffoldError } from './service.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { databaseOf } from './migrations-dir.mjs';
 
 const GROUP = 'be/src/features/cli/queues';

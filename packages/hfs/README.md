@@ -215,12 +215,9 @@ applies changed and newly added bounds automatically; required fields, types and
 bounds across services and undecidable backend bounds refuse generation; snapshot checks detect changed limits.
 Emit contracts with matching HFS and CLI versions before codegen; unsupported bounds metadata refuses generation.
 
-A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-world` declaration under `be/src/tests/world/`
-(the dev stack's Postgres per connection, the api apps, the cli app's migration runner as the migrate step), an integration spec of
-readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
-be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs.
+A new app has the contract spec of the be skeleton and no test world: `npm run test:integration` and `test:e2e`, run on request only (R12), run the specs the app writes, over the `@starci/test-world` declaration it writes under `be/src/tests/world/` (slot `be.tests.world`).
 
-The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. A base is `{ version, text }`, or an art direction field by field (`version`, `medium`, `line`, `colour`, `texture`, `light`, `shape`, `characters`, `references`, `negative`). `starci app draw <shot>` (the `brand` verb here) joins a base with `shots/<shot>.yaml` and prints the prompt; `--execute` has the Codex CLI of the machine draw it and writes the picture and its prompt file under `statics/` (`contexts/project/brand.md` PROJECT-BRAND-6). R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its block; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
+The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, rendered by nothing after it) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. A base is `{ version, text }`, or an art direction field by field (`version`, `medium`, `line`, `colour`, `texture`, `light`, `shape`, `characters`, `references`, `negative`). `starci app draw <shot>` (the `brand` verb here) joins a base with `shots/<shot>.yaml` and prints the prompt; `--execute` has the Codex CLI of the machine draw it and writes the picture and its prompt file under `statics/` (`contexts/project/brand.md` PROJECT-BRAND-6). R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its block; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 
 ## Creating a service
 
@@ -233,7 +230,7 @@ The spec skeleton is `Test.createTestingModule({ providers: [Service, { provide:
 
 `starci app check` runs ESLint once per side through the app's installed managed flat config: the backend canon on `be/`, and the universal FE canon plus the explicitly selected Grammar-family package on `fe/`; an app with root workspace packages (`packages/<name>`) has a third run from the app root through the managed root `eslint.config.mjs` that the managed templates render, over `packages/<pkg>/src/**` (the universal FE canon and the Grammar family on every `.tsx` file and on the slots the project declares `lint: "fe"` in `ext/manifest.json` `packages`, the backend canon on every other file; the first slot that holds a file decides). It also reads the app's `hfs.json` and tracked paths (`git ls-files`), checks the work tree (the root rules once, the side rules per side), and runs the whole architecture machine over each side folder. HFS findings carry their why code and Vietnamese text (`modules/core/failure-codes.yaml`); ESLint findings retain their rule id and failure code.
 
-Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file checks (`sync/managed.mts`) and the prettier check (`sync/format.mts`) live in `sync/` because they read the templates and the repository's own install, and reach `starci app check` as `extraFindings`; the jest / vitest preset the coverage exclusions come from and prettier are read from the repository's `node_modules`, so run `npm ci` first):
+Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file checks (`managed/managed.mts`) and the prettier check (`managed/format.mts`) live in `managed/` because they read the templates and the repository's own install, and reach `starci app check` as `extraFindings`; the jest / vitest preset the coverage exclusions come from and prettier are read from the repository's `node_modules`, so run `npm ci` first):
 
 | Code | Level | Meaning |
 |---|---|---|
@@ -318,7 +315,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `FE_I18N_LOCALE_MISSING` | error (report-only in `--env local`) | a locale the app's `defineI18n` declares (a literal list, inline or a const of the same file) with no `modules/i18n/messages/<locale>.json`, or a catalog of a locale it does not declare (R60, `rules/i18n-locales`) |
 | `FE_I18N_KEYS` | error | a literal key read through `next-intl` that a locale lacks, or a catalog key no source reads (R106; the architecture machine) |
 | `FE_NO_TESTS` | error | a front end holds a `*.spec.*`, `*.test.*` or `*-spec.*` file, an `e2e/`, `__tests__/`, `__mocks__/` or `test-support/` directory, a vitest, Playwright, jest or Cypress file, a test script, or a test dependency in a `package.json`; no exception (R97; `scripts/hfs/rules/fe-no-tests.mts`) |
-| `HFS_GITIGNORE_BLOCK_DRIFT` | error | the managed `.gitignore` block differs from its render (R04; `sync/managed.mts`) |
+| `HFS_GITIGNORE_BLOCK_DRIFT` | error | the managed `.gitignore` block differs from its render (R04; `managed/managed.mts`) |
 | `AUDIT_HIGH` | error | `starci app audit` (the CI step `production dependency audit` and the pre-push parity) found an advisory at or above the level that no active exception covers (R269; `audit/judge.mts`) |
 | `AUDIT_EXCEPTION_INVALID` | error | `.starcistacks/security/audit-exceptions.yaml` is not a list, or an entry lacks an exact GHSA `advisory`, an exact `package`, a non-empty `via`, a `reason`, an `approvedBy`, or a zoned ISO `approvedAt` and `expires` (PROJECT-LINT-5) |
 | `AUDIT_EXCEPTION_EXPIRED` | error | an exception whose `expires` is not after now |
@@ -327,18 +324,18 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `AUDIT_EXCEPTION_UNUSED` | error | an exception that matches no finding at or above the level: remove it |
 | `AUDIT_EXCEPTION_ACTIVE` | report only | an exception that exempted a finding, printed on every run with advisory, package, via, reason, approvedBy, expires and days left |
 | `AUDIT_REPORT_UNREADABLE` | error | `npm audit --json` printed no report (registry unreachable, npm error) |
-| `HFS_SONAR_CONFIG` | error | `sonar-project.properties` differs from its render: no `sonar.host.url`, the ESLint report and HFS import paths, the `sonar.exclusions` of the installed jest preset, the be lcov import with the coverage scope the slot manifest derives as the only coverage scope (R11; `sync/managed.mts`); or the stack declaration names another quality gate than the one of `knowledge/sonar-gate.yaml` |
-| `HFS_FORMAT` | error | a tracked file the repository's own prettier would change (R19; `sync/format.mts`, run in batches by the format family) |
+| `HFS_SONAR_CONFIG` | error | `sonar-project.properties` differs from its render: no `sonar.host.url`, the ESLint report and HFS import paths, the `sonar.exclusions` of the installed jest preset, the be lcov import with the coverage scope the slot manifest derives as the only coverage scope (R11; `managed/managed.mts`); or the stack declaration names another quality gate than the one of `knowledge/sonar-gate.yaml` |
+| `HFS_FORMAT` | error | a tracked file the repository's own prettier would change (R19; `managed/format.mts`, run in batches by the format family) |
 | `HFS_FORMAT_TOOL_MISSING` | refusal (exit 2) | prettier is not installed in the repository; the format check is never skipped |
 
-The managed files are judged by `sync/managed.mts` and `sync/ts-strict.mts` (the package renders the templates; the runtime copy does not). The list of managed
+The managed files are judged by `managed/managed.mts` and `managed/ts-strict.mts` (the package renders the templates; the runtime copy does not). The list of managed
 files is the `managedBy` slots of `slots.yaml`; the managed templates render them and `starci app check` compares them, so a hand edit and a template that moved on are the same finding. No command writes them into an app: each finding carries its `difference`, the diff from the file to its template (`-` the lines found, `+` the lines expected), or the whole expected text of a file or block that is missing, and an agent applies it (HARNESS-CLI-10).
 A managed TypeScript source may read a name the app does not provide yet: apply the difference together with the app code it needs; the type gate judges both.
 Each finding is reported once: the managed ESLint and stylelint factory configs under R17, `tsconfig.json` under R22 when it names a flag, a workflow or hook that lost a canon step under R13 (or R19 for the format step), everything else under R05.
 The root and both sides are rendered by the one mechanism. The root: the `scripts` block of `app.package-manifest` (`dev:be`, `dev:fe`, `build:be`, `build:fe`, `start:<app>`, `lint`, `lint:fix`, `test`, `test:integration`, `test:e2e`, `test:contract`, `test:world`, `codegen`, `contract:emit`, `migrate`, `typecheck`, ...; a be script runs from `be/`, where its tsconfig and jest configuration are), `app.format-config`, `app.hooks`, the CI slots (`app.ci`, `app.ci-e2e`, `app.ci-images`), `app.quality-config` and the managed block of `app.git-meta`. A side: its `be.tool-config` or `fe.tool-config` slot — the side's tsconfig (resolving `@starci/tsconfig` from the root `node_modules`) and its managed ESLint factory config, the back end's build tsconfig, tests tsconfig and jest configuration, the front end's stylelint configuration. `lint` is `starci app check --gate lint`: ESLint over each side with its canon and stylelint over fe; `lint:fix` is the same with `--fix`. The front end has no test script, no test configuration and no e2e or coverage file: it has no tests, and `FE_NO_TESTS` (R97) refuses any spec, e2e file, test tool or test script under `fe/`. `turbo.json` stays the app's own
 (slot `app.task-graph`): it carries the task graph, which no preset can render.
 
-The architecture machine (`scripts/hfs/architecture.mts` of the runtime, the same code bundled here): tiers and import
+The architecture machine (`scripts/hfs/architecture/` of the runtime, the same code bundled here): tiers and import
 direction, owner public API, cycles, module registration and composition, clones, dead exports, required files,
 the source-shape, contract-form and front-end rules, and the repository-tree rules. Each violation and each error is one
 finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A
@@ -449,7 +446,7 @@ The upload authenticates with GitHub's OIDC token: the managed `ci.yml` job has 
 ## Maintaining the bundle
 
 `runtime/` holds the slot loader files, the pins, the import closure of `scripts/hfs/check.mts` and
-`scripts/hfs/architecture.mts`, and the catalog slice of every code `starci app check` can emit. It is committed source of
+`scripts/hfs/architecture/index.mts`, and the catalog slice of every code `starci app check` can emit. It is committed source of
 this package, edited in place ([packages/README.md](../README.md) says how the bundled copies move together). Bump
 `version` here and in the pin when the behaviour changes.
 

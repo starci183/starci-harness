@@ -82,10 +82,9 @@
     "uiaudit/**",
     "lint/**",
     "scaffold/**",
-    "report/**",
     "runtime/**",
     "!runtime/.runtime/**",
-    "sync/**",
+    "managed/**",
     "templates/**",
     "!**/*.mts",
     "!**/*.cts",
@@ -104,8 +103,6 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "npm run build",
-    "bundles": "npm run build && node scripts/sync-bundles.mjs",
-    "bundles:check": "node scripts/sync-bundles.mjs --check",
     "test": "npm run typecheck && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
   }
 }

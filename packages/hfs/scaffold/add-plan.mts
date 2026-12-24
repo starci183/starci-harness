@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration, ruleParams } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { TEMPLATES_DIR } from '../sync/index.mjs';
+import { TEMPLATES_DIR } from '../managed/index.mjs';
 import { ScaffoldError, pascalOf } from './service.mjs';
 import { refuseOutsideSlots, refuseUntemplatedAdapter } from './scaffold-gate.mjs';
 import { selectWebhookEntries } from './add-webhook-inbox.mjs';

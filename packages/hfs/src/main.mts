@@ -5,10 +5,10 @@
 //   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--level full|dev] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
-//                                            (sync/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
+//                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
 //                                            directory, no untracked entry outside an ignored slot; plaintext secrets, the .starcistacks shape, CI
 //                                            and pre-push canon steps, dependency version skew, the contract snapshot and the test, wire and i18n
-//                                            trees; prettier over every tracked file through the repository's own install (sync/format.mts; a repository
+//                                            trees; prettier over every tracked file through the repository's own install (managed/format.mts; a repository
 //                                            without prettier is a refusal); soft-size backlog (report only); then the whole
 //                                            architecture machine (tiers, owners, clones, dead exports, module registration, the
 //                                            front-end and back-end source rules), each violation a finding with its why.
@@ -35,7 +35,7 @@
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
 //                                            check and is refused unless --gate lint is selected.
-//                                            --staged: the pre-commit guard alone (the managed files against their templates, sync/managed.mts, and sync/hygiene.mts: staged .starcistacks paths, the secrets
+//                                            --staged: the pre-commit guard alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
 //                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
@@ -117,9 +117,9 @@ import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, type ActiveProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { runWorkHygiene } from '../sync/hygiene.mjs';
-import { managedFileFindings } from '../sync/managed.mjs';
-import { STYLE_GLOB, SyncError, bundledPresets } from '../sync/index.mjs';
+import { runWorkHygiene } from '../managed/hygiene.mjs';
+import { managedFileFindings } from '../managed/managed.mjs';
+import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
 import { ScaffoldError, newService, newSpec } from '../scaffold/service.mjs';
 import { ScaffoldRefusal } from '../scaffold/scaffold-gate.mjs';
@@ -169,8 +169,8 @@ import { writeRunLog } from '../cache/run-log.mjs';
 import { runUiAuditFamily } from '../cache/uiaudit-family.mjs';
 import { CACHE_DIR, FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
-import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../report/sonar.mjs';
-import { stylelintFindings } from '../report/stylelint-findings.mjs';
+import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
+import { stylelintFindings } from '../lint/stylelint-findings.mjs';
 import { ACTIONS as STACK_ACTIONS, FLAGS as STACK_FLAGS, OPERANDS as STACK_OPERANDS, READ_ONLY as STACK_READ_ONLY, REPEAT as STACK_REPEAT, VALUE as STACK_VALUE, stackMain as deployStackMain } from '../stack/cli.mjs';
 import { RELEASE_CHECK_FLAG, RELEASE_FLAGS, releaseCheckMain, releaseMain } from '../release/index.mjs';
 import { SPEC as DB_MIGRATE_FLAGS, dbMigrateMain } from '../db/migrate.mjs';
@@ -198,11 +198,11 @@ import type { GhSpawn } from '../ci/github.mjs';
 import type { Prompt } from '../runtime/scripts/hfs/secret-prompt.mjs';
 import type { AgeHost, SecretToolOverrides } from '../runtime/scripts/hfs/secret-init.mjs';
 import type { SecretSops } from '../runtime/scripts/hfs/secret-sops.mjs';
-import { formatFiles, loadPrettier, type Prettier } from '../sync/format.mjs';
+import { formatFiles, loadPrettier, type Prettier } from '../managed/format.mjs';
 import { lsFiles } from '../runtime/scripts/api/git/ls-files.mjs';
 import { createHash } from 'node:crypto';
 import type { LinterRunner } from '../lint/run.mjs';
-import type { Presets } from '../sync/index.mjs';
+import type { Presets } from '../managed/index.mjs';
 
 // reason: results of the check machine and the declaration readers (runtime/scripts/hfs/*.mjs) are plain objects whose shape those modules own; this entry only prints them
 type Dynamic = any;
@@ -408,7 +408,7 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
   }
 }
 
-/** What an agent applies by hand for a managed file (sync/difference.mts), set in under its finding. */
+/** What an agent applies by hand for a managed file (managed/difference.mts), set in under its finding. */
 const differenceText = (difference: unknown): string => (typeof difference === 'string' ? `${difference.replace(/\n$/, '').split('\n').map((text) => `      ${text}`).join('\n')}\n` : '');
 
 /** The pre-commit guard: the hygiene of the staged files, then the managed files against their templates. */
@@ -1262,7 +1262,7 @@ function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<num
 
 /** What `main` prints for a thrown error: the usage only after a usage error; a refusal or a tool failure prints its code and message alone. */
 function errorMessage(error: unknown): string {
-  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof SyncError) return `${(error as Error).message}\n`;
+  if (error instanceof ScaffoldRefusal || error instanceof HfsSlotsError || error instanceof ManagedError) return `${(error as Error).message}\n`;
   if (error instanceof ScaffoldError || error instanceof SideRefusal || error instanceof DesktopRefusal) return `${(error as { code: string }).code}: ${(error as Error).message}\n`;
   if (error instanceof UsageError) return `starci app: ${error.message}\n${USAGE}`;
   return `starci app: ${(error as Error).message}\n`;

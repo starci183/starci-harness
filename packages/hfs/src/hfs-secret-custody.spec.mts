@@ -12,7 +12,7 @@ import fs from "node:fs";
 import type { SpawnSyncOptions } from "node:child_process";
 import path from "node:path";
 import { runGit } from "../runtime/scripts/api/git/lib.mjs";
-import { judge } from "../sync/hygiene.mjs";
+import { judge } from "../managed/hygiene.mjs";
 import { app, run, privateAbsent } from "./helpers/hfs-secret-fixture.mjs";
 import {
   secretHits,

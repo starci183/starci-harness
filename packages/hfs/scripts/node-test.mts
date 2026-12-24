@@ -7,7 +7,7 @@
 // bare remote die with exit 128).
 // Nothing may hang the run: `--test-timeout` fails a test that outlives STARCI_TEST_TIMEOUT_MS (default 10 minutes, the longest legitimate spec is a
 // real Jest run) and `--test-force-exit` ends a spec process whose tests are done but whose event loop is held open (a child, a socket, a timer left
-// running). Without them `node --test` waits for such a process for ever: sync-prettier.spec.mts held a gate for 50 minutes until its worker was killed.
+// running). Without them `node --test` waits for such a process for ever: managed-prettier.spec.mts held a gate for 50 minutes until its worker was killed.
 import { spawnSync } from 'node:child_process';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 

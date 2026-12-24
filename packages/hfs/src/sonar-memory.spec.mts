@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { renderTargets } from '../sync/index.mjs';
-import type { Presets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
+import type { Presets } from '../managed/index.mjs';
 
 const heapProperty = 'sonar.javascript.node.maxspace';
 const intendedHeapMiB = 6144;

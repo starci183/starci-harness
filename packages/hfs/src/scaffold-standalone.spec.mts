@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { bundledPresets } from '../sync/index.mjs';
+import { bundledPresets } from '../managed/index.mjs';
 import { spawnSync } from 'node:child_process';
 import { scaffoldApp, settleScaffoldBranches } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';

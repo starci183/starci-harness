@@ -18,12 +18,12 @@ import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs
 import { pipelineFindings } from '../runtime/scripts/hfs/rules/pipeline.mjs';
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { ciCustodyFindings } from '../runtime/scripts/hfs/rules/ci-custody.mjs';
-import { judge as hygieneJudge } from '../sync/hygiene.mjs';
+import { judge as hygieneJudge } from '../managed/hygiene.mjs';
 import { spawnSync } from 'node:child_process';
-import { ciWorkflowCommands, offStep, verifyShards } from '../sync/ci-commands.mjs';
+import { ciWorkflowCommands, offStep, verifyShards } from '../managed/ci-commands.mjs';
 import { offRows } from '../release/gate.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { renderTargets } from '../managed/index.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';

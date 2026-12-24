@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { isUnitId, levelOf, parseUnit, resolveUnit, STACK_NAME, unitOfSlug, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
-import { declaredStack, stackWorkflowVariables } from '../sync/stack-images.mjs';
+import { declaredStack, stackWorkflowVariables } from '../managed/stack-images.mjs';
 import { unitArgv } from './main.mjs';
 
 const SHAPE = 'HFS_STACKS_SHAPE';

@@ -1036,7 +1036,7 @@ slots:
     since: 6.17.30
     profiles: [app]
     # What a declared site's build writes (Nextra: .next/, out/, public/_pagefind/; Docusaurus: build/, .docusaurus/): never tracked, ignored by the managed
-    # .gitignore lines the managed templates render from docs.sites (sync/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
+    # .gitignore lines the managed templates render from docs.sites (managed/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
     path: "docs/<site>/{node_modules/,.next/,out/,public/_pagefind/,build/,.docusaurus/}"
     declaredBy: docs
     presence: optional
@@ -1047,7 +1047,7 @@ slots:
     since: 6.14.0
     profiles: [app]
     # The managed files of the desktop app a project declares under hfs.json `sides.desktop` (desktop-side.mts): the Tauri config, the Cargo manifest, the Rust of the
-    # shell and the page Tauri bundles beside it, all rendered from the declaration (sync/desktop.mts) and held by HFS_MANAGED_FILE_DRIFT. A project that
+    # shell and the page Tauri bundles beside it, all rendered from the declaration (managed/desktop.mts) and held by HFS_MANAGED_FILE_DRIFT. A project that
     # declares no desktop app renders none of them.
     path: "desktop/{frontend/index.html,src-tauri/Cargo.toml,src-tauri/build.rs,src-tauri/tauri.conf.json,src-tauri/src/main.rs,src-tauri/src/lib.rs}"
     presence: optional
@@ -3150,9 +3150,9 @@ slots:
 consumers:
   - scripts/hfs/slots.mjs                  # the loader every consumer below goes through
   - scripts/hfs/check.mjs                  # starci app check: HFS_SLOT_* / tracked / external, the side view per side
-  - scripts/hfs/architecture.mjs            # tiers, direction matrix, cycles, reachability
+  - scripts/hfs/architecture/index.mjs      # tiers, direction matrix, cycles, reachability
   - packages/eslint/be starciBeConfig({hfs})   # file globs for rules come from slots
   - packages/eslint/fe starciFeConfig({hfs})
   - packages/stylelint                         # @starci/stylelint-canon: colour and brand allowances from fe.modules.brand
-  - packages/hfs/sync                          # renders managedBy templates and compares the app's files with them (starci app check)
+  - packages/hfs/managed                          # renders managedBy templates and compares the app's files with them (starci app check)
   - modules/core/failure-codes.yaml          # every rule id listed above has a Vietnamese why
