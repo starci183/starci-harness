@@ -4,7 +4,7 @@ answer: The first row that applies, on a `Button` and an `IconButton` alike. Nei
 rows:
 - row: danger
   when: 'the press destroys or cannot be undone: cancel an order, delete, disconnect, stop for good; the entry that opens the confirmation and the press that confirms'
-  then: '`danger`, always confirmed, never the filled primary'
+  then: '`danger`, always confirmed, never the filled primary. Repeated down rows or cards it is no button at all: `menu.choose.placement`, row `overflow`'
 - row: primary
   when: it is the one main step forward of its region (a page head, a card, a review sheet)
   then: '`primary`; none when the region has no clear main act'
@@ -22,4 +22,4 @@ held:
 - starci-fe/single-commit-per-render
 - starci-fe/no-commit-in-collection-item
 - 'starci-grammar/link-placement: warn'
-see: [ui/use/button/second-primary]
+see: [ui/use/button/second-primary, ui/structure/action/destructive]
