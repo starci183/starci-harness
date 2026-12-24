@@ -130,7 +130,7 @@ const leftoverJobs = async (scope: MachineScope, cwd: string): Promise<string[]>
 }
 
 /** Judges every service of the machine: a server from its Docker, `local` from the infra/host/services.yaml checks of each placement's services. */
-const judgeAll = async (scope: MachineScope, observed: Observed | null, host: HostConfig, cwd: string): Promise<ServiceState[]> => {
+export const judgeAll = async (scope: MachineScope, observed: Observed | null, host: HostConfig, cwd: string): Promise<ServiceState[]> => {
     const registry = hostComposeProjects()
     const states: ServiceState[] = []
     // One read of the infra/host/services.yaml checks for every local placement (the scheduler is listed once).
