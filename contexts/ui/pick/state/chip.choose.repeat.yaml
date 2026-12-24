@@ -65,7 +65,7 @@ rows:
     not: { SurfaceCard: "a figure in a box asks to be opened", Section: "one figure is no strip of figures" }
     story: self-badge--tones-and-dots
   - row: as-normal
-    when: nothing happened and nobody has to look (the newest version, verified, on, connected)
+    when: nothing happened and nobody has to look (the newest version, verified, on)
     use: none
     how: "nothing, or a word in the supporting line (`Text tone=\"success\"`, \"Đang bật\")"
     not: { Badge: "a chip on what is fine hides the one that is not" }

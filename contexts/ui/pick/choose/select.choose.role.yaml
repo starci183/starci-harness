@@ -8,7 +8,7 @@ rows:
     see: menu.choose.placement
     story: overlays--dropdown-menu
   - row: view
-    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format)
+    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format), by a few short names all in view
     use: Tabs
     how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo`"
     not: { Select: "the other views are hidden, so nobody knows they exist", RadioGroup: "it sets a value, the reader expects nothing to move" }
@@ -21,6 +21,12 @@ rows:
     not: { Checkbox: "it waits for the form to be sent", RadioGroup: "on and off are one setting, not two options" }
     story: controls-switch-row--compact-settings-rows
     check: "type: `description` is required beside a visible label"
+  - row: multi-toolbar
+    when: several values of one filter, in a toolbar
+    use: DropdownMenu
+    how: "one section with `selection={{ mode: \"multiple\", selectedIds, onChange }}` behind a button that names the filter"
+    not: { TagGroup: "chips show what is active and remove it, they do not choose" }
+    story: overlays-dropdownmenu--sections-switches-and-danger
   - row: agree
     when: one yes or no that counts only when what it belongs to is sent or saved (the terms of a form, a reminder and its time)
     use: Checkbox
@@ -77,9 +83,3 @@ rows:
     how: "`selectionMode=\"multiple\"`; a `SearchField` over it when the reader looks for a name"
     not: { CheckboxGroup: "the rest of the form is pushed out of sight" }
     story: navigation-data--list-box
-  - row: multi-toolbar
-    when: several values of one filter, in a toolbar
-    use: DropdownMenu
-    how: "one section with `selection={{ mode: \"multiple\", selectedIds, onChange }}` behind a button that names the filter"
-    not: { TagGroup: "chips show what is active and remove it, they do not choose" }
-    story: overlays-dropdownmenu--sections-switches-and-danger

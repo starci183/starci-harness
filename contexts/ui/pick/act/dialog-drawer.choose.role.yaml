@@ -8,7 +8,7 @@ rows:
     not: { Dialog: "a press outside closes it, and nothing puts the way out first", Popover: "a stray press would be the answer" }
     story: overlays--alert-dialog
   - row: none
-    when: the press can be undone or loses nothing stored (save, turn on)
+    when: the press does its whole job at once, with nothing more to read or fill in, and can be undone or loses nothing stored (save, turn on)
     use: none
     how: "do it at once and tell the result: `toast-alert.choose.owner`"
     not: { AlertDialog: "asked every time, people stop reading it, also when it matters" }

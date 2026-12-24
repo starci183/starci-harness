@@ -1,11 +1,11 @@
 ask: Which tone does a line of text take?
 code: [TONE-1, TONE-2, TONE-3]
 rows:
+- {when: it reports a state, then: 'none of these: the owner of the state carries it'}
 - {row: tone-1, when: 'ordinary content, and both lines of a title and an explanation the reader must read', then: the default}
 - row: tone-2
   when: a line that recedes because something beside it carries the meaning; every line of the lowest rank; a heading of level 4
   then: muted
 - {row: tone-3, when: one short span whose emphasis is already decided, then: 'accent, never a paragraph and never repeated across peers'}
-- {when: it reports a state, then: 'none of these: the owner of the state carries it'}
 held: [review]
 see: [grammar/rule/paint/tone.by-ground]

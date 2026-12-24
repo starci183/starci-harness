@@ -1,10 +1,10 @@
 ask: Which words stay real while a region loads?
 rows:
-- {when: 'fixed words of the frame: titles, tab labels, "Cancel", links, icon buttons', then: 'real, only inert'}
-- {when: 'a value, a count, a row, a chip with data, an avatar, a button labelled with a count', then: a shape}
-- {when: a form control, then: 'one shape, its label a line as well'}
 - when: the zone under `Page isContentLoading`
   then: shapes, section titles included; the shell, the trail and the fixed parts of the header stay real
 - when: a `Text` or `Heading` that prints a value
   then: a shape, once it takes `isLoading` itself; without it the placeholder reads as real data
+- {when: 'fixed words of the frame: titles, tab labels, "Cancel", links, icon buttons', then: 'real, only inert'}
+- {when: a form control, then: 'one shape, its label a line as well'}
+- {when: 'a value, a count, a row, a chip with data, an avatar, a button labelled with a count', then: a shape}
 held: ['R367: starci-fe/no-placeholder-as-data']

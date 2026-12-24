@@ -9,7 +9,7 @@ rows:
     story: surfaces-table-flat-and-section-head--table-looks-flat
     check: R351; lint `starci-grammar/card-is-object`
   - row: face
-    when: each thing has a face of its own (a logo, a picture, a figure) to recognise and pick
+    when: each thing has a face of its own (a logo, a picture, a figure) to recognise and pick, and they stand in no card
     use: SurfaceCard
     how: "`kind=\"tile\"`, one each, in `Grid kind=\"cards\"`"
     not: { Section: "one surface round them all hides that each is a thing" }

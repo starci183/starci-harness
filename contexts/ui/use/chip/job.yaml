@@ -1,8 +1,8 @@
 ask: Which pill does a fact take?
 rows:
+- {when: an entity's status as a dot alone, then: '`StatusDot`, with the words as its name'}
 - when: the state of the thing it stands beside, settled by authority
   then: '`Badge`, a display that is never pressed: `state` for work, `tone` for a business status, `isDot` for a link that stays up, `isLive` for a live feed'
-- {when: an entity's status as a dot alone, then: '`StatusDot`, with the words as its name'}
 - {when: what the user entered, then: '`TagGroup`, one tag each, which can be removed'}
 - {when: something to say or ask in one press, then: 'no pill: a `border` button'}
 - {when: 'one value to choose, or a filter over a collection', then: 'no pill either: a select or tabs'}

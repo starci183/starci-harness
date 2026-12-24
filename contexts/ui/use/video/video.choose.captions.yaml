@@ -1,4 +1,5 @@
 ask: Which tracks does a video carry?
+answer: Those of every row that is true.
 rows:
 - {row: spoken, when: speech or relevant sounds, then: 'a `captions` WebVTT track, `isDefault` on the app''s language'}
 - {row: translated, when: speech translated, then: one `subtitles` track per language with `srcLang`}
