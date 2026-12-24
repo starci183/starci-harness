@@ -24,7 +24,7 @@ pins:
     source: packages/common/package.json
     why: 'the shared concepts of every app and package, with no runtime dependency: the coded error base DomainError (code, params, cause) with its guard and ErrorKind, Outcome with ok, refused and unwrapOutcome, the object guards isRecord and isPlainRecord and eachInOrder; the skeleton platform/errors and platform/primitives re-export them, every @starci package derives its error from DomainError, and the canon recognises a coded error by its declaration here (R38).'
   '@starci/heroicons':
-    version: 0.5.1
+    version: 0.5.2
     group: starci
     install: registry
     side: fe
@@ -53,7 +53,7 @@ pins:
     source: packages/grammar/package.json
     why: 'the grammar front ends read: the brand layer sets `--font-sans` and `--font-mono` and the grammar reads them; it carries the Input tel kind, the copyable and read-only Input, the IconButton disclosure props and count badge, ChatBubble, FillViewport, Textarea mentions and Enter-to-send, the leading PrimaryRailLayout rail, the plate-less Image, ListRow, the soft Alert, Progress steps, the floating primary IconButton, FlowGraph, the contexts/ui/state/loading-and-failed.yaml loading views and the bordered selectable TagGroup chips. The runtime source version wins for a @starci package.'
   '@starci/next-i18n':
-    version: 0.1.3
+    version: 0.1.4
     group: starci
     install: registry
     side: fe
@@ -124,14 +124,14 @@ pins:
     source: packages/ai-router/package.json
     why: 'the AI pool router of a back end: a NestJS module and a gateway that route chat, stream and embeddings calls across keys, models and providers in the OpenAI and the Anthropic Messages protocols, LangChain clients over it (@starci/ai-router/langchain, whose optional peers are the @langchain pins below), with @starci/ai-router/testing for its specs; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/nest-kit':
-    version: 0.2.7
+    version: 0.2.8
     group: starci
     install: registry
     side: be
     source: packages/nest-kit/package.json
     why: 'the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule return the module base class, the options token and the options types with their types stated, so a <x>.module-definition.ts is one call that the lint on stated export types (R368) and the duplicate-code check (R21) both accept; LazyRef<T> with @InjectLazy(token) and lazyProvider(token), the one legal break of a constructor cycle (R85: never ModuleRef, a static, a module let or a forwarder); @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/auth':
-    version: 0.9.2
+    version: 0.9.3
     group: starci
     install: registry
     side: both
