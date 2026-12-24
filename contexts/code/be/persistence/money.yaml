@@ -1,0 +1,11 @@
+ask: Which column holds an amount of money?
+answer: "A whole number of the currency's smallest unit, with the currency in the name of the column: `amount_vnd bigint`. The entity has it as a
+  `number`; a `CHECK` refuses a sign the amount cannot have."
+rows:
+  - { when: one table holds amounts of several currencies, then: "`amount_minor bigint` beside `currency`, the ISO 4217 code; no sum over two currencies" }
+  - when: "a balance or a rate smaller than the smallest unit (credits, a price for one token)"
+    then: "`numeric(<precision>, <scale>)`; it is added and subtracted by SQL, never read, changed and written back"
+  - { when: a discount or a tax in percent, then: "whole basis points; the amount taken off is rounded once, by the domain, and stored in its own column" }
+never: [ "`real`, `double precision` or the type `money`", an amount whose currency no column says ]
+why: A whole number has no rounding error, and an amount without its currency is added to another one sooner or later.
+see: [ code/be/persistence/entity, code/be/persistence/transaction ]
