@@ -1,0 +1,22 @@
+{
+  "extends": "@starci/tsconfig/package-esm.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "allowJs": true,
+    "checkJs": false,
+    "paths": {
+      "@starci/eslint-grammar/lib/*.mjs": [
+        "./src/shared/*.ts"
+      ],
+      "@starci/hfs/runtime/*": [
+        "./src/types/runtime/*",
+        "../eslint-canon-fe/src/types/runtime/*",
+        "../eslint-canon-be/src/types/runtime/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

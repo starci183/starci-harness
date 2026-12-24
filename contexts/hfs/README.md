@@ -19,8 +19,8 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 ## One word, one meaning: "slot"
 
 - **slot** (unqualified, in hfs and patterns): an entry of [slots.yaml](slots.yaml), a place a path may live.
-- **anatomy slot**: a named part of a vendor or grammar component (`data-slot`), in [vendor](../vendor/README.md) and
-  the [grammar contract](../grammars/contract.md).
+- **anatomy slot**: a named part of a vendor or grammar component (`data-slot`), in [heroui.md](../grammar/heroui.md) and
+  the [grammar contract](../grammar/contract.md).
 - `Slot<T>` and `SlotView`: code identifiers of the front-end status recipe; prose calls the value a **resource**
   ([code/fe](../code/fe/README.md#data-status-of-a-region)).
 
@@ -58,7 +58,7 @@ law names the parameter instead of its value.
 ## Rules
 
 A rule is a law that a machine can decide; one that needs judgement is a pattern rule reviewed by an agent. Each
-entry names its enforcers by kind (`eslint-be`, `eslint-fe`, `eslint-grammar-core` (the kind of every `starci-grammar/` rule, whose package is `eslint-grammar-common`), `stylelint`, `machine`,
+entry names its enforcers by kind (`eslint-be`, `eslint-fe`, `eslint-grammar` (the kind of every `starci-grammar/` rule), `stylelint`, `machine`,
 `hfs`, `sonar`). A rule may name no enforcer: it is then held by review, and an enforcer marked `status: planned` is a note, not a debt. Every rule is an error: no baseline, allowlist or suppression exists for a product. The rules of the
 StarCi runtime repository itself are harness policy, not app knowledge, and are not in this catalog.
 

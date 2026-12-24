@@ -1,5 +1,0 @@
-{
-  "schema": "starci/grammar-theme-hooks",
-  "purpose": "Retired (Wave 3 A16-THEME-LOCK): apps theme strictly through Grammar's public theme contract in theme.css / brand.css and BrandTheme (accent, scope, mode). Zero private --starci-core-* / --grammar-* / --offset-pop-* theme hooks are permitted.",
-  "hooks": []
-}

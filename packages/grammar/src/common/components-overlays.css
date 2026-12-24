@@ -758,6 +758,9 @@
     .starci-core-alert-row-press { position: static; padding: 0; cursor: pointer; }
     .starci-core-alert-row-press::after { content: ""; position: absolute; inset: 0; }
     .starci-core-alert-row-press-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* The chevron belongs to the whole banner: halfway down it, however many lines the words take. */
+    .starci-core-alert > .starci-core-alert-actions:has(> .starci-core-alert-chevron),
+    .starci-core-alert > .starci-core-alert-actions > .starci-core-alert-chevron { align-self: center; }
 
     /* The glyph at its own 24px, no tile: HeroUI's p-1 goes, the 24px box rides 2px above the 20px title line so their centres meet. */
     .starci-core-alert .starci-core-alert-indicator {
@@ -1218,6 +1221,7 @@
     }
 }
 @layer starci-grammar-lock {
+    /* @grammar-owner: Dialog */
     .starci-core-overlay-backdrop {
         background: color-mix(in srgb, var(--foreground) 40%, transparent) !important;
     }
@@ -1236,6 +1240,7 @@
     .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
         opacity: var(--_dialog-progress) !important;
     }
+    /* @grammar-owner: Dialog, Drawer */
     .starci-core-dialog,
     .starci-core-drawer {
         color: var(--surface-foreground) !important;
@@ -1251,14 +1256,17 @@
         font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-normal) !important;
     }
+    /* @grammar-owner: Button */
     [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
         background: var(--danger) !important;
         color: var(--danger-foreground) !important;
     }
+    /* @grammar-owner: AlertDialog */
     .starci-core-alert-dialog-icon {
         background: var(--_overlay-soft) !important;
         color: var(--_overlay-soft-foreground) !important;
     }
+    /* @grammar-owner: Drawer */
     .starci-core-drawer-content {
         outline: none !important;
     }
@@ -1266,6 +1274,7 @@
         border-radius: var(--grammar-radius-pill) !important;
         background: color-mix(in srgb, var(--muted) 55%, transparent) !important;
     }
+    /* @grammar-owner: Popover */
     .starci-core-popover {
         color: var(--surface-foreground) !important;
         outline: none !important;
@@ -1277,6 +1286,7 @@
     :is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .tooltip, .starci-core-popover) {
         border-radius: var(--grammar-radius-surface) !important;
     }
+    /* @grammar-owner: Dialog */
     :is(.modal__dialog, .starci-core-dialog):not(.modal__dialog--full) {
         border-radius: var(--grammar-radius-overlay) !important;
     }
@@ -1288,6 +1298,7 @@
         border-end-start-radius: var(--grammar-radius-overlay) !important;
         border-end-end-radius: var(--grammar-radius-overlay) !important;
     }
+    /* @grammar-owner: ListBox */
     :is(.list-box-item, .menu-item, .starci-core-list-box-item, [data-grammar-menu-item]) {
         border-radius: var(--grammar-radius-item) !important;
     }
@@ -1296,6 +1307,7 @@
         border-radius: var(--grammar-radius-chip) !important;
     }
     @media (max-width: 30rem) {
+        /* @grammar-owner: Popover */
         .starci-core-popover,
         .starci-core-popover:is([data-size="sm"], [data-size="lg"]) {
             border-width: 1px 0 0 !important;
@@ -1303,6 +1315,7 @@
             box-shadow: var(--grammar-shadow-scrim) !important;
         }
     }
+    /* @grammar-owner: Popover */
     .starci-core-popover-dialog {
         font-size: var(--grammar-text-md) !important;
         line-height: var(--grammar-leading-normal) !important;
@@ -1313,6 +1326,7 @@
     .starci-core-popover-arrow svg {
         fill: var(--surface) !important;
     }
+    /* @grammar-owner: Icon */
     [data-grammar-menu-item] .starci-core-icon {
         color: var(--muted) !important;
     }
@@ -1329,6 +1343,7 @@
         line-height: var(--grammar-leading-snug) !important;
         box-shadow: var(--surface-shadow) !important;
     }
+    /* @grammar-owner: Toast */
     .starci-core-toast {
         border: 1px solid var(--border) !important;
         border-radius: var(--grammar-radius-surface) !important;
@@ -1364,6 +1379,7 @@
     .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
         color: var(--_overlay-soft-foreground) !important;
     }
+    /* @grammar-owner: Alert */
     .starci-core-alert {
         border: 0 !important;
         border-radius: var(--grammar-radius-surface) !important;
@@ -1426,6 +1442,7 @@
         border-radius: var(--grammar-radius-round) !important;
         background: currentcolor !important;
     }
+    /* @grammar-owner: Skeleton */
     .starci-core-skeleton-placeholder {
         color: transparent !important;
     }
@@ -1453,23 +1470,28 @@
     .starci-core-skeleton[data-radius="full"] { border-radius: var(--grammar-radius-pill) !important;
     }
     /* Only what is a surface when ready is one while loading: a section, a form or a pane band on the page keeps the page ground. */
+    /* @grammar-owner: SurfaceCard, Alert */
     :is(.starci-core-surface[data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
         border-color: var(--border) !important;
         background-color: var(--surface) !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: Button */
     .starci-core-button[data-loading="true"] {
         border-color: transparent !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: Heading, Text, Section */
     [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label, .starci-core-section-count) {
         border-radius: var(--grammar-radius-item) !important;
         background-color: color-mix(in oklab, var(--surface-tertiary) 70%, transparent) !important;
         color: transparent !important;
     }
+    /* @grammar-owner: Button */
     .starci-core-button[data-loading="true"] {
         border-radius: var(--grammar-radius-pill) !important;
     }
+    /* @grammar-owner: Meter */
     .starci-core-meter-label {
         color: var(--foreground) !important;
         font-size: var(--grammar-text-md) !important;
@@ -1500,6 +1522,7 @@
         border-radius: inherit !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: Alert */
         [data-grammar-overlay-surface],
         .starci-core-alert,
         .starci-core-kbd {
@@ -1509,6 +1532,7 @@
             background: Highlight !important;
             color: HighlightText !important;
         }
+        /* @grammar-owner: Meter */
         .starci-core-meter-fill {
             background: CanvasText !important;
         }

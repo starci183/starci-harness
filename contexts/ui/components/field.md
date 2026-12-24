@@ -1,6 +1,6 @@
 # Field
 
-Contract: [Input](../../grammars/contract.md#input). Vendor: [TextField](../../vendor/heroui.md#input).
+Contract: [Input](../../grammar/contract.md#input). Vendor: [TextField](../../grammar/heroui.md#input).
 
 ## Job
 Space the parts of every control the same way: the label, the control, its help, error or counter, and the fields of one
@@ -24,13 +24,13 @@ A single-choice group whose options each carry a title and a sentence is `RadioG
 as soon as one option has a `description` or a `reveal`: one group on the section title's edge at the full content width (never
 centred, never capped by a form measure). A row is the label and the description under it; the whole row is pressable, the arrow keys move the
 selection and keyboard focus rings the row. The selected row is shown by a shape, never by colour alone; how a row and its mark are drawn is
-the family's ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#choice); bare Common marks it quietly). An option's `reveal` (a people picker under "only the people chosen")
+the family's ([core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#choice); bare Common marks it quietly). An option's `reveal` (a people picker under "only the people chosen")
 stands under its description while the option is selected, on the label's edge, a field in it filling the row; an unselected row stays
 compact. Why: the options read as one decision.
 
 Every field frame (Input, Textarea, Select, ComboBox, SearchField, NumberField, the date and time fields, CopyField, and every filter
 dropdown trigger, whatever its look) has one corner, the field role (`--grammar-radius-field`, RADIUS-9 of
-[presentation](../presentation.md#radius); HeroUI's `--field-radius` reads it), and one focus look: the field ring (`--starci-core-field-ring`) round the frame ([core](../../grammars/core/look.md#field), [offset-pop](../../grammars/offset-pop/look.md#field))
+[presentation](../presentation.md#radius); HeroUI's `--field-radius` reads it), and one focus look: the field ring (`--starci-core-field-ring`) round the frame ([core](../../grammar/core/look.md#field), [offset-pop](../../grammar/offset-pop/look.md#field))
 (owner: `@starci/grammar src/common/components-forms.css` "ONE CORNER", "ONE FOCUS LOOK"). A field is a choice, never an action: it is
 never drawn as a pill, so a filter Select beside a SearchField shares its corner. The options of its list are items (RADIUS-4).
 
@@ -49,7 +49,7 @@ Choice `field.choose.rhythm`: who sets a distance of a form. The first row that 
 
 | Id | Distance | Value | Owner |
 | --- | --- | --- | --- |
-| FIELD-1 | label to control | 8 (`--grammar-inline-gap`); the label is md 14, its weight the family's ([core](../../grammars/core/look.md#type), [offset-pop](../../grammars/offset-pop/look.md#type)) | the control |
+| FIELD-1 | label to control | 8 (`--grammar-inline-gap`); the label is md 14, its weight the family's ([core](../../grammar/core/look.md#type), [offset-pop](../../grammar/offset-pop/look.md#type)) | the control |
 | FIELD-2 | control to its help, error or counter | 4 (`--grammar-identity-gap`); a group's description stands 8 on each side, between the label and the options | the control |
 | FIELD-3 | field to field | 24 (`--grammar-section-gap`), set by the `Form`, the `Grid kind="form"` rows and columns, the `Fieldset` or the field stack, never by a field (a field has no outer margin) | the form |
 | FIELD-4 | `Fieldset` legend to its fields; its fields to its actions | 8; 24 | the `Fieldset` |
@@ -85,4 +85,4 @@ FIELD-1..4, G6, FONT-7, STATE-8. Lint: `starci-grammar/field-label`, `starci-gra
 A `Switch` with a visible label MUST carry `description` (the type is a union on `isLabelHidden`: a bare control, `isLabelHidden`, is the only switch without one). The row is label (14) and description (12, muted) at the start filling the row, the control at the end edge centred vertically, the whole row the hit target; there is no placement prop, so the control cannot come before the text. Setting explanations are the description of the switch, never a loose line under it.
 
 ## A Switch has two kinds (SWITCH-KIND)
-`kind="toggle"` (the default, a thumb glyph allowed) is the standalone, prominent switch: the theme switch of a top bar (lint `starci-grammar/navbar-control-size` refuses `compact` in a bar), a switch that stands alone and lines up with the buttons beside it. `kind="compact"` (small, no thumb glyph: `thumbIcon` is ignored on it) is a setting in a settings row, a list row, a table cell or a toolbar, where a 40px control would outgrow its text. A labelled switch in a row or a list is `compact`; the default stays `toggle` so a switch never changes size without a stated kind. Both kinds share the accent track when on, a visible neutral track when off (its own theme hook `--starci-core-switch-track-off`; `--starci-core-switch-track-off-border` is the opt-in hairline), the field ring on keyboard focus and a thumb travel that reduced motion removes; their sizes and paint are the family's ([core](../../grammars/core/look.md#field), [offset-pop](../../grammars/offset-pop/look.md#choice)). `size` is the older prop: `size="control"` equals `kind="toggle"`, `md` and `lg` are HeroUI's sizes for a dense table cell, and `kind` wins when both are given. Known gap: no lint rule reads a Switch inside a row or list and asks for `kind="compact"`; the rule is held by review.
+`kind="toggle"` (the default, a thumb glyph allowed) is the standalone, prominent switch: the theme switch of a top bar (lint `starci-grammar/navbar-control-size` refuses `compact` in a bar), a switch that stands alone and lines up with the buttons beside it. `kind="compact"` (small, no thumb glyph: `thumbIcon` is ignored on it) is a setting in a settings row, a list row, a table cell or a toolbar, where a 40px control would outgrow its text. A labelled switch in a row or a list is `compact`; the default stays `toggle` so a switch never changes size without a stated kind. Both kinds share the accent track when on, a visible neutral track when off (its own theme hook `--starci-core-switch-track-off`; `--starci-core-switch-track-off-border` is the opt-in hairline), the field ring on keyboard focus and a thumb travel that reduced motion removes; their sizes and paint are the family's ([core](../../grammar/core/look.md#field), [offset-pop](../../grammar/offset-pop/look.md#choice)). `size` is the older prop: `size="control"` equals `kind="toggle"`, `md` and `lg` are HeroUI's sizes for a dense table cell, and `kind` wins when both are given. Known gap: no lint rule reads a Switch inside a row or list and asks for `kind="compact"`; the rule is held by review.

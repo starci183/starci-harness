@@ -1,6 +1,6 @@
 # Editorial: Clause, FigureFrame and ChangelogEntry
 
-Contract: [contract](../../grammars/contract.md). Vendor: none (semantic editorial primitives over Grammar tokens).
+Contract: [contract](../../grammar/contract.md). Vendor: none (semantic editorial primitives over Grammar tokens).
 
 ## Job
 Present structured long-form document units — numbered clauses, captioned non-cropping figures, and dated release entries — with semantic HTML and zero raw structural markup.

@@ -1,6 +1,6 @@
 # Marketing motion
 
-Contract: [motion](../../grammars/contract.md#marketing-motion). Vendor: none (six pieces over the Grammar's own ramps).
+Contract: [motion](../../grammar/contract.md#marketing-motion). Vendor: none (six pieces over the Grammar's own ramps).
 
 ## Job
 Give a public marketing page its movements (a section rising into view, a loop of names, a figure counting up, a picture that follows the text, a scene pinned while the page scrolls, a system opening into its layers) without the page holding a keyframe, a timing or an observer of its own.

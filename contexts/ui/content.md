@@ -56,4 +56,4 @@ their currency, dates as the locale writes them). No placeholder text and no ext
   PROJECT-GALLERY-8 item 2): the auditor's judgement against this concept, with no word list.
 - The lane brief names the screen's questions before code (PROJECT-GALLERY-10).
 - The Grammar contract laws `DNA-COMMON-CONTENT-BUSINESS-FIRST` and
-  `DNA-COMMON-SCREEN-OWNER-REVIEWED` ([../grammars/contract.yaml](../grammars/contract.yaml)).
+  `DNA-COMMON-SCREEN-OWNER-REVIEWED` ([../grammar/contract.yaml](../grammar/contract.yaml)).

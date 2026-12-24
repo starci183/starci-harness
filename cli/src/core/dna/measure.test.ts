@@ -56,13 +56,13 @@ const PAGE = [
 
 void test("dna check counts inside the root a scope stands in, names a dialog by its trigger's aria-label and reads the layout size", { skip: browser === undefined }, async () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-measure-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), CONTRACT)
+    writeFileSync(join(folder, "grammar", "contract.yaml"), CONTRACT)
     writeFileSync(join(folder, "index.html"), PAGE)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammar", "contract.yaml"), widths: "1280", routes: "index.html" })
     const data = result.data
     for (const law of data.laws) assert.equal(law.status, "green", `${law.id}: ${String(law.broken)} of ${String(law.evaluated)} broken`)
     assert.equal(data.laws.length, 3)
@@ -70,7 +70,7 @@ void test("dna check counts inside the root a scope stands in, names a dialog by
 
 // DNA-COMMON-ONE-PRIMARY-PER-REGION, read from the real contract: one filled primary per region, a nested region counting its own.
 const regionLaw = ((): string => {
-    const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "contexts", "grammars", "contract.yaml"), "utf8").split("\n")
+    const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "contexts", "grammar", "contract.yaml"), "utf8").split("\n")
     const start = lines.findIndex((line) => line.trim() === "- id: DNA-COMMON-ONE-PRIMARY-PER-REGION")
     const end = lines.findIndex((line, index) => index > start && line.trim().startsWith("- id: "))
     return lines.slice(start, end).join("\n")
@@ -96,13 +96,13 @@ const REGION_FAILING = [
 
 const runRegionLaw = async (page: string): Promise<readonly LawRow[]> => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-region-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), REGION_CONTRACT)
+    writeFileSync(join(folder, "grammar", "contract.yaml"), REGION_CONTRACT)
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammar", "contract.yaml"), widths: "1280", routes: "index.html" })
     return result.data.laws
 }
 
@@ -146,13 +146,13 @@ const tilePage = (radius: string): string =>
 
 const runTileLaw = async (page: string): Promise<readonly LawRow[]> => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-tile-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), TILE_CONTRACT)
+    writeFileSync(join(folder, "grammar", "contract.yaml"), TILE_CONTRACT)
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammar", "contract.yaml"), widths: "1280", routes: "index.html" })
     return result.data.laws
 }
 
@@ -189,13 +189,13 @@ const fadedPage = (opacity: string): string =>
 
 const runFadedLaw = async (page: string): Promise<readonly LawRow[]> => {
     const folder = mkdtempSync(join(tmpdir(), "starci-dna-faded-"))
-    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "grammar"), { recursive: true })
     mkdirSync(join(folder, "ui", "proof"), { recursive: true })
     writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
-    writeFileSync(join(folder, "grammars", "contract.yaml"), FADED_CONTRACT)
+    writeFileSync(join(folder, "grammar", "contract.yaml"), FADED_CONTRACT)
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammar", "contract.yaml"), widths: "1280", routes: "index.html" })
     return result.data.laws
 }
 

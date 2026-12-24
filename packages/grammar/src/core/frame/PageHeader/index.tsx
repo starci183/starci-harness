@@ -37,25 +37,19 @@ export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
  * (0.64.67): the strip stays and works, no tab is selected (no underline, no `aria-selected`), and the page body is no tab's panel.
  */
 type PageHeaderTabRows =
-    | { readonly tabs?: undefined; readonly subTabs?: never; readonly toolbar?: ReactNode }
+    | { readonly tabs?: undefined; readonly toolbar?: ReactNode }
     | {
         readonly tabs: PageHeaderTabs | TabRows
-        /**
-         * @deprecated Write row 2 of the tuple: `tabs: [views, { kind: "filter", ... }]`. Drawn exactly as `tabs[1]` (compact, on the toolbar tier); never
-         * beside a tuple's own row 2 (a development error).
-         */
-        readonly subTabs?: PageHeaderTabs
         /** Filters that are not tabs, on the toolbar tier; only when there is no row 2 (a development error beside one). */
         readonly toolbar?: ReactNode
     }
 
-/** The two rows the header draws, from the tuple, the one-row object or the deprecated `subTabs`. */
-export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined, subTabs: PageHeaderTabs | undefined): { readonly views: PageHeaderTabs | undefined; readonly filter: PageToolbarProps | undefined } => {
+/** The two rows the header draws, from the tuple or the one-row object. */
+export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined): { readonly views: PageHeaderTabs | undefined; readonly filter: PageToolbarProps | undefined } => {
     if (tabs === undefined) return { views: undefined, filter: undefined }
-    if (!isTabTuple(tabs)) return { views: tabs, filter: subTabs === undefined ? undefined : { label: subTabs.label, tabs: subTabs } }
+    if (!isTabTuple(tabs)) return { views: tabs, filter: undefined }
     const [views, filter] = tabs
-    if (filter !== undefined && subTabs !== undefined && process.env.NODE_ENV !== "production") throw new Error("PAGE_HEADER_TWO_ROW_2: `subTabs` is the deprecated spelling of `tabs[1]`; give row 2 once.")
-    return { views, filter: filter !== undefined ? toolbarOfRow(filter) : subTabs === undefined ? undefined : { label: subTabs.label, tabs: subTabs } }
+    return { views, filter: filter === undefined ? undefined : toolbarOfRow(filter) }
 }
 
 export type PageHeaderProps = PageHeaderTabRows & {
@@ -128,14 +122,13 @@ export const PageHeader = ({
     mark,
     actions,
     tabs,
-    subTabs,
     toolbar,
     measure = "product",
     isLoading = false,
     panelId,
 }: PageHeaderProps) => {
-    // Row 1 and row 2 from the tuple, the one-row object or `subTabs`; the page body is their panel unless a row names its own.
-    const rows = headerTabRows(tabs, subTabs)
+    // Row 1 and row 2 from the tuple or the one-row object; the page body is their panel unless a row names its own.
+    const rows = headerTabRows(tabs)
     const withPanel = <Row extends { readonly panelId?: SecondaryTabsProps["panelId"] }>(row: Row): Row => panelId === undefined || row.panelId !== undefined ? row : { ...row, panelId }
     const views = rows.views === undefined ? undefined : withPanel(rows.views)
     const filterTabs = rows.filter?.tabs

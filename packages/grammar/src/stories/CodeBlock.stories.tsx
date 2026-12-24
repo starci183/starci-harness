@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
+import { Matrix } from './fixtures.js';
+import { State } from './fixtures.js';
 
 const meta: Meta = { title: 'Catalog/CodeBlock', parameters: { layout: 'padded' } };
 export default meta;
@@ -49,3 +51,20 @@ export const NarrowDiff: Story = {
     </div>
   ),
 };
+
+const sampleCode = `export const verifyWebhook = (payload: string, signature: string): boolean => {\n  return timingSafeEqual(sign(payload), signature)\n}`;
+
+export const CodeBlockLoading: Story = {
+  render: () => (
+    <Matrix maxWidth={720}>
+      <State label="CodeBlock — ready vs loading" direction="column">
+        <G.Stack gap="row">
+          <G.CodeBlock code={sampleCode} language="ts" path="src/webhook/verify.ts" />
+          <G.CodeBlock code={sampleCode} language="ts" path="src/webhook/verify.ts" isLoading />
+        </G.Stack>
+      </State>
+    </Matrix>
+  ),
+};
+
+CodeBlockLoading.parameters = { ...{ layout: 'padded' }, ...CodeBlockLoading.parameters };

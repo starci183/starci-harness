@@ -36,9 +36,9 @@ export type IconButtonProps = NoChildren & {
     readonly variant?: ButtonVariant
     /**
      * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE); `lg` (48) is the landing
-     * hero step. `sm` is DEPRECATED, kept so no app breaks: it renders exactly as `md`. Drop it from the call site.
+     * hero step.
      */
-    readonly size?: "sm" | "md" | "lg"
+    readonly size?: "md" | "lg"
     /** Lifts the button with the overlay elevation, for an action floating over content (it owns no position). */
     readonly isFloating?: boolean
     readonly isActive?: boolean
@@ -96,7 +96,7 @@ const IconButtonFace = ({
     glyph: givenGlyph,
     label,
     variant: look = "border",
-    size: givenSize = "md",
+    size = "md",
     isFloating = false,
     isActive = false,
     isDisabled = false,
@@ -115,8 +115,6 @@ const IconButtonFace = ({
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
     const variant = BUTTON_VENDOR_VARIANT[look]
-    // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
-    const size = givenSize === "sm" ? "md" : givenSize
     const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading

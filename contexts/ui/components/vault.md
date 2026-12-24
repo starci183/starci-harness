@@ -1,6 +1,6 @@
 # Vault
 
-Contract: [vault](../../grammars/contract.yaml) and [vault-graph](../../grammars/contract.yaml). Vendor: [Drawer, Tooltip, Dropdown, Modal, ListBox](../../vendor/heroui.md).
+Contract: [vault](../../grammar/contract.yaml) and [vault-graph](../../grammar/contract.yaml). Vendor: [Drawer, Tooltip, Dropdown, Modal, ListBox](../../grammar/heroui.md).
 
 ## Job
 Hold a knowledge base of linked notes on one page: browse the notes in folders, open several in tabs, write them with their links drawn in

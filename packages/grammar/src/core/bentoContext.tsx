@@ -7,7 +7,7 @@ import { createContext, useContext } from "react"
  *
  * `SurfaceCard` reads `isFeatured`, stamps `data-grammar-in-bento-featured="true"` on itself and owns its featured edge in its own CSS
  * section; a part that moves in a bento tile (`CheckList` with more than three rows slides them as a track, `Meter` rises to its reading)
- * reads the presence of the context, stamps `data-grammar-in-bento` on itself and owns that motion in its own section (contributing.md Laws 2 and 7).
+ * reads the presence of the context, stamps `data-grammar-in-bento` on itself and owns that motion in its own section (contexts/update/grammar/README.md laws 2 and 7).
  */
 export type BentoContextValue = {
     readonly isFeatured: boolean

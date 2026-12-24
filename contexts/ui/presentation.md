@@ -3,7 +3,7 @@
 Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the
 components. Inside a grammar component every value is the grammar's. This file holds the relations between
 space, type, paint and room; the values themselves are tokens and roles named by the grammar contract
-([../grammars/contract.md](../grammars/contract.md)) and set by each grammar.
+([../grammar/contract.md](../grammar/contract.md)) and set by each grammar.
 
 | The app may | The app must not |
 | --- | --- |
@@ -134,7 +134,7 @@ Margin:
 
 The page title, the tab labels and the section headings share one text edge with the card or pane box below them:
 every tab bar, page, region or filter, starts on the content edge, with its first label or with its track as the family draws it
-([core](../grammars/core/look.md#tabs-and-navigation), [offset-pop](../grammars/offset-pop/look.md#tabs-and-navigation)); a mode or period switch is `Tabs appearance="primary"` ([tabs](components/tabs.md) `tabs.choose.role:switch`). The card's inner inset at 16 is the one intentional step.
+([core](../grammar/core/look.md#tabs-and-navigation), [offset-pop](../grammar/offset-pop/look.md#tabs-and-navigation)); a mode or period switch is `Tabs appearance="primary"` ([tabs](components/tabs.md) `tabs.choose.role:switch`). The card's inner inset at 16 is the one intentional step.
 
 ### The table (the grammar's decision per component)
 
@@ -166,7 +166,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | `EmptyNotice`, `FileDropzone` | line to action row | 24 on every side | none | `title`, `action` |
 | `MessageBubble` | avatar to bubble inline; one sender identity, a sender change row, a day divider section (G5) | 12 inline, 8 block | none | the thread's order |
 | `Meter` | label to value inline; header to bar identity | 0 | none | `value` |
-| `Button` md / lg (`sm` draws as md) | glyph to label inline | 12 / 24; with a glyph 16 / 16 on both sides, the vendor's measure ([button](components/button.md#icon-measures)) (h 40 / 48); Common's values, a family may redraw them | none | `size` at most |
+| `Button` md / lg | glyph to label inline | 12 / 24; with a glyph 16 / 16 on both sides, the vendor's measure ([button](../grammar/contract.md#button)) (h 40 / 48); Common's values, a family may redraw them | none | `size` at most |
 | Field (every control) | label to control inline (8); control to help, error or counter identity (4); field to field section (24), set by the `Form` or field stack, never by a field; `Fieldset` legend to fields 8, fields to actions 24 | 12 (h 40) | none | `label`, `description` ([field](components/field.md)) |
 | `Chip`, `Tag` | inline in a set; inline when it wraps | vendor 8, derived block | none | the set |
 | `Badge` | dot to text identity | vendor 8, block 0 | none | `children` |
@@ -223,7 +223,7 @@ weights):
 
   | Role | Size and weight | Carrier |
   | --- | --- | --- |
-  | page title (display) | xl 18 / 500, unless the family draws it larger ([core](../grammars/core/look.md#type), [offset-pop](../grammars/offset-pop/look.md#type)) | `Page` `header.title`, `Heading` level 1 |
+  | page title (display) | xl 18 / 500, unless the family draws it larger ([core](../grammar/core/look.md#type), [offset-pop](../grammar/offset-pop/look.md#type)) | `Page` `header.title`, `Heading` level 1 |
   | card or section title | 16 / 500 | a card `label`, a `Section` `title`, `Heading` levels 2 and 3 |
   | row or table primary text, a selected name | md 14 / 500 | `<Text isStrong>`, a list row name |
   | body, a field label, table cells, buttons, links, inputs, the section action's text | md 14 / 400 | `Text`, a control's `label`, `Button`, `Link` |
@@ -278,10 +278,10 @@ with no change to its JSX structure. Size text with `role`, not `Text size`.
 Vietnamese diacritics want a line height of at least 1.33 times the size. Every role meets it except `title.page`: 28 / 22 is
 1.27. The owner's numbers stand, and this is the one recorded conflict. The 12 / 16 roles sit exactly at 1.33.
 
-App source states no type size of its own. `starci-grammar/no-raw-type-size` (`@starci/eslint-grammar-common`, finding
+App source states no type size of its own. `starci-grammar/no-raw-type-size` (`@starci/eslint-grammar`, finding
 `FE_RAW_TYPE_SIZE`) reports a Tailwind text-size utility (`text-xs` through `text-2xl` and larger, and arbitrary lengths such
 as `text-[13px]`), a `fontSize` and a CSS `font-size` in a string. It is a warning for now, in the family's counting cohort.
-**To make it blocking** after both apps migrate, delete its entry from `COUNTING` in `packages/eslint-grammar-common/src/index.ts`
+**To make it blocking** after both apps migrate, delete its entry from `COUNTING` in `packages/eslint-grammar/src/index.ts`
 (a Grammar family minor). App stylesheets already refuse a `font-size` that is not a token (`starci/token-only`), and they
 refuse the Grammar's private type tokens (`starci/no-grammar-private-token`). Measure: `check:type`.
 Where a row above still disagrees with this table (FONT-5 and FONT-7 on figures, FONT-7a and FONT-7b on row titles, FONT-9 on table headers), this table wins.
@@ -378,11 +378,11 @@ Choice `tone.choose.pair`: which token a status tone x paints with. The first ro
 | on-tint | the content sits on a background of the tone: a tint, a tinted tile, a tinted band | the pair `x-soft` (the ground) with `x-soft-foreground` (the content) | story `status-pair--bare-marks` |
 | solid | the content sits on a solid fill of the tone | the fill `x` with `x-foreground` | judgement |
 | alone | a mark stands alone: no background of the tone behind it (a bare glyph, a count, a title on the page or on a neutral surface) | `x` itself | judgement |
-| accent | the accent painted as text, on the page or on its tint | `--accent` alone, where the family lets its accent be text ([core](../grammars/core/README.md#material-and-why), [offset-pop](../grammars/offset-pop/look.md#type)); else, and on its tint, `--accent-soft-foreground` | judgement |
+| accent | the accent painted as text, on the page or on its tint | `--accent` alone, where the family lets its accent be text ([core](../grammar/core/README.md#material-and-why), [offset-pop](../grammar/offset-pop/look.md#type)); else, and on its tint, `--accent-soft-foreground` | judgement |
 
 The app sets the values of `x`, `x-soft` and `x-foreground` in its own CSS and no gate judges them;
 a family's default tones are proved at `contrast.statusSoft` and `contrast.text` in the package's stories. A family may
-name an exception for a bare mark ([core](../grammars/core/look.md#chip-and-status), [offset-pop](../grammars/offset-pop/look.md#chip-and-status)).
+name an exception for a bare mark ([core](../grammar/core/look.md#chip-and-status), [offset-pop](../grammar/offset-pop/look.md#chip-and-status)).
 
 ## Paint
 
@@ -410,10 +410,10 @@ off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scri
 **The ground is the family's.**
 The page stands on `--background`. Words, facts, key figures and a list that is only read stand on that ground ([composition](composition.md) LAYOUT-8);
 what the reader presses or changes stands on it as an object of its own. The family paints the ground and the surfaces and decides how regions are told apart,
-by raising a surface or by a divider ([core](../grammars/core/look.md#ground-and-surfaces), [offset-pop](../grammars/offset-pop/look.md#ground-and-surfaces)), so no app asks for a tinted page, a tinted well or a painted pane. A page shorter than the window stands on the same ground to the window's end.
+by raising a surface or by a divider ([core](../grammar/core/look.md#ground-and-surfaces), [offset-pop](../grammar/offset-pop/look.md#ground-and-surfaces)), so no app asks for a tinted page, a tinted well or a painted pane. A page shorter than the window stands on the same ground to the window's end.
 
 **The board column lane.** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
-(SURFACE-3 at its family's value, never a decision colour: [core](../grammars/core/look.md#data-views), [offset-pop](../grammars/offset-pop/look.md#data-views)), at the card radius of the
+(SURFACE-3 at its family's value, never a decision colour: [core](../grammar/core/look.md#data-views), [offset-pop](../grammar/offset-pop/look.md#data-views)), at the card radius of the
 surface role (`--grammar-radius-surface`, RADIUS-3), inset by the inline step (8), with its title and count chip (which parts from the
 lane) above its cards. The cards stand on it as surfaces with their own edge (BOUNDARY-6), so each stage reads as one lane and the
 columns are told apart by the ground and by the section-step gap; they have one width. Why the lane is
@@ -425,7 +425,7 @@ and its drop target. No app paints it.
 **The layer chain** holds on every screen: page ground, then an owning surface, then its nested controls.
 What the reader presses or changes stands in a surface; words, facts and page-level marks stand on the ground
 ([composition](composition.md) LAYOUT-8). A form is one unit: its fields and its actions stand in the same surface. A field takes its look from its host
-(a card, a dialog, a drawer, a popover, a list or a table, or the page), so it always parts from what it stands on ([core](../grammars/core/look.md#field), [offset-pop](../grammars/offset-pop/look.md#field)). The app never passes a field variant (the prop types have none)
+(a card, a dialog, a drawer, a popover, a list or a table, or the page), so it always parts from what it stands on ([core](../grammar/core/look.md#field), [offset-pop](../grammar/offset-pop/look.md#field)). The app never passes a field variant (the prop types have none)
 and never paints a box by hand: Grammar does not know such a box is a surface, and its field would vanish into it.
 
 ### Boundary
@@ -434,20 +434,20 @@ and never paints a box by hand: Grammar does not know such a box is a surface, a
 | Id | Edge | Rule |
 | --- | --- | --- |
 | BOUNDARY-1 | one seam between two bands | a presentation `Divider`, full-bleed |
-| BOUNDARY-8 | two areas that meet | a change of ground is the edge where the family draws grounds apart: a hairline stands only between two areas of the same ground. A full-bleed pane reaches the bar below it (or the window's end), with no strip of ground between, at any head height; longer content grows it and the page scrolls once ([core](../grammars/core/look.md#edge-and-shadow), [offset-pop](../grammars/offset-pop/look.md#tabs-and-navigation)) |
+| BOUNDARY-8 | two areas that meet | a change of ground is the edge where the family draws grounds apart: a hairline stands only between two areas of the same ground. A full-bleed pane reaches the bar below it (or the window's end), with no strip of ground between, at any head height; longer content grows it and the page scrolls once ([core](../grammar/core/look.md#edge-and-shadow), [offset-pop](../grammar/offset-pop/look.md#tabs-and-navigation)) |
 | BOUNDARY-2 | per-row trailing lines | the last row drops its line: a set of n rows has n-1 lines |
 | BOUNDARY-3 | one parent declaration for a uniform set | no row can miss or add a line |
 | BOUNDARY-4 | inline-axis seams | exist only at the width where the columns exist |
 | BOUNDARY-5 | an outline | belongs to a grammar object (media frame, code block, a quote's ground) |
-| BOUNDARY-6 | a card | every card is the `--surface` fill at the card radius with its family's one edge, a border, a shadow or an outline ([core](../grammars/core/look.md#edge-and-shadow), [offset-pop](../grammars/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one floating layer (`--overlay-shadow`). |
-| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no theme hook; whether the list is bare or stands in one surface is LAYOUT-8 ([composition](composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)); `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers with at most one quiet fill (the family's), never a scale or a transform; a selected row is marked by a fill of its own, as the contract's "Selected and hover" says ([contract](../grammars/contract.md#list)). A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface` |
+| BOUNDARY-6 | a card | every card is the `--surface` fill at the card radius with its family's one edge, a border, a shadow or an outline ([core](../grammar/core/look.md#edge-and-shadow), [offset-pop](../grammar/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one floating layer (`--overlay-shadow`). |
+| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no theme hook; whether the list is bare or stands in one surface is LAYOUT-8 ([composition](composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)); `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers with at most one quiet fill (the family's), never a scale or a transform; a selected row is marked by a fill of its own, as the contract's "Selected and hover" says ([contract](../grammar/contract.md#list)). A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface` |
 
 Elevation is the family's (contract: the card's edge).
 
 ### Radius
 Seven corner roles and one knob. An app tunes only HeroUI's `--radius` in its brand.css; every corner of the Grammar is one of seven
 roles, derived from it (owner: `@starci/grammar src/common/ramps.css` "CORNERS"). The values below are Common's at `--radius` 8px; a
-family may bind a role to its own multiple of the same `--radius` ([core](../grammars/core/look.md#radius), [offset-pop](../grammars/offset-pop/look.md#radius)).
+family may bind a role to its own multiple of the same `--radius` ([core](../grammar/core/look.md#radius), [offset-pop](../grammar/offset-pop/look.md#radius)).
 
 | Id | Role | Token | At 8 | Box |
 | --- | --- | --- | --- | --- |
@@ -459,7 +459,7 @@ family may bind a role to its own multiple of the same `--radius` ([core](../gra
 | RADIUS-6 | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |
 | RADIUS-7 | nesting | | | an inner corner is the outer corner less the padding between them, and never larger than the outer one: a 12 panel with 4 padding holds 8 options |
 | RADIUS-9 | field | `--grammar-radius-field` | the surface corner = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) |
-| RADIUS-8 | kept | | | the data bars (Meter, Progress, Funnel, Donut) keep HeroUI ProgressBar's bar radii; a table has no radius role; the corners a family keeps for itself are on its look page ([core](../grammars/core/look.md#radius), [offset-pop](../grammars/offset-pop/look.md#radius)) |
+| RADIUS-8 | kept | | | the data bars (Meter, Progress, Funnel, Donut) keep HeroUI ProgressBar's bar radii; a table has no radius role; the corners a family keeps for itself are on its look page ([core](../grammar/core/look.md#radius), [offset-pop](../grammar/offset-pop/look.md#radius)) |
 
 - **A filter is a choice, never a button:** a filter dropdown trigger beside a search field is a Select at the field role, not a pill.
 - **One knob:** an app writes `--radius` and nothing else about corners: no literal `border-radius` in px or rem, no Grammar radius token and no
@@ -512,7 +512,7 @@ A phone header that is hand-built wraps a label onto two lines and draws buttons
 | PHONE-3 | A header never overflows sideways. The links and actions that do not fit the row move, whole, into the three-line menu of `TopBar fit` (links first, then the quiet actions, the primary action last); they are never wrapped, scrolled or clipped | judgement |
 | PHONE-4 | A site header is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) for plain links and `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never a hand-built row of links and buttons | lint review; the scaffold SiteShell carries it |
 
-The laws run on the stories at 320, 360 and 390 (`context.widths` of a measured law, [../grammars/contract.yaml](../grammars/contract.yaml)); the UI audit's layout lens reads the same four items on full-resolution crops of the first viewport and the header ([../project/gallery.md](../project/gallery.md) PROJECT-GALLERY-8).
+The laws run on the stories at 320, 360 and 390 (`context.widths` of a measured law, [../grammar/contract.yaml](../grammar/contract.yaml)); the UI audit's layout lens reads the same four items on full-resolution crops of the first viewport and the header ([../project/gallery.md](../project/gallery.md) PROJECT-GALLERY-8).
 
 ### Text flow
 The default (start-aligned, wrapping) is right far more often than any rule here.

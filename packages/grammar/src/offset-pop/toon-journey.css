@@ -1,4 +1,4 @@
-/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9. */
+/* Offset Pop, where the reader is: Journey (road and strip), Progress, Timeline. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9. */
 @layer starci-grammar-offset-pop {
     /* ---------------------------------------------------------------- the drawings */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-art { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
@@ -127,6 +127,7 @@
     /* The light along the top of the liquid. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress:not([data-indeterminate="true"]) .progress-bar__fill::after { position: absolute; inset-block-start: 2px; inset-inline: 0.375rem 0.5rem; block-size: 0.1875rem; border-radius: var(--grammar-radius-pill); background: oklch(from var(--_bar-fill, var(--accent)) calc(l + 0.18) c h); content: ""; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress[data-indeterminate="true"] .progress-bar__fill { inline-size: 100%; background-image: repeating-linear-gradient(115deg, transparent 0 10px, var(--surface) 10px 14px, var(--foreground) 14px 16px, var(--surface) 16px 20px, transparent 20px 22px); background-size: 48.5px 100%; transform: none; animation: offset-pop-belt var(--offset-pop-act) var(--grammar-loop-easing) infinite; }
+    /* @grammar-owner: Progress */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step { block-size: 1rem; border: var(--offset-pop-outline-width) dashed var(--border); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step[data-grammar-progress-step="done"] { border-style: solid; }
 
@@ -141,6 +142,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { inset-inline-start: calc(var(--_timeline-tile) / 2 - 0.4375rem); top: calc(var(--_timeline-tile) + 0.25rem); bottom: 0.25rem; inline-size: 0.875rem; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22'%3E%3Cellipse cx='4' cy='5' rx='2.6' ry='4' transform='rotate(-12 4 5)'/%3E%3Cellipse cx='10' cy='16' rx='2.6' ry='4' transform='rotate(12 10 16)'/%3E%3C/svg%3E") center top / 0.875rem 1.375rem repeat-y; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] { position: relative; box-sizing: border-box; inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); width: var(--_timeline-tile); height: var(--_timeline-tile); overflow: visible; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"] .starci-core-status-glyph { position: relative; z-index: 1; width: 1.25rem; height: 1.25rem; stroke-width: 4; }
+    /* @grammar-owner: Timeline */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-skeleton-marker { box-sizing: border-box; inline-size: var(--_timeline-tile); border: var(--offset-pop-outline-width) dashed var(--border); border-radius: var(--grammar-radius-round); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-skeleton-marker > .starci-core-skeleton { visibility: hidden; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] { margin-inline: 0; margin-block-end: 0; padding: 0; padding-block-end: var(--grammar-section-gap); }
@@ -173,18 +175,21 @@
 @layer starci-grammar-lock-offset-pop {
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tile svg, .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-tile svg path { stroke-width: 3.5 !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-marker-host="timeline"][data-grammar-mark-subject][data-grammar-mark-state="running"][data-loading="false"] { animation: none !important; }
+    /* @grammar-owner: Progress */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress[data-loading="true"] { box-sizing: border-box !important; block-size: 1.125rem !important; border: var(--offset-pop-outline-width) dashed var(--border) !important; border-radius: var(--offset-pop-pill-radius) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps) { border-radius: var(--offset-pop-pill-radius) !important; background: var(--surface) !important; box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__fill { border-radius: var(--offset-pop-pill-radius) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step { border-radius: var(--offset-pop-pill-radius) !important; background: var(--surface) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step[data-grammar-progress-step="done"] { background: var(--_bar-fill, var(--accent)) !important; box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important; }
 
+    /* @grammar-owner: Timeline */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-mark-state]:not(:last-child)::before,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { border-radius: 0 !important; background: var(--muted) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item[data-grammar-attention="true"] { background: transparent !important; }
 
     /* The stamps. Each state is a different outline and a different sign, so it reads with the colour gone. */
+    /* @grammar-owner: IconTile */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state] { border: var(--offset-pop-outline-width) solid var(--border) !important; border-radius: var(--grammar-radius-round) !important; box-shadow: none !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="done"] { color: var(--success-foreground) !important; background: var(--success) !important; transform: rotate(-10deg) !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-marker-host="timeline"][data-grammar-mark-state="done"]::after { position: absolute !important; inset: 0.1875rem !important; border: 1px dashed var(--success-foreground) !important; border-radius: var(--grammar-radius-round) !important; content: "" !important; }
@@ -215,9 +220,12 @@
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps) { border-color: CanvasText !important; box-shadow: none !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__fill { background-color: Highlight !important; }
+        /* @grammar-owner: Progress */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step { box-shadow: none !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step[data-grammar-progress-step="done"] { background: Highlight !important; }
+        /* @grammar-owner: Timeline */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-timeline-item:not(:last-child)::before { background: CanvasText !important; }
+        /* @grammar-owner: IconTile */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state] { forced-color-adjust: none !important; border-color: CanvasText !important; color: CanvasText !important; background: Canvas !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-marker-host="timeline"][data-grammar-mark-state="error"]::before { background: CanvasText !important; }
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-marker-host="timeline"][data-grammar-mark-state="error"]::after { background: Canvas !important; }

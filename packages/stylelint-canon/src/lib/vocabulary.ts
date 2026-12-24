@@ -2,7 +2,7 @@
  * The grammar token vocabulary as the rules use it. `vocabulary.generated.ts` is read from the grammar
  * package's CSS (`extract-vocabulary.ts`); a family prefix admits every token under it.
  */
-import { DECLARED, THEME_HOOKS, VENDOR } from "./vocabulary.generated.ts"
+import { DECLARED, VENDOR } from "./vocabulary.generated.ts"
 import { FAMILY_PREFIXES } from "./extract-vocabulary.ts"
 
 export { FAMILY_PREFIXES }
@@ -23,14 +23,9 @@ export const isThemeToken = (name: string): boolean =>
   !FAMILY_PREFIXES.some((prefix) => name.startsWith(prefix)) &&
   (NAMES.has(name) || /^--info(?:-[\w-]+)?$/.test(name) || APP_BRAND_TOKENS.has(name))
 
-const HOOKS: ReadonlySet<string> = new Set(THEME_HOOKS)
-
-/** True for a theme hook the grammar publishes (`common/theme-hooks.json`): a family custom property the grammar reads with a fallback and an app's brand.css alone may set. */
-export const isThemeHook = (name: string): boolean => HOOKS.has(name)
-
 /** True when a brand package's palette prefix (`--nivo-`) would swallow a name HeroUI or the grammar publishes, or sits inside a family prefix: the palette may never share a name with them (`no-token-redefinition` owns theirs). */
 export const collidesWithGrammar = (prefix: string): boolean =>
   [...NAMES].some((name) => name.startsWith(prefix)) ||
   FAMILY_PREFIXES.some((family) => family.startsWith(prefix) || prefix.startsWith(family)) ||
   /^--info-/.test(prefix) ||
-  [...APP_BRAND_TOKENS, ...HOOKS].some((name) => name.startsWith(prefix))
+  [...APP_BRAND_TOKENS].some((name) => name.startsWith(prefix))

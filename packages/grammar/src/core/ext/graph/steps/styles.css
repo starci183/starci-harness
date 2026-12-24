@@ -550,6 +550,7 @@
     }
 }
 @layer starci-grammar-lock-ext {
+    /* @grammar-owner: StepCard */
     .starci-loop-node[data-state="notRun"],
     .starci-step-frame[data-state="notRun"] {
         border-style: dashed !important;

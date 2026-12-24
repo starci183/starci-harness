@@ -81,7 +81,7 @@ void test("a command no reader names and a page no table links are found", () =>
 })
 
 void test("a search of the Grammar's scope finds its update pages", () => {
-    assert.equal(scopeOf("contexts/update/grammar/add-prop.md"), "grammars")
-    assert.equal(scopeOf("contexts/update/app/take-grammar-version.md"), "grammars")
+    assert.equal(scopeOf("contexts/update/grammar/add-prop.md"), "grammar")
+    assert.equal(scopeOf("contexts/update/app/take-grammar-version.md"), "grammar")
     assert.equal(scopeOf("contexts/update/app/take-version.md"), "harness")
 })

@@ -23,13 +23,13 @@ const entryOf = (root: string, packageName: string) => ownCanonEntry({ repoRoot:
 test('a canon that publishes only an import target resolves its entry', () => {
   const root = install({
     'fe/package.json': { name: 'app' },
-    'fe/node_modules/@starci/eslint-grammar-core/package.json': {
-      name: '@starci/eslint-grammar-core', type: 'module',
+    'fe/node_modules/@starci/eslint-grammar/package.json': {
+      name: '@starci/eslint-grammar', type: 'module',
       exports: { '.': { types: './index.d.ts', import: './index.mjs' } },
     },
-    'fe/node_modules/@starci/eslint-grammar-core/index.mjs': 'export {};\n',
+    'fe/node_modules/@starci/eslint-grammar/index.mjs': 'export {};\n',
   });
-  assert.equal(entryOf(root, '@starci/eslint-grammar-core'), path.join(root, 'fe/node_modules/@starci/eslint-grammar-core/index.mjs'));
+  assert.equal(entryOf(root, '@starci/eslint-grammar'), path.join(root, 'fe/node_modules/@starci/eslint-grammar/index.mjs'));
 });
 
 test('nested conditions resolve in the manifest\'s own order and fall back to default', () => {

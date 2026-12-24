@@ -2,7 +2,7 @@
 
 How the code of a Next.js front end is written: where a unit lives, what its files are called, how a component
 function is shaped, where data, text and colour come from, how a failure travels. A pattern never chooses a
-visual; [ui](../../ui/README.md) and the [grammar](../../grammars/README.md) do. Libraries are chosen once in
+visual; [ui](../../ui/README.md) and the [grammar](../../grammar/README.md) do. Libraries are chosen once in
 [stack/fe.yaml](../../stack/fe.yaml); a topic here exists only where using a library still leaves a decision. The
 rules both sides share (strict tsconfig, no type escape, docblocks, identifier case, named and arrow exports, owner
 entries, Prettier, no suppression, no front-end tests) are [shared](../shared/README.md) and are not repeated here.
@@ -18,9 +18,9 @@ Every requirement and its check is placed by four questions, asked in order:
 1. Would it hold for any design system? The meaning belongs to universal knowledge: [ui](../../ui/README.md) for
    interface semantics, [hfs](../../hfs/README.md) and these patterns for code law.
 2. Is it one grammar's visual choice (a value, token, shape, effect)? That grammar owns it in code, explained in
-   [grammars](../../grammars/README.md).
+   [grammars](../../grammar/README.md).
 3. Is it about calling the grammar's components (names, props, variants, sizes)? The grammar lint package owns the
-   check: `@starci/eslint-grammar-common` for what holds in every grammar, `@starci/eslint-grammar-<family>` for a family's own.
+   check: `@starci/eslint-grammar` for the Grammar API of every family.
 4. Is it checkable on any code whatever the grammar? The universal canon `@starci/eslint-canon-fe` owns the check;
    it names no grammar component, prop, variant or size.
 
@@ -101,7 +101,7 @@ Enforced by: R92 (`slot-status-through-slotview`, `no-placeholder-prop`, `no-res
 
 ## Reading order
 
-- **A screen:** [ui](../../ui/README.md) for the decisions, the [grammar contract](../../grammars/contract.md) for the
+- **A screen:** [ui](../../ui/README.md) for the decisions, the [grammar contract](../../grammar/contract.md) for the
   API, then [function.md](function.md), this file's status recipe, [ui.md](ui.md), [folder.md](folder.md),
   [naming.md](naming.md), [data.md](data.md), [i18n.md](i18n.md).
 - **A new read or write:** [transport.md](transport.md), [data.md](data.md), [form.md](form.md), [error.md](error.md).

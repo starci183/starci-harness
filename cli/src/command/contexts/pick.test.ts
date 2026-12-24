@@ -44,11 +44,11 @@ const answer = (use: string): string => `answers: select.choose.role\nrows:\n  -
 const TREE = {
     "contexts/ui/pick/index.yaml": 'jobs:\n  - { job: go, reader: "moves on" }\n  - { job: choose, reader: "picks a value" }\n',
     "contexts/ui/pick/go/tabs.role.yaml": TABS,
-    "contexts/grammars/offset-pop/pick/choose/keys.role.yaml": KEYS,
+    "contexts/grammar/offset-pop/pick/choose/keys.role.yaml": KEYS,
     "contexts/ui/pick/choose/select.role.yaml": CHOICE,
-    "contexts/grammars/contract.yaml": "grammars: [core, offset-pop]\n",
-    "contexts/grammars/core/pick/choose/select.role.yaml": answer("Select"),
-    "contexts/grammars/offset-pop/pick/choose/select.role.yaml": answer("PickRow"),
+    "contexts/grammar/contract.yaml": "grammars: [core, offset-pop]\n",
+    "contexts/grammar/core/pick/choose/select.role.yaml": answer("Select"),
+    "contexts/grammar/offset-pop/pick/choose/select.role.yaml": answer("PickRow"),
     "packages/grammar/src/common/index.ts": 'export { RadioGroup } from "./RadioGroup"\n',
     "packages/grammar/src/core/index.ts": "export const Select = 1\n",
     "packages/grammar/src/offset-pop/index.ts": "export const PickRow = 1\n",
@@ -96,7 +96,7 @@ void test("a broken pick file is a fault that names what to write", () => {
     assert.match(faults(choice("look: [how many options]", "looks: [how many options]")), /look/)
     assert.match(faults(choice('vi: "chọn một trong hai công cụ"', "vi: pick one of two tools")), /needs `vi`/)
     assert.match(faults({ "contexts/ui/pick/choose/broken.role.yaml": "id: [\n" }), /is not YAML/)
-    assert.match(faults({ "contexts/grammars/offset-pop/pick/choose/select.role.yaml": "answers: select.choose.role\nrows:\n  - { row: words, use: PickRow, check: judgement }\n" }), /select has no answer in offset-pop/)
+    assert.match(faults({ "contexts/grammar/offset-pop/pick/choose/select.role.yaml": "answers: select.choose.role\nrows:\n  - { row: words, use: PickRow, check: judgement }\n" }), /select has no answer in offset-pop/)
 })
 
 void test("a key the form does not have is a fault", () => {
@@ -125,7 +125,7 @@ void test("the generator writes the index of each family, and the search corpus 
     }
     inTree(harness, (root, knowledge) => {
         const written = regenerateContexts(knowledge)
-        for (const file of ["contexts/grammars/core/pick.md", "contexts/grammars/offset-pop/pick.md"]) {
+        for (const file of ["contexts/grammar/core/pick.md", "contexts/grammar/offset-pop/pick.md"]) {
             assert.ok(written.includes(file), file)
             assert.ok(!corpusFiles(root).includes(file), file)
         }
@@ -138,8 +138,8 @@ void test("a pick file is searched by its ids, and its choice in Vietnamese too"
     assert.deepEqual(chunks.map((chunk) => chunk.anchor), ["select.choose.role", "select.choose.role:words", "select.choose.role:select", "select.choose.role:view"])
     assert.match(chunks[0]?.text ?? "", /chọn một trong hai công cụ/)
     assert.match(chunks[1]?.text ?? "", /a few short names/)
-    const own = chunksOf("contexts/grammars/core/pick/choose/select.role.yaml", answer("Select"))
-    assert.deepEqual(own.map((chunk) => chunk.anchor), ["contexts/grammars/core/pick/choose/select.role.yaml#top", "contexts/grammars/core/pick/choose/select.role.yaml#select"])
+    const own = chunksOf("contexts/grammar/core/pick/choose/select.role.yaml", answer("Select"))
+    assert.deepEqual(own.map((chunk) => chunk.anchor), ["contexts/grammar/core/pick/choose/select.role.yaml#top", "contexts/grammar/core/pick/choose/select.role.yaml#select"])
 })
 
 const shipped = join(runtimeRoot(), "contexts")

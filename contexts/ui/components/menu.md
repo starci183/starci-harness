@@ -1,6 +1,6 @@
 # Menu
 
-Contract: [Menu](../../grammars/contract.md#menu). Vendor: [Dropdown, Menu](../../vendor/heroui.md#dropdown).
+Contract: [Menu](../../grammar/contract.md#menu). Vendor: [Dropdown, Menu](../../grammar/heroui.md#dropdown).
 
 ## Job
 Hold commands or choices that do not each deserve a visible button: overflow row actions, the account menu, a
@@ -26,7 +26,7 @@ A line the menu only says (who is signed in) is an item with `description`, `isD
 Entries are list rows on the ramp; the trigger is an icon button at its row's step ([../scale.md](../scale.md)).
 
 ## States
-Selection inside a menu (current language, workspace) shows the selected indicator, distinct from focus; a selected menu row is the accent soft pair with no edge bar, hover the neutral soft fill ([grammars/contract.md](../../grammars/contract.md#list)).
+Selection inside a menu (current language, workspace) shows the selected indicator, distinct from focus; a selected menu row is the accent soft pair with no edge bar, hover the neutral soft fill ([grammar/contract.md](../../grammar/contract.md#list)).
 
 ## Owner split
 - **Grammar owns:** popover, sections, separators, item anatomy, indicator side, danger tone.

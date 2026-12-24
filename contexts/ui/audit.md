@@ -23,7 +23,7 @@ Write `saw`, `job`, `beauty` and `better` now. Each holds something that only th
 
 ## 2. Be fair, with the record open
 
-7. **True.** Open `shape.yaml`, then the part "For the auditor" of the family's look ([core](../grammars/core/look.md#for-the-auditor), [offset-pop](../grammars/offset-pop/look.md#for-the-auditor)), and settle what you noted.
+7. **True.** Open `shape.yaml`, then the part "For the auditor" of the family's look ([core](../grammar/core/look.md#for-the-auditor), [offset-pop](../grammar/offset-pop/look.md#for-the-auditor)), and settle what you noted.
    - **Did it arrive?** The record says who comes (`purpose`) and what each shape `leads` with. Your `job` and `saw` say what came across. Where they differ, believe the picture.
    - **Is it all there?** Each part a shape `has` is on its picture, and nothing stands there that is in no part. The picture shows the shape it is named after. Each state a reader will meet has a picture.
    - **Is it meant?** Strike what a `why`, a `not`, a `considered` or a `kept` explains, unless the picture shows that the reason does not hold. A reason names a fact about the reader or the content. One that only repeats a rule explains nothing: the rule may have changed since.

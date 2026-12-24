@@ -1,11 +1,11 @@
 # Select and ComboBox
 
-Contract: [Select](../../grammars/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../vendor/heroui.md#select).
+Contract: [Select](../../grammar/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../grammar/heroui.md#select).
 
 ## Job
 Pick one value (or several) of a form or a toolbar. A `Select` or a `ComboBox` opens a list; a `RadioGroup`, a `CheckboxGroup` and a `Switch` show what there is without a press. Views and filters are [tabs](tabs.md), settled first; so may be a value of two to four short names inside a settings row ([CHOICE-ROW-CONTROL](card.md)).
 
-A grammar without `Select` and `ComboBox` says in its README what it picks with instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
+A grammar without `Select` and `ComboBox` says in its README what it picks with instead ([offset-pop](../../grammar/offset-pop/README.md#only-here-and-not-here)).
 
 ## Choose
 
@@ -29,7 +29,7 @@ The group stands in a `Section` or a `Form`, never in a card (COLLECTION-4). An 
 Several values of a filter in a toolbar are a `DropdownMenu` with a `multiple` selection group behind a compact trigger. Known gap: `Select` has no multiple selection, so
 that filter has no field-looking trigger.
 
-A long list is never one of the drawn shapes: more options than a reader takes in at a glance stay a `Select` or a `ComboBox`. Every shape above is one radio group (arrow keys move and select, Tab leaves it), and the chosen one is marked by a shape, never by colour alone ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#choice)).
+A long list is never one of the drawn shapes: more options than a reader takes in at a glance stay a `Select` or a `ComboBox`. Every shape above is one radio group (arrow keys move and select, Tab leaves it), and the chosen one is marked by a shape, never by colour alone ([core](../../grammar/core/look.md#choice), [offset-pop](../../grammar/offset-pop/look.md#choice)).
 
 ## Variants
 Same layer rule as a [text field](text-field.md): the grammar resolves the treatment from context. The selection

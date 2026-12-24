@@ -42,7 +42,7 @@ On a page, `place` says which: `frame` (title, status, commands), `open`, `setti
 
 *Why: everything open charges every reader on every visit.*
 
-Now open the app's own `contexts/grammars/<family>/layout.md`: its top (how much one screen holds, which model page is nearest your job), then only
+Now open the app's own `contexts/grammar/<family>/layout.md`: its top (how much one screen holds, which model page is nearest your job), then only
 that model page. Copy its frame, never its questions.
 
 ## 4. What draws each part

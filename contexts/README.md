@@ -18,16 +18,14 @@ name). [README.md](../README.md) is the overview and says how it works.
 | [hfs/](hfs/README.md) | which file may lie where? [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
 | [code/](code/README.md) | how is this piece of code written? [fe](code/fe/README.md), [be](code/be/README.md) | an agent before coding a slot; a generator reads the front matter (`slots`, `files`) |
 | [ui/](ui/README.md) | what is on this screen, and how is it arranged? [think.md](ui/think.md) is the way in, [audit.md](ui/audit.md) how a picture is judged, [pick/](ui/pick/index.yaml) one file per choice between components | spec, drawing and implementing agents, the auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
-| [grammars/](grammars/README.md) | how does a grammar draw it? Per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate |
-| [vendor/](vendor/README.md) | what does HeroUI ship, and what must a grammar keep? [parity.yaml](vendor/parity.yaml), [wrappers.yaml](vendor/wrappers.yaml) | grammar author; the parity gate |
+| [grammar/](grammar/README.md) | how does a grammar draw it? Per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; [contract.yaml](grammar/contract.yaml) as data; what HeroUI ships and a grammar must keep ([heroui.md](grammar/heroui.md), [wrappers.yaml](grammar/wrappers.yaml)) | authoring agent, grammar author; the conformance and parity gates |
 | [stack/](stack/README.md) | which library, at which version? [fe.yaml](stack/fe.yaml), [pins.yaml](stack/pins.yaml) | canon lint, pin gate, scaffolder |
 | [update/](update/README.md) | what do I read before I change the harness or the Grammar, or an app takes a new version? | whoever is about to change something |
 | [media/](media/film.md) | how is a film about a product made? | whoever films a demo |
 
 Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
-`grammars/contract.yaml`, `vendor/parity.yaml`,
-`vendor/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
-`stack/pins.yaml`, `vendor/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
+`grammar/contract.yaml`, `grammar/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
+`stack/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
 reasoning for an agent.
 
 ## Load order
@@ -68,10 +66,10 @@ which keep nothing that was read:
    `starci contexts search "<request>" --also "<action>" --also "<artifact>"` fuses the rankings and says how many phrasings
    found each hit. One phrasing ranks one wording; a rule written in other words sits below the top 5.
 2. **The right scope, deeper when it matters.** `--scope harness` for how the harness works and is changed,
-   `ui,grammars` for a screen, `code,hfs,stack` for code; with `--limit 10` whenever the answer decides a brief, a plan, a
+   `ui,grammar` for a screen, `code,hfs,stack` for code; with `--limit 10` whenever the answer decides a brief, a plan, a
    constraint or a refusal.
 3. **The area's page.** Read your row of the load order or of "Reading order by task" and the folder's README (for the
-   grammar contract, its generated [section index](grammars/contract-sections.md)), so a rule the ranking missed is still in view.
+   grammar contract, its generated [section index](grammar/contract-sections.md)), so a rule the ranking missed is still in view.
 4. **Open, then cite.** A hit counts once its file is open; cite its id and path. A hit that contradicts what you remembered
    wins.
 
@@ -90,11 +88,11 @@ Before you send a brief, a plan or an answer, check it:
 
 | Task | Order |
 |---|---|
-| FE screen on a grammar | [ui/think](ui/think.md), its answers written in the page's `shape.yaml` → the top of the grammar's layout page ([core](grammars/core/layout.md), [offset-pop](grammars/offset-pop/layout.md)), then only the one model page nearest the job → the choices of that grammar, read whole ([core](grammars/core/pick.md), [offset-pop](grammars/offset-pop/pick.md)), then one choice file per part → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint. A long page ([composition](ui/composition.md), a [component](ui/components/README.md), the [contract](grammars/contract.md)) is opened at the section a row names |
+| FE screen on a grammar | [ui/think](ui/think.md), its answers written in the page's `shape.yaml` → the top of the grammar's layout page ([core](grammar/core/layout.md), [offset-pop](grammar/offset-pop/layout.md)), then only the one model page nearest the job → the choices of that grammar, read whole ([core](grammar/core/pick.md), [offset-pop](grammar/offset-pop/pick.md)), then one choice file per part → [code/fe/README](code/fe/README.md) (the app's limits, the status recipe) → [ui.md](code/fe/ui.md), [function.md](code/fe/function.md), the topics of the slots touched → lint. A long page ([composition](ui/composition.md), a [component](ui/components/README.md), the [contract](grammar/contract.md)) is opened at the section a row names |
 | Code, back end or front end | [code/README "Read for a coding task"](code/README.md#read-for-a-coding-task); a screen reads the row above first |
 | New dependency | [stack/fe.yaml](stack/fe.yaml) (or the be topic that owns the concern) → [stack/pins.yaml](stack/pins.yaml) |
 | New pattern or rule | [CONTRIBUTING.md](../CONTRIBUTING.md#house-rules-for-editing-contexts) "House rules for editing contexts" → the topic that owns the concept (extend it, never add a sibling) → [hfs/rules.yaml](hfs/rules.yaml) only for a broad recurring class a machine can decide (CONTRIB-10) |
-| New grammar | [grammars/contract](grammars/contract.md) → [vendor/parity.yaml](vendor/parity.yaml) → implement; nothing else changes |
+| New grammar | [grammar/contract](grammar/contract.md) → [grammar/heroui](grammar/heroui.md) → implement; nothing else changes |
 | Film a product demo | [media/film.md](media/film.md) |
 
 ## Feedback is fixed at its root

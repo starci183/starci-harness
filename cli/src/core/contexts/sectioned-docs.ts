@@ -15,7 +15,7 @@ export interface SectionedDoc {
 
 /** The documents too large for a seat's fixed context that it still needs to find its way in: it loads the index and opens a section on demand. */
 export const SECTIONED_DOCS: readonly SectionedDoc[] = [
-    { source: "contexts/grammars/contract.md", index: "grammars/contract-sections.md", title: "Grammar contract sections", owns: "the reasoning behind each entry of the grammar contract every grammar implements", scope: "grammars" },
+    { source: "contexts/grammar/contract.md", index: "grammar/contract-sections.md", title: "Grammar contract sections", owns: "the reasoning behind each entry of the grammar contract every grammar implements", scope: "grammar" },
 ]
 
 const REPEATING: ReadonlySet<string> = new Set([...SECTIONED_DOCS.map((doc) => doc.index), ...SLICE_SIDES.map((side) => `project/${sliceFile(side)}`)])

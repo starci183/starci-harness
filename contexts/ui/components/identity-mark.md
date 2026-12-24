@@ -1,6 +1,6 @@
 # Identity mark: Avatar and IconTile
 
-Contract: [Avatar and IconTile](../../grammars/contract.md#avatar). Vendor: [Avatar](../../vendor/heroui.md#avatar).
+Contract: [Avatar and IconTile](../../grammar/contract.md#avatar). Vendor: [Avatar](../../grammar/heroui.md#avatar).
 
 ## Job
 A compact anchor that helps the reader scan peers, always beside the visible name it belongs to.
@@ -52,7 +52,7 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 - A numbered step's progress (`IconTile step progress` and the step mark): the current step is its number on the info soft plate, a done
   step the bare check on the success soft plate, an error the bare x on danger soft, and a step not reached yet its number inside the outline circle
   (no plate, no ring inside). In a step bar (`Stepper`) the current step is the ONE strong mark and every other one is quiet: a done
-  step is a check, what is ahead its number or an empty ring, and only an error or a pause keeps its tone ([core](../../grammars/core/look.md#progress), [offset-pop](../../grammars/offset-pop/look.md#progress)). A numbered list that is no progress (the lessons of a course) leaves `progress` out: the number on its `tone`'s plate.
+  step is a check, what is ahead its number or an empty ring, and only an error or a pause keeps its tone ([core](../../grammar/core/look.md#progress), [offset-pop](../../grammar/offset-pop/look.md#progress)). A numbered list that is no progress (the lessons of a course) leaves `progress` out: the number on its `tone`'s plate.
   Story `Frames/Cards, lists and marks` `StepNumbersAre20`. An accordion whose heads lead with a 20 number indents its open body by one item tile and one row gap. A list of read-only lines is drawn as lines (the 20 mark, the words, a muted line under them), never as the list section's pressable rows (their leading tile is 40).
 - Inside one row, the parts below its 40 head are 20: the head is what is pressed, the parts are read.
 - The 20 tile is round in every form (an identity glyph, a `step` number at the caption size, a status mark); not run is the outline circle alone.
@@ -137,7 +137,7 @@ its own tests. A status or an outcome never rides a slot; it takes its named ton
 An `Avatar` with no image draws a generated mark (default) or the name's initials on a plate: `tone="accent"` (the accent soft pair), `tone="solid"` (the solid accent plate, `--accent` with `--accent-foreground`: the brand mark) and `tone="strong"` (the neutral strong plate, `--foreground` with
 `--background`: the signed-in person among the others). Passing `onPress` to `Avatar` wraps it in a circle `PlainPressable` (40px touch target) while keeping `tone` and initials, so the account control of a bar is a strong lettered circle. `IdentityLockup markTone="solid"` draws the brand mark as the solid plate beside the name
 (`accent` stays the soft one). A tone is a fact of the mark (whose it is), never a decoration: one solid plate per screen, the brand's.
-Story `Navigation/Shell gaps (0.46.0)` `AvatarPlates`.
+Story `Catalog/Avatar` `AvatarPlates`.
 
 **The workspace switcher** (a lettered tile, the name and a caret, `:12`, `:216`) is composed, not a Button feature: `DropdownMenu` or `Popover` with an `IdentityLockup` (a lettered mark, the name, a muted line) as its `trigger`, in the bar's `brand` slot. `Button` is not extended: its start slot is the primary's alone and a switcher is not a command.
 A caret on the lockup is not provided (the lockup is drawn with no caret or button chrome); an app that wants one asks for it.

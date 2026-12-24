@@ -56,3 +56,31 @@ export const AlertActionAt1440: Story = {
   name: 'Alert: action at the end at 1440',
   render: () => <div data-host style={{ inlineSize: 1440 }}><StackedAlert /></div>,
 };
+
+const NOTHING = () => undefined;
+
+const MENU = { label: 'More', entries: [{ id: 'remove', label: 'Remove', onAction: NOTHING }] };
+
+const TEXT = 'Chosen by the owner, used by two agents, checked thirty days ago';
+
+/** One rule for the commands of a phone row: a short one on the title's line beside three lines of words at most, a chip under the words, a long command or a wide control under everything. */
+export const RowCommandsAt390: Story = {
+  name: 'Row commands at 390 (0.64.118)',
+  render: () => (
+    <div data-host style={{ inlineSize: 390 }}>
+      <G.Section
+        kind="list"
+        title="Accounts"
+        items={[
+          { id: 'switch', title: 'Remind guests of a visit', leading: { avatar: { name: 'Remind' } }, control: <G.Switch label="On" isLabelHidden defaultSelected />, menu: MENU },
+          { id: 'short', title: 'Main account', description: TEXT, leading: { avatar: { name: 'Main' } }, badges: [{ label: 'Needs you', tone: 'warning' }], action: { label: 'Edit', press: NOTHING }, menu: MENU },
+          { id: 'long', title: 'Source', description: TEXT, action: { label: 'Restore the first settings', press: NOTHING } },
+          { id: 'wide', title: 'A basic facial is 450.000 ₫ for an hour', description: 'Rule', control: <G.Select label="Applies to" options={[{ id: 'one', label: 'This agent only' }]} defaultValue="one" />, menu: MENU },
+        ]}
+        empty={<G.EmptyNotice message="Empty" />}
+      />
+    </div>
+  ),
+};
+
+RowCommandsAt390.parameters = { ...{ grammar: { bleed: false } }, ...RowCommandsAt390.parameters };

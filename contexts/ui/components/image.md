@@ -1,6 +1,6 @@
 # Image
 
-Contract: [Image](../../grammars/contract.md#image). Vendor: none (a native `img` in a reserved box).
+Contract: [Image](../../grammar/contract.md#image). Vendor: none (a native `img` in a reserved box).
 
 ## Job
 Show one picture that carries content, in a box that holds its ratio before the bytes arrive.

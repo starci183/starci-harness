@@ -472,7 +472,7 @@ what item 1 says of an element with no component holds in both.
    3 owner questions the screen answers (the same `questions` its `screen.yaml` will carry; [../ui/content.md](../ui/content.md) CONTENT-1)
    and a map of every element on the screen to the Grammar component that draws it ("the agent's summary → `SurfaceCard wholeAction` + `Section kind=\"figures\"`", "the run's
    steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), found by [thinking first](../ui/think.md), then in the family's
-   `pick.md` ([core](../grammars/core/pick.md), [offset-pop](../grammars/offset-pop/pick.md)). An element with no
+   `pick.md` ([core](../grammar/core/pick.md), [offset-pop](../grammar/offset-pop/pick.md)). An element with no
    component is not composed from primitives in the app: it goes to Grammar first, as its own lane, and the screen lane waits for it.
 2. **The order of a screen.** land → dev test → a QA polish pass → the owner's OK on the look → `screen.yaml`. The `screen.yaml` (and its
    audit) is written only AFTER the owner approves the screen as it renders; a `screen.yaml` written before that

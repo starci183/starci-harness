@@ -1,5 +1,5 @@
 ---
-paths: [packages/eslint-grammar/, packages/grammar/scripts/lint/, contexts/grammars/contract.yaml]
+paths: [packages/eslint-grammar/, packages/grammar/scripts/lint/, contexts/grammar/contract.yaml]
 ---
 # Change a lint rule or a DNA law
 
@@ -17,7 +17,7 @@ A rule judges how the Grammar is composed and what was invented beside it, never
    | of any use of the Grammar in an app | `packages/eslint-grammar` |
    | of any front end | `packages/eslint-canon-fe`, or `packages/stylelint-canon` for CSS |
    | of the Grammar's own source | `packages/grammar/scripts/lint` or a `check:*` script |
-   | of what is rendered, and measurable | a `mustKeep` law of `contexts/grammars/contract.yaml` |
+   | of what is rendered, and measurable | a `mustKeep` law of `contexts/grammar/contract.yaml` |
 
 3. Ship a lint rule whole: a spec with a refused and an accepted form, its `why`, its doc page, its row in `contexts/hfs/rules.yaml`, and the page that teaches the rule.
 4. For a DNA law, name selector, metric and expected value, and see that a story exercises it. A law that matches nothing is not kept; it is not measured.

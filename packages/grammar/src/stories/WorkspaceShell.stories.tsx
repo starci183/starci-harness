@@ -2,6 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { TablerBell, TablerCalendar, TablerInbox, TablerMenu2, TablerSearch, TablerUser } from '../core/leaf/Icon/tabler.js';
 import { noop } from './fixtures.js';
+import { SearchGlyph } from './fixtures.js';
+import { BellGlyph } from './fixtures.js';
+import { HomeGlyph } from './fixtures.js';
+import { ChartGlyph } from './fixtures.js';
+import { GroupGlyph } from './fixtures.js';
+import { SettingsGlyph } from './fixtures.js';
+import { MenuGlyph } from './fixtures.js';
 
 /**
  * WorkspaceShell: application layout frame with TopBar header, Sidebar navigation, primary main region,
@@ -88,3 +95,43 @@ export const FixedViewport: Story = {
     </div>
   ),
 };
+
+const GROUPS: ReadonlyArray<G.SidebarGroup> = [
+  { id: 'work', items: [{ id: 'overview', label: 'Overview', source: HomeGlyph }, { id: 'office', label: 'Office', source: BellGlyph, badge: 4, badgeTone: 'danger', badgeLabel: '4 waiting' }, { id: 'reports', label: 'Reports', source: ChartGlyph }] },
+  { id: 'setup', placement: 'end', items: [{ id: 'team', label: 'Team', source: GroupGlyph }, { id: 'settings', label: 'Settings', source: SettingsGlyph }] },
+];
+
+const Bar = () => (
+  <G.TopBar
+    density="adaptive"
+    brand={<G.IdentityLockup title="Hoa Moc Spa" markTone="solid" size="control" />}
+    actions={<G.Cluster gap="inline"><G.IconButton label="Search" source={SearchGlyph} /><G.IconButton label="Notifications" source={BellGlyph} badge={7} badgeLabel="7 unread" /><G.Avatar name="Le Nguyen" tone="strong" size="md" onPress={() => undefined} /></G.Cluster>}
+  />
+);
+
+/** An adaptive bar is 64 from 48rem and 52 below it; its controls stay 40. */
+export const AdaptiveBar: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <Bar />,
+};
+
+/** The same bar as the shell's header: below 48rem the opener band under it keeps its height (52). */
+export const AdaptiveBarInTheShell: Story = {
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: () => (
+    <G.WorkspaceShell
+      viewport="fixed"
+      header={<Bar />}
+      navigation={<G.Sidebar label="Workspace" groups={GROUPS} selectedKey="overview" />}
+      navigationLabel="Workspace navigation"
+      navigationVisibility="wide"
+      navigationDrawer={{ title: 'Navigation', openLabel: 'Open navigation', closeLabel: 'Close navigation', source: MenuGlyph, content: <G.Sidebar presentation="drawer" label="Workspace" groups={GROUPS} selectedKey="overview" /> }}
+      primaryLabel="Content"
+      primary={<G.Page header={{ title: 'Overview' }}><G.Text>Content</G.Text></G.Page>}
+    />
+  ),
+};
+
+AdaptiveBar.parameters = { ...{ layout: 'padded' }, ...AdaptiveBar.parameters };
+
+AdaptiveBarInTheShell.parameters = { ...{ layout: 'padded' }, ...AdaptiveBarInTheShell.parameters };

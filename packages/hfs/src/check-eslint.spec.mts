@@ -53,14 +53,14 @@ function fixture(context: TestContext): Fixture {
     ].join('\n'));
     fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), [
       `import { loadHfs, ${factory} } from '@starci/eslint-canon-${side}';`,
-      ...(side === 'fe' ? ["import { coreGrammarConfig } from '@starci/eslint-grammar-core';"] : []),
+      ...(side === 'fe' ? ["import { grammarConfig } from '@starci/eslint-grammar';"] : []),
       'const hfs = loadHfs(import.meta.url);',
-      `export default [...${factory}({ hfs })${side === 'fe' ? ', ...coreGrammarConfig({ hfs })' : ''}];`,
+      `export default [...${factory}({ hfs })${side === 'fe' ? ', ...grammarConfig({ hfs })' : ''}];`,
     ].join('\n'));
   }
-  entries.family = installedPackage(root, '@starci/eslint-grammar-core', [
+  entries.family = installedPackage(root, '@starci/eslint-grammar', [
     'export let calls = 0;',
-    "export const coreGrammarConfig = ({ hfs }) => { if(hfs.grammar !== 'core') throw new Error('wrong family'); calls++; return [{ files: ['src/**/*.tsx'], settings: { family: 'core' } }]; };",
+    "export const grammarConfig = ({ hfs }) => { if(hfs.grammar !== 'core') throw new Error('wrong family'); calls++; return [{ files: ['src/**/*.tsx'], settings: { family: 'core' } }]; };",
   ].join('\n'));
   return { root, files, entries };
 }

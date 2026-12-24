@@ -213,7 +213,7 @@ const actionsOf = (actions: readonly StepCardAction[]): ReactElement =>
             onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
         },
         actions.map((action) =>
-            h(IconButton, { key: action.id, source: action.source, label: action.label, variant: "link", size: "sm", onPress: action.onPress, ...(action.isDisabled === true ? { isDisabled: true } : {}) }),
+            h(IconButton, { key: action.id, source: action.source, label: action.label, variant: "link", onPress: action.onPress, ...(action.isDisabled === true ? { isDisabled: true } : {}) }),
         ),
     )
 

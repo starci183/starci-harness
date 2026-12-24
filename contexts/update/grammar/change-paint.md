@@ -14,7 +14,7 @@ An app must be able to theme every component with HeroUI's tokens alone.
 - Let the two edge chips of a step card (run status on the top edge, trigger count on the bottom edge) follow the node instead: the card's own surface as ground, the node's tone on border and effects only, words in `x-foreground`. A chip inside the card is an ordinary Chip.
 - Keep Core on HeroUI's palette, with none of its own. Offset Pop may keep its own; its needs never drive a rule of Core.
 - Let an app add a tone with four tokens in its theme and one `GrammarToneRegistry` declaration.
-- Derive a new token from HeroUI's, with a default. A public token is a row of the [theme contract](../../grammars/theme-contract.md).
+- Derive a new token from HeroUI's, with a default. A public token is a row of the [theme contract](../../grammar/theme-contract.md).
 - Draw a mark as a Heroicons outline icon through `Icon` (`leaf/Icon/heroicons.tsx`), or design the part again.
 - After a change to a token, ramp or layer, look at every family and mode: it moves every component, and an app will shoot all its shapes for it.
 

@@ -28,7 +28,7 @@ turns a rule off, downgrades it, omits it, ignores a file or honours inline disa
 A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/components/fragment.md`); nothing of it goes into `globals.css`.
 On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
 the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
-`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar-common/families`, the one list the Fragment region detection reads too.
+`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar/families`, the one list the Fragment region detection reads too.
 
 ## The law
 
@@ -85,9 +85,8 @@ custom property HeroUI declares (its `variables.css`, snapshotted in `fixtures/h
 lacks, every custom property under `--grammar-`, `--starci-core-` and `--offset-pop-`, the component-local properties
 the grammar declares, and the vendor tokens it reads (`--radius-md`, `--font-mono`). The grammar declares no HeroUI token
 on its root, so the app's values in `brand.css` reach every part. `src/lib/vocabulary.generated.ts` is the committed
-result; `npm run vocabulary` regenerates it from the committed snapshots in `fixtures/`, and `src/vocabulary.spec.ts` fails
-when it is stale or when a grammar root declares a HeroUI token. `npm run vocabulary -- <grammar checkout>/src` first
-refreshes the snapshots.
+result; `npm run vocabulary` regenerates it from the sibling `packages/grammar/src` (every family's `styles.css`, ramps and
+component sheets), and `src/vocabulary.spec.ts` fails when it is stale or when a grammar root declares a HeroUI token.
 
 ## No gate judges an app's colours
 

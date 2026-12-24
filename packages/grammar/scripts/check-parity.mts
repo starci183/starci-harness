@@ -58,7 +58,7 @@ const { parityFindings } = (await import(resolveRuntimeModule(join(repoRoot, "pa
 }
 
 const references = await loadHeroUiReferences(packageRoot)
-const manifestPath = join(repoRoot, "contexts/vendor/wrappers.yaml")
+const manifestPath = join(repoRoot, "contexts/grammar/wrappers.yaml")
 const manifest = parseYaml(readFileSync(manifestPath, "utf8"))
 
 const sources = walk(srcRoot, (name) => /\.(ts|tsx)$/u.test(name) && !name.endsWith(".d.ts") && !/\.(test|spec)\./u.test(name)).map((full) => ({

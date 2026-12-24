@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { BrokenPage, DetailPage, EmptyPage, FinishPage, FormPage, HomePage, ListPage, OrderPage, Place, PracticePage, SettingsPage, SignInPage, TalkPage } from './pages/offset-pop/index.js';
 
-/** The whole pages of Offset Pop, one file each in src/stories/pages/offset-pop; contexts/grammars/offset-pop/layout.md prints them. */
+/** The whole pages of Offset Pop, one file each in src/stories/pages/offset-pop; contexts/grammar/offset-pop/layout.md prints them. */
 const meta: Meta = { title: 'Page examples/Offset Pop', globals: { grammarFamily: 'offset-pop' }, parameters: { grammar: { bleed: true } } };
 export default meta;
 type Story = StoryObj;

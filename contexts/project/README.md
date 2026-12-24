@@ -46,7 +46,7 @@ are two tasks.
 | contract | `sides.be.apps[].contract`, `graphql` (when absent) or `rest` | the api app's default door ([code/be/transport.md](../code/be/transport.md) BE-TRANSPORT-1) |
 | boot entry | `sides.be.apps[].boot`, `{ module?, export?, factory?, env?, timeoutMs? }` | the composition root a command of the app boots, which the wiring gate composes without listening ([code/be/injection.md](../code/be/injection.md) BE-INJECTION-6) |
 | edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [production.md](production.md) |
-| grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammars/README.md)) |
+| grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammar/README.md)) |
 | docs sites | `docs.sites`, each `{ name, stack, locales, defaultLocale }` | the developer documentation sites at `docs/<site>/`, built with Nextra or Docusaurus in Vietnamese and English ([docs.md](docs.md), R452) |
 | policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [contexts/checks/quality.yaml](../checks/quality.yaml)) |
 
@@ -102,7 +102,7 @@ rule 10).
 | task | read, in order |
 |---|---|
 | write code (be or fe) | [code/README.md "Read for a coding task"](../code/README.md#read-for-a-coding-task), which starts with the anatomy slice of the side (`anatomy-<side>.md`) and opens this file and [lint.md](lint.md) on demand → the files the contract names |
-| change UI | [project/gallery.md](gallery.md) PROJECT-GALLERY-7 (the approved canvas page comes first) → [contexts/ui](../ui/README.md) and the app's grammar ([grammars](../grammars/README.md)) → the brand record ([work.md](work.md)) → [code/fe](../code/fe/README.md) → [lint.md](lint.md) |
+| change UI | [project/gallery.md](gallery.md) PROJECT-GALLERY-7 (the approved canvas page comes first) → [contexts/ui](../ui/README.md) and the app's grammar ([grammars](../grammar/README.md)) → the brand record ([work.md](work.md)) → [code/fe](../code/fe/README.md) → [lint.md](lint.md) |
 | write or change the product's Work | [work.md](work.md) → the concept catalog `concepts/README.md` and the concepts it lists |
 | write or change the Master Plan; map its rules to the gates | [work.md](work.md) PROJECT-MASTER-PLAN-1 → PROJECT-MASTER-PLAN-3 |
 | run, stand up or deploy an environment | [stacks.md](stacks.md) → [secrets.md](secrets.md) and [data.md](data.md) for what it keeps → [production.md](production.md) |

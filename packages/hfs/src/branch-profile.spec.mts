@@ -110,10 +110,10 @@ function scratchApp(t: TestContext, branch: string, branches = DEV): App {
   write('fe/src/view.ts', 'export const v = 1;\n');
   canon(root, 'be');
   canon(root, 'fe');
-  const family = path.join(root, 'node_modules', '@starci', 'eslint-grammar-core');
+  const family = path.join(root, 'node_modules', '@starci', 'eslint-grammar');
   fs.mkdirSync(family, { recursive: true });
-  fs.writeFileSync(path.join(family, 'package.json'), JSON.stringify({ name: '@starci/eslint-grammar-core', type: 'module', exports: './index.mjs' }));
-  fs.writeFileSync(path.join(family, 'index.mjs'), 'export const coreGrammarConfig = () => [];\n');
+  fs.writeFileSync(path.join(family, 'package.json'), JSON.stringify({ name: '@starci/eslint-grammar', type: 'module', exports: './index.mjs' }));
+  fs.writeFileSync(path.join(family, 'index.mjs'), 'export const grammarConfig = () => [];\n');
   const git = (...args: string[]): string => execFileSync('git', ['-c', 'user.name=spec', '-c', 'user.email=spec@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
   git('init', '-q', '-b', branch);
   git('add', '-A');

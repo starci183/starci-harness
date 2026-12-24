@@ -219,7 +219,7 @@ export type ListRowData = {
 } & ListRowDestination
 
 /**
- * A command on the figure itself (0.64.28, NIVO's "Trạng thái" cell: pause or resume the workflow it reports), drawn as a round `IconButton size="sm"`
+ * A command on the figure itself (0.64.28, NIVO's "Trạng thái" cell: pause or resume the workflow it reports), drawn as a round `IconButton`
  * (32) at the end of the value line, the value and the button sharing one centre line. One per figure; a figure with an action has no `href`
  * (the cell is not a link when it holds a control).
  */

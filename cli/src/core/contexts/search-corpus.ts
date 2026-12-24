@@ -6,7 +6,7 @@ import type { LinkFragment } from "./anchors-parse.js"
 import { isRepeating } from "./sectioned-docs.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
-export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack", "project", "harness"] as const
+export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project", "harness"] as const
 /** One search scope. */
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
@@ -72,8 +72,8 @@ export const corpusFiles = (root: string): string[] => {
 
 /** The scope of a corpus file. */
 export const scopeOf = (path: string): SearchScope => {
-    // The pages for the moment of a Grammar change belong to the Grammar's scope: a search of `ui,grammars` has to find them.
-    if (path.startsWith("contexts/update/grammar/") || path === "contexts/update/app/take-grammar-version.md") return "grammars"
+    // The pages for the moment of a Grammar change belong to the Grammar's scope: a search of `ui,grammar` has to find them.
+    if (path.startsWith("contexts/update/grammar/") || path === "contexts/update/app/take-grammar-version.md") return "grammar"
     const folder = /^contexts\/([^/]+)\//.exec(path)?.[1]
     const scope = SEARCH_SCOPES.find((item) => item === folder)
     return scope ?? "harness"
@@ -253,8 +253,8 @@ const yamlChunks = (path: string, lines: readonly string[]): Chunk[] => {
     return chunks
 }
 
-/** A pick file (contexts/ui/pick/<job>/, contexts/grammars/<family>/pick/<job>/): one choice between components, a row a situation. */
-const PICK_FILE = /^contexts\/(?:ui|grammars\/[^/]+)\/pick\/[^/]+\/[^/]+\.yaml$/
+/** A pick file (contexts/ui/pick/<job>/, contexts/grammar/<family>/pick/<job>/): one choice between components, a row a situation. */
+const PICK_FILE = /^contexts\/(?:ui|grammar\/[^/]+)\/pick\/[^/]+\/[^/]+\.yaml$/
 const PICK_HEAD = /^(id|answers):\s*(\S+)/
 const PICK_ROW = /^ {2}- row:\s*([a-z0-9-]+)/
 

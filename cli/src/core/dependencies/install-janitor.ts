@@ -163,7 +163,7 @@ export const TOUCHED_MINUTES = 60
  * The generated files of a harness worktree (`contexts anatomy --execute` writes them: the anatomy slices, the section indexes, the pick.md of each grammar).
  * They are rewritten from the tree by the next gate, so a landed worktree that holds a stale copy loses nothing by being removed. Pure.
  */
-export const isGeneratedContextsFile = (path: string): boolean => /^contexts\/(?:project\/anatomy-[a-z]+\.md|grammars\/[^/]+\/pick\.md|.+-sections\.md)$/u.test(path.replaceAll("\\", "/"))
+export const isGeneratedContextsFile = (path: string): boolean => /^contexts\/(?:project\/anatomy-[a-z]+\.md|grammar\/[^/]+\/pick\.md|.+-sections\.md)$/u.test(path.replaceAll("\\", "/"))
 
 /** The uncommitted work of a worktree: what `git status` lists outside the janitor's own folders (a safe install's trash is not work). Empty when clean or unreadable. */
 export const uncommittedWork = (worktree: string, dirs: readonly string[], cacheIsNotWork = false): string[] => {

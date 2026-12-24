@@ -9,7 +9,6 @@
  * turn a rule off, downgrade it, ignore a file or honour an inline `stylelint-disable`; `assertEveryRuleOn`
  * refuses a config that does.
  */
-import { componentOwnsLook } from "./component-owns-look.ts"
 import { themeLayerShape } from "./theme-layer-shape.ts"
 import { breakpointScale } from "./breakpoint-scale.ts"
 import { fragmentScope } from "./fragment-scope.ts"
@@ -58,7 +57,6 @@ export const rules = {
   "breakpoint-scale": breakpointScale,
   "spacing-scale": spacingScale,
   "source-resolves": sourceResolves,
-  "component-owns-look": componentOwnsLook,
 }
 
 /** The stylelint plugin objects, in rule order. */

@@ -263,12 +263,12 @@ specs and test folders aside) while its version is already on npm (`RELEASE_VERS
 commit npm recorded for that version), and a new version whose content equals the newest on npm is not published (`RELEASE_UNCHANGED_UNDER_NEW_VERSION`, a finding), and when a due package requires a sibling (`dependencies`, `peerDependencies`)
 at another version than the sibling's folder holds at that commit (a same-minor range `~x.y.z` is met by any patch of it), or at a
 version that is neither on npm nor due in the same run. The Grammar family takes
-a same-minor range in the canon pins: a Grammar patch publishes the three family packages alone, and a minor raises the
+a same-minor range in the canon pins: a Grammar patch publishes the Grammar packages alone, and a minor raises the
 range in `@starci/hfs` and releases the whole family ([release](contexts/update/grammar/release.md)). A raised version npm does not serve is published whatever its content, even with an empty diff, because the stack pins name it and an immutable registry needs it; `unchanged` never appears in the plan. A stack pin of a package at a version npm does not serve and this run does not publish refuses `RELEASE_PIN_UNPUBLISHED`. A package the plan publishes, or one a stack pin names at the version its folder holds, whose
 `peerDependencies` range excludes the version a sibling is pinned at (or published at) refuses `RELEASE_PEER_RANGE_EXCLUDES_PIN` (`cli/src/core/release/peer-range.ts`): an
 app installs the pinned set, and an excluded peer fails `npm ci` with ERESOLVE. The canons peer `@starci/hfs` by a same-minor range and read its runtime at run time, so an hfs patch does not release them and
 an hfs minor moves their peer range in the commit that raises the pin. The canons that peer hfs are `eslint-canon-be`, `eslint-canon-fe` and the Common Grammar
-lint `eslint-grammar-common` (`eslint-grammar-core` and `eslint-grammar-offset-pop` peer it by a same-minor range), so every hfs minor cuts each of them, the Grammar family as a
+lint `eslint-grammar`, so every hfs minor cuts each of them, the Grammar family as a
 patch, in that commit: the range stays same-minor and is never widened, since a canon reads the hfs runtime it was tested against.
 A canon or Grammar release cut on an older hfs minor while a newer one is open serves that older line only, and the newer line
 takes its own cut. `packages/hfs/src/canon-pins.spec.mts` holds each canon's peer admitting the hfs folder's version, and

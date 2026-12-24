@@ -1,5 +1,5 @@
 ---
-paths: [packages/grammar/src/common/registry.tsx, "packages/grammar/src/*/index.ts*", contexts/grammars/contract.yaml]
+paths: [packages/grammar/src/common/registry.tsx, "packages/grammar/src/*/index.ts*", contexts/grammar/contract.yaml]
 ---
 # Remove or rename a part of the Grammar
 

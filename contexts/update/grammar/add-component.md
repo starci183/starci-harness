@@ -27,7 +27,7 @@ A component enters the Grammar only when nothing there can do its job.
 3. Draw it for the owner before it is built: a new component is the taste row of [who decides](README.md#who-decides).
 4. State its job in one sentence with no "and". A mode that changes what the thing is makes it two components, or one frame with a typed `kind`.
 5. Name it as a UI role in English (`CheckList`, `PaneGrid`), never a page or a feature. The vendor's name stays when it has one.
-6. Choose its tier ([choose-tier](choose-tier.md)) and ship all of it in one change: its folder; its CSS section; stories; its role and laws in `contexts/grammars/contract.yaml` and `contract.md`; its row of a [choice](../../ui/pick/index.yaml), since a component without one has no job; `contexts/vendor/wrappers.yaml` if it wraps HeroUI; a row in `contexts/ui/components/<role>.md` only for what a type cannot decide; lint only for what a type cannot stop ([change-rule](change-rule.md)).
+6. Choose its tier ([choose-tier](choose-tier.md)) and ship all of it in one change: its folder; its CSS section; stories; its role and laws in `contexts/grammar/contract.yaml` and `contract.md`; its row of a [choice](../../ui/pick/index.yaml), since a component without one has no job; `contexts/grammar/wrappers.yaml` if it wraps HeroUI; a row in `contexts/ui/components/<role>.md` only for what a type cannot decide; lint only for what a type cannot stop ([change-rule](change-rule.md)).
 
 **Never** add one to close an item, or a second one beside what it overlaps.
 

@@ -4,15 +4,15 @@ import { join } from "node:path"
 /**
  * The Grammar takes no tests and no shots (contexts/ui/proof.md GRAMMAR-NO-TESTS): a change to a component is proven by what the lane
  * writes beside it, read in review (contexts/update/grammar/prove-and-review.md): a story under src/stories/ that names the
- * component, and the component's row in contexts/grammars/contract.yaml or its section in the family's context (common.md, core.md,
- * offset-pop.md). This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
+ * component, and the component's row in contexts/grammar/contract.yaml or its section in the family's context (common.md, core/,
+ * offset-pop/). This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
  * the reviewer, never a finding: a rename or a comment fix moves no contract, and only a reader can tell. Pure but for reading the
  * changed stories from the tree.
  */
 
 const GRAMMAR_SRC = "packages/grammar/src/"
 const STORIES = `${GRAMMAR_SRC}stories/`
-const CONTRACT = "contexts/grammars/contract.yaml"
+const CONTRACT = "contexts/grammar/contract.yaml"
 const FAMILIES = ["common", "core", "offset-pop"] as const
 const TIERS = new Set(["leaf", "branch", "composite", "frame", "ext"])
 /** A component's own files: its markup and its stylesheet. A helper module (`*.ts`) moves no look of its own. */
@@ -26,6 +26,9 @@ interface Unit {
     readonly name: string
     readonly named: boolean
 }
+
+/** Where a family's context stands: Common is one page, each drawn family is a folder. */
+const contextOf = (family: Family): string => (family === "common" ? "contexts/grammar/common.md" : `contexts/grammar/${family}/`)
 
 /** The component a changed file belongs to, or undefined for a file that is no component (a story, a helper, a file outside the Grammar's source). */
 export const unitOf = (file: string): Unit | undefined => {
@@ -57,8 +60,9 @@ export const grammarProofNotices = (changed: readonly string[], read: (file: str
     for (const unit of units.values()) {
         const story = unit.named ? stories.some((text) => new RegExp(`\\b${unit.name}\\b`).test(text)) : stories.length > 0
         if (!story) notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without ${unit.named ? `a changed story under ${STORIES} that names ${unit.name}` : `a changed story under ${STORIES}`}`)
-        if (!contract && !changed.includes(`contexts/grammars/${unit.family}.md`)) {
-            notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without a change to ${CONTRACT} or contexts/grammars/${unit.family}.md`)
+        const context = contextOf(unit.family)
+        if (!contract && !changed.some((file) => file.startsWith(context))) {
+            notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without a change to ${CONTRACT} or ${context}`)
         }
     }
     return notices

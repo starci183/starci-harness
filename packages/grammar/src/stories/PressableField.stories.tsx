@@ -38,3 +38,30 @@ export const States: Story = {
         </Matrix>
     ),
 }
+
+export const ControlsDirectLoading: Story = {
+  render: () => (
+    <Matrix maxWidth={680}>
+      <State label="PressableField — ready vs loading" direction="column">
+        <G.Stack gap="row">
+          <G.PressableField label="Chi nhánh phụ trách" placeholder="Chi nhánh Quận 3" onPress={() => undefined} />
+          <G.PressableField label="Chi nhánh phụ trách" placeholder="Chi nhánh Quận 3" onPress={() => undefined} isLoading />
+        </G.Stack>
+      </State>
+      <State label="Rating — ready vs loading" direction="column">
+        <G.Stack gap="row">
+          <G.Rating label="Mức độ hài lòng của khách" defaultValue={4} valueLabel={(v, m) => `${String(v)} trên ${String(m)} sao`} />
+          <G.Rating label="Mức độ hài lòng của khách" defaultValue={4} valueLabel={(v, m) => `${String(v)} trên ${String(m)} sao`} isLoading />
+        </G.Stack>
+      </State>
+      <State label="Slider — ready vs loading" direction="column">
+        <G.Stack gap="row">
+          <G.Slider label="Ngân sách quảng cáo mỗi ngày (nghìn đồng)" defaultValue={350} minValue={100} maxValue={1000} step={50} />
+          <G.Slider label="Ngân sách quảng cáo mỗi ngày (nghìn đồng)" defaultValue={350} minValue={100} maxValue={1000} step={50} isLoading />
+        </G.Stack>
+      </State>
+    </Matrix>
+  ),
+};
+
+ControlsDirectLoading.parameters = { ...{ layout: 'padded' }, ...ControlsDirectLoading.parameters };

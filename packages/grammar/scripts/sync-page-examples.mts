@@ -1,5 +1,5 @@
 /**
- * Keeps contexts/grammars/<family>/layout.md true to the whole pages in src/stories/pages/<family>, which an agent opens and copies from. It fails when a page has no link,
+ * Keeps contexts/grammar/<family>/layout.md true to the whole pages in src/stories/pages/<family>, which an agent opens and copies from. It fails when a page has no link,
  * a link or a picture has no file, a picture is not named, a page has no story, or a page imports something an app cannot. Between `<!-- imports -->` and
  * `<!-- /imports -->` it writes how each import of the pages reads in an app: `node scripts/sync-page-examples.mts [family]` writes, `--check` fails when it differs.
  */
@@ -9,7 +9,7 @@ import { basename, join } from "node:path"
 const PACKAGE = join(import.meta.dirname, "..")
 const STORIES = join(PACKAGE, "src", "stories")
 const EXAMPLES = join(STORIES, "pages")
-const DOCS = join(PACKAGE, "..", "..", "contexts", "grammars")
+const DOCS = join(PACKAGE, "..", "..", "contexts", "grammar")
 const read = (path: string): string => readFileSync(path, "utf8").replaceAll("\r\n", "\n")
 const { exports: published } = JSON.parse(read(join(PACKAGE, "package.json"))) as { readonly exports: Readonly<Record<string, unknown>> }
 const stories = readdirSync(STORIES).filter((file) => /^PageExamples.*\.stories\.tsx$/u.test(file)).map((file) => read(join(STORIES, file))).join("\n")
@@ -29,7 +29,7 @@ const appImport = (from: string, family: string): readonly [string, string] | nu
 for (const family of readdirSync(EXAMPLES).filter((name) => wanted.length === 0 || wanted.includes(name))) {
     const folder = join(EXAMPLES, family)
     const doc = join(DOCS, family, "layout.md")
-    const name = `contexts/grammars/${family}/layout.md`
+    const name = `contexts/grammar/${family}/layout.md`
     const before = read(doc)
     const files = readdirSync(folder).filter((file) => file.endsWith(".tsx"))
 

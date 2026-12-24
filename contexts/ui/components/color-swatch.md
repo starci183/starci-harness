@@ -1,6 +1,6 @@
 # Color swatch and color picker
 
-Contract: [ColorSwatch](../../grammars/contract.md#colorswatch), ColorPicker (role `color-picker` of contract.yaml). Vendor:
+Contract: [ColorSwatch](../../grammar/contract.md#colorswatch), ColorPicker (role `color-picker` of contract.yaml). Vendor:
 [ColorSwatch](https://heroui.com/en/docs/react/components/color-swatch), HeroUI v3's ColorPicker, ColorField, ColorArea, ColorSlider and
 ColorSwatchPicker.
 

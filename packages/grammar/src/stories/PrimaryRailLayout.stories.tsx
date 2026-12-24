@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
+import { BookGlyph } from './fixtures.js';
 
 /**
  * PrimaryRailLayout: dominant primary region beside one subordinate rail, collapsing to one column when constrained.
@@ -59,3 +60,63 @@ export const Variants: Story = {
     expect(layouts.length).toBe(3);
   },
 };
+
+export const FinalThreeVerified: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.Cluster gap="inline">
+        <G.Text role="label.item" tone="info">Drop files to upload</G.Text>
+        <G.Text role="label.item" tone="danger">File exceeds 10 MB limit</G.Text>
+      </G.Cluster>
+
+      <G.SidePanel
+        label="Inspector"
+        activeId="links"
+        onSelect={() => undefined}
+        tabs={[
+          {
+            id: 'links',
+            icon: <G.Icon source={BookGlyph} usage="control" />,
+            label: 'Backlinks',
+            content: (
+              <G.Section
+                kind="list"
+                title="Linked notes"
+                empty={<G.EmptyNotice message="No linked notes" />}
+                items={[
+                  { id: 'note-1', title: 'Q4 Launch Plan', description: 'Updated 2 hours ago' },
+                ]}
+              />
+            ),
+          },
+        ]}
+      />
+
+      <G.PrimaryRailLayout
+        isDivided
+        primary={
+          <G.SurfaceCard label="Primary column">
+            <G.Text>Main document content.</G.Text>
+          </G.SurfaceCard>
+        }
+        rail={
+          <G.SurfaceCard label="Rail column">
+            <G.Text>Summary sidebar.</G.Text>
+          </G.SurfaceCard>
+        }
+      />
+    </G.Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const infoText = canvasElement.querySelector('[data-component="Text"][data-tone="info"]');
+    expect(infoText).not.toBeNull();
+
+    const panelRow = canvasElement.querySelector('li[data-component="ListRow"][data-grammar-in-side-panel="true"]');
+    expect(panelRow).not.toBeNull();
+
+    const dividedRail = canvasElement.querySelector('.starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]');
+    expect(dividedRail).not.toBeNull();
+  },
+};
+
+FinalThreeVerified.parameters = { ...{ layout: 'padded', grammar: { catalog: true } }, ...FinalThreeVerified.parameters };

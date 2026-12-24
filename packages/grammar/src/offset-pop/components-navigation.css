@@ -51,6 +51,7 @@
     /* The current step is a pink fill, so its number is ink. */
 }
 @layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: Link */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"] {
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-bold) !important;
@@ -126,10 +127,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
         color: var(--foreground) !important;
     }
+    /* @grammar-owner: TopBar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
         border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
         background: var(--background) !important;
     }
+    /* @grammar-owner: PageHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         border-block-end-color: var(--foreground) !important;
     }
@@ -151,6 +154,7 @@
         background: var(--accent) !important;
         color: var(--accent-foreground) !important;
     }
+    /* @grammar-owner: Footer */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] {
         border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
@@ -158,6 +162,7 @@
         font-weight: var(--grammar-weight-black) !important;
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
+    /* @grammar-owner: Avatar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
@@ -233,6 +238,7 @@
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="offset-pop"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--offset-pop-bar-size) + var(--offset-pop-bar-rise) + env(safe-area-inset-bottom, 0px)) !important; }
 
+        /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
             box-sizing: border-box !important;
             min-block-size: var(--starci-core-bottom-bar-room) !important;

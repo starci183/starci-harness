@@ -1,6 +1,6 @@
 # AI chat: AiChatThread (`@starci/grammar/core/ext/chat`)
 
-Contract: [AI chat](../../grammars/contract.md#ai-chat). Library: assistant-ui (`@assistant-ui/react`, MIT, its headless primitives and its
+Contract: [AI chat](../../grammar/contract.md#ai-chat). Library: assistant-ui (`@assistant-ui/react`, MIT, its headless primitives and its
 external store runtime only), pinned in `contexts/stack/pins.yaml`. Parts: [message bubble](message-bubble.md), [text field](text-field.md)
 (the chat composer), [card](card.md), the core `Markdown`.
 
@@ -10,7 +10,7 @@ tools, and proposes a final result the reader approves or keeps revising. Apps t
 `@assistant-ui/react` imported directly (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`, lint `starci-grammar/no-graph-or-animation-library`), never
 a hand-built thread of bubbles and a composer for an assistant. A chat between people stays `MessageBubble` in a `ChatFrame`.
 
-A grammar without `AiChatThread` says in its README what it uses instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
+A grammar without `AiChatThread` says in its README what it uses instead ([offset-pop](../../grammar/offset-pop/README.md#only-here-and-not-here)).
 
 Which component: [pick/talk/message-bubble.thread](../pick/talk/message-bubble.thread.yaml) `message-bubble.choose.thread`.
 
@@ -37,7 +37,7 @@ assistant-ui styled package, no shadcn styles.
 
 ## Look
 - **The frame** follows the chat frame ([message bubble](message-bubble.md) "The chat frame"): head, thread and composer foot on the page ground,
-  only the thread scrolls. The composer is one box, its hint centred under it ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)). Turns and the composer stand in one centred reading column with the page gutter, so 390
+  only the thread scrolls. The composer is one box, its hint centred under it ([core](../../grammar/core/look.md#conversation), [offset-pop](../../grammar/offset-pop/look.md#conversation)). Turns and the composer stand in one centred reading column with the page gutter, so 390
   has no horizontal scroll.
 - **The reader's turn** is the outgoing `MessageBubble` at the end side, its text as typed. **An assistant turn** is no bubble: plain markdown
   across the column (the core `Markdown`, fences in the code palette with their Copy), then its actions, the bare icon buttons (`variant="link"`) copy and,

@@ -1,6 +1,6 @@
 # Bottom nav
 
-Contract: [shell](../../grammars/contract.md#shell). Vendor: [Drawer, ListBox](../../vendor/heroui.md#modal).
+Contract: [shell](../../grammar/contract.md#shell). Vendor: [Drawer, ListBox](../../grammar/heroui.md#modal).
 
 ## Job
 Put the few places a person uses every day under the thumb at the compact width, with the rest one press away in a bottom sheet.
@@ -29,7 +29,7 @@ returns to, never a command (a command lives in the page's actions).
 - The sheet is a bottom `Drawer` titled by `more.label` holding `Sidebar presentation="drawer"` of `more.items` (flat) or `more.groups` (the `Sidebar` group: `id`, `label`, `items`, the `label` drawn as the heading of its rows; give one of the two, a console with named areas gives groups): one look for a place in the sheet, the drawer and the rail; a place there takes a count, a trailing mark, `href` and `isDisabled` as a sidebar item does. Choosing a place closes the sheet and returns focus to the "more" place.
 
 ## Size
-The bar's height, the glyph and the place are the family's ([core](../../grammars/core/look.md#tabs-and-navigation), [offset-pop](../../grammars/offset-pop/look.md#tabs-and-navigation)); a name is never under 12 and a press target follows A11Y-4. The bar stands flush at the foot and never floats over the content: pages end in a composer or in pinned actions, which stand on it, as toasts do. The places share the width equally. The bar keeps `env(safe-area-inset-bottom)`: the page sets `viewport-fit=cover` for it to be non-zero. The bar draws below 48rem only; above it the slot is `display: none` and the navigation is the sidebar.
+The bar's height, the glyph and the place are the family's ([core](../../grammar/core/look.md#tabs-and-navigation), [offset-pop](../../grammar/offset-pop/look.md#tabs-and-navigation)); a name is never under 12 and a press target follows A11Y-4. The bar stands flush at the foot and never floats over the content: pages end in a composer or in pinned actions, which stand on it, as toasts do. The places share the width equally. The bar keeps `env(safe-area-inset-bottom)`: the page sets `viewport-fit=cover` for it to be non-zero. The bar draws below 48rem only; above it the slot is `display: none` and the navigation is the sidebar.
 
 ## States
 Hover and focus-visible (the vendor ring), current, pressed. A disabled place is not drawn in the bar (a sheet row may be disabled). The "more" place is a button (`aria-haspopup`, `aria-expanded` from the Drawer trigger).

@@ -1,6 +1,6 @@
 # Button and IconButton
 
-Contract: [Button](../../grammars/contract.md#button). Vendor: [Button](../../vendor/heroui.md#button).
+Contract: [Button](../../grammar/contract.md#button). Vendor: [Button](../../grammar/heroui.md#button).
 
 ## Job
 Carry one action: a command (changes state) or a destination (goes to an address, `href`). One button, one
@@ -29,7 +29,7 @@ destructive, a "Cancel" that changes nothing is `border`).
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
 outcome included), danger is the destructive one, confirmed and never the `primary`. A destination is an anchor, a command a button (CTA-2): `Link` where its words stand in text, `Button href` where buttons stand.
-The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammars/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
+The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammar/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
 `primary` Button of its own; a nested region counts its own, `border` and `danger` never count. Its finding names the region; the fix is to keep
 one primary and turn the others to `border` ("giữ 1 nút chính, nút còn lại đổi sang border").
 
@@ -77,7 +77,7 @@ Choice `button.choose.link`: how a destination written inside text looks. The fi
 | external | the destination leaves the product | `Link` with its external `href`: the grammar adds the trailing external glyph | judgement |
 
 ## Variants
-Four, from `button.choose.variant`: `primary` (the solid accent, one per view), `border` (the quiet second rank, the default), `danger` and `link` (no plate; 0.64.51); how each is drawn: [core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button). There is no solid `neutral` (a border is enough): a second command beside the view's one `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (`button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
+Four, from `button.choose.variant`: `primary` (the solid accent, one per view), `border` (the quiet second rank, the default), `danger` and `link` (no plate; 0.64.51); how each is drawn: [core](../../grammar/core/look.md#button), [offset-pop](../../grammar/offset-pop/look.md#button). There is no solid `neutral` (a border is enough): a second command beside the view's one `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (`button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
 `primary` (below). `IconButton` takes the same four; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
@@ -94,7 +94,7 @@ Disabled, pending and skeleton per CTA-3: pending keeps the label and box and re
 replace pending with disabled. A disabled button states why in `disabledReason` (`DNA-COMMON-DISABLED-REASON`). A
 disabled primary never stands in for an empty state (CTA-5). A disabled button
 does not answer hover or press and reads as out of use in every variant; pending and loading keep their own look. How it is drawn is the
-family's ([core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button)).
+family's ([core](../../grammar/core/look.md#button), [offset-pop](../../grammar/offset-pop/look.md#button)).
 
 The reason reaches every input. It is one description element the button and its trigger point at, so a screen
 reader hears it once. Where a pointer can hover it shows in the tooltip on hover and keyboard focus; where none can
@@ -123,8 +123,7 @@ every button is disabled while `pendingId` is set. An id with no logo draws its 
 the press target (at least 44 on both axes), wrapping when the width runs out. It stands above the `CopyField` that holds the address. An app never builds the row from `IconTile`, `IconButton` and `Text`. Story `Controls/Share targets (0.64.125)`.
 
 ## Icon and size
-A leading icon (`startGlyph`, `startContent`) is for the primary only. The type still refuses a start icon at the deprecated `size="sm"`
-(drop the size). `Alert` and `EmptyNotice` draw every action at the one control size, 40.
+A leading icon (`startGlyph`, `startContent`) is for the primary only. `Alert` and `EmptyNotice` draw every action at the one control size, 40.
 
 ## Rules
 CTA-6..5, ACTION-1..3, ACCENT-6. Lint: `starci-grammar/button-arrow`, `starci-grammar/no-typed-arrow`, `starci-grammar/row-title-link`,
@@ -133,10 +132,6 @@ Proof: TASTE-5, TASTE-11, UX-4, UX-10, A11Y-2.
 
 ## Icons inside Grammar are outline
 Every mark Grammar draws itself is stroked, never filled: the search icon, the Select chevron, the number steppers, the scroll arrows, and the Alert status marks use the closed glyph vocabulary (`glyphSource`, `inlineGlyph` for a vendor slot). The vendors' filled defaults are never drawn; the three-dot `more` glyph stays dots.
-
-## Icon measures
-A Button (`md` 40, `lg` 48; the deprecated `sm` draws as `md`) with a start icon or an end arrow has 16 of padding on both sides, a gap of 8 and HeroUI's -2px inline margin on the icon. In Common the icon beside a label is 16 at either size
-(`--grammar-icon-control`), the glyph of an `md` IconButton 20 (`--grammar-icon-alone`; the icon table, `packages/grammar/src/common/ramps.css`); a family may redraw them. Enforcer: story `Controls/Button icon sizes`.
 
 ## App bar custom buttons (TOPBAR-CUSTOM-BUTTONS)
 `TopBar customButtons` (`{ id, glyph, label, badge?, onPress | href }`) are the app's own icon buttons (a bell, a help) in the end cluster BEFORE the fixed cluster (language dropdown, light/dark switch, account avatar), whose order never changes. An icon action in a header bar (the TopBar's actions and custom buttons, an EntryFrame's tools) is a GHOST: the Grammar draws a `border` IconButton there with no ring and no ground at rest, a soft ground on hover and press, the 40 box and the keyboard ring kept, so an app writes no variant for it. They are `IconButton`s like the language button, `label` is the accessible name, `badge` draws the attention dot only when work is waiting. At phone width (under 48rem) only the first stays in the bar; the others are the entries `useTopBarOverflowEntries()` returns (glyph + label) for the account menu to append to its own entries. Never a hand-built button beside the bar's cluster. A `WorkspaceShell` takes the bar through its `header` slot, so the prop passes through with the `TopBar` the app composes. Story `Surfaces/Top bar custom buttons`.

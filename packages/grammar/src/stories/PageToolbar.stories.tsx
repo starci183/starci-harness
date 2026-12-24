@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
+import { Matrix } from './fixtures.js';
+import { State } from './fixtures.js';
 
 const meta: Meta = { title: 'Catalog/PageToolbar', parameters: { layout: 'padded' } };
 export default meta;
@@ -79,4 +81,82 @@ export const PaneStrip: Story = {
       if (pane !== undefined && frame.getBoundingClientRect().right > pane.right + 1) throw new Error(`${id}: the strip leaves its pane`);
     }
   },
+};
+
+const tabItems = [
+  { id: 'all', label: 'Tất cả', count: 24 },
+  { id: 'pending', label: 'Chờ duyệt', count: 6 },
+  { id: 'done', label: 'Hoàn tất', count: 18 },
+] as const;
+
+export const PageChromeLoading: Story = {
+  render: () => (
+    <Matrix maxWidth={760}>
+      <State label="PageToolbar — ready vs loading" direction="column">
+        <G.Stack gap="row">
+          <G.PageToolbar
+            label="Thanh công cụ lọc hồ sơ"
+            search={<G.SearchField label="Tìm hồ sơ" placeholder="Tìm theo tên hoặc mã đơn" />}
+            tabs={{ label: 'Chế độ xem', items: tabItems, selectedKey: 'all', onSelect: () => undefined }}
+          />
+          <G.PageToolbar
+            label="Thanh công cụ lọc hồ sơ"
+            search={<G.SearchField label="Tìm hồ sơ" placeholder="Tìm theo tên hoặc mã đơn" />}
+            tabs={{ label: 'Chế độ xem', items: tabItems, selectedKey: 'all', onSelect: () => undefined }}
+            isLoading
+          />
+        </G.Stack>
+      </State>
+      <State label="IdentityLockup — ready vs region loading" direction="column">
+        <G.Stack gap="row">
+          <G.IdentityLockup title="NIVO Workspace" subtitle="Quản trị viên vận hành" />
+          <G.SurfaceCard isLoading>
+            <G.IdentityLockup title="NIVO Workspace" subtitle="Quản trị viên vận hành" />
+          </G.SurfaceCard>
+        </G.Stack>
+      </State>
+    </Matrix>
+  ),
+};
+
+PageChromeLoading.parameters = { ...{ layout: 'padded' }, ...PageChromeLoading.parameters };
+
+const VIEWPORTS = {
+  phone360: { name: 'Phone 360 x 740', styles: { width: '360px', height: '740px' }, type: 'mobile' },
+  phone375: { name: 'Phone 375 x 812', styles: { width: '375px', height: '812px' }, type: 'mobile' },
+  phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+} as const;
+
+const at = (value: keyof typeof VIEWPORTS) => ({
+  parameters: { viewport: { options: VIEWPORTS }, grammar: { bleed: true } },
+  globals: { viewport: { value, isRotated: false } },
+});
+
+/* ---------------------------------------------------------------- 6. PageToolbar keeps one row */
+
+const StatusFilters = () => (
+  <G.Select label="Trạng thái" isLabelHidden appearance="compact" options={[{ id: 'all', label: 'Tất cả' }, { id: 'running', label: 'Đang chạy' }, { id: 'failed', label: 'Lỗi' }]} defaultValue="all" />
+);
+
+/** The launch list's toolbar: the search grows and the folded "Lọc" (its count) stands on the SAME row, at 375. */
+export const PageToolbar375: Story = {
+  name: 'PageToolbar: search and Lọc on one row (375)',
+  ...at('phone375'),
+  render: () => (
+    <div style={{ padding: 16 }}>
+      <G.Stack gap="section">
+        <G.PageToolbar
+          label="Lọc bản triển khai"
+          search={<G.SearchField label="Tìm" isLabelHidden placeholder="Tìm theo khách, tên miền, license" />}
+          filters={<StatusFilters />}
+          collapse={{ label: 'Lọc', count: 1, closeLabel: 'Đóng' }}
+        />
+        <G.PageToolbar
+          label="Lọc bản triển khai"
+          search={<G.SearchField label="Tìm" isLabelHidden placeholder="Tìm theo khách" />}
+          filters={<StatusFilters />}
+        />
+      </G.Stack>
+    </div>
+  ),
 };

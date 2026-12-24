@@ -1,5 +1,5 @@
 ---
-paths: [packages/grammar/src/offset-pop/, "packages/grammar/src/core/look-*.css", packages/grammar/src/core/dna.ts, contexts/grammars/core/, contexts/grammars/offset-pop/]
+paths: [packages/grammar/src/offset-pop/, "packages/grammar/src/core/look-*.css", packages/grammar/src/core/dna.ts, contexts/grammar/core/, contexts/grammar/offset-pop/]
 ---
 # Change one family
 
@@ -10,7 +10,7 @@ Common owns every renderer; a family owns its paint and its few own components.
 **Do**
 
 1. Ask first whether it is true in both. If it is, it belongs to Common, and both families are looked at.
-2. Read the family's laws and look: [Core](../../grammars/core/README.md), [its look](../../grammars/core/look.md); [Offset Pop](../../grammars/offset-pop/README.md), [its look](../../grammars/offset-pop/look.md).
+2. Read the family's laws and look: [Core](../../grammar/core/README.md), [its look](../../grammar/core/look.md); [Offset Pop](../../grammar/offset-pop/README.md), [its look](../../grammar/offset-pop/look.md).
 3. Write the departure in the family's own folder, on the component's own class, inside a layer of that family (`src/common/layers.css`): Core in `src/core/look-*.css`, Offset Pop in `src/offset-pop/`.
 4. A situation only one family has gets a component of its own there, by [add-component](add-component.md). It stands in "Only here, and not here" of the family's page.
 5. A Common component a family does not have is listed in `src/offset-pop/absent.ts` with what to use instead.

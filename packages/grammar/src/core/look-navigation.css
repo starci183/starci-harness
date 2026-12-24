@@ -139,6 +139,7 @@
         }
         /* @grammar-owner: TopBar */
         /* The shell bars stand on the grey page with no hairline. */
+        /* @grammar-owner: TopBar, WorkspaceShell */
         .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar,
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-header[data-grammar-workspace-header-landmark="shell"],
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-opener {
@@ -322,6 +323,7 @@
     @media (max-width: 47.999rem) {
         .grammar-common-root[data-grammar-family="core"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--grammar-bottom-bar-size) + env(safe-area-inset-bottom, 0px)) !important; }
 
+        /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-compact-navigation { background: var(--surface) !important; }
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
             box-sizing: border-box !important;

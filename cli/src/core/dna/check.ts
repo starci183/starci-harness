@@ -14,7 +14,7 @@ import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /*
- * `starci dna check`: the measured laws of contexts/grammars/contract.yaml, judged on rendered pages in one headless browser. A
+ * `starci dna check`: the measured laws of contexts/grammar/contract.yaml, judged on rendered pages in one headless browser. A
  * built Storybook is opened story by story in each family and theme; a url or a folder is opened by its routes. The laws that need
  * a context of their own (a coarse pointer, forced colours) or an act on the page (hover, press, a key) are not run here: the render
  * proof of packages/grammar (Playwright over the stories) owns pixels, and the lint gates own `source` laws.
@@ -215,7 +215,7 @@ export const dnaCheckVerb = defineVerb({
         routes: { kind: "string", summary: "comma-separated routes under the url or folder (default /)" },
         stories: { kind: "string", summary: "only the Storybook stories whose id contains this text" },
         shard: { kind: "string", summary: "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)" },
-        contract: { kind: "string", summary: "the grammar contract (default contexts/grammars/contract.yaml of the harness)" },
+        contract: { kind: "string", summary: "the grammar contract (default contexts/grammar/contract.yaml of the harness)" },
         widths: { kind: "string", summary: `comma-separated widths in px (default ${DEFAULT_WIDTHS.join(",")})` },
         browser: { kind: "string", summary: "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)" },
         timeout: { kind: "string", summary: "seconds a page may take to render its Grammar root (default 8)" },

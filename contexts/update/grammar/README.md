@@ -1,5 +1,5 @@
 ---
-paths: [packages/grammar/, packages/eslint-grammar/, contexts/grammars/]
+paths: [packages/grammar/, packages/eslint-grammar/, contexts/grammar/]
 ---
 # Changing the Grammar
 
@@ -8,7 +8,7 @@ Open this page before any change to `@starci/grammar`, then the one page of what
 | You are about to | Open |
 | --- | --- |
 | mend something that looks wrong, on a page or in a component | [mend-a-finding](mend-a-finding.md) |
-| add a new grammar, a family of its own | [the reading order for an author](../../grammars/README.md#reading-order-for-an-author) |
+| add a new grammar, a family of its own | [the reading order for an author](../../grammar/README.md#reading-order-for-an-author) |
 | add a component | [add-component](add-component.md), then [choose-tier](choose-tier.md) |
 | add or change a prop, a `kind`, a slot or a context | [add-prop](add-prop.md) |
 | change how a component looks (its CSS, its layout on a phone) | [change-look](change-look.md) |
@@ -33,7 +33,7 @@ Cite them as "Grammar law 7". Their numbers stand in code comments and do not mo
 | 4 A wrong composition fails early | it does not compile, else does not lint, else throws in development, else breaks a DNA law | the type or rule each page names |
 | 5 The app owns its paint, the Grammar its structure | neither reaches into the other | in an app `starci/theme-layer-shape` and `starci/no-grammar-private-token` (R61); in the package the lock layers of `src/common/layers.css` |
 | 6 A claim names its enforcer | a sentence that says "refused" names code that runs, or says "review" (CONTRIB-8) | review |
-| 7 One component owns its look | paint, edge, corner, type and shadow are set only in its own CSS section; a parent changes a child only through a context or a fact the child reads | review: `starci/component-owns-look` can judge it, but no run points it at the Grammar's own CSS |
+| 7 One component owns its look | paint, edge, corner, type and shadow are set only in its own CSS section; a parent changes a child only through a context or a fact the child reads | lint `starci-grammar/component-owns-look` (`npm run lint` of the package) |
 | 8 No interim | a gap is filled in the Grammar first and the app follows; no app fills it "for now" | `starci-grammar/fragment-reason-form` in an app |
 
 ## Who decides

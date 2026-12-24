@@ -156,6 +156,7 @@
         box-shadow: var(--surface-shadow) !important;
     }
 
+    /* @grammar-owner: Drawer */
     .grammar-common-root[data-grammar-family="core"] .starci-core-drawer[data-grammar-drawer-chat] { background: var(--surface) !important; }
 
     /* @grammar-owner: PaneGrid, Pane, PaneSection */
@@ -180,8 +181,10 @@
 
     /* A change of ground is the edge. The trail over panes draws no line, as the page header draws none; the phone's white bottom bar draws one only under a white pane. */
     @media (forced-colors: none) {
+        /* @grammar-owner: Page */
         .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-trail { border-block-end: 0 !important; }
 
+        /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell:not(:has(.starci-core-page[data-grammar-page-chrome="panes"] .starci-core-pane[data-grammar-pane-foot="true"]:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-pane:not([data-grammar-pane-foot]) *))) > .starci-core-workspace-shell-compact-navigation { border-block-start: 0 !important; }
     }
 

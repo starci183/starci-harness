@@ -30,6 +30,18 @@ Versioned history starts at beta; earlier history is in git.
 - Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
 - An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
 - New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
+## Unreleased
+
+- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section. The reaches still held are counted in `scripts/lint/component-owns-look.known.mts`; comments only in the CSS, nothing draws differently.
+- `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
+- `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
+- `Alert` with a row action: the chevron stands halfway down the banner.
+- Rows: a leading mark beside a title and its description is centred on those words in every narrow row, with facts or commands under them.
+  App follow-up: none; an app that set `viewport="fixed"` only to hold the bar down may go back to `flow`.
+- Removed: `size="sm"` of `Button`, `IconButton` and the fields, `PageHeader`'s `header.subTabs` and `Pane`'s `surface`. Nothing drew differently for them: `sm` rendered as `md`, `subTabs` was row 2 of `header.tabs`, `surface` only set the `content` default `full`.
+  App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
+- Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
+  App follow-up: none unless an app imports the export.
 
 ## 0.64.125 - 2026-12-23
 

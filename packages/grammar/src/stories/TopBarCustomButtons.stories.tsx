@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { BellGlyph } from './fixtures.js';
+import { EllipsisGlyph } from './fixtures.js';
 
 /**
  * TOPBAR-CUSTOM-BUTTONS (0.37.15): `TopBar customButtons` are round outline icon buttons in the end cluster BEFORE the app's fixed cluster (language, theme, account), with an
@@ -71,4 +72,30 @@ export const EndClusterAt390: Story = {
       await expect(steps).toEqual([phone && !drawsKeys ? 0 : 8, 8, 8]);
     }
   },
+};
+
+const VIEWPORTS = {
+  phone360: { name: 'Phone 360 x 740', styles: { width: '360px', height: '740px' }, type: 'mobile' },
+  phone375: { name: 'Phone 375 x 812', styles: { width: '375px', height: '812px' }, type: 'mobile' },
+  phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+} as const;
+
+const at = (value: keyof typeof VIEWPORTS) => ({
+  parameters: { viewport: { options: VIEWPORTS }, grammar: { bleed: true } },
+  globals: { viewport: { value, isRotated: false } },
+});
+
+/* ---------------------------------------------------------------- the ghost "more" a bar keeps */
+
+/** A bar's "..." beside the bell: a ghost icon button at 40, never a ring (unchanged, here so the bar stories read as a set). */
+export const BarGhostMore375: Story = {
+  name: 'TopBar: ghost icon actions (375)',
+  ...at('phone375'),
+  render: () => (
+    <G.TopBar
+      position="static"
+      brand={<G.Text isStrong>NIVO</G.Text>}
+      actions={<G.Cluster gap="inline" align="center" wrap={false}><G.IconButton source={EllipsisGlyph} label="Thêm thao tác" variant="border" /><G.IconButton source={BellGlyph} label="Thông báo" variant="border" /></G.Cluster>}
+    />
+  ),
 };

@@ -32,7 +32,7 @@ covers the band.
 
 ## The code
 
-The loading and the ready page are one tree. `LoadingPage` in the [layout of core](../grammars/core/layout.md#loading) is the whole of it, and the tree is the same in every grammar.
+The loading and the ready page are one tree. `LoadingPage` in the [layout of core](../grammar/core/layout.md#loading) is the whole of it, and the tree is the same in every grammar.
 
 ## The region carries it
 

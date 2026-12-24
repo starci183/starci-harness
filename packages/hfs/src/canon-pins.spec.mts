@@ -14,11 +14,11 @@ import { pipelineFindings } from '../runtime/scripts/hfs/rules/pipeline.mjs';
 import { meetsPin } from '../runtime/scripts/lib/pin-range.mjs';
 
 /** The packages pinned by a same-minor range (contexts/update/grammar/release.md, CONTRIBUTING.md CONTRIB-20): the Grammar family and the two canons. */
-const RANGED = ['@starci/grammar', '@starci/eslint-grammar-common', '@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop', '@starci/eslint-canon-be', '@starci/eslint-canon-fe'];
+const RANGED = ['@starci/grammar', '@starci/eslint-grammar', '@starci/eslint-canon-be', '@starci/eslint-canon-fe'];
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const COPY = 'runtime/knowledge/hfs/canon-pins.yaml';
-const COPIES = ['eslint-canon-be', 'eslint-canon-fe', 'eslint-grammar-common', 'eslint-grammar-core', 'eslint-grammar-offset-pop'];
+const COPIES = ['eslint-canon-be', 'eslint-canon-fe', 'eslint-grammar'];
 const HARNESS = { version: '1.1.0-alpha.3' };
 
 test('the bundled pins carry no starci-harness row: the CLI is pinned by the CLI that runs this package', () => {
@@ -50,8 +50,6 @@ test('the canon packages carry no copy of the pins: they read them from the inst
   for (const pkg of COPIES) {
     assert.equal(fs.existsSync(path.join(REPOSITORY, 'packages', pkg, COPY)), false, `packages/${pkg}/${COPY}`);
     const manifest = JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'packages', pkg, 'package.json'), 'utf8')); // reason: parsed package.json
-    // the family packages peer the Common lint (`eslint-grammar-common`), which peers hfs, so only Common and the canons carry the same-minor hfs range
-    if (pkg === 'eslint-grammar-offset-pop' || pkg === 'eslint-grammar-core') continue;
     const range = manifest.peerDependencies?.['@starci/hfs'] ?? '';
     assert.match(range, /^~\d+\.\d+\.\d+$/u, `${pkg} peers @starci/hfs by a same-minor range`);
     // CONTRIBUTING.md CONTRIB-20: every hfs minor cuts every canon that peers it, the Grammar lint included, in the commit that raises hfs.

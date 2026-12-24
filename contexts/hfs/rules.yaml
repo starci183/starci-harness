@@ -16,7 +16,7 @@ enforcerKinds:
   eslint-be: a rule of @starci/eslint-canon-be (id without the plugin prefix)
   eslint-fe: a universal rule of @starci/eslint-canon-fe
   grammar-lint: the Grammar package's own lint (packages/grammar/scripts/lint), run over the Grammar source
-  eslint-grammar-core: a rule of the selected Grammar's lint package over the shared component API
+  eslint-grammar: a rule of the selected Grammar's lint package over the shared component API
   stylelint: a rule of @starci/stylelint-canon
   machine: a check of the architecture machine over the import graph
   hfs: a check of the app CLI over the tree, configuration, contracts or catalogs
@@ -699,9 +699,9 @@ rules:
       - {kind: stylelint, id: breakpoint-scale}
       - {kind: stylelint, id: source-resolves}
       - {kind: eslint-fe, id: no-raw-brand-value}
-      - {kind: eslint-grammar-core, id: no-fractional-step}
+      - {kind: eslint-grammar, id: no-fractional-step}
       - {kind: eslint-fe, id: no-arbitrary-value}
-      - {kind: eslint-grammar-core, id: no-unresolved-token-class}
+      - {kind: eslint-grammar, id: no-unresolved-token-class}
     covers: code/fe-style-token-only
   - id: R62
     code: FE_NATIVE_FORM_CONTROL
@@ -711,7 +711,7 @@ rules:
       - FE_NATIVE_IMAGE
     enforcers:
       - {kind: eslint-fe, id: no-native-form-control}
-      - {kind: eslint-grammar-core, id: no-raw-structural-element}
+      - {kind: eslint-grammar, id: no-raw-structural-element}
       - {kind: eslint-fe, id: image-has-size}
     covers: code/fe-native-form-control
   - id: R63
@@ -1027,7 +1027,7 @@ rules:
       - {kind: eslint-fe, id: base-import-pair}
       - {kind: eslint-fe, id: no-data-status-shape}
       - {kind: eslint-fe, id: no-view-data-status}
-      - {kind: eslint-grammar-core, id: slot-status-through-slotview}
+      - {kind: eslint-grammar, id: slot-status-through-slotview}
       - {kind: eslint-fe, id: presentational-purity}
       - {kind: eslint-fe, id: connected-block-has-presentational-twin}
       - {kind: eslint-fe, id: no-resting-twin-component}
@@ -1046,11 +1046,11 @@ rules:
       - ARCH_GRAMMAR_CONTRACT_INVALID
       - ARCH_GRAMMAR_EXPORT_BYPASS
     enforcers:
-      - {kind: eslint-grammar-core, id: no-vendor-icon-outside-icon-leaf}
-      - {kind: eslint-grammar-core, id: heroicons-is-the-glyph-vendor}
-      - {kind: eslint-grammar-core, id: no-icon-size-class}
-      - {kind: eslint-grammar-core, id: destructive-menu-entry-needs-danger-tone}
-      - {kind: eslint-grammar-core, id: vendor-primitive-has-named-owner}
+      - {kind: eslint-grammar, id: no-vendor-icon-outside-icon-leaf}
+      - {kind: eslint-grammar, id: heroicons-is-the-glyph-vendor}
+      - {kind: eslint-grammar, id: no-icon-size-class}
+      - {kind: eslint-grammar, id: destructive-menu-entry-needs-danger-tone}
+      - {kind: eslint-grammar, id: vendor-primitive-has-named-owner}
       - {kind: eslint-fe, id: grammar-entry}
       - {kind: machine, id: grammar}
     covers: split/fe-vendor-boundary
@@ -2064,7 +2064,7 @@ rules:
     enforcers:
       - {kind: eslint-fe, id: no-copy-in-call}
       - {kind: eslint-fe, id: no-alert}
-      - {kind: eslint-grammar-core, id: no-inline-svg-outside-brand-mark-leaf}
+      - {kind: eslint-grammar, id: no-inline-svg-outside-brand-mark-leaf}
     covers: code/fe-copy-in-call
   - id: R288
     code: FE_STACK_UNLISTED
@@ -2260,7 +2260,7 @@ rules:
     failureCodes:
       - FE_NAVBAR_CONTROL_SIZE
     enforcers:
-      - {kind: eslint-grammar-core, id: navbar-control-size}
+      - {kind: eslint-grammar, id: navbar-control-size}
     covers: code/fe-navbar-control-size
   - id: R315
     code: FE_NAVBAR_CLUSTER
@@ -2335,7 +2335,7 @@ rules:
     failureCodes:
       - FE_PAGE_TABS_OUTSIDE_HEADER
     enforcers:
-      - {kind: eslint-grammar-core, id: page-tabs-in-header}
+      - {kind: eslint-grammar, id: page-tabs-in-header}
     covers: code/fe-page-tabs-outside-header
   - id: R325
     code: FE_ROUTE_PAGE_OUTSIDE_PAGE
@@ -2343,7 +2343,7 @@ rules:
     failureCodes:
       - FE_ROUTE_PAGE_OUTSIDE_PAGE
     enforcers:
-      - {kind: eslint-grammar-core, id: route-page-is-one-page}
+      - {kind: eslint-grammar, id: route-page-is-one-page}
     covers: code/fe-route-page-outside-page
   - id: R326
     code: BE_AI_KEY_CUSTODY
@@ -2443,7 +2443,7 @@ rules:
     failureCodes:
       - FE_ILLUSTRATION_ASSET_SLOT_MISSING
     enforcers:
-      - {kind: eslint-grammar-core, id: illustration-asset-slot-required}
+      - {kind: eslint-grammar, id: illustration-asset-slot-required}
     covers: code/fe-illustration-asset-slot-missing
   - id: R340
     code: FE_RAISED_SURFACE_IN_SURFACE
@@ -2451,7 +2451,7 @@ rules:
     failureCodes:
       - FE_RAISED_SURFACE_IN_SURFACE
     enforcers:
-      - {kind: eslint-grammar-core, id: no-raised-surface-in-surface}
+      - {kind: eslint-grammar, id: no-raised-surface-in-surface}
     covers: code/fe-raised-surface-in-surface
   - id: R342
     code: BE_ENTITY_EXTENDS_BASE
@@ -2489,7 +2489,7 @@ rules:
     failureCodes:
       - FE_PANE_GRID_CHILD_NOT_PANE
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-grid-children}
+      - {kind: eslint-grammar, id: pane-grid-children}
     covers: code/fe-pane-grid-child-not-pane
   - id: R346
     code: FE_PANE_CHILD_NOT_SECTION
@@ -2497,7 +2497,7 @@ rules:
     failureCodes:
       - FE_PANE_CHILD_NOT_SECTION
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-children}
+      - {kind: eslint-grammar, id: pane-children}
     covers: code/fe-pane-child-not-section
   - id: R347
     code: FE_PANE_SECTION_PADDING
@@ -2505,7 +2505,7 @@ rules:
     failureCodes:
       - FE_PANE_SECTION_PADDING
     enforcers:
-      - {kind: eslint-grammar-core, id: no-pane-section-padding}
+      - {kind: eslint-grammar, id: no-pane-section-padding}
     covers: code/fe-pane-section-padding
   - id: R348
     code: FE_PANE_GRID_FRAME
@@ -2513,7 +2513,7 @@ rules:
     failureCodes:
       - FE_PANE_GRID_FRAME
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-grid-page}
+      - {kind: eslint-grammar, id: pane-grid-page}
     covers: code/fe-pane-grid-frame
   - id: R349
     code: FE_HAND_BUILT_PANES
@@ -2576,7 +2576,7 @@ rules:
     failureCodes:
       - FE_SURFACE_CARD_KIND
     enforcers:
-      - {kind: eslint-grammar-core, id: surface-card-kind}
+      - {kind: eslint-grammar, id: surface-card-kind}
     covers: code/fe-surface-card-kind
 
   - id: R356
@@ -2593,7 +2593,7 @@ rules:
     failureCodes:
       - FE_TEXT_BLOCK
     enforcers:
-      - {kind: eslint-grammar-core, id: text-inline-only}
+      - {kind: eslint-grammar, id: text-inline-only}
     covers: code/fe-text-block
   - id: R358
     code: FE_TEXT_HEADING
@@ -2601,7 +2601,7 @@ rules:
     failureCodes:
       - FE_TEXT_HEADING
     enforcers:
-      - {kind: eslint-grammar-core, id: no-text-heading}
+      - {kind: eslint-grammar, id: no-text-heading}
     covers: code/fe-text-heading
   - id: R359
     code: FE_ONE_HIGHLIGHT
@@ -2609,7 +2609,7 @@ rules:
     failureCodes:
       - FE_ONE_HIGHLIGHT
     enforcers:
-      - {kind: eslint-grammar-core, id: one-highlight-per-render}
+      - {kind: eslint-grammar, id: one-highlight-per-render}
     covers: code/fe-one-highlight
   - id: R361
     code: FE_RENDER_PROP_ACROSS_SERVER
@@ -2633,7 +2633,7 @@ rules:
     failureCodes:
       - FE_LABEL_IN_GRID
     enforcers:
-      - {kind: eslint-grammar-core, id: no-label-in-grid}
+      - {kind: eslint-grammar, id: no-label-in-grid}
     covers: code/fe-label-in-grid
 
   - id: R367
@@ -2727,8 +2727,8 @@ rules:
     failureCodes:
       - FE_GROUPED_CHOICE_CONTROL
     enforcers:
-      - {kind: eslint-grammar-core, id: no-button-view-switch}
-      - {kind: eslint-grammar-core, id: no-primary-tabs-misuse}
+      - {kind: eslint-grammar, id: no-button-view-switch}
+      - {kind: eslint-grammar, id: no-primary-tabs-misuse}
     covers: code/fe-grouped-choice-control
   - id: R381
     code: HFS_EXT_INVALID
@@ -3135,7 +3135,7 @@ rules:
     failureCodes:
       - FE_RAW_MEDIA_ELEMENT
     enforcers:
-      - {kind: eslint-grammar-core, id: no-raw-media}
+      - {kind: eslint-grammar, id: no-raw-media}
     covers: code/fe-raw-media-element
   - id: R445
     code: FE_BRAND_NOT_ONE
@@ -3315,7 +3315,7 @@ rules:
     failureCodes:
       - FE_FOLD_SHAPE
     enforcers:
-      - {kind: eslint-grammar-core, id: fold-shape}
+      - {kind: eslint-grammar, id: fold-shape}
     covers: code/fe-fold-shape
   - id: R464
     code: FE_FONT_LOAD

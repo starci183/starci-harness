@@ -2,8 +2,8 @@
 
 One page per component role: **when and how** to use it. What the role *is* in every grammar (anatomy,
 variants, the four Button looks, the size set, states, what a grammar keeps or may change) is the grammar
-contract's entry for that role ([../../grammars/contract.md](../../grammars/contract.md)); what HeroUI ships
-underneath is [../../vendor/heroui.md](../../vendor/heroui.md). These pages link both and restate neither.
+contract's entry for that role ([../../grammar/contract.md](../../grammar/contract.md)); what HeroUI ships
+underneath is [../../grammar/heroui.md](../../grammar/heroui.md). These pages link both and restate neither.
 
 Every page has the same sections, so a hardening always has one place to land:
 
@@ -19,7 +19,7 @@ Every page has the same sections, so a hardening always has one place to land:
 
 ## The Choose format
 
-A Choose section is layer 2 of [../../grammars/README.md](../../grammars/README.md#three-layers): what the LLM
+A Choose section is layer 2 of [ui/README.md](../README.md#three-layers-decide-an-interface): what the LLM
 decides, read from a table and cited. Each decision is one table, opened by one line:
 
 ```text
@@ -44,7 +44,7 @@ Rules of the format:
   page's decision links its anchor and does not copy its rows. Composition rules (`CTA-*`, `COLLECTION-*`) state
   the law; the table that applies it lives on the component page.
 - **Measured rows move down.** A `candidate` row whose measure lands in a DNA gate turns into `DNA-...`; the row
-  stays as the choice and the law moves to [contract.yaml](../../grammars/contract.yaml) `mustKeep`.
+  stays as the choice and the law moves to [contract.yaml](../../grammar/contract.yaml) `mustKeep`.
 
 The anchors are found by their opening line; no list of them is kept by hand. Two decisions live outside this
 folder because they are not about one role: `scale.choose.step` ([../scale.md](../scale.md#the-ramp)) and
@@ -52,7 +52,7 @@ folder because they are not about one role: `scale.choose.step` ([../scale.md](.
 
 ## Choosing a role
 
-Not here: a screen starts at [think.md](../think.md), which leads to the choices of the app's grammar ([core](../../grammars/core/pick.md), [offset-pop](../../grammars/offset-pop/pick.md)). A page of this
+Not here: a screen starts at [think.md](../think.md), which leads to the choices of the app's grammar ([core](../../grammar/core/pick.md), [offset-pop](../../grammar/offset-pop/pick.md)). A page of this
 folder says how to use a component once it is chosen; its props are read in its types.
 
 This table only finds the page of a component by its need; it decides nothing and is not cited.

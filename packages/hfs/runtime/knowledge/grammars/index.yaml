@@ -99,8 +99,8 @@ families:
       styleEntry: '@starci/grammar/core/styles.css'
       themeEntries: ['@starci/grammar/core/theme.css']
     lint:
-      package: '@starci/eslint-grammar-core'
-      factory: coreGrammarConfig
+      package: '@starci/eslint-grammar'
+      factory: grammarConfig
       prefix: starci-grammar
     authority: core/family.yaml
     packageSnapshot: core/DNA.yaml
@@ -117,8 +117,8 @@ families:
       styleEntry: '@starci/grammar/offset-pop/styles.css'
       themeEntries: ['@starci/grammar/offset-pop/theme.css']
     lint:
-      package: '@starci/eslint-grammar-offset-pop'
-      factory: offsetPopGrammarConfig
+      package: '@starci/eslint-grammar'
+      factory: grammarConfig
       prefix: starci-grammar
     authority: offset-pop/family.yaml
     packageSnapshot: offset-pop/DNA.yaml

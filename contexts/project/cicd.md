@@ -167,7 +167,7 @@ devSync:
 ```
 
 `devSync.local` is this machine's standing overlay and the default way dev runs harness builds: the builds that dev keeps running from the
-local registry (e.g. `["grammar@X.Y.Z-dev.N", "eslint-grammar-core@X.Y.Z-dev.N"]`). Every sync installs it, the debounced runner's and a
+local registry (e.g. `["grammar@X.Y.Z-dev.N", "eslint-grammar@X.Y.Z-dev.N"]`). Every sync installs it, the debounced runner's and a
 plain `starci dev sync` alike, until the setting is emptied, so dev runs the newest harness without waiting for npm. An app without
 `deps.devAllowsLocalRegistry` keeps its committed pins on npm (its push gate refuses `DEPS_LOCAL_REGISTRY_COMMITTED`); with it, `dev` and lane
 branches carry the local pins too. `--local` on the verb overrides it for one sync.

@@ -130,6 +130,7 @@
     :is(.dark, [data-theme="dark"]) .grammar-common-root[data-grammar-family="offset-pop"] :has(> .starci-core-pane-drawer-content) {
         background: color-mix(in srgb, var(--offset-pop-shadow-ink, var(--foreground)) 72%, var(--accent) 8%) !important;
     }
+    /* @grammar-owner: Pane */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pane-drawer-dialog.starci-core-pane-drawer-dialog {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         border-radius: var(--offset-pop-surface-radius) !important;
@@ -152,6 +153,7 @@
         font-weight: var(--grammar-weight-black) !important;
         letter-spacing: var(--grammar-tracking-tight) !important;
     }
+    /* @grammar-owner: Button */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-toast-action] [data-component="Button"] {
         color: var(--accent-foreground) !important;
@@ -179,6 +181,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section] {
         border-block-start: var(--offset-pop-outline-width) solid var(--separator) !important;
     }
+    /* @grammar-owner: Kbd */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         border-radius: var(--offset-pop-radius-md) !important;
@@ -187,9 +190,11 @@
         box-shadow: 0 var(--offset-pop-outline-width) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }
+    /* @grammar-owner: Spinner */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
         color: var(--accent) !important;
     }
+    /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         background: var(--surface) !important;
@@ -220,6 +225,7 @@
         font-weight: var(--grammar-weight-extrabold) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: Kbd */
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
             border-color: CanvasText !important;

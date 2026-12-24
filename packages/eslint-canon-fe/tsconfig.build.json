@@ -11,7 +11,7 @@
     "paths": {
       "@starci/hfs/runtime/*": [
         "./src/types/runtime/*",
-        "../eslint-grammar-common/src/types/runtime/*"
+        "../eslint-grammar/src/types/runtime/*"
       ]
     }
   }

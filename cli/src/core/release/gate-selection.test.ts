@@ -38,8 +38,8 @@ const harnessLike = (): Repo => {
         "contexts/README.md": "# contexts\n",
         "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit", test: "npm run typecheck && npm run lint && npm run build" }),
         "packages/grammar/src/tabs.ts": "export const tabs = 1\n",
-        "packages/eslint-grammar-core/package.json": manifest("@starci/eslint-grammar-core", { test: "node --test" }),
-        "packages/eslint-grammar-core/src/index.spec.ts": 'export const pinned = "../../grammar/package.json"\n',
+        "packages/eslint-grammar/package.json": manifest("@starci/eslint-grammar", { test: "node --test" }),
+        "packages/eslint-grammar/src/index.spec.ts": 'export const pinned = "../../grammar/package.json"\n',
         "packages/heroicons/package.json": manifest("@starci/heroicons", { test: "node --test" }),
         "packages/heroicons/src/index.ts": "export const icon = 1\n",
         "packages/tsconfig/package.json": manifest("@starci/tsconfig", {}),
@@ -76,7 +76,7 @@ const testedFor = async (repo: Repo, files: Readonly<Record<string, string>>): P
 void test("a grammar change tests grammar and the lint package whose spec pins its version, nothing it does not reach, never the CLI suite", async () => {
     const repo = harnessLike()
     try {
-        assert.deepEqual(await testedFor(repo, { "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }), ["packages/eslint-grammar-core", "packages/grammar"])
+        assert.deepEqual(await testedFor(repo, { "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }), ["packages/eslint-grammar", "packages/grammar"])
     } finally {
         repo.done()
     }
@@ -85,7 +85,7 @@ void test("a grammar change tests grammar and the lint package whose spec pins i
 void test("a change to a leaf package tests that package alone", async () => {
     const repo = harnessLike()
     try {
-        assert.deepEqual(await testedFor(repo, { "packages/eslint-grammar-core/src/index.spec.ts": 'export const pinned = "../../grammar/package.json" // moved\n' }), ["packages/eslint-grammar-core"])
+        assert.deepEqual(await testedFor(repo, { "packages/eslint-grammar/src/index.spec.ts": 'export const pinned = "../../grammar/package.json" // moved\n' }), ["packages/eslint-grammar"])
         assert.deepEqual(await testedFor(repo, { "packages/heroicons/src/index.ts": "export const icon = 2\n" }), ["packages/heroicons"])
     } finally {
         repo.done()

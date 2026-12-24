@@ -1,6 +1,6 @@
 # Schema form and agent surfaces: SchemaForm, ApprovalCard, ConflictCard
 
-Contract: [schema-form](../../grammars/contract.md) and `agent-surfaces` of [contract.yaml](../../grammars/contract.yaml). Vendor: none of its own; the controls are [text-field](text-field.md), [select](select.md) and [upload](upload.md), the cards are [card](card.md).
+Contract: [schema-form](../../grammar/contract.md) and `agent-surfaces` of [contract.yaml](../../grammar/contract.yaml). Vendor: none of its own; the controls are [text-field](text-field.md), [select](select.md) and [upload](upload.md), the cards are [card](card.md).
 
 ## Job
 Let a person and an agent fill ONE structured result together, and read what an agent knows. The result's shape is a schema (the JSON Schema a zod schema emits), so no screen draws that form by hand.

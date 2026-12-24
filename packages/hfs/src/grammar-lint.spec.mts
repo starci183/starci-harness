@@ -48,10 +48,10 @@ test('family lint selection has no default and refuses missing or unsupported se
 
 test('the selected family chooses its own package and factory', () => {
   assert.deepEqual(grammarLintFor('core'), {
-    family: 'core', package: '@starci/eslint-grammar-core', factory: 'coreGrammarConfig', prefix: 'starci-grammar',
+    family: 'core', package: '@starci/eslint-grammar', factory: 'grammarConfig', prefix: 'starci-grammar',
   });
   assert.deepEqual(grammarLintFor('offset-pop'), {
-    family: 'offset-pop', package: '@starci/eslint-grammar-offset-pop', factory: 'offsetPopGrammarConfig', prefix: 'starci-grammar',
+    family: 'offset-pop', package: '@starci/eslint-grammar', factory: 'grammarConfig', prefix: 'starci-grammar',
   });
 });
 
@@ -73,16 +73,15 @@ test('the app renders the universal canon and the explicitly selected family fac
     const declaration = starterDeclaration('demo', undefined);
     const config = (renderTargets(declaration, PRESETS).find(target => target.path === 'fe/eslint.config.mjs') as RenderedTarget).content;
     assert.match(config, /from "@starci\/eslint-canon-fe"/);
-    assert.match(config, /from "@starci\/eslint-grammar-core"/);
+    assert.match(config, /from "@starci\/eslint-grammar"/);
     assert.match(config, /\.\.\.starciFeConfig\(\{ hfs \}\)/);
-    assert.match(config, /\.\.\.coreGrammarConfig\(\{ hfs \}\)/);
+    assert.match(config, /\.\.\.grammarConfig\(\{ hfs \}\)/);
     // reason: the starter declaration's sides are readonly; the spec edits the one view of the fe grammar it owns.
     const fe = declaration.sides.fe as { grammar?: string };
     fe.grammar = 'offset-pop';
     const selected = (renderTargets(declaration, PRESETS).find(target => target.path === 'fe/eslint.config.mjs') as RenderedTarget).content;
-    assert.match(selected, /from "@starci\/eslint-grammar-offset-pop"/);
-    assert.match(selected, /\.\.\.offsetPopGrammarConfig\(\{ hfs \}\)/);
-    assert.doesNotMatch(selected, /from "@starci\/eslint-grammar-core"/);
+    assert.match(selected, /from "@starci\/eslint-grammar"/);
+    assert.match(selected, /\.\.\.grammarConfig\(\{ hfs \}\)/);
     delete fe.grammar;
     assert.throws(() => renderTargets(declaration, PRESETS), /explicitly name/);
   }
@@ -96,14 +95,14 @@ test('app check refuses removal of the family block from the managed config', as
   writeTargets(root, targets);
   const config = path.join(root, 'fe/eslint.config.mjs');
   assert.deepEqual(await managedFindings({ repoRoot: root, tracked: ['hfs.json', ...targets.map(target => target.path)], presets: PRESETS }), []);
-  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(', ...coreGrammarConfig({ hfs })', ''));
+  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(', ...grammarConfig({ hfs })', ''));
   const findings = await managedFindings({ repoRoot: root, tracked: ['hfs.json', ...targets.map(target => target.path)], presets: PRESETS });
   assert.deepEqual(findings.map(finding => [finding.code, finding.path]), [['HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'fe/eslint.config.mjs']]);
 });
 
 test('lint scope combines the app-installed universal and selected family configurations', async context => {
   const { root, cwd } = installedFixture(context, 'core');
-  packageAt(root, '@starci/eslint-grammar-core', "export const coreGrammarConfig = ({ hfs }) => [{ files: ['family/**/*.tsx'], settings: { family: hfs.grammar } }];");
+  packageAt(root, '@starci/eslint-grammar', "export const grammarConfig = ({ hfs }) => [{ files: ['family/**/*.tsx'], settings: { family: hfs.grammar } }];");
   const config = await installedLintConfig({ repoRoot: root, cwd, side: 'fe' });
   assert.deepEqual(config.map(block => block.settings), [{ universal: true, grammar: 'core' }, { family: 'core' }]);
   const scope = canonScope(config);
@@ -113,8 +112,8 @@ test('lint scope combines the app-installed universal and selected family config
 
 test('the installed family entry uses its import-only public export and leaves require resolution unchanged', async context => {
   const { root, cwd } = installedFixture(context, 'core');
-  const packageName = '@starci/eslint-grammar-core';
-  packageAt(root, packageName, "export const coreGrammarConfig = () => [{ files: ['family/**/*.tsx'], settings: { imported: true } }];",
+  const packageName = '@starci/eslint-grammar';
+  packageAt(root, packageName, "export const grammarConfig = () => [{ files: ['family/**/*.tsx'], settings: { imported: true } }];",
     { '.': { types: './index.d.ts', import: './index.mjs' } });
   const require = createRequire(path.join(cwd, 'package.json'));
   assert.throws(() => require.resolve(packageName), (error: unknown) => (error as NodeJS.ErrnoException).code === 'ERR_PACKAGE_PATH_NOT_EXPORTED');
@@ -124,13 +123,10 @@ test('the installed family entry uses its import-only public export and leaves r
   assert.throws(() => require.resolve(packageName), (error: unknown) => (error as NodeJS.ErrnoException).code === 'ERR_PACKAGE_PATH_NOT_EXPORTED');
 });
 
-test('lint refuses absent selection, the wrong family package and unsupported family factories', async context => {
+test('lint refuses an absent selection and a lint package with no factory', async context => {
   const missing = installedFixture(context, undefined);
   await assert.rejects(() => installedLintConfig({ repoRoot: missing.root, cwd: missing.cwd, side: 'fe' }), /explicitly name/);
-  const selected = installedFixture(context, 'offset-pop');
-  packageAt(selected.root, '@starci/eslint-grammar-core', 'export const coreGrammarConfig = () => [];');
-  await assert.rejects(() => installedLintConfig({ repoRoot: selected.root, cwd: selected.cwd, side: 'fe' }), /eslint-grammar-offset-pop/);
   const unsupported = installedFixture(context, 'offset-pop');
-  packageAt(unsupported.root, '@starci/eslint-grammar-offset-pop', 'export const unrelated = () => [];');
-  await assert.rejects(() => installedLintConfig({ repoRoot: unsupported.root, cwd: unsupported.cwd, side: 'fe' }), /no supported offsetPopGrammarConfig factory/);
+  packageAt(unsupported.root, '@starci/eslint-grammar', 'export const unrelated = () => [];');
+  await assert.rejects(() => installedLintConfig({ repoRoot: unsupported.root, cwd: unsupported.cwd, side: 'fe' }), /no supported grammarConfig factory/);
 });

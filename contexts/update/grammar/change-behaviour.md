@@ -1,5 +1,5 @@
 ---
-paths: ["packages/grammar/src/core/**/*.tsx", packages/grammar/src/common/region-loading.ts, contexts/vendor/wrappers.yaml]
+paths: ["packages/grammar/src/core/**/*.tsx", packages/grammar/src/common/region-loading.ts, contexts/grammar/wrappers.yaml]
 ---
 # Change behaviour, access, loading or server use
 
@@ -30,4 +30,4 @@ The vendor owns roles, keyboard and focus; the Grammar keeps them, names every p
 - import a graph or markdown library outside its `core/ext`, or an animation, rich text or PDF library anywhere: the app owns those;
 - read data in the Grammar.
 
-**Held by** `check:client`, `check:directives` and `check:directives:dist`; `check:loading` (a component without a loading form); `check:parity`, which allows only the departures of [wrappers.yaml](../../vendor/wrappers.yaml); `check:page-document`; `check:libraries`, `starci-grammar/no-graph-or-animation-library` and `ext-boundary`. Names, live regions, motion and equal boxes are review.
+**Held by** `check:client`, `check:directives` and `check:directives:dist`; `check:loading` (a component without a loading form); `check:parity`, which allows only the departures of [wrappers.yaml](../../grammar/wrappers.yaml); `check:page-document`; `check:libraries`, `starci-grammar/no-graph-or-animation-library` and `ext-boundary`. Names, live regions, motion and equal boxes are review.

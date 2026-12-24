@@ -46,7 +46,7 @@ const STEP_CARD_TYPE = {
     description: { size: 12, weight: 400, line: 17, across: 122 },
     kind: { line: 16 },
     badge: { line: 16, gap: 8 },
-    /** The footer row under actions: the 32px ghost icon button (`IconButton size="sm"`). */
+    /** The footer row under actions: the 40px ghost icon button. */
     actions: { line: 32 },
     gap: 4,
     inset: 8,

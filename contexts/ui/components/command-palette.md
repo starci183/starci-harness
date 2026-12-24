@@ -1,6 +1,6 @@
 # Command palette
 
-Contract: [dialog](../../grammars/contract.md#dialog). Vendor: [Modal, ListBox, SearchField](../../vendor/heroui.md#modal).
+Contract: [dialog](../../grammar/contract.md#dialog). Vendor: [Modal, ListBox, SearchField](../../grammar/heroui.md#modal).
 
 ## Job
 Take one query from anywhere in the app and list what matches, grouped, to go to or to run.

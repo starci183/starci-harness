@@ -541,6 +541,7 @@
     }
 }
 @layer starci-grammar-lock {
+    /* @grammar-owner: Image */
     .starci-core-image-skeleton,
     .starci-core-illustration-skeleton,
     .starci-core-video-skeleton {

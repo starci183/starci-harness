@@ -107,9 +107,11 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-layer-stack-beam {
         box-shadow: none !important;
     }
+    /* @grammar-owner: Board */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
         background: color-mix(in oklab, var(--surface) 94%, var(--foreground)) !important;
     }
+    /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
@@ -129,6 +131,7 @@
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         box-shadow: var(--grammar-shadow-popover) !important;
     }
+    /* @grammar-owner: Board */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-slot,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-band {
         border-width: var(--offset-pop-outline-width) !important;
@@ -136,6 +139,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-refusal {
         border-radius: var(--offset-pop-control-radius) !important;
     }
+    /* @grammar-owner: ProportionBar, SegmentBar, FunnelChart */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
@@ -145,6 +149,7 @@
         background: var(--surface) !important;
         box-shadow: inset 0 0 0 var(--grammar-hairline) var(--border) !important;
     }
+    /* @grammar-owner: GradedChoice */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
         border-radius: var(--offset-pop-control-radius) !important;
     }
@@ -157,6 +162,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option-key {
         color: var(--foreground) !important;
     }
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="missing"] {
         border-color: var(--warning) !important;
@@ -165,10 +171,12 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="writing"] {
         background: var(--surface-secondary) !important;
     }
+    /* @grammar-owner: SchemaForm */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-mark {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         color: var(--foreground) !important;
     }
+    /* @grammar-owner: SchemaForm, ConflictCard */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
@@ -178,6 +186,7 @@
         box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--accent) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: ListRow, GradedChoice, SchemaForm, ConflictCard */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
@@ -189,6 +198,7 @@
             border-color: Highlight !important;
             box-shadow: none !important;
         }
+        /* @grammar-owner: ProportionBar, SegmentBar, FunnelChart */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {

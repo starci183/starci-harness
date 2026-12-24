@@ -672,3 +672,71 @@ export const CodeBlockLanguageLabel: Story = {
     </div>
   ),
 };
+
+/* ---------- object cards ---------- */
+
+const agentMenu: G.ItemMenu = {
+  label: 'Actions for Sales assistant',
+  entries: [{ kind: 'section', id: 'main', items: [{ id: 'pause', label: 'Pause', onAction: noop }, { id: 'remove', label: 'Remove', onAction: noop }] }],
+};
+
+const providerMenu: G.ItemMenu = {
+  label: 'Actions for Google Drive',
+  entries: [{ kind: 'section', id: 'main', items: [{ id: 'reconnect', label: 'Reconnect', onAction: noop }, { id: 'disconnect', label: 'Disconnect', onAction: noop }] }],
+};
+
+/** Three object cards in a grid: two tiles (an agent, a provider) and an approval body card, the recommended one drawn with the accent edge. */
+export const ObjectCard: Story = {
+  render: () => (
+    <G.Grid kind="cards" columns={3}>
+      <G.SurfaceCard
+        kind="tile"
+        name="Sales assistant"
+        byline="Agent, answers in Vietnamese and English"
+        mark={{ avatar: { name: 'Sales assistant', kind: 'agent' } }}
+        description="Replies to quote requests on Zalo and Chat within a minute."
+        badges={[{ label: 'Running', tone: 'info', isDot: true }, { label: '3 to approve', tone: 'warning' }]}
+        action={{ label: 'Open', press: noop }}
+        menu={agentMenu}
+      />
+      <G.SurfaceCard
+        kind="tile"
+        name="Google Drive"
+        mark={{ icon: BookGlyph }}
+        description="Reads the price lists and the contracts you share with the agents."
+        badges={[{ label: 'Connected', tone: 'success', isDot: true }, { label: 'Read only', tone: 'muted' }]}
+        action={{ label: 'Manage', press: noop }}
+        menu={providerMenu}
+      />
+      <G.FeaturedSurface>
+        <G.SurfaceCard
+          ariaLabel="Refund approval"
+          actions={(
+            <G.Cluster gap="inline">
+              <G.Button variant="primary" onPress={noop}>Approve refund</G.Button>
+              <G.Button variant="border" onPress={noop}>Decline</G.Button>
+            </G.Cluster>
+          )}
+        >
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" justify="between">
+              <G.Heading level={3}>Refund approval</G.Heading>
+              <G.Badge tone="warning">Waiting 12 min</G.Badge>
+            </G.Cluster>
+            <G.Text tone="muted">The sales assistant asks to refund a paid order.</G.Text>
+            <G.DescriptionList
+              items={[
+                { id: 'customer', term: 'Customer', description: 'Nguyen Thi Lan' },
+                { id: 'order', term: 'Order', description: 'DH-1042' },
+                { id: 'amount', term: 'Amount', description: '1,250,000 VND' },
+                { id: 'reason', term: 'Reason', description: 'Delivered late' },
+              ]}
+            />
+          </G.Stack>
+        </G.SurfaceCard>
+      </G.FeaturedSurface>
+    </G.Grid>
+  ),
+};
+
+ObjectCard.parameters = { ...{ layout: 'padded' }, ...ObjectCard.parameters };

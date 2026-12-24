@@ -1,6 +1,6 @@
 # Quote
 
-Contract: [Quote](../../grammars/contract.md#quote).
+Contract: [Quote](../../grammar/contract.md#quote).
 
 ## Job
 Show words taken from a source (a stored note, a chat line, a template) inside a pane, a card or a drawer, set apart from the

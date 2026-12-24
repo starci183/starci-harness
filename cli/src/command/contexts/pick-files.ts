@@ -6,7 +6,7 @@ import { choiceIds, isDottedId } from "../../core/contexts/anchors-parse.js"
 
 /**
  * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<name>.yaml` owns one choice
- * (its question, its rows, each a situation), `<name>` being the choice id without `.choose`; `contexts/grammars/<family>/pick/<job>/<name>.yaml`
+ * (its question, its rows, each a situation), `<name>` being the choice id without `.choose`; `contexts/grammar/<family>/pick/<job>/<name>.yaml`
  * holds the rows one Grammar family answers itself (`answers: <choice id>`), or a whole choice only that family has (`id`). This module reads
  * them and says what is wrong with them; one family's view of them is pick.ts, its index pick-index.ts. They suggest, they never refuse app code: the
  * check is of the harness's own files.
@@ -107,7 +107,7 @@ const filesUnder = (dir: string, name: RegExp): string[] =>
 export const choicePath = (job: string, id: string): string => `${job}/${id.replace(".choose", "")}.yaml`
 
 const familiesOf = (knowledge: string): string[] => {
-    const file = join(knowledge, "grammars", "contract.yaml")
+    const file = join(knowledge, "grammar", "contract.yaml")
     if (!existsSync(file)) return []
     return z.object({ grammars: z.array(z.string()) }).parse(parse(read(file))).grammars
 }
@@ -155,7 +155,7 @@ export const readPicks = (knowledge: string): PickTree => {
         }
     }
     load(join(knowledge, "ui", "pick"), undefined)
-    for (const family of families) load(join(knowledge, "grammars", family, "pick"), family)
+    for (const family of families) load(join(knowledge, "grammar", family, "pick"), family)
     return { jobs, families, choices, answers, faults }
 }
 
@@ -179,7 +179,7 @@ const exportsOf = (entry: string, seen = new Set<string>()): Set<string> => {
 
 /** The names the README of a family says it does not have: the left column of its table "Only here, and not here". */
 const refusedByReadme = (knowledge: string, family: string): string[] => {
-    const file = join(knowledge, "grammars", family, "README.md")
+    const file = join(knowledge, "grammar", family, "README.md")
     if (!existsSync(file)) return []
     const section = read(file).split(/^## /m).find((part) => part.startsWith("Only here, and not here")) ?? ""
     return section.split("\n").filter((line) => line.startsWith("| `")).flatMap((line) => [...(line.split("|")[1] ?? "").matchAll(/`(\w+)`/g)].map((match) => match[1] ?? ""))
@@ -241,7 +241,7 @@ export const pickFaults = (knowledge: string): PickFault[] => {
                 const own = tree.answers.get(family)?.get(ref)
                 if (row.use === undefined && own === undefined) continue
                 const use = own?.row.use ?? (row.use === BY_GRAMMAR ? undefined : row.use)
-                if (use === undefined) faults.push({ file: choice.file, detail: `${ref} has no answer in ${family}: write it in contexts/grammars/${family}/pick/${choicePath(choice.job, choice.id)}` })
+                if (use === undefined) faults.push({ file: choice.file, detail: `${ref} has no answer in ${family}: write it in contexts/grammar/${family}/pick/${choicePath(choice.job, choice.id)}` })
                 else if (!allowed(family, use)) faults.push({ file: own?.file ?? choice.file, detail: `${ref} uses ${use}, which ${family} does not have: name one of its exported components, or write \`use: ${BY_GRAMMAR}\` and answer it in each family's file` })
                 if (own !== undefined && row.use !== undefined && row.use !== BY_GRAMMAR && allowed(family, row.use) && own.row.why === undefined) faults.push({ file: own.file, detail: `${ref} answers otherwise than the shared row, which ${family} could follow: say why` })
             }

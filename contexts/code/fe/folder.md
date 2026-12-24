@@ -154,7 +154,7 @@ Why: a second visual owner beside the grammar is a fork of the design system, an
 adds none.
 
 Enforced by: R91 (`monorepo-tier-belongs-to-its-side`), R63 (machine `package-shape`), the front-end canon and the
-grammar lint over the package view (`starciFePackagesConfig`, the family's `<family>GrammarPackagesConfig`), R384 (`renderer-presentation-only`).
+grammar lint over the package view (`starciFePackagesConfig`, the Grammar lint's `grammarPackagesConfig`), R384 (`renderer-presentation-only`).
 
 ## FE-PACKAGES-3 One version of every dependency, from the declared stack
 

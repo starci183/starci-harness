@@ -80,9 +80,9 @@ export const ZoomBar = ({ words, fitOptions, onFit, reset }: ZoomBarProps): Reac
     return h(
         "div",
         { className: "starci-graph-zoom-bar", role: "group", "aria-label": words.fit },
-        h(IconButton, { key: "in", size: "sm", source: TablerPlus, label: words.zoomIn, onPress: () => void flow.zoomIn() }),
-        h(IconButton, { key: "out", size: "sm", source: TablerMinus, label: words.zoomOut, onPress: () => void flow.zoomOut() }),
-        h(Button, { key: "fit", size: "sm", onPress: onFit ?? (() => void flow.fitView(fitOptions)), children: `${words.fit} · ${String(percent)}%` }),
-        reset === undefined ? null : h(IconButton, { key: "reset", size: "sm", source: TablerRefresh, label: reset.label, onPress: reset.onPress }),
+        h(IconButton, { key: "in", source: TablerPlus, label: words.zoomIn, onPress: () => void flow.zoomIn() }),
+        h(IconButton, { key: "out", source: TablerMinus, label: words.zoomOut, onPress: () => void flow.zoomOut() }),
+        h(Button, { key: "fit", onPress: onFit ?? (() => void flow.fitView(fitOptions)), children: `${words.fit} · ${String(percent)}%` }),
+        reset === undefined ? null : h(IconButton, { key: "reset", source: TablerRefresh, label: reset.label, onPress: reset.onPress }),
     )
 }

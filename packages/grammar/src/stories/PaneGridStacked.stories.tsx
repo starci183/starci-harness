@@ -226,3 +226,28 @@ export const ListOnPageAndInCard: Story = {
     });
   },
 };
+
+const MANY = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, title: `Milestone ${i + 1}`, description: '0/3 items proven', href: `#m${i}` }));
+
+const ASIDE_ROWS_STACKED = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, title: `Item ${i + 1}`, description: 'The item description sits on the second line' }));
+
+const StackedPage = () => (
+  <G.Page chrome="panes" layout="workspace" header={{ title: 'Book shop' }}>
+    <G.PaneGrid label="Details" areas={{ base: ['aside', 'main'], wide: ['main aside'] }} columns={{ base: ['fill'], wide: ['fill', 'standard'] }}>
+      <G.Pane area="aside" content="full" label="Info">
+        <G.PaneSection><G.Section kind="list" title="Codes" items={ASIDE_ROWS_STACKED} empty={<G.EmptyNotice message="Empty" />} /></G.PaneSection>
+      </G.Pane>
+      <G.Pane area="main" scroll label="Content">
+        <G.PaneSection gap="section"><G.Section kind="list" title="Milestone" count={11} items={MANY} empty={<G.EmptyNotice message="Empty" />} /></G.PaneSection>
+      </G.Pane>
+    </G.PaneGrid>
+  </G.Page>
+);
+
+export const StackedPanesNoGap: Story = {
+  name: 'Stacked panes, no blank band (390)',
+  parameters: { layout: 'fullscreen' },
+  render: () => <StackedPage />,
+};
+
+StackedPanesNoGap.parameters = { ...{ grammar: { bleed: false } }, ...StackedPanesNoGap.parameters };

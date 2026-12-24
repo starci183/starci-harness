@@ -150,6 +150,7 @@
         font-size: inherit !important;
         box-shadow: 0 0 0 var(--grammar-hairline) var(--background) !important;
     }
+    /* @grammar-owner: Avatar */
     .starci-core-avatar[data-grammar-avatar-kind="logo"] {
         background: transparent !important;
         box-shadow: none !important;
@@ -164,6 +165,7 @@
         border-radius: 0 !important;
         background: transparent !important;
     }
+    /* @grammar-owner: AvatarGroup */
     .starci-core-avatar-group-trigger {
         border-radius: var(--grammar-radius-pill) !important;
         outline: none !important;

@@ -24,7 +24,7 @@ void test("an edit of cli/, contexts/ or the Grammar in the harness names its pa
     try {
         assert.deepEqual(pages(join(harness, "cli/src/main.ts")), ["contexts/update/README.md"])
         assert.deepEqual(pages(join(harness, "contexts/harness/cli.md")), ["contexts/update/README.md"])
-        for (const file of ["packages/grammar/src/core/tier.ts", "packages/eslint-grammar/src/index.ts", "contexts/grammars/contract.yaml"]) assert.deepEqual(pages(join(harness, file)), ["contexts/update/grammar/README.md"], file)
+        for (const file of ["packages/grammar/src/core/tier.ts", "packages/eslint-grammar/src/index.ts", "contexts/grammar/contract.yaml"]) assert.deepEqual(pages(join(harness, file)), ["contexts/update/grammar/README.md"], file)
         assert.deepEqual(pages(join(harness, "README.md")), [])
         assert.deepEqual(pages(join(base, "elsewhere/cli/src/main.ts")), [])
     } finally {

@@ -51,7 +51,7 @@
     "node": ">=22.13.0"
   },
   "peerDependencies": {
-    "@starci/eslint-grammar-common": "~0.64.0",
+    "@starci/eslint-grammar": "~0.64.0",
     "@starci/hfs": "~6.18.0",
     "eslint": ">=10",
     "eslint-plugin-react-hooks": ">=7",
@@ -80,7 +80,7 @@
     "eslint-plugin-unicorn": "65.0.0"
   },
   "devDependencies": {
-    "@starci/eslint-grammar-common": "file:../eslint-grammar-common",
+    "@starci/eslint-grammar": "file:../eslint-grammar",
     "@starci/hfs": "file:../hfs",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "^24.19.2",

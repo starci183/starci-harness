@@ -1043,7 +1043,7 @@
 
     /*
      * There is no compact field step (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): a single-line field is the one control size,
-     * 40, in a form, a toolbar, a list head or a pane head alike. The deprecated `size="sm"` writes no attribute and draws the 40 field.
+     * 40, in a form, a toolbar, a list head or a pane head alike.
      */
 
     @media (prefers-reduced-motion: reduce) {
@@ -1154,6 +1154,7 @@
     .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input, select, textarea) {
         border-color: var(--danger) !important;
     }
+    /* @grammar-owner: Textarea */
     .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
         border: 0 !important;
         border-radius: 0 !important;
@@ -1191,6 +1192,7 @@
     .starci-core-field-skeleton-bone[data-part="mark"] {
         border-radius: var(--grammar-radius-chip) !important;
     }
+    /* @grammar-owner: ComboBox, SearchField, CopyField, Select */
     .starci-core-combo-box-group,
     .starci-core-search-field-group,
     .starci-core-number-field-group,
@@ -1215,17 +1217,21 @@
     .starci-core-copy-field-tooltip {
         overflow-wrap: anywhere !important;
     }
+    /* @grammar-owner: Input */
     .starci-core-input-copy[data-grammar-copy-failed="true"] {
         color: var(--danger-soft-foreground) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: CopyField */
         .starci-core-copy-field-group:has(.starci-core-copy-field-value:focus-visible) {
             outline: 2px solid Highlight !important;
         }
     }
+    /* @grammar-owner: ComboBox */
     .starci-core-combo-box-input:is(:focus, :focus-visible, [data-focused="true"], [data-focus-visible="true"]) {
         box-shadow: none !important;
     }
+    /* @grammar-owner: Input, ComboBox, Textarea */
     :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"]) {
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
@@ -1234,6 +1240,7 @@
         box-shadow: 0 0 0 var(--starci-core-field-ring-width, var(--grammar-ring-width)) var(--starci-core-field-ring, var(--focus)) !important;
     }
     @media (forced-colors: active) {
+        /* @grammar-owner: SearchField, ComboBox */
         :is(.starci-core-search-field-group, .starci-core-number-field-group, .starci-core-combo-box-group, .starci-core-date-group):focus-within {
             outline: 2px solid Highlight !important;
         }
@@ -1267,6 +1274,7 @@
         font-size: var(--grammar-text-xs) !important;
         line-height: var(--grammar-leading-xs) !important;
     }
+    /* @grammar-owner: Button, IconButton */
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
         opacity: 1 !important;
     }
@@ -1279,6 +1287,7 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: transparent !important;
     }
+    /* @grammar-owner: RadioGroup */
     [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
         color: var(--foreground) !important;
     }
@@ -1319,6 +1328,7 @@
     }
     /* A disabled Switch or Checkbox fades its control only: its words are a value the reader still reads, so they stay muted at full strength
        (the vendor dims the root and then the label and description inside it, which multiplied to words nobody could read). */
+    /* @grammar-owner: Switch, Checkbox */
     .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox):is([data-disabled="true"], [data-disabled="true"]:hover),
     .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox)[data-disabled="true"] :is([data-grammar-field-label], [data-grammar-field-description], [data-slot="description"], [data-slot="field-error"]) {
         opacity: 1 !important;
@@ -1361,6 +1371,7 @@
     }
     /* A read-only value stands without the field surface: no box, fill or shadow, its words on the label's edge. It stays focusable (the ring stays). Offset Pop keeps its own dashed box.
        A field with its own buttons (reveal, copy), a composer and a field an agent is writing keep their box. */
+    /* @grammar-owner: Input, Textarea */
     .starci-core-input:not([data-grammar-family="offset-pop"] *) > .starci-core-input-control > input.starci-core-input-field:read-only:not(:disabled, [data-grammar-schema-state="writing"]),
     .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled, [data-grammar-composer], [data-grammar-schema-state="writing"]) {
         border-color: transparent !important;

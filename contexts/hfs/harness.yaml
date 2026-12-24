@@ -51,7 +51,7 @@ slots:
     holds: >-
       a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. A Grammar change is proven by its code, its stories, its contract row and
       its family context, read in review
-    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS; packages/grammar/README.md "No tests, no shots"
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.grammar-shots
     path:
       - "packages/grammar/docs/**/*.{png,jpg,jpeg,webp}"
@@ -61,7 +61,7 @@ slots:
     holds: >-
       a screenshot of the Grammar, a folder of them or a script that takes them, with no exception. The proof of a Grammar
       change is its code and its stories, read in review
-    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS; packages/grammar/README.md "No tests, no shots"
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: never.cli-js
     path: "cli/src/**/*.{js,mjs,cjs,jsx}"
     presence: forbidden
@@ -612,10 +612,10 @@ slots:
       - contexts/checks/security.yaml
       - contexts/checks/uat.yaml
       - contexts/authority/hotfix.yaml
-    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammars, vendor, stack, project), product-agnostic, and the data the CLI validates beside it (gate tiers, profiles, banned markers, the secret scan, the canon packages per stack, the UAT and hotfix bounds)
+    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammar, stack, project), product-agnostic, and the data the CLI validates beside it (gate tiers, profiles, banned markers, the secret scan, the canon packages per stack, the UAT and hotfix bounds)
     rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
   - id: contexts.model-page-pictures
-    path: "contexts/grammars/*/pages/*.webp"
+    path: "contexts/grammar/*/pages/*.webp"
     presence: optional
     holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
@@ -785,11 +785,6 @@ slots:
       - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/packages/hfs/templates/app/package-scripts/package.json"
       - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
       - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
-      - "packages/eslint-grammar-common/runtime/knowledge/patterns/fe/{index,ui}.yaml"
-      - "packages/eslint-grammar-common/runtime/knowledge/ui/composition/app-shell.yaml"
-      - "packages/eslint-grammar-common/runtime/knowledge/ui/presentation/grammar-laws.yaml"
-      - "packages/eslint-grammar-common/runtime/knowledge/ui/proof/anatomy-source.yaml"
-      - "packages/eslint-grammar-common/runtime/modules/goal/source-phrases.yaml"
     presence: optional
     holds: the files a lint package ships under runtime/ and owns; a file there that this list does not name has no slot
     rule: CONTRIB-4 one owner per fact
@@ -804,7 +799,7 @@ slots:
         - contexts/stack/pins.yaml
         - contexts/hfs/slots.yaml
         - contexts/hfs/rules.yaml
-        - contexts/grammars/contract.yaml
+        - contexts/grammar/contract.yaml
         - contexts/stack/fe.yaml
       how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
     holds: generated runtime copies and generated modules a package ships

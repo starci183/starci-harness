@@ -489,3 +489,80 @@ export const EmptyBarInRoom: Story = {
     });
   },
 };
+
+const VIEWPORTS = {
+  phone360: { name: 'Phone 360 x 740', styles: { width: '360px', height: '740px' }, type: 'mobile' },
+  phone375: { name: 'Phone 375 x 812', styles: { width: '375px', height: '812px' }, type: 'mobile' },
+  phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+} as const;
+
+const at = (value: keyof typeof VIEWPORTS) => ({
+  parameters: { viewport: { options: VIEWPORTS }, grammar: { bleed: true } },
+  globals: { viewport: { value, isRotated: false } },
+});
+
+/* ---------------------------------------------------------------- 5. BottomNav labels fit */
+
+const PHONE_PLACES: ReadonlyArray<G.BottomNavItem> = [
+  { id: 'office', label: 'Office', source: BellGlyph, badge: 2, badgeTone: 'danger', badgeLabel: '2 việc chờ bạn' },
+  { id: 'overview', label: 'Tổng quan', source: HomeGlyph },
+  { id: 'flows', label: 'Luồng việc', source: ChartGlyph },
+  { id: 'customers', label: 'Khách hàng', source: GroupGlyph },
+];
+
+const MORE: G.BottomNavMore = {
+  label: 'Kiến thức',
+  source: BookGlyph,
+  closeLabel: 'Đóng',
+  items: [
+    { id: 'knowledge', label: 'Kiến thức', source: BookGlyph },
+    { id: 'settings', label: 'Cài đặt', source: SettingsGlyph },
+    { id: 'team', label: 'Đội ngũ', source: UserGlyph },
+  ],
+};
+
+/** "Khách hàng" current (semibold, its ground drawn): the five labels fit on one line at 375; a long label takes a second line instead of an ellipsis. */
+const PhoneShell = ({ long = false }: { readonly long?: boolean }) => {
+  const [selected, setSelected] = useState('customers');
+  const places = long ? PHONE_PLACES.map((place) => (place.id === 'flows' ? { ...place, label: 'Luồng việc tự động' } : place)) : PHONE_PLACES;
+  return (
+    <G.WorkspaceShell
+      viewport="fixed"
+      primaryLabel="Nội dung"
+      primary={<G.Page header={{ title: 'Khách hàng' }}><G.Text>Thanh dưới cùng là các chỗ dùng hằng ngày.</G.Text></G.Page>}
+      compactNavigation={<G.BottomNav items={places} more={MORE} selectedKey={selected} onAction={setSelected} />}
+      compactNavigationLabel="Các chỗ trong workspace"
+    />
+  );
+};
+
+export const BottomNav375: Story = { name: 'BottomNav: the labels fit (375)', ...at('phone375'), render: () => <PhoneShell /> };
+
+export const BottomNav360Long: Story = { name: 'BottomNav: a long label takes two lines (360)', ...at('phone360'), render: () => <PhoneShell long /> };
+
+/* Both modes at 390. */
+const PHONE390 = {
+  parameters: { viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } } },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
+} as const;
+
+/** A flow shell under a page shorter than the screen: the bar still stands at the foot. */
+const ShortFlowPage = () => (
+  <G.WorkspaceShell
+    viewport="flow"
+    primaryLabel="Workspace content"
+    primary={<G.Page header={{ title: 'Overview' }}><G.Text>One line of page.</G.Text></G.Page>}
+    compactNavigation={<G.BottomNav items={PLACES} selectedKey="overview" onAction={() => undefined} />}
+    compactNavigationLabel="Workspace places"
+  />
+);
+export const ShortPageFootLight: Story = {
+  parameters: { ...PHONE390.parameters, grammar: { bleed: true } },
+  globals: { ...PHONE390.globals, grammarTheme: 'light' },
+  render: () => <ShortFlowPage />,
+};
+export const ShortPageFootDark: Story = {
+  parameters: { ...PHONE390.parameters, grammar: { bleed: true } },
+  globals: { ...PHONE390.globals, grammarTheme: 'dark' },
+  render: () => <ShortFlowPage />,
+};

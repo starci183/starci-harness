@@ -8,6 +8,7 @@
     }
 
     @media (forced-colors: none) {
+        /* @grammar-owner: Button, IconButton */
         .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]),
         .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"] {
             border-color: transparent !important;
@@ -28,6 +29,7 @@
     }
 
     /* Disabled keeps its variant paint and dims, as HeroUI does. Link keeps its own dim; pending and loading keep their look. */
+    /* @grammar-owner: Button, IconButton */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button:not([data-grammar-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]),
     .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button:not([data-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]) {
         opacity: var(--disabled-opacity) !important;

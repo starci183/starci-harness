@@ -1,6 +1,6 @@
 # Charts: BarChart, LineChart, AreaChart, DonutChart, Sparkline (`@starci/grammar/core/ext/recharts`)
 
-Contract: [Charts](../../grammars/contract.md#charts). Vendor: [small members](../../vendor/heroui.md#small-members) (Skeleton). Library: recharts, pinned in `contexts/stack/pins.yaml`.
+Contract: [Charts](../../grammar/contract.md#charts). Vendor: [small members](../../grammar/heroui.md#small-members) (Skeleton). Library: recharts, pinned in `contexts/stack/pins.yaml`.
 
 ## Job
 Draw a measure over a category or a date as a chart or a sparkline, in the grammar's tokens. Use for charts only.

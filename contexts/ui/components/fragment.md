@@ -1,6 +1,6 @@
 # Fragment
 
-Contract: [Fragment](../../grammars/contract.md#fragment); the law, the stylesheet and its pattern are Common's: [common](../../grammars/common.md#fragment). Vendor: none (a Common region).
+Contract: [Fragment](../../grammar/contract.md#fragment); the law, the stylesheet and its pattern are Common's: [common](../../grammar/common.md#fragment). Vendor: none (a Common region).
 
 ## Job
 Give the app and its fans the Grammar's ONE sanctioned escape hatch, a place where anything goes: the app's own plain elements and
@@ -25,7 +25,7 @@ Fragment adds no box, so a region that must fill its host gives its own div the 
 class, or Tailwind `size-full`); a CSS selector targets the app's own class, and the app's own CSS lives in a Fragment stylesheet ([below](#the-fragments-own-css)), never in `globals.css`.
 
 ## The Fragment's own CSS
-The stylesheet law is stated once in [common](../../grammars/common.md#the-fragment-stylesheet); this is its working summary. A Fragment region may have custom CSS, and that CSS never goes into `globals.css` (which keeps tokens only). It lives in a **Fragment stylesheet**,
+The stylesheet law is stated once in [common](../../grammar/common.md#the-fragment-stylesheet); this is its working summary. A Fragment region may have custom CSS, and that CSS never goes into `globals.css` (which keeps tokens only). It lives in a **Fragment stylesheet**,
 a file named `<kebab-name>.fragment.css` inside an app's or package's `src/` tree:
 
 - **Per block:** `site-hero.fragment.css` sits next to the block's TSX and is imported (`import "./site-hero.fragment.css"`) only by a module that
@@ -82,7 +82,7 @@ open no region, and neither does an app component that is merely named `Fragment
 
 ## What lint does inside and outside
 - **Inside the subtree of a `Fragment`** (its `reason` attribute and everything it renders) no Grammar rule and no canon front-end
-  rule that judges markup, look or libraries reports anything: `@starci/eslint-grammar-common` rules (so in every grammar), and the canon
+  rule that judges markup, look or libraries reports anything: `@starci/eslint-grammar` rules (so in every grammar), and the canon
   `starci-fe` laws of the look (`class-names`, `tokens`, `spacing`, `type-scale`, `surface-rules`, `native-controls`, `fe-stack`, ...).
 - **Imports.** An import whose every use is inside a `Fragment` is not judged (`import { ReactFlow } from "@xyflow/react"`, a HeroUI
   primitive, a library the fe-stack forbids). A same-file component that is not exported and that only a `Fragment` renders (a plain function, an arrow or a `memo` / `forwardRef` wrapper) counts as inside,
@@ -95,13 +95,13 @@ open no region, and neither does an app component that is merely named `Fragment
 - `starci-grammar/fragment-has-reason`: the `reason` is a non-empty string literal.
 - `starci-grammar/fragment-css-import`: a `*.fragment.css` file is imported only by a module that renders a Grammar `Fragment`, or by the root-segment layout for a sheet of `src/app/`.
 - `starci/fragment-scope` (stylelint): the prefix and no-global law of a Fragment stylesheet.
-- `starci-grammar/fragment-only-library` (like the two above, a rule of `@starci/eslint-grammar-common`): `motion`, `motion/react`, `framer-motion`, `@xyflow/react`, `reactflow` and `@reactflow/*` are imported only
+- `starci-grammar/fragment-only-library` (like the two above, a rule of `@starci/eslint-grammar`): `motion`, `motion/react`, `framer-motion`, `@xyflow/react`, `reactflow` and `@reactflow/*` are imported only
   for use inside a `Fragment` (a type-only import is free). An app has no reason to import the graph toolkits any more: the core's graph
   ext draws its graphs. The Grammar imports an animation library nowhere, and a graph or markdown library only inside its own core ext
   (`starci-grammar/no-graph-or-animation-library`, `starci-grammar/ext-boundary` and `npm run check:libraries` in `packages/grammar`;
   DNA `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`). Grammar's own motion is the CSS transitions its tokens drive and stays.
 
 ## Inventory (audit, never a failure)
-`node node_modules/@starci/eslint-grammar-common/dist/lib/fragment-inventory-cli.js [root] [--json]` lists every `<Fragment reason="...">`
+`node node_modules/@starci/eslint-grammar/dist/lib/fragment-inventory-cli.js [root] [--json]` lists every `<Fragment reason="...">`
 of the source under `root`: file, position, reason and the third-party libraries the region uses (it follows the import alias).
-Each region also lists the `*.fragment.css` files its module imports (`css: ...`, relative to `root`). It always exits 0. The same report is `fragmentInventory(root)` / `formatFragmentInventory(uses)` from `@starci/eslint-grammar-common` (re-exported by the family packages).
+Each region also lists the `*.fragment.css` files its module imports (`css: ...`, relative to `root`). It always exits 0. The same report is `fragmentInventory(root)` / `formatFragmentInventory(uses)` from `@starci/eslint-grammar` (re-exported by the family packages).

@@ -2863,7 +2863,12 @@
 
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy) { grid-row: 1; }
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:is([data-grammar-trail="true"], [data-grammar-value="true"]) > .starci-core-list-row-leading { grid-row: 1 / span 2; align-self: start; }
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading { align-self: start; }
+
+        /* A mark beside a title and its description is centred on those words in every row, whatever stands under them. */
+        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-diff], [data-grammar-diff-skeleton]):has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading {
+            grid-row: 1;
+            align-self: center;
+        }
 
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-value, .starci-core-list-row-trail) {
             grid-column: var(--_row-copy-line) / -1;
@@ -4985,6 +4990,16 @@
             padding: var(--grammar-inset);
         }
 
+        /* The bar stands at the foot of the screen under a short page too: the flow shell is a column and the bar takes what is left above it. */
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"]:has(> .starci-core-workspace-shell-compact-navigation:not(:empty)) {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] > .starci-core-workspace-shell-compact-navigation {
+            margin-block-start: auto;
+        }
+
         /* The app drew no bar here (an open chat room hands the phone's foot to its composer): no line, no ground, no room. */
         .starci-core-workspace-shell-compact-navigation:empty { display: none; }
     }
@@ -5964,8 +5979,7 @@
     /*
      * One control height, 2.5rem (40px, HeroUI's own h-10), is the default of every
      * control, wherever it stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE). `md` and `control` are the same square circle in both
-     * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); a
-     * deprecated `sm` renders as `md` (the component maps it); `lg` (3rem) is the landing hero step, never smaller.
+     * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); `lg` (3rem) is the landing hero step, never smaller.
      */
     .starci-core-icon-button[data-size="md"],
     .starci-core-icon-button[data-size="control"] {
@@ -5981,8 +5995,7 @@
      * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button
      * cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
      * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
-     * a pane head, a row, a phone. Button and IconButton map the deprecated `sm` onto `md`; a field's `size="sm"` and Select `appearance="compact"`
-     * draw the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
+     * a pane head, a row, a phone. Select `appearance="compact"` draws the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
      * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
      * part (a chat message's rail, a map's zoom) take the same box here. Not controls, so not bound: a status chip, a count badge, an underline tab's
      * words, an inline icon, an avatar.
@@ -6519,6 +6532,7 @@
 
     /* A code answer (`Textarea isCode`): indentation must line up, so the mono face, and a long line scrolls sideways. */
     /* The face is set on Grammar's box and inherited: the vendor's textarea is not restyled. */
+    /* @grammar-owner: Textarea */
     .starci-core-textarea-box:has(> [data-grammar-textarea-code="true"]) { font-family: var(--font-mono); }
 
     .starci-core-textarea-control[data-grammar-textarea-code="true"] {
@@ -6706,7 +6720,7 @@
     .starci-core-button[data-grammar-button-ground="inverse"] { --_button-band: var(--foreground); --_button-band-ink: var(--background); }
 
     /*
-     * CONTEXT-OWNED HOST GROUNDS (A10-02, contributing.md Law 7): Toast, Alert, CardKeyboard and header bars provide GroundContext;
+     * CONTEXT-OWNED HOST GROUNDS (A10-02, contexts/update/grammar/README.md law 7): Toast, Alert, CardKeyboard and header bars provide GroundContext;
      * Button and IconButton stamp their own `data-grammar-*` attribute and own every look rule here instead of parents reaching in.
      */
 
@@ -9073,8 +9087,10 @@
 
     /* A phone shows one pane, so no neighbouring head has to stay level: the title takes a second line before it is cut. */
     @media (max-width: 47.999rem) {
+        /* @grammar-owner: PaneHeader */
         .starci-core-pane-header-title{ white-space: normal !important; }
 
+        /* @grammar-owner: Heading */
         [data-component="Heading"][data-grammar-in-pane-header]{
             display: -webkit-box;
             -webkit-box-orient: vertical;

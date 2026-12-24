@@ -16,6 +16,9 @@ Earlier history is in git.
 - Removed: the `bundles` step of `starci check` (`bundles:check`): no package takes a file from the hfs build. The files a lint package owns under `runtime/` are listed in the slot `packages.lint-runtime`, and `starci check shape` refuses one it does not name.
 
 - Removed: the packages `@starci/swarm` and `@starci/kubernetes`, which no app installs or imports; the published versions stay on npm. The Swarm and k3s deploy targets of `starci app stack` are unchanged.
+- Changed: the three Grammar lint packages are one, `@starci/eslint-grammar` (factories `grammarConfig` and `grammarPackagesConfig`; the family comes from the hfs view). No alias. App follow-up: the lines named in `packages/eslint-grammar/CHANGELOG.md` 0.64.18; the managed templates print the new ones.
+
+- Changed: `contexts/grammars/` and the vendor reference of `contexts/vendor/` are one folder, `contexts/grammar/`; the search scopes `grammars` and `vendor` are one scope, `grammar`. App follow-up: an app page that links `contexts/grammars/` or `contexts/vendor/` links `contexts/grammar/` when it takes this version.
 
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.

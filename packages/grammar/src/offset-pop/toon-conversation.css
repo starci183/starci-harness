@@ -1,4 +1,4 @@
-/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9. */
+/* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9. */
 @layer starci-grammar-offset-pop {
     /* SpeechBubble. The paint of a voice is two variables: the fill of the path and the ink of the words. */
 
@@ -235,6 +235,7 @@
         color: var(--muted);
     }
 
+    /* @grammar-owner: Avatar */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker [data-component="Avatar"] {
         border: var(--offset-pop-outline-width) solid var(--foreground);
         border-radius: var(--grammar-radius-round);
@@ -375,10 +376,12 @@
 }
 
 @layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: TextAction */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-head [data-component="TextAction"] {
         text-decoration-line: underline !important;
     }
 
+    /* @grammar-owner: Avatar */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker[data-grammar-skeleton] [data-component="Avatar"] {
         border: var(--offset-pop-outline-width) dashed var(--foreground) !important;
     }
@@ -388,6 +391,7 @@
         opacity: 1 !important;
     }
 
+    /* @grammar-owner: ChatFrame */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-chat-frame-header {
         border-block-end-color: transparent !important;
     }
@@ -396,6 +400,7 @@
         border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
 
+    /* @grammar-owner: MessageBubble */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-reaction-pill {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
@@ -403,6 +408,7 @@
         font-size: var(--grammar-text-md) !important;
     }
 
+    /* @grammar-owner: MessageStatus */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status {
         font-weight: var(--grammar-weight-extrabold) !important;
     }
@@ -418,6 +424,7 @@
         padding-inline: var(--grammar-inline-gap) !important;
     }
 
+    /* @grammar-owner: ReplyStrip */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-reply-strip {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
         border-inline-start: var(--grammar-reply-edge) solid var(--foreground) !important;
@@ -429,6 +436,7 @@
         color: var(--foreground) !important;
     }
 
+    /* @grammar-owner: Quote */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote:is([data-grammar-in-chat], [data-grammar-on-accent]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
         border-radius: var(--offset-pop-control-radius) !important;
@@ -447,12 +455,14 @@
 
     /* The ready lines point back at the reader, as their own bubble will. */
 
+    /* @grammar-owner: Button */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-replies [data-component="Button"] {
         border-end-end-radius: var(--offset-pop-radius-xs) !important;
     }
 
     /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying (TOON-2). */
 
+    /* @grammar-owner: RadioGroup */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] {
         border-style: dashed !important;
         background: color-mix(in oklab, var(--warning) 35%, var(--surface)) !important;

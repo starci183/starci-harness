@@ -1,5 +1,5 @@
 ---
-paths: [packages/grammar/src/stories/, contexts/grammars/contract.yaml, contexts/grammars/contract.md]
+paths: [packages/grammar/src/stories/, contexts/grammar/contract.yaml, contexts/grammar/contract.md]
 ---
 # Prove a change and review it
 
@@ -11,8 +11,8 @@ A Grammar change is proven by four records that say the same thing, read by anot
 
 1. **Code**: its TSX and its CSS section.
 2. **Stories** in `src/stories/`: every state the change adds or moves, with loading, empty, error and long text, in both families and in light and dark through the toolbar. Use real content (the longest translated label, an empty value, a large count), beside its neighbours in a card, a pane and a row of controls. Add a narrow container if the part answers its container, and a foreign theme (another palette, radius and font on HeroUI's tokens) if paint is in question. A state no story draws is unproven.
-3. **Contract**: its role in [contract.yaml](../../grammars/contract.yaml) and [contract.md](../../grammars/contract.md), rewritten to what it does now, with its `dna` ids and the `mustKeep` laws it owns.
-4. **Family**: the part of [common.md](../../grammars/common.md), or of the family's `README.md` or `look.md`, that says how the role is filled, rewritten the same way (CONTRIB-6).
+3. **Contract**: its role in [contract.yaml](../../grammar/contract.yaml) and [contract.md](../../grammar/contract.md), rewritten to what it does now, with its `dna` ids and the `mustKeep` laws it owns.
+4. **Family**: the part of [common.md](../../grammar/common.md), or of the family's `README.md` or `look.md`, that says how the role is filled, rewritten the same way (CONTRIB-6).
 
 If the change moves nothing in 3 or 4, say so in the report; do not write a line to quiet the notice.
 

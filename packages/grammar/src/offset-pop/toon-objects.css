@@ -1,6 +1,6 @@
 /*
  * Offset Pop, what stands on the ground and what answers: Ticket, StickerAlbum, FinishScreen, Alert, Toast, Dialog, Drawer, EmptyNotice,
- * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammars/offset-pop/README.md, TOON-1 to TOON-9.
+ * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammar/offset-pop/README.md, TOON-1 to TOON-9.
  */
 @layer starci-grammar-offset-pop {
     .grammar-common-root[data-grammar-family="offset-pop"] {
@@ -308,6 +308,7 @@
         --_alert-soft: var(--surface);
         --_alert-ink: var(--foreground);
     }
+    /* @grammar-owner: Alert */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert::before {
         content: "";
         order: -1;
@@ -348,6 +349,7 @@
         transform-origin: 85% 100%;
         animation: offset-pop-squash var(--offset-pop-beat) var(--offset-pop-ease-pop);
     }
+    /* @grammar-owner: Toast */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast::after {
         content: "";
         position: absolute;
@@ -383,6 +385,7 @@
         isolation: isolate;
         overflow: visible;
     }
+    /* @grammar-owner: Dialog, AlertDialog */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::before,
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::after {
         content: "";
@@ -406,6 +409,7 @@
         position: relative;
         overflow: visible;
     }
+    /* @grammar-owner: Drawer */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drawer[data-placement="bottom"] > .starci-core-drawer-handle {
         position: absolute;
         inset-block-end: 100%;
@@ -480,6 +484,7 @@
         width: 2.5rem;
         transform: translateY(-50%);
     }
+    /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-edge-tone="accent"][data-grammar-leading="false"]::before {
         height: 1.5rem;
         border: var(--offset-pop-outline-width) solid var(--border);
@@ -508,6 +513,7 @@
     }
 }
 @layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: Heading */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket [data-component="Heading"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"] {
         font-weight: var(--offset-pop-weight-heavy) !important;
@@ -522,6 +528,7 @@
         box-shadow: none !important;
     }
 
+    /* @grammar-owner: Alert */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-component="Alert"] {
         border-radius: 0 !important;
         background: transparent !important;
@@ -534,6 +541,7 @@
         font-weight: var(--offset-pop-weight-heavy) !important;
     }
 
+    /* @grammar-owner: Toast */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] {
         border-color: var(--border) !important;
         color: var(--surface-foreground) !important;
@@ -562,6 +570,7 @@
     }
 
     /* The panel is drawn by the two tilted pieces behind the words, so the box itself is bare. */
+    /* @grammar-owner: Dialog, AlertDialog */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])[data-grammar-overlay-surface="dialog"] {
         border: 0 !important;
         background: transparent !important;
@@ -589,26 +598,33 @@
         width: 2.5rem !important;
         height: 2.5rem !important;
     }
+    /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-edge-tone="accent"][data-grammar-leading="false"]) {
         box-shadow: none !important;
     }
 
+    /* @grammar-owner: Heading */
+    /* @grammar-owner: Dialog, Heading */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"]) .starci-core-overlay-title,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"][data-scale="display"] {
         font-weight: var(--offset-pop-weight-heavy) !important;
     }
+
+    /* @grammar-owner: Heading */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"] {
         text-align: center !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] [data-component="Text"] * {
         color: transparent !important;
     }
+    /* @grammar-owner: Button */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] [data-component="Button"] {
         border: var(--offset-pop-outline-width) dashed var(--muted) !important;
         background: transparent !important;
         box-shadow: none !important;
     }
 
+    /* @grammar-owner: Skeleton */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Skeleton"][data-shape]:not([data-shape="text"]), .starci-core-skeleton-placeholder:not([data-shape="text"])) {
         outline: var(--offset-pop-outline-width) dashed var(--muted) !important;
         outline-offset: calc(var(--offset-pop-outline-width) * -1) !important;
@@ -633,6 +649,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-art="stuck"] .starci-offset-pop-sticker-glyph {
             color: CanvasText !important;
         }
+        /* @grammar-owner: ListRow */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-state="unavailable"][data-grammar-leading="false"]::before {
             forced-color-adjust: none;
             border-color: CanvasText !important;
@@ -653,6 +670,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert::before {
             forced-color-adjust: none;
         }
+        /* @grammar-owner: Alert */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="cautionary"]::before {
             border-color: CanvasText !important;
             background: repeating-linear-gradient(-45deg, CanvasText 0 0.5rem, Canvas 0.5rem 1.25rem) !important;
@@ -664,6 +682,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::after {
             display: none;
         }
+        /* @grammar-owner: Dialog, AlertDialog */
         .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"], [data-component="AlertDialog"])[data-grammar-overlay-surface="dialog"] {
             border: 1px solid CanvasText !important;
             background: Canvas !important;
@@ -790,6 +809,7 @@
         box-shadow: var(--offset-pop-dent) !important;
     }
     /* @grammar-owner: FlowGraph */
+    /* @grammar-owner: Graph */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph .starci-graph-minimap {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
@@ -798,18 +818,22 @@
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-loop-node, .starci-step-jump) {
         --_step-line-width: var(--offset-pop-outline-width) !important;
     }
+    /* @grammar-owner: InlineStatus */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-inline-status[data-grammar-on-edge="true"] {
         block-size: 1.25rem !important;
         border-width: var(--offset-pop-outline-width) !important;
         border-color: var(--foreground) !important;
     }
+    /* @grammar-owner: Badge */
     /* The other chips of a step wear the same 2px outline, so they are as tall as its status. */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-step-triggers, .starci-step-state) > [data-component="Badge"][data-grammar-on-edge="true"] { block-size: 1.25rem !important; }
+    /* @grammar-owner: StepCard */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-step-frame, .starci-loop-node, .starci-step-jump):not([data-selected="true"]) {
         border-width: var(--offset-pop-outline-width) !important;
         border-color: var(--foreground) !important;
     }
     /* A step not reached is dashed and quiet; its words keep their contrast. */
+    /* @grammar-owner: Graph */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-graph-node--todo, .starci-graph-node--skipped):not([data-dimmed="true"]) {
         border-style: dashed !important;
         border-color: var(--muted) !important;

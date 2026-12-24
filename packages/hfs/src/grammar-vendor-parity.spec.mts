@@ -433,7 +433,7 @@ test('strict repaint findings retain the Grammar value, wrapper, DNA family and 
   assert.ok((entry.vendorDefault as { apply: string[] }[]).some((rule) => rule.apply.some((utility) => utility.startsWith('px-'))));
 });
 
-test('WRAPPERS_SCHEMA matches contexts/vendor/wrappers.yaml (starci/vendor-wrappers)', () => {
+test('WRAPPERS_SCHEMA matches contexts/grammar/wrappers.yaml (starci/vendor-wrappers)', () => {
   assert.equal(WRAPPERS_SCHEMA, 'starci/vendor-wrappers');
   const bad = parityFindings({
     grammars: GRAMMARS,
@@ -443,7 +443,7 @@ test('WRAPPERS_SCHEMA matches contexts/vendor/wrappers.yaml (starci/vendor-wrapp
     styles: [],
   });
   assert.deepEqual(rules(bad), ['manifest']);
-  assert.equal(bad[0]?.file, 'contexts/vendor/wrappers.yaml');
+  assert.equal(bad[0]?.file, 'contexts/grammar/wrappers.yaml');
 });
 
 test('a bare data-grammar-* attribute stamp does not match a selector carrying a foreign starci-* component class', () => {

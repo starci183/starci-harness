@@ -1,4 +1,4 @@
-# The choices between components, one file each. An agent comes here from contexts/ui/think.md through its family's index, contexts/grammars/<family>/pick.md.
+# The choices between components, one file each. An agent comes here from contexts/ui/think.md through its family's index, contexts/grammar/<family>/pick.md.
 # The folder is what the reader does there; `<thing>.<what>.yaml` holds the choice `<thing>.choose.<what>`. The first row whose `when` is true answers it; a row with only `see` is answered there.
 # A file owns the choice between components; the component's types and its page own how to use it. The list of files is the folder, never written here.
 version: 1

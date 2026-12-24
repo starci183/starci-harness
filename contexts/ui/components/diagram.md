@@ -1,7 +1,7 @@
 # Diagram: MermaidDiagram
 
-Contract: [Diagram](../../grammars/contract.md#diagram). Vendor: [Alert](../../vendor/heroui.md#alert),
-[small members](../../vendor/heroui.md#small-members) (Skeleton). Canvas: the core's graph ext ([graph](graph.md)).
+Contract: [Diagram](../../grammar/contract.md#diagram). Vendor: [Alert](../../grammar/heroui.md#alert),
+[small members](../../grammar/heroui.md#small-members) (Skeleton). Canvas: the core's graph ext ([graph](graph.md)).
 
 ## Job
 Draw an authored structure the reader follows (a flow, a sequence, the states of a thing) on the same canvas as every graph of the

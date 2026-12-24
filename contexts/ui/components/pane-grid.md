@@ -1,6 +1,6 @@
 # PaneGrid
 
-Contract: [PaneGrid](../../grammars/contract.md#panegrid). Vendor: [Drawer](../../vendor/heroui.md) for a collapsing pane.
+Contract: [PaneGrid](../../grammar/contract.md#panegrid). Vendor: [Drawer](../../grammar/heroui.md) for a collapsing pane.
 
 ## Job
 Divide a full-bleed, bounded area into named panes (A B C side by side, D below) laid out flush and separated by
@@ -27,9 +27,8 @@ A tabbed route body that is panes is not a filled box or a card around a grid: `
 fill height itself and the tab line is the only line between the tabs and the grid.
 
 What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the page ground
-([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family ([core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)). A side pane (a list
+([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family ([core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)). A side pane (a list
 column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
-`Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
 Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 
@@ -73,7 +72,7 @@ From 64rem of its own width the rails stand beside the text and stick; under tha
 It fills its host's block and inline size; the host supplies a definite height, or `Page chrome="panes"` measures it.
 Panes sit with no gap; the bands of one pane stand inline 8 apart. A pane side that faces a divider takes the container inset (PADDING-3, 12 at every breakpoint); a side on the grid's
 outer edge takes `--grammar-pane-outer-inset-inline`, which is the container inset too, except on `Page chrome="panes"`, where it is the page inset
-(a family that raises a pane keeps the pane and the page title on one start edge: [core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)) (32 / 24 / 12): the header band keeps the page inset as on a report page, so the title, the first
+(a family that raises a pane keeps the pane and the page title on one start edge: [core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)) (32 / 24 / 12): the header band keeps the page inset as on a report page, so the title, the first
 tab, the first pane's content start and the last pane's content end share the page's edges, and a panes page reads like a standard one
 ([presentation](../presentation.md#space) P1, P8). A grid nested in a pane takes the container inset on its outer sides. A `flush` pane (a canvas,
 a nested grid) and a chat pane keep their own insets.
@@ -113,7 +112,7 @@ fixed shell the page's fill minimum (`minHeight`) is a floor for a flow page onl
 ## The shared head row (layout B)
 
 The shared row exists ONLY when EVERY pane at the grid level (nested grids included, a head being the first band of a pane stack that is not under another band) has a head: then all heads (a `PaneSection as="header"` or one holding a `PaneHeader`,
-first in its pane) are the same height (`--_pane-head-size`), with no divider of their own; a family that parts regions by lines draws ONE continuous divider under the row across all panes ([core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)). When only SOME panes have heads (a stretched empty row has no use)
+first in its pane) are the same height (`--_pane-head-size`), with no divider of their own; a family that parts regions by lines draws ONE continuous divider under the row across all panes ([core](../../grammar/core/look.md#ground-and-surfaces), [offset-pop](../../grammar/offset-pop/look.md#ground-and-surfaces)). When only SOME panes have heads (a stretched empty row has no use)
 there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A head that wraps (a description at 375) grows the whole row: `PaneGrid` writes the tallest head's height as `--_pane-head-size` on its tracks, so the heads and the divider stay level; a `ChatFrame` header that holds more than its `PaneHeader` (who handles it, a take-over) grows alone and never stretches the heads beside it. A page with no head has neither. A pane head has its pane's ground. A head that ends in a tab
 strip is a sub-head, not the row. A TAB-STRIP HEAD is a head too: a pane whose first band opens with a `NoteTabs` row or a `SidePanel` (a vault page's
 centre and side panes) has the strip as its head; its band sits flush on the pane's top, and a row that holds one is the touch size tall (44, the

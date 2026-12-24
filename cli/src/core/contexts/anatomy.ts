@@ -120,7 +120,7 @@ export const regenerateContexts = (knowledge: string): string[] => {
 /**
  * `starci contexts anatomy`: renders the slices of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from
  * hfs/slots.yaml, rules.yaml and the pattern front matter, the index of choices of each Grammar family
- * (`grammars/<family>/pick.md`, pick-index.ts) and the section indexes of SECTIONED_DOCS. Its dry run (the
+ * (`grammar/<family>/pick.md`, pick-index.ts) and the section indexes of SECTIONED_DOCS. Its dry run (the
  * default) exits 1 when any of them differs from the generator, or when a slot names a rule code no rule carries or a rule
  * names an enforcer of an undeclared kind (anatomy-gate.ts), and lists the rules judged only by planned enforcers
  * (information, never red); `--execute` rewrites them; `--slice` prints one slice. Runtime only.
