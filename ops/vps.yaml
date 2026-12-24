@@ -28,8 +28,7 @@ osFamilies:
   rocky: rhel
   centos: rhel
   rhel: rhel
-# The harness cares only about the stacks it installs (owner 2026-12-12: "chỉ quan tâm những stack cài vào"; and "không riêng gì direct
-# admin mà nó cài gì không quan tâm và tìm cách lách để vẫn tương thích nhé, miễn ra cái domain"): whatever else runs on a box (a hosting
+# The harness cares only about the stacks it installs: whatever else runs on a box (a hosting
 # control panel, a web server on 80/443, its own firewall, a Docker engine) is left alone and never a reason to refuse it. `host up`
 # deploys beside it, every `vps bootstrap` step reads what else is there first and adapts, and `vps doctor` reports it as a fact.
 bootstrap:
@@ -168,7 +167,7 @@ runner:
   # A dedicated account: password locked, no sudo, no docker group, no authorized_keys; lingering, so its user manager runs its services at boot.
   user: starci-runner
   # Outside /home: a hosting panel (DirectAdmin) keeps /home at 0711, and the runner's config.sh needs to read every folder above its own
-  # ("Access to the path '/home' is denied"); the harness lives beside whatever else the box runs (owner 2026-12-12).
+  # ("Access to the path '/home' is denied"); the harness lives beside whatever else the box runs.
   home: /var/lib/starci-runner/home
   # Its home is this ext4 image, loop-mounted (nodev, nosuid): the user's disk quota. Sized `count x repos x diskPerJob + keepDisk`, grown, never shrunk.
   image: /var/lib/starci-runner/home.img

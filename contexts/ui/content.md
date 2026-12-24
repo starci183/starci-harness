@@ -10,7 +10,7 @@ a business reader's summary. It may sit in a detail tab of the thing it describe
 
 Every `screen.yaml` states the 2 or 3 questions its screen answers, as `questions` ([../project/gallery.md](../project/gallery.md)
 PROJECT-GALLERY-8). An agent's summary is composed from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup`: its role sentence and its three weekly business figures
-("Every agent shows 3 weekly business figures"; owner: "agent nào cũng có 3 chỉ số tuần này… enforce interface"), results the owner reads,
+(every agent shows three), results the owner reads,
 never run or workflow counts.
 
 ## CONTENT-2 The app declares its audience

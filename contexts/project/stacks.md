@@ -48,10 +48,6 @@ declares under `stacks:`:
   Docker stack suffix, a variable suffix, a copy-repository label) use that slug. Renaming a GitHub Environment drops
   its secrets: they are set again by name, which is why the migration lists them.
 
-Owner's words: "tên không make sense / tách thành dev/{stackA,stackB} staging/{stackA,stackB,...} prod/{stackA,stackB,..} /
-stackA, stackB có thể là control, saas,... hiểu ý k"; "ý là dev có thêm mvp nữa hiểu k? để test mvp hiểu ý k? là stack đó á /
-dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
-
 **Moving an app from the one-level layout.** `starci app stacks migrate` is a dry run until `--execute`. `--map
 <old>=<env>/<stack>` (repeatable) names where each old environment goes (`--map production=prod/control`),
 `--placeholder <stack>` makes `.gitkeep` placeholders for stacks not built yet. `--execute` moves the folders with

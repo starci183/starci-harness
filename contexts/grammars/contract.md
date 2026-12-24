@@ -171,7 +171,7 @@ Tabs switch whole panels; each tab owns its panel. HeroUI's `primary` is a segme
 filter tabs over a collection (`kind="filter"`) take the underline, with the first label on the content edge; `primary` is
 only the switch of a mode or period of the same data, two to four options, as the `action` of the `Section` that holds that data or a row's `control`. Every label is
 one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two tab rows, written as one tuple
-`Page header.tabs: [views] | [views, filter]` (owner 2026-12-02): row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
+`Page header.tabs: [views] | [views, filter]`: row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
 with no full-width line of its own (`header.subTabs` is a deprecated alias of `tabs[1]`; a region set inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
 strip's line spans the column under it. The bar lands on the `md` height, which is why Tabs have no size.
 
@@ -644,7 +644,7 @@ step the tabs and the search take a line each and the compact selects share the 
 
 A full-width top-level page section passes `sectionRole` (`content` for primary reading or document flow, where adjacent `content` bands under `Page chrome="document"` alternate automatically onto `--surface-secondary` with `--grammar-seam-width` seams in CSS; `callout` for a high-contrast emphasis or commitment region; or `brand` for a brand call-to-action region only). Each role centres its inner content within `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible` (`DNA-COMMON-SECTION-ROLE-OVERFLOW`) so sticky descendants such as a legal or docs table of contents keep sticking. Any section that serves as an in-page jump target passes standard `id`, which applies sticky-header scroll clearance (`scroll-margin-block-start`, `DNA-COMMON-SECTION-ANCHOR-OFFSET`). A titled section may also pass `eyebrow` (`Q04=B`) for a short kicker line directly above the title. A `callout` or `brand` band hands its own ink to the copy inside it through `BandInkScope` (A21): `Text` and `Heading` stamp `data-grammar-on-band` and take the band's colour (`--background` on callout, `--accent-foreground` on brand; a muted line at the secondary emphasis, a status tone keeps its own words), the section head and caption follow, and every surface (`SurfaceNesting`: a card, a dialog, a popover) resets it, so a card on the band keeps its own ink (`DNA-COMMON-SECTION-BAND-INK-CALLOUT`, `-BRAND`, `-SURFACE-RESET`). There is no inverse tone prop: the band is the fact.
 
-`kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
+`kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer;
 held on `SectionFigures` stories): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
 hairlines only (a vertical one between two figures of a row, a horizontal one between rows, a plus sign on a phone 2 x 2, none on the strip's edge),
 each figure padded 18 from a vertical line and 12 from a horizontal one; the figures of a row share their rows through a subgrid (label, value, flag,

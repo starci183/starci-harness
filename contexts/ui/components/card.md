@@ -149,7 +149,7 @@ A family may draw less of `tone` and `isHighlight` than the bullets below say ([
   Story `Frames/Cards, lists and marks` `HighlightedCard`, `HighlightedCardWarning`.
 - **The alarm.** A `body` or `spotlight` card with `tone="danger"` says something is BROKEN or BLOCKED now (storage full, a payment refused, a connection lost); a card that only waits for an
   answer is `warning` or `isHighlight`. A family may let it move to be noticed ([core](../../grammars/core/look.md#card), [offset-pop](../../grammars/offset-pop/look.md#card)): briefly when it arrives, then at rest, never in a loop. One thing on a page moves: while a danger
-  card stands, a highlighted card keeps its streak still. A loading card raises no alarm, and under reduced motion it is at rest from the start. It is never turned on by hand (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
+  card stands, a highlighted card keeps its streak still. A loading card raises no alarm, and under reduced motion it is at rest from the start. It is never turned on by hand. Story `Frames/Cards, lists and marks` `AlarmCard`.
 - In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
   its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
 - A tile whose foot would hold only its `menu` draws no foot: the "..." ends the name's line.

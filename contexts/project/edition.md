@@ -77,7 +77,7 @@ slot or rule is the authority, not this page.
   no root `k8s/` or terraform tree. Owner: slot `app.starcistacks`; R10, R276, R372, R294. A dev unit is `docker-compose` with a `local`
   block, brought up by `starci app stack up --env dev/<stack> --execute` (PROJECT-STACKS-6; a bare `dev` names the unit when the app has one dev stack): the db container, the declared Redis and the other declared
   dependencies run from its compose file, the api and web natively. The `db:create`, `db:start` and `db:stop` scripts are not the way to start it.
-- A self-hosted distribution lives outside it, at the repository root (owner decision 2026-12-10, "ok cook đi"): an app MAY add `charts/<chart>/`
+- A self-hosted distribution lives outside it, at the repository root: an app MAY add `charts/<chart>/`
   (one Helm 3 chart per app, published as an OCI artifact), `deploy/k3s/` (the one install script) and `terraform/` (the vendor's own infrastructure and
   customer examples), with k3s as the reference runtime, so a customer runs its own copy and the vendor holds no customer data. The chart maps the env var
   names and images `.starcistacks/application-stacks.yaml` and the key rosters of its environments (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md`) declare and invents none. `starci app check` judges what the app
@@ -108,7 +108,7 @@ slot or rule is the authority, not this page.
   `approval: none` (GitHub Free refuses required reviewers on a private repository) leaves the gate to who pushes the tag: see
   "A k3s release from CI" below. `deploy.dispatch: {actors: [<login>...]}` names who may deploy it (the k3s control gate: one actor list, `v*` tags): alone, it makes CI deploy it only by a
   manual run of k3s-deploy.yml on a release tag (inputs `environment`, `stack` and `tag`) started by one of those GitHub logins: no ci.yml job deploys it, a tag push only builds
-  and pushes, and the first step of each job refuses another event, actor or tag. With `deploy.auto: true` beside it (owner 2026-12-20: a release reaches prod
+  and pushes, and the first step of each job refuses another event, actor or tag. With `deploy.auto: true` beside it (a release reaches prod
   by itself, no human step), ci.yml also deploys every green release tag one of those logins pushed, after its preflight and the images, as an auto unit
   deploys; a tag another login pushed, or a re-run another login started, is refused before any secret is read. R294 judges it as it judges auto.
   `deploy.images` and `deploy.verify.http` read as they do there; the Swarm-only fields (`stack`, `volumes`, `secrets`, `environment`, `configs`, `passEnv`, `postDeploy`, `jobs`,
@@ -213,9 +213,7 @@ slot or rule is the authority, not this page.
     `DB_PASSPHRASE_WRONG`, `DB_DUMP_FORMAT`, `DB_DUMP_MISSING`, `DB_RESTORE_NOT_EMPTY`, `DB_RESTORE_WRONG_TARGET`), `3` not armed (`DB_NOT_ARMED`). The last stdout line of every run, a refusal included, is
     `starci-db-result {"verb":"db restore","ok":false,"code":"DB_RESTORE_NOT_EMPTY","exit":2}` (with `--json`, one JSON answer instead); the human message is on stderr. The verbs are `stack/`-free:
     `db/size.mts`, `db/dump-encrypted.mts`, `db/restore.mts`, `db/dump-file.mts`, specs `src/db-dump-restore.spec.mts` (a real PostgreSQL).
-- Shared images and charts are public on ghcr.io; a project's own are private on registry.starci.org. The owner's rules, in his words:
-  "image/chart chung lên ghcr, image/chart riêng từng dự án như [một app] lên registry.starci.org", "nằm trong charts của starci-harness cả nhé
-  cả pg, redis,...", and "dùng image họ lun nếu ok. và wrap image họ lại".
+- Shared images and charts are public on ghcr.io; a project's own are private on registry.starci.org.
   - **Which image.** An upstream image that works is used as is, pinned by digest in [stack/pins.yaml](../stack/pins.yaml), with no
     `images/` folder (the official redis, qdrant/qdrant, Keycloak, Rancher). When something must be added, the image is a wrap: `FROM` the
     upstream digest plus only what is missing (`postgresql`: the official postgres plus pgvector and pgmq). A source build is the last resort,

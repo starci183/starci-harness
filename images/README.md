@@ -28,7 +28,7 @@ Each folder holds `Dockerfile` and a one-line `README.md` stating its kind and w
 
 ## Where an image is built
 
-Every published image is built from this repository, never from a repository of its own (owner 2026-12-13). The recipe is
+Every published image is built from this repository, never from a repository of its own. The recipe is
 `images/<name>/Dockerfile` and the files it copies, and its build context is that folder. The workflow
 [`.github/workflows/images.yml`](../.github/workflows/images.yml) (`workflow_dispatch`, inputs `image` and `tag`) builds both platforms with SBOM
 and max-mode provenance and pushes `ghcr.io/starci183/<name>:<tag>` and `latest`. The image's `org.opencontainers.image.source` label is

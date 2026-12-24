@@ -45,7 +45,7 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 | level-3 | a third choice under row 2 | a dropdown in row 2's `end`, never a third tab row (a third row is a type error) | type |
 
 ## The sticky header and its tiers
-Owner 2026-12-02. The band is **fixed, the body scrolls**: the trail, the title, the description, the actions, both tab rows and the toolbar stay
+The band is **fixed, the body scrolls**: the trail, the title, the description, the actions, both tab rows and the toolbar stay
 sticky under the app bar on an opaque ground while only the body scrolls under them.
 
 - **Row 1 (`tabs[0]`, what switches the whole page).** The tabs stand flush on ONE line, edge to edge of the region: alone, it is the band's
@@ -58,8 +58,7 @@ sticky under the app bar on an opaque ground while only the body scrolls under t
   row, left of the tabs, split by a short vertical divider, never stacked above them; a label that repeats the active view's name is dropped, it
   stays only when it adds information ("Phiên bản 3"). A toolbar that folds to nothing but its "Lọc" button takes no line on a phone: the button stands at the end
   of row 1's line, or without tabs at the end of the title's. So a page's own filters go in `header.toolbar`, never in a `PageToolbar` that opens the body.
-- **The divider.** A band with no tab row and no toolbar closes on the same bottom hairline, always drawn (owner 2026-12-11, "page header phải có
-  divider"): the title, description and commands are parted from the content by one line that runs to the region's end edge.
+- **The divider.** A band with no tab row and no toolbar closes on the same bottom hairline, always drawn: the title, description and commands are parted from the content by one line that runs to the region's end edge.
 - **No level 3.** A third choice is a dropdown in row 2's `end`. Two full-width underline rows are never stacked.
 
 The rhythm, held by `src/common/styles.css` (`.starci-core-page-header*`, `.starci-core-page-toolbar*`):
@@ -87,7 +86,7 @@ body, so their edges agree by construction.
 bounded frame (a demo window, a framed preview, a panel inside another page). A container page is 100% of its parent and its fill box takes what the band leaves: it reads no window height,
 measures nothing and keeps no `minHeight` floor, so the app writes no height override of its own. Owner: `src/common/styles.css` (`[data-grammar-page-fill="container"]`).
 
-**The band stacks under the app bar** (owner 2026-12-02): the band is its own stacking context (`isolation: isolate`), so nothing inside it (an action's
+**The band stacks under the app bar**: the band is its own stacking context (`isolation: isolate`), so nothing inside it (an action's
 positioned button, a tooltip trigger, the tabs' indicator) paints over a sticky app bar or shell header when the page scrolls; the band and its actions
 pass UNDER the bar whole. A Page's band is sticky at its own level (`z-index` 3, under the bar's `--starci-core-top-bar-z` 40), and the page body is
 isolated too, so no content rises over the band. An app sets no `z-index` on the header or its actions. Owner: `src/common/styles.css`

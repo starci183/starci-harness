@@ -169,7 +169,7 @@ minus `errors/`, `messages/`, `persistence/`), and every file a measured slot de
 without a role suffix is declared by its slot, never by a new role name. The `features/` tier is linted (feature-thin, R203), never
 measured; the front end is not measured.
 
-The bar is the owner's (owner 2026-11-25), its numbers stated once, in `@starci/hfs` knowledge/sonar-gate.yaml:
+The bar is the owner's, its numbers stated once, in `@starci/hfs` knowledge/sonar-gate.yaml:
 
 - **Tiers**, each over its modules as a whole: **A** 85% lines and 80% branches (money, authz, the engine core); **B** 75% lines
   and 65% branches (the product domain); **C** 60% lines (the integrations, the rest of the platform, the console and read modules).

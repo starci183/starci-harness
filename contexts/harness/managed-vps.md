@@ -55,7 +55,7 @@ that hosts it now in the same expression.
 
 ## Only the stacks it installs
 
-The harness cares only about the stacks it installs (owner 2026-12-12): whatever else is on the box (DirectAdmin, cPanel, Plesk, a
+The harness cares only about the stacks it installs: whatever else is on the box (DirectAdmin, cPanel, Plesk, a
 hand-built web server, the box's own firewall or Docker engine) is never a reason to refuse it; the harness finds a compatible way, as
 long as the domain comes out. `host up` deploys its services and runners beside it, `vps doctor` reports the panel and the other
 listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box in every step and adapts (ops/vps.yaml
@@ -110,7 +110,7 @@ Use the individual primitives below to operate the host. The plan describes plac
 change provider limits, issue grants or install a VM. Do not use machine-wide runner settings to flatten repositories with different
 labels or counts. Validate each application deployment against its declared cluster and existing environment controls.
 
-**The harness reads context and calls the CLI** (owner 2026-12-12: "bản chất là harness đọc context call cli thôi"). The CLI holds
+**The harness reads context and calls the CLI**. The CLI holds
 primitives only, each idempotent, a dry run with its rollbacks until `--execute`; the decisions are the skill's text, never a CLI engine:
 
 1. `starci vps verify <id>` validates the file and checks its HTTPS probes. With no probes it reports only configuration validity.
@@ -124,7 +124,7 @@ primitives only, each idempotent, a dry run with its rollbacks until `--execute`
    on the owner's yes, in order, stopping at the first failure.
 4. `vps verify <id>` again: green.
 
-**`starci vps` is the only way to run anything on a server** (owner 2026-12-12). A primitive when one exists; otherwise the step is a
+**`starci vps` is the only way to run anything on a server**. A primitive when one exists; otherwise the step is a
 script file run by `starci vps exec <id> --script <file> [--timeout <s>]`: a dry run prints it with its sha256, `--execute` runs it as root
 (`sudo -n` when the sealed login is the ops user) over the sealed login, streams its output redacted, and appends one json line to
 `<runtime>/vps-exec.log`. Never raw ssh, never an ad-hoc script outside the harness; a custom script that repeats becomes a primitive in a lane.

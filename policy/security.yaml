@@ -44,7 +44,7 @@ secretKeys:
   - EMBEDDINGS_API_KEY
   - HOST_SERVICES_TUNNEL_TOKEN
   # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it through
-  # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY` (owner 2026-12-01).
+  # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY`.
   - ELEVENLABS_API_KEY
 # Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: private `.config/` files and
 # managed-VPS inventory/sealed files never enter this public repository, sealed or not; .gitignore keeps `.config/` out, and this

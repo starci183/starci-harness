@@ -17,7 +17,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
 5. Promoting `dev` to `main` passes the full `starci app check` gate. The branch profile of `dev`
    ([lint.md](lint.md) PROJECT-LINT-2) never applies to `main` (the gates an app switches off for the whole app, [lint.md](lint.md) PROJECT-LINT-4, are off on `main` too): a push of `main` or of a release tag is judged as `main` whatever branch
    is checked out, and a merge of `dev` into `main` cannot skip `app check`.
-6. The release runs by itself, with no human step (owner 2026-12-20: "ý là auto hết, push cũng auto, publish npm cũng auto"; [harness/rules.md](../harness/rules.md)
+6. The release runs by itself, with no human step ([harness/rules.md](../harness/rules.md)
    rule 5). What is released is data: `dev`'s `package.json` version, once no release tag (`release.tagPrefix`, default `v`, and the version) names it;
    a lane that raises the version asks for its release, and a `dev` whose version is released already releases nothing. When the GitHub CI of the
    `dev` commit a landing pushed is green, the dev CI watcher (`lane ci-watch`, started by every landing) runs `starci app auto-release --sha <that
@@ -80,7 +80,7 @@ PROJECT-BRANCH-1, PROJECT-BRANCH-2 and PROJECT-BRANCH-4 are an app's: the harnes
 
 ## PROJECT-BRANCH-4 An app's lanes may land into an integration branch; `dev` moves to it only when the owner asks
 
-The owner's words are quoted in [authority/lanes.md](../authority/lanes.md) "Landing into an integration branch".
+How a lane lands there: [authority/lanes.md](../authority/lanes.md) "Landing into an integration branch".
 
 1. An app whose dev stack must hold still (a demo being filmed, say) names an integration branch for its lanes: `landInto` of its
    `devSync.repos` entry in this machine's `.config/settings.yaml` ([cicd.md](cicd.md) "The debounced dev sync"; `starci lane into` prints it), or
@@ -139,8 +139,8 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    no committed file changes, so `dev` never holds a `-dev` pin. Then `devSync.local` names exactly those versions (exact versions, since the `local`
    dist-tag moves), a dev build whose release npm now serves is dropped from it, and every app's dev checkout of `devSync.repos` is marked for its
    debounced sync, which installs them.
-4. A release train is a `dev` -> `main` move with the FULL gate, and it runs by itself, with no human step (owner 2026-12-20: "ý là auto hết, push cũng
-   auto, publish npm cũng auto"; [harness/rules.md](../harness/rules.md) rule 5). A `ci` run of a push to `dev` that succeeded starts
+4. A release train is a `dev` -> `main` move with the FULL gate, and it runs by itself, with no human step
+   ([harness/rules.md](../harness/rules.md) rule 5). A `ci` run of a push to `dev` that succeeded starts
    `.github/workflows/promote.yml`, which runs `starci release promote --execute --sha <that commit>` in a checkout of it:
    - a `dev` that moved past the commit releases nothing (the run of its newer tip does), so a red `dev` tip is never released;
    - a `main` holding commits `dev` lacks (a release record or cli-follow commit not back yet) is brought back into `dev` first (`release back-merge`),

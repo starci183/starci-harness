@@ -235,7 +235,7 @@ weights):
   | table header | md 14 / 500 muted | the table's own header |
 
 - **FONT-7a Label over content.** In a list body, a settings row and a description list the LABEL (a row title, a key, a settings title) is 16 / 400 in the primary colour and the CONTENT under it (a description, a value, a hint) is 14 in the secondary colour. The full scale: page title 18 / 500; section title and empty-state title 16 / 500; label 16 / 400; content 14 / 400 secondary (values, descriptions, hints, the page subtitle, nav items, buttons); meta 12 / 400 secondary (breadcrumbs, timestamps, chip counts, sidebar group labels, captions, badges). Laws `DNA-COMMON-LABEL-16`, `DNA-COMMON-CONTENT-14-SECONDARY`, `DNA-COMMON-SECTION-TITLE-SIZE`. This amends FONT-7 (14 for all UI text) and FONT-9 (a list row is 14 only) for these three places.
-- **FONT-7b The console scale.** Five roles in Inter, size / line height / weight: title 18 / 26 / 500; heading 16 / 24 / 500; label 16 / 24 / 400 primary; body 14 / 20 / 400 (primary alone, secondary under a label); meta 12 / 16 / 400 secondary (table column headers included). Only 400 and 500: 500 is for title, heading, the primary button, big KPI figures and a person's name inside a sentence. The one exception (owner 2026-12-22): a family may draw the current place's name in the `BottomNav` at 600, because every name in the bar is 500 already and the current one must read without colour. Tertiary colour is for placeholders, disabled text and empty words; labels and titles are never muted. No italic in the UI, tone colours only for status words and inline field errors, mono only for code, tabular numerals in tables, KPIs and Credit, sentence case with no ALL CAPS, a label is one line with an ellipsis. The marketing site has its own roles, the site group (see "The site group"). Open (not yet enforced in Grammar or lint): the rest of the 600 / 700 weights in components, the body clamp to two lines with "Xem thêm". The app-side ban on raw font utilities is `starci-grammar/no-raw-type-size` (see "The type roles").
+- **FONT-7b The console scale.** Five roles in Inter, size / line height / weight: title 18 / 26 / 500; heading 16 / 24 / 500; label 16 / 24 / 400 primary; body 14 / 20 / 400 (primary alone, secondary under a label); meta 12 / 16 / 400 secondary (table column headers included). Only 400 and 500: 500 is for title, heading, the primary button, big KPI figures and a person's name inside a sentence. The one exception: a family may draw the current place's name in the `BottomNav` at 600, because every name in the bar is 500 already and the current one must read without colour. Tertiary colour is for placeholders, disabled text and empty words; labels and titles are never muted. No italic in the UI, tone colours only for status words and inline field errors, mono only for code, tabular numerals in tables, KPIs and Credit, sentence case with no ALL CAPS, a label is one line with an ellipsis. The marketing site has its own roles, the site group (see "The site group"). Open (not yet enforced in Grammar or lint): the rest of the 600 / 700 weights in components, the body clamp to two lines with "Xem thêm". The app-side ban on raw font utilities is `starci-grammar/no-raw-type-size` (see "The type roles").
 - **FONT-8 One line, one size.** Words that stand side by side on one line share one size step: 14 (`md`, and `sm`, which is
   the same step), 12 (`xs`) or a display size (`figure`). A chip or `Badge` beside the words is below the ramp and exempt.
   Lint: `starci-grammar/same-line-size` (no mixed `Text` steps among the direct children of one `Cluster`; `sm` next to `md`
@@ -299,7 +299,7 @@ part that owns a heading: the page (its header title), a `Section`, a `SurfaceCa
 | 2 sub-block | a `Section` or card inside one, an `Accordion` item whose title is a section's part | `title.section` 16 / 500 (a sub-section), or `label.item` 14 / 500 (an item) |
 | 3 part | the named parts inside an item, a `Disclosure` | `label.item` 14 / 500, or the disclosure's own 14 |
 
-Laws (owner 2026-11-28: "phông chữ label lúc nhỏ lúc to, audit lại font chữ toàn bộ sao cho đồng nhất"):
+Laws:
 
 - **T1 Nesting steps down or stays equal** (`DNA-COMMON-TYPE-NESTED-NOT-LARGER`). Text inside a block is never larger than that
   block's own heading, in font size or in weight, at any depth: a 17 reading line under a 16 section title, or a 16 `Quote` under a
@@ -313,7 +313,7 @@ Laws (owner 2026-11-28: "phông chữ label lúc nhỏ lúc to, audit lại font
   hero); inside a `Section`, a card, an item or a disclosure the copy is `body`. A label above a list is `label.item`, never a
   `caption`, which is a meta line.
 
-- **T4 At most four type levels** (owner 2026-11-28, option D "chọn D carbon"). A view shows at most four type levels; a heading that
+- **T4 At most four type levels**. A view shows at most four type levels; a heading that
   repeats the tab or page title is dropped to a caption, never given its own level. At the deepest level a heading and its body share
   the size and differ by weight (as Carbon heading-01/body-01, M3 Title Small/Body Medium). A lesson's case page: the page title, the
   case title (`title.section` 16 / 500), its parts (`label.item` 14 / 500), everything inside a part in `body` (14 / 400).
@@ -392,7 +392,7 @@ A surface and its foreground always travel as a pair. Prefer the earliest that w
 | --- | --- | --- |
 | SURFACE-1 | none: inherit the parent face | a layout container whose children own their faces; a page, a pane, a rail, a chat or log scroll region; a board column is not one, it is SURFACE-3's lane |
 | SURFACE-2 | surface face + surface foreground | one bounded object (the card face); grammar-painted |
-| SURFACE-3 | secondary surface + foreground | a neutral recessed box inside a region (a quote, an inset, inline code), a hover or pressed fill; never the ground of a region, but for a board column: the lane (owner 2026-12-02), the one region whose ground is this recessed face |
+| SURFACE-3 | secondary surface + foreground | a neutral recessed box inside a region (a quote, an inset, inline code), a hover or pressed fill; never the ground of a region, but for a board column: the lane, the one region whose ground is this recessed face |
 | SURFACE-4 | accent-soft + its soft accent text | a band the product deliberately raises; it still says in words why |
 | SURFACE-5 | success-soft under the neutral foreground | a band whose outcome authority settled; before settlement it stays SURFACE-3 |
 | SURFACE-6 | full accent, no foreground | a decorative slab carrying no copy and no control |
@@ -411,7 +411,7 @@ The page stands on `--background`. Words, facts, key figures and a list that is 
 what the reader presses or changes stands on it as an object of its own. The family paints the ground and the surfaces and decides how regions are told apart,
 by raising a surface or by a divider ([core](../grammars/core/look.md#ground-and-surfaces), [offset-pop](../grammars/offset-pop/look.md#ground-and-surfaces)), so no app asks for a tinted page, a tinted well or a painted pane. A page shorter than the window stands on the same ground to the window's end.
 
-**The board column lane (owner 2026-12-02).** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
+**The board column lane.** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
 (SURFACE-3 at its family's value, never a decision colour: [core](../grammars/core/look.md#data-views), [offset-pop](../grammars/offset-pop/look.md#data-views)), at the card radius of the
 surface role (`--grammar-radius-surface`, RADIUS-3), inset by the inline step (8), with its title and count chip (which parts from the
 lane) above its cards. The cards stand on it as surfaces with their own edge (BOUNDARY-6), so each stage reads as one lane and the

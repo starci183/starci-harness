@@ -22,7 +22,7 @@ This skill owns how a screen is designed and how the board is produced.
 ## When to use it
 
 Every UI change, not only a new area: any change a user can see (a redesign, a fix round, a moved region, a changed state or copy) starts here, on the
-screen's canvas page, before its code. The order is canvas, code, gallery, and [PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns it. A change to an existing page redraws or adjusts its page and concept note, and is coded at once: no owner approval is awaited (owner decision 2026-11-25), the owner fixes it later if needed.
+screen's canvas page, before its code. The order is canvas, code, gallery, and [PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns it. A change to an existing page redraws or adjusts its page and concept note, and is coded at once: no owner approval is awaited, the owner fixes it later if needed.
 
 The canvas is a quick sketch: it fixes the direction (regions, the one primary action, the states), not a deep analysis, so a lane does not
 compare it with other products or weigh every alternative. That weighing happens after the code, in the final critique of PROJECT-GALLERY-7 item 3,
