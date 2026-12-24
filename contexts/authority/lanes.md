@@ -135,7 +135,8 @@ One verb gates and lands (PROJECT-BRANCH-2):
    delete) behind the install janitor's in-use guard, and only when the push succeeded. The command runs inside the worktree, and Windows cannot
    delete a folder a live process stands in, so it first leaves for the main checkout (`process.chdir`) and removes in-process. The guard keeps
    the worktree when a removal lock, a slot of the lane or a git operation holds it, a process works inside it, it holds uncommitted work or its
-   branch has commits after the landed sha; the check-cache records under `.starcistacks/cache/` are no work and are discarded. `--keep` skips the
+   branch has commits after the landed sha; a worktree another lane links its install into stays with that reason and a marker, so a later sweep takes it
+   once the link is gone; the check-cache records under `.starcistacks/cache/` are no work and are discarded. `--keep` skips the
    removal (a lane that keeps its worktree to look at dev removes it afterwards with `starci lane remove <worktree> --execute`; an app lane and a harness lane are
    treated alike, and a worktree kept only because a process of the moment works in it leaves a marker too). Stale generated contexts files are no work; a worktree with
    other uncommitted changes is kept, and the printed line names the files and the path. A node_modules delete that hits EBUSY, EPERM or ENOTEMPTY (an antivirus scan, a shell standing in the folder) is retried with

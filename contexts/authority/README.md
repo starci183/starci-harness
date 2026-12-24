@@ -33,7 +33,9 @@ makes directory junctions (`node_modules/@scope/pkg` to a workspace folder, a no
 refuses the main checkout, an unregistered folder and tracked changes (`--discard` throws them away, named), takes a removal lock that
 `slot run npm`, every heavy install or build command and the install cache respect (`WORKTREE_REMOVING`), lists every junction and symlink at
 any depth with lstat without entering one, unlinks each as a link and verifies its target survived, refuses if one remains, then runs
-`git worktree remove --force`, `git worktree prune` and a lstat-checked delete of what is left. The branch is kept. A lane that lands with
+`git worktree remove --force`, `git worktree prune` and a lstat-checked delete of what is left. It also refuses, `--discard` or not, while another
+worktree of the repository links its `node_modules` or `dist` (the root's or a package's) into this one, and names each (`WORKTREE_BORROWED`): the removal
+would leave that lane without an install. That lane unlinks the link itself and runs `npm ci`, or is removed first. The branch is kept. A lane that lands with
 `lane gate --push --land` is removed this way by the verb itself once dev is pushed (`--keep` skips it; [lanes.md](lanes.md) "Gate and land" step 5).
 
 The CLI runs `git worktree add`, `remove` and `prune` one at a time per repository (`cli/src/core/worktree/worktree-turn.ts`), because git fails on a worktree
