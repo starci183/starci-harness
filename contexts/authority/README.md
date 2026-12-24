@@ -2,6 +2,11 @@
 
 This folder defines edit, commit, merge, push and publication authority. The check tiers apply to every role.
 
+| file | holds |
+|---|---|
+| [lanes.md](lanes.md) | a lane of many on one host: its name, the machine-wide slots and their evidence-only reclaim, the shared stack, gate and land, shots, processes; the verbs a lane brief names |
+| [packages.md](packages.md) | package edits by apps, and Grammar edits as content only |
+
 ## Three tiers of checks
 
 | tier | file | when | runs |

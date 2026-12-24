@@ -1039,7 +1039,7 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
 export const preflightUnits = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => isK3s(environment) && environment.approval !== 'reviewers' && (environment.auto || (environment.actors ?? []).length > 0));
 
 /**
- * The preflight of ci.yml (contexts/project/edition.md "Deploy targets"): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
+ * The preflight of ci.yml (contexts/project/production.md "Deploy targets"): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
  * tag run only, and the images job waits for every one of them, so a cluster that cannot take the release (a chart that does not render, a Secret or key missing, a
  * probe that fails, a server tool missing) fails the run with a named reason before anything is built. On any other run the preflight jobs are skipped and the
  * images job runs as before; without a k3s unit nothing changes. A unit the plan found pending its cutover (cutoverVariables) is not preflighted either:

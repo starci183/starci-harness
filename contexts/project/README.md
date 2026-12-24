@@ -45,7 +45,7 @@ are two tasks.
 | sides | `sides`, a non-empty subset of `be`, `fe`, `packages`, and `nivoos` (the business packages of `packages/`) | which folders the project has and which checks run (above); `nivoos` is [business-repo.md](business-repo.md); `desktop` (a Tauri shell around a front-end app, folder `desktop/`) is [desktop.md](desktop.md) |
 | contract | `sides.be.apps[].contract`, `graphql` (when absent) or `rest` | the api app's default door ([code/be/transport.md](../code/be/transport.md) BE-TRANSPORT-1) |
 | boot entry | `sides.be.apps[].boot`, `{ module?, export?, factory?, env?, timeoutMs? }` | the composition root a command of the app boots, which the wiring gate composes without listening ([code/be/injection.md](../code/be/injection.md) BE-INJECTION-6) |
-| edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [edition.md](edition.md) |
+| edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [production.md](production.md) |
 | grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammars/README.md)) |
 | docs sites | `docs.sites`, each `{ name, stack, locales, defaultLocale }` | the developer documentation sites at `docs/<site>/`, built with Nextra or Docusaurus in Vietnamese and English ([docs.md](docs.md), R452) |
 | policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [policy/quality.yaml](../../policy/quality.yaml)) |
@@ -104,8 +104,8 @@ rule 10).
 | write code (be or fe) | [code/README.md "Read for a coding task"](../code/README.md#read-for-a-coding-task), which starts with the anatomy slice of the side (`anatomy-<side>.md`) and opens this file and [lint.md](lint.md) on demand → the files the contract names |
 | change UI | [project/gallery.md](gallery.md) PROJECT-GALLERY-7 (the approved canvas page comes first) → [contexts/ui](../ui/README.md) and the app's grammar ([grammars](../grammars/README.md)) → the brand record ([work.md](work.md)) → [code/fe](../code/fe/README.md) → [lint.md](lint.md) |
 | write or change the product's Work | [work.md](work.md) → the concept catalog `concepts/README.md` and the concepts it lists |
-| write or change the Master Plan; map its rules to the gates | [master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1 → `starci app master-plan` (PROJECT-MASTER-PLAN-3) |
-| run, stand up or deploy an environment | [stacks.md](stacks.md) → the edition file ([edition.md](edition.md)) |
+| write or change the Master Plan; map its rules to the gates | [work.md](work.md) PROJECT-MASTER-PLAN-1 → `starci app master-plan` (PROJECT-MASTER-PLAN-3) |
+| run, stand up or deploy an environment | [stacks.md](stacks.md) → [secrets.md](secrets.md) and [data.md](data.md) for what it keeps → [production.md](production.md) |
 | keep an image, a video or a prompt of the app; run its own MinIO | [statics.md](statics.md) |
 | write or change an app's docs site | [docs.md](docs.md) → the sources each page documents (the packages, the command lines, `.starcistacks/concepts`) |
 | add a gate or a rule | [lint.md](lint.md) PROJECT-LINT-1 → [packages/README.md](../../packages/README.md) or [policy/](../../policy/) |
@@ -118,16 +118,16 @@ rule 10).
 | [business-repo.md](business-repo.md) | the business repository: one app, its nivoos package (agents, workflows, cells, brain, accounts, seed) and its seed standard; the `sides.nivoos` declaration, the SDK authoring lint profile and the `nivoos package check` step (PROJECT-BUSINESS-1, R436) |
 | [desktop.md](desktop.md) | the desktop app: a Tauri v2 shell that loads the deployed web app (macOS, Windows, Linux), its `sides.desktop` declaration, the rendered `desktop/` tree, `starci app desktop` (init, doctor, build, dev, keygen), the release workflow and the CI secrets for signing (PROJECT-DESKTOP-1..4, R444) |
 | [docs.md](docs.md) | the developer documentation sites of an app: `docs/<site>/` declared in `hfs.json` `docs.sites`, the two stacks (Nextra 4, Docusaurus 3) and the files each needs, the two locales page for page, each site its own npm project, content from the app's own sources, no harness context of its own (PROJECT-DOCS-1..6, R452) |
-| [anatomy.md](anatomy.md) | the tree of an app root and its sides, and what each part is for; its generated slices `anatomy-<side>.md` (the app root and one side) are what a task of that side reads |
-| [index.md](index.md) | generated list of context files, sections and rule ids |
+| [anatomy.md](anatomy.md) | why the tree of an app has its shape; the tree itself is in the generated slices `anatomy-<side>.md` (the app root and one side) |
 | [lint.md](lint.md) | each canon package and gate: where it applies and what kind of fact it enforces; the facts no machine checks yet |
 | [check-cache.md](check-cache.md) | the committed result cache in `.starcistacks/cache/` (proposed): when a run is full or incremental on a host and in CI, the fingerprint, trust, which step reuses what |
 | [branches.md](branches.md) | the two long-lived branches of an app, `main` and `dev`, and how the pre-push hook holds them (PROJECT-BRANCH-1) |
 | [gallery.md](gallery.md) | the screenshot gallery every app carries: one folder per screen with its three shots and an `explain.md` that says why each region is drawn that way, links and flows between screens, the port, and the bugs the gate and the gallery flag (PROJECT-GALLERY-1 to 3) |
 | [brand.md](brand.md) | the brand sheet `.starcistacks/brand/` (name, colour token names, voice, the versioned art direction, reference images, one shot a picture), scaffolded once and edited by the app; every design brief reads it first, and every picture of a project is drawn from it by `starci app brand draw` (PROJECT-BRAND-1 to 3, 6) |
 | [cicd.md](cicd.md) | the delivery pipeline every app's `.github/` gets (proposed): triggers, checks, one attested image build, the automatic Swarm deploy with migrations, verification and rollback, records, gates |
-| [stacks.md](stacks.md) | how an app runs: the `.starcistacks/` shape against project values, the dev and vps environments, ingress, sealed custody, the operations with their safety rules, local-run rules |
+| [secrets.md](secrets.md) | sealed custody, who opens a secret, what CI holds |
+| [data.md](data.md) | seed levels, copies, stores, runtime-name moves, a Postgres major, reshaping the migration chain |
+| [stacks.md](stacks.md) | how an app runs: the `.starcistacks/` shape against project values, the dev and vps environments, ingress, the operations with their safety rules, local-run rules |
 | [statics.md](statics.md) | the repo-owned media of an app: the `statics/` folder and its keys, the storage service, its `storage-init` provisioning and the condition under which every project ships its own MinIO, serving, production |
-| [master-plan-record.md](master-plan-record.md) | the Master Plan `.starcistacks/master-plan.yaml`: nine layers of decisions, a reason and always/never rules (R449), the layers each op's brief carries and the stop-and-ask procedure, and the enforcement report of `starci app master-plan` (PROJECT-MASTER-PLAN-1 to 3) |
-| [work.md](work.md) | the Work in `.starcistacks/`: its tree, the product's concepts, the one home of the voice, who writes what, the lanes of the brand and the environments |
-| [edition.md](edition.md) | what the one app edition runs (backing services, patterns, infrastructure, deploy targets, CI, Work), each linked to its owner |
+| [work.md](work.md) | the Work in `.starcistacks/`: its tree, the product's concepts, the one home of the voice, who writes what, the lanes of the brand and the environments; the Master Plan `.starcistacks/master-plan.yaml`: nine layers of decisions, a reason and always/never rules (R449), the layers each op's brief carries and the stop-and-ask procedure, and the enforcement report of `starci app master-plan` (PROJECT-MASTER-PLAN-1 to 3) |
+| [production.md](production.md) | what the one app edition runs in production (shape, backing services, infrastructure, deploy targets, the k3s release), each linked to its owner |

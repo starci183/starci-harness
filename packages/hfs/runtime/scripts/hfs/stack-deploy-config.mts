@@ -82,7 +82,7 @@ export interface K3sPreflight { image: string | null; probes: K3sProbe[] }
  */
 export interface K3sSeed { cronJob: string; database: string; memory: string | null }
 /**
- * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
+ * `deploy.k3s` (contexts/project/production.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
 export interface K3sConfig {

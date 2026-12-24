@@ -60,7 +60,7 @@ A second copy is a defect even while both agree.
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
-| axes, roles, where state lives and how a project is found, the host environment, hard rules, open questions | one file each in [contexts/harness/](contexts/README.md#harness) |
+| axes, roles, where state lives and how a project is found, the host environment, hard rules | one file each in [contexts/harness/](contexts/harness/README.md) |
 | what the harness is, how it works, how to install it, the verb groups, CI | [README.md](README.md) |
 | how a release is published and the secret it needs | CONTRIB-20 below |
 | what each CLI release changed | [CHANGELOG.md](CHANGELOG.md); a package's, its own `CHANGELOG.md` |
@@ -102,8 +102,8 @@ Owner feedback and owner decisions become a code change that removes the cause, 
 file. Never a check written for that one case ([CONTRIB-10](#contrib-10-general-checks-only)). There is
 one rule book, `contexts/` and this file: a decision is written once, as the rule that holds now, and never logged a
 second time, attributed or dated. A rule cites other rules by their ids, never a ruling, a decision log or a date, and a
-CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner is one entry of
-[contexts/harness/questions.md](contexts/harness/questions.md) until it is answered. It never becomes a case note
+CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner stays in the report of the lane that
+met it until the owner answers. It never becomes a case note
 beside a rule or a "lessons" section. No design document sits beside the owners: plans, phases and history live in git,
 not in a file.
 
@@ -130,6 +130,31 @@ one place. A new check, lint rule, finding code or refusal needs all of:
 
 Widen an existing check before adding a code. A rule with no gate is held by review, and that is a complete state, not a
 debt.
+
+## House rules for editing contexts
+
+Editing `contexts/` follows one owner per fact (CONTRIB-4), present tense with no ghosts (CONTRIB-5), and every change
+rewritten where its concept lives, never appended beside it (CONTRIB-6). Knowledge is product-agnostic: product records
+go to the product's `.starcistacks`. What is specific to contexts:
+
+1. **Cite the code owner.** A value code owns (a token, a size, a lint rule, a component) is named by its owner
+   (`owner: @starci/grammar src/common/spacing.ts`), never restated. A rule cites other rules by their rule ids and never
+   a decision of the owner by its id, a decision log or a date: the rule says what holds now, and its history lives in git.
+2. **Product-agnostic, English only.** No product names, locales as examples, or product records; those belong to the
+   product's `.starcistacks`. The law for every source of the harness is [contexts/harness/rules.md](contexts/harness/rules.md) rule 9.
+3. **Shortest wording that keeps the reasoning.** State the rule, then why. No generated census copies, no prose
+   that restates a lint rule (link its id).
+4. **Markdown for reasoning, YAML for data.** YAML only when a machine reads it, with a `schema`. Every folder has a
+   short README: what it holds, who reads it, reading order.
+5. **How an owner decision enters.** The owner decides; the decision is written once, as plain present-tense law in the
+   file that owns the concept, and nowhere else: there is one rule book, the files of `contexts/` and this one. A choice that
+   awaits the owner stays in the report of the lane that met it, with the alternatives; once the owner
+   answers, the answer is written into its owner.
+6. **Open gaps are listed.** Grammars and knowledge are under test; an open gap is listed where its concept lives, never
+   papered over. A gate that cannot enforce something an app relies on is such a gap: the rule that owns the gate says, in a
+   sentence opening with "Known gap", what the gate reads and what it leaves unread, so `starci contexts search "known gap"`
+   lists them all. Use [PROJECT-LINT-7 and PROJECT-LINT-8](contexts/project/lint.md) to assign the missing evidence to
+   the right engine or suite. For a project extension, follow PROJECT-LINT-3. A green gate proves only what it checked.
 
 ## Code rules
 

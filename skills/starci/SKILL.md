@@ -68,4 +68,4 @@ Silence and questions grant no approval. Never enter credentials or print secret
 | Push, cut, publish, read CI | [references/release.md](references/release.md) |
 | Operate or diagnose the local host (disk, orphans, slots, stack, `os exec`) | [contexts/harness/host.md#host-operations-facts-to-primitives](../../contexts/harness/host.md#host-operations-facts-to-primitives) |
 
-Read [contexts/README.md](../../contexts/README.md) in load order. See [open questions](../../contexts/harness/questions.md) and [gate profiles](../../policy/quality.yaml).
+Read [contexts/README.md](../../contexts/README.md) in load order. See [gate profiles](../../policy/quality.yaml).

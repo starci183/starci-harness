@@ -4,7 +4,7 @@
 
 The slots of an app at its root and under `fe/`, cut from [anatomy.md](anatomy.md), which says why the tree
 has this shape and how a line reads: path, slot, presence, the topics that teach it, the ids of the rules that judge it. Which
-lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`starci contexts search "<rule id>"`).
+lint rule or gate enforces a rule is in [hfs/rules.yaml](../hfs/rules.yaml) and the rule's page (`starci contexts search "<rule id>"`).
 
 ### app root
 

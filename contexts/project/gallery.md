@@ -89,7 +89,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
    - `Vì sao:` what the region is and why it is drawn that way, naming the owner law;
    - `Luật:` the law, cited by its contexts anchor id (`starci contexts anchor <id>` prints it) or, for an owner decision not yet
      written into the contexts, by the name of the decision file; the gate does not yet resolve the cited ids against the anchor
-     table (an open question of [harness/questions.md](../harness/questions.md));
+     table;
    - `Grammar:` the component and prop that draws it, with its source path or story.
 
    A line may wrap onto indented lines, carry a list bullet or be bold; text before the first `## ` is the screen's introduction.

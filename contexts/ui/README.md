@@ -48,10 +48,35 @@ product spec (.starcistacks)
 | the grammar contract ([../grammars/contract.md](../grammars/contract.md)) and the package that implements it (`@starci/grammar`, grammars [core](../grammars/core/README.md) and [offset-pop](../grammars/offset-pop/README.md)) | components, props, anatomy, token and role names, the size ramp values, the intent x placement map | product facts |
 | [../grammars/](../grammars/README.md) | why each family chooses its values, its departures | universal rules |
 | [../vendor/heroui.md](../vendor/heroui.md) | what HeroUI ships and what a grammar must keep | when to use a component |
-| lint packages (`starci-fe/*`, `starci-grammar/*`) | what is checked on app code | reasoning; knowledge cites the rule id |
-| the product's `.starcistacks` | brand direction, accepted page archetypes, the spec's acceptance assertions | universal rules |
+| lint and gates | enforcement: the canon lint (universal), the grammar lint (the contract's API), the HFS checks, the parity gate; a page cites a rule id and never restates what it flags | |
+| the app | product facts, data, copy keys, routes, and layout CSS on the boundaries it owns | anything else |
+| the product's `.starcistacks` | brand direction, accepted page archetypes, the spec's acceptance assertions, worked examples | universal rules |
 
-Ownership words used across these files, defined once:
+Every app is built from the grammar package plus `contexts/` and comes out the same in structure. A structural choice an app
+could make two ways is a gap, closed by a grammar API, a ui rule or a lint rule, never left to the app. Adding a grammar
+means implementing the contract; nothing in `code/` or `ui/` changes. Which gates run, loosening, secrets and coverage
+are `policy/`, not this tree.
+
+## Three layers decide an interface
+
+Every interface decision belongs to exactly one of three layers, and no layer does another's job:
+
+1. **DNA, by the machine.** The grammar package gives the components and the constraints that make a grammar what it
+   is (a label outside its card, a full-bleed divider, no surface inside a surface, the control height, chip padding
+   equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement; which constraints
+   a grammar holds and which gate enforces each is owned by [grammars/README.md](../grammars/README.md).
+2. **Choice, by the authoring model.** Which component, variant and spacing step goes where follows from the reader's question ([think.md](think.md)) and the
+   grammar's choices. The rows suggest: a choice names the row it took, or the fact that made it do otherwise.
+3. **Taste, by a different reviewer.** Someone who did not build the screen judges its picture by [audit.md](audit.md) and returns findings. All required gates still run.
+
+A choice that the machine could decide moves down to layer 1 as a gate ([project/lint.md](../project/lint.md)
+PROJECT-LINT-1); a choice only taste can settle stays out of layer 2 rules.
+
+An agent never re-derives what lint enforces and never invents an API the grammar lacks.
+
+## Ownership words
+
+Used across these files, defined once:
 
 | Word | Meaning |
 | --- | --- |

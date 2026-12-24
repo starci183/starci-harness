@@ -140,7 +140,7 @@ A live box with customers (sv-hk-1: DirectAdmin) is dry-run freely; `--execute` 
 | layer | lives in | holds | who uses it |
 |---|---|---|---|
 | the managed fleet | the harness: `ops/vps.yaml` (tracked policy), `ops/vps/server.example.yaml` (tracked template), and `.config/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
-| a project's deploy access | the app: `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
+| a project's deploy access | the app: `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
 
 The two never mix. Root (and the ops user, who has passwordless sudo) belongs to the fleet layer only and never leaves the
 owner's sealed inventory. A project gets a deploy user of its own per unit (`deploy-<project>-<env>-<stack>`, the docker group, no
@@ -161,7 +161,7 @@ backs up SOPS_AGE_KEY.
 Each managed server's age recipients, its own (made on the server by `starci app secret server-key`, private half only in
 `/root/.config/sops/age/keys.txt` there) and its one backup (a dedicated key whose private half exists only in a GitHub Environment
 secret of the harness repository, the break-glass copy), are tracked in `ops/vps/recipients.yaml` with the harness recipient, public
-halves only. It is the recipient policy of every app's sealed members (contexts/project/stacks.md PROJECT-STACKS-5, R451): dev to the
+halves only. It is the recipient policy of every app's sealed members (contexts/project/secrets.md PROJECT-STACKS-5, R451): dev to the
 harness key alone, staging and production to the server key plus that server's backup and never the harness key. The dev machine
 holds the public halves only. Minting the backup key, setting or rotating a deployed value on the server, and the break-glass
 workflow belong to the follow-up `vps` lane; until a server's `backup` is filled in, R451 reports every deployed environment on it. R451 warns

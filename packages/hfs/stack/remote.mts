@@ -97,7 +97,7 @@ function sshCommandArgv(sshCmd: unknown): Argv {
 }
 
 /**
- * The key each sealed SSH member of `deploy.remote.sealed` holds (contexts/project/stacks.md PROJECT-STACKS-5): the one owner of
+ * The key each sealed SSH member of `deploy.remote.sealed` holds (contexts/project/secrets.md PROJECT-STACKS-5): the one owner of
  * these names. `sshKey` names the member whose `privateKey` is the PEM private key, `knownHosts` the member whose `knownHosts` is
  * the pinned known_hosts text.
  */

@@ -53,7 +53,8 @@ These hold for every role and every task. A rule with a gate names it; the other
 9. **The harness holds no app's business.** No source of this repository (`cli/`, `ops/`, `policy/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,
-   generator, fixture or example whose only reason is one app. The harness holds the mechanism every app shares; what one
+   generator, fixture or example whose only reason is one app. The one exception is the name `nivoos`: it is an SDK other
+   businesses build on, like a framework, and not one app's business, so the harness may name it. The harness holds the mechanism every app shares; what one
    app needs beyond it lives in that app's repository: its own rules and checks in its `ext/` folder, which the harness
    runs according to the selected gates, check level and scope ([contexts/project/lint.md](../project/lint.md)
    PROJECT-LINT-3; R381, R382, R402), and its own words, data model, naming and business rules in its

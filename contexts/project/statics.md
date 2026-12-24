@@ -92,11 +92,11 @@ Preserve existing bucket names, volume claims and access controls. A Swarm stack
 credentials; the ingress routes `storage.<project>` to port 9000, never the console. Its media reach the bucket through the same `static-assets` job image, run by the
 `storage-init` Swarm job (`deploy.mode: replicated-job`, `deploy.images.storage-init: {app: static-assets}`, a bounded `on-failure` restart): the deploy
 converges once the job of the current spec completed (`stack/converge.mts`), so a release whose statics did not change runs nothing. A project that meets the condition has no external S3 endpoint for
-production storage ([edition.md](edition.md) "Backing services").
+production storage ([production.md](production.md) "Backing services").
 
 Enforced by: R440 (`STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE` over the Swarm stack and `deploy.images`).
 
 ## Read with
 
-[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [edition.md](edition.md); slot `app.statics` in
+[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [production.md](production.md); slot `app.statics` in
 [hfs/slots.yaml](../hfs/slots.yaml); R438 to R440 in [hfs/rules.yaml](../hfs/rules.yaml).

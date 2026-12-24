@@ -7,6 +7,13 @@ always names something that was looked at. Every number is in [proof/thresholds.
 gates and briefs read the numbers there, never from this prose. Evidence is stored in the lane's
 evidence bundle, never in the product's Work.
 
+The data the lenses read is in [proof/](proof/): [thresholds.yaml](proof/thresholds.yaml) holds every numeric threshold of
+`contexts/ui` (`starci/ui-thresholds`), keyed by fact and bound to its rule ids, read by proof briefs and gates, the draw critic
+and an auditor citing a number; [anchor-low.html](proof/anchor-low.html), [anchor-mid.html](proof/anchor-mid.html) and
+[anchor-high.html](proof/anchor-high.html) are the three calibration sheets the scorer of TASTE and UX reads every round, their
+expected bands in `calibration.anchors` of thresholds.yaml. A gate reads a threshold by key and never parses a number out of
+prose; changing a number is a change to thresholds.yaml only.
+
 Composition commits the intent; proof measures the outcome. Where a criterion tests a composition rule it cites
 that rule and the shared threshold key instead of restating it.
 

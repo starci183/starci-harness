@@ -16,13 +16,13 @@ const sandbox = (): { root: string; knowledge: string; done: () => void } => {
     return { root, knowledge: join(root, "contexts"), done: () => { rmSync(root, { recursive: true, force: true }); } }
 }
 
-void test("a rule no living page names has no doc; the generated project folder does not count", () => {
+void test("a rule no living page names has no doc; a generated section index does not count", () => {
     const { root, knowledge, done } = sandbox()
     try {
         put(root, "contexts/hfs/rules.yaml", "rules:\n  - id: R100\n  - id: R101\n  - id: R102\n")
         put(root, "contexts/code/fe/ui.md", "R100 is taught here.\n")
         put(root, "contexts/hfs/notes.yaml", "R101 only in data.\n")
-        put(root, "contexts/project/index.md", "R102 only in the index.\n")
+        put(root, "contexts/project/work-sections.md", "R102 only in a generated index.\n")
         assert.deepEqual(judgeRuleDocs(knowledge).map((finding) => finding.subject), ["R101", "R102"])
     } finally {
         done()

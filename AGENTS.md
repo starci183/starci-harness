@@ -64,13 +64,10 @@ primitives first ([contexts/harness/host.md](contexts/harness/host.md#host-opera
 `starci os exec --script <file>` (dry run first, `--execute` with owner OK, audited in `.runtime/os-exec.log`) when no primitive fits.
 A custom script that repeats becomes a primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
 
-## Misc work: read misc/ first
+## Filming a product demo
 
-Work that is not code and not the harness (filming, cutting and voicing a demo video, a recording, a pitch asset) has its
-know-how in [misc/](misc/README.md), a folder beside `contexts/`. Before doing such a job, read the file its row names:
-
-- Film, record, cut, zoom or voice a product demo (screen clips of an app, mocked "before" scenes, the phone scenes, the
-  automatic camera, the voice-over): [misc/film.md](misc/film.md) — the tech stack and the rules of a shoot.
+Filming, cutting and voicing a demo of an app (screen clips, mocked "before" scenes, the phone scenes, the automatic camera, the
+voice-over): read [contexts/media/film.md](contexts/media/film.md) before the job.
 
 ## Dev and prod: two flows that never wait for each other
 

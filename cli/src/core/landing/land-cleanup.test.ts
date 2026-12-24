@@ -113,7 +113,7 @@ void test("uncommitted non-cache work keeps the worktree; the line names it", as
 
 void test("a stale generated contexts file is no work: the worktree is removed with it", async (t) => {
     const w = world(t)
-    const generated = [join(w.tree, "contexts", "project", "index.md"), join(w.tree, "contexts", "grammars", "core", "pick.md")]
+    const generated = [join(w.tree, "contexts", "project", "anatomy-be.md"), join(w.tree, "contexts", "grammars", "core", "pick.md")]
     for (const file of generated) {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, "landed" + String.fromCharCode(10))

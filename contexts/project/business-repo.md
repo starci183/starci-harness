@@ -8,7 +8,7 @@ A business is **one repository**, and everything it runs lives there:
 
 | part | what it is | where | judged by |
 |---|---|---|---|
-| the app | the business's own services (a CRM, an API, a worker) as a StarCi app: its `be/` (and `fe/`), stack, CI and hooks ([edition.md](edition.md)) | `be/`, `fe/`, `.starcistacks/` | `starci app check`, the canon of its side |
+| the app | the business's own services (a CRM, an API, a worker) as a StarCi app: its `be/` (and `fe/`), stack, CI and hooks ([production.md](production.md)) | `be/`, `fe/`, `.starcistacks/` | `starci app check`, the canon of its side |
 | the nivoos package | what the business's agents run from, authored with the nivoos SDK: agents, workflows, cells, steps, brain documents, accounts and the seed document `nivoos package build` writes | `packages/<name>/` | the SDK authoring lint profile, `nivoos package check` |
 | the seed standard | how a new environment is born: the business's reference data, plain and pinned by commit (PROJECT-STACKS-13) | the repository `<project>-seed-standard`, named by `data.sets` of the stack declaration | the data rules R400 to R435 |
 

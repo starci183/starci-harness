@@ -1,4 +1,4 @@
-// standard-gate.mts - the seed step's gate over the seed-standards an environment loads (contexts/project/stacks.md PROJECT-STACKS-13): before
+// standard-gate.mts - the seed step's gate over the seed-standards an environment loads (contexts/project/data.md PROJECT-STACKS-13): before
 // the seed step applies, every `data.sets` seed-standard of the environment (a git destination, pinned by `commit`, no project-defined
 // `completeness`) is read at its pinned commit, and when that commit carries an adapter/ the adapter is run over its raw/ twice and compared,
 // byte for byte, with the committed manifest.json, data/, blobs/ and index/ (R434, rules/data-adapter.mts). A pin whose output drifts, or

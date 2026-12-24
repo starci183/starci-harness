@@ -48,7 +48,7 @@ what the spec proves, never its size: an **integration** spec proves one module 
 through its real infrastructure, with no door of ours; an **e2e** spec proves a whole flow, `useTestWorld({ apps })`: it boots
 the full app(s), seeds a real package through the app's deploy door, drives the app only through its external doors (HTTP, a
 webhook, GraphQL), fakes only at the network edge and asserts persisted state ([be/test.md](../be/test.md) BE-TEST-12). An app runs both on its local db service; the
-browser journey is opt-in ([project/edition.md](../../project/edition.md) "What CI runs"). Every one of them runs only when a
+browser journey is opt-in ([project/production.md](../../project/production.md) "What CI runs"). Every one of them runs only when a
 person asks (R12), and an e2e flow never replaces the wiring proof of the app.
 
 Why: one rule for which kind a spec is makes its place and its runner mechanical, and a flow that reaches past the doors is

@@ -96,7 +96,7 @@ export const appMasterPlanVerb = defineVerb({
         const appRoot = context.treeRoot ?? context.cwd
         const workRoot = (await locateWorkRoot(context.cwd)).root
         const found = readMasterPlan(workRoot)
-        if (found === undefined) throw new Refusal("MASTER_PLAN_MISSING", `${join(workRoot, MASTER_PLAN_FILE)} does not exist: write the project's Master Plan (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1; the app scaffold writes the skeleton); an app whose Work is not in .starcistacks/ yet is edited by hand, contexts/project/work.md "The retired Work folder"`)
+        if (found === undefined) throw new Refusal("MASTER_PLAN_MISSING", `${join(workRoot, MASTER_PLAN_FILE)} does not exist: write the project's Master Plan (contexts/project/work.md PROJECT-MASTER-PLAN-1; the app scaffold writes the skeleton)`)
         const file = catalogFile(appRoot)
         const catalog = readCatalog(file)
         const presets = loadOps().presets

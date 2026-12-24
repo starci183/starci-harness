@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { choiceIds, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
-import { isRepeating } from "./index-render.js"
+import { isRepeating } from "./sectioned-docs.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
 export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack", "project", "harness"] as const

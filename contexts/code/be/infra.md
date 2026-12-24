@@ -6,7 +6,7 @@ slots: [be.platform.event-bus, be.platform.queue, be.platform.jobs, be.platform,
 Which capability may touch a raw library: exactly one owner per library, reached by everyone else through its port.
 The owner table is `ruleParams.be.infraOwners` (an entry
 `slot:<slot id>` makes every file of that slot an owner, as the websocket door of a feature owns the socket decorators); the clock is
-temporal.md, retries resilience.md, logging logging.md.
+injection.md, retries resilience.md, logging logging.md.
 
 ## BE-INFRA-1 One owner per raw library
 
@@ -24,7 +24,7 @@ and GET that sign the content type and size, head, list, delete and size and con
 MinIO) is imported only by `integrations/object-storage`, which keeps the bucket, parses the settings and registers the
 module, while the key layout of an object belongs to the domain that stores it; `minio` is imported nowhere; the SMTP client `nodemailer` is a dependency of `@starci/mail` alone and no app file imports it, and the package (the Mailer port with timeouts, required STARTTLS, coded errors and typed render helpers) is imported only by `integrations/mail`, which parses the settings and registers the module while the words and the layout of each mail belong to the domain that sends it; the event-bus transports (`nats` and back-end `eventemitter2`) are dependencies of `@starci/bus` alone and no app file imports them, and `@starci/bus` (dual-adapter `EventEmitterTransportAdapter` and `NatsJetStreamTransportAdapter` with transactional outbox and inbox dedupe; [event-bus.md](event-bus.md)) is imported only by `platform/event-bus`, which parses the settings and registers the module; the app's own job outbox (a table written in the caller's transaction and relayed to the queue; [jobs.md](jobs.md), [queues.md](queues.md)) is owned by `platform/jobs` and `platform/queue`, and no other app file writes its own outbox claim, lease or retry loop; `@starci/seed`
 (the data standard: the StoreAdapter port) is imported only by `integrations/seed`, which registers the store adapters that read only through platform in its module and
-hands the port to an adapter of a domain capability through its index ([project/stacks.md](../../project/stacks.md) PROJECT-STACKS-14); the identity
+hands the port to an adapter of a domain capability through its index ([project/data.md](../../project/data.md) PROJECT-STACKS-14); the identity
 libraries (`jose` and the passport libraries among them) are the dependencies of `@starci/auth` and no app file imports them,
 nor any other JWT or OIDC library (`jsonwebtoken`, `jwks-rsa`, `jwt-decode`, `openid-client`); `@starci/auth` and its `./server` entry are
 imported only by `integrations/passport`

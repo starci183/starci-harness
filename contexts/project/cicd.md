@@ -542,7 +542,7 @@ Pushing before the checks are green is deliberate (the owner's order: build, pus
 
 **Deploy.** One `deploy-<env>-<stack>` job per unit with `deploy.auto`, `needs: verdict`, calling the reusable `stack-deploy.yml`
 (`workflow_call`, which also keeps its `workflow_dispatch` for the owner's manual operations) with the inputs `environment` (`dev`, `staging` or `prod`) and `stack`;
-a k3s unit calls `k3s-deploy.yml` with the same two inputs, and its control gate holds: `workflow_dispatch` only, one actor, `v*` tags ([edition.md](edition.md) "Deploy targets"). A job that calls a reusable
+a k3s unit calls `k3s-deploy.yml` with the same two inputs, and its control gate holds: `workflow_dispatch` only, one actor, `v*` tags ([production.md](production.md) "Deploy targets"). A job that calls a reusable
 workflow cannot bind a GitHub Environment, so the called job binds the unit's GitHub Environment `<env>-<stack>` (restricted to `v*` tags), reads that environment's `SOPS_AGE_KEY` and
 opens the transport; R251 judges both halves. The deployment record sets no environment URL. The job assembles arguments only; the verb does the work:
 

@@ -74,7 +74,7 @@ export interface IngressConfig {
 
 /** The normalised `deploy` block of one environment (stack-deploy-config.mts). */
 export interface DeployBlock {
-  /** deploy.kind: swarm (default) or k3s (contexts/project/edition.md "Deploy targets"). */
+  /** deploy.kind: swarm (default) or k3s (contexts/project/production.md "Deploy targets"). */
   kind: 'swarm' | 'k3s';
   /** deploy.k3s: present exactly when kind is k3s. */
   k3s?: K3sConfig | undefined;

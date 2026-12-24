@@ -1,5 +1,5 @@
 // proves: STACKS_IMAGE_CHART_INVALID
-// The release of an app whose deploy target is k3s (contexts/project/edition.md "Deploy targets"): `stack build-args` reads a k3s environment, one app
+// The release of an app whose deploy target is k3s (contexts/project/production.md "Deploy targets"): `stack build-args` reads a k3s environment, one app
 // publishes several images with their own build values (`deploy.images.<service>.image`), a release tag publishes the Helm charts of `images.charts`,
 // stack-deploy.yml is rendered only while a Swarm environment exists, a k3s environment names no server unless it wants the SSH verbs, R453 reads the
 // rosters of every declared environment, and the registry login names of `images.registry.pushSecret` are no drift and no plaintext secret.

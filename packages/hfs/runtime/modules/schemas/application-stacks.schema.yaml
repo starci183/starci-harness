@@ -50,7 +50,7 @@ properties:
       packages: {type: boolean}
   data:
     description: >-
-      The project's data declaration (contexts/project/stacks.md PROJECT-STACKS-13, PROJECT-STACKS-14): the stores that must be kept (each
+      The project's data declaration (contexts/project/data.md PROJECT-STACKS-13, PROJECT-STACKS-14): the stores that must be kept (each
       with its adapter), the components rebuilt from a store (derived), and the data sets, each a seed-standard or a seed-backup with its
       destinations (R426 data-stores, R427 data-sets). Absent when the project has no stateful component.
     type: object
@@ -264,7 +264,7 @@ properties:
   ci: {$ref: '#/$defs/ciDeclaration'}
   images:
     description: >-
-      The app's image settings (contexts/project/stacks.md contexts/project/edition.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
+      The app's image settings (contexts/project/production.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
       absent, ghcr.io as before. R294 judges it (STACKS_IMAGES_REGISTRY_INVALID).
     type: object
     additionalProperties: false
@@ -822,7 +822,7 @@ $defs:
             items: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[A-Za-z_][A-Za-z0-9_]*)?$'}
       runtime:
         description: >-
-          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/edition.md "Deploy targets"; its deploy block declares kind: k3s
+          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/production.md "Deploy targets"; its deploy block declares kind: k3s
           and k3s, its infra tree is .starcistacks/<env>/<stack>/infra/k3s/ and it declares no composeFiles).
         enum: [docker-compose, docker-swarm, k3s]
       composeFiles:
@@ -1500,7 +1500,7 @@ $defs:
       mirrorGhcr: {type: boolean, default: false}
   deployK3s:
     description: >-
-      How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
+      How a k3s environment is installed (contexts/project/production.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/<stack>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
       refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
@@ -1530,7 +1530,7 @@ $defs:
             keys: {$ref: '#/$defs/deployKeyList'}
       commands:
         description: >-
-          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/edition.md "Deploy targets"): `argv` is fixed here and runs
+          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/production.md "Deploy targets"): `argv` is fixed here and runs
           inside the Deployment `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each passed
           as `--<name> <value>` (two argv entries; `token`: ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, `text`: letters, marks, digits, single spaces, . _ -, at most 80).
           `stdin: generated-password`: the server makes a password, pipes it on the command's stdin and returns it only age-encrypted (ASCII armor) to `recipients`.
@@ -1562,7 +1562,7 @@ $defs:
               items: {type: string, pattern: '^age1[a-z0-9]+$'}
       preflight:
         description: >-
-          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/edition.md "Deploy targets"), besides
+          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/production.md "Deploy targets"), besides
           what it always checks (the chart renders with the value files, every Secret and key the rendered manifests reference exists on the cluster, the server
           tools). Each probe names exactly one of `url` (an HTTP(S) URL that answers 2xx or 3xx) and `tcp` (`host:port` that accepts a connection) and runs in a short
           pod of `image`, a digest-pinned image carrying wget and nc. Probe only what exists before the deploy (an identity provider, a database outside the chart).
@@ -1583,7 +1583,7 @@ $defs:
                 tcp: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$'}
       seed:
         description: >-
-          What the seed step of a k3s deploy runs in (contexts/project/stacks.md PROJECT-STACKS-12), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
+          What the seed step of a k3s deploy runs in (contexts/project/data.md PROJECT-STACKS-12), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
           pod runs the cli image; the seed pod copies its template (image, environment, Secrets) and runs the app commands of the seeds. `database`: the
           StatefulSet that holds the receipts. `memory`: the seed pod's limit, large enough for the content of a pinned standard; omitted, the CronJob's own.
           Required when the environment loads a pinned seed-standard (STACK_K3S_SEED_UNDECLARED).
@@ -1606,7 +1606,7 @@ $defs:
       visibility: {enum: [public, private], default: public}
   deployRenamedFrom:
     description: >-
-      The stack this environment's stack was renamed from (contexts/project/stacks.md PROJECT-STACKS-18). `stack deploy --adopt` takes over its copied
+      The stack this environment's stack was renamed from (contexts/project/data.md PROJECT-STACKS-18). `stack deploy --adopt` takes over its copied
       data instead of a first start, `stack volume copy` copies each old volume into the new one, and `stack standby --renamed-from` / `stack resume
       --renamed-from` act on the old stack. Absent, the environment renders and deploys exactly as before. The normaliser checks that `stack` is not this
       environment's own stack and that every new volume is one of `volumes`.
@@ -1626,7 +1626,7 @@ $defs:
         additionalProperties: {$ref: '#/$defs/deployVolumeName'}
   deployDbUpgrade:
     description: >-
-      The database volume of a Postgres major upgrade that keeps the stack name (contexts/project/stacks.md PROJECT-STACKS-19). `stack db-upgrade`
+      The database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data.md PROJECT-STACKS-19). `stack db-upgrade`
       restores the old volume into the new one with the target major, and `stack deploy --adopt` then starts the database alone on it. The normaliser
       checks that the one new volume is one of `volumes` and differs from the old one. Absent, the environment renders and deploys exactly as before.
     type: object

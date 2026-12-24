@@ -5,7 +5,7 @@
 #              family of a vendor part), default (a prop replaces a vendor default) or role (a declared role deviation).
 #              Each gives its reason, and cites the rule it applies (`rule: <rule id>`) when a rule of contexts/ decides it.
 #              A repaint with no reason here reverts to the HeroUI default; `status: proposed` marks an override that awaits
-#              the owner (../harness/questions.md).
+#              the owner.
 schema: starci/vendor-wrappers
 wrappers:
   - { file: core/branch/OtpInput/index.tsx, wraps: [InputOTP, Label],

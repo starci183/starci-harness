@@ -2795,7 +2795,7 @@ rules:
       - {path: packages/hfs/src/coverage-scope-evidence.spec.mjs, codes: [HFS_COVERAGE_SCOPE_DRIFT]}
   - id: R212
     code: "HFS_STARCIWORK_FORBIDDEN"
-    docs: [contexts/project/edition.md]
+    docs: [contexts/project/production.md]
     law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: the Work is `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`, and `writing/` in an app that writes content) and admits no `features/`; an app that still has the retired Work folder beside it is refused once, and is edited by hand. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     kinds: [check]
     gates: [settle, land, ci]
@@ -3809,7 +3809,7 @@ rules:
       - examples/app/.github/workflows/stack-deploy.yml
   - id: R294
     code: "STACKS_DEPLOY_CONFIG_INVALID"
-    law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>/<stack>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/<stack>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>/<stack>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/edition.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo, Secrets made from sealed members and `commands`: named one-shot commands for `stack run-command`, each a Deployment, a fixed argv of plain words, declared arguments of kind token or text, stdin generated-password and one or more distinct age recipients; `seed`: the CronJob whose pod template the seed step copies, the database StatefulSet that holds the receipts and the seed pod's memory), optionally `deploy.remote` (without it the release is rolled by hand on the server and the verbs that reach a server refuse), `deploy.auto: true` only with `deploy.remote` and custody `environment` (CI deploys it through k3s-deploy.yml inside its GitHub Environment), `deploy.dispatch: {actors: [<GitHub login>...]}` (who may deploy it: alone, only a manual run of k3s-deploy.yml one of them started; with `deploy.auto` beside it, also every green release tag one of them pushed, after its preflight and the images) only with `deploy.remote` and custody `environment`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). An image of `deploy.images` may take its own published name `image` (default its app, never the app itself nor another image's app), so one app's Dockerfile publishes several images with their own build values; the services publishing one name build it alike. The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID). The top-level `images.charts` (a list of {path, repository}: a `charts/<name>` folder holding a Chart.yaml, and an oci:// repository on the host and under the namespace of images.registry) names the Helm charts a release tag run packages at the tag version and pushes with the registry login; an invalid entry is STACKS_IMAGE_CHART_INVALID."
+    law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>/<stack>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/<stack>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>/<stack>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/production.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo, Secrets made from sealed members and `commands`: named one-shot commands for `stack run-command`, each a Deployment, a fixed argv of plain words, declared arguments of kind token or text, stdin generated-password and one or more distinct age recipients; `seed`: the CronJob whose pod template the seed step copies, the database StatefulSet that holds the receipts and the seed pod's memory), optionally `deploy.remote` (without it the release is rolled by hand on the server and the verbs that reach a server refuse), `deploy.auto: true` only with `deploy.remote` and custody `environment` (CI deploys it through k3s-deploy.yml inside its GitHub Environment), `deploy.dispatch: {actors: [<GitHub login>...]}` (who may deploy it: alone, only a manual run of k3s-deploy.yml one of them started; with `deploy.auto` beside it, also every green release tag one of them pushed, after its preflight and the images) only with `deploy.remote` and custody `environment`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). An image of `deploy.images` may take its own published name `image` (default its app, never the app itself nor another image's app), so one app's Dockerfile publishes several images with their own build values; the services publishing one name build it alike. The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID). The top-level `images.charts` (a list of {path, repository}: a `charts/<name>` folder holding a Chart.yaml, and an oci:// repository on the host and under the namespace of images.registry) names the Helm charts a release tag run packages at the tag version and pushes with the registry login; an invalid entry is STACKS_IMAGE_CHART_INVALID."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACKS_DEPLOY_CONFIG_INVALID", "STACKS_SEALED_MEMBER_PENDING", "STACKS_IMAGES_REGISTRY_INVALID", "STACKS_K3S_KIND_MISMATCH", "STACKS_IMAGE_JOB_INVALID", "STACKS_IMAGE_CHART_INVALID"]
@@ -4967,7 +4967,7 @@ rules:
     enforcers:
       - {kind: hfs, id: seeds-shape, at: scripts/hfs/rules/seeds.mjs}
     docs:
-      - contexts/project/stacks.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
+      - contexts/project/data.md#project-stacks-12-seed-data-lives-in-the-seed-levels-of-the-stack
     proves:
       - packages/hfs/src/hfs-seeds-shape.spec.mjs
   - id: R377
@@ -5313,7 +5313,7 @@ rules:
       - {kind: hfs, id: data-copies, at: runtime/scripts/hfs/rules/data-copies.mjs}
     templateNa: "A new app tracks no data and declares no copy repository; the rule guards the boundary once data exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-copies.spec.mjs
     witness:
@@ -5386,7 +5386,7 @@ rules:
       - {kind: hfs, id: data-stores, at: runtime/scripts/hfs/rules/data-stores.mjs}
     templateNa: "The scaffold declares no stateful component beyond its database and the rule judges the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-stores.spec.mjs
     witness:
@@ -5401,7 +5401,7 @@ rules:
       - {kind: hfs, id: data-sets, at: runtime/scripts/hfs/rules/data-sets.mjs}
     templateNa: "A new app declares no data sets; the rule guards the declaration once it exists."
     docs:
-      - contexts/project/stacks.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
+      - contexts/project/data.md#project-stacks-14-every-store-that-must-be-kept-has-an-adapter-every-copy-is-written-through-a-driver
     proves:
       - packages/hfs/src/data-sets.spec.mjs
     witness:
@@ -5431,7 +5431,7 @@ rules:
       - {kind: hfs, id: secret-targets, at: runtime/scripts/hfs/rules/secret-targets.mjs}
     templateNa: "A new app declares no secret target; the rule guards the declaration once the project ext holds one."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/secret-ext.spec.mjs
     witness:
@@ -5509,7 +5509,7 @@ rules:
       - {kind: hfs, id: standard-gate, at: stack/standard-gate.mjs}
     templateNa: "A new app tracks no copy repository; the rule judges a seed-standard repository that carries an adapter/, which `starci data standard init --adapter` scaffolds."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/data-adapter.spec.mjs
     witness:
@@ -5524,7 +5524,7 @@ rules:
       - {kind: hfs, id: standard-load, at: stack/standard-load.mjs}
     templateNa: "A new app reads no seed-standard; the rule guards the one path once the app declares one in data.sets."
     docs:
-      - contexts/project/stacks.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
+      - contexts/project/data.md#project-stacks-13-data-lives-in-seed-copies-a-standard-is-how-a-thing-is-born-a-backup-is-what-it-became
     proves:
       - packages/hfs/src/standard-load.spec.mjs
     witness:
@@ -5691,7 +5691,7 @@ rules:
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starcistacks/master-plan.yaml
     docs:
-      - contexts/project/master-plan-record.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
+      - contexts/project/work.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
   - id: R450
     code: "HFS_CUTOVER_EXPIRED"
     law: "An environment of `.starcistacks/application-stacks.yaml` that still runs the previous release while the branch carries the next shape may declare `cutover: { state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> | <member>/<KEY>] }` (PROJECT-STACKS-20): `starci app check` in both envs then reports, for that environment alone, the findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (`true`: any finding about the environment; `kept`: only one about a member or key `keep` names) and lists them in a section of their own, while every other finding still blocks; a block that is not that shape is HFS_CUTOVER_DECLARATION_INVALID and a declaration past its `until` is HFS_CUTOVER_EXPIRED, both blocking and neither tolerating anything; while the block is present at all, `stack deploy` in every form (image, --ci-run, --urgent, --adopt, the managed stack-deploy.yml) and `stack prepare --execute` refuse the environment with STACK_CUTOVER_PENDING, and the cutover runbook removes the block as its last step."
@@ -5721,7 +5721,7 @@ rules:
       - {kind: hfs, id: sops-identity-guard, at: scripts/hfs/secret-identity-guard.mjs}
     templateNa: "The scaffold writes the dev rule for the harness recipient and no catch-all; a deployed environment's rule waits for its server and backup keys, so the rule guards the policy afterwards."
     docs:
-      - contexts/project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
+      - contexts/project/secrets.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated
     proves:
       - packages/hfs/src/sops-recipients.spec.mjs
     witness:
@@ -5751,7 +5751,7 @@ rules:
       - {kind: hfs, id: distribution-checks, at: cache/distribution-checks.mjs}
     templateNa: "A new app carries no distribution; the rule judges the tree once it adds one."
     docs:
-      - contexts/project/edition.md#infrastructure-the-project-runs
+      - contexts/project/production.md#infrastructure-the-project-runs
     proves:
       - packages/hfs/src/distribution-checks.spec.mjs
     witness:

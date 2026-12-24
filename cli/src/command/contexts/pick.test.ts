@@ -1,11 +1,10 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { regenerateContexts } from "../../core/contexts/anatomy.js"
-import { BEGIN_MARKER, END_MARKER } from "../../core/contexts/anatomy-render.js"
 import { pickFaults, readPicks } from "./pick-files.js"
 import { pickIndexes } from "./pick-index.js"
 import { familyChoices } from "./pick.js"
@@ -116,13 +115,13 @@ void test("the index of a family has one line a choice, by job, with the compone
     })
 })
 
-void test("the generator writes the index of each family, and neither the contexts index nor the search corpus repeats it", () => {
+void test("the generator writes the index of each family, and the search corpus does not repeat it", () => {
     const harness = {
         "contexts/hfs/slots.yaml": "slots: []\n",
         "contexts/hfs/rules.yaml": "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n",
         "contexts/code/be/.keep": "",
         "contexts/code/fe/.keep": "",
-        "contexts/project/anatomy.md": `# Anatomy\n\n${BEGIN_MARKER}\nstale\n${END_MARKER}\n`,
+        "contexts/project/anatomy-be.md": "stale\n",
     }
     inTree(harness, (root, knowledge) => {
         const written = regenerateContexts(knowledge)
@@ -130,7 +129,6 @@ void test("the generator writes the index of each family, and neither the contex
             assert.ok(written.includes(file), file)
             assert.ok(!corpusFiles(root).includes(file), file)
         }
-        assert.ok(!readFileSync(join(knowledge, "project", "index.md"), "utf8").includes("pick.md"))
         assert.deepEqual(regenerateContexts(knowledge), [], "a second run changes nothing")
     })
 })

@@ -4,7 +4,7 @@
 
 The slots of an app at its root and under `be/`, cut from [anatomy.md](anatomy.md), which says why the tree
 has this shape and how a line reads: path, slot, presence, the topics that teach it, the ids of the rules that judge it. Which
-lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`starci contexts search "<rule id>"`).
+lint rule or gate enforces a rule is in [hfs/rules.yaml](../hfs/rules.yaml) and the rule's page (`starci contexts search "<rule id>"`).
 
 ### app root
 
@@ -131,7 +131,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
         - `sse/` — **be.feature.realtime.sse** opt-in · [be/realtime](../code/be/realtime.md) · R184, R185, R186, R41, R278
     - `cli/` — **be.cli** optional · [be/cli](../code/be/cli.md), [be/test](../code/be/test.md) · R149, R150, R147, R45, R34
     - `client-cli/<client>/` — **be.client-cli** optional · [be/cli](../code/be/cli.md), [be/test](../code/be/test.md) · R149, R150, R397, R398, R45
-    - `reactors/<reactor>/` — **be.feature.reactors** opt-in · [be/event-bus](../code/be/event-bus.md), [be/idempotency](../code/be/idempotency.md), [be/reactors](../code/be/reactors.md) · R156, R28, R31
+    - `reactors/<reactor>/` — **be.feature.reactors** opt-in · [be/event-bus](../code/be/event-bus.md), [be/idempotency](../code/be/idempotency.md) · R156, R28, R31
     - `jobs/<job>/` — **be.feature.jobs** opt-in · [be/background](../code/be/background.md), [be/jobs](../code/be/jobs.md), [be/queues](../code/be/queues.md) · R156, R28, R31
       - `transport/queue/` — **be.feature.jobs.queue** opt-in · [be/jobs](../code/be/jobs.md) · R46
       - `steps/` — **be.feature.jobs.steps** opt-in · [be/jobs](../code/be/jobs.md) · R160, R159
@@ -142,7 +142,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
     - `{domain,platform,integrations}/<capability>/messages/` — **be.domain.messages** optional · [be/domain](../code/be/domain.md), [be/event-bus](../code/be/event-bus.md), [be/idempotency](../code/be/idempotency.md), [be/jobs](../code/be/jobs.md), [be/queues](../code/be/queues.md) · R78
     - `{domain,platform,projections}/<capability>/persistence/` — **be.persistence** optional · [be/persistence](../code/be/persistence.md) · R35, R34, R334, R86, R181, R175, R178
     - `platform/`
-      - `<capability>/` — **be.platform** required · [be/config](../code/be/config.md), [be/idempotency](../code/be/idempotency.md), [be/infra](../code/be/infra.md), [be/resilience](../code/be/resilience.md), [be/temporal](../code/be/temporal.md) · R26, R27, R45
+      - `<capability>/` — **be.platform** required · [be/config](../code/be/config.md), [be/idempotency](../code/be/idempotency.md), [be/infra](../code/be/infra.md), [be/injection](../code/be/injection.md), [be/resilience](../code/be/resilience.md) · R26, R27, R45
       - `database/entities.ts` — **be.platform.database.entities** optional · [be/persistence](../code/be/persistence.md) · R26, R30, R35
       - `logging/` — **be.platform.logging** required · [be/logging](../code/be/logging.md) · R26, R27, R45
       - `event-bus/` — **be.platform.event-bus** opt-in · [be/event-bus](../code/be/event-bus.md), [be/infra](../code/be/infra.md) · R26, R27, R45, R90

@@ -12,7 +12,7 @@ restating what it flags, and cites another rule's id instead of restating its la
 A side topic's front matter lists the slots it teaches (`slots`; `files` for scaffolded trees in be), which is how an
 agent and the anatomy generator map a slot to its topics. Shared topics apply to every slot and carry none. A fact
 both sides hold in the same words lives once in `shared/`; how a rule changes is the house rules of
-[contexts/README.md](../README.md#house-rules-for-editing-contexts).
+[CONTRIBUTING.md](../../CONTRIBUTING.md#house-rules-for-editing-contexts).
 
 ## Read for a coding task
 
@@ -20,7 +20,7 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
 
 1. **The project map:** the [anatomy](../project/anatomy.md) slice of its side
    (`anatomy-<side>.md`: where the slot's code lives and the ids of the rules that judge it) and the edition
-   file ([edition.md](../project/edition.md)).
+   file ([production.md](../project/production.md)).
 2. **Shared:** [shared/README.md](shared/README.md) and the topics it marks core.
 3. **The side:** [be/README.md](be/README.md) or [fe/README.md](fe/README.md); a front-end screen also reads the ui and
    grammar files of the [knowledge reading order](../README.md#reading-order-by-task).
@@ -33,8 +33,8 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
 Steps 1 to 3 form the mandatory core. The rest of the
 map is read on demand, through `starci contexts search` or `starci contexts anchor`, when the task meets it:
 [project/README.md](../project/README.md) (what a project is, the Work life cycle), [lint.md](../project/lint.md) (what
-machines judge, opened at a red check or a gate the task adds), the full [anatomy.md](../project/anatomy.md) tree (the
-enforcers of each rule) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.
+machines judge, opened at a red check or a gate the task adds), the other side's slice of the [anatomy](../project/anatomy.md), the
+enforcers of a rule in [hfs/rules.yaml](../hfs/rules.yaml) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.
 
 ## Review obligations
 

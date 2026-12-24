@@ -1,4 +1,4 @@
-// standard-load.mts - the seed step's loader of the seed-standards an environment loads (contexts/project/stacks.md PROJECT-STACKS-13, "One
+// standard-load.mts - the seed step's loader of the seed-standards an environment loads (contexts/project/data.md PROJECT-STACKS-13, "One
 // path in"). After the gate of standard-gate.mts verified every pin (R434), each pin is read at its commit through `pinRepository` and the git
 // driver of @starci/seed (the driver's own verify, then its read) and applied through the app's seed door: the `adapter.command` each store
 // declares, served with `serveStore` over the line protocol starci/data-entries (`import <options>`, the entry lines on stdin, the

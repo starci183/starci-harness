@@ -12,7 +12,7 @@ disable-model-invocation: true
    Only an operation that is no deploy of a release (a data restore, a rollback over a loss window) waits for the owner.
    Verify the tag commit, green CI verdict, image references, promotion prerequisites and pause state against
    [the pipeline](../../contexts/project/cicd.md#the-pipeline-graph). Check for an existing deployment before dispatch.
-2. Follow [Deploy targets](../../contexts/project/edition.md#deploy-targets) and the unit's runbook. For automatic
+2. Follow [Deploy targets](../../contexts/project/production.md#deploy-targets) and the unit's runbook. For automatic
    delivery follow the existing job. For manual k3s delivery check the active login against
    `deploy.dispatch.actors` and run from the app checkout with the resolved inputs (a unit that also declares `deploy.auto`
    needs no manual run: its tag run deploys it):

@@ -145,7 +145,7 @@ slots:
         files:
           [
             anatomy-cwd.test.ts, anatomy-gate.test.ts, anatomy-gate.ts, anatomy-render.ts, anatomy.ts, anchors-parse.ts, anchors-verb.ts, anchors.ts,
-            capability-owners.test.ts, capability-owners.ts, index-render.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
+            capability-owners.test.ts, capability-owners.ts, knowledge-gates.test.ts, knowledge-gates.ts, search-build.ts,
             search-corpus.ts, search-embed.ts, search-eval.json, search-index.ts, search-rank.ts, search.ts, sectioned-docs.ts, sections-render.ts
           ]
       - path: cli/src/core/data/
@@ -577,7 +577,7 @@ slots:
     path: charts/README.md
     presence: optional
     holds: which shared charts exist, the rules every chart holds (Bitnami common, one replica, existing secrets only), how they are tested and published
-    rule: charts/README.md; contexts/project/edition.md
+    rule: charts/README.md; contexts/project/production.md
   - id: charts.config
     path: "charts/{charts.json,ct.yaml}"
     presence: optional
@@ -610,11 +610,6 @@ slots:
     presence: optional
     holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
-  - id: misc.know-how
-    path: "misc/*.md"
-    presence: optional
-    holds: know-how for work that is neither code nor the harness (filming a product demo and the like), indexed by misc/README.md and read on demand from AGENTS.md "Misc work"
-    rule: AGENTS.md "Misc work"
 
   # --- machine rules: ops/ and policy/
   - id: ops.map
