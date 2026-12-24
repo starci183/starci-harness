@@ -11,8 +11,13 @@ guideline:
 steps:
   - do: "its file `.config/vps/<id>.yaml` is missing: `starci config init`, then `starci vps import <id> --from <folder>`, each dry, then with `--execute`"
   - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added with `--generate-key`, and the owner pastes the printed key into its
-      `authorized_keys` through the provider. Other roles, settings or login: `starci host config set`. A server is
-      forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
+      `authorized_keys` through the provider. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
+  - do: >-
+      it is registered and its entry has to change: read the entry in `.config/settings.yaml`, then one value a call. Roles, always the whole list:
+      `starci host config set settings.machines.<id>.roles '["app-host","ci"]'`. One service on or off:
+      `starci host config set 'settings.machines.<id>.services["ci.jenkins"]' false`. A setting of a service:
+      `starci host config set 'settings.machines.<id>.settings["ci.gh-runners"].repos' '["<owner>/<name>"]'`. The login:
+      `starci host config set settings.machines.<id>.sshKey <path>`, and so `host`, `user` and `port`
   - run: starci vps plan <id> --app <checkout>    # offline, one --app for each app on it
   - run: starci vps scan <id>    # the facts, judged by nothing
   - run: starci host doctor --host <id>    # what runs of its roles
