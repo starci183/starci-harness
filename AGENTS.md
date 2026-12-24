@@ -18,7 +18,7 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
 6. **The table stands in your plan** ([its form](contexts/every-task/needs.yaml)): the part, what must be known, where you found it, the result, and `kept`, empty until the end. Before the first edit each part
    of the base context and every line has its row. Its place is a yaml file you opened, or its `cli` as you ran it, never a folder or `about.yaml`; the result is each act it asks of the change, or the fact by which
    it is not touched. **The plan ends with the list of its files**, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml), as `hfs.json -> stack`. A flow you lack: step 5 for it.
-7. **Begin**: the steps under `start` of `hooks/<hook>.yaml`, once.
+7. **Begin**: the steps under `start` of `hooks/<hook>.yaml`, once. Without a hook go on with 8.
 8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and a drawing is committed before the code of its screen. A result calls for
    another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
 9. **End**: open the hook again and do the steps under `end`, once. Without a hook the last steps of the flows prove the work. Either way you close as [every-task/report](contexts/every-task/report.yaml) says, also when the
