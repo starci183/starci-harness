@@ -5,7 +5,7 @@ rows:
   - { when: "`AuthHandshake`", then: the step before a session exists }
   - { when: "`SignedWebhook`", then: a delivery whose signature is verified first }
   - { when: "`CatalogRead`", then: a catalog declared public }
-  - { when: "`PodBearer`", then: a server of the same install, proven by its bearer }
+  - { when: "`PodBearer`", then: "a server of the same install, proven by its bearer" }
   - { when: "`PublicAsset`", then: static files for anonymous visitors }
 why: A new reason opens a new kind of door in every app, so it is a change of the canon and not of one app.
 held: [ "R290: review", "public-needs-reason: R41" ]
