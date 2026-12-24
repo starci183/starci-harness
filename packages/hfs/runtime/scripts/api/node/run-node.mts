@@ -14,6 +14,8 @@ export interface HeavyNodeRequest {
   readonly label: string;
   readonly args: readonly string[];
   readonly cwd: string;
+  /** The folder whose source sizes the run, when it is not the one it runs in: a program of one app of the repository, run from its root. */
+  readonly workloadDir?: string | undefined;
   /** When supplied, this is the entire child environment, not an overlay. */
   readonly env?: NodeJS.ProcessEnv | undefined;
   readonly timeoutMs?: number | undefined;

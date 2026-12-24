@@ -5,7 +5,7 @@ import { unusedSymbolFindings } from '../runtime/scripts/hfs/rules/unused-symbol
 import type { SideAnalysis, SideAnalysisAnswer, SideAnalysisJob } from './side-analysis.mjs';
 
 const run = (analysis: SideAnalysis): unknown => (analysis.step === 'machine'
-  ? checkArchitecture({ repositoryRoot: analysis.sideRoot, surface: 'check', nativeLint: analysis.nativeLint === undefined ? undefined : new Set(analysis.nativeLint) })
+  ? checkArchitecture({ repositoryRoot: analysis.sideRoot, surface: 'check' })
   : unusedSymbolFindings({ repoRoot: analysis.sideRoot, files: [...analysis.files], repo: analysis.profile === undefined ? {} : { profile: analysis.profile }, ts: undefined }));
 
 const { analysis, answer } = JSON.parse(fs.readFileSync(process.argv[2] as string, 'utf8')) as SideAnalysisJob;

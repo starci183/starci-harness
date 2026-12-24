@@ -15,7 +15,7 @@ import { judgeChecks, PROJECT_EXT_API, PROJECT_EXT_MANIFEST, PROJECT_EXT_SCHEMA,
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
 import type { CheckSession } from './types.mjs';
-import type { ParityRun } from './parity-family.mjs';
+import type { CommandRun } from './steps.mjs';
 
 /** The finding of a project check that failed or could not run. */
 export const PROJECT_CHECK_FAILED = 'HFS_PROJECT_CHECK_FAILED';
@@ -58,7 +58,7 @@ function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck
  * Runs every declared check: its findings (one per red check) and one line per check, `project check <id> (<file>): green|red (exit n)`. With a `session`, a check that declares `reads`
  * takes the verdict recorded for an unchanged key (`green (reused)`) and records the one it ran to its own exit; a refs revision git cannot name (a ref not fetched) runs the check and stores nothing.
  */
-export async function runProjectChecks({ repoRoot, run, env, session, packagesLint = [] }: { repoRoot: string; run: ParityRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined; packagesLint?: readonly string[] }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
+export async function runProjectChecks({ repoRoot, run, env, session, packagesLint = [] }: { repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; session?: CheckSession | undefined; packagesLint?: readonly string[] }): Promise<{ findings: CheckFinding[]; lines: string[] }> {
   const checks = declaredChecks(repoRoot);
   const book = session === undefined ? undefined : new VerdictBook(session, PROJECT_CHECK_STEP, session.decide('hfs').mode === 'diff');
   if (checks.length === 0) {
@@ -78,7 +78,7 @@ export async function runProjectChecks({ repoRoot, run, env, session, packagesLi
   }
 }
 
-async function runChecks(checks: ProjectCheck[], repoRoot: string, run: ParityRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
+async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
   const children = childrenInTurn();

@@ -1,12 +1,13 @@
 // The cached results of the hfs-run and CI-parity families are keyed on what their tool read (check-cache.md, "Which step reuses what"): the boot proof on the
 // back-end side and the packages its workers loaded; a CI build step on its command, the files it builds and the lockfile installs its manifests resolve; the
 // database step on the migration chain, the entity list's closure and the hfs that judges. Each keeps its verdict while that holds and runs again when it moves.
+import type { CommandRun } from '../cache/steps.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createFakeSession } from '../cache/fake-session.mjs';
-import { BUILD_FOLDER, buildStepKey, databaseStepKey, parityStepsOf, runParityFamilies, type ParityRun, type ParityStep } from '../cache/parity-family.mjs';
+import { BUILD_FOLDER, buildStepKey, databaseStepKey, parityStepsOf, runParityFamilies, type ParityStep } from '../cache/parity-family.mjs';
 import { installOf, keyWithReads, lockClosure, readsContext, readsOfPaths } from '../cache/package-closure.mjs';
 import { WIRING_FOLDER, runWiringFamily } from '../cache/wiring-family.mjs';
 import type { WiringResult } from '../runtime/scripts/hfs/app-wiring.mjs';
@@ -191,7 +192,7 @@ test('a build verdict is reused while its key holds and judged again when it mov
   const env = { STARCI_CACHE_HOME: path.join(root, '.home') };
   const ran: string[] = [];
   const outcomes: Record<string, { status: number; stdout: string }> = {};
-  const run: ParityRun = async (request) => {
+  const run: CommandRun = async (request) => {
     const name = request.label.replace(/^app check build /u, '');
     ran.push(name);
     return { status: outcomes[name]?.status ?? 0, stdout: outcomes[name]?.stdout ?? '', stderr: '' };
@@ -233,7 +234,7 @@ test('a build step killed or timed out records no verdict', async (t) => {
   const root = app(t, APP_FILES, APP_INSTALLS);
   const session = { ...createFakeSession({ files: APP_FILES }), root };
   const steps = parityStepsOf(WORKFLOW).filter((step) => step.name === 'build be');
-  const run: ParityRun = async () => ({ status: null, stdout: '', stderr: '', error: Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' }) });
+  const run: CommandRun = async () => ({ status: null, stdout: '', stderr: '', error: Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' }) });
   const result = await runParityFamilies(session, { repoRoot: root, families: new Set(['build']), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run, steps });
   assert.equal(result.findings[0]?.code, 'CI_PARITY_STEP_FAILED');
   assert.deepEqual(session.replaced.get(BUILD_FOLDER), []);

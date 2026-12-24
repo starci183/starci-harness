@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { declaresDependencies, dependencyFailureOf, DIST_CHECK_FAILED, DIST_DEPS_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, distributionOf, driftOf, imageName, inCi, installCommand, renderedUse, runDistributionChecks } from '../cache/distribution-checks.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
@@ -32,9 +32,9 @@ function appRoot(t: TestContext): string {
 }
 
 /** A governed port that answers every command with `answer`, recording the argv it was asked for. */
-function fakeRun(answer: (argv: readonly string[]) => { status: number; stdout?: string; stderr?: string }): { run: ParityRun; asked: string[][] } {
+function fakeRun(answer: (argv: readonly string[]) => { status: number; stdout?: string; stderr?: string }): { run: CommandRun; asked: string[][] } {
   const asked: string[][] = [];
-  const run: ParityRun = async ({ argv }) => {
+  const run: CommandRun = async ({ argv }) => {
     asked.push([...argv]);
     const { status, stdout = '', stderr = '' } = answer(argv);
     return { status, stdout, stderr };
@@ -145,7 +145,7 @@ function umbrellaRoot(t: TestContext): string {
 /** A governed port like fakeRun that also records the folder each command ran in and whether the chart copy existed there at that moment. */
 function recordingRun(answer: (argv: readonly string[]) => { status: number; stdout?: string; stderr?: string }) {
   const asked: { argv: string[]; cwd: string; lock: boolean }[] = [];
-  const run: ParityRun = async ({ argv, cwd }) => {
+  const run: CommandRun = async ({ argv, cwd }) => {
     asked.push({ argv: [...argv], cwd, lock: fs.existsSync(path.join(cwd, 'Chart.lock')) });
     const { status, stdout = '', stderr = '' } = answer(argv);
     return { status, stdout, stderr };
@@ -228,7 +228,7 @@ test('a local file:// dependency resolves in the copy: the sibling chart of the 
   }
   let sibling = false;
   const { run } = recordingRun(() => ({ status: 0 }));
-  const seeing: ParityRun = async (request) => {
+  const seeing: CommandRun = async (request) => {
     if (request.argv[1] === 'dependency') sibling = fs.existsSync(path.join(request.cwd, '..', 'common', 'Chart.yaml'));
     return run(request);
   };

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -91,7 +92,7 @@ function transport(fixture: Fixture, calls: Run[]): LinterRunner {
 
 async function invoke(argv: string[], fixture: Fixture, checkApp: (args: { repoRoot: string; fast?: boolean }) => unknown, runLinter: LinterRunner) {
   let stdout = '', stderr = '';
-  const exit = await main([...argv, '--json'], { cwd: fixture.root, checkApp, runLinter,
+  const exit = await main([...argv, '--json'], { orchestrate: nativeOrchestrate, cwd: fixture.root, checkApp, runLinter,
     stdout: (text) => { stdout += text; }, stderr: (text) => { stderr += text; } });
   assert.equal(stderr, '');
   return { exit, report: JSON.parse(stdout) as Report };
@@ -135,7 +136,7 @@ test('app check --gate lint --side be judges the back end alone, and a scope tha
   assert.deepEqual(runs.map(run => run.side), ['be']);
   assert.deepEqual(checked.report.findings, []);
   let stderr = '';
-  const exit = await main(['check', '--gate', 'lint', '--side', 'web'], { cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
+  const exit = await main(['check', '--gate', 'lint', '--side', 'web'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
   assert.equal(exit, 2);
   assert.match(stderr, /^starci app: LINT_SIDE_INVALID: --side is be, fe or packages\n/);
   assert.match(stderr, /^starci app check /m, 'a usage error is followed by the usage');
@@ -153,7 +154,7 @@ test('app check --fix runs ESLint and stylelint with --fix before the check, and
   assert.deepEqual(checked.report.eslint.errors, []);
   assert.equal(checked.exit, 0);
   let stderr = '';
-  const exit = await main(['check', '--fix'], { cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: run, stdout: () => undefined, stderr: (text) => { stderr += text; } });
+  const exit = await main(['check', '--fix'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: run, stdout: () => undefined, stderr: (text) => { stderr += text; } });
   assert.equal(exit, 2);
   assert.match(stderr, /^starci app: --fix runs the linters and needs --gate lint\n/);
   assert.equal(calls.length, 3, 'a refused --fix runs no linter');
@@ -173,13 +174,13 @@ test('a refusal or a tool failure prints its code and message alone; only a usag
   const app = fixture(context);
   const failed = async (checkApp: () => unknown) => {
     let stderr = '';
-    const exit = await main(['check', '--gate', 'lint'], { cwd: app.root, checkApp, runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
+    const exit = await main(['check', '--gate', 'lint'], { orchestrate: nativeOrchestrate, cwd: app.root, checkApp, runLinter: transport(app, []), stdout: () => undefined, stderr: (text) => { stderr += text; } });
     return { exit, stderr };
   };
   const tool = await failed(() => { throw new Error('HFS_NODE_INCOMPLETE: eslint did not complete'); });
   assert.deepEqual(tool, { exit: 2, stderr: 'starci app: HFS_NODE_INCOMPLETE: eslint did not complete\n' });
   let stderr = '';
-  assert.equal(await main(['check', '--nope'], { cwd: app.root, stdout: () => undefined, stderr: (text) => { stderr += text; } }), 2);
+  assert.equal(await main(['check', '--nope'], { orchestrate: nativeOrchestrate, cwd: app.root, stdout: () => undefined, stderr: (text) => { stderr += text; } }), 2);
   assert.match(stderr, /^starci app: unknown flag --nope\nstarci app scaffold /);
 });
 
@@ -221,7 +222,7 @@ for (const code of ['HOST_HELD', 'CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSI
     let siblingSettled = false;
     let stdout = '';
     const exit = await main(['check', '--gate', 'lint', '--json'], {
-      cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot),
+      orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot),
       runLinter: async spec => {
         if (path.basename(spec.cwd) === 'be') throw refusal;
         await Promise.resolve();
@@ -240,7 +241,7 @@ test('a run that does not run the Sonar scan prints one line saying why, in the 
   const app = fixture(context);
   const run = async (argv: string[]) => {
     let stdout = '';
-    await main(argv, { cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: (text) => { stdout += text; }, stderr: () => undefined });
+    await main(argv, { orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: (text) => { stdout += text; }, stderr: () => undefined });
     return stdout;
   };
   const selected = await run(['check', '--gate', 'lint']);

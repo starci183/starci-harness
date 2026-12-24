@@ -1,5 +1,5 @@
-// The structure step builds the workspace packages a side reads through a build output before the architecture machine judges the side (cache/run.mts
-// `runStructureStep`). The machine resolves the types of what it proves; against a missing `dist` it proved fewer contracts, so a warm round on a fresh tree
+// The workspace packages a side reads through a build output are built before the architecture machine judges the side (cache/prepare.mts, cache/run.mts
+// `runAnalysesStep`). The machine resolves the types of what it proves; against a missing `dist` it proved fewer contracts, so a warm round on a fresh tree
 // (structure before the `types` step had built anything) and the gate after it wrote two records under one key, and the release saw its tree dirty after a
 // green warm round. Proved here: two runs on one tree, the first with no `dist` and the second with the packages already built, write byte-identical hfs
 // records; a change to a built package's tracked source re-keys the side that reads it; a failed build writes no whole-program record.
@@ -10,13 +10,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
-import { runStructureStep, type AppPassParts } from '../cache/run.mjs';
+import { unmadeOf, prepareInputs } from '../cache/prepare.mjs';
+import type { AppPassParts } from '../cache/run.mjs';
 import { sideKey } from '../cache/side-key.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../sync/index.mjs';
-import { analysisNode, appRepo, FILES, PORTABLE, write } from './check-cache-structure-support.mjs';
+import { analysisNode, appRepo, FILES, PORTABLE, structurePass, write } from './check-cache-structure-support.mjs';
 
 const json = (value: unknown): string => `${JSON.stringify(value)}\n`;
 const DIST = 'packages/lib/dist/index.d.ts';
@@ -44,14 +45,15 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
   const parts: AppPassParts = {};
   const calls: string[] = [];
   const seen: boolean[] = [];
-  const parity: ParityRun = async (request) => {
-    calls.push(request.argv.join(' '));
+  const command: CommandRun = async (request) => {
+    calls.push(`${path.relative(root, request.cwd).split(path.sep).join('/')}: ${request.argv.join(' ')}`);
     if (options.fail) return { status: 1, stdout: '', stderr: 'error TS2304\n' };
     write(root, DIST, 'export interface Payload { readonly id: string }\n');
     write(root, 'packages/lib/dist/index.js', 'export {};\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), parity, env: { STARCI_CACHE_HOME: home }, machine: diskMachine(root, seen) }, parts);
+  const prepared = await prepareInputs({ session, repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command });
+  parts.pass = await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), unmade: unmadeOf(prepared), machine: diskMachine(root, seen) });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   return { calls, seen, parts };
@@ -98,7 +100,7 @@ test('the structure step builds the packages a side reads before the machine jud
   const { root, home } = lib(t);
   assert.ok(!fs.existsSync(path.join(root, DIST)), 'a fresh tree holds no build output');
   const first = await step(root, home);
-  assert.equal(first.calls.filter((call) => call.includes('npm run build --workspace packages/lib')).length, 1, 'the library is built in the structure step');
+  assert.equal(first.calls.filter((call) => call === 'packages/lib: npm run build').length, 1, 'the library is built first');
   assert.deepEqual(first.seen, [true], 'the machine judged the back end with the declarations present');
   assert.ok(machineRecord(root)?.includes('"details":[]'), 'the record holds the coverage of the built program');
   const second = await step(root, home);
@@ -134,11 +136,12 @@ test('a built package\'s tracked source is part of the key of the side that read
   assert.notEqual(keyOf(), before, 'an edit of the package source re-keys the back end');
 });
 
-test('a failed build writes no whole-program record; the pass still runs and the types step reports the failure', async (t) => {
+test('a failed build leaves the whole-program parts unjudged, by name and without a record; the other rules still run', async (t) => {
   const { root, home } = lib(t);
   const run = await step(root, home, { fail: true });
   assert.ok(run.parts.pass !== undefined, 'the structure pass ran');
-  assert.deepEqual(run.seen, [false]);
+  assert.deepEqual(run.seen, [], 'the machine is not asked about a program that is not whole');
+  assert.deepEqual([...run.parts.pass?.heavySkipped ?? []].sort(), ['contract-emit', 'machine (be)', 'machine (fe)', 'unused-symbol (be)', 'unused-symbol (fe)']);
   assert.equal(machineRecord(root), undefined, 'the machine of an incomplete program is not recorded');
   await step(root, home);
   assert.ok(machineRecord(root)?.includes('"details":[]'), 'the next run with the package built writes the true record');

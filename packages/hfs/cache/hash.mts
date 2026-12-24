@@ -37,12 +37,46 @@ export function hashText(text: string): string {
   return hashBytes(Buffer.from(text, 'utf8'));
 }
 
-/** The hash of the file at `absolute`, or undefined when it cannot be read (absent, a directory, a race). */
+/** What `hashFile` reads through, a part of a file at a time. A run hashes every tracked file several times over; a buffer per file is hundreds of MB outside the heap before the
+ * collector looks at them. Its first byte is kept for a CR that ended the part before. */
+const PART = Buffer.allocUnsafeSlow(1024 * 1024);
+
+/** Turns every CRLF of `bytes` into LF in place and answers the part of it that is left. */
+function withoutCrlf(bytes: Uint8Array): Uint8Array {
+  let at = 0;
+  for (let i = 0; i < bytes.length; i += 1) {
+    if (bytes[i] === 0x0d && bytes[i + 1] === 0x0a) continue;
+    bytes[at] = bytes[i] ?? 0;
+    at += 1;
+  }
+  return bytes.subarray(0, at);
+}
+
+/** The hash of the file at `absolute`, as `hashBytes` of its bytes, or undefined when it cannot be read (absent, a directory, a race). */
 export function hashFile(absolute: string): string | undefined {
+  let fd: number | undefined;
   try {
-    return hashBytes(fs.readFileSync(absolute));
+    fd = fs.openSync(absolute, 'r');
+    const hash = createHash('sha256');
+    let text: boolean | undefined;
+    let carried = false;
+    for (;;) {
+      const read = fs.readSync(fd, PART, 1, PART.length - 1, null);
+      if (read === 0) break;
+      if (carried) PART[0] = 0x0d;
+      let bytes: Uint8Array = PART.subarray(carried ? 0 : 1, read + 1);
+      text ??= isText(bytes);
+      // A CR at the end may be half of a CRLF: the next part says.
+      carried = text && bytes.at(-1) === 0x0d;
+      if (carried) bytes = bytes.subarray(0, -1);
+      hash.update(text ? withoutCrlf(bytes) : bytes);
+    }
+    if (carried) hash.update('\r');
+    return hash.digest('hex');
   } catch {
     return undefined;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 }
 

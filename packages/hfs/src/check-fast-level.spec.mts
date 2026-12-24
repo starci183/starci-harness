@@ -2,6 +2,7 @@
 // without their heavy parts, the secret scan, format, db, the ui-audit list) and, of the heavy ones, types with its builds and codegen and the lane's own tests;
 // it names what it skips and that it runs at the main cut; `--level full` (the default) is every gate. The managed pre-push hook routes a push of dev or a lane
 // branch to the fast level and everything else (main, a release tag, another branch) to the full one.
+import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ async function probe(t: TestContext, argv: string[]) {
   const calls: FamilyId[][] = [];
   let err = '';
   const code = await main(['check', ...argv], {
-    cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
+    orchestrate: nativeOrchestrate, cwd: root, env: { STARCI_CACHE_HOME: path.join(root, 'tool-cache') }, stdout: () => {}, stderr: (text) => { err += text; },
     checkApp: ({ selected }: { selected: Set<FamilyId> }) => { calls.push([...selected]); throw new Error(PROBE); },
   });
   return { code, err, calls };

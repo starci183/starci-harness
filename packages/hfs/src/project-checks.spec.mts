@@ -13,7 +13,7 @@ import { createFakeSession } from '../cache/fake-session.mjs';
 import { VERDICT_FOLDER } from '../cache/check-verdicts.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
 import { declaredChecks, PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
-import type { ParityRun } from '../cache/parity-family.mjs';
+import type { CommandRun } from '../cache/steps.mjs';
 import { CHECK_GRAPH } from '../cache/schedule.mjs';
 import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-shape.mjs';
 import { PROJECT_EXT_INVALID, loadProjectExt } from '../runtime/scripts/lib/project-ext.mjs';
@@ -33,9 +33,9 @@ function appWith(t: TestContext, files: Record<string, string>): string {
 }
 
 /** The parity port as a plain child: what the governed one runs, and every argv it was asked for. */
-function recordingRun(): { run: ParityRun; asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] } {
+function recordingRun(): { run: CommandRun; asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] } {
   const asked: { label: string; argv: readonly string[]; cwd: string; kind: string }[] = [];
-  const run: ParityRun = async ({ kind, label, cwd, argv, env }) => {
+  const run: CommandRun = async ({ kind, label, cwd, argv, env }) => {
     asked.push({ kind, label, cwd, argv });
     const [command = '', ...args] = argv;
     const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' });
@@ -95,7 +95,7 @@ test('an app that declares no check runs none and says so in one line; the check
   assert.deepEqual(asked, []);
   assert.deepEqual(declaredChecks(appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': '{' })), [], 'an unreadable manifest is the extension check\'s (R381), not this step\'s');
   const step = CHECK_GRAPH.find((spec) => spec.id === 'checks');
-  assert.deepEqual(step?.after, []);
+  assert.ok(step?.after.includes('build'), 'they build in place and keep their verdicts beside those of build');
   assert.match(step?.cache ?? '', /^none \(never cached/u);
   assert.ok(CHECK_GRAPH.find((spec) => spec.id === 'sonar-scan')?.after.includes('checks'), 'the Sonar scan waits for the project checks like every other finding');
 });

@@ -1,12 +1,13 @@
 // format.mts - HFS_FORMAT (R19): Prettier is the only formatter, and every tracked file it formats is formatted.
 // The check is `prettier --check` over the tracked files through the repository's OWN prettier (resolved from the repository,
 // with the repository's prettier config and .prettierignore), so it judges what the repository's pre-commit and CI judge. A
-// repository with no installed prettier is a refusal (HFS_FORMAT_TOOL_MISSING), never a pass. Prettier runs in batches: the files are cut into
-// batches of FORMAT_BATCH, and a long list is spread over worker threads that each load the repository's prettier once (one process or one
-// config lookup per file was 16 of the 35 minutes of an app check). Configuration is resolved once per directory, not once per file.
-import os from 'node:os';
+// repository with no installed prettier is a refusal (HFS_FORMAT_TOOL_MISSING), never a pass. A long list is cut into
+// parts of FORMAT_CHILD_FILES, each judged in a node child (format-worker.mts) that loads the repository's prettier once and is one run of the host's pool; a short one is judged
+// here. Configuration is resolved once per directory, not once per file.
 import { createRequire } from 'node:module';
-import { Worker } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
+import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
+import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SyncError } from './index.mjs';
@@ -37,10 +38,12 @@ export function loadPrettier(repoRoot: string): Prettier {
   }
 }
 
-/** Files per batch: one message to a worker, one progress step. */
+/** Files per progress step of a list judged in this process. */
 export const FORMAT_BATCH = 64;
-/** Fewer files than this run in this thread: starting workers would cost more than it saves. */
-const WORKER_MIN_FILES = 256;
+/** A list up to this long is judged in this process: starting a child would cost more than it saves. */
+export const FORMAT_HERE_FILES = 256;
+/** The files one child judges: a fixed measure, so a tree makes the same children on every host. */
+export const FORMAT_CHILD_FILES = 2000;
 
 /** The formattable files of `files`: lockfiles are written by npm and never formatted. */
 export const formattable = (files: readonly string[]): string[] => files.filter((f) => !LOCKFILES.has(path.posix.basename(f)));
@@ -101,69 +104,46 @@ export function batches<T>(files: readonly T[], size = FORMAT_BATCH): T[][] {
   return out;
 }
 
-/** How many worker threads a list of `count` files gets: none below WORKER_MIN_FILES, else up to the cores left over, at most 8. */
-export function workerCount(count: number, cores = os.availableParallelism()): number {
-  if (count < WORKER_MIN_FILES) return 0;
-  return Math.max(0, Math.min(8, cores - 1, Math.ceil(count / (FORMAT_BATCH * 2))));
-}
+/** What a child is handed on disk: the files it judges, and the file its answer goes to. */
+export interface FormatJob { readonly repoRoot: string; readonly files: readonly string[]; readonly answer: string }
+/** What a child answers: its findings, or the error that kept it from judging. */
+export type FormatAnswer = { readonly findings: FormatFinding[] } | { readonly error: string; readonly code?: string | undefined };
 
-function inWorkers({ repoRoot, files, workers, onProgress }: { repoRoot: string; files: readonly string[]; workers: number; onProgress: ((done: number) => void) | undefined }): Promise<FormatFinding[]> {
-  const queue = batches(files);
-  const findings: FormatFinding[] = [];
-  let done = 0;
-  return new Promise((resolve, reject) => {
-    let running = 0;
-    let failed = false;
-    const pool: Worker[] = [];
-    const next = (worker: Worker): void => {
-      const batch = queue.shift();
-      if (batch === undefined) {
-        void worker.terminate();
-        if (running === 0 && !failed) resolve(findings);
-        return;
-      }
-      running += 1;
-      worker.postMessage({ repoRoot, files: batch });
-    };
-    const fail = (error: unknown): void => {
-      if (failed) return;
-      failed = true;
-      for (const worker of pool) void worker.terminate();
-      reject(error instanceof Error ? error : new Error(String(error)));
-    };
-    for (let i = 0; i < workers; i += 1) {
-      const worker = new Worker(new URL('./format-worker.mjs', import.meta.url));
-      pool.push(worker);
-      worker.on('message', (message: { findings?: FormatFinding[]; count?: number; error?: string; code?: string }) => {
-        if (message.error !== undefined) {
-          fail(message.code === 'HFS_FORMAT_TOOL_MISSING' ? new SyncError('HFS_FORMAT_TOOL_MISSING', message.error) : new Error(message.error));
-          return;
-        }
-        running -= 1;
-        findings.push(...(message.findings ?? []));
-        done += message.count ?? 0;
-        onProgress?.(done);
-        next(worker);
-      });
-      worker.on('error', fail);
-      next(worker);
-    }
-  });
+const WORKER = fileURLToPath(new URL('./format-worker.mjs', import.meta.url));
+
+async function inChild(execute: HeavyNodeRun | undefined, repoRoot: string, files: readonly string[], label: string): Promise<FormatFinding[]> {
+  const folder = makeTempDir('hfs-format-');
+  try {
+    const job = path.join(folder, 'job.json');
+    const answer = path.join(folder, 'answer.json');
+    fs.writeFileSync(job, JSON.stringify({ repoRoot, files, answer } satisfies FormatJob));
+    const ran = completedNode(await runHeavyNode(execute, { kind: 'eslint', cacheMode: 'no-cache', label, args: [WORKER, job], cwd: repoRoot, maxBuffer: 1024 * 1024 }), label);
+    if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
+    const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as FormatAnswer;
+    if ('findings' in judged) return judged.findings;
+    throw judged.code === 'HFS_FORMAT_TOOL_MISSING' ? new SyncError('HFS_FORMAT_TOOL_MISSING', judged.error) : new Error(judged.error);
+  } finally { fs.rmSync(folder, { recursive: true, force: true }); }
 }
 
 /**
  * The HFS_FORMAT findings over the tracked `files` of `repoRoot`: one per file prettier would change, or cannot parse, sorted by path.
- * `prettier` is a seam for specs (and keeps the run in this thread); the default is the repository's own, in worker threads for a long list.
+ * `prettier` is a seam for specs (and keeps the run in this process); the default is the repository's own, in children that `execute` runs for a long list.
  */
-export async function formatFindings({ repoRoot, files, prettier, onProgress }: { repoRoot: string; files: readonly string[]; prettier?: Prettier | undefined; onProgress?: ((done: number) => void) | undefined }): Promise<FormatFinding[]> {
+export async function formatFindings({ repoRoot, files, prettier, execute, onProgress }: { repoRoot: string; files: readonly string[]; prettier?: Prettier | undefined; execute?: HeavyNodeRun | undefined; onProgress?: ((done: number) => void) | undefined }): Promise<FormatFinding[]> {
   const list = formattable(files);
-  const mine = prettier ?? loadPrettier(repoRoot);
-  const workers = prettier === undefined ? workerCount(list.length) : 0;
   let findings: FormatFinding[];
-  if (workers > 0) findings = await inWorkers({ repoRoot, files: list, workers, onProgress });
-  else {
+  let done = 0;
+  if (prettier === undefined && list.length > FORMAT_HERE_FILES) {
+    const parts = batches(list, FORMAT_CHILD_FILES);
+    findings = (await allChildren(parts.map((part, index) => async () => {
+      const judged = await inChild(execute, repoRoot, part, `app check format ${String(index + 1)}/${String(parts.length)}`);
+      done += part.length;
+      onProgress?.(done);
+      return judged;
+    }))).flat();
+  } else {
+    const mine = prettier ?? loadPrettier(repoRoot);
     findings = [];
-    let done = 0;
     for (const batch of batches(list)) {
       findings.push(...await checkBatch({ repoRoot, files: batch, prettier: mine }));
       done += batch.length;
