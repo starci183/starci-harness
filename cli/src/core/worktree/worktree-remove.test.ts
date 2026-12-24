@@ -8,7 +8,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
 import { assertNotRemoving, releaseRemoveLock, removeLockFile, removeLockOf, takeRemoveLock } from "./remove-lock.js"
-import { findLinks, planRemoval, removeWorktree, unlinkLinks } from "./worktree-remove.js"
+import { WORKTREE_BORROWED, borrowersOf, findLinks, listWorktrees, planRemoval, removeWorktree, unlinkLinks } from "./worktree-remove.js"
 
 const link = (target: string, path: string): void => {
     symlinkSync(target, path, process.platform === "win32" ? "junction" : "dir")
@@ -83,6 +83,67 @@ void test("lane remove unlinks every junction, keeps every folder outside the wo
         assert.equal(existsSync(removeLockFile(world.locks, world.lane)), false)
     } finally {
         delete process.env.STARCI_LANES_DIR
+        cleanup(world)
+    }
+})
+
+/** A second worktree `borrower` whose `<folder>/node_modules` is a link into `target`. */
+const borrow = (world: Layout, target: string, folder: string, name = "node_modules"): { readonly tree: string; readonly path: string } => {
+    const tree = join(world.root, "borrower")
+    if (!existsSync(tree)) git(world.main, "worktree", "add", "-q", "-b", "lane/borrower", tree)
+    mkdirSync(join(tree, folder), { recursive: true })
+    link(target, join(tree, folder, name))
+    return { tree, path: join(tree, folder, name) }
+}
+
+void test("lane remove refuses a worktree another one links into, names both, and removes it once the link is gone", async () => {
+    const world = layout()
+    process.env.STARCI_LANES_DIR = world.locks
+    const { tree, path } = borrow(world, join(world.lane, "node_modules"), "packages/w")
+    try {
+        await assert.rejects(planRemoval(world.lane, world.root, true), (error: unknown) => error instanceof Refusal && error.code === WORKTREE_BORROWED
+            && error.message.includes(tree) && error.message.includes("packages/w/node_modules") && error.message.includes(world.lane))
+        // The way back is not blocked: the borrower itself may go, since nothing links into it.
+        assert.equal((await planRemoval(tree, world.root, true)).branch, "lane/borrower")
+        unlinkLinks(findLinks(tree))
+        const plan = await planRemoval(world.lane, world.root, false)
+        // A lane that links in after the plan is seen under the lock, before anything is unlinked.
+        link(join(world.lane, "node_modules"), path)
+        await assert.rejects(removeWorktree(plan, "x", () => undefined), (error: unknown) => error instanceof Refusal && error.code === WORKTREE_BORROWED)
+        assert.equal(existsSync(join(world.lane, "node_modules", "@scope", "pkg", "keep.txt")), true)
+        assert.equal(removeLockOf(world.lane), undefined)
+        unlinkLinks(findLinks(tree))
+        await removeWorktree(plan, "x", () => undefined)
+        assert.equal(existsSync(world.lane), false)
+    } finally {
+        if (existsSync(tree)) unlinkLinks(findLinks(tree))
+        cleanup(world)
+    }
+})
+
+void test("a link counts when it is live and leads into the worktree, in the root, a package or a side's app, a dist too; not when it is dead, deep, or its worktree is being removed", async () => {
+    const world = layout()
+    process.env.STARCI_LANES_DIR = world.locks
+    const target = join(world.lane, "node_modules")
+    const { tree } = borrow(world, target, ".")
+    try {
+        for (const [folder, name] of [["cli", "node_modules"], ["fe/apps/web", "node_modules"], ["packages/w", "dist"]] as const) borrow(world, target, folder, name)
+        // Elsewhere, deeper than a package lies, and dead.
+        borrow(world, world.outside, "packages/other")
+        borrow(world, target, "a/b/c/d")
+        borrow(world, join(world.lane, "gone"), "packages/dead")
+        // Through a link of a third folder: the end of the chain is what the removal takes.
+        const relay = join(world.root, "relay")
+        link(target, relay)
+        borrow(world, relay, "packages/chained")
+        const entries = await listWorktrees(world.main)
+        assert.deepEqual(borrowersOf(world.lane, entries).map((one) => one.relative).sort((left, right) => left.localeCompare(right)), ["cli/node_modules", "fe/apps/web/node_modules", "node_modules", "packages/chained/node_modules", "packages/w/dist"])
+        const lock = takeRemoveLock(tree, "borrower")
+        assert.deepEqual(borrowersOf(world.lane, entries), [])
+        releaseRemoveLock(lock)
+        unlinkLinks([{ path: relay, relative: "relay", target, directory: true, targetExists: true }])
+    } finally {
+        unlinkLinks(findLinks(tree))
         cleanup(world)
     }
 })

@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { Refusal } from "../../shared/errors.js"
 import { captureGitSync, isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
 import { isGeneratedContextsFile, laneTrees, liveContext, liveReasons } from "../dependencies/install-janitor.js"
 import type { LaneTree, LiveContext } from "../dependencies/install-janitor.js"
 import { loadSlotRules, releaseLaneSlots } from "../resources/slots.js"
 import type { SlotRules } from "../resources/slots.js"
-import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
+import { WORKTREE_BORROWED, planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import type { RemovePlan, Removed } from "../worktree/worktree-remove.js"
 
 /**
@@ -14,7 +15,7 @@ import type { RemovePlan, Removed } from "../worktree/worktree-remove.js"
  * (core/worktree/worktree-remove.ts: the removal lock, every link unlinked as a link, a lstat-checked delete) behind the install janitor's in-use guard
  * (core/dependencies/install-janitor.ts `liveReasons`, told the lane just landed): a removal lock, a slot of the lane, a git operation, a process working
  * inside the worktree, uncommitted work, commits after the landed sha keep it. A worktree kept only because a process works in it (the agent's own shell, a
- * shot's browser) or a slot of the moment holds it leaves the marker too, so the next `lane remove` or janitor run finishes it. The check-cache records under
+ * shot's browser), a slot of the moment or a link of another worktree into it holds it leaves the marker too, so the next `lane remove` or janitor run finishes it. The check-cache records under
  * `.starcistacks/cache/` and the generated contexts files (the next gate rewrites them) are no work and
  * are discarded with the worktree.
  *
@@ -88,7 +89,7 @@ export const transientCode = (error: unknown): string | undefined => {
 }
 
 /** The first line of an error, short enough for the one line printed. */
-const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/)[0] ?? "").slice(0, 300)
+const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/)[0] ?? "").slice(0, 600)
 
 /** Writes the marker of a worktree that could not be removed yet. */
 const leaveMarker = (dir: string, marker: CleanupMarker): string => {
@@ -141,6 +142,9 @@ const isCacheChange = (line: string): boolean => isCacheRecordPath(pathOf(line))
  */
 const isPassing = (reason: string): boolean => /^(?:pid \d+ |being removed by |lane \S+ holds |a git operation is under way|the process table could not be read)/u.test(reason)
 
+/** Another worktree still links into this one: that passes once its lane installs for itself or goes, so the marker stays for the next sweep. */
+const isBorrowed = (error: unknown): boolean => error instanceof Refusal && error.code === WORKTREE_BORROWED
+
 /**
  * The result of one removal attempt chain: removed, kept for a reason that stays until someone acts (`kept`), kept because the worktree is in use right now
  * (`held`: the next `lane remove` or janitor run finishes it), or busy past the retries.
@@ -166,6 +170,7 @@ const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly m
                 last = ""
                 break
             } catch (error) {
+                if (isBorrowed(error)) return { state: "held", reason: firstLine(error) }
                 const code = transientCode(error)
                 if (code === undefined) return { state: "kept", reason: firstLine(error) }
                 last = `${code} after ${String(tried)} attempt(s): ${firstLine(error)}`
@@ -176,7 +181,7 @@ const attempt = async (tree: LaneTree, given: { readonly dir: string; readonly m
         releaseLaneSlots(given.dir, given.rules, tree.lane, `land cleanup (pid ${String(process.pid)})`)
         return { state: "removed" }
     } catch (error) {
-        return { state: "kept", reason: firstLine(error) }
+        return { state: isBorrowed(error) ? "held" : "kept", reason: firstLine(error) }
     }
 }
 

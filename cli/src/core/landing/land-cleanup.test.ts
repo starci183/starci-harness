@@ -3,7 +3,7 @@
 // discarded; a busy host (EBUSY) is retried with backoff and then leaves a marker the janitor's sweep and `lane remove` consume, never an error.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -11,7 +11,7 @@ import type { LiveContext } from "../dependencies/install-janitor.js"
 import { cleanupLanded, clearMarkersOf, describeSweep, readMarkers, realCleanupDeps, sweepCleanupMarkers, sweepEarlierLandings, transientCode } from "./land-cleanup.js"
 import type { CleanupDeps } from "./land-cleanup.js"
 import type { SlotRules } from "../resources/slots.js"
-import { removeWorktree } from "../worktree/worktree-remove.js"
+import { findLinks, removeWorktree, unlinkLinks } from "../worktree/worktree-remove.js"
 
 // A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
 // shares `<state base>/core.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
@@ -268,6 +268,24 @@ void test("a shell of the caller standing in another lane's worktree keeps it, t
     const spared = deps(w.root, { live: async () => ({ ...(await quiet(w.root, shell)), spared: new Set([process.pid, 77]) }) })
     assert.match(String((await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, spared))[0]?.reason), /^pid 77 bash\.exe works there/)
     assert.ok(existsSync(w.tree))
+})
+
+void test("a worktree another lane links into is kept with that reason by the landing and by the sweep, and goes once the link is gone", async (t) => {
+    const w = world(t)
+    const borrower = join(w.root, "app-y")
+    git(w.main, "worktree", "add", "-q", "-b", "lane/y", borrower)
+    mkdirSync(join(borrower, "packages", "ui"), { recursive: true })
+    symlinkSync(join(w.tree, "node_modules"), join(borrower, "packages", "ui", "node_modules"), process.platform === "win32" ? "junction" : "dir")
+    const result = await cleanupLanded(landed(w), deps(w.root))
+    assert.equal(result.removed, false)
+    assert.match(result.line, /^kept: 1 other worktree\(s\) link into .+app-x: .+app-y \(packages\/ui\/node_modules\)\. .+; marked for the next lane remove or janitor run$/)
+    const swept = await sweepEarlierLandings({ root: borrower, dir: w.root }, deps(w.root))
+    assert.deepEqual(swept.map((one) => [one.lane, one.state]), [["x", "kept"]])
+    assert.match(swept[0]?.reason ?? "", /app-y \(packages\/ui\/node_modules\)/)
+    assert.ok(existsSync(join(w.tree, "node_modules", "pkg", "index.js")))
+    unlinkLinks(findLinks(borrower))
+    assert.deepEqual((await sweepEarlierLandings({ root: borrower, dir: w.root }, deps(w.root))).map((one) => one.state), ["removed"])
+    assert.deepEqual(readMarkers(w.root), [])
 })
 
 void test("the sweep of a landing passes over its own worktree, stops when its time is up, and a failure in it is no failure of the landing", async (t) => {
