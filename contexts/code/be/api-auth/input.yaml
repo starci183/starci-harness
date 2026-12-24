@@ -11,5 +11,9 @@ rows:
   - { when: a number, then: "`@Min` and `@Max`" }
   - when: a JSON scalar (`@Field(() => GraphqlJsonValue)`)
     then: "`@MaxJsonBytes(n)` of `platform/graphql`: it is one scalar on the wire, and the emitter refuses a collection bound"
+  - when: "the caller is not delivered with this server: a public protocol such as OAuth, or an installed program that may be newer"
+    then: "`@IgnoreUnknownFields()` of `platform/http-security` on the class: an unknown field is dropped, the named ones keep their bounds"
+  - when: a limit is chosen
+    then: "the most the domain or the sender can hand over, as a constant named for what it holds; the domain's own refusal then names a narrower limit"
 why: Input without a bound is the cheapest way to bring a service down.
 held: [ "input-bounded: R42" ]
