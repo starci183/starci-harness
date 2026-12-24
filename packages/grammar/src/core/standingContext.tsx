@@ -41,6 +41,12 @@ const StandingContext = createContext<Standing>(NOWHERE)
 
 export const useStanding = (): Standing => useContext(StandingContext)
 
+/** The attributes an icon tile stamps for where it stands: the step it marks and the notice it heads. Both of its faces (identity and status) stamp the same ones. */
+export const tileStanding = ({ step, slot }: Standing, markerHost: string | false): Readonly<Record<string, string>> => ({
+    ...(markerHost !== "stepper" || step === undefined ? {} : { "data-grammar-host-step-state": step.state, "data-grammar-host-step-mark": step.mark }),
+    ...(slot === "empty-mark" || slot === "all-clear-mark" || slot === "error-mark" ? { "data-grammar-slot": slot } : {}),
+})
+
 /** Adds `facts` to what stands around. A key given as `undefined` clears that fact for the subtree. */
 export const Stand = ({ children, ...facts }: Standing & { readonly children: ReactNode }) => {
     const around = useContext(StandingContext)

@@ -12,7 +12,7 @@ import { useMarkerHost } from "../../markerContext.js"
 import { useInDiagramChip } from "../../diagramChipContext.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { StepHostContext } from "../../stepHostContext.js"
-import { useStanding } from "../../standingContext.js"
+import { tileStanding, useStanding } from "../../standingContext.js"
 
 export type IconTileBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
 /** HeroUI's palette tones, and any tone the app declared in `GrammarToneRegistry`. */
@@ -287,7 +287,7 @@ const IdentityTile = ({
     const custom = useCustomTone(tone, SLOT_AND_BUILT_IN_TONES)
     const markerHost = useMarkerHost()
     const inDiagram = useInDiagramChip()
-    const { step: hostStep, slot: hostSlot } = useStanding()
+    const standing = useStanding()
     const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
     const number = step === undefined ? undefined : stepNumber(step)
     // A step tile is one image to a screen reader: its name, never the bare numeral (a loading tile is hidden, as every tile is).
@@ -306,8 +306,7 @@ const IdentityTile = ({
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
             data-size={number !== undefined ? stepSize : state === undefined ? size : size === "item" ? "item" : "row"}
             {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
-            {...(markerHost !== "stepper" || hostStep === undefined ? {} : { "data-grammar-host-step-state": hostStep.state, "data-grammar-host-step-mark": hostStep.mark })}
-            {...(hostSlot === "empty-mark" || hostSlot === "all-clear-mark" || hostSlot === "error-mark" ? { "data-grammar-slot": hostSlot } : {})}
+            {...tileStanding(standing, markerHost)}
             {...(inDiagram ? { "data-grammar-in-diagram": "" } : {})}
             data-artwork={showsArtwork ? "true" : "false"}
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}

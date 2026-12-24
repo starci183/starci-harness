@@ -3,6 +3,7 @@
 import type { ComponentType, ReactNode, SVGProps } from "react"
 import { TablerCheck, TablerCircleCheck, TablerCircleX, TablerX } from "./leaf/Icon/tabler.js"
 import { useMarkerHost } from "./markerContext.js"
+import { tileStanding, useStanding } from "./standingContext.js"
 
 /**
  * The state of one step, run or node (0.55.0, the status-mark rule, owner "chốt"). One closed set for every status mark in Grammar:
@@ -98,6 +99,7 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
     readonly label?: string | undefined
 }): ReactNode => {
     const markerHost = useMarkerHost()
+    const standing = useStanding()
     return (
         <span
             {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
@@ -112,6 +114,7 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
             {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
             {...(state === undefined ? {} : { "data-grammar-mark-state": state })}
             data-grammar-mark-subject={hasSubject ? "true" : "false"}
+            {...tileStanding(standing, markerHost)}
             data-contract="OVERFLOW-2 A11Y-2"
         >
             {children}
