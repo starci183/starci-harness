@@ -18,17 +18,6 @@
         --offset-pop-field-ring: var(--danger);
     }
 
-    /*
-     * The raw critical is a FILL (3.57:1 as text on the canvas), so every place the vendor or Common
-     * paints the danger colour as TEXT reads the ink-mixed error colour instead: HeroUI field errors
-     * and error messages, invalid labels and their required mark, invalid date and time segments,
-     * danger list and menu options, and Common's required mark, field error, over-limit count and
-     * negative menu item. Re-declaring `--danger` on those elements reroutes each vendor rule.
-     */
-    .grammar-common-root[data-grammar-family="offset-pop"] :is(.field-error, .error-message, .label, .date-input-group__segment, .list-box-item--danger, .menu-item--danger, .starci-core-field-required, .starci-core-field-error, .starci-core-field-count, .starci-core-menu-item, .starci-core-step-marker) {
-        --danger: var(--offset-pop-error);
-    }
-
     /* --- The field box: ink outline, surface paint, control radius --- */
     /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"],
@@ -105,7 +94,7 @@
      * Select and ComboBox options are interactive rows: the vendor moves focus onto the option under
      * the pointer, so `data-focused` is the hover wash too, and a keyboard-focused option adds the
      * family ring on its own edge. The selected option is the pink soft fill with the pink leading
-     * edge and the text-safe accent label, the same selected row a ListBox draws.
+     * edge and the accent-soft ink on that soft ground, the same selected row a ListBox draws.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option] {
         transition: background-color var(--offset-pop-transition);
@@ -154,11 +143,11 @@
     /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-error],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-error {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field-count][data-grammar-invalid="true"] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"],
@@ -304,7 +293,7 @@
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Fieldset"][data-grammar-invalid="true"] [data-grammar-field-error] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
     }
     @media (forced-colors: active) {

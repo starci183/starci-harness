@@ -26,7 +26,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-meta { color: var(--muted); font-size: var(--grammar-type-caption-size); line-height: var(--grammar-type-caption-line); font-variant-numeric: tabular-nums; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-description { color: var(--muted); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); overflow-wrap: anywhere; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--grammar-text-sm); font-weight: var(--grammar-weight-black); line-height: var(--grammar-leading-sm); }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state[data-grammar-step-state="error"] { color: var(--offset-pop-error); }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-state[data-grammar-step-state="error"] { color: var(--danger); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn { display: block; transform-origin: 50% 100%; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn[data-grammar-pawn-pose="fall"] .starci-op-art { transform: rotate(24deg); transform-origin: 50% 85%; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn[data-grammar-pawn-pose="run"] .starci-op-art { transform-origin: 50% 92%; animation: offset-pop-hop var(--offset-pop-act) var(--grammar-loop-easing) infinite; }

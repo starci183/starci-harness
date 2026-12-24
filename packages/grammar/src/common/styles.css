@@ -6381,6 +6381,7 @@
     /* Straddling a border or wire (EdgeSlotContext, A14-02): InlineStatus owns its surface mask and 1px tone border. */
     .starci-core-inline-status[data-grammar-on-edge="true"] {
         box-sizing: border-box;
+        --starci-core-soft-ink: initial;
         block-size: 1.125rem;
         padding-inline: var(--grammar-inline-gap);
     }
@@ -6943,6 +6944,13 @@
         box-sizing: border-box;
         block-size: 1.25rem;
     }
+
+    /*
+     * A filled chip is a ground with its own ink (soft pair, or the solid pair where a family fills it): a status in it reads that ink (`--starci-core-soft-ink`).
+     * A neutral chip is a neutral ground, so a tone keeps its own colour; a muted chip paints nothing and keeps what is around it.
+     */
+    [data-component="Badge"][data-tier="leaf"]:not([data-tone="muted"]) { --starci-core-soft-ink: currentcolor; }
+    [data-component="Badge"][data-tier="leaf"][data-tone="neutral"] { --starci-core-soft-ink: initial; }
 
     .starci-core-badge-muted {
         display: inline-flex;
@@ -9877,10 +9885,10 @@
     .starci-core-inline-status[data-tone="danger"]{ color: var(--starci-core-soft-ink, var(--danger)) !important;
     }
 
-    .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="pink"]{ color: var(--starci-core-soft-ink, var(--grammar-pink-soft-foreground)) !important;
     }
 
-    .starci-core-inline-status[data-tone="neutral"]{ color: var(--default-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="neutral"]{ color: var(--starci-core-soft-ink, var(--default-soft-foreground)) !important;
     }
 
     :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code) .starci-core-inline-status,

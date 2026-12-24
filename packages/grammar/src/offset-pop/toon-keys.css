@@ -962,7 +962,7 @@
         overflow: visible !important;
         border-color: transparent !important;
         background: transparent !important;
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
         box-shadow: none !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"][data-chosen="true"]:not(:disabled) {
@@ -1048,11 +1048,6 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="warning"]:not([data-kind="count"]) {
         background: var(--warning) !important;
         color: var(--warning-foreground) !important;
-    }
-    /* These two grounds stay bright in dark, where a status in the badge would keep the pale words of the soft pair: it takes the badge's ink. */
-    /* @grammar-owner: InlineStatus */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-inline-status[data-grammar-in-chip="badge"]:is([data-grammar-chip-tone="success"], [data-grammar-chip-tone="warning"])[data-grammar-chip-tone][data-grammar-chip-tone] {
-        color: inherit !important;
     }
     /* @grammar-owner: Badge */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
