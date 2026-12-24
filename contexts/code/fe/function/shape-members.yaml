@@ -8,4 +8,4 @@ rows:
   - { when: the unit, then: "also one skeleton story with every slot loading (`parameters: { dna: { pair, phase: \"loading\" } }`, the pair the DNA gate compares)" }
   - { when: "a standard state of a leaf or control (default, filled, disabled, invalid, loading)", then: "the grammar's to render (`ui/use`), not a shape" }
 why: A member nobody enumerated is a screen nobody drew, and it surfaces first in production.
-held: ["exhaustive-shape-switch: R92", "shape-has-story: R92"]
+held: ["exhaustive-shape-switch: R92", "review: one story per member"]

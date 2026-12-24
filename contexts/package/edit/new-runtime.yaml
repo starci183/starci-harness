@@ -1,5 +1,0 @@
-ask: Where does a new product-agnostic runtime concept that apps share first appear?
-answer: >-
-  In the harness as `@starci/<name>` in `packages/<name>`, with its own `node:test` specs, exact stack pins and a thin glue module in each app that
-  parses settings and registers the module. It never starts as boilerplate inside one app and is never duplicated across app repositories.
-held: ["CONTRIB-22"]

@@ -1,7 +1,7 @@
 ask: How is a spec against a live provider run?
 answer: >-
   Its `useSandbox` declares string-literal key names (inline or in a `const` of the spec or a relative module), and only
-  that run's environment gets them from the app's custody (`.starcistacks/<env>/<stack>` sealed members). Agents run it
+  that run's environment gets them from the app's custody (`.starcistacks/<env>/<stack>` sealed members). An agent runs it only
   with `starci test live <spec...>`.
 rows:
   - { when: a key is missing, then: "seal it with `starci app secret set <env> <member> <KEY> --from-host <KEY>`, never write it in a file or the spec; report it by name without its value" }

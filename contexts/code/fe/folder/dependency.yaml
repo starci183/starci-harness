@@ -5,4 +5,4 @@ answer: >-
   version of `stack/pins.yaml` across the root and workspace manifests.
 why: Two versions of one library in one bundle give one component two behaviours, and an undeclared dependency is a second library for one concern.
 held: ["fe-stack-import: R244", "`fe-stack-allowlist`: R288", "review: the pins"]
-see: [package/version-raise]
+see: [package/stack/version-raise]
