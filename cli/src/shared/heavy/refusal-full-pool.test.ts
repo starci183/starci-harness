@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
+import { processStartMs } from "../process-start.js"
 import { heavySlots } from "./pool.js"
 import { withCore } from "../state/store.js"
 
@@ -27,7 +28,7 @@ for (const words of REFUSED) {
         writeFileSync(join(app, "package.json"), JSON.stringify({ name: "app", version: "1.0.0" }))
         process.env.STARCI_LOCAL_ROOT = root
         heavySlots()
-        withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, weight, state, at) VALUES ('holder', ?, 'build', 'holds it all', '/elsewhere', 100000000, 'running', ?)").run(process.pid, new Date().toISOString()))
+        withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, pid_start, kind, label, cwd, state, at, root_id, priority, weight, page_mb) VALUES ('holder', ?, ?, 'build', 'holds it all', '/elsewhere', 'running', ?, 'holder', 0, 100000000, 0)").run(process.pid, new Date(processStartMs(process.pid) ?? 0).toISOString(), new Date().toISOString()))
         const env = { ...process.env, CI: undefined, STARCI_LOCAL_ROOT: root, STARCI_LANE: "refusal" }
         const ran = spawnSync(process.execPath, [CLI, "--json", ...words], { cwd: app, env, encoding: "utf8", timeout: 60_000 })
         const answer = JSON.parse(ran.stdout) as { ok?: boolean; code?: string }

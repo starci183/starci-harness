@@ -45,7 +45,7 @@ test('every secret action but init names its environment with --env; a positiona
   const audit = await run(['secret', 'audit', '--env', 'dev/app'], { cwd: root, env });
   assert.notEqual(audit.code, 2, audit.err);
   assert.equal((await run(['secret', 'audit'], { cwd: root, env })).code, audit.code, 'audit takes --env optionally');
-  for (const action of ['set', 'get', 'unset', 'rename', 'remove', 'materialize', 'list', 'verify', 'recipients', 'migrate', 'split', 'server-key']) {
+  for (const action of ['set', 'get', 'unset', 'rename', 'remove', 'materialize', 'list', 'verify', 'recipients', 'split', 'server-key']) {
     const bare = await run(['secret', action], { cwd: root, env });
     assert.equal(bare.code, 2, action);
     assert.match(bare.err, new RegExp(`usage: starci app secret ${action} --env <env>`, 'u'), action);

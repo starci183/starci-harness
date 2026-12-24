@@ -205,7 +205,7 @@ export function planUnitsMigration(root: string, options: MigrateOptions = {}): 
   const githubEnvironments = environmentRenames(doc, map);
   const notes = olds.length ? [
     `rewrite the summary of each new stacks: entry (${stacks.filter((stack) => !declared.has(stack)).join(', ') || 'none'}) to say what the stack runs`,
-    'run starci app sync to render the managed workflows (k3s-deploy.yml, stack-deploy.yml, ci.yml, images.yml) with the environment and stack inputs',
+    'edit the managed workflows (k3s-deploy.yml, stack-deploy.yml, ci.yml, images.yml) to what starci app check prints for the environment and stack inputs',
     ...githubEnvironments.filter((rename) => rename.secrets.length).map((rename) => `create the GitHub Environment ${rename.to} (deployment refs v* tags, the same reviewers as ${rename.from}) and set again by name: secrets ${rename.secrets.join(', ')}${rename.vars.length ? `; variables ${rename.vars.join(', ')}` : ''}; then delete ${rename.from}`),
     ...githubEnvironments.filter((rename) => !rename.secrets.length).map((rename) => `rename the ${rename.from} to the repository variable ${rename.to}`),
     'delete the stale decrypted copies under %LOCALAPPDATA%/StarCi/secrets/<project>/<old>/ (they are made again under <env>/<stack>/ on the next open)',

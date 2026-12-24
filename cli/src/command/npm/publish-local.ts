@@ -20,6 +20,7 @@ import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "..
 import { buildPackage, parseManifest, tail } from "../../core/deps/packages.js"
 import { judgePeerLine } from "../../core/deps/peer-line.js"
 import type { ListedLine, PeerLineVerdict } from "../../core/deps/peer-line.js"
+import { assertCliLoads, CLI_DIR } from "../../core/deps/pack-loads.js"
 import { packStamped, sourceDigest } from "../../core/deps/pack-stamped.js"
 import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../core/deps/publish-pins.js"
 
@@ -55,8 +56,6 @@ interface PublishLocalData {
     /** The peer line of the publish (`judgePeerLine`): refused lines stop `--execute`; empty while the registry is down. */
     readonly peerLine: PeerLineVerdict
 }
-
-const CLI_DIR = "cli"
 
 const shippable = (pkg: WorkspacePackage): boolean => !pkg.private && (pkg.relativeDir.startsWith("packages/") || pkg.relativeDir === CLI_DIR)
 
@@ -134,7 +133,7 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
 }
 
 /**
- * The one publish of a packed tarball to the local registry, under the `local` tag and a build slot, read back before it counts: both
+ * The one publish of a packed tarball to the local registry, under the `local` tag, read back before it counts: both
  * `starci npm publish-local` (publishOne) and the dev line (publish-dev.ts) publish through it, so the command and its confirmation live once.
  */
 export const publishLocalTarball = async (given: { readonly tarball: string; readonly dir: string; readonly name: string; readonly version: string; readonly port: number; readonly npmrc: string; readonly scratch: string }): Promise<void> => {
@@ -153,6 +152,7 @@ const publishOne = async (given: { readonly pkg: WorkspacePackage; readonly root
         judgeVersion(row.package, row.version, await sourceDigest(root, pkg.relativeDir), row.served)
         // The copy pins its siblings as the batch publishes them (publish-pins.ts): an exact pin moves, a range a release satisfies stays.
         const local = await packStamped({ pkg, root, scratch, name: `${row.version}.tgz`, edit: (text) => pinnedManifest(text, undefined, row.pinned, false), entries: pinDataEdit(() => row.dataPinned ?? new Map<string, string>(), false) })
+        if (row.dir === CLI_DIR) await assertCliLoads({ tarball: local, name: row.package, dir: pkg.dir, registry: registryFlags(port) })
         if ((await registryVersions(row.package, port, scratch)).includes(row.version)) {
             const removed = await captureNpm(["unpublish", `${row.package}@${row.version}`, "--force", "--userconfig", npmrc, ...registryFlags(port)], scratch)
             if (removed.exitCode !== 0) throw stepFailed(`npm unpublish of ${row.package}@${row.version} from ${registryUrl(port)}`, removed)

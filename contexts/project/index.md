@@ -12,9 +12,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [authority/branch.md](../authority/branch.md) · 2 KB — Every edit on any branch or worktree, by any role, is code, then at most one fast check of what it touched, then a commit and a hand-off.
   - sections: What a branch runs · What a branch never runs
 - [authority/ci.md](../authority/ci.md) · 2 KB — CI is the critic.
-- [authority/lanes.md](../authority/lanes.md) · 37 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
-  - sections: The lane's name and its folder · Slots · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
-- [authority/packages.md](../authority/packages.md) · 11 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
+- [authority/lanes.md](../authority/lanes.md) · 33 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
+  - sections: The lane's name and its folder · Locks · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
+- [authority/packages.md](../authority/packages.md) · 12 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
   - sections: The local registry: an urgent package change is used at once · Grammar edits are content only
 - [authority/wave.md](../authority/wave.md) · 1 KB — A wave is one scoped round on the merged tree before a push.
   - sections: The scope decision comes first · Reuse and repair
@@ -195,9 +195,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 7 KB
 - [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
-- [harness/run-ledger.md](../harness/run-ledger.md) · 9 KB — Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in `core.sqlite`, written before its ...
+- [harness/run-ledger.md](../harness/run-ledger.md) · 10 KB — Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in the host store, `<runtime>/host-<8 ...
   - sections: Nothing of a run reaches a public page · Columns · States · Is a running row true · Queries · The log · How long they stay
-- [harness/state.md](../harness/state.md) · 5 KB — The harness stores policy, configuration and runtime state in separate directories.
+- [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes

@@ -29,20 +29,19 @@ const HEAVY_TOOL = /["'`/](?:npm|npx|tsc|eslint|jest|vitest|playwright|next|webp
 const CONTAINER = /^\w+\(\s*(?:"docker"|dockerBin\(\)),\s*(?:\[\s*"(?:build|buildx|run|compose)"|args\b)/u
 
 /** The runners, the one door, what its specs stand on, and the specs whose samples are such starts. */
-const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "command/check/heavy-sites.test.ts", "command/check/structure-lint.test.ts"])
+const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "shared/host-reader.test.ts", "command/check/heavy-sites.test.ts", "command/check/structure-lint.test.ts"])
 
 /** A tool its call names outright; docker only with a subcommand named beside it. */
 const NAMED_TOOL = /^\w+\(\s*(?:"(?!docker")[\w.-]+"|(?:"docker"|dockerBin\(\)),\s*\[\s*"[\w-]+")/u
 
 /** Another process of this CLI, or of an app's own: it queues its heavy work itself, so what starts it takes nothing. */
-const STARCI = /^\w+\(\s*\[?\s*process\.execPath,\s*\[?\s*(?:\.{0,3}appCli\(|MAIN\b|mainScript\(\)|process\.argv\[1\]|join\([^)]*"main\.js"\))/u
+const STARCI = /^\w+\(\s*(?:\[\s*)?process\.execPath,\s*(?:\[\s*)?(?:\.{0,3}appCli\(|MAIN\b|mainScript\(\)|process\.argv\[1\]|join\([^)]*"main\.js"\))/u
 
 /** The starts whose tool or arguments their text does not name, each judged by hand: `file tool` to why it is no heavy work. */
 const LIGHT: Readonly<Record<string, string>> = {
-    "shared/peak-rss.ts shell": "asks the OS for the process table",
+    "shared/host-reader.ts shell()": "asks the OS for the process table and the free commit; the pool itself waits for it",
     "shared/process-start.ts shell": "asks the OS when a process started",
-    "shared/process-table.ts shell": "asks the OS for the process table",
-    "shared/heavy/host.ts commitShell()": "asks the OS for the free commit; the pool itself waits for it",
+    "shared/process-table.ts shell": "asks the OS when processes started",
     "core/host/load.ts typeperf": "reads one performance counter",
     "core/worktree/reap.ts taskkill": "ends processes",
     "core/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
@@ -57,10 +56,11 @@ const LIGHT: Readonly<Record<string, string>> = {
     "core/lane/gate.ts command.file": "a lane's gate: a process of this CLI, which queues its heavy work itself",
     "core/lane/gate.ts pushCommand.file": "git, or a process of this CLI",
     "core/lane/batch.ts process.execPath": "a lane's gate: a process of this CLI, which queues its heavy work itself",
+    "core/deps/pack-loads.ts process.execPath": "loads the modules of a packed CLI once and does no work of theirs",
     "core/dev/stack-stop.ts process.execPath": "asks an app's own CLI what of its stack runs",
     "core/app/hfs.ts process.execPath": "this same `app check` with its own heap: the second process books itself",
     "command/docker/docker.ts dockerBin()": "a read, or the `down` that gives memory back: outsidePool refuses every other word",
-    "core/slot/run.ts tool === \"node\" ? process.execPath : tool": "a command under a launch slot that names no heavy program (directWorkload); one that does goes through the door",
+    "core/lane/run-argv.ts tool === \"node\" ? process.execPath : tool": "a command that names no heavy program (directWorkload); one that does goes through the door",
 }
 
 /** The first argument of a call, as written. */

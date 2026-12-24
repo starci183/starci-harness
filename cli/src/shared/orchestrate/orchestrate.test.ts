@@ -1,13 +1,14 @@
 // orchestrate(): which steps run when, what each comes to, and what the ledger keeps, over fake commands on a clock that only moves when all of them wait.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 import { pathToFileURL } from "node:url"
 import { setFlagsFromString } from "node:v8"
 import { runInNewContext } from "node:vm"
 import { UsageError } from "../errors.js"
-import { coordinateOn, runOn } from "../heavy/index.js"
+import { coordinateOn, recordPlan, runOn } from "../heavy/index.js"
 import type { Coordination } from "../heavy/index.js"
 import { doorOn, ownStore, steadyMachine, virtualHost } from "../heavy/virtual-host-fixture.js"
 import { withCore } from "../state/store.js"
@@ -49,6 +50,7 @@ const fixture = (fakes: Readonly<Record<string, Fake>>) => {
         orchestrateOn(
             {
                 nowMs: host.machine.nowMs,
+                planned: () => undefined,
                 coordinate: async (asked, work) => {
                     rows.push(asked)
                     const value = await work()
@@ -196,7 +198,7 @@ void test("what a step answered is the judge's alone: nothing keeps it once the 
         }
         return { ok: kept.deref() === undefined }
     }
-    const results = await orchestrateOn({ nowMs: Date.now, coordinate: (_asked, work) => work() }, [judge("reads", letsGo)], { call: large, label: "spec memory", cwd: store.dir })
+    const results = await orchestrateOn({ nowMs: Date.now, planned: () => undefined, coordinate: (_asked, work) => work() }, [judge("reads", letsGo)], { call: large, label: "spec memory", cwd: store.dir })
     assert.deepEqual([statesOf(results), results[0]?.output], [["reads passed"], { ok: true }])
 })
 
@@ -236,7 +238,7 @@ void test("a cycle or an unknown command inside more is refused before any of it
 
 const machine = steadyMachine()
 const door = doorOn(machine)
-const live = { nowMs: Date.now, coordinate: <T>(asked: Coordination, work: () => Promise<T>): Promise<T> => coordinateOn(door, asked, work) }
+const live = { nowMs: Date.now, planned: recordPlan, coordinate: <T>(asked: Coordination, work: () => Promise<T>): Promise<T> => coordinateOn(door, asked, work) }
 const rowsOf = (label: string): Record<string, unknown>[] => withCore((db) => db.prepare("SELECT * FROM runs WHERE label = ? ORDER BY rowid").all(label))
 const callHeavy: CallCommand = (one) => async () => {
     const ran = await runOn(door, { kind: "install", label: one.id, cwd: store.dir, argv: [process.execPath, "-e", one.args.join(" ")] })
@@ -262,6 +264,13 @@ void test("one coordinator row is the parent of every run, those of a judge too,
     assert.deepEqual([nested?.mode, nested?.parent_id], ["coordinator", outer?.id])
     assert.deepEqual(["plain child", "judged child", "deep child"].map((label) => rowsOf(label).map((row) => [row.parent_id, row.state])), [[[outer?.id, "passed"]], [[outer?.id, "failed"]], [[nested?.id, "passed"]]])
     assert.equal(rowsOf("plain child")[0]?.id, results[0]?.runId)
+    const plansOf = (row: Record<string, unknown> | undefined): unknown[] =>
+        readFileSync(String(row?.log_path), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { readonly type: string; readonly steps?: unknown }).filter((line) => line.type === "plan").map((line) => line.steps)
+    assert.deepEqual(plansOf(outer), [
+        [{ id: "plain child", label: "node console.log('plain')" }, { id: "j", label: "j", kind: "judge" }, { id: "n", label: "nested" }],
+        [{ id: "judged child", label: "node process.exit(3)" }],
+    ], "its log names the steps before they start, those of a judge once it asks")
+    assert.deepEqual(plansOf(nested), [[{ id: "deep child", label: "node console.log('deep')" }]])
 })
 
 void test("Ctrl+C ends every child, starts nothing more and leaves no row running", () => {
@@ -280,7 +289,7 @@ void test("Ctrl+C ends every child, starts nothing more and leaves no row runnin
             const ran = await runOn(door, { kind: "install", label: one.id, cwd, argv: [process.execPath, "-e", tree], onOutput: seen, onSpawn: (pid) => pids.unshift(pid) })
             return { state: ran.state, runId: ran.id, output: null, reason: ran.reason }
         }
-        const host = { nowMs: Date.now, coordinate: (asked, work) => coordinateOn(door, asked, work) }
+        const host = { nowMs: Date.now, planned: () => undefined, coordinate: (asked, work) => coordinateOn(door, asked, work) }
         const steps = [{ id: "held", command: "x", args: [] }, { id: "queued", command: "x", args: [] }, { id: "waiting", command: "x", args: [], after: ["held"] }]
         const gone = (pid) => { try { process.kill(pid, 0); return false } catch { return true } }
         try {

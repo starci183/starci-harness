@@ -5,9 +5,13 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, runOn } from "../../shared/heavy/index.js"
+import { doorOn, ownStore, steadyMachine } from "../../shared/heavy/virtual-host-fixture.js"
 import { buildInfoFor, typecheckArgs } from "./scope.js"
 
+const store = ownStore("starci-incremental-store-")
+test.after(store.remove)
+const door = doorOn(steadyMachine())
 const tsc = join(createRequire(import.meta.url).resolve("typescript/package.json"), "..", "bin", "tsc")
 
 const program = (): { readonly dir: string; readonly run: () => Promise<{ readonly code: number | null; readonly out: string }>; readonly info: string } => {
@@ -18,7 +22,7 @@ const program = (): { readonly dir: string; readonly run: () => Promise<{ readon
     writeFileSync(join(dir, "src", "b.ts"), "import { a } from \"./a.js\"\nexport const b: number = a + 1\n")
     const info = join(dir, "..", `${String(Date.now())}-${String(Math.random()).slice(2)}.tsbuildinfo`)
     const run = async (): Promise<{ readonly code: number | null; readonly out: string }> => {
-        const result = asToolRun(await runHeavy({ kind: "tsc", label: "typecheck-incremental spec", cwd: dir, argv: [process.execPath, tsc, ...typecheckArgs("tsconfig.json", info, ["--pretty", "false"])] }))
+        const result = asToolRun(await runOn(door, { kind: "tsc", label: "typecheck-incremental spec", cwd: dir, argv: [process.execPath, tsc, ...typecheckArgs("tsconfig.json", info, ["--pretty", "false"])] }))
         return { code: result.exitCode, out: `${result.stdout}${result.stderr}` }
     }
     return { dir, run, info }

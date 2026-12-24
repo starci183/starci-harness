@@ -37,8 +37,8 @@ export interface TempReapOptions {
     /** Minimum age in minutes before an entry is eligible (default: 60). */
     readonly ageMinutes?: number | undefined
     /** Slot root holding `_runs/*.json` whose active `cwd` entries must be skipped. */
-    readonly slotRoot?: string | undefined
-    /** Extra active working directories to protect (in addition to `<slotRoot>/_runs/*.json`). */
+    readonly lanesRoot?: string | undefined
+    /** Extra active working directories to protect (in addition to `<lanesRoot>/_runs/*.json`). */
     readonly activeCwds?: readonly string[] | undefined
     /** Current epoch ms (default: `Date.now()`). */
     readonly nowMs?: number | undefined
@@ -119,7 +119,7 @@ export const unlinkSafeTree = (targetPath: string): void => {
 
 /**
  * Scans `tempDir` for stale harness/test scratch entries older than `ageMinutes`, skipping any entry
- * matching or containing an active run's `cwd` from `<slotRoot>/_runs/*.json`.
+ * matching or containing an active run's `cwd` from `<lanesRoot>/_runs/*.json`.
  * In dry-run mode (`execute: false`), reports candidates without deleting.
  * With `execute: true`, deletes each candidate via `unlinkSafeTree` and counts locked/busy errors in `skippedLocked`.
  */
@@ -129,7 +129,7 @@ export const reapTemp = (options: TempReapOptions): TempReapReport => {
     const nowMs = options.nowMs ?? Date.now()
     const cutoffMs = ageMinutes * 60_000
     const activeKeys = [
-        ...(options.slotRoot === undefined ? [] : readRuns(options.slotRoot).map((run) => run.cwd)),
+        ...(options.lanesRoot === undefined ? [] : readRuns(options.lanesRoot).map((run) => run.cwd)),
         ...(options.activeCwds ?? []),
     ].map(normalizePath)
 

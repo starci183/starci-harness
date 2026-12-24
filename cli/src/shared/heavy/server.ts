@@ -1,10 +1,10 @@
-import { treeSample } from "../peak-rss.js"
+import { treeOf, treeSample } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
 import type { HostProcess } from "../process-table.js"
 import { waited } from "../output.js"
 
 /**
- * The booking of a server that runs under a heavy slot (`slot run shoot -- npx next dev`): a server does not end, so the estimate it was admitted with
+ * The booking of a server (`starci npm exec -- next dev`): a server does not end, so the estimate it was admitted with
  * would be held for as long as it runs, however little it takes. Once it is up it books what its process tree takes now, with a margin, read again and
  * again: less when it is idle, more when it grows. The same reading says when it last did any work, so `host load` can name a server nobody uses.
  */
@@ -60,16 +60,9 @@ export const serverBooking = (admitted: { readonly weight: number; readonly page
 /** The CPU time of the process tree of `root`, by process; null on a host whose table carries none. */
 const treeCpu = (root: number, rows: readonly HostProcess[]): ReadonlyMap<number, number> | null => {
     const found = new Map<number, number>()
-    const wanted = new Set([root])
-    for (let grown = true; grown;) {
-        grown = false
-        for (const row of rows) {
-            if (found.has(row.pid) || !(wanted.has(row.pid) || wanted.has(row.ppid))) continue
-            if (row.cpuMs === null) return null
-            wanted.add(row.pid)
-            found.set(row.pid, row.cpuMs)
-            grown = true
-        }
+    for (const row of treeOf(root, rows)) {
+        if (row.cpuMs === null) return null
+        found.set(row.pid, row.cpuMs)
     }
     return found
 }
@@ -110,10 +103,10 @@ export const followServer = (pid: number, rules: ServerRules, seen: (reading: Se
     }
 }
 
-/** The line that names a server under a slot nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
+/** The line that names a server nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
 export const idleServer = (row: { readonly workedAt: string | null; readonly label: string; readonly pid: number; readonly weight: number; readonly cwd: string }, idleMinutes: number | undefined, nowMs: number): string | undefined => {
     if (row.workedAt === null || idleMinutes === undefined) return undefined
     const seconds = Math.round((nowMs - Date.parse(row.workedAt)) / 1000)
     if (seconds < idleMinutes * 60) return undefined
-    return `idle server: ${row.label} (pid ${String(row.pid)}, ${row.cwd}) served nothing for ${waited(seconds)} and holds ${String(row.weight)} MiB and its slot; its lane can stop it`
+    return `idle server: ${row.label} (pid ${String(row.pid)}, ${row.cwd}) served nothing for ${waited(seconds)} and holds ${String(row.weight)} MiB; its lane can stop it`
 }

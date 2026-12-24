@@ -23,7 +23,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    `dev` commit a landing pushed is green, the dev CI watcher (`lane ci-watch`, started by every landing) runs `starci app auto-release --sha <that
    commit> --execute` on this machine: a `dev` that moved past the commit waits for the CI of its newer tip; else, under the app's release lock
    (`<lanes>/_app-release-<repo>.lock`, one release of an app at a time), a worktree at `dev`'s tip, installed and prepared as a lane is, runs under a
-   gate slot the two steps an app session ran by hand with the app's own pinned CLI, `starci app check --release --execute` (the cache warm round,
+   gate lock the two steps an app session ran by hand with the app's own pinned CLI, `starci app check --release --execute` (the cache warm round,
    every row of the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through
    the managed pre-push hook, never forced, never `--no-verify`). Its tag CI then builds the images and deploys every `deploy.auto` environment. A red
    step refuses `APP_RELEASE_AUTO_RED`, pushes nothing past itself and is recorded under `<lanes>/_land-status/_release/`, which the owner's channel
@@ -47,8 +47,8 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
 
 ## PROJECT-BRANCH-2 A lane lands on `dev` itself: one squashed commit, right after its gate
 
-1. A lane merges `origin/dev` into its branch and runs its own gate until it is green: `starci lane gate --push --land` runs it under the
-   machine-wide slots ([authority/lanes.md](../authority/lanes.md)) and pushes the lane's branch (the app's `app push`, whose pre-push hook runs
+1. A lane merges `origin/dev` into its branch and runs its own gate until it is green: `starci lane gate --push --land` runs it under
+   the lane's gate lock ([authority/lanes.md](../authority/lanes.md)) and pushes the lane's branch (the app's `app push`, whose pre-push hook runs
    the fast level once; a hook cannot add a commit to the push under way, so the check cache records its run wrote stay in the lane's tree).
 2. Green and pushed, the lane lands at once. Under the repository's dev lock (`<lanes>/_dev-push.lock`; the harness's `_dev-push-harness.lock`),
    it first commits the check cache records the gate's runs left in the lane's tree (`chore(cache): check records (lane gate)`, `commitCacheRecords`
@@ -129,7 +129,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
      typecheck, bundles, lint, test) reuses a green record of the harness check cache whose key the tree computes now and runs only what changed; the
      records the gate writes are committed with the lane before its push ([harness/check-cache.md](../harness/check-cache.md));
    - the push of the squashed commit is `git push origin <sha>:dev` (there is no app hook);
-   - one lanes folder serves every repository of the machine (its slots bound the machine), and each repository has its own dev lock (the harness's
+   - one lanes folder serves every repository of the machine (one pool of memory serves the machine), and each repository has its own dev lock (the harness's
      `_dev-push-harness.lock`).
 3. After each landing that changed a published package, `lane gate --land` publishes the **dev line** to the
    local registry (`starci npm publish-dev --execute`, also run by hand, dry until `--execute`, idempotent): every package changed since the last dev

@@ -57,8 +57,8 @@ Act on the local host through CLI primitives first; fall back to `starci os exec
 | Orphan harness runs holding RAM or locks | `starci ops reap [--execute]` (stops recorded runs whose launcher is gone past `reap.graceMinutes`, logged in `<lanes>/_reap.log`) |
 | Down host stack services (SonarQube, registry, embeddings) | `starci host status [--stack starci]`, `starci host up [--stack starci]`, or `starci host up --host local --execute` |
 | Service health or embedding parity check | `starci host doctor [--host <name>]` (pure read-only probe, default `local`) |
-| Dead or stuck lane or heavy slots | `starci slot list`, `starci slot release <kind\|all> --stale`, `starci slot kill <kind> <n> --execute` (last resort) |
-| High host memory or heavy-command queue | `starci host load` (slots, disk/commit floors, queue, top memory holders) |
+| A heavy command or a lock's holder that must stop | `starci lane kill <id> --execute` (last resort; a waiting command names the id, and rows of dead processes are dropped by every start) |
+| High host memory or heavy-command queue | `starci host load` (what runs, disk/commit floors, queue, top memory holders) |
 | Unhandled local OS operation (no primitive fits) | `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>]` (dry run first, then `--execute` with owner OK; repeated scripts are promoted to a CLI primitive in a lane) |
 
 - **`starci os exec`** (`--script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`, `roles: ["owner"]`) is the
@@ -110,13 +110,13 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-The installation reads private overrides in `.config/{heavy,slots,retention}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
+The installation reads private overrides in `.config/{heavy,slots}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
 Lists replace their defaults. Invalid settings refuse the first load. A waiting command keeps its last valid rules while a reload fails. Keep a value in one file only.
 
 `.config/heavy.yaml` holds the limits of heavy work ([cli/README.md](../../cli/README.md) "Heavy-command governor"): `ramLimitMb`, the RAM all heavy commands together may book, and
 `pageLimitMb`, the page file beyond it, in MiB. Without them the pool is the machine's RAM and no page file. The page file counts only where the host reports its free
 commit (Windows), and never beyond what is allocated. `commitFloorMb` is the free commit every start leaves the host. `smoke` sets the first run of a command nothing measured. `testWorkers` bounds
-the workers of a test run and `maxHeavyCommands` the number of commands running at once. The pool books memory; Windows chooses which pages it evicts.
+the workers of one test run. The only ceiling is memory: no key limits how many commands run. The pool books memory; Windows chooses which pages it evicts.
 The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:
@@ -305,7 +305,7 @@ mostly 2026 unused anonymous volumes (~104 GB), 6752 build cache entries (~14 GB
   (`-v` removes its anonymous volumes and never a named one); a plain `rm -f` pre-empts `--rm` and leaves the volume behind. A
   throwaway compose project is taken down with `compose down -v`; a dev stack's `compose down` and the host stack keep their volumes.
 - **The janitor sweeps the rest.** `starci lane prune-installs` ends with the Docker sweep of `janitor.docker` in
-  [.config.example/slots.yaml](../../.config.example/slots.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
+  [.config.example/lanes.yaml](../../.config.example/lanes.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
   64-hex name, attached to no container), `batch` (50) per docker call, each removal logged in `<lanes>/_docker-janitor.log`; dry run until
   `--execute`. It never removes a named volume (`starci-local-registry-storage`, an app's data), a container or a tagged image. Never
   run one `docker volume prune` over thousands of volumes: a single prune of ~2000 made the Docker Desktop API answer 502 and stopped the engine.

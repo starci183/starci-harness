@@ -4,11 +4,11 @@ import type { DatabaseSync } from "node:sqlite"
 import { StringDecoder } from "node:string_decoder"
 import { inspect, stripVTControlCharacters, styleText } from "node:util"
 import { redactSecrets } from "../secrets.js"
-import type { CoordinatorKind, Kind, RunLog } from "./types.js"
+import type { CoordinatorKind, Kind, PlannedStep, RunLog } from "./types.js"
 
 /**
  * The log of a run: one JSON-lines file per run, `<runtime>/runs/<id>.jsonl`, and the same events on the console. A line is an event of the harness
- * (`{"at","type":"event","level","kind","run","message","fields"}`) or one line of the child's output (`{"at","type":"output","stream","text"}`); the
+ * (`{"at","type":"event","level","kind","run","message","fields"}`), the steps an orchestrator named (`{"at","type":"plan","run","steps"}`), or one line of the child's output (`{"at","type":"output","stream","text"}`); the
  * output goes to the file only. contexts/harness/run-ledger.md is the contract of its readers.
  *
  * Every text is redacted (shared/secrets.ts `redactSecrets`) before it is written, and the output on whole lines (`LineRedactor`), because a chunk may
@@ -123,7 +123,11 @@ export class LineRedactor {
         }
         if (this.skipping) this.partial = ""
         else if (this.partial.length > PENDING_CHARS) {
-            const kept = stripVTControlCharacters(this.partial.slice(0, LINE_CHARS)).replace(/\S+$/u, "")
+            // Up to its last whole word: what a cut through a word leaves could be the half of a secret nothing recognises.
+            const head = stripVTControlCharacters(this.partial.slice(0, LINE_CHARS))
+            let end = head.length
+            while (end > 0 && head.charAt(end - 1).trim() !== "") end -= 1
+            const kept = head.slice(0, end)
             this.held.push(`${kept}[the rest of a long line is left out]`)
             this.partial = ""
             this.skipping = true
@@ -254,6 +258,10 @@ export const runLogOn = (host: RunLogHost, id: string, kind: Kind | CoordinatorK
             const text = cleanText(message, MESSAGE_CHARS)
             append(eventLine(at, level, text, fields), closed ? LOG_CAP_BYTES : OPEN_BYTES)
             print(at, level, text)
+        },
+        plan: (steps: readonly PlannedStep[]) => {
+            const named = steps.map((step) => ({ id: cleanText(step.id, FIELD_CHARS), label: cleanText(step.label, FIELD_CHARS), ...(step.kind === undefined ? {} : { kind: step.kind }) }))
+            append(`${JSON.stringify({ at: now(), type: "plan", run: id, steps: named })}\n`, OPEN_BYTES)
         },
         output: (chunk, stream) => {
             keep(stream, redactors[stream].push(chunk))

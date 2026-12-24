@@ -5,9 +5,9 @@ import { join } from "node:path"
 import test from "node:test"
 import { diskWarningLines } from "./disk-warning.js"
 import type { DiskWarningDeps } from "./disk-warning.js"
-import type { SlotRules } from "./slots.js"
+import type { LaneRules } from "./lanes.js"
 
-const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } } as unknown as SlotRules
+const rules: LaneRules = { schema: "starci/lanes", root: null, kinds: { gate: { count: 2, warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 60, dirs: ["node_modules"] } } as unknown as LaneRules
 
 /** A lanes folder with three landed lane folders (a, b, c), one of them (b) with a process working inside, and a lane (d) that has not landed. */
 const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarningDeps> = {}): { dir: string; deps: DiskWarningDeps; paths: Record<string, string> } => {

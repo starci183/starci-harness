@@ -5,9 +5,6 @@ import { git, nulPaths } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { now, openLedger } from "../../shared/state/ledger.js"
 
-/** The green rows of the project's checks, keyed by the digest of their inputs (`checkDigest`); additive, created when missing. */
-const TABLE = "CREATE TABLE IF NOT EXISTS check_rows (digest TEXT PRIMARY KEY, gate TEXT NOT NULL, package TEXT NOT NULL, command TEXT NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL)"
-
 /** The tools a gate runs, whose installed version is an input of its row. */
 const TOOLS: Readonly<Record<string, string>> = { typecheck: "typescript", lint: "eslint" }
 
@@ -59,7 +56,6 @@ export const checkDigest = async (root: string, packages: readonly WorkspacePack
 export const greenRow = (root: string, digest: string): { readonly at: string; readonly reason: string; readonly command: string } | undefined => {
     const db = openLedger(root)
     try {
-        db.exec(TABLE)
         const row = db.prepare("SELECT at, reason, command FROM check_rows WHERE digest = ?").get(digest)
         return row === undefined ? undefined : { at: String(row.at), reason: String(row.reason), command: String(row.command) }
     } finally {
@@ -71,7 +67,6 @@ export const greenRow = (root: string, digest: string): { readonly at: string; r
 export const recordGreen = (root: string, digest: string, gate: string, pkg: string, command: string, reason: string): void => {
     const db = openLedger(root)
     try {
-        db.exec(TABLE)
         db.prepare("INSERT INTO check_rows (digest, gate, package, command, reason, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (digest) DO UPDATE SET at = excluded.at").run(digest, gate, pkg, command, reason, now())
     } finally {
         db.close()

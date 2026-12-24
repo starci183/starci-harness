@@ -62,7 +62,7 @@ export const testRunEnv = (sizing: TestRunSizing, inherited: string, preload: st
 const RUNNER = /^(jest|vitest)(?:\.[cm]?js)?$/
 
 /**
- * The argv of a test runner (jest or vitest, named in the argv) with `--maxWorkers` of the sizing its slot was admitted with and, for jest,
+ * The argv of a test runner (jest or vitest, named in the argv) with `--maxWorkers` of the sizing it was admitted with and, for jest,
  * `--workerIdleMemoryLimit` at the worker cap (a worker that grows past it is recycled), each unless the argv sets it already. An argv that
  * names neither runner is returned as it is, but for node's own runner (`node --test`), which takes them as `--test-concurrency`.
  */

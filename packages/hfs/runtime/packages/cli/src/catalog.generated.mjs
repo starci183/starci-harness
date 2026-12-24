@@ -362,7 +362,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root; none configured: no lock)"
+              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root; none configured: no lock)"
             },
             {
               "name": "execute",
@@ -573,7 +573,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root)"
             },
             {
               "name": "sha",
@@ -689,7 +689,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -728,19 +728,9 @@ export const CATALOG = {
               "summary": "milliseconds to wait after the page settles, before the shot (default 1500)"
             },
             {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds the shoot slot (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
+              "summary": "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
             }
           ],
           "positional": [],
@@ -2258,7 +2248,7 @@ export const CATALOG = {
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: retention, heavy, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: heavy, checks, host, uat, telegram, vps, lanes, hotfix"
             }
           ],
           "positional": [],
@@ -2444,19 +2434,24 @@ export const CATALOG = {
           "json": "flag"
         },
         "ci": {
-          "summary": "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; waits for an npm slot",
+          "summary": "install the lockfile's packages from scratch: from this host's shared install cache when it holds that lockfile, else npm ci; the old node_modules comes back when it fails; a second install of the same folder waits for the first",
           "flags": [
+            {
+              "name": "ignore-scripts",
+              "type": "boolean",
+              "summary": "run no lifecycle script of any package; such an install neither comes from the shared cache nor fills it"
+            },
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before npm is stopped"
+              "summary": "seconds npm may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [],
           "json": "flag"
         },
         "install": {
-          "summary": "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); waits for an npm slot",
+          "summary": "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); a second install of the same folder waits for the first",
           "flags": [
             {
               "name": "dev",
@@ -2466,7 +2461,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before the install is stopped"
+              "summary": "seconds the install may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2494,7 +2489,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before it is stopped"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2527,7 +2522,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before it is stopped"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2549,7 +2544,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before it is stopped"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2567,7 +2562,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before it is stopped"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2585,7 +2580,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds from its start before it is stopped"
+              "summary": "seconds it may go without working (no processor time, no output) before it is stopped"
             }
           ],
           "positional": [
@@ -2739,7 +2734,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "gate": {
-          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci under an npm slot when the merge changed a manifest or lockfile, codegen, then under a gate slot the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree, releases its slot)",
+          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
           "flags": [
             {
               "name": "ref",
@@ -2764,7 +2759,7 @@ export const CATALOG = {
             {
               "name": "push",
               "type": "boolean",
-              "summary": "instead of the check, app push origin HEAD:<branch> under the gate slot: it runs the check, commits the cache records and pushes once"
+              "summary": "instead of the check, app push origin HEAD:<branch>: it runs the check, commits the cache records and pushes once"
             },
             {
               "name": "land",
@@ -2779,12 +2774,12 @@ export const CATALOG = {
             {
               "name": "wait",
               "type": "string",
-              "summary": "seconds to wait for each slot before SLOT_BUSY (default: until one frees)"
+              "summary": "seconds to wait for a lock another process holds before LOCK_BUSY (default: until it is free)"
             },
             {
               "name": "dir",
               "type": "string",
-              "summary": "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
             },
             {
               "name": "profile",
@@ -2802,7 +2797,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "batch": {
-          "summary": "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+          "summary": "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate beside the others until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
           "flags": [
             {
               "name": "lanes",
@@ -2842,12 +2837,12 @@ export const CATALOG = {
             {
               "name": "wait",
               "type": "string",
-              "summary": "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)"
+              "summary": "seconds each gate waits for a lock another process holds before LOCK_BUSY (default: until it is free)"
             },
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
             },
             {
               "name": "profile",
@@ -2856,6 +2851,62 @@ export const CATALOG = {
             }
           ],
           "positional": [],
+          "json": "flag"
+        },
+        "lock": {
+          "summary": "hold a named lock of this host while one command runs (stack: the one shared dev stack): it is let go when the command ends, fails or dies; while another process holds it this waits, and says who does with the id starci lane kill takes",
+          "flags": [
+            {
+              "name": "lane",
+              "type": "string",
+              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
+            },
+            {
+              "name": "wait",
+              "type": "string",
+              "summary": "seconds to wait for the lock before LOCK_BUSY (default: until it is free)"
+            },
+            {
+              "name": "out",
+              "type": "string",
+              "summary": "also write the command's whole output to this file"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "command",
+              "required": true,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "kill": {
+          "summary": "the last resort: end the process tree of one row, a heavy command (the command itself, else the process that waits for it) or the holder of a lock, and drop the row, logged in slot_events; the id is the one a waiting command names; refuses a pid that now runs another process (LANE_KILL_REUSED) or whose start cannot be matched (LANE_KILL_UNPROVEN); a row whose process is gone is only dropped; dry until --execute",
+          "flags": [
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "kill and drop; without it, print what would be killed"
+            }
+          ],
+          "positional": [
+            {
+              "name": "id",
+              "required": true,
+              "variadic": false
+            }
+          ],
           "json": "flag"
         },
         "remove": {
@@ -2879,7 +2930,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder whose foreign slot lock files of the lane are released too (its store rows always are; default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder, where a land cleanup leaves its marker (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
             },
             {
               "name": "execute",
@@ -2897,17 +2948,17 @@ export const CATALOG = {
           "json": "flag"
         },
         "prune-installs": {
-          "summary": "delete the reinstallable folders (janitor.dirs of .config/slots.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live slot of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
+          "summary": "delete the reinstallable folders (janitor.dirs of .config/lanes.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live lock of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
           "flags": [
             {
               "name": "idle-hours",
               "type": "string",
-              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/slots.yaml)"
+              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/lanes.yaml)"
             },
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
             },
             {
               "name": "execute",
@@ -2992,7 +3043,7 @@ export const CATALOG = {
             {
               "name": "lanes",
               "type": "string",
-              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root)"
+              "summary": "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root)"
             },
             {
               "name": "execute",
@@ -3034,7 +3085,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
+              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
             },
             {
               "name": "profile",
@@ -3056,7 +3107,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
+              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)"
             },
             {
               "name": "profile",
@@ -3086,182 +3137,10 @@ export const CATALOG = {
         }
       }
     },
-    "slot": {
-      "verbs": {
-        "take": {
-          "summary": "wait for a free machine-wide slot of a kind (npm, gate, shoot, stack; .config/slots.yaml) and hold it under the lane's name, reclaiming a holder proven gone (pid dead or reused, or taken before this boot; never by age); prefer slot run",
-          "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "pid",
-              "type": "string",
-              "summary": "the process the slot lives as long as (a long-lived shell or agent); once it is gone the next take reclaims the slot",
-              "required": true
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "release": {
-          "summary": "release the slots of a kind this lane holds (each only after it is read and names the lane); --stale reclaims every slot whose holder is proven gone (pid dead or reused, taken before this boot, or a pid-less lock whose lane is proven gone), logging the evidence; age never reclaims",
-          "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "n",
-              "type": "string",
-              "summary": "only this slot number"
-            },
-            {
-              "name": "stale",
-              "type": "boolean",
-              "summary": "reclaim the slots of the kind whose holder is proven gone, whoever holds them; an old one is reported, never removed"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, MiB, pid, child, age, command); a held slot says why it is not reclaimable",
-          "flags": [
-            {
-              "name": "events",
-              "type": "string",
-              "summary": "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "prune": {
-          "summary": "preview core.sqlite history limits or apply them and remove only excess events and memory profiles",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "apply limits from .config/retention.yaml and prune oldest history"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "kill": {
-          "summary": "the last resort on a slot: kill the process tree of the one process it maps to (a lane slot: its holder; heavy <id>: the heavy command, else its holder) and free the slot, logged in slot_events with what was killed; refuses a free slot, a pid now running another program (SLOT_KILL_REUSED) or a holder whose start cannot be matched (SLOT_KILL_UNPROVEN); a holder already gone is only reclaimed; dry until --execute",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "kill and free; without it, print what would be killed"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "slot",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "run": {
-          "summary": "run one command while holding a machine-wide slot of a kind (a dev stack under stack, a full gate or push under gate; npm's slots are taken by starci npm alone): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
-          "flags": [
-            {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "also write the command's whole output to this file"
-            },
-            {
-              "name": "dir",
-              "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
-            }
-          ],
-          "positional": [
-            {
-              "name": "kind",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "command",
-              "required": true,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
     "gallery": {
       "verbs": {
         "shoot": {
-          "summary": "shoot the gallery under a machine-wide shoot slot (one of the host's maxHeavy heavy jobs) against the app's one running web server, the shared dev stack's: wait for --ready-url and the slot, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists, and release the slot; a shoot whose caller died is stopped by the reaper",
+          "summary": "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
           "flags": [
             {
               "name": "screens",
@@ -3296,7 +3175,7 @@ export const CATALOG = {
             {
               "name": "ready-url",
               "type": "string",
-              "summary": "a URL that must answer 200 before the slot is taken (the api the screens read)"
+              "summary": "a URL that must answer 200 before anything is shot (the api the screens read)"
             },
             {
               "name": "timeout",
@@ -3304,19 +3183,9 @@ export const CATALOG = {
               "summary": "seconds --ready-url has to answer (default 180)"
             },
             {
-              "name": "lane",
-              "type": "string",
-              "summary": "the lane that holds the slot (default: STARCI_LANE, else the branch lane/<lane>)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)"
-            },
-            {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
+              "summary": "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
             }
           ],
           "positional": [
@@ -3333,12 +3202,12 @@ export const CATALOG = {
     "ops": {
       "verbs": {
         "reap": {
-          "summary": "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
+          "summary": "stop the harness-started runs (lane locks, lane gates, installs, gallery shoots and looks, app checks; recorded in <lanes>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/lanes.yaml: the run's whole process tree goes and each stop is logged in <lanes>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
           "flags": [
             {
               "name": "dir",
               "type": "string",
-              "summary": "the slot root (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)"
             },
             {
               "name": "execute",

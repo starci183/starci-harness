@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { configuredSlotRoot, takeLiveLock } from "../resources/slots.js"
+import { configuredLanesRoot, takeLiveLock } from "../resources/lanes.js"
 import type { DevCiVerdict } from "../integration/dev-ci-watch.js"
 
 /**
@@ -49,10 +49,10 @@ export const landPaths = (dir: string, scope = ""): LandPaths => ({
     devLock: join(dir, scope === "" ? "_dev-push.lock" : `_dev-push-${scope}.lock`),
 })
 
-/** The lanes folder of this machine: the flag, else STARCI_LANES_DIR, else `root` of .config/slots.yaml; refused when none names one. */
+/** The lanes folder of this machine: the flag, else STARCI_LANES_DIR, else `root` of .config/lanes.yaml; refused when none names one. */
 export const lanesDir = (flag: string | undefined): string => {
-    const dir = flag !== undefined && flag !== "" ? flag : configuredSlotRoot()
-    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci config set slots.root <dir> (the folder that holds _land-status and _dev-push.lock)")
+    const dir = flag !== undefined && flag !== "" ? flag : configuredLanesRoot()
+    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci config set lanes.root <dir> (the folder that holds _land-status and _dev-push.lock)")
     return dir
 }
 

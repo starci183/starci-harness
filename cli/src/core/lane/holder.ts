@@ -1,13 +1,13 @@
 import { Refusal } from "../../shared/errors.js"
 import { currentBranch } from "../../shared/git.js"
-import { checkHolder } from "../resources/slots.js"
+import { checkHolder } from "../resources/lanes.js"
 
 /** The variable a chat lane sets to its lane name, so no verb has to be told it. */
 export const LANE_ENV = "STARCI_LANE"
 
 /**
- * The holder a slot verb writes and releases by: `--lane`, else STARCI_LANE, else the current branch without its `lane/` prefix
- * (a lane worktree's branch is `lane/<lane>`). Refused SLOT_LANE_UNSET when none names one: a slot always names its real lane.
+ * The lane a command works for: `--lane`, else STARCI_LANE, else the current branch without its `lane/` prefix
+ * (a lane worktree's branch is `lane/<lane>`). Refused LANE_UNSET when none names one.
  */
 export const laneHolder = async (cwd: string, flag: string | undefined): Promise<string> => {
     if (flag !== undefined && flag !== "") return checkHolder(flag)
@@ -20,15 +20,15 @@ export const laneHolder = async (cwd: string, flag: string | undefined): Promise
         branch = undefined
     }
     if (branch?.startsWith("lane/") === true) return checkHolder(branch.slice("lane/".length))
-    throw new Refusal("SLOT_LANE_UNSET", `name the lane with --lane or ${LANE_ENV} (the branch is ${branch ?? "none"}, not lane/<lane>): a slot always names its real lane`)
+    throw new Refusal("LANE_UNSET", `name the lane with --lane or ${LANE_ENV} (the branch is ${branch ?? "none"}, not lane/<lane>)`)
 }
 
-/** The lane the caller works in, or undefined outside one: for a command that takes no lane's slot and only records whose it is. */
+/** The lane the caller works in, or undefined outside one: for a command that only records whose it is. */
 export const laneIfAny = async (cwd: string): Promise<string | undefined> => {
     try {
         return await laneHolder(cwd, undefined)
     } catch (error: unknown) {
-        if (error instanceof Refusal && error.code === "SLOT_LANE_UNSET") return undefined
+        if (error instanceof Refusal && error.code === "LANE_UNSET") return undefined
         throw error
     }
 }

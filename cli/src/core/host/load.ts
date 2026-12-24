@@ -19,7 +19,7 @@ import { formatTable, waited } from "../../shared/output.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { treeSample } from "../../shared/peak-rss.js"
 
-/** One heavy command as `host load` shows it: its slot row and the summed RSS of its child process tree. */
+/** One heavy command as `host load` shows it: its row and the summed RSS of its child process tree. */
 interface LoadRow extends HeavySlot {
     readonly rssMb: number | null
     /** How long a queued command has waited, in seconds; null for a running one. */
@@ -106,7 +106,7 @@ const scannerLoad = async (rules: HeavyRules): Promise<Scanner | null> => {
 }
 
 /**
- * `starci host load`: the host's heavy-command semaphore as it stands: the load that admits, the slots in use, the queue with how
+ * `starci host load`: the host's pool of heavy commands as it stands: the load that admits, what runs, the queue with how
  * long each waited and why, each heavy child's memory, and who holds the host's memory (core/services/host-holders.ts).
  */
 export const hostLoadVerb = defineVerb({
@@ -140,9 +140,9 @@ export const hostLoadVerb = defineVerb({
         const weights = RUN_KINDS.map((kind) => ({ kind, weight: plannedMb(rules, kind) })).toSorted((left, right) => left.weight - right.weight)
         const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
-        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.smoke ? `${row.kind} smoke` : row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
+        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["ID", "KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.id, row.smoke ? `${row.kind} smoke` : row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
         const idleTable = data.running.flatMap((row) => idleServer(row, rules.server.idleMinutes, nowMs) ?? [])
-        const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
+        const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["ID", "KIND", "MiB", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.id, row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
         const groupsSuffix = holders.unmanagedGroups === "" ? "" : ` (${holders.unmanagedGroups})`
         const holderLines =
             holders.unreadable === null
@@ -152,12 +152,12 @@ export const hostLoadVerb = defineVerb({
                   ]
                 : [`who holds memory: unknown, the process table could not be read (${holders.unreadable})`]
         const message = [
-            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; ${String(load.cores.used)} of ${String(load.cores.cap)} cores booked; free RAM ${String(load.freeMb)} MB`,
+            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; free RAM ${String(load.freeMb)} MB`,
             `default MiB for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")}`,
             ...runningTable,
             ...idleTable,
             ...queueTable,
-            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement ?? "-", row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope, String(row.hostTreeMb ?? "-"), String(row.samples), String(row.processesAtPeak), String(row.exitCode ?? "-")])])]),
             ...heldTable,
             ...holderLines,
             ...(scanner?.ownerCommand == null

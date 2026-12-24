@@ -8,11 +8,12 @@ import { validateConfig } from '../runtime/engine/config.mjs';
 import { isAppRouterSegment } from '../runtime/engine/admission.mjs';
 
 void test('host config refuses unsupported settings and invalid release overrides', () => {
-  const active = { language: 'vi', release: { suite: 'local' }, uat: { maxConcurrent: 3 } };
+  const active = { language: 'vi', release: { suite: 'local' } };
   assert.deepEqual(validateConfig(active), active);
   assert.throws(() => validateConfig({ ...active, release: { suite: 'none' } }));
   assert.throws(() => validateConfig({ ...active, roots: { temp: 'relative' } }));
   assert.throws(() => validateConfig({ ...active, unexpected: true }));
+  assert.throws(() => validateConfig({ ...active, uat: { maxConcurrent: 3 } }), /unknown configuration keys uat/);
 });
 
 void test('dynamic route names are still literal path segments', () => {

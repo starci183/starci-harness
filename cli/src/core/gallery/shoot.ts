@@ -5,9 +5,10 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
-import { laneHolder, positiveInt, waitSeconds } from "../slot/holder.js"
-import { runArgv } from "../slot/run.js"
+import { lanesRoot } from "../resources/lanes.js"
+import { registerRun } from "../state/runs.js"
+import { laneIfAny, positiveInt } from "../lane/holder.js"
+import { runArgv } from "../lane/run-argv.js"
 
 /** How long --ready-url has to answer, by default. */
 const SERVE_TIMEOUT_S = 180
@@ -99,14 +100,14 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
 }
 
 /**
- * `starci gallery shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 under a machine-wide shoot slot, against the app's ONE running
+ * `starci gallery shoot [-- <capture command...>]`: shoot the gallery at 1440 and 390 against the app's ONE running
  * web server, the shared dev stack's (contexts/authority/lanes.md "Shots"): a lane never starts a web or api server of its own to shoot or look.
  * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
  * `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
  */
 export const galleryShootVerb = defineVerb({
     path: ["gallery", "shoot"],
-    summary: "shoot the gallery under a machine-wide shoot slot (one of the host's maxHeavy heavy jobs) against the app's one running web server, the shared dev stack's: wait for --ready-url and the slot, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists, and release the slot; a shoot whose caller died is stopped by the reaper",
+    summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/gallery-shoot",
@@ -118,16 +119,13 @@ export const galleryShootVerb = defineVerb({
         "local-web": { kind: "string", summary: "local web origin forwarded to @starci/gallery/shooter-cli (--local-web)" },
         out: { kind: "string", summary: "JSON report file path forwarded to @starci/gallery/shooter-cli (--json)" },
         port: { kind: "string", summary: "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)" },
-        "ready-url": { kind: "string", summary: "a URL that must answer 200 before the slot is taken (the api the screens read)" },
+        "ready-url": { kind: "string", summary: "a URL that must answer 200 before anything is shot (the api the screens read)" },
         timeout: { kind: "string", summary: "seconds --ready-url has to answer (default 180)" },
-        lane: { kind: "string", summary: "the lane that holds the slot (default: STARCI_LANE, else the branch lane/<lane>)" },
-        wait: { kind: "string", summary: "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
         const say = context.progress
         const root = await repositoryRoot(context.cwd)
-        const lane = await laneHolder(root, flags.lane)
         const port = positiveInt("port", flags.port)
         const timeout = positiveInt("timeout", flags.timeout) ?? SERVE_TIMEOUT_S
         const capture = buildShootArgv(root, {
@@ -144,17 +142,13 @@ export const galleryShootVerb = defineVerb({
             if (!(await waitFor(() => answers(flags["ready-url"] ?? ""), timeout))) throw new Refusal("GALLERY_SHOOT_NOT_READY", `${flags["ready-url"]} did not answer 200 within ${String(timeout)} s: the shoot needs the shared dev stack up and never starts it`)
         }
         if (port !== undefined && !(await listening(port))) throw new Refusal("GALLERY_SHOOT_NO_SERVER", `nothing listens on ${String(port)}: a shoot targets the app's one running web server, the shared dev stack's (land, then starci dev sync); a lane never starts its own`)
-        const rules = loadSlotRules()
-        const slots = slotRoot(flags.dir, rules)
-        const outcome = await withSlot(slots, rules, "shoot", lane, { waitSeconds: waitSeconds(flags.wait), say }, async (taken) => {
-            say(`shoot slot ${String(taken.n)} held by ${lane}`)
-            return { taken, run: await runArgv(capture, root, `gallery shoot ${lane}`, "build", taken.spawned) }
-        })
-        const { run, taken } = outcome
+        const lane = await laneIfAny(root)
+        const recorded = await registerRun(lanesRoot(flags.dir), "gallery shoot", root)
+        const run = await runArgv(capture, root, "gallery shoot").finally(recorded.done)
         for (const text of [run.stdout, run.stderr]) if (text !== "") say(text)
         return {
-            data: { lane, slot: taken.n, reclaimed: taken.reclaimed, capture, exitCode: run.exitCode, stdout: run.stdout.slice(-4000), stderr: run.stderr.slice(-4000) },
-            message: `${capture.join(" ")} exited ${String(run.exitCode)} under shoot slot ${String(taken.n)} (slot released)`,
+            data: { lane: lane ?? null, capture, exitCode: run.exitCode, stdout: run.stdout.slice(-4000), stderr: run.stderr.slice(-4000) },
+            message: `${capture.join(" ")} exited ${String(run.exitCode)}`,
             exitCode: run.exitCode === 0 ? 0 : 1,
         }
     },

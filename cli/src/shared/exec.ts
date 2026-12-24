@@ -33,6 +33,8 @@ export interface RunOptions {
     /** Opt-in complete capture: overflow, a signal or unclosed output pipes refuses instead of returning partial text. */
     readonly captureBytes?: number
     readonly timeoutMs?: number
+    /** It leads its own process group (POSIX), for a caller that may end its whole tree by `killPidTree`. */
+    readonly group?: boolean
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
@@ -153,7 +155,7 @@ const timeoutNote = (timedOut: boolean, timeoutMs: number | undefined, separator
     timedOut ? `${separator}timed out after ${String(Math.round((timeoutMs ?? 0) / 1000))}s; the process tree was killed` : ""
 
 /** Whether a run leads its own process group (POSIX), so a timeout, an overflow or an interruption can end the whole tree. */
-const detaches = (options: RunOptions): boolean => (options.timeoutMs !== undefined || options.captureBytes !== undefined || interruption() !== undefined) && process.platform !== "win32"
+const detaches = (options: RunOptions): boolean => (options.group === true || options.timeoutMs !== undefined || options.captureBytes !== undefined || interruption() !== undefined) && process.platform !== "win32"
 
 /** The error code a process that never started failed with, or a generic name for it. */
 const startFailureOf = (error: unknown): string => {

@@ -59,13 +59,13 @@ void test("selecting lanes: --lanes narrows the batch to the named lanes and nam
     assert.deepEqual(skipped, [{ lane: "ghost", reason: "no lane worktree of that name in the lanes folder" }])
 })
 
-void test("off by default: a devSync without laneBatch, or with an empty one, is off with maxLanes 10 and maxParallelGates 2, and parsing adds no key", () => {
+void test("off by default: a devSync without laneBatch, or with an empty one, is off with maxLanes 10, and parsing adds no key", () => {
     const bare = devSyncSchema.parse({})
     assert.equal("laneBatch" in bare, false, "a settings file without the key is parsed, printed and rewritten exactly as before")
-    assert.deepEqual(laneBatchOf(bare), { enabled: false, maxLanes: 10, maxParallelGates: 2 })
-    assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: {} })), { enabled: false, maxLanes: 10, maxParallelGates: 2 })
-    assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: { enabled: true, maxLanes: 4, maxParallelGates: 1 } })), { enabled: true, maxLanes: 4, maxParallelGates: 1 })
-    assert.equal(devSyncSchema.safeParse({ laneBatch: { maxParallelGates: 0 } }).success, false)
+    assert.deepEqual(laneBatchOf(bare), { enabled: false, maxLanes: 10 })
+    assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: {} })), { enabled: false, maxLanes: 10 })
+    assert.deepEqual(laneBatchOf(devSyncSchema.parse({ laneBatch: { enabled: true, maxLanes: 4 } })), { enabled: true, maxLanes: 4 })
+    assert.equal(devSyncSchema.safeParse({ laneBatch: { enabled: true, maxParallelGates: 2 } }).success, false, "no number of gates is a limit, and the old key is refused")
 })
 
 /** A fake gate: red when the group holds a bad lane, recording every group it gated and the most gates that ran at once. */
@@ -90,40 +90,37 @@ const fakeGate = (bad: ReadonlySet<string>, delayMs = 5): { readonly gate: (lane
 
 void test("halving: a green batch is gated once and lands whole", async () => {
     const fake = fakeGate(new Set())
-    const found = await isolate(["a", "b", "c"], fake.gate, 2)
+    const found = await isolate(["a", "b", "c"], fake.gate)
     assert.deepEqual(fake.calls, ["all:abc"])
     assert.deepEqual(found.green, [{ lanes: ["a", "b", "c"], path: "" }])
     assert.deepEqual(found.red, [])
 })
 
-void test("halving: a red batch is split in halves until the failing lanes are isolated; the rest land in green groups, and no more than maxParallelGates gates run at once", async () => {
+void test("halving: a red batch is split in halves until the failing lanes are isolated; the rest land in green groups, whose gates run side by side", async () => {
     const fake = fakeGate(new Set(["c", "f"]))
     const lanes = ["a", "b", "c", "d", "e", "f", "g", "h"]
-    const found = await isolate(lanes, fake.gate, 2)
+    const found = await isolate(lanes, fake.gate)
     assert.deepEqual(found.red.map((red) => red.lane).toSorted((left, right) => left.localeCompare(right)), ["c", "f"])
     assert.deepEqual(found.green.flatMap((group) => group.lanes).toSorted((left, right) => left.localeCompare(right)), ["a", "b", "d", "e", "g", "h"])
     assert.deepEqual(found.held, [])
-    assert.ok(fake.peak() <= 2, `at most 2 gates at once (saw ${String(fake.peak())})`)
+    assert.ok(fake.peak() >= 4, `the gates of one round run together (saw ${String(fake.peak())})`)
     for (const group of found.green) assert.ok(fake.calls.includes(`${group.path}:${group.lanes.join("")}`), `every landing group passed its own gate (${group.path})`)
-    const serial = fakeGate(new Set(["c"]))
-    await isolate(lanes, serial.gate, 1)
-    assert.equal(serial.peak(), 1)
 })
 
 void test("halving: one bad lane among three is isolated with the two good lanes green together", async () => {
     const fake = fakeGate(new Set(["c"]))
-    const found = await isolate(["a", "b", "c"], fake.gate, 2)
+    const found = await isolate(["a", "b", "c"], fake.gate)
     assert.deepEqual(found.green, [{ lanes: ["a", "b"], path: "-1" }])
     assert.deepEqual(found.red.map((red) => red.lane), ["c"])
 })
 
 void test("halving: a batch red only together (each half green alone) lands the first half and holds the second; a gate with no verdict blames no lane", async () => {
     const together = (lanes: readonly string[]): Promise<GroupGate> => Promise.resolve(lanes.includes("a") && lanes.includes("d") ? { verdict: "red", detail: "red: types" } : { verdict: "green", detail: "green" })
-    const found = await isolate(["a", "b", "c", "d"], together, 2)
+    const found = await isolate(["a", "b", "c", "d"], together)
     assert.deepEqual(found.green.flatMap((group) => group.lanes), ["a", "b"])
     assert.deepEqual(found.held.flatMap((group) => group.lanes), ["c", "d"])
     assert.deepEqual(found.red, [])
-    const oom = await isolate(["a", "b"], () => Promise.resolve({ verdict: "unjudged", detail: "oom" }), 2)
+    const oom = await isolate(["a", "b"], () => Promise.resolve({ verdict: "unjudged", detail: "oom" }))
     assert.deepEqual(oom, { green: [], red: [], held: [], unjudged: [{ lanes: ["a", "b"], detail: "oom" }] })
 })
 

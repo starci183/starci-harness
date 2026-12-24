@@ -1,8 +1,5 @@
 # Optional host settings. Keep installation overrides in the untracked config.yaml.
 language: vi
-# Limit concurrent browser checks.
-uat:
-  maxConcurrent: 10
 # roots — where this host keeps the archive, the lane worktrees and its temporary files, when the owner moves them off the defaults.
 # All keys are optional absolute directories; env STARCI_ARCHIVE_ROOT / STARCI_LANES_ROOT / STARCI_TEMP_ROOT win over them, and an
 # absent key means <starciLocalRoot>/archive (<runtime root>/.runtime/archive), the per-user profile lanes directory, kept out of the checkout (scripts/machine/home.mjs lanesRoot),

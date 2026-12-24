@@ -2,14 +2,22 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.79 - 2026-12-24
+## 6.18.80 - 2026-12-24
 
+- Breaking: `heavyMemoryMiB` of `application-stacks.yaml` holds a number only for a program that asks a daemon to work (`docker`, `docker-build`, `docker-compose-up`); every other budget is by tool, folder and cache mode.
+  App follow-up: delete the flat keys (`tsc.be.w2: 4096`); the nested ones beside them stay.
+- Fixed: the header of `scripts/codegen.mts` names no removed command. App follow-up: its first line, like that of every managed file.
+- Changed: the pre-push hook asks `starci lane into` for the branch lanes land into, without a way round for a CLI that lacks the command.
 - Fixed: the machine registry of the harness home is found by what stays in a checkout (`cli/package.json`, `contexts/README.md`, `packages/`), no longer by `ops/checks.yaml` and `policy/quality.yaml`.
   App follow-up: raise the hfs pin, before the harness checkout loses `ops/` or `policy/`.
 - Removed: `app sync`, `app shape migrate` and `app secret migrate`. No command converts an app to another form or writes its files from a template (HARNESS-CLI-10). `app check` shows what to edit: each managed-file finding carries `difference`, the diff from the file to its template, or the whole text of a file or block that is missing; it is printed whole, however many files differ. It now also reports a missing managed file and a deploy workflow no environment uses, which only `app sync` did. `app check --staged` compares the managed files, in the place of the hook's `app sync` line.
 - Changed: `app secret split` takes one target for every key (`--group KEY=member` for each): it renames a member, merges it with `--into-existing`, or seals it again to its environment's rule. `app secret audit` prints the command.
 - Changed: `app desktop init` creates the desktop files that do not exist and names the managed files left to edit; it writes over none.
 - App follow-up, by hand, in the commit that raises the pin: delete the line `npx --no-install starci app sync || exit $?` from `.husky/pre-commit` first (the command is gone and the hook would stop on it); then apply what `npx starci app check` shows. The header line of the managed files and the marker lines of the `.gitignore`, README and Sonar blocks no longer name `app sync`, so most of it is one line a file; replace an older marked block, never keep two.
+- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
+- Breaking: the block `uat` of the runtime's `config.yaml` (`uat.maxConcurrent`) and `uatSettings` are gone, and an unknown key is refused by its name. No number limits how many UAT runs share a host; memory does.
+- The bundled canon pins name `@starci/bus` 0.1.5 (a NATS outage is logged and readiness sees it).
+
 - Changed: a check knows nothing of the host's memory. Work is split by a fixed measure (files and source size of an ESLint chunk, one program per `tsc`) and every child is handed to the CLI's runner at once with its kind; the one pool of the host decides how many run together. `heavyRoom` of the CLI's IO, `onAdmit` and `files` of a child request, `parallel` of `cachedLinters`, `concurrency` of the types family and `STARCI_TSC_HEAP_MB` are gone. A child's time budget is computed here from its file count and counts from its start.
 - Changed: a child's result says how its run ended (`state`), when it ran and the workers it was given. A child that was only `measured` is neither a pass nor a fail: the check goes on to the next child, keeps no record or journal of it and ends `HEAVY_MEASURED`, never green; `stopped` and `lost` are incomplete.
 - Fixed: the steps table counts a child from its admission. A child waiting in the queue read as one that ran, so the parallelism and the RAM peak of a step were too high on a busy host.
@@ -24,19 +32,17 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a lint record holds for the generated files it read. The key left them out, so the errors of a lint without them were served after they existed, until `--fresh`. A workspace package counts in it by its sources too: its lockfile entry is a link, so an edit of its types left the lint of its importers as it was.
 - Changed: when the generation or a package build fails, what reads its output is not judged and is named (`not judged: lint, ...`). The failure is the finding, and no branch profile turns it into a report. `types` used to report it, so a run without that gate did not say it.
 - Changed: the rules of the structure step run in a node child of their own. They held close to 1 GB on a large app inside the check's own process, most of it outside the V8 heap.
-- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory and cores nothing booked.
+- Changed: Prettier judges a long list in node children, 2000 files each. It ran in up to eight threads of the check's own process, whose memory nothing booked.
 - Fixed: hashing a file reads it through one fixed buffer, and the last write of a run hashes each file once, not once per record. On a large app the check's own process grew by some 700 MB while it wrote its records.
 - Changed: the steps table shows `took` and `waited`, so a step whose children stood in the queue no longer reads as a slow one.
 - Changed: an ESLint child is `node <file>` with its heap set by the CLI alone; the preload of a bound run is in `NODE_OPTIONS`.
 - Fixed: a child that reached the deadline its step set (the boot proof) is that step's finding. It was reported as an interrupted run, and the check ended without a verdict.
 - Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
-- Removed: the CPU lanes of a check. They bounded one check only; the pool of the host books cores beside memory for all of them.
+- Removed: the CPU lanes of a check. They bounded one check only; the one pool of the host decides for all of them, by memory alone.
 - App follow-up: raise `@starci/hfs` and `starci-harness` together. In `.husky/pre-commit`, `starci slot run npm -- npx <program>` becomes `starci npm exec -- <program>` (`starci npm exec --kind build -- turbo run build` for the package builds). In `.husky/pre-push`, the separate `deps` calls go and the one check is `starci app check --env prod --level full --push-refs "$refs"`. A workbench of a package without a `package-lock.json` commits one.
 
 ## 6.18.78 - 2026-12-24
 
-- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
-- The bundled canon pins name `@starci/bus` 0.1.5 (a NATS outage is logged and readiness sees it).
 - Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
 - Changed: `JobsModule` and `QueueModule` take `schema`; the migrations, the worker and the cli are written with the schema hfs.json declares. `starci app add queue|cli` also writes what its files import.
 - Fixed: a back-end cli command that fails exits non-zero. nest-commander swallowed the failure and the process exited 0, so a failed migration or seed read as done; the template logs it once and sets exit code 1, and the check refuses an entry that does not (`BE_CLI_FAILURE_EXIT`).

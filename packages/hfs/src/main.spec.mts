@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { USAGE, main, VERBS } from './main.mjs';
 
 test('the app implementation loads with no installed dependency and refuses a missing verb with its usage', async () => {
@@ -129,10 +130,21 @@ test('the usage is generated from the parser tables: every flag every verb parse
   assert.doesNotMatch(out, /app (hygiene|explain|new|sonar)\b|--plan|--write|--check\b|--into\b(?!-)|--report|app stack <up/, 'the usage lists no old spelling');
 });
 
+test('no template names an app command that does not exist', () => {
+  const folder = fileURLToPath(new URL('../templates/', import.meta.url));
+  const named = fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).flatMap((entry) => {
+    const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8').replaceAll('{{appBinary}}', 'starci app');
+    return [...text.matchAll(/\bstarci app ([a-z][a-z-]*)/g)].map(([, verb = '']) => ({ file: entry.name, verb }));
+  });
+  assert.ok(named.length > 0);
+  // These two are commands of the CLI alone (cli/src/core/app/).
+  const known = [...VERBS, 'push', 'master-plan'];
+  assert.deepEqual(named.filter(({ verb }) => !known.includes(verb)), []);
+});
+
 test('the scaffold hint and the managed scripts name commands that exist', async () => {
   const source = fs.readFileSync(new URL('./main.mjs', import.meta.url), 'utf8');
   assert.match(source, /next: npm ci \(the lockfile/);
-  assert.doesNotMatch(source, /starci npm/, 'the CLI has no npm group');
   const { ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
   const scripts = fs.readFileSync(new URL('../templates/app/package-scripts/package.json', import.meta.url), 'utf8');
   // The template names the binary through {{appBinary}}, which renders as `starci app`.

@@ -1,6 +1,6 @@
 import { Refusal } from "../errors.js"
-import { coordinate } from "../heavy/index.js"
-import type { Coordination } from "../heavy/index.js"
+import { coordinate, recordPlan } from "../heavy/index.js"
+import type { Coordination, PlannedStep } from "../heavy/index.js"
 import { INTERRUPTED, interruptible, wasInterrupted } from "../interrupt.js"
 import { planOf } from "./plan.js"
 import type { Planned } from "./plan.js"
@@ -16,11 +16,17 @@ export type { CallCommand, Called, CommandStep, JudgeStep, More, Orchestration, 
  * (shared/heavy). A step that did not pass stops nothing but the steps that `needs` it.
  */
 
-/** The seams: the row of the orchestrator and the clock. The live ones, or a spec's. */
+/** The seams: the row of the orchestrator, its log and the clock. The live ones, or a spec's. */
 export interface OrchestrateHost {
     readonly coordinate: <T>(asked: Coordination, work: () => Promise<T>) => Promise<T>
     readonly nowMs: () => number
+    /** Says which steps are to run, in their order, before any of them starts: those given first, then those each judge asks for. */
+    readonly planned: (steps: readonly PlannedStep[]) => void
 }
+
+/** A step as the log of its orchestrator names it. */
+const namedOf = ({ step }: Planned): PlannedStep =>
+    step.judge === undefined ? { id: step.id, label: step.label ?? [step.command, ...step.args].join(" "), kind: step.kind } : { id: step.id, label: step.id, kind: "judge" }
 
 /** What a judge's own verdict needs of a step it asked for. Never the output, which may be large and is the judge's to keep or let go. */
 type Ended = Pick<StepResult, "id" | "state">
@@ -83,6 +89,7 @@ const judged = async (judge: JudgeStep["judge"], runMore: (steps: readonly Step[
 
 /** Runs a plan to the end of its last step, and gives the results in the order the steps were named. */
 const runPlan = async (host: OrchestrateHost, call: CallCommand, plan: readonly Planned[]): Promise<readonly StepResult[]> => {
+    if (plan.length > 0) host.planned(plan.map(namedOf))
     const iso = (): string => new Date(host.nowMs()).toISOString()
     const byId = new Map(plan.map((one) => [one.step.id, one]))
     const results = new Map<string, Promise<StepResult>>()
@@ -128,4 +135,4 @@ export const orchestrateOn = async (host: OrchestrateHost, steps: readonly Step[
  * order they ended in. It throws only for a plan that is wrong, before anything started, and for an interruption, once every child has ended: a step that failed
  * is a result.
  */
-export const orchestrate = (steps: readonly Step[], asked: Orchestration): Promise<readonly StepResult[]> => orchestrateOn({ coordinate, nowMs: Date.now }, steps, asked)
+export const orchestrate = (steps: readonly Step[], asked: Orchestration): Promise<readonly StepResult[]> => orchestrateOn({ coordinate, nowMs: Date.now, planned: recordPlan }, steps, asked)

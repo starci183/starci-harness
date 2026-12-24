@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { getSetting, listSettings, setSetting } from "./settings.js"
 import { readHeavyRules } from "./runtime-config.js"
-import { loadSlotRules } from "../resources/slots.js"
+import { loadLaneRules } from "../resources/lanes.js"
 import { locateOps } from "./ops.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
 
@@ -22,7 +22,7 @@ void test("config reads shipped settings, writes sparse private overrides and re
         assert.equal(initial.pageLimitMb, 0)
         assert.deepEqual(initial.smoke, { minFreeMb: 8192, maxSeconds: 180, margin: 1.5, kinds: ["tsc", "eslint", "test", "build"] })
         assert.equal(initial.workload.eslint?.perFileMb, 0.75)
-        assert.equal(loadSlotRules().kinds.gate?.count, 3)
+        assert.equal(loadLaneRules().reap?.graceMinutes, 10)
         assert.ok(!existsSync(join(root, ".config")))
         assert.equal(getSetting("heavy.pageLimitMb", ops).value, 0)
         assert.equal(getSetting("heavy.pageLimitMb", ops).source, "core")
@@ -37,7 +37,7 @@ void test("config reads shipped settings, writes sparse private overrides and re
         setSetting("heavy.smoke.maxSeconds", 60, ops)
         assert.deepEqual(readHeavyRules().smoke, { ...initial.smoke, maxSeconds: 60 }, "a private field keeps the rest of its block")
         assert.throws(() => setSetting("heavy.smoke.kinds", ["install"], ops), /refused/u, "a stopped install leaves work behind")
-        assert.ok(listSettings(["slots", "heavy"], ops).some((row) => row.key === "heavy.workload.tsc.perFileMb"))
+        assert.ok(listSettings(["lanes", "heavy"], ops).some((row) => row.key === "heavy.workload.tsc.perFileMb"))
         // The word the first heavy.yaml is most likely to be written with by hand: the old name of the limit.
         writeFileSync(written.file, "memoryLimitMb: 2")
         assert.throws(() => readHeavyRules(), /heavy\.yaml/u)

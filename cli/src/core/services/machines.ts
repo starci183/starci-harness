@@ -102,12 +102,10 @@ export const devSyncSchema = z.object({
      * Optional, never defaulted, so a file without it parses, prints and is rewritten exactly as before.
      */
     laneBatch: z
-        .object({
+        .strictObject({
             enabled: z.boolean().default(false),
             /** The most ready lanes one batch takes (default 10). */
             maxLanes: z.number().int().min(1).default(10),
-            /** The most gates of one batch run at once while it halves a red batch (default 2). */
-            maxParallelGates: z.number().int().min(1).default(2),
         })
         .optional(),
 })
@@ -281,12 +279,11 @@ export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSync
 export interface LaneBatchSettings {
     readonly enabled: boolean
     readonly maxLanes: number
-    readonly maxParallelGates: number
 }
 
 export const laneBatchOf = (settings: DevSyncSettings): LaneBatchSettings => {
     const own = settings.laneBatch
-    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10, maxParallelGates: own?.maxParallelGates ?? 2 }
+    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10 }
 }
 
 /**

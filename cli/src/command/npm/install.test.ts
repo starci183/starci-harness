@@ -34,13 +34,13 @@ const world = (t: TestContext): { readonly app: string; readonly shared: string 
 }
 
 /** An npm that empties node_modules through whatever it is, as the real one does, then writes what it was asked for. */
-const npm = (options: { readonly exitCode?: number; readonly spec?: string } = {}): { readonly ports: NpmPorts; readonly asked: RunRequest[]; readonly slots: string[] } => {
+const npm = (options: { readonly exitCode?: number; readonly spec?: string } = {}): { readonly ports: NpmPorts; readonly asked: RunRequest[]; readonly locks: string[] } => {
     const asked: RunRequest[] = []
-    const slots: string[] = []
+    const locks: string[] = []
     const ports: NpmPorts = {
         say: () => undefined,
-        slot: async (work) => {
-            slots.push("npm")
+        lock: async (root, work) => {
+            locks.push(root)
             return work()
         },
         run: (request) => {
@@ -57,18 +57,18 @@ const npm = (options: { readonly exitCode?: number; readonly spec?: string } = {
             return Promise.resolve<RunResult>({ id: "r1", state: exitCode === 0 ? "passed" : "failed", exitCode, stdout: "npm out", stderr: "npm err", peakMb: 10, queuedAt: at, startedAt: at, endedAt: at, ...(exitCode === 0 ? {} : { reason: `exit ${String(exitCode)}` }) })
         },
     }
-    return { ports, asked, slots }
+    return { ports, asked, locks }
 }
 
-void test("install writes exact versions, asks npm without a shell, and holds an npm slot", async (t) => {
+void test("install writes exact versions, asks npm without a shell, and holds the lock of the folder", async (t) => {
     const { app } = world(t)
-    const { ports, asked, slots } = npm()
+    const { ports, asked, locks } = npm()
     const done = await installPackages({ dir: app, packages: ["fresh@^2.0.0"], dev: false }, ports)
     assert.deepEqual(done.saved, ["fresh@2.0.1"])
     assert.deepEqual(asked[0]?.argv, ["npm", "install", "--save-exact", "--no-audit", "--no-fund", "--", "fresh@^2.0.0"])
     assert.equal(asked[0].kind, "install")
     assert.equal(asked[0].label, "npm install", "the label never holds the arguments")
-    assert.deepEqual(slots, ["npm"])
+    assert.deepEqual(locks, [app])
 })
 
 void test("install refuses a range npm left in the manifest and puts the manifest back", async (t) => {

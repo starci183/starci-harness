@@ -6,7 +6,7 @@ import { landIntoForRepo } from "../services/machines.js"
 /**
  * `starci lane into`: the branch the lanes of the repository land into, alone on its line (`dev`, or the integration branch `landInto` of the local
  * settings names, contexts/project/branches.md PROJECT-BRANCH-4). The managed pre-push hook reads it, so a push of that branch runs the fast level as a
- * push of dev does; an older CLI without the verb leaves the hook at dev alone.
+ * push of dev does.
  */
 export const laneIntoVerb = defineVerb({
     path: ["lane", "into"],

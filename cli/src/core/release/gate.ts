@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { asToolRun, recordPlan, run as runHeavy } from "../../shared/heavy/index.js"
+import type { PlannedStep } from "../../shared/heavy/index.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
@@ -131,9 +132,12 @@ export interface StepRun {
 /** The seam a spec replaces: runs one step in the repository `root`. */
 export type StepRunner = (root: string, step: GateStep) => Promise<StepRun>
 
+const npmLabel = (script: string, dir: string): string => `release gate: npm run ${script} ${dir}`
+const CLI_TESTS = "release gate: the CLI's tests"
+
 const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string): Promise<StepRun> => {
     const folder = join(root, dir)
-    const run = asToolRun(await runHeavy({ kind, label: `release gate: npm run ${script} ${dir}`, cwd: folder, argv: ["npm", "run", script] }))
+    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv: ["npm", "run", script] }))
     // A test run hands back its whole output: the names of its failed tests sit anywhere in it, and failureMessage keeps the names and the last lines.
     return { ok: run.exitCode === 0, output: kind === "test" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
 }
@@ -174,7 +178,7 @@ export const runStep: StepRunner = async (root, step) => {
         if (step.kind === "bundles") return await npmStep(root, step.dir, "build", "bundles:check")
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: "release gate: the CLI's tests", cwd: folder, argv: [process.execPath, "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
+            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") return await npmStep(root, step.dir, "test", "test")
@@ -183,6 +187,20 @@ export const runStep: StepRunner = async (root, step) => {
     } catch (error) {
         return { ok: false, output: error instanceof Error ? error.message : String(error) }
     }
+}
+
+/** The step as the plan in the gate's log names it: with the label and the kind of the run it starts, `judge` when it starts none. */
+export const plannedStep = (step: GateStep): PlannedStep => {
+    const id = [step.kind, step.dir, ...(step.args ?? [])].join(" ")
+    const npm = (kind: string, script: string): PlannedStep => ({ id, label: npmLabel(script, step.dir), kind })
+    if (step.kind === "install") return { id, label: `npm ci ${step.dir}`, kind: "install" }
+    if (step.kind === "build") return npm("build", "build")
+    if (step.kind === "bundles") return npm("build", "bundles:check")
+    if (step.kind === "typecheck") return npm("tsc", "typecheck")
+    if (step.kind === "lint") return npm("eslint", "lint")
+    if (step.kind === "test") return step.dir === CLI_DIR ? { id, label: CLI_TESTS, kind: "test" } : npm("test", "test")
+    if (step.kind === "check") return { id, label: (step.args ?? []).filter((word) => !word.startsWith("-")).join(" "), kind: step.args?.[0] === "check" ? "check" : "task" }
+    return { id, label: id, kind: "judge" }
 }
 
 /** How one step ended: green or red, skipped behind a red build, or reused from a green record (or unneeded preparation) without running. */
@@ -289,10 +307,13 @@ export const neededFolders = (steps: readonly GateStep[], reused: readonly boole
  * green record of the harness check cache already proves for the tree (check-cache.ts): those report `reused` and run nothing, and the installs and
  * builds no running step needs are skipped with them (`neededFolders`).
  */
-export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false): Promise<HarnessGate> => {
+export const runHarnessGate = async (root: string, plan: Affected, level: HarnessLevel, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, reusable: (step: GateStep) => boolean = () => false, planned: (steps: readonly PlannedStep[]) => void = () => undefined): Promise<HarnessGate> => {
     const steps = harnessGateSteps(plan, level, scriptsOf, light)
     const reused = steps.map((step) => isCachedKind(step.kind) && reusable(step))
     const needed = neededFolders(steps, reused, plan)
+    // The gate's log names what is to run before the first of it starts: a proven step, and the preparation only such steps need, are not in it.
+    const comes = (step: GateStep, index: number): boolean => (step.kind === "install" || step.kind === "build" ? needed.has(step.dir) : reused[index] !== true)
+    planned(steps.filter(comes).map(plannedStep))
     const broken = new Set<string>()
     let refusedEarly = false
     const needs = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
@@ -435,7 +456,7 @@ export const checkVerb = defineVerb({
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
         const light = ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8"))
         const cache = await openGateCache(root, plan, level, flags.fresh, plan.head)
-        const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable)
+        const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable, recordPlan)
         const written = await cache.record(gate)
         const findings = [...gate.findings, ...cache.forged, ...written.contradicted]
         const verdict = findings.length === 0 ? "green" : "red"

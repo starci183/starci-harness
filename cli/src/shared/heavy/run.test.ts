@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
+import { isDeepStrictEqual } from "node:util"
 import { pathToFileURL } from "node:url"
 import { parentKey } from "../allocation.js"
 import { captureTool } from "../exec.js"
@@ -12,6 +13,7 @@ import { memorySamples } from "./figure.js"
 import { TIMED_OUT, asToolRun, coordinateOn, runOn } from "./index.js"
 import type { RunRequest, RunResult } from "./index.js"
 import { heavySlots } from "./pool.js"
+import { watchWork } from "./deadline.js"
 import { doorOn, ownStore, steadyMachine } from "./virtual-host-fixture.js"
 
 const store = ownStore("starci-run-")
@@ -39,16 +41,46 @@ void test("an exit code is the run's own answer: 0 passed, any other failed with
     assert.equal(heavySlots(machine.rules(), machine).length, 0)
 })
 
-void test("a run its deadline ended is stopped, never failed, with what it had printed", async () => {
+void test("a run that hangs is stopped after its budget, never failed, with what it had printed and why", async () => {
     // A loaded host may need the whole deadline to start the child: only a run whose child had printed says anything about what is handed back.
     const printed = join(store.dir, "late-printed")
     const attempt = (timeoutMs: number): Promise<RunResult> => run({ kind: "build", label: "spec late", timeoutMs, argv: node(`const fs = require("node:fs"); fs.writeSync(1, "so far\\n"); fs.writeSync(2, "note\\n"); fs.writeFileSync(${JSON.stringify(printed)}, ""); setTimeout(() => {}, 60000)`) })
     let late = await attempt(1500)
     if (!existsSync(printed)) late = await attempt(20_000)
     assert.deepEqual([late.state, late.exitCode, late.reason, late.stdout], ["stopped", null, TIMED_OUT, "so far"])
-    assert.match(late.stderr, /^note/u)
+    assert.match(late.stderr, /^note\nended after \d+s without working \(no processor time, no output\); the process tree was killed$/u)
     assert.equal(asToolRun(late).timedOut, true)
     assert.notEqual(asToolRun(late).exitCode, 0)
+})
+
+void test("a slow command that works, by itself or through a child, or that prints, outlives its budget", async () => {
+    const eager = steadyMachine({ sampleSeconds: 1 })
+    const ends = async (budgetMs: number): Promise<unknown[]> => {
+        const worksMs = budgetMs * 2.5
+        const busy = `const until = Date.now() + ${String(worksMs)}; const step = () => { const stop = Date.now() + 60; while (Date.now() < stop); if (Date.now() < until) setTimeout(step, 40) }; step()`
+        const attempt = (label: string, code: string): Promise<RunResult> => runOn(doorOn(eager), { kind: "build", label, cwd: store.dir, timeoutMs: budgetMs, argv: node(code) })
+        const all = await Promise.all([
+            attempt("spec busy", busy),
+            attempt("spec busy child", `require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(busy)}], { stdio: "ignore" })`),
+            attempt("spec talks", `const until = Date.now() + ${String(worksMs)}; const t = setInterval(() => { console.log("."); if (Date.now() > until) clearInterval(t) }, 500)`),
+        ])
+        return all.map((one) => [one.state, one.reason])
+    }
+    const passed = [["passed", undefined], ["passed", undefined], ["passed", undefined]]
+    const first = await ends(2500)
+    // A loaded host may take longer than that to start a child at all.
+    assert.deepEqual(isDeepStrictEqual(first, passed) ? first : await ends(20_000), passed)
+})
+
+void test("a command nobody can read is not ended for idling before the host left the question open ten times in a row", async () => {
+    const ended = async (answers: (asked: number) => boolean): Promise<number> => {
+        let asked = 0
+        await new Promise<void>((done) => { watchWork(20, 5, { work: () => 0, look: () => Promise.resolve(answers(asked++)) }, done) })
+        return asked
+    }
+    assert.equal(await ended(() => true), 1)
+    assert.equal(await ended((asked) => asked === 4), 5, "the first answer proves it")
+    assert.equal(await ended(() => false), 10)
 })
 
 void test("output past maxOutputBytes fails the run with the reason, and is never cut silently", async () => {
@@ -96,23 +128,23 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
     assert.equal(must(calls[1]).env.STARCI_WORKER_HEAP_MB, "1536")
 })
 
-void test("a test run hears the workers it was given at its start, runs with them, and teaches the figure of a run of that size", async () => {
+void test("a test run has the workers it asked for however many run beside it, hears them at its start, and teaches the figure of a run of that size", async () => {
     const cwd = mkdtempSync(join(store.dir, "workers-"))
     spawnSync("git", ["init", "-q"], { cwd })
-    const three = steadyMachine({ testWorkers: "100%", shortRun: { maxMs: 60_000, mb: 512 } }, { cores: 4 })
+    const three = steadyMachine({ testWorkers: "100%", shortRun: { maxMs: 60_000, mb: 512 } }, { cores: 8 })
     const argvs: (readonly string[])[] = []
     const seen = doorOn(three, (argv, at, options) => {
         argvs.push(argv)
         return captureTool(process.execPath, ["-e", "setTimeout(() => {}, 1500)"], at, options)
     })
     const heard: (number | undefined)[] = []
-    const jest = (label: string): Promise<RunResult> => runOn(seen, { kind: "test", label, cwd, argv: ["node", "jest"], workers: 2, restartable: false, onStart: ({ workers }) => { heard.push(workers) } })
-    const both = await Promise.all([jest("first"), jest("second")])
-    assert.deepEqual(heard, [2, 1])
-    assert.deepEqual(both.map((one) => one.workers).toSorted((a, b) => Number(a) - Number(b)), [1, 2])
-    assert.deepEqual(argvs.map((argv) => argv.find((part) => part.startsWith("--maxWorkers"))), ["--maxWorkers=2", "--maxWorkers=1"])
+    const jest = (label: string, workers: number): Promise<RunResult> => runOn(seen, { kind: "test", label, cwd, argv: ["node", "jest"], workers, restartable: false, onStart: ({ workers }) => { heard.push(workers) } })
+    const both = await Promise.all([jest("first", 4), jest("second", 2)])
+    assert.deepEqual(heard.toSorted((a, b) => Number(a) - Number(b)), [2, 4])
+    assert.deepEqual(both.map((one) => one.workers).toSorted((a, b) => Number(a) - Number(b)), [2, 4])
+    assert.deepEqual(argvs.map((argv) => argv.find((part) => part.startsWith("--maxWorkers"))).toSorted((a, b) => String(a).localeCompare(String(b))), ["--maxWorkers=2", "--maxWorkers=4"])
     const jobs = withCore((db) => db.prepare("SELECT job FROM heavy_history WHERE job LIKE 'test.%'").all().map((row) => String(row.job).split(".")[3] ?? "")).toSorted((a, b) => a.localeCompare(b))
-    assert.deepEqual(jobs, ["w1", "w2"])
+    assert.deepEqual(jobs, ["w2", "w4"])
 })
 
 void test("the peak of a docker client is never its figure, and one read from outside is", async () => {
@@ -136,7 +168,7 @@ void test("a coordinator books nothing and never waits, has a row its children n
     const holding = runOn(tight, { kind: "install", label: "holds all", cwd: store.dir, argv: node("setTimeout(() => {}, 2500)") })
     while (!heavySlots(full.rules(), full).some((row) => row.state === "running")) await new Promise((resolve) => setTimeout(resolve, 20))
     const before = Date.now()
-    await Promise.all(Array.from({ length: 9 }, (_, at) => coordinateOn(tight, { kind: "task", label: `slot run ${String(at)}`, cwd: store.dir }, () => Promise.resolve({ exitCode: 0 }))))
+    await Promise.all(Array.from({ length: 9 }, (_, at) => coordinateOn(tight, { kind: "task", label: `lane lock ${String(at)}`, cwd: store.dir }, () => Promise.resolve({ exitCode: 0 }))))
     assert.ok(Date.now() - before < 2000, "nine of them went by a full pool")
     await holding
     const answer = await coordinateOn(tight, { kind: "gate", label: "spec gate", cwd: store.dir, lane: "h-spec" }, async () => {

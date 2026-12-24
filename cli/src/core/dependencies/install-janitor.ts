@@ -6,8 +6,9 @@ import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 import { readStatuses } from "../landing/lane-state.js"
 import { releaseRemoveLock, removeLockOf, takeRemoveLock } from "../worktree/remove-lock.js"
-import { listSlots, liveProbe, worktreesUnder } from "../resources/slots.js"
-import type { SlotRules } from "../resources/slots.js"
+import { heldLocks, liveProbe } from "../resources/locks.js"
+import { worktreesUnder } from "../resources/lanes.js"
+import type { LaneRules } from "../resources/lanes.js"
 import { busySubject } from "../worktree/worktree-busy.js"
 import { deleteTree, findLinks, unlinkLinks } from "../worktree/worktree-remove.js"
 import type { FoundLink } from "../worktree/worktree-remove.js"
@@ -15,14 +16,14 @@ import type { FoundLink } from "../worktree/worktree-remove.js"
 /**
  * The install janitor: a lane worktree that landed, or sat idle, keeps a full install (node_modules, a Next build, package builds) of several
  * GB, and some sixty of them filled the lanes drive twice (ENOSPC in the next gate's npm ci). The janitor deletes the reinstallable folders of
- * such a worktree, the ignored folders named in `janitor.dirs` of .config/slots.yaml and the leftovers of a failed safe install (`.starci-trash-`),
+ * such a worktree, the ignored folders named in `janitor.dirs` of .config/lanes.yaml and the leftovers of a failed safe install (`.starci-trash-`),
  * and keeps everything git tracks, the branch and the worktree itself; the next `lane gate` installs again (it installs whenever node_modules is
  * missing). It runs on the land step of `lane gate --land` for each landed lane and as `starci lane prune-installs` for idle worktrees.
  *
  * Every deletion is link-safe, as `lane remove` is (core/worktree/worktree-remove.ts): under the worktree's removal lock (so no install links
  * meanwhile), a folder that is itself a link is unlinked, never entered; a real folder has every link in it unlinked first, a second walk must
  * find none, it is moved aside into `<lanes>/_prune-trash/` (a folder in use refuses the move, so a half-deleted install is never left in place)
- * and deleted there with lstat on every entry. A worktree is never touched while it is live: a removal lock on it, a slot of its lane not proven
+ * and deleted there with lstat on every entry. A worktree is never touched while it is live: a removal lock on it, a lock of its lane not proven
  * gone, a git operation under way (index.lock), a running process whose working folder or command line lies inside it, uncommitted work in it,
  * commits on its branch after the landed sha (the lane moved on to a follow-up), or a touch within `janitor.touchedMinutes` (default 60).
  */
@@ -134,7 +135,7 @@ export const lastActivityMs = (worktree: string): number => {
 /** What the live checks read once for many worktrees: the lanes folder, its slot rules and the process table (with working folders). */
 export interface LiveContext {
     readonly root: string
-    readonly rules: SlotRules
+    readonly rules: LaneRules
     /** The process table, or why it could not be read (then every worktree is held: nothing proves it idle). */
     readonly processes: readonly HostProcess[] | string
     /** This process and its ancestors, never counted as working in a worktree. */
@@ -142,7 +143,7 @@ export interface LiveContext {
 }
 
 /** Reads the live context once. */
-export const liveContext = async (root: string, rules: SlotRules): Promise<LiveContext> => {
+export const liveContext = async (root: string, rules: LaneRules): Promise<LiveContext> => {
     const processes = await listProcesses(true)
     const spared = new Set<number>([process.pid])
     if (typeof processes !== "string") {
@@ -156,7 +157,7 @@ export const liveContext = async (root: string, rules: SlotRules): Promise<LiveC
     return { root, rules, processes, spared }
 }
 
-/** The minutes a worktree counts as in use after its last touch, when .config/slots.yaml names none. */
+/** The minutes a worktree counts as in use after its last touch, when .config/lanes.yaml names none. */
 export const TOUCHED_MINUTES = 60
 
 /**
@@ -185,10 +186,10 @@ export const commitsAfter = (worktree: string, landed: string): number => {
 export const landedShaOf = (root: string, lane: string): string | undefined => readStatuses(root).find((status) => status.lane === lane)?.laneSha
 
 /**
- * Why a worktree is live and must keep its install, each reason one clause; empty when nothing holds it: a removal lock on it, a slot of its lane
+ * Why a worktree is live and must keep its install, each reason one clause; empty when nothing holds it: a removal lock on it, a lock of its lane
  * not proven gone, a git operation under way (index.lock), a process (not this one or its ancestors) whose working folder or command line lies
  * inside it, a process table that could not be read, uncommitted work, commits after `landedSha` (the lane's branch moved on), or a touch within
- * `janitor.touchedMinutes` of .config/slots.yaml (default 60). `now` is the clock (epoch ms). `afterLanding` is the land cleanup's question
+ * `janitor.touchedMinutes` of .config/lanes.yaml (default 60). `now` is the clock (epoch ms). `afterLanding` is the land cleanup's question
  * (core/landing/land-cleanup.ts): the lane has just landed, so its own touch says nothing (that rule is skipped) and the check-cache records under
  * `.starcistacks/cache/` and the generated contexts files are no work (they may be discarded); every other reason stands.
  */
@@ -199,8 +200,8 @@ export const liveReasons = (tree: LaneTree, context: LiveContext, landedSha?: st
     // The process starts come from the table already read, so judging the rows asks the OS nothing more.
     const starts = typeof context.processes === "string" ? undefined : new Map(context.processes.map((item) => [item.pid, item.startedMs]))
     const probe = starts === undefined ? liveProbe() : { ...liveProbe(), startMs: (pid: number) => starts.get(pid) ?? null }
-    for (const slot of listSlots(context.root, context.rules, [], probe)) {
-        if (slot.holder === tree.lane && slot.source !== "free" && slot.reclaimable !== true) reasons.push(`lane ${tree.lane} holds ${slot.kind} slot ${String(slot.n)}`)
+    for (const lock of heldLocks(probe)) {
+        if (lock.lane === tree.lane && lock.judged.state === "held") reasons.push(`lane ${tree.lane} holds the lock ${lock.id}`)
     }
     const gitdir = gitDirOf(tree.path)
     if (gitdir !== undefined && existsSync(join(gitdir, "index.lock"))) reasons.push("a git operation is under way (index.lock)")
@@ -327,7 +328,7 @@ export const laneTreeOf = (root: string, lane: string): LaneTree | undefined => 
  * The land step of the janitor: prunes the install of a landed lane's worktree unless it is live (`liveReasons`), saying what it did or why
  * not. It never fails the landing.
  */
-export const pruneLanded = async (root: string, rules: SlotRules, lane: string, say: (line: string) => void): Promise<PrunedTree | undefined> => {
+export const pruneLanded = async (root: string, rules: LaneRules, lane: string, say: (line: string) => void): Promise<PrunedTree | undefined> => {
     try {
         const janitor = rules.janitor
         if (janitor === undefined) return undefined

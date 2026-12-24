@@ -1,5 +1,5 @@
 // The install janitor on a scratch lanes folder: it takes only lane worktrees (a `lane/<lane>` branch, not a `_` folder), lists the ignored install
-// folders git reports and never a tracked file, skips a worktree that is live (a slot of its lane, a removal lock, a process working inside it, an
+// folders git reports and never a tracked file, skips a worktree that is live (a lock of its lane, a removal lock, a process working inside it, an
 // unreadable process table), and deletes link-safely: a link is unlinked and its target survives, the branch and the tracked files stay.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
@@ -9,10 +9,11 @@ import { join } from "node:path"
 import test from "node:test"
 import { commitsAfter, installTargets, isInstallEntry, laneTrees, liveReasons, pruneTree, uncommittedWork, type LiveContext } from "./install-janitor.js"
 import type { HostProcess } from "../../shared/process-table.js"
-import type { SlotRules } from "../resources/slots.js"
+import { gateLock, withLock } from "../resources/locks.js"
+import type { LaneRules } from "../resources/lanes.js"
 
-// A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
-// shares `<state base>/core.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
+// A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Locks"): without it every spec process of the checkout
+// shares `<state base>/core.sqlite`, and the locks of another spec leak into this file's.
 const storeBefore = process.env.STARCI_LOCAL_ROOT
 const store = mkdtempSync(join(tmpdir(), "starci-janitor-store-"))
 process.env.STARCI_LOCAL_ROOT = store
@@ -23,7 +24,7 @@ test.after(() => {
 })
 
 const git = (cwd: string, ...args: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" })
-const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 0, dirs: ["node_modules", ".next", "dist"] } }
+const rules: LaneRules = { schema: "starci/lanes", root: null, janitor: { idleHours: 6, touchedMinutes: 0, dirs: ["node_modules", ".next", "dist"] } }
 const DIRS = ["node_modules", ".next", "dist"]
 
 /** A lanes folder holding a repository `app`, a lane worktree `app-x` on `lane/x` and a harness-owned `_cli` worktree. */
@@ -74,7 +75,7 @@ void test("the lane worktrees exclude the main checkout and the harness's own _ 
     assert.ok(targets.every((target) => !target.link))
 })
 
-void test("a live worktree is skipped: a held slot of its lane, a process working inside it, an unreadable process table", (t) => {
+void test("a live worktree is skipped: a lock of its lane, a process working inside it, an unreadable process table", async (t) => {
     const { root, tree } = lanes()
     t.after(() => {
         rmSync(root, { recursive: true, force: true })
@@ -87,8 +88,10 @@ void test("a live worktree is skipped: a held slot of its lane, a process workin
     const server: HostProcess = { ...shell, pid: 4243, name: "node.exe", cwd: null, commandLine: `node ${join(tree, "node_modules", "next", "dist", "bin", "next")} start` }
     assert.match(liveReasons(lane, quiet(root, [server])).join(";"), /pid 4243 node\.exe works there/u, "a command line inside it counts too")
     assert.match(liveReasons(lane, { ...quiet(root), processes: "denied" }).join(";"), /process table could not be read/u)
-    writeFileSync(join(root, "_gate-slot-1.lock"), `x ${new Date().toISOString()} pid=${String(process.pid)} boot=${new Date().toISOString()} host=other-host`)
-    assert.match(liveReasons(lane, quiet(root)).join(";"), /lane x holds gate slot 1/u, "a slot held on any host keeps it")
+    await withLock(root, gateLock("x"), { lane: "x" }, () => {
+        assert.match(liveReasons(lane, quiet(root)).join(";"), /lane x holds the lock gate:x/u)
+        return Promise.resolve()
+    })
 })
 
 void test("a prune unlinks every link first, keeps its target, deletes the install folders and keeps the tracked files and the branch", (t) => {

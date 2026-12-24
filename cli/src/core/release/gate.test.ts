@@ -93,6 +93,22 @@ void test("a red light gate refuses the FAST gate at once: the other light gates
     assert.deepEqual(gate.findings.map((finding) => [finding.code, finding.message]), [["HARNESS_GATE_CHECK", "check check shape in . failed: verdict: red"]])
 })
 
+void test("the gate names what is to run before its first step starts, with the labels of the runs, and leaves out what a record proves", async () => {
+    const order: string[] = []
+    const plannedSteps: string[] = []
+    await runHarnessGate("/r", plan(), "dev", scriptsOf, LIGHT, (_root, step) => {
+        order.push(step.kind)
+        return Promise.resolve({ ok: true, output: "" })
+    }, () => undefined, (step) => step.kind === "typecheck", (steps) => {
+        order.push("plan")
+        plannedSteps.push(...steps.map((step) => `${step.kind ?? ""}: ${step.label}`))
+    })
+    assert.equal(order[0], "plan")
+    assert.equal(order.length - 1, plannedSteps.length, "every step that ran was named, and no other")
+    assert.deepEqual(plannedSteps.slice(0, 4), ["install: npm ci cli", "build: release gate: npm run build cli", "check: check shape", "task: contexts anchor"])
+    assert.ok(!plannedSteps.some((step) => step.startsWith("tsc")))
+})
+
 void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
     const listed = ciLightGates(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8")).map((args) => args.join(" "))
     for (const known of ["check heavy-sites", "check secrets --all", "contexts anatomy"]) assert.ok(listed.includes(known), known)

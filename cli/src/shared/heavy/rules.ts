@@ -24,14 +24,15 @@ export const heavySchema = z.strictObject({
     commitFloorMb: z.number().int().nonnegative(),
     /** How long what a just-admitted command books counts against the free readings, before its own pages show in them. */
     commitRampSeconds: z.number().nonnegative(),
+    /** The free disk every start leaves: it counts no commands, it keeps a full disk from breaking those that run. */
     diskFloorMb: z.number().int().nonnegative(),
     /** The free space under which `lane gate` warns and lists the landed worktrees that can be removed. */
     diskWarnMb: z.number().int().nonnegative(),
-    maxHeavyCommands: z.number().int().positive().optional(),
     /** The short first run of a command with no figure (smoke.ts). */
     smoke: z.strictObject({ minFreeMb: z.number().int().nonnegative(), maxSeconds: z.number().positive(), margin: z.number().min(1), kinds: z.array(z.enum(SMOKE_KINDS)) }),
     pollSeconds: z.number().positive(),
-    sampleIntervalMs: z.number().int().min(100).max(10_000),
+    /** How often the memory of the running commands is read. A peak that lasts under a few seconds decides nothing, and each reading is work for the host. */
+    sampleSeconds: z.number().int().min(1),
     /** How long small commands pass a head that waits for room running commands will give back. */
     backfillSeconds: z.number().nonnegative(),
     /** While a head waits for memory outside the pool: how long others pass it, then how long nothing new starts, so that it can be judged and started. */
@@ -52,7 +53,7 @@ export const heavySchema = z.strictObject({
     tools: z.record(z.string(), z.number().int().positive()),
     testWorkers: z.string().regex(/^(?:\d+|\d{1,3}%)$/),
     testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }),
-    /** The deadline of a kind whose caller names none, from the child's start. */
+    /** How long a kind whose caller names no budget may go without working (deadline.ts) before it is ended. */
     timeoutMinutes: z.partialRecord(z.enum(RUN_KINDS), z.number().positive()),
     timeoutMinutesPer1000Files: z.partialRecord(z.enum(RUN_KINDS), z.number().positive()),
     bootProofTimeoutSeconds: z.number().int().positive(),
@@ -81,7 +82,7 @@ export const heavyDefaults = {
     diskWarnMb: 51200,
     smoke: { minFreeMb: 8192, maxSeconds: 180, margin: 1.5, kinds: ["tsc", "eslint", "test", "build"] },
     pollSeconds: 2,
-    sampleIntervalMs: 250,
+    sampleSeconds: 5,
     backfillSeconds: 120,
     outside: { passSeconds: 600, drainSeconds: 120 },
     safetyFactor: 1.2,
@@ -126,7 +127,7 @@ export const smokeFreeMb = (rules: Pick<HeavyRules, "smoke">, totalMb: number): 
 /** The heap a node tool of `kind` runs under: its cap, a process limit, never an admission rule. */
 export const heapFor = (rules: Pick<HeavyRules, "caps">, kind: FixedKind): number => rules.caps[kind].capMb
 
-/** The deadline of a kind whose caller names none, in ms. */
+/** The budget without work of a kind whose caller names none, in ms. */
 export const kindTimeoutMs = (rules: Pick<HeavyRules, "timeoutMinutes">, kind: Kind): number | undefined => {
     const minutes = rules.timeoutMinutes[kind]
     return minutes === undefined ? undefined : minutes * 60_000

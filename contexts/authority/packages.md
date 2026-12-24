@@ -34,6 +34,8 @@ The flow, in order:
    version: a version npm does not serve is published, one npm serves is published only when npm's copy carries the same `starciSource`
    digest, and any other is refused `PUBLISH_LOCAL_VERSION_TAKEN` (raise the version, as every package edit
    does). A rebuild of the same version replaces the registry's copy (an unpublish, then the publish).
+   A copy of the CLI pins each sibling at the version of the same run, else at the one the registry serves; it is published only after the packed copy, installed alone from the
+   registry, runs `starci explain` and loads its late imports (`CLI_PACK_BROKEN`). So a CLI that needs a new `@starci/hfs` is published with it: `--package cli --package packages/hfs`.
    The publish also judges its peer line against what the registry lists (`core/deps/peer-line.ts`): a published version that a
    sibling peers (`@starci/hfs`, peered by both canons and the Grammar lint) with no release of that sibling admitting it, listed or
    published in the same run, is refused `PUBLISH_LOCAL_PEER_ORPHAN`, and so is a sibling published with it whose range excludes it;

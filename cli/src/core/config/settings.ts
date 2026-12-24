@@ -7,10 +7,9 @@ import { dirname, join } from "node:path"
 import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
-import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
 import { loadOps, locateOps } from "./ops.js"
-import { loadSlotRules } from "../resources/slots.js"
+import { loadLaneRules } from "../resources/lanes.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { loadUat } from "../testing/uat.js"
 import { loadVpsPolicy } from "../infra/policy.js"
@@ -21,14 +20,13 @@ import { loadHotfixRules } from "../hotfix/rules.js"
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
     checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: (dir) => loadTelegram(dir),
     vps: (dir) => loadVpsPolicy(dir),
-    slots: () => loadSlotRules(),
+    lanes: () => loadLaneRules(),
     hotfix: (dir) => loadHotfixRules(dir),
 }
 
@@ -84,7 +82,7 @@ export const settingsFileOf = (name: string): string => {
     return file
 }
 
-const privateFiles = new Map(["slots", "retention", "heavy"].map((file) => [file, `${file}.yaml`] as const))
+const privateFiles = new Map(["lanes", "heavy"].map((file) => [file, `${file}.yaml`] as const))
 
 const pathOf = (dir: string, file: string): string => {
     const name = privateFiles.get(file)

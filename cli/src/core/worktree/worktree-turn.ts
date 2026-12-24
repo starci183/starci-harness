@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { pidAlive } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit } from "../../shared/git.js"
-import { readHolder, takeLiveLock } from "../resources/slots.js"
+import { readHolder, takeLiveLock } from "../resources/lanes.js"
 import { processStartMs } from "../../shared/process-start.js"
 
 /**
