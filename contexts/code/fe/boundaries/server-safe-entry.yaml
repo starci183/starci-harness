@@ -1,0 +1,13 @@
+ask: What may a package entry declared in `exports` reach?
+answer: >-
+  An entry `src/entries/<name>.ts` is server-safe: through any runtime import chain it reaches no module that calls a
+  hook or `createContext` or re-exports a hook, and it re-exports no non-component value of a `"use client"` module.
+rows:
+  - { when: what counts as a component, then: "a PascalCase function, call or identifier, or any function that returns JSX" }
+  - { when: "a name is imported first and exported after, or re-exported as a namespace", then: the check does not follow it }
+  - { when: 'a module opens with `"use client"`', then: "a legal boundary: the entry may re-export its components and types, and the check stops there" }
+  - { when: an import is type-only, then: it vanishes at build and does not count }
+  - { when: a name needs a hook, then: 'it stays in the root barrel or behind a `"use client"` component' }
+why: A plain function, constant or class of a client module is a client reference that a server caller cannot call.
+held: ["server-safe-entry: R55, the finding sits on the entry and names the chain"]
+see: [code/fe/folder/second-entry]

@@ -1,0 +1,11 @@
+code: FE-CSS-4
+ask: How many stylesheets does a web app load?
+answer: >-
+  One, `src/app/globals.css`, imported once by the root layout (`code/fe/ui/globals-order`). A route group (`(site)`, `(console)`) has no
+  stylesheet of its own, and no layout, page or module imports another `.css` file. An app without a `globals.css`, or
+  whose globals import no Grammar stylesheet or no brand file, is refused.
+rows:
+  - { when: "the app's own CSS of a `<Fragment reason>` region", then: "a `<kebab-name>.fragment.css`, placed and imported as `grammar/rule/fragment/fragment.sheet` says; it is no second global sheet" }
+why: A second global sheet is a second design system for part of the routes.
+held: ["`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`: R446", "`starci-grammar/fragment-css-import`", "stylelint `fragment-scope`"]
+see: [code/fe/ui/globals-order, grammar/rule/fragment/fragment.sheet]

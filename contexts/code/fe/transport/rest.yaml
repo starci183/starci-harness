@@ -1,0 +1,7 @@
+code: FE-API-REST
+ask: When does the front end call REST?
+answer: >-
+  For a binary upload, a presigned-URL request or an identity-provider endpoint: one file under `modules/api/rest/<area>/`
+  on the one axios instance, wrapped by a `hooks/swr/api/rest` hook and reported through the toast owner.
+why: One HTTP client keeps headers, credentials and failure handling in one place.
+held: ["fetch-only-in-api-client: R50"]

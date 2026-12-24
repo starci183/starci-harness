@@ -1,0 +1,7 @@
+ask: How are the email sign-up and password-recovery doors called?
+answer: >-
+  Through `modules/auth/email-doors.ts` (sign up, confirm, resend, forgot, reset), kept off the shared `AuthClient`
+  interface, which carries no recovery flow. The mail links open `/auth/confirm?token=` and `/auth/reset?token=` (the
+  default locale is unprefixed), and confirming is a button press.
+why: A mail scanner that opens the link spends nothing.
+held: ["review"]

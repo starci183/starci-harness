@@ -1,0 +1,12 @@
+code: FE-STATE-PAGES
+ask: What draws the not-found, error and offline states?
+answer: >-
+  One shared page component per kind: the not-found page (every `not-found.tsx`), the error page (every `error.tsx` and
+  `global-error.tsx`) and the offline page (every `offline/page.tsx` or `~offline/page.tsx`, where the app has one). The
+  boundary files only wire them.
+rows:
+  - { when: the template's components, then: "`NotFoundNotice`, `ErrorNotice` and `GlobalErrorNotice`, which wraps `ErrorNotice` in the document the last-resort boundary draws" }
+  - { when: a route group at any depth, then: "carries its own `error.tsx` and `not-found.tsx` wired to the same components" }
+why: Two looks of the 404 or 500 in one product say the product is two products.
+held: ["`FE_STATE_PAGE_NOT_SHARED`, `FE_STATE_PAGE_GROUP_MISSING`: R447", "review: each draws the Grammar's empty state"]
+see: [code/fe/boundaries/boundary-files]

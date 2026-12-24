@@ -1,0 +1,16 @@
+code: FE-FUNCTION-5
+ask: Where does the title of a page live?
+answer: >-
+  `page.tsx` declares `const Page` (async only when it awaits `params`), passes atoms to one page owner and re-exports
+  that owner's `<x>Metadata` as `generateMetadata`; the owner reads the title with `getTranslations` and calls
+  `notFound()` for a resource that does not exist.
+example: |
+  /** The document title of this page. */
+  export { leadPageMetadata as generateMetadata } from "@/features/pages/LeadPage"
+  type PageProps = { readonly params: Promise<{ readonly id: string }> }
+  /** Adapts the lead route to its page owner. */
+  const Page = async (props: PageProps) => <LeadPage leadId={(await props.params).id} />
+  export default Page
+why: The route stays a table of contents, and the title lives beside the copy of the page it names.
+held: ["route-files-thin: R54", "route-adapter: R54", "page-exports-metadata: R54", "route-slot-fixed-name: R91"]
+see: [code/fe/architecture/route-owner]

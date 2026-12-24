@@ -1,0 +1,6 @@
+ask: What does an app check say while it runs on local-registry pins?
+answer: >-
+  With `--env local` (the default) pins resolved from the registry are listed `LOCAL, REPORT ONLY` and the run ends `green for local (not pushable)`. Each
+  published build carries a source digest, so the check cache it writes holds the keys of the npm build of the same source.
+rows:
+  - { when: "the pre-push hook, CI and the release check (`app check --release`)", then: "they run `--env prod`, which blocks on those pins" }

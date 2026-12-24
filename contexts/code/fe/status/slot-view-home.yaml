@@ -1,0 +1,8 @@
+ask: Where do `SlotView`, `DataSlot` and their builders live?
+answer: >-
+  One copy each: `slotOfSwr`, `mapSlot` and `loadingSlot` in `hooks/slot/slot.shared.ts`, `useSlotLabels` in
+  `hooks/slot`, a region's placeholder beside the pure half that draws it.
+rows:
+  - { when: a front end of one app, then: "`SlotView` is its `components/composites/SlotView`; `DataSlot` and `SlotLabels` are declared in `modules/types`" }
+  - { when: two or more apps with `fe/packages/<project>-ui`, then: "`SlotView` is that package's composite, `DataSlot` and `SlotLabels` are declared beside it, each app's `modules/types` re-exports them" }
+held: ["monorepo-tier-belongs-to-its-side: R91"]

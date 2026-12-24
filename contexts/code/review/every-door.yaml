@@ -1,0 +1,8 @@
+code: CODE-REVIEW-4
+ask: Which entry points check authority?
+answer: >-
+  Every one: the resource check of BE-AUTH-2 is reached from every door, job and service call that acts on the resource,
+  and a caller-supplied scope is never permission.
+why: Authority must survive a new entry point, which a decorator or import check cannot show.
+held: ["review"]
+see: [BE-AUTH-2]

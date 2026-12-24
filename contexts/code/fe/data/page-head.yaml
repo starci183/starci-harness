@@ -1,0 +1,24 @@
+code: FE-DATA-HEAD
+ask: How does a page head or preview image read data?
+answer: >-
+  From `hooks/<domain>/<name>.server.ts` and nowhere else: the file starts with `import "server-only"`, holds no
+  `"use client"` and no hook, calls query files only (`query-<x>`, REST `get-<x>`) and reads as a guest (no `cookies()`,
+  `headers()`, `draftMode()`, token or session).
+rows:
+  - { when: the read fails or is empty, then: "return `undefined`, never throw; the page keeps its general head" }
+  - { when: who imports it, then: "by its own path, never through the domain's `index.ts`: a route's `opengraph-image` and `twitter-image` and the exported `<x>Metadata` of a page owner" }
+  - { when: "a block, component, page body, layout body or hook", then: "never imports it; content comes from the `hooks/swr` wrappers" }
+  - { when: pure helpers both sides need, then: a module apart from it without an operation }
+example: |
+  import "server-only"
+  export const readPublicCvHead = async (slug: string): Promise<PublicCvHead | undefined> => {
+      try {
+          const { data } = await queryPublicCv({ request: { slug }, isAnonymous: true, signal: AbortSignal.timeout(5_000) })
+          return data && { name: data.publicCv.displayName, count: data.publicCv.lines.length }
+      } catch {
+          return undefined
+      }
+  }
+why: A crawler and a chat preview run no JavaScript, and a guest read never lets one reader's data into a shared picture.
+held: ["operations-only-in-swr-hooks: R285", "hooks-folder-holds-hooks-only: R56",
+  "`lint` refuses a `throw` that leaves the file", "review: that a failed read inside the operation is caught"]

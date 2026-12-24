@@ -1,0 +1,13 @@
+code: FE-FUNCTION-4
+ask: What does a frame, composite, branch or leaf take?
+answer: >-
+  The flat fields it draws (`label`, `items`, `isLoading`, `onRetry`, and `shape` for a composite with shapes), already
+  resolved by its block. It has no twin, never resolves copy, never reads data and never chooses between a component and
+  its resting copy.
+rows:
+  - { when: a leaf, then: "hands `isLoading` to the grammar component it draws; its `children` is its text (`children: string`)" }
+  - { when: a frame, then: "takes `children`" }
+  - { when: a composite or branch, then: names a node slot by its role }
+why: A reusable unit stays reusable only while it knows nothing about the product, the session or the catalog.
+held: ["no-copy-resolution-below-block: R58", "tier-children: R92", "component-purity: R92",
+  "no-resting-branch-at-call-site: R92", "no-placeholder-prop: R92"]

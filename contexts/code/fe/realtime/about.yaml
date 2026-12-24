@@ -1,0 +1,2 @@
+holds: how a push reaches the screen
+slots: [fe.hooks.socketio, fe.hooks.swr, fe.components.providers, fe.modules.api, fe.transport.stream]

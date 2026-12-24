@@ -1,0 +1,9 @@
+code: FE-I18N-5
+ask: Who computes and who shows a date, a time or money?
+rows:
+  - { when: date and time, then: "computed by the one dayjs instance of `modules/dayjs` in the product time zone; shown with `useFormatter` / `getFormatter`" }
+  - { when: "live relative time or countdown", then: "nothing in the app computes it; the grammar's time component shows an ISO instant and owns the clock" }
+  - { when: "money and decimals", then: "decimal.js in `modules/utils`, never float math; shown with the next-intl formatter with the currency" }
+never: [a display clock of a unit, "`toLocaleString`, `Intl.*` or `toFixed` to show a value"]
+why: Arithmetic and display each have one owner, and live time has one ticker across the page.
+held: ["use-intl-formatter: R59", "no-app-relative-clock: R65"]

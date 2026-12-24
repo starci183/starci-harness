@@ -1,0 +1,10 @@
+code: SHARED-IMPORTS-4
+ask: Where do a module's imports stand?
+answer: >-
+  After the directive prologue (`"use client"`, `"use strict"`) and before any other statement, declaration or type alias;
+  `import x = require("y")` counts as an import.
+example: |
+  import { SystemClockService } from "@modules/platform/clock"
+  export const testClock = new SystemClockService()
+why: A module compiled to CommonJS keeps source order, so code above an import reads the binding before it exists and crashes at load.
+held: ["imports-first (both canons, at error): R462; its fix moves the imports up and nothing else"]

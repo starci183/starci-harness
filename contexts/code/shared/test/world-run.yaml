@@ -1,0 +1,6 @@
+code: SHARED-TEST-4
+ask: How does a person run integration or e2e?
+answer: >-
+  `starci test integration` or `starci test e2e`; slots, exclusive specs, cache and records are BE-TEST-17.
+held: ["when a world suite may run: R12", "`HFS_STACKS_SHAPE` (the `tests` declaration)", "`@starci/jest-preset`'s world runner"]
+see: [BE-TEST-17]

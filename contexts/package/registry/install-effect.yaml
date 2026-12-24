@@ -1,0 +1,6 @@
+ask: What does `install-local` change in an app?
+answer: >-
+  Every requirement of the package in the manifests is raised to the published version, its lock entries are dropped so npm resolves them again, the registry is
+  named for `@starci` and `starci-harness` alone, and `install-local.json` in the untracked tool cache (slot `app.tool-cache`) records the pins it replaced.
+rows:
+  - { when: only another package requires it (hfs through `starci-harness`), then: an `overrides` entry is written }

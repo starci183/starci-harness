@@ -1,0 +1,10 @@
+code: FE-FOLDER-4
+ask: Which boundary files must every app have?
+answer: >-
+  `app/global-error.tsx`; under `app/[locale]/`, `layout.tsx`, `error.tsx`, `not-found.tsx` and `loading.tsx`; an
+  `error.tsx` and a `loading.tsx` for each route group whose regions fail or wait on their own (`code/fe/boundaries/boundary-files`).
+rows:
+  - { when: a redirect from an old URL, then: "`next.config.ts` `redirects()`" }
+why: Without a boundary a render error blanks the page and a slow segment shows nothing.
+held: ["`error-boundary-missing`: R53", "R02"]
+see: [code/fe/boundaries/boundary-files]

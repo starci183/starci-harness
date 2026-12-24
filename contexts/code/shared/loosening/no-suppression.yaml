@@ -1,0 +1,13 @@
+code: SHARED-LOOSENING-1
+ask: What may no file hold to make a check pass?
+answer: >-
+  No `eslint-disable` or inline ESLint config, `stylelint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`,
+  coverage ignore (`istanbul`, `c8`, `v8`), Sonar `no-sonar` or `sonar-disable`, `prettier-ignore`, `.skip`, `.only`, `xit`, `fdescribe`, `|| true`,
+  `--no-verify`, TLS verification off (`NODE_TLS_REJECT_UNAUTHORIZED=0`, `rejectUnauthorized: false`), widened allowlist,
+  baseline or exclusion, or empty `catch`. The banned markers are `contexts/checks/loosening.yaml`.
+rows:
+  - { when: "a `catch`", then: "handle the error, return a typed outcome or rethrow" }
+why: With no exit in the file, the only fixes left are the code and the rule.
+held: ["the `loosening` gate (`cli/src/core/check/markers.ts`)", "`no-inline-suppression`, `no-inline-lint-config`, `noInlineConfig`: R18", "`HFS_BYPASS_MARKER`: R303",
+  "`catch-must-account` (back end): R40", "`no-empty-catch` (front end): R65"]
+see: [code/be/error/catch]

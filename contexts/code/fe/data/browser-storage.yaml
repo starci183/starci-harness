@@ -1,0 +1,9 @@
+code: FE-STORAGE
+ask: How does the front end use browser storage?
+answer: >-
+  Through the typed `LocalStorage` of `modules/storage` (an enum of keys, values serialized by `modules/superjson`,
+  every access guarded for the server and a full quota), the only file that touches `localStorage` or `sessionStorage`.
+rows:
+  - { when: a cookie, then: "read only by the module that owns it (the locale cookie by the locale link and the proxy, the session by `modules/auth`)" }
+why: Keys, types, serialization and the server guard live in one place.
+held: ["web-storage-only-in-modules: R55, outside `modules/`", "review: inside `modules/`"]

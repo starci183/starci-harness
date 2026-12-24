@@ -1,0 +1,17 @@
+code: SHARED-TYPING-1
+ask: What does an app's `tsconfig.json` set?
+answer: >-
+  It extends a preset of `@starci/tsconfig` (`be.json` back end, `next.json` front-end app or package, the `build.json`
+  and `e2e.json` overlays after the repository config) and sets only `paths`, `include`, `exclude`, `outDir`. It lowers
+  no flag and restates none.
+example:
+  lang: jsonc
+  code: |
+    // be/tsconfig.json
+    { "extends": "@starci/tsconfig/be.json",
+      "compilerOptions": { "paths": { "@features/*": ["./src/features/*"], "@modules/*": ["./src/modules/*"] } } }
+    // fe/apps/<app>/tsconfig.json
+    { "extends": "../../tsconfig.json", "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
+      "include": ["src/**/*.ts", "src/**/*.tsx"] }
+why: The preset owns every strictness flag once, and a restated flag drifts when the preset changes.
+held: ["`HFS_TS_STRICT` (a lowered flag): R22", "the `typecheck` gate", "review: a restated flag"]

@@ -1,0 +1,8 @@
+code: CODE-REVIEW-3
+ask: What must a stateful component say about its state?
+answer: >-
+  Which source is authoritative, who updates it, the identity scope it is keyed by, when it expires and how it recovers; a
+  cache or read model says how it stays in step and what lag a reader sees, and never becomes a second truth. Scopes with
+  different identity or lifetime (tenant, workspace, request) are never collapsed into one cached value or long-lived instance.
+why: Correctness lives in transitions and recovery, not in the static shape the lint sees.
+held: ["review"]

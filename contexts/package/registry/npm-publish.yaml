@@ -1,0 +1,5 @@
+ask: When does a package reach npm?
+answer: CI publishes to npm once per release train, for prod only; it never gates an app's verification or a lane.
+rows:
+  - { when: "an app's own publish to npm", then: "`release publish` on remote main (PUBLISH_NOT_ON_REMOTE_MAIN)" }
+held: ["CONTRIB-20", "PUBLISH_NOT_ON_REMOTE_MAIN"]

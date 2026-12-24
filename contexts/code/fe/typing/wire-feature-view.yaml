@@ -1,0 +1,9 @@
+code: FE-TYPING-3
+ask: Which type does a component receive?
+answer: >-
+  A feature or view type only. Operation types come from `__generated__/graphql` (`XQuery`, `XMutation`,
+  `WireInput<XMutationVariables["input"]>`); a hook maps them to the feature's types (in its `<domain>.shared.ts` or
+  `modules/types`).
+why: Protocol, feature and presentation change at different boundaries; a wire type in a component couples every screen to the schema.
+held: ["no-hand-typed-wire: R52", "`wire-generated`: R52", "R285 and R50 where presentation imports `modules/api`, otherwise review"]
+see: [code/fe/transport/wire-types]

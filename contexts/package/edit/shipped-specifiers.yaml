@@ -1,0 +1,4 @@
+ask: Which dependency specifiers may a published package not hold?
+answer: No `file:`, `link:` or `workspace:` specifier and no private sibling that would ship.
+held: ["`starci check publish-shape`"]
+paths: ["packages/*/package.json"]

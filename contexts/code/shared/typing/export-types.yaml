@@ -1,0 +1,18 @@
+code: SHARED-TYPING-5
+ask: Must an export write its type?
+answer: >-
+  Yes: the return type of an exported function or method, the type of an exported variable or class property and of every
+  parameter, so the surface can be written from the file alone (`ts.transpileDeclaration`). The annotation names the
+  type, never `any`, and no rule fixes it by inserting one.
+rows:
+  - { when: "a component returns only JSX, `null` or `undefined`", then: no annotation needed }
+  - { when: "it returns a variable, is `async` or returns anything else", then: annotate }
+  - { when: re-exports and type-only exports, then: explicit by construction }
+example: |
+  // wrong: the type is whatever useAvatarUpload returns today
+  export const useAccountAvatar = () => useAvatarUpload(doors)
+  export const useAccountAvatar = (): AvatarUpload => useAvatarUpload(doors)
+  export const settings: Settings = makeSettings()
+  export function twice(value: number): number { return value * 2 }
+why: An inferred surface moves with the body, and the lint cache must lint every importer again (`contexts/project/check-cache.md`).
+held: ["`starci-fe/explicit-export-surface`, `starci-be/explicit-export-surface`: R368, one classifier `declarationSurface` shared with the cache"]

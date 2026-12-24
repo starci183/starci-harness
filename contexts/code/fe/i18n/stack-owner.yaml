@@ -1,0 +1,17 @@
+code: FE-I18N-1
+ask: Who writes the i18n stack of an app?
+answer: >-
+  `@starci/next-i18n` owns the routing (locales, default locale, prefix mode, locale cookie), navigation, request config,
+  proxy negotiation and layout locale read, and no product source calls `defineRouting`, `createNavigation`,
+  `getRequestConfig` or `createMiddleware`. Every app routes under `app/[locale]/`, single-language ones too.
+rows:
+  - { when: the languages, then: "stated once with `defineI18n`, in `modules/i18n` (one app) or in the shared i18n workspace package that composes the factories" }
+  - { when: the proxy, then: "`createProxy(i18n)` from `./proxy`, which keeps the navigation runtime out" }
+  - { when: each app, then: "its `modules/i18n/request.ts` only names its catalogs" }
+example: |
+  // modules/i18n/routing.ts
+  export const i18n = defineI18n({ locales: ["vi", "en"], defaultLocale: "vi", timeZone: "Asia/Ho_Chi_Minh" })
+  // modules/i18n/request.ts
+  export default createRequestConfig(i18n, { app: "web", loadMessages: (locale) => import(`./messages/${locale}.json`) })
+why: Proxy and rendered navigation run under different React export conditions, and a copy of the stack in each app drifts.
+held: ["i18n-stack-in-one-module: R59", "no-second-i18n-stack: R59", "`i18n-placement`: R59", "html-lang-from-locale: R58"]

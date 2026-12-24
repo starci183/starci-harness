@@ -1,0 +1,12 @@
+code: FE-FUNCTION-3
+ask: What does the connected half do?
+answer: >-
+  A connected block's `index.tsx` is `"use client"`: it calls the query, command and form hooks and `useTranslations`,
+  folds each read into its slot (`slotOfSwr`, `mapSlot`), resolves every label and handler, picks `shape` from data and
+  on every path that draws renders only its own `XBase`.
+rows:
+  - { when: the read that decides the shape is loading, then: "the shape is that slot's placeholder's own, so no default shape is exported" }
+  - { when: a page or layout owner, then: "the server-side twin of this (`code/fe/architecture/world-owner`)" }
+why: World access sits in one visible place per unit, and the twin it renders is the one an audit draws.
+held: ["connected-block-has-presentational-twin: R92", "use-client-only-at-boundary: R55", "unit-hook-budget: R65"]
+see: [code/fe/architecture/world-owner]

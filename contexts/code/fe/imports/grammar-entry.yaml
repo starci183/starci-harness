@@ -1,0 +1,12 @@
+code: FE-IMPORTS-1
+ask: From where is a grammar component imported?
+answer: >-
+  From the family's published entry (`@starci/grammar/<family>`, which re-exports `@starci/grammar/common`, or
+  `common` itself; `familyEntries` of `knowledge/grammars/index.yaml`), in the file that renders it.
+rows:
+  - { when: a core-ext component, then: "its own declared entry, such as `@starci/grammar/core/ext/graph`, as the installed Grammar exports it" }
+  - { when: the package root or an internal path, then: never }
+  - { when: an app re-exports a grammar export under its own name, then: never }
+why: A shim makes one app green while the defect stays in the grammar for every other, so the defect is reported to the grammar (`code/shared/loosening/wrong-rule`).
+held: ["grammar-entry: R93", "no-grammar-shim: R321"]
+see: [code/shared/loosening/wrong-rule]

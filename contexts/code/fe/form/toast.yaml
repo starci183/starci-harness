@@ -1,0 +1,11 @@
+code: FE-TOAST
+ask: How does the outcome of a user-started write reach the user?
+answer: >-
+  Through `modules/toast` with the toast of `@starci/grammar` and no other library; every write runs through one of its
+  hooks, the region is mounted once by the providers, and `alert()` is never used.
+rows:
+  - { when: "`toast.tsx`", then: the grammar toast adapter }
+  - { when: "`api.ts`", then: "the pure runners `runGraphQLWithToast`, `runRestWithToast`, `showGraphQLToast`" }
+  - { when: "`hooks.ts`", then: "`useGraphQLWithToast` and `useRestWithToast`, which inject the toast namespace's copy" }
+why: One feedback path makes every success and failure visible the same way and keeps its copy in the catalog.
+held: ["no-alert: R286", "no-copy-in-call: R286", "use-client-only-at-boundary: R55"]

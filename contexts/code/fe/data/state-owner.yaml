@@ -1,0 +1,10 @@
+code: FE-STATE-1
+ask: Which store owns a piece of state?
+rows:
+  - { when: server data, then: its SWR hook (the cache) }
+  - { when: "app-wide identity (the viewer id, the active tenant id)", then: "a slice of `redux/slices`, read with `useAppSelector`, written by a `hooks/effects` side effect" }
+  - { when: "one feature's UI, wizard or editor state shared by several of its units", then: "one store `hooks/zustand/<store>/store.ts`" }
+  - { when: one unit's own state, then: "`useState` in that unit" }
+never: [React context as a store, "server data or app-wide state in zustand", feature-local state in redux]
+why: One owner per kind keeps shared state traceable and the global store small.
+held: ["unit-hook-budget: R65", "review: the owner of each kind"]

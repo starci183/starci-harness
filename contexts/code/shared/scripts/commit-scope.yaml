@@ -1,0 +1,7 @@
+code: SHARED-SCRIPTS-4
+ask: What goes into a commit?
+answer: >-
+  Only the assigned change, as `every-task/` says: keep edits in the assigned checkout and scope, format them
+  (`code/shared/format/prettier`), check the diff and leave unrelated work untouched. `--no-verify` is forbidden.
+held: ["the `loosening` gate"]
+see: [code/shared/format/prettier]

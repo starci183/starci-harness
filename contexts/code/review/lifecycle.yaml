@@ -1,0 +1,9 @@
+code: CODE-REVIEW-6
+ask: What must a runnable component define?
+answer: >-
+  Startup, shutdown, dependency classes (required, degraded, optional, by behaviour, not vendor) and redacted failure
+  evidence; liveness, readiness and a functional check stay separate signals (BE-AUTH-8). Configuration is parsed and
+  validated before the first listener, migration, consumer or outbound call (BE-CONFIG-1, BE-CONFIG-2).
+why: A live process may still be unable to serve its declared work.
+held: ["review"]
+see: [BE-AUTH-8, BE-CONFIG-1, BE-CONFIG-2]

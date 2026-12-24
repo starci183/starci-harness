@@ -1,0 +1,20 @@
+code: FE-DATA-SWR
+ask: How does a unit read server data?
+answer: >-
+  Through one `hooks/swr` wrapper per `modules/api` operation, which passes SWR's abort `signal` to it, fails as
+  `code/fe/error/kept` says and returns the field the feature reads. No unit fetches in an effect or runs its own timer.
+rows:
+  - { when: a query, then: "`useSWR`" }
+  - { when: an on-demand read, then: "`useSWRMutation`" }
+example: |
+  export const QUERY_KNOWLEDGE_SWR_KEY = "QUERY_KNOWLEDGE_SWR"
+  export const useQueryKnowledgeSwr = () => {
+      const key = useWorkspaceKey(QUERY_KNOWLEDGE_SWR_KEY, [])
+      return useSWR(key, async ({ signal }: { signal?: AbortSignal } = {}) => {
+          const result = await queryKnowledge({ signal })
+          if (!result.data) throw new Error("knowledge answered no data")
+          return result.data.knowledge
+      }, { refreshInterval: (data) => (data?.some((one) => one.status === "reading") ? 4_000 : 0) })
+  }
+why: Cache identity, deduplication and revalidation are one decision per resource; a unit that calls the transport repeats it and drifts.
+held: ["swr-only-in-family: R285", "operations-only-in-swr-hooks: R285", "no-data-fetch-in-effect: R50", "no-hand-rolled-polling: R65"]

@@ -1,0 +1,10 @@
+code: FE-TYPING-2
+ask: Which type holds a mode, tone or shape vocabulary?
+rows:
+  - { when: "a mode or tone vocabulary of a feature or view", then: a string-literal union }
+  - { when: a shape vocabulary, then: "the `XShape` of `code/fe/function/split-unit` with its inventory (`code/fe/function/shape-members`)" }
+  - { when: a truly binary flag, then: "an `is`/`has` boolean" }
+  - { when: a generated or provider enum, then: "stays inside `modules/api` or its module and is mapped where it enters a hook" }
+why: A union names every member and survives a back-end rename at one mapper; a pair of booleans allows combinations nobody drew.
+held: ["review"]
+see: [code/fe/function/split-unit, code/fe/function/shape-members]

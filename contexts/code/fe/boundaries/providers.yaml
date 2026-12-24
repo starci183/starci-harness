@@ -1,0 +1,21 @@
+code: FE-BOUNDARY-3
+ask: Where do the client providers live?
+answer: >-
+  `app/[locale]/providers.tsx` nests them once, and the locale layout renders it around its children: next-intl client,
+  redux, the vendor i18n, theme, the grammar root (given the router's `navigate` and `useHref`, `code/fe/i18n/navigation`), the SWR
+  configuration keyed by the viewer, the toast region and the app-wide side effects (`features/layouts/SideEffectsLayout`).
+rows:
+  - { when: the SWR configuration, then: "`viewerCacheKey` and `viewerSwrConfig` of `@starci/next-data`" }
+example: |
+  <NextIntlClientProvider locale={props.locale} messages={props.messages} timeZone={props.timeZone}>
+      <ReduxProvider>
+          <GrammarProviders>
+              <SWRConfig key={viewerCacheKey(viewerId)} value={viewerSwrConfig(READ_DEFAULTS)}>
+                  {props.children}<ToastProvider /><SideEffectsLayout />
+              </SWRConfig>
+          </GrammarProviders>
+      </ReduxProvider>
+  </NextIntlClientProvider>
+why: One provider stack makes the runtime readable in one file, and keying the SWR cache by viewer drops one user's data when another signs in.
+held: ["use-client-only-at-boundary: R55", "review: the composition"]
+see: [code/fe/i18n/navigation]

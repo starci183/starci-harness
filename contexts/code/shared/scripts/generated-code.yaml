@@ -1,0 +1,8 @@
+code: SHARED-SCRIPTS-2
+ask: How is generated code changed?
+answer: >-
+  Only by its command: GraphQL types by `npm run codegen` (into the ignored `__generated__/`), the back end's contract
+  snapshot by `starci app emit` (committed under `be/contracts/`). Run the command after changing its source and land the
+  output; generate missing artifacts before checking a clean checkout.
+why: A hand edit is overwritten by the next run and hides a contract the source does not hold.
+held: ["`HFS_CONTRACT_SNAPSHOT_DRIFT`: R23", "the CI job `db-types` (regenerates the row types and fails on a diff)", "`FE_WIRE_GENERATED`: R52"]

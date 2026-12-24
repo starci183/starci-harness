@@ -1,0 +1,11 @@
+ask: Which files does Next.js load from the source root, and which export names does it mandate there?
+data:
+  frameworkPinnedRootFiles: [middleware.ts, middleware.js, middleware.mjs, proxy.ts, proxy.js, proxy.mjs, instrumentation.ts, instrumentation.js,
+    instrumentation.mjs, instrumentation-client.ts, instrumentation-client.js, instrumentation-client.mjs, next-env.d.ts]
+  frameworkPinnedRootExports:
+    middleware: [config, middleware, default]
+    proxy: [config, proxy, default]
+    instrumentation: [register, onRequestError]
+    instrumentation-client: [onRouterTransitionStart]
+why: A mandated export keeps the framework's spelling; which of the files a repository may keep is the slot `fe.source-root-pinned`'s.
+held: ["`frontend-source-layout`: R91"]

@@ -1,0 +1,9 @@
+ask: Where does the reason of a failed read come from?
+answer: >-
+  From `@starci/next-data`, never from a check written in the app. `slotOfSwr` reads it at once with `readFailureOf`:
+  `forbidden` and `missing` from the API's answer, `offline` while the browser says it is offline, else `failed`.
+rows:
+  - { when: "the read is a page's main read", then: "its hook passes `slotOfSwr(read, useReadFailure(read.error ?? read.data))`, which asks the site once when the API is silent" }
+  - { when: the reason is `missing`, then: "the notice offers the way back and no retry" }
+why: "`navigator.onLine` proves nothing when it says online: a Wi-Fi with no internet is online."
+held: ["review: `SlotView` hands the reason to `EmptyNotice`, which draws the mark"]

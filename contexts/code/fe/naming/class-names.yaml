@@ -1,0 +1,15 @@
+code: FE-NAMING-3
+ask: How are layout class names written?
+answer: >-
+  `classNames.ts` exports one constant per layout role, `<ROLE>_CLASS_NAME` built with `cn` from single utility tokens.
+rows:
+  - { when: a map of roles, then: "`<ROLE>_CLASS_NAMES` (`as const`)" }
+  - { when: a call-time variant, then: "`<role>ClassNameOf(...)`" }
+example: |
+  import { cn } from "@heroui/react"
+  /** The thread column, capped to its reading measure. */
+  export const THREAD_CLASS_NAME = cn("min-w-0", "max-w-4xl")
+why: A named constant per role keeps class strings out of the markup and shows every box a unit owns in one file.
+held: ["class-names-in-colocated-file: R92", "no-inline-class-name: R92", "cn-arguments-are-single-tokens: R92",
+  "review: the export names"]
+see: [code/fe/ui/layout-classes]

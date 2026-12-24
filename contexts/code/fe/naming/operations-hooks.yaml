@@ -1,0 +1,13 @@
+code: FE-NAMING-4
+ask: What is an operation, its hook and its key called?
+rows:
+  - { when: a query, then: "`modules/api/graphql/queries/query-<x>.ts` exports `query<X>`; hook `hooks/swr/api/graphql/queries/useQuery<X>Swr.ts`" }
+  - { when: a mutation, then: "`mutations/mutation-<x>.ts` exports `mutate<X>`; hook `.../mutations/useMutate<X>Swr.ts`" }
+  - { when: a REST call, then: "hook `use{Get,Post,Put,Patch,Delete}<X>Swr`" }
+  - { when: a stream, then: "`sse/<area>/stream-<channel>.ts` exports `stream<Channel>`; hook `.../subscriptions/useSubscribe<X>Swr.ts`" }
+  - { when: a hook's key, then: "`QUERY_<X>_SWR_KEY = \"QUERY_<X>_SWR\"` (`MUTATE_`, `SUBSCRIBE_`)" }
+  - { when: a form hook, then: "`hooks/rhf/use<X>Form.ts`" }
+  - { when: "a guest read for a head or preview image", then: "`hooks/<domain>/<name>.server.ts`, camelCase, never named like a hook, exporting `read<Name>`" }
+why: The name says whether a file is an operation, a cache owner or a form, and which operation a hook wraps.
+held: ["hooks-folder-holds-hooks-only: R56", "swr-only-in-family: R285", "operations-only-in-swr-hooks: R285",
+  "review: the operation and key names"]

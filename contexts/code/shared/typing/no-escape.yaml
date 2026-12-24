@@ -1,0 +1,16 @@
+code: SHARED-TYPING-2
+ask: May code assert a type?
+answer: >-
+  No `as T`, `<T>x`, `as unknown as T`, `x!` or `any`, specs included. The only assertion is `as const`; `satisfies`
+  checks a literal without widening it. A value whose shape is not proven (a caught error, a parsed payload, a provider
+  answer) is `unknown`, narrowed by a guard, `in`, a discriminant or the side's parser.
+example: |
+  const isMissingTable = (error: unknown): boolean => {
+      if (typeof error !== "object" || error === null) return false
+      if ("code" in error && error.code === "42P01") return true
+      return "driverError" in error && isMissingTable(error.driverError)
+  }
+why: An assertion tells the compiler something it cannot check, so the error moves from the build to the user.
+held: ["`consistent-type-assertions`, `no-explicit-any`, `no-non-null-assertion`, `no-function-or-eval` (back end): R72",
+  "`no-type-assertion`, `no-double-cast`, `no-non-null-assertion`, `no-explicit-any` (front end): R22",
+  "review: a single `x as unknown` passes the front-end lint"]

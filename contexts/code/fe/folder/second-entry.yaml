@@ -1,0 +1,13 @@
+code: FE-FOLDER-5
+ask: How does a shared UI package declare a second entry?
+answer: >-
+  The root entry is `src/index.ts`. Another is `src/entries/<name>.ts` (one folder, one kebab-case file per entry) with
+  `package.json` `exports` `"./<name>"` pointing at `./dist/entries/<name>.d.ts` and `.js`. `entries/` is the one folder of
+  `src/` that is not a tier folder, holds exactly the declared files, and nothing but `index.ts` sits beside the tier folders.
+rows:
+  - { when: "an app imports only plain functions, constants, types or server-renderable components and the root barrel poisons the server graph", then: 'add `src/entries/isomorphic.ts` and `"./isomorphic"`, import `<package>/isomorphic`' }
+  - { when: an entry must hold a hook-using composite, then: 'only behind a `"use client"` module; a bare hook-using name stays in the root barrel' }
+  - { when: "a tier folder carries such an entry in disguise (`src/frames/Isomorphic/index.ts`)", then: never }
+why: The root barrel re-exports hook-using composites, so a Server Component importing one name would pull them all into the server graph.
+held: ["frontend-source-layout: R91, exactly the declared files of `src/entries/`", "`package-shape`: R63", "server-safe-entry: R55"]
+see: [code/fe/boundaries/client-files, code/fe/boundaries/server-safe-entry]

@@ -1,0 +1,5 @@
+ask: Where is a library version raised, and how soon may a new one be pinned?
+answer: >-
+  In `stack/pins.yaml` first, then each app moves in its own upgrade. A version, a security fix included, may be adopted as
+  soon as it is published: no release waits to age.
+held: ["review"]

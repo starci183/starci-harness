@@ -1,0 +1,8 @@
+code: CODE-REVIEW-2
+ask: When may an abstraction exist?
+answer: >-
+  A wrapper, interface, base class, module or package exists for a contract, policy, lifecycle or coordination it owns. A
+  forwarding layer that adds none is removed; a file count or an older example is no reason, and a shared package is cut
+  when a second product needs the same code, never ahead of it.
+why: An empty layer hides the owner it pretends to establish.
+held: ["review"]

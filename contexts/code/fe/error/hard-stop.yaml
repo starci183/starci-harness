@@ -1,0 +1,10 @@
+code: FE-ERROR-3
+ask: What does code do when it cannot go on?
+answer: It throws `new Error(...)`. A `catch` follows `code/shared/loosening/no-suppression`, and no `console` call stands in for handling.
+rows:
+  - { when: an answer has no data, then: throw (`code/fe/error/kept`) }
+  - { when: "a required environment value is missing when `modules/config` is read", then: "throw: there is no default (BE-CONFIG-3)" }
+  - { when: a part is rendered outside its owner, then: throw }
+why: A silent fallback ships a broken screen that looks working; a throw lands in a boundary or a toast where it is seen.
+held: ["no-hardcoded-endpoint-fallback: R49", "no-empty-catch: R65", "no-console: R65"]
+see: [code/shared/loosening/no-suppression, BE-CONFIG-3]

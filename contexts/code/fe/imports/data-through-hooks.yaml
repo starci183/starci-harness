@@ -1,0 +1,12 @@
+code: FE-IMPORTS-2
+ask: Which front-end files may import the API operations?
+answer: >-
+  The `hooks/swr` wrappers. Domain hooks compose those wrappers, blocks and features import hooks through their entries,
+  and presentation never imports transport, at runtime or as a wire type.
+rows:
+  - { when: "`hooks/<domain>/<name>.server.ts`", then: "may import a query for the head and preview image alone (`code/fe/data/page-head`)" }
+  - { when: a hook needs a contract bound, then: through the API owner entry }
+why: One place per read makes cache identity and data ownership auditable.
+held: ["operations-only-in-swr-hooks: R285", "swr-only-in-family: R285", "fetch-only-in-api-client: R50",
+  "transport-owner: R50", "hook-location: R56"]
+see: [code/fe/data/page-head]

@@ -1,0 +1,10 @@
+code: FE-NAMING-5
+ask: Which case does a file or folder name take?
+rows:
+  - { when: component and feature folders, then: PascalCase }
+  - { when: hook files, then: "equal their export (`useActiveWorkspace.ts`)" }
+  - { when: a hook domain folder, then: "camelCase (`hooks/bookingDesk/` with `bookingDesk.shared.ts`)" }
+  - { when: module folders and files, then: "kebab-case (`modules/work-threads/`, `auth-routes.ts`, `put-presigned.ts`)" }
+  - { when: generated names, then: "stay the generator's" }
+why: The case tells a reader the kind of file before they open it, and one spelling per kind stops two folders for one domain.
+held: ["export-matches-folder: R91", "R56", "review: the domain and module case"]

@@ -1,0 +1,14 @@
+ask: What does a region draw while its first load has no data?
+answer: >-
+  The ready tree in skeleton. `SlotView` calls `render(placeholder, true)`, `isLoading` is passed down to every frame,
+  composite, branch and leaf, and each draws the grammar's skeleton from its own structure.
+rows:
+  - { when: a part cannot be drawn without real data, then: "it is hidden (`{isLoading ? null : <OrderDisclosure />}`): the one allowed `isLoading` branch" }
+  - { when: "a part only waits (a button, a field)", then: "it takes the flag and rests as itself; no branch picks between two elements" }
+  - { when: an app wants a skeleton or a list of fake items of its own, then: never }
+  - { when: a pure block wants to branch on a status flag, then: "never: `SlotView` is the only place that branches on a slot" }
+  - { when: a page-level loading view, then: "only the route's `*LoadingPage` (`code/fe/boundaries/boundary-files`)" }
+why: A skeleton that is not the ready tree jumps when the data lands.
+held: ["no-placeholder-prop: R92", "no-resting-branch-at-call-site: R92", "no-resting-twin-component: R92",
+  "review: no DNA law measures that the loading tree equals the ready tree; the `SkeletonParity` stories of the Grammar draw both"]
+see: [ui/state, code/fe/boundaries/boundary-files]

@@ -1,0 +1,2 @@
+holds: source folders, unit files, apps and packages
+slots: [fe.app, fe.app.next, fe.feature, fe.components, fe.hooks, fe.modules, fe.package, fe.package.api, fe.package.i18n]

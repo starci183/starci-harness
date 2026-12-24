@@ -1,0 +1,13 @@
+code: FE-BOUNDARY-2
+ask: Which front-end files are client files?
+answer: >-
+  Route files, page and layout owners and pure halves are server components. `"use client"` sits only where the list
+  says, and a directive is the first statement of its module, above every import.
+rows:
+  - { when: "it is a connected block's `index.tsx`, an overlay entry, a leaf with intrinsic interaction, an error boundary", then: client }
+  - { when: "it is `app/[locale]/providers.tsx`, `redux/ReduxProvider.tsx`, `modules/toast/toast.tsx` or a `hooks/effects/*SideEffect.tsx`", then: client }
+  - { when: a client file, then: "never imports `next/headers`, `server-only` or a Node built-in" }
+  - { when: a module imports one of those, then: 'starts with `import "server-only"`' }
+why: A client layout ships its whole subtree and catalog to every page, and a server module reached from the client breaks the build or leaks a secret.
+held: ["use-client-only-at-boundary: R55", "client-no-server-import: R55", "server-module-marks-server-only: R55",
+  "client-reaches-server: R55", "directive-first: R369 (below an import a directive does nothing and `next build` stops)"]

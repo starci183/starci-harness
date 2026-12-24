@@ -1,0 +1,5 @@
+code: SHARED-TYPING-3
+ask: How is an array type written?
+answer: "`Array<T>` or `ReadonlyArray<T>`, never `T[]` or `readonly T[]`; a frozen literal uses `as const`."
+why: One spelling reads the same everywhere, and the generic form makes `readonly` a visible choice.
+held: ["`@typescript-eslint/array-type` (back end, `@starci/eslint-canon-be`)", "review: front end"]

@@ -1,0 +1,9 @@
+code: FE-APPS-1
+ask: What is one front-end app?
+answer: >-
+  `fe/apps/<app>/`, one private npm workspace for one audience, declared in `hfs.json` `sides.fe.apps`, with its own
+  modules (`config`, `i18n`, `routes`) and catalogs.
+rows:
+  - { when: a draft or preview of an app, then: "a branch or a preview deployment, never a second app folder with the same routes" }
+why: Independent apps build, deploy and fail separately, and a copied route tree diverges byte by byte.
+held: ["app-isolation: R64", "`monorepo`: R144", "review: a draft app folder"]

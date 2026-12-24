@@ -1,0 +1,8 @@
+ask: When and how does an app go back to npm pins?
+answer: >-
+  Before a commit to main or a prod cut, `starci npm install-local --restore` puts the recorded npm pins back, drops every lock entry resolved on this machine
+  and reinstalls from npmjs with the registry named on the command, so `resolved` and `integrity` are npm's.
+rows:
+  - { when: "`dev` and lane branches of an app declaring `deps.devAllowsLocalRegistry`", then: "the local pins are committed as they are (`package/registry/dev-pins`): a lane never waits for npm" }
+  - { when: the prod cut, then: each local pin is bumped once to the version npm serves }
+why: GitHub CI cannot reach 127.0.0.1 and installs npm's tarballs.

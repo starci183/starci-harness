@@ -1,0 +1,12 @@
+code: SHARED-FORMAT-1
+ask: What lays out source text?
+answer: >-
+  Prettier alone, set by the one line `"@starci/prettier-config"` (its README says why each value). No ESLint rule judges
+  layout, import order is not enforced and `prettier-ignore` does not exist. An op runs `npx prettier --write` on the
+  files it changed before it reports.
+rows:
+  - { when: a managed file, then: "rendered already formatted, so formatting it changes nothing and causes no R05 drift (`packages/hfs/managed/canon-layout.mts`)" }
+why: A formatter removes a class of review noise, and nothing before the push checks format, so an unformatted file first fails in CI.
+held: ["`HFS_FORMAT` (`format:check` in CI and pre-commit): R19", "the `canon` gate (the setting names the canon package)",
+  "`prettier-ignore`: R18", "`managed-prettier.spec.mts`"]
+see: [code/shared/scripts/commit-scope]

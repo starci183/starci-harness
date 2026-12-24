@@ -1,0 +1,15 @@
+code: FE-I18N-4
+ask: How does a link or redirect get its path?
+answer: >-
+  Links, redirects, `useRouter` and `usePathname` come from the navigation the i18n entry exports
+  (`createI18nNavigation`), and every path is built in `modules/routes` (`<AREA>_ROUTES` objects `as const`,
+  `<x>Path(...)` and `<x>Href(...)`).
+rows:
+  - { when: app navigation, then: "through the grammar root's `navigate`: the providers pass the router's `push` once, with a `useHref` that adds the locale prefix, so every grammar `href` keeps the locale" }
+  - { when: "the proxy, which cannot load that barrel", then: "the one place a path is spelled again, with a comment saying so" }
+example: |
+  export const AUTH_ROUTES = { login: "/login", signup: "/signup", reset: "/reset-password" } as const
+  export const loginPath = (next?: string): string =>
+      next === undefined ? AUTH_ROUTES.login : `${AUTH_ROUTES.login}?next=${encodeURIComponent(next)}`
+why: A Next `Link` or a hand-built path drops the locale and points at a 404, and an unrouted grammar link reloads the whole app.
+held: ["navigation-from-intl: R59", "no-native-anchor: R59", "no-hardcoded-route: R57", "owner-reachable: R57"]

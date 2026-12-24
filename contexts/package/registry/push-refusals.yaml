@@ -1,0 +1,9 @@
+ask: What does a push gate refuse about local-registry pins?
+answer: "`starci app check --push-refs` refuses what GitHub CI could not install."
+rows:
+  - { when: "a lockfile or `.npmrc` names the registry", then: DEPS_LOCAL_REGISTRY_COMMITTED }
+  - { when: "a lockfile holds a `@starci` package or `starci-harness` at a version npm serves with another integrity", then: DEPS_LOCK_INTEGRITY }
+  - { when: "a pin that only the registry holds", then: DEPS_PIN_UNPUBLISHED }
+  - { when: "a pin on a member of the app's root `workspaces` at exactly that member's version", then: "allowed: `npm ci` links it (`\"link\": true`), and the member still publishes through the normal release" }
+  - { when: "a member at another version, a lock installing the name from a registry, or a name that is no member and not on npm", then: refused }
+held: ["DEPS_LOCAL_REGISTRY_COMMITTED", "DEPS_LOCK_INTEGRITY", "DEPS_PIN_UNPUBLISHED"]

@@ -1,0 +1,3 @@
+ask: Where is a defect of a package fixed?
+answer: In the package itself, on a tier 1 branch of the harness repository (`lane/`).
+held: ["review"]

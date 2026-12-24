@@ -1,0 +1,15 @@
+code: FE-FUNCTION-2
+ask: How is a page, layout, overlay or block split?
+answer: >-
+  A connected `X(props: XProps)` in `index.tsx` over a pure `XBase(props: XBaseProps)` in `component.tsx`, with
+  `XBaseProps = { shape?, props, on? }`. Every pure half calls no hook of the world; only its sibling `index.tsx` imports
+  `component.tsx`, which never re-exports `XBase`, so only `X` leaves the folder.
+rows:
+  - { when: "`props`", then: "atoms: strings, numbers, booleans, arrays and plain objects of them, one `DataSlot<T>` per read and resolved labels" }
+  - { when: "`on`", then: actions whose arguments are atoms }
+  - { when: feature composition, then: "may receive named `render` callbacks on a client branch; blocks receive data" }
+  - { when: "who takes `children`", then: "a layout the router's; a frame by its tier; a leaf only text; a connected block and its Base only as the route Page's root (`code/fe/function/page-root`)" }
+  - { when: ordinary blocks, then: "neither children nor rendered trees through named props or shape records" }
+why: A pure half of atoms renders from a fixture, so every shape can be drawn and audited without standing the world up.
+held: ["`render-prop-across-server`: R361", "public-component-signature: R92", "tier-children: R92", "base-props-atom: R92",
+  "base-import-pair: R92", "presentational-purity: R92", "component-purity: R92"]

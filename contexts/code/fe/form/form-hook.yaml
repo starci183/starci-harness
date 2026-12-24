@@ -1,0 +1,21 @@
+code: FE-FORM
+ask: How is a form written?
+answer: >-
+  One hook `hooks/rhf/use<X>Form.ts`: `useForm` with `zodResolver` over a zod schema built in `useMemo` from the
+  translator, with `values` or `defaultValues` from its caller. The connected half calls it, submits through
+  `form.handleSubmit` into a domain command hook and hands `XBase` the watched values, the pending flag and the first
+  error message.
+rows:
+  - { when: input bounds, then: "through the API owner entry from the generated `INPUT_BOUNDS` and `inputBoundsIssues` in `superRefine`, never a copied number" }
+example: |
+  const schema = useMemo(
+      () => z.object({ name: z.string().trim() }).superRefine((value, ctx) => {
+          for (const issue of inputBoundsIssues(INPUT_BOUNDS.UpdateProfileInput, value)) {
+              ctx.addIssue({ code: "custom", path: [...issue.path], message: t("errName") })
+          }
+      }),
+      [t],
+  )
+  return useForm<ProfileValues>({ resolver: zodResolver(schema), values: { name }, mode: "onSubmit" })
+why: One shape keeps messages translated and submission tied to the command that owns the write, and contract bounds move with the back end.
+held: ["hooks-folder-holds-hooks-only: R56", "no-copy-in-call: R286", "review: the contract bounds"]

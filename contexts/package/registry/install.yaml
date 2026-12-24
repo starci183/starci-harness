@@ -1,0 +1,6 @@
+ask: How does an app take a locally published package?
+do:
+  - "`starci npm install-local <package>... --execute` in the app: it installs the version each named package was last published under (the CLI is named `starci-harness`)."
+  - Verify with `starci app check` (`package/registry/verify`).
+never:
+  - name the registry as npm's default or in an `.npmrc`

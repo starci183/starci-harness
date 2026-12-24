@@ -1,0 +1,4 @@
+ask: Where are a back end's libraries chosen?
+answer: >-
+  Inside its patterns (raw-library owners are `ruleParams.be.infraOwners` of `hfs/slots.yaml`); there is no `be.yaml`.
+held: ["review"]

@@ -1,0 +1,11 @@
+code: FE-BOUNDARY-4
+ask: How does the front end write a cookie?
+answer: >-
+  With one `as const` options constant of the owning module that states the attributes of BE-AUTH-3, `secure` read from
+  `modules/config`.
+rows:
+  - { when: the session cookie, then: "written by the identity client of `modules/auth` or by the back end" }
+  - { when: "a cookie the front end writes itself (the locale in `proxy.ts`, a remembered workspace)", then: the constant above }
+why: One options constant per cookie keeps its attributes in one reviewable place.
+held: ["response-cookie-attributes: R107"]
+see: [BE-AUTH-3]

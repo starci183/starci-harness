@@ -1,0 +1,9 @@
+code: SHARED-COMMENT-3
+ask: Which language is source text?
+answer: >-
+  English for identifiers, comments, docblocks, string literals, test titles and file names; other languages live only in
+  catalogs and i18n fixtures. No emoji or pictograph anywhere; typographic punctuation is allowed.
+rows:
+  - { when: "a letter written as an escape (`\\u00e1`, `\\u{e1}`)", then: "it is the letter: refused in strings and templates (back end), read decoded (front end)" }
+why: One language keeps every file readable and searchable, and copy in source escapes translation.
+held: ["no-non-ascii-source (back end): R89", "no-vietnamese-in-source, no-emoji-in-source (front end): R91", "`HFS_DOC_NOT_ENGLISH` (Markdown and YAML): R96"]

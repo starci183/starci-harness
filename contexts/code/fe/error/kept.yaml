@@ -1,0 +1,13 @@
+code: FE-ERROR-2
+ask: What may a failed call turn into?
+answer: A rejection or a typed outcome. Nothing turns a failure into `null`, `[]` or a silent default.
+rows:
+  - { when: a GraphQL answer carries no data, then: "the hook throws, so SWR holds it as `error`" }
+  - { when: an answer is unauthenticated, then: "it is refreshed once and then refused" }
+  - { when: a non-Apollo call can fail as a business outcome, then: it returns the app's one outcome union (`code/fe/error/outcome`) }
+example: |
+  const result = await queryWorkbench({ signal })
+  if (!result.data) throw new Error("workbench answered no data")
+  return result.data.workbench
+why: A collapsed failure renders as "nothing here", and it must stay distinct from valid empty data.
+held: ["no-failure-collapse: R51", "client-maps-auth-to-refused: R51", "outcome-kinds-exhaustive: R51"]

@@ -1,0 +1,6 @@
+ask: How is a package edit published to the local registry?
+do:
+  - "`starci npm publish-local --execute --cwd <worktree>` in the edit's worktree: it builds the packages the branch changed, or those `--package` names."
+  - "A CLI that needs a new `@starci/hfs` is published with it: `--package cli --package packages/hfs`."
+  - "A copy of the CLI is published only after its packed copy, installed alone from the registry, runs `starci explain` and loads its late imports (`CLI_PACK_BROKEN`); it pins each sibling at the version of the same run, else at the one the registry serves."
+held: ["CLI_PACK_BROKEN"]

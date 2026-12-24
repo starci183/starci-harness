@@ -1,0 +1,8 @@
+code: FE-ERROR-4
+ask: Which words does a user read for a failure?
+answer: Words of the catalog. A raw `error.message` from the server is never rendered.
+rows:
+  - { when: "the domain's `.shared.ts` maps the error code", then: the sentence of that code }
+  - { when: every other failure, then: "the sentence of its kind: refused, not found, conflict or generic" }
+why: Server text is in the wrong language, leaks internals and changes without the front end knowing.
+held: ["review: no lint reads where a rendered sentence came from"]

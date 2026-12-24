@@ -1,0 +1,6 @@
+ask: How does a brand package publish its own palette?
+answer: >-
+  As tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--shop-" } }`), defined as
+  colours in the brand file's light and dark blocks and nowhere else, read elsewhere with `var()`. HeroUI's and the
+  Grammar's tokens are never redefined.
+held: ["`theme-layer-shape`, `palette-owner`, `no-token-redefinition` (stylelint): R61"]

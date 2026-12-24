@@ -1,0 +1,12 @@
+code: FE-CSS-3
+ask: Where does an app write a colour?
+answer: >-
+  Only in `modules/brand/brand.css`, one file for every web app of a front end. It sets HeroUI's tokens (the app's theme,
+  in the modes it chooses; no gate judges its colours), matching the product's brand record in `.starcistacks`.
+rows:
+  - { when: "a TS or TSX component, another stylesheet, an inline `style`, a canvas generator", then: "no hex, `rgb()`, `hsl()`, `oklch()`, named colour or arbitrary or default-palette class (`bg-[#fff]`, `bg-red-500`); the globals only alias `var()` tokens" }
+  - { when: "any stylesheet or TS value other than the brand file", then: "no `px` length, grammar token declaration, class selector, `!important`, CSS module or off-scale breakpoint" }
+  - { when: a colour has no token, then: "add the token to the brand file (and mark \"cần Grammar\" if the Grammar lacks the role); never write the value where used" }
+why: One file keeps the brand reviewable, the apps cannot drift apart, and the grammar's token layer keeps dark mode and contrast its job.
+held: ["`raw-brand-value`, `theme-layer-shape`, `no-token-redefinition`, `token-only`, `palette-owner`, `no-class-selector`, `no-important`, `no-css-module`, `breakpoint-scale` (stylelint): R61",
+  "no-raw-brand-value: R61", "`FE_BRAND_NOT_ONE`: R445", "`FE_BRAND_CANVAS_LITERAL`: R445"]

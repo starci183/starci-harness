@@ -1,0 +1,9 @@
+code: CODE-REVIEW-5
+ask: What must a mutation or external effect state?
+answer: >-
+  Its atomicity, identity, deadline, failure and retry or recovery, through the mechanism `code/be/mechanism/choose` chose (competing
+  writers: `code/be/function/race`). An unknown remote outcome stays unknown until reconciled, and a local acknowledgement or fence
+  proves nothing about the remote side.
+why: A crash or a lost acknowledgement separates the effect from its record.
+held: ["review"]
+see: [code/be/mechanism/choose, code/be/function/race]

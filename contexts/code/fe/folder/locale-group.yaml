@@ -1,0 +1,9 @@
+ask: Where do the loading and error files of the locale sit?
+answer: >-
+  In a route group directly under `[locale]`: `app/[locale]/(pages)/{page,loading,error}.tsx` with every page beside
+  them, `app/[locale]/[...rest]/page.tsx` calling `notFound()`, and `app/[locale]/not-found.tsx` exporting its
+  `generateMetadata`, the last two outside the group.
+rows:
+  - { when: "a `loading.tsx` still sits at `[locale]`", then: "accepted, reported as info with this move" }
+why: A `loading.tsx` at `[locale]` wraps the `[...rest]` catch-all, so Next streams a 200 before `notFound()` runs and every unknown address is a soft 404.
+held: ["review"]

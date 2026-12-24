@@ -1,0 +1,2 @@
+holds: GraphQL, REST, uploads, wire types, the auth client
+slots: [fe.modules.api, fe.modules.auth, fe.transport, fe.transport.client, fe.transport.outcome, fe.package.api, fe.route.callback]

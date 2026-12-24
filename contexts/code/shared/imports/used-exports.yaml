@@ -1,0 +1,7 @@
+code: SHARED-IMPORTS-3
+ask: May code keep an export or import nothing uses?
+answer: >-
+  No: every exported symbol has a production consumer (a test reference does not count), every source file is reached from
+  an entry and no import binding goes unused. An export nothing uses is deleted, not kept for later.
+why: A symbol nothing uses is surface nobody maintains, and it hides the real public API.
+held: ["`dead-exports` (both canons), `HFS_UNUSED_EXPORT`: R25", "no-unused-import (both canons): R235", "the compiler's `noUnusedLocals`"]

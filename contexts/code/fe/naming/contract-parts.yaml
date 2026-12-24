@@ -1,0 +1,12 @@
+code: FE-NAMING-2
+ask: What are the parts of a unit's contract called?
+rows:
+  - { when: the connected input, then: "`XProps`" }
+  - { when: the pure input, then: "`XBaseProps`" }
+  - { when: the union of drawn shapes, then: "`XShape` (`code/fe/function/split-unit`)" }
+  - { when: an action of a pure half, then: "a bare verb inside `on` (`on.retry`, `on.select`)" }
+  - { when: a flat prop or local handler a reader triggers, then: "`onX`, never `handleX`" }
+  - { when: a boolean field, then: "starts with `is` or `has`" }
+why: A predictable vocabulary lets a reader find the part they need, and `onX` keeps one name from declaration to call site.
+held: ["base-props-atom: R92", "handler-on-prefix: R91", "review: the `is`/`has` prefix"]
+see: [code/fe/function/split-unit]

@@ -1,0 +1,18 @@
+code: FE-API-GRAPHQL
+ask: How is a GraphQL operation called?
+answer: >-
+  Each operation is one file holding its typed document and one exported async function, run on a client of
+  `modules/api/graphql/clients/`, which builds the auth and no-auth Apollo clients from one link chain.
+rows:
+  - { when: the link chain, then: "`links/`: retry, error, timeout, refresh on unauthenticated, access token, tenant header if the app has one, locale, then http with the caller's signal" }
+  - { when: the cache, then: "`fetchPolicy: \"no-cache\"`, so SWR is the only cache" }
+example: |
+  const mutation1: Document = gql`
+      mutation UpdateProfile($input: UpdateProfileInput!) { updateProfile(input: $input) }
+  `
+  /** Saves the viewer's profile; the back end authorizes and validates the input. */
+  export const mutateUpdateProfile = async ({ request, signal }: MutateUpdateProfileParams) =>
+      createAuthApolloClient({ signal }).mutate({ mutation: mutation1, variables: { input: request } })
+why: One chain makes timeout, retry, refresh and headers a single decision, and the locale travels on every call as `Accept-Language`.
+held: ["transport-owner: R50", "fetch-only-in-api-client: R50", "client-fetch-has-signal: R50",
+  "no-shared-transport-state: R50", "api-client-attaches-the-locale: R50", "locale-header-belongs-to-the-link: R50"]
