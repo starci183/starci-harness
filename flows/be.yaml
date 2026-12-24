@@ -12,6 +12,7 @@ guideline:
   - { know: "which file each part lies in", where: hfs, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
   - { know: "what proves it", where: code/be/test, missing: stop, cli: starci app check }
+  - { know: "when a spec with real containers is run, and what gives it its world", where: code/be/test, missing: leave, cli: starci test world status }
 steps:
   - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
@@ -24,4 +25,5 @@ steps:
   - run: starci app emit
   - do: "the contract files it wrote belong to the change; a caller of a changed operation is mended in the same worktree, by its own flow"
   - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci test live <spec>` against a
-      real provider"
+      real provider. When you will run integration or e2e specs many times, bring their world up once before the first run,
+      `starci test world up`, and take it down after the last, before the end hook: `starci test world down`. It refuses while another run holds it: leave it up then, never `--force`"
