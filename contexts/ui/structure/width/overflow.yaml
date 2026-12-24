@@ -1,5 +1,4 @@
 ask: What does a region do with content that is larger than it?
-code: [OVERFLOW-1, OVERFLOW-2, OVERFLOW-3, OVERFLOW-4, OVERFLOW-5]
 rows:
 - {row: overflow-1, when: 'a ring, a shadow or a badge of a child has to cross the edge', then: shows it}
 - {row: overflow-2, when: 'a rounded surface, a media crop, a decoration', then: 'clips, never text the reader needs'}

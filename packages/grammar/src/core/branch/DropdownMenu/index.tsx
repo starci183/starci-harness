@@ -2,6 +2,8 @@
 
 import { LoadingScope } from "../../regionScope.js"
 import { Description as HeroDescription, Dropdown as HeroDropdown, Header as HeroHeader, Kbd as HeroKbd, Label as HeroLabel, Separator as HeroSeparator, Switch as HeroSwitch } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
+import { HeroChevronRight } from "../../leaf/Icon/heroicons.js"
 import type { ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
@@ -11,6 +13,7 @@ import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { kbdChordContent } from "../../leaf/Kbd/index.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
+import { StandingReset } from "../../standingContext.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
 
@@ -127,8 +130,6 @@ const collectItems = (entries: readonly DropdownMenuEntry[], into = new Map<stri
  * React Aria owns the keyboard model (arrow keys, Home/End, typeahead, Enter/Space, ArrowRight into
  * a submenu, Escape and outside press dismiss, focus returns to the trigger). The menu and every
  * submenu portal into the nearest Grammar root so the family scope still applies.
- * Contract: menu FOCUS-2 FOCUS-5; popover LAYOUT-4 BOUNDARY-6 MOTION-2; item FOCUS-1 CTA-2 (ring,
- * link vs command); a selectable section STATE-1 (app-owned selectedIds).
  */
 export const DropdownMenu = ({
     trigger,
@@ -156,7 +157,7 @@ export const DropdownMenu = ({
         const badgeText = iconButtonBadgeText(item.badge)
         const content = (
             <>
-                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator />}
+                {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator>{selectionTick}</HeroDropdown.ItemIndicator>}
                 {item.description === undefined ? icon : icon === null ? null : <div data-grammar-menu-icon-slot="true">{icon}</div>}
                 {item.description === undefined ? <HeroLabel>{item.label}</HeroLabel> : (
                     <div data-grammar-menu-copy="true">
@@ -168,7 +169,7 @@ export const DropdownMenu = ({
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
                 )}
-                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator />}
+                {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator><HeroChevronRight aria-hidden="true" /></HeroDropdown.SubmenuIndicator>}
             </>
         )
         const itemElement = (
@@ -184,7 +185,6 @@ export const DropdownMenu = ({
                 {...(item.isDisabled === true && item.description !== undefined && item.iconSource === undefined && item.onAction === undefined && item.href === undefined && item.submenu === undefined && onAction === undefined ? { "data-grammar-menu-static": "true" } : {})}
                 {...(item.href === undefined ? {} : { href: item.href })}
                 data-grammar-menu-item="true"
-                data-contract="FOCUS-1 CTA-2"
                 data-grammar-tone={tone}
             >
                 {content}
@@ -201,18 +201,16 @@ export const DropdownMenu = ({
                   */}
                 <HeroDropdown.Popover
                     data-grammar-overlay-surface="menu"
-                    data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         aria-label={item.label}
                         onAction={handleAction}
                         data-component="DropdownMenu"
                         data-grammar-menu-depth="submenu"
-                        data-contract="FOCUS-2 FOCUS-5"
                     >
                         {renderEntries(item.submenu)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             </HeroDropdown.SubmenuTrigger>
         )
     }
@@ -228,7 +226,6 @@ export const DropdownMenu = ({
             onSelectionChange={(keys: "all" | Set<string | number>) => entry.onChange(keys === "all" || keys.has(entry.id))}
             data-grammar-menu-section="true"
             data-grammar-menu-switch-group="true"
-            data-contract="STATE-1"
         >
             <HeroDropdown.Item
                 id={entry.id}
@@ -238,7 +235,6 @@ export const DropdownMenu = ({
                 isDisabled={entry.isDisabled ?? false}
                 data-grammar-menu-item="true"
                 data-grammar-menu-switch="true"
-                data-contract="FOCUS-1 STATE-1"
                 data-grammar-tone="neutral"
             >
                 {entry.iconSource === undefined ? null : entry.description === undefined ? <Icon source={entry.iconSource} usage="control" /> : <div data-grammar-menu-icon-slot="true"><Icon source={entry.iconSource} usage="control" /></div>}
@@ -276,7 +272,6 @@ export const DropdownMenu = ({
                     },
                 })}
                 data-grammar-menu-section="true"
-                data-contract={selection === undefined ? undefined : "STATE-1"}
             >
                 {entry.label === undefined ? null : <HeroHeader>{entry.label}</HeroHeader>}
                 {entry.items.map((item) => renderItem(item, selection?.mode))}
@@ -300,19 +295,17 @@ export const DropdownMenu = ({
                     UNSTABLE_portalContainer={container}
                     placement={placement}
                     data-grammar-overlay-surface="menu"
-                    data-contract="LAYOUT-4 BOUNDARY-6 MOTION-2"
-                ><LoadingScope isLoading={false}>
+                ><StandingReset><LoadingScope isLoading={false}>
                     <HeroDropdown.Menu
                         onAction={handleAction}
                         data-tier="branch"
                         data-component="DropdownMenu"
                         data-grammar-menu-depth="root"
                         {...(rows === undefined ? {} : { "data-grammar-menu-rows": rows })}
-                        data-contract="FOCUS-2 FOCUS-5"
                     >
                         {renderEntries(entries)}
                     </HeroDropdown.Menu>
-                </LoadingScope></HeroDropdown.Popover>
+                </LoadingScope></StandingReset></HeroDropdown.Popover>
             )}
         </HeroDropdown>
     )

@@ -1,4 +1,3 @@
-code: FE-FUNCTION-6
 ask: How large and how clean may a front-end function be?
 answer: >-
   As the back end: the budget and parameter limit of `code/be/function/helper` and the smells of `code/be/function/smells`. A larger body is

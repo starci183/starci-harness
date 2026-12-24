@@ -54,7 +54,7 @@
 //   HFS_FORMAT                    (R19) produced by packages/hfs/managed/format.mts, which runs the repository's own prettier
 //                                 both are passed in as `extraFindings`: this module reads no template and starts no tool
 //   HFS_CANON_PIN_DRIFT           a dependency whose declared version is not the pinned one
-//   BE_SOURCE_FORM                (be) a tracked src/apps .ts file whose name is not index.ts, main.ts, a migration or <kebab>.<suffix>.ts with a suffix of ruleParams.be.suffixes
+//   BE_SOURCE_FORM                (be) a tracked src/apps .ts file whose name is not index.ts, main.ts or <kebab>.<suffix>.ts with a suffix of ruleParams.be.suffixes
 //   HFS_EMPTY_DIR                 a directory with no file below it (git never tracks one), outside .git, node_modules and ignored slots
 //   HFS_GHOST_TREE                an empty directory beside a sibling within two edits of its name (business / bussiness)
 //   HFS_UNTRACKED_ROOT_ENTRY      an entry git neither tracks nor ignores, outside an `ignored` slot (R03)
@@ -271,7 +271,7 @@ interface ContentRuleInput {
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
     { id: 'secret', run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
-    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, PROJECT-LINT-4).
+    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, contexts/lane/lint/gate-off.yaml).
     { id: 'bypass-marker', run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }

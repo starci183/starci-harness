@@ -1,4 +1,3 @@
-code: BE-ERROR-1
 ask: What does a capability declare for the errors it throws?
 answer: One file, `errors/<capability>.error.ts`, with exactly three things. The index exports the table, and the app composes it into
   `ErrorsModule.register({ kinds })`.

@@ -4,6 +4,9 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.81 - 2026-12-24
 
+- Changed: `BE_SCHEMA_OWNER` sends a migration to `db/migrations/<connection>/<stamp>_<name>.sql`: a file in a `migrations/` folder of the back end and a class implementing `MigrationInterface` are refused wherever they sit, `persistence/migrations/` included. `BE_SOURCE_FORM` takes no migration name, and `BE_CONTEXT_COUPLING` reads no foreign key out of TypeScript: `DB_CROSS_SCHEMA_REFERENCE` judges it in the SQL. App follow-up: none, no app has a TypeORM migration.
+- Removed: the event-bus pattern templates (outbox, relay, Kafka transport). `starci app add webhook` writes the event bus of an app. App follow-up: none, no command wrote them.
+- Removed: R74 (`BE_MIGRATION_REVERSIBLE`) and the TypeORM migrations among the pattern templates: `be.persistence` forbids their folder. The inbox tables come from the SQL migration of `starci app add webhook`, the event bus is pgmq and has no outbox table, and the projection pattern carries its table as `db/migrations/<database>/<stamp>_create-<name>.sql`. App follow-up: none, no app has a TypeORM migration.
 - Removed: `starci app check --release --full`, which changed nothing. The release check always runs every row; `--fresh` recomputes every family. App follow-up: none, no app passes it.
 - Changed: `monitoring.alerts.telegram` of `application-stacks.yaml` needs `owner` beside `member`; a sealed `ALERTS_TELEGRAM_CHAT_ID` is read nowhere. App follow-up: none, no app declares `monitoring.alerts` on dev.
 - Fixed: rethrown errors carry their cause: an unreadable `@starci/jest-preset`, a manifest outside the repository, a schema rollback that failed. The package lints its own source (`npm run lint`, in `npm test`).

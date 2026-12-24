@@ -1,4 +1,3 @@
-code: SHARED-COMMENT-3
 ask: Which language is source text?
 answer: >-
   English for identifiers, comments, docblocks, string literals, test titles and file names; other languages live only in

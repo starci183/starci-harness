@@ -1,4 +1,3 @@
-code: BE-FUNCTION-6
 ask: What keeps an invariant when two callers act at once?
 answer: "The statement in the store, never a read before the write: that read is only an optimization."
 rows:

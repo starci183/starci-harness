@@ -81,7 +81,7 @@ export function standardGate({ pins, receipts, execute, verify }: { pins: readon
     }
     if (verdict.findings.length > 0) {
       const named = verdict.findings.slice(0, 3).map((finding) => finding.message).join('; ');
-      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (R434, PROJECT-STACKS-13)`);
+      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (R434, contexts/project/data/seed-copies.yaml)`);
     }
     lines.push(`${name}: ${verdict.adapter ? 'the adapter output matches the committed standard' : 'no adapter, the committed standard stands'} (${short(pin)})`);
     verified.push(pin);

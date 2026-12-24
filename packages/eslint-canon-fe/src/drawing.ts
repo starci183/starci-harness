@@ -415,7 +415,7 @@ export const noViewDataStatus = defineRule({
     schema: [],
     messages: {
       status:
-        "`{{key}}` lists the read status \"{{values}}\" as a string union. A region's data status is a `DataSlot<T>` (`isLoading`, `isError`, `isForbidden`, `isEmpty` or `items`, built by `slotOfSwr` / `mapSlot` / `slotOfReads`) drawn through `SlotView`, never a string union a block branches on (FE-ERROR-1).",
+        "`{{key}}` lists the read status \"{{values}}\" as a string union. A region's data status is a `DataSlot<T>` (`isLoading`, `isError`, `isForbidden`, `isEmpty` or `items`, built by `slotOfSwr` / `mapSlot` / `slotOfReads`) drawn through `SlotView`, never a string union a block branches on (contexts/code/fe/status/region.yaml).",
     },
   },
   create(context) {

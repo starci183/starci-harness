@@ -1,5 +1,4 @@
 ask: Is the type of the page calm?
-code: TASTE-6
 answer: Few sizes and weights per region and view, running text at a readable measure, no lone word at the end of a heading, one look for one rank.
 held: [type.region, type.view, type.measureChars]
 see: [ui/structure/rank/key-figure]

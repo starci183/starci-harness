@@ -1,5 +1,4 @@
 ask: What proves a claim about focus?
-code: FOCUS-4
 answer: The active element, the indicator, the computed style, the order of the DOM, the box and the tree, captured together at every width. A screenshot alone proves
   nothing.
 held: ['UAT: active element trace']

@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-14
 ask: What are the adapters of the data model?
 answer: >-
   Two closed lists owned by `@starci/seed`: store adapters (`database`, `storage`) that export a deterministic stream in key order, import as an

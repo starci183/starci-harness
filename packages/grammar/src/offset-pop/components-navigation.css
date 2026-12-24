@@ -309,7 +309,7 @@
         translate: 0 calc(-1 * var(--offset-pop-bar-lift)) !important;
         transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), rotate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.875rem !important; height: 1.875rem !important; color: inherit !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.875rem !important; height: 1.875rem !important; }
 
     /* A press pushes the sticker onto its shadow, a plain glyph down by the same step. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-pressed="true"] .starci-core-bottom-nav-glyph { translate: 0 var(--offset-pop-shadow-x) !important; }

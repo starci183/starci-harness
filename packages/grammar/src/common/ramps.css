@@ -38,6 +38,9 @@
         --grammar-leading-none: 1;
         --grammar-leading-display: 0.96;
         --grammar-leading-tight: 1.25;
+        /* A drawer sidebar's list where no overlay body stands around it: flush, at the list's own 12. An overlay body sets both. */
+        --_overlay-list-shift: 0px;
+        --_overlay-list-pad: 0.75rem;
         --grammar-leading-snug: 1.4;
         --grammar-leading-normal: 1.5;
         --grammar-leading-relaxed: 1.65;
@@ -321,7 +324,7 @@
         --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
-        /* The loading field's shapes (STATE-8 as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
+        /* The loading field's shapes (contexts/ui/state/loading-and-failed.yaml as if/else): a label or description line by its length, a text area, a slider track, a drop zone, a check box, a pill, a mark. */
         --grammar-skeleton-line-s: 5rem;
         --grammar-skeleton-line-m: 9rem;
         --grammar-skeleton-line-l: 14rem;
@@ -418,7 +421,7 @@
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;
         /*
-         * THE ICON TABLE. One set (Tabler outline), never filled, not even for a current or selected state (that is shown by
+         * THE ICON TABLE. One set (Heroicons 24 outline), never filled, not even for a current or selected state (that is shown by
          * colour and background); four roles, never pixels in an app (Icon `usage`):
          *   control  16: the ONE leading icon beside words, always 14px words (body, label.item, label.field, a button label, a menu or
          *            list entry) one inline step (8) away; every labelled button glyph (sm, md, lg), a field's or chip's, a navigation

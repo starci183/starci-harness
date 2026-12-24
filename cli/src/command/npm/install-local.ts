@@ -3,7 +3,7 @@ import { dirname, join, posix } from "node:path"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { inOrder } from "../../shared/sequential.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { integrityMismatches } from "../../core/deps/lock-integrity.js"
 import { localReferences, NPMJS_FLAGS, NPMJS_REGISTRY } from "../../shared/local-refs.js"
 import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
@@ -322,7 +322,7 @@ export const npmInstallLocalVerb = defineVerb({
     path: ["npm", "install-local"],
     summary: "install the version the local registry's last publish-local gave each named @starci package into the app like npm and record the pins they replace (dry until --execute); --restore puts the npm pins back and reinstalls from npmjs before a commit",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-install-local",
     flags: {
         packages: { kind: "rest", summary: "the packages (grammar or @starci/grammar; starci-harness for the CLI), each with an optional @<version> the registry lists; default the version published last" },

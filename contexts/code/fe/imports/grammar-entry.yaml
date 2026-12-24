@@ -1,4 +1,3 @@
-code: FE-IMPORTS-1
 ask: From where is a grammar component imported?
 answer: >-
   From the family's published entry (`@starci/grammar/<family>`, which re-exports `@starci/grammar/common`, or

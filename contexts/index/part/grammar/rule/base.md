@@ -4,5 +4,4 @@
 
 - What does Common own? `contexts/grammar/rule/base/base.common.yaml`
 - How is a CSS property that belongs to one component named? `contexts/grammar/rule/base/base.private-property.yaml`
-- What does a component stamp in `data-contract`? `contexts/grammar/rule/base/base.stamp.yaml`
 - How does the Grammar draw a component that HeroUI ships? `contexts/grammar/rule/base/base.wrap.yaml`

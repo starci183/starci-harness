@@ -1,4 +1,3 @@
-code: BE-IDEMPOTENCY-3
 ask: How may a client repeat a command that has an effect?
 rows:
   - when: the app declares the pattern `idempotency`

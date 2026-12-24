@@ -32,7 +32,7 @@ AuthModule.registerAsync({
 })
 ```
 
-The package reads no environment. The app parses its settings (BE-CONFIG-2) and passes typed options; secrets are passed as `{ reveal(): string }` holders or text. The app implements `SessionStore` over the tables of `migrations/identity-sessions.sql` (an app whose baseline holds the 0.2.0 tables adds `migrations/identity-refresh-raced-successors.sql`), `AccountDirectory` over its account doors (in a StarCi app, the managed `persistence/account-doors.port.ts` over the SECURITY DEFINER `be_auth_*` functions of the baseline), `RateCounter` over its shared counter, and `AuthAuthenticator` (the password and provider decisions) using `AuthPasswords` and `SignInBudget.counted` from the module.
+The package reads no environment. The app parses its settings (`contexts/code/be/config/capability.yaml`) and passes typed options; secrets are passed as `{ reveal(): string }` holders or text. The app implements `SessionStore` over the tables of `migrations/identity-sessions.sql` (an app whose baseline holds the 0.2.0 tables adds `migrations/identity-refresh-raced-successors.sql`), `AccountDirectory` over its account doors (in a StarCi app, the managed `persistence/account-doors.port.ts` over the SECURITY DEFINER `be_auth_*` functions of the baseline), `RateCounter` over its shared counter, and `AuthAuthenticator` (the password and provider decisions) using `AuthPasswords` and `SignInBudget.counted` from the module.
 
 Key rotation: list the new key first with its private key, keep the old key with its public key only, deploy, and drop the old key once its access tokens have expired. Every listed key verifies and is published by `AuthSessions.jwks()`.
 
@@ -92,7 +92,7 @@ const registered = registerApiKey(await readApiKeyText(process.stdin)) // { id, 
 | register | `registerApiKey(text, { prefix? })` keeps the id and the hash of a given key (the newline of a pipe trimmed); `readApiKeyText(stream)` reads it from stdin, bounded; any other text is `PASSPORT_API_KEY_MALFORMED` (invalid), whose context never holds it |
 
 What the key may do (scopes, a holder's role, the workspace a call acts for, a rate) is the app's: it maps the principal's `scope`
-and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (BE-AUTH-1).
+and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (`contexts/code/be/api-auth/default-deny.yaml`).
 
 ## The back end: an external OIDC provider
 

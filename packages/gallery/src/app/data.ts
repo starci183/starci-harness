@@ -9,7 +9,7 @@ export interface GalleryData {
     /** A built gallery behind an address: pictures and names, no review (public.ts). */
     readonly isPublic: boolean
     readonly model: Model
-    /** The things of gallery/shapes (PROJECT-GALLERY-11), empty when the gallery keeps none. */
+    /** The things of gallery/shapes (contexts/media/shape/what-is.yaml), empty when the gallery keeps none. */
     readonly shapes: readonly LoadedShapes[]
 }
 

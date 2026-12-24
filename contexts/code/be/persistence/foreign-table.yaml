@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-9
 ask: How does a capability read a table that is not its own?
 answer: Never by a statement, a join or an entity call on it; the owner alone reads and writes it.
 rows:

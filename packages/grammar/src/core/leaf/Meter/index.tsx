@@ -18,8 +18,8 @@ export type MeterSegments = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
 /**
  * How a meter's reading is judged: a PresentationState, or `foreground`, a measure painted in HeroUI's `--foreground` text
- * colour on the default track. `neutral` keeps the accent fill (a measurement fill, ACCENT-4); `foreground` is the reading that
- * spends no accent, for a screen whose one accent mass is its commit (ACCENT-6, the red budget), such as a usage quota beside it.
+ * colour on the default track. `neutral` keeps the accent fill (a measurement fill, contexts/ui/structure/accent/fill.yaml); `foreground` is the reading that
+ * spends no accent, for a screen whose one accent mass is its commit (contexts/ui/structure/accent/budget.yaml, the red budget), such as a usage quota beside it.
  */
 export type MeterTone = PresentationState | "foreground"
 
@@ -45,7 +45,7 @@ export type MeterProps = NoChildren & {
      */
     readonly segments?: MeterSegments
     /**
-     * Initial unresolved reading (knowledge STATE-8), the twin of `Progress isLoading`: the `label` stays real text, the
+     * Initial unresolved reading (contexts/ui/state/loading-and-failed.yaml), the twin of `Progress isLoading`: the `label` stays real text, the
      * bar is a static Skeleton bar of the track height, and no `role="meter"`, value or reading is announced (a skeleton is
      * not a zero measurement). The geometry is `aria-hidden`; the root is `aria-busy`. `value`, `tone` and `segments` are ignored.
      */
@@ -65,7 +65,7 @@ const MIN_SEGMENTS = 2
 const MAX_SEGMENTS = 12
 
 /**
- * The vendor colour of a tone. A neutral or pending reading is a measurement fill and takes the accent (ACCENT-4);
+ * The vendor colour of a tone. A neutral or pending reading is a measurement fill and takes the accent (contexts/ui/structure/accent/fill.yaml);
  * `foreground` takes HeroUI's `default` colour, its nearest variant, and the Common rule paints it `--foreground` exactly.
  */
 const meterColorFor = (tone: MeterTone) => {
@@ -120,7 +120,6 @@ const MeterInner = ({
                 data-grammar-skeleton="true"
                 data-grammar-label-tone={labelTone}
                 data-grammar-tone="neutral"
-                data-contract="A11Y-3 STATE-8"
                 {...(ownsBusy ? {} : { "aria-busy": true })}
                 className="starci-core-meter starci-core-meter-skeleton"
             >
@@ -145,7 +144,6 @@ const MeterInner = ({
             data-grammar-label-tone={labelTone}
             data-grammar-in-bento={inBento ? "" : undefined}
             data-size={size}
-            data-contract="A11Y-3 ACCENT-4"
             value={reading}
             minValue={min}
             maxValue={max}
@@ -165,7 +163,7 @@ const MeterInner = ({
             )}
             {count === undefined ? (
                 <HeroMeter.Track className="starci-core-meter-track">
-                    <HeroMeter.Fill className="starci-core-meter-fill" data-contract="MOTION-2" />
+                    <HeroMeter.Fill className="starci-core-meter-fill" />
                 </HeroMeter.Track>
             ) : (
                 <HeroMeter.Track className="starci-core-meter-track starci-core-meter-segments">

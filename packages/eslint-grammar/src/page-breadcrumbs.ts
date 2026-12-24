@@ -27,7 +27,7 @@ import type { Context } from "./lib/types.ts"
  * WHERE IT APPLIES. Product source (`isProductSource`).
  */
 
-/** The segment boundary owners of FE-BOUNDARY-1: they stand in for whichever page failed or waits. */
+/** The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml: they stand in for whichever page failed or waits. */
 const BOUNDARY_OWNER = /\/features\/pages\/[^/]*(?:ErrorPage|LoadingPage|NotFoundPage)\//
 
 /** True when the file draws console pages (see the header comment). */

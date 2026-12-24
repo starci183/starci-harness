@@ -1,6 +1,6 @@
 /**
  * The one file of `hooks/` that is not client code: `hooks/<domain>/<name>.server.ts`, a guest read for the document head and the preview
- * image of a page (R285, FE-DATA-HEAD). Its place is judged by its path alone, so a rule that lints it and a rule that lints its importer agree.
+ * image of a page (R285, contexts/code/fe/data/page-head.yaml). Its place is judged by its path alone, so a rule that lints it and a rule that lints its importer agree.
  */
 import type { HfsView } from "./hfs.ts"
 

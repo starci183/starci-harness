@@ -705,7 +705,7 @@ const wizardSteps: ReadonlyArray<G.StepperStep> = [
 ];
 
 /**
- * Every step number reads against its own circle (COLOR-5, `contrast.text`) on the card, in light and dark: the marker's circle and numeral follow the card's ground as a pair.
+ * Every step number reads against its own circle (contexts/ui/judge/contrast/pairs.yaml, `contrast.text`) on the card, in light and dark: the marker's circle and numeral follow the card's ground as a pair.
  */
 export const StepperOnTheCard: Story = {
   render: (_args, { globals }) => (

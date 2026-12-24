@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
@@ -123,5 +124,22 @@ export const NarrativeMediaSplit: Story = {
         </G.SurfaceCard>
       }
     />
+  ),
+};
+
+export const OutlineAsideOnPhone: Story = {
+  ...at('phone375'),
+  // The story has no site header for the bar to stick under.
+  decorators: [(Story) => <div style={{ '--starci-core-rail-offset': '0px' } as CSSProperties}><Story /></div>],
+  render: () => (
+    <G.DocsFrame
+      label="Sổ tay trại"
+      navigation={<G.Section kind="list" title="Bài" empty="Chưa có bài" items={[{ id: 'a', title: 'Cho ăn', isCurrent: true, onPress: () => undefined }, { id: 'b', title: 'Thay nước', onPress: () => undefined }]} />}
+      navigationLabel="Bài"
+      aside={<G.TableOfContents title="Trong bài này" items={[{ id: 'prerequisites', label: 'Chuẩn bị' }, { id: 'architecture', label: 'Các bước' }]} />}
+      asideLabel="Trong bài này"
+    >
+      <SampleArticle />
+    </G.DocsFrame>
   ),
 };

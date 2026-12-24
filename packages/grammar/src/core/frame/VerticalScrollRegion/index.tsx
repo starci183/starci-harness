@@ -4,10 +4,8 @@ import { ScrollShadow } from "@heroui/react"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the block axis scrolls, full stop (OVERFLOW-3).
- * `needed` is that same one axis scrolling only where the content actually overflows (OVERFLOW-4).
- * The region is the node that carries the stamp, so the owner has to be able to say which of the two
- * it is; a `data-contract` passed in was, and still is, silently replaced by this element's own.
+ * `always` is the region standing on its own: the block axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml).
+ * `needed` is that same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml).
  */
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
@@ -76,11 +74,10 @@ export type VerticalScrollRegionPartProps = VerticalScrollRegionProps & {
 /** The region as a frame's own part, with the class and style its stylesheet names. */
 export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) => {
     const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", tone: _deprecatedTone, ...regionProps } = props
-    const contract = overflow === "needed" ? "MEASURE-7 OVERFLOW-4" : "MEASURE-7 OVERFLOW-3"
     const component = regionProps["data-component"] ?? "VerticalScrollRegion"
     const tier = regionProps["data-tier"] ?? "frame"
     return isScrollable
-        ? <ScrollShadow {...regionProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-component={component} data-tier={tier} data-contract={contract} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
+        ? <ScrollShadow {...regionProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-component={component} data-tier={tier} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
         : createElement(Element, { ...regionProps, "data-component": component, "data-tier": tier }, children)
 }
 

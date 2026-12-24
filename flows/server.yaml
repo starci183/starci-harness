@@ -1,7 +1,7 @@
 when: "you install, repair or look at a server: its access, a service on it that apps share, a public name, its monitoring, its runners; or you change a credential that is live"
 paths: [".config/vps/**"]
 guideline:
-  - { know: "what a role of a server means, what its file declares, and how it is reached", where: machine/vps, missing: stop, cli: starci vps scan <id> }
+  - { know: "what a role of a server means, what its file declares, and how it is reached", where: machine/vps, missing: stop, cli: starci vps doctor <id> }
   - { know: "what a step may do to others on that server, and which one waits for the owner", where: every-task, missing: stop }
   - { know: "which shared services it may run, what they need, and whether there is room", where: machine/shared-services, missing: stop, cli: starci vps plan <id> }
   - { know: "how a secret is declared, who holds it, and who gets it", where: project/secrets, missing: stop }
@@ -11,21 +11,20 @@ guideline:
 steps:
   - do: "which server is meant: read `machines` in `.config/settings.yaml` and match its name, roles and host, and the names under `verify` in `.config/vps/<id>.yaml`, with what was said. Only one fits: say which
       and go on. More than one fits: ask which, naming them. None fits: it is not registered"
-  - do: "its file `.config/vps/<id>.yaml` is missing: `starci config init`, then `starci vps import <id> --from <folder>`, each dry, then with `--execute`"
+  - do: "its file `.config/vps/<id>.yaml` is missing: copy it there from the folder that has it, or write it by `machine/vps/install-file`; `starci vps plan <id>` then checks it without reaching the server"
   - do: "the server is not registered: the owner adds it, `starci vps add <id> --roles <r1,r2>`; one that only takes a password is added without roles,
       `starci vps add <id> --os <os> --provider <name> --generate-key`, and the owner pastes the printed key into its
       `authorized_keys` through the provider's console or the panel. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
   - do: >-
-      it is registered and its entry has to change: read the entry in `.config/settings.yaml`, then one value a call. Roles, always the whole list:
-      `starci host config set settings.machines.<id>.roles '["app-host","ci"]'`. One service on or off:
-      `starci host config set 'settings.machines.<id>.services["ci.jenkins"]' false`. A setting of a service:
-      `starci host config set 'settings.machines.<id>.settings["ci.gh-runners"].repos' '["<owner>/<name>"]'`. The login:
-      `starci host config set settings.machines.<id>.sshKey <path>`, and so `host`, `user` and `port`
-  - do: "it does not answer, or lets nobody in: run `starci vps scan <id>` once, its refusal carries the words of ssh; look from outside whether its public names (`verify` in `.config/vps/<id>.yaml`) resolve (`nslookup <name>`) and answer
+      it is registered and its entry has to change: `starci host config set <key> <value>`, one key a call, each key below `settings.machines.<id>`. Roles:
+      `starci host config set settings.machines.<id>.roles app-host,starci` replaces them, `+ci` adds one, `-- -ci` takes one away, `+starci.sonar` or `-- -ci.jenkins` turns one
+      service of a role on or off. A setting of a service: `starci host config set settings.machines.<id>.settings.ci.gh-runners.repos <owner>/<name>`, where `null` gives the default
+      back. The login: `starci host config set settings.machines.<id>.sshKey <path>`, and so `.host`, `.user` and `.port`
+  - do: "it does not answer, or lets nobody in: run `starci vps doctor <id>` once, its refusal carries the words of ssh; look from outside whether its public names (`verify` in `.config/vps/<id>.yaml`) resolve (`nslookup <name>`) and answer
       (`curl -I https://<name>`), and compare `host`, `port` and `user` of its entry. `machine/vps/no-answer` says what that means. What this computer has wrong you mend in the entry; the rest is the
       owner's, in the provider's console: tell them what you saw and the one thing to look at or do there, and stop until it answers"
   - run: starci vps plan <id> --app <checkout>    # offline, one --app for each app on it
-  - run: starci vps scan <id>    # the facts, judged by nothing
+  - run: starci vps doctor <id>    # the facts of the server, judged against its policy
   - run: starci host doctor --host <id>    # what runs of its roles
   - do: "choose each primitive by its fact (`machine/vps/facts`) and leave out what is right already:
       `starci vps bootstrap <id>` (users, ssh, firewall, Docker);
@@ -41,6 +40,6 @@ steps:
   - do: "a plan of infrastructure (`machine/vps/plan-review`): show it first, and apply exactly that plan"
   - do: "no primitive does a step: write it as a script and run `starci vps exec <id> --script <file>`"
   - do: "run every chosen command without `--execute` and read each plan, with the way back it prints"
-  - do: "ask the owner once for this server: the lines of the scan that matter and the numbered commands, one yes or no"
+  - do: "ask the owner once for this server: the lines of the check that matter and the numbered commands, one yes or no"
   - do: "on the yes run them in that order with `--execute`. Stop at the first that fails; report what it printed and its way back"
   - do: "what a command wrote into an app (a sealed key, a recipient, a bot) is committed there by a stage of that app, with the flow `stack`"

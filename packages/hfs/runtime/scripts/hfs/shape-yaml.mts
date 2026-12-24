@@ -74,7 +74,7 @@ export interface ReviewRound {
 export interface Proposal { picture: string; says: string }
 export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string; proposals?: Proposal[]; /** One line for each finding of the rounds that were closed when the review started again. */ earlier?: string[] }
 
-/** The problems of one part; a page says where each part stands and why (LAYOUT-7). */
+/** The problems of one part; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
 function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (!KEBAB.test(id)) return [`parts.${id} is not kebab case`];
   if (!plain(value)) return [`parts.${id} is not a map with a title`];
@@ -90,13 +90,13 @@ function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (value['pick'] !== undefined && !text(value['pick']) && !texts(value['pick'])) problems.push(`${at}.pick is not a text or a list of texts, such as select.choose.role:words`);
   const place = value['place'];
   const isPlaced = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
-  if (place !== undefined && !isPlaced) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (LAYOUT-7)`);
-  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands, one of ${PLACES.join(', ')} (LAYOUT-7)`);
-  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (LAYOUT-7)`);
-  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (LAYOUT-7)`);
-  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (LAYOUT-7)`);
-  if (value['urgent'] === true && isPlaced && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (LAYOUT-7)`);
-  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (LAYOUT-7)`);
+  if (place !== undefined && !isPlaced) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
+  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands, one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
+  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);
+  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
+  if (value['urgent'] === true && isPlaced && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
   return problems;
 }
 
@@ -128,7 +128,7 @@ function shapesProblems(shapes: Record<string, unknown>, parts: Record<string, u
       if (same !== undefined) problems.push(`${id} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
       else made.set(key, id);
       const open = has.filter((part) => plain(parts[part]) && (parts[part] as Record<string, unknown>)['place'] === 'open');
-      if (open.length > MAX_OPEN && !text(doc['workspace'])) problems.push(`${at} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (LAYOUT-7)`);
+      if (open.length > MAX_OPEN && !text(doc['workspace'])) problems.push(`${at} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/part-place.yaml)`);
     }
     if (value['covers'] !== undefined && !texts(value['covers'])) problems.push(`${at}.covers is not a list of the cases that share the shape`);
     if (value['loading'] !== undefined && typeof value['loading'] !== 'boolean') problems.push(`${at}.loading is not true or false`);
@@ -321,7 +321,7 @@ const EMPTY_THINK: Think = Object.freeze({ saw: null, job: null, beauty: null, b
 /** The record with its next review round prepared: the pictures taken now, and its lines `null` for the reviewer to write. */
 export function nextReview(doc: Record<string, unknown>, { disk, builder, reviewer, now }: { disk: Readonly<Record<string, string>>; builder?: string | undefined; reviewer?: string | undefined; now: string }): { value: Record<string, unknown>; note: string } | { error: string } {
   const missing = shotKeys(doc).filter((key) => disk[key] === undefined);
-  if (missing.length > 0) return { error: `has no picture ${missing.slice(0, 6).map((key) => `${key}.png`).join(', ')}${missing.length > 6 ? ` and ${String(missing.length - 6)} more` : ''}: shoot it with gallery-shooter first` };
+  if (missing.length > 0) return { error: `has no picture ${missing.slice(0, 6).map((key) => `${key}.png`).join(', ')}${missing.length > 6 ? ` and ${String(missing.length - 6)} more` : ''}: shoot it with \`starci test shoot\` first` };
   const value = structuredClone(doc);
   const review = (plain(value['review']) ? value['review'] : { builder: '', reviewer: '', rounds: [] }) as unknown as Review;
   if (builder !== undefined) review.builder = builder;

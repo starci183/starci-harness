@@ -69,7 +69,7 @@
     /* ---------------------------------------------------------------- loading and measurement */
     /* @grammar-owner: Spinner */
 
-    /* MEASURE-5: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
+    /* contexts/ui/structure/width/region-size.yaml: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
     /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         height: 0.75rem;
@@ -171,10 +171,14 @@
         color: var(--foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected] {
+        color: var(--accent) !important;
+    }
+    /* Selected and on the soft ground: the accent words take the soft pair's ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected]:is([data-focused], [data-hovered], [data-open]) {
         color: var(--accent-soft-foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-item],

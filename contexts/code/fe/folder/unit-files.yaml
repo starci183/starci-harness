@@ -1,4 +1,3 @@
-code: FE-FOLDER-2
 ask: Which files does a unit folder hold?
 rows:
   - { when: any file of the folder, then: it stays within its slot budget }

@@ -1,4 +1,3 @@
-code: BE-LOGGING-4
 ask: How is one request followed through the logs?
 answer: Business code receives ids as arguments and never reads the storage.
 rows:

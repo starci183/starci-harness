@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-11
 ask: What may cross from one database context to another?
 answer: Only events and plain ids. An app with several connections gives each one owning app and an isolation, `database` or `schema`.
 rows:

@@ -1,4 +1,3 @@
-code: SHARED-FORMAT-1
 ask: What lays out source text?
 answer: >-
   Prettier alone, set by the one line `"@starci/prettier-config"` (its README says why each value). No ESLint rule judges

@@ -1,4 +1,4 @@
-// db-upgrade-core.mts - the Postgres major upgrade both kinds of environment run (`starci app stack db-upgrade`, PROJECT-STACKS-19): a dump and restore
+// db-upgrade-core.mts - the Postgres major upgrade both kinds of environment run (`starci app stack db-upgrade`, contexts/project/data/postgres-major.yaml): a dump and restore
 // from an old volume into a new one, in throwaway containers with no network, the old volume mounted read-only and measured before and after.
 //   work copy   the old volume is copied (cp -a, read-only source) into a throwaway work volume: the old-major server starts on the copy, never on the
 //               old volume, so the old bytes cannot change (the old volume's files, bytes, content and metadata digests are equal before and after)

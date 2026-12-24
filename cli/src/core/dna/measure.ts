@@ -2,7 +2,7 @@
 import type { DnaBreak, DnaLiteral, DnaPart, DnaScalar, DnaVariant, DnaValue, DnaWhere } from "../quality/dna.js"
 
 /*
- * The page side of `starci dna check`: a self-contained function the browser runs (its source is sent over the DevTools protocol),
+ * The page side of `starci check dna`: a self-contained function the browser runs (its source is sent over the DevTools protocol),
  * so it names nothing outside its own body; the judge it applies to every sample (core/quality/dna.ts judgePart) is handed in as a
  * parameter for the same reason. It installs `window.__dna`, which the driver (check.ts) calls:
  *

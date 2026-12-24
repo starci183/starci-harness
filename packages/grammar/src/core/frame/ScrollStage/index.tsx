@@ -94,7 +94,6 @@ export const ScrollStage = ({ steps, label, step, onStepChange, onReducedMotionC
             ref={rootRef}
             data-tier="frame"
             data-component="ScrollStage"
-            data-contract="MOTION-1 MOTION-2 MOTION-3"
             className="starci-core-scroll-stage"
             data-grammar-scroll-stage-steps={String(safeSteps)}
             data-grammar-scroll-stage-step={String(activeStep)}

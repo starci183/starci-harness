@@ -1,5 +1,4 @@
 ask: Which component carries which kind of content?
-code: HIERARCHY-1
 rows:
 - {when: it names a page or a section, then: '`Heading`, at the level the outline needs'}
 - {when: 'it explains, or states a neutral fact', then: '`Text role="body"`, no state'}

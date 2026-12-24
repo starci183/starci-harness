@@ -123,7 +123,6 @@ export const StepSequence = ({
                 className="starci-core-step-sequence"
                 data-component="StepSequence"
                 data-tier="composite"
-                data-contract="HIERARCHY-3 STATE-8"
                 data-grammar-step-relation={relation}
                 data-grammar-orientation={orientation}
                 {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}

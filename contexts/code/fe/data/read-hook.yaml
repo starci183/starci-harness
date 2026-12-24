@@ -1,4 +1,3 @@
-code: FE-DATA-SWR
 ask: How does a unit read server data?
 answer: >-
   Through one `hooks/swr` wrapper per `modules/api` operation, which passes SWR's abort `signal` to it, fails as

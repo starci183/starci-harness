@@ -4,4 +4,3 @@ answer: >-
   confirms it. No check judges this. The source of a screen is the route's `page.tsx` and the files under `features/pages/<Name>/` it imports; a
   route with several screens is current when any of them is touched.
 held: [review]
-code: PROJECT-GALLERY-5

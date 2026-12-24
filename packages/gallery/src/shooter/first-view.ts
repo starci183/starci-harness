@@ -1,4 +1,4 @@
-// The rendered half of LAYOUT-7 (contexts/ui/structure/fold/part-place.yaml): what stands open in the first view of a page, measured on the drawn page at 1440 by 900.
+// The rendered half of (contexts/ui/structure/fold/part-place.yaml): what stands open in the first view of a page, measured on the drawn page at 1440 by 900.
 // `collectFirstView` runs inside the page, so it may use nothing from this module; `judgeFirstView` is pure. What a region means (is it wrong now, does it
 // wait on the reader, does it answer a question) is the reader's judgement and is recorded in screen.yaml, never guessed here.
 
@@ -9,7 +9,7 @@ export const MAX_PRIMARIES = 1
 /** Up to this many fields may stand open on a page that is no form: a quick note, one inline value. */
 export const MAX_LOOSE_FIELDS = 2
 
-/** A white surface may end in this much empty height, in px; more is a slab nobody asked for (LAYOUT-8). */
+/** A white surface may end in this much empty height, in px; more is a slab nobody asked for (contexts/ui/structure/surface/bare-or-surface.yaml). */
 export const MAX_BLANK = 240
 
 export interface FirstViewFacts {
@@ -96,24 +96,24 @@ export function collectFirstView(): FirstViewFacts {
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(", ")
 
-/** The breaches of LAYOUT-7 a drawn first view shows; empty when it stands. */
+/** The breaches of contexts/ui/structure/fold/part-place.yaml a drawn first view shows; empty when it stands. */
 export function judgeFirstView(facts: FirstViewFacts, exemptions: FirstViewExemptions = {}): readonly string[] {
     const problems: string[] = []
     if (exemptions.workspace === undefined && facts.regions.length > MAX_OPEN_REGIONS) {
-        problems.push(`${String(facts.regions.length)} regions stand open in the first view, at most ${String(MAX_OPEN_REGIONS)}: ${quoted(facts.regions)}. Give each its place (LAYOUT-7); a different job is its own tab or page`)
+        problems.push(`${String(facts.regions.length)} regions stand open in the first view, at most ${String(MAX_OPEN_REGIONS)}: ${quoted(facts.regions)}. Give each its place (contexts/ui/structure/fold/part-place.yaml); a different job is its own tab or page`)
     }
     if (facts.primaries.length > MAX_PRIMARIES) {
-        problems.push(`${String(facts.primaries.length)} primary commands in the first view, at most ${String(MAX_PRIMARIES)}: ${quoted(facts.primaries)}. Keep the one that is the page's next step (CTA-1)`)
+        problems.push(`${String(facts.primaries.length)} primary commands in the first view, at most ${String(MAX_PRIMARIES)}: ${quoted(facts.primaries)}. Keep the one that is the page's next step (contexts/ui/structure/action/primary-count.yaml)`)
     }
     if (exemptions.form === undefined && facts.fields.length > MAX_LOOSE_FIELDS) {
-        problems.push(`${String(facts.fields.length)} fields stand open on a page that is no form: ${quoted(facts.fields)}. Show each as a settings row with its value and open the editor from it (LAYOUT-7), or record \`form: <reason>\` in screen.yaml`)
+        problems.push(`${String(facts.fields.length)} fields stand open on a page that is no form: ${quoted(facts.fields)}. Show each as a settings row with its value and open the editor from it (contexts/ui/structure/fold/part-place.yaml), or record \`form: <reason>\` in screen.yaml`)
     }
     if (facts.silentRows.length > 0) {
-        problems.push(`closed rows that do not say their answer: ${quoted(facts.silentRows)}. Give each accordion item a \`summary\` (LAYOUT-7)`)
+        problems.push(`closed rows that do not say their answer: ${quoted(facts.silentRows)}. Give each accordion item a \`summary\` (contexts/ui/structure/fold/part-place.yaml)`)
     }
     const slabs = facts.blanks.filter((blank) => blank.px > MAX_BLANK)
     if (exemptions.workspace === undefined && slabs.length > 0) {
-        problems.push(`empty white slabs: ${slabs.map((blank) => `"${blank.name}" ends ${String(blank.px)}px before its surface does`).join(", ")}. A surface is as tall as its content, and what is only read stands on the ground (LAYOUT-8); a \`Pane\` is for a working area or regions side by side`)
+        problems.push(`empty white slabs: ${slabs.map((blank) => `"${blank.name}" ends ${String(blank.px)}px before its surface does`).join(", ")}. A surface is as tall as its content, and what is only read stands on the ground (contexts/ui/structure/surface/bare-or-surface.yaml); a \`Pane\` is for a working area or regions side by side`)
     }
     problems.push(...judgeChips(facts.chipRows ?? []))
     return problems

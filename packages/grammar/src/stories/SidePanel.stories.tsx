@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
-import { TablerHash, TablerLink, TablerMenu2 } from '../core/leaf/Icon/tabler.js';
+import { HeroBars3, HeroLink } from '../core/leaf/Icon/heroicons.js';
+import { HeroHashtag } from './heroicons.js';
 import { glyph } from './vaultFixtures.js';
 
 /**
@@ -19,21 +20,21 @@ type Story = StoryObj;
 const PANEL_TABS: ReadonlyArray<G.SidePanelTab> = [
   {
     id: 'backlinks',
-    icon: glyph(TablerLink),
+    icon: glyph(HeroLink),
     label: 'Liên kết đến',
     count: 3,
     content: <G.Text>Chính sách khách hàng thân thiết, Bắt đầu từ đây, Quy trình chăm sóc da mặt.</G.Text>,
   },
   {
     id: 'outline',
-    icon: glyph(TablerMenu2),
+    icon: glyph(HeroBars3),
     label: 'Mục lục',
     count: 4,
     content: <G.Text>Bảng giá dịch vụ, Chăm sóc da, Liệu trình định kỳ, Ghi chú vận hành.</G.Text>,
   },
   {
     id: 'tags',
-    icon: glyph(TablerHash),
+    icon: glyph(HeroHashtag),
     label: 'Thẻ',
     content: <G.Text>#gia #dich-vu/combo #cham-soc-da</G.Text>,
   },

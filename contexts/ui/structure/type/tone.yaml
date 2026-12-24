@@ -1,5 +1,4 @@
 ask: Which tone does a line of text take?
-code: [TONE-1, TONE-2, TONE-3]
 rows:
 - {when: it reports a state, then: 'none of these: the owner of the state carries it'}
 - {row: tone-1, when: 'ordinary content, and both lines of a title and an explanation the reader must read', then: the default}

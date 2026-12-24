@@ -61,7 +61,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
         <div className="starci-core-figure-strip">
         <dl
             className="starci-core-description-list"
-            data-contract="HIERARCHY-3 TRUTH-1"
             data-grammar-description-layout="stat-strip"
             data-grammar-figure-count={items.length}
             data-grammar-figure-fit={items.length === 3 && items.every(fitsThird) ? "row" : undefined}
@@ -78,7 +77,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                     </dt>
                     <dd
                         className="starci-core-description-value starci-core-description-figure"
-                        data-contract="FONT-5"
                         {...(item.action === undefined ? {} : { "data-grammar-figure-action": "true" })}
                     >
                         <span className="starci-core-description-figure-value">{isLoading ? pending(item.value) : item.value}</span>
@@ -116,7 +114,7 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                         </dd>
                     )}
                     {item.meta === undefined ? null : (
-                        <dd className="starci-core-description-meta" data-contract="FONT-2" {...(item.trend === undefined || isLoading ? {} : { "data-grammar-trend-tone": trendTone(item) })}>
+                        <dd className="starci-core-description-meta" {...(item.trend === undefined || isLoading ? {} : { "data-grammar-trend-tone": trendTone(item) })}>
                             {item.trend === undefined || isLoading ? null : (
                                 <>
                                     <span className="starci-core-description-trend" data-grammar-trend={item.trend} aria-hidden="true"><Icon source={TREND_MARKS[item.trend]} usage="text" /></span>

@@ -1,4 +1,3 @@
-code: FE-ERROR-4
 ask: Which words does a user read for a failure?
 answer: Words of the catalog. A raw `error.message` from the server is never rendered.
 rows:

@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-28
 ask: Which roles does a database have?
 answer: Its own four, named `<db>_<role>`; no two databases share one. They tell the job, and ownership sits on a role nobody signs in with, so
   replacing a login never moves a table.

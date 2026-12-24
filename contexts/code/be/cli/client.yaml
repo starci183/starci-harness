@@ -5,4 +5,3 @@ answer: >-
 why: What reaches a user's machine must hold nothing of the server, and the ops commands cannot ride along in its package.
 see: [code/be/infra/integration, code/be/infra/http]
 held: [R397, R45]
-code: BE-CLI-5

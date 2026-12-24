@@ -1,4 +1,4 @@
-// The words the gallery shows, by locale (PROJECT-GALLERY-1 item 7): `vi` and `en` have a table, any other locale reads `en`. The field names of a screen's note
+// The words the gallery shows, by locale (contexts/media/gallery/app.yaml): `vi` and `en` have a table, any other locale reads `en`. The field names of a screen's note
 // (`Vì sao`, `Luật`, `Grammar`) are the owner's and stay as written in both.
 import type { ShapeStatus } from "./shape.ts"
 
@@ -209,7 +209,7 @@ export const LABELS = Object.freeze({
         statusPending: "Pending: {reason}",
         statusUnrecorded: "Coded, not recorded",
         statusCodedOnly: "Coded, no design drawn",
-        unrecordedHint: "Drawn and coded, but design.json has no entry for this page: record it (PROJECT-GALLERY-6, PROJECT-GALLERY-7).",
+        unrecordedHint: "Drawn and coded, but design.json has no entry for this page: record it (contexts/media/canvas/purpose.yaml, contexts/media/ui-change/applies-to.yaml).",
         designApproved: "Approved design",
         legend: "Legend",
         statusNone: "No design yet",
@@ -377,7 +377,7 @@ export const LABELS = Object.freeze({
         statusPending: "Chờ: {reason}",
         statusUnrecorded: "Đã code, chưa ghi duyệt",
         statusCodedOnly: "Đã code, chưa có bản vẽ",
-        unrecordedHint: "Đã có bản vẽ và đã code, nhưng design.json chưa có mục cho trang này: hãy ghi lại (PROJECT-GALLERY-6, PROJECT-GALLERY-7).",
+        unrecordedHint: "Đã có bản vẽ và đã code, nhưng design.json chưa có mục cho trang này: hãy ghi lại (contexts/media/canvas/purpose.yaml, contexts/media/ui-change/applies-to.yaml).",
         designApproved: "Bản vẽ đã duyệt",
         legend: "Chú giải",
         statusNone: "Chưa có bản vẽ",

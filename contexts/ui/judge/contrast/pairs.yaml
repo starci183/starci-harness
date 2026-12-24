@@ -1,5 +1,4 @@
 ask: Which contrast must the default theme of a family reach?
-code: COLOR-5
 answer: Measured on composed pixels in every theme, in forced colours and in every state, in the stories of the package. An app's own colours are judged by no gate.
 rows:
 - {when: text, then: '`contrast.text`; large text `contrast.largeText`'}

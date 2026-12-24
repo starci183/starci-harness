@@ -55,7 +55,6 @@ export const Reveal = ({ children, kind = "rise", finishBy }: RevealProps) => {
             ref={ref}
             data-tier="frame"
             data-component="Reveal"
-            data-contract="MOTION-2 MOTION-3"
             className="starci-core-reveal"
             data-grammar-reveal-kind={kind}
             data-grammar-reveal-state={state}

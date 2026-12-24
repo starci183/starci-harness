@@ -29,7 +29,6 @@ export const Fieldset = ({ legend, isLegendHidden = false, description, errorMes
         <HeroFieldset
             data-tier="frame"
             data-component="Fieldset"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-fieldset"
             disabled={isDisabled}
             {...(describedBy === "" ? {} : { "aria-describedby": describedBy })}

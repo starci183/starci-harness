@@ -13,7 +13,7 @@ import { Refusal } from "../../shared/errors.js"
  * may then carry exact local-registry pins of the harness packages and the lockfile entries their install writes, so dev runs the
  * unreleased output at once. The push gate accepts DEPS_PIN_UNPUBLISHED for a version the local registry serves,
  * DEPS_LOCAL_REGISTRY_COMMITTED for references to that registry only, and DEPS_LOCK_INTEGRITY, and prints one note naming them.
- * Only a push whose every target ref is dev, a lane branch or the integration branch the lanes land into (landInto of the local settings) qualifies: `release push`, `app release`, a prod deploy and a
+ * Only a push whose every target ref is dev, a lane branch or the integration branch the lanes land into (landInto of the local settings) qualifies: `release promote`, `app release`, a prod deploy and a
  * push of main, a release branch or a tag pass no such target and keep refusing (a prod cut holds npm versions). No environment bypass.
  */
 export const DEPS_KEY = "deps"
@@ -42,7 +42,7 @@ export const prePushTarget = (text: string): PushTarget => ({
 
 /**
  * True when the push lands on dev: at least one ref, and every ref is dev, a lane branch (which lands on dev) or one of `integration`, the repository's
- * integration branch a lane lands into instead (`refs/heads/dev2`, `integrationRefs`), whose content reaches dev by `starci dev promote`. Main, a release
+ * integration branch a lane lands into instead (`refs/heads/dev2`, `integrationRefs`), whose content reaches dev by `starci lane promote`. Main, a release
  * branch or a tag in the same push disqualify it.
  */
 export const landsOnDev = (target: PushTarget | undefined, integration: readonly string[] = []): boolean =>
@@ -95,7 +95,7 @@ export const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 
 /** The one note line of a dev push that accepted codes. */
 export const devLocalNote = (refs: readonly string[], accepted: readonly DevLocalCode[]): string =>
-    `dev-local: ${refs.join(", ")} of an app declaring hfs.json deps.${DEV_LOCAL_KEY} accepts ${accepted.join(", ")} (local registry ${LOCAL_REGISTRY_ADDRESS}); release push, app release, a prod deploy and a push of main refuse them`
+    `dev-local: ${refs.join(", ")} of an app declaring hfs.json deps.${DEV_LOCAL_KEY} accepts ${accepted.join(", ")} (local registry ${LOCAL_REGISTRY_ADDRESS}); release promote, app release, a prod deploy and a push of main refuse them`
 
 /** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and an app holds no `.starciwork` there. */
 export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")

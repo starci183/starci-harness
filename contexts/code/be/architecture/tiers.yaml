@@ -1,4 +1,3 @@
-code: BE-ARCHITECTURE-1
 ask: Which part of the back end may import which?
 answer: Only as this table says; an `import type`, a re-export and a dynamic import count too.
 rows:

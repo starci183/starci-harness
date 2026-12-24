@@ -114,7 +114,6 @@ const SpeechBubbleInner = (props: SpeechBubbleProps) => {
             className="starci-offset-pop-speech"
             data-component="SpeechBubble"
             data-tier="composite"
-            data-contract="A11Y-2 STATE-8"
             data-grammar-voice={voice}
             data-grammar-side={side}
             data-grammar-tail={hasTail ? "true" : "false"}
@@ -150,6 +149,5 @@ const SpeechBubbleInner = (props: SpeechBubbleProps) => {
  * COMPOSITE - `SpeechBubble` (Offset Pop): one short message as a comic bubble. The voice is its shape (`say` round with a curved tail, `think` a cloud
  * with two small bubbles, `shout` a spiky burst, `whisper` a dashed edge with no shadow), the side says who, and the tail is part of the outline. Long or
  * structured content does not go in: `splitSpeech` keeps its first sentence here and sends the rest to `Narration`.
- * Contract: A11Y-2 (the outline is decorative; a voice carried by shape is also said), STATE-8 by `isLoading`.
  */
 export const SpeechBubble = withRegionLoading(SpeechBubbleInner)

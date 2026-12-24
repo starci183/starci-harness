@@ -12,7 +12,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerAlertCircle, TablerAlertTriangle, TablerChevronRight, TablerCircleCheck, TablerInfoCircle } from "../../leaf/Icon/tabler.js"
+import { HeroCheckCircle, HeroChevronRight, HeroExclamationCircle, HeroExclamationTriangle, HeroInformationCircle } from "../../leaf/Icon/heroicons.js"
 import { keepUnit } from "../../textMeasure.js"
 
 export type AlertUrgency = "polite" | "assertive"
@@ -83,7 +83,7 @@ type AlertBase = {
      */
     readonly urgency?: AlertUrgency
     /**
-     * Unresolved banner (knowledge STATE-8): the same anatomy in the neutral tone, not announced (no status role), its
+     * Unresolved banner (contexts/ui/state/loading-and-failed.yaml): the same anatomy in the neutral tone, not announced (no status role), its
      * glyph, title, description and actions laid out unseen under shimmers, so it keeps the ready box (skeleton parity).
      */
     readonly isLoading?: boolean
@@ -148,14 +148,13 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
- * Contract: root FEEDBACK-3 (status/alert urgency on the owner); actions FEEDBACK-2 (recovery in place).
  */
 /**
  * The status mark of each meaning: the original Heroicons 24
  * outline glyph at its native 24px and stroke, in the banner's soft foreground on the soft box, with NO tile and no plate; pending's spinner is 24px.
  */
 const ALERT_GLYPH: Readonly<Record<Exclude<PresentationState, "pending">, ComponentType<SVGProps<SVGSVGElement>>>> = {
-    informative: TablerInfoCircle, affirmative: TablerCircleCheck, cautionary: TablerAlertTriangle, negative: TablerAlertCircle, neutral: TablerInfoCircle, unavailable: TablerInfoCircle,
+    informative: HeroInformationCircle, affirmative: HeroCheckCircle, cautionary: HeroExclamationTriangle, negative: HeroExclamationCircle, neutral: HeroInformationCircle, unavailable: HeroInformationCircle,
 }
 
 /** The mark of a meaning, drawn as Heroicons ships it: 24 by 24, its own outline stroke, in the banner's ink. */
@@ -198,12 +197,11 @@ const AlertInner = (props: AlertProps) => {
             ref={custom.ref as never}
             {...custom.attrs}
             {...(isCallout ? {} : { "data-urgency": resolvedUrgency })}
-            data-contract="FEEDBACK-3"
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : { role: roleAttr })}
             status={vendorStatusFor(meaning)}
             className="starci-core-alert"
         >
-            <GroundScope value={{ kind: "alert", isLoading }}>
+            <GroundScope value={{ kind: "alert", isLoading, tone }}>
             {leading !== undefined ? (
                 <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>
             ) : isCallout ? null : (
@@ -219,7 +217,7 @@ const AlertInner = (props: AlertProps) => {
                 {form === undefined ? null : <div className="starci-core-alert-form" data-grammar-alert-form-slot="true">{unseen(form)}</div>}
             </HeroAlert.Content>
             {action === undefined && secondaryAction === undefined && (actions === undefined || actions.length === 0) && props.dismissLabel === undefined ? null : (
-                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" {...(action === undefined ? {} : { "data-grammar-alert-main": "true" })} data-contract="FEEDBACK-2">
+                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" {...(action === undefined ? {} : { "data-grammar-alert-main": "true" })}>
                     {secondaryAction === undefined ? null : (
                         <Button isLoading={isLoading} width="fill-narrow" variant="border" {...pressOf(secondaryAction)}>{secondaryAction.label}</Button>
                     )}
@@ -231,7 +229,7 @@ const AlertInner = (props: AlertProps) => {
                             {action.href === undefined || isLoading
                                 ? <button type="button" className="starci-core-alert-row-press" onClick={action.onAction} disabled={isLoading}><span className="starci-core-alert-row-press-label">{action.label}</span></button>
                                 : <a className="starci-core-alert-row-press" href={action.href}><span className="starci-core-alert-row-press-label">{action.label}</span></a>}
-                            <TablerChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
+                            <HeroChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
                         </>
                     ) : (
                         <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>
@@ -262,6 +260,5 @@ const AlertInner = (props: AlertProps) => {
  * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action stacks under the text, full width, in that same look; a dismiss stays beside the text.
- * Contract: root FEEDBACK-3 (status/alert urgency on the owner); actions FEEDBACK-2 (recovery in place).
  */
 export const Alert = withRegionLoading(AlertInner)

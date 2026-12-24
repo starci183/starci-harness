@@ -12,9 +12,6 @@ export type StateMarkProps = {
 
 /**
  * Draw the check mark used by successful neutral states by composing `IconTile` inside `MarkerContext` (A13-02).
- *
- * Contract: STATE-1 (the carrier is chosen from the named state through `treatmentFor`) and A11Y-2
- * (the mark is decorative, so it is always `aria-hidden`; the state's words carry the meaning).
  */
 export const StateMark = (props: StateMarkProps) => {
     const treatment = treatmentFor(props.state)
@@ -24,7 +21,6 @@ export const StateMark = (props: StateMarkProps) => {
         <span
             aria-hidden="true"
             className="starci-core-state-mark"
-            data-contract="STATE-1 A11Y-2"
             data-grammar-state-mark="check"
             data-component="StateMark"
             data-tier="leaf"

@@ -151,7 +151,7 @@ function declarationSideProblems(side: Parsed, value: Parsed, names: Parsed): st
   const at = `sides.${side}`;
   if (!isPlainObject(value)) return [`${at} must be an object`];
   for (const key of Object.keys(value)) if (!['apps', 'optionalSlots', 'patterns', 'kinds', 'connections', 'reads', 'extraPackages', 'grammar', 'backing', 'dbFunctions', 'sqlPassThrough', 'engineOwned', 'ddlRenderers', 'receiptPorts', 'coverageTiers'].includes(key)) bad.push(`${at} has unknown key ${key}`);
-  // Which measured module is held to which coverage tier (BE-TEST-13): the app's own declaration, the numbers the canon's.
+  // Which measured module is held to which coverage tier (contexts/code/be/test/coverage.yaml): the app's own declaration, the numbers the canon's.
   if (value.coverageTiers !== undefined) bad.push(...(side === 'be' ? tierDeclarationProblems(value.coverageTiers) : [`${at}.coverageTiers belongs to the be side`]));
   if (value.dbFunctions !== undefined && (side !== 'be' || !dbFunctionsOk(value.dbFunctions, { bare: true }))) bad.push(`${at}.dbFunctions belongs to the be side and lists {name, reason} database functions, each schema-qualified (schema.name, never pg_catalog) or a bare pg built-in of the canon's list, with unique names`);
   if (value.sqlPassThrough !== undefined && (side !== 'be' || !sqlPassThroughOk(value.sqlPassThrough))) bad.push(`${at}.sqlPassThrough belongs to the be side and lists {file, reason} files relative to the side folder, forward slashes, unique, each with the reason its SQL text is not the app's own`);
@@ -208,7 +208,7 @@ const RUNTIME_DECLARATION_KEYS = new Set(['hfs', 'kind', 'project']);
 
 function productDeclarationProblems(declaration: Parsed, profiles: Parsed): string[] {
   const bad: string[] = [];
-  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, PROJECT-LINT-3), never through hfs.json` : `unknown key ${key}`);
+  for (const key of Object.keys(declaration)) if (!DECLARATION_KEYS.has(key)) bad.push(key === 'rulePacks' || key === 'checks' ? `unknown key ${key}: a project adds its own laws and checks in its ext/ folder (ext/manifest.json, contexts/lane/lint/own-rules.yaml), never through hfs.json` : `unknown key ${key}`);
   bad.push(...dbBlockProblems(declaration.db), ...observeBlockProblems(declaration.observe), ...publishesProblems(declaration.publishes), ...depsBlockProblems(declaration.deps), ...docsBlockProblems(declaration[DOCS_KEY]));
   if (declaration.browser !== undefined && declaration.browser !== true) bad.push('browser is `true` when the app has a browser journey (slot app.browser), and is left out otherwise');
   if (declaration.kind !== APP_KIND) bad.push(`kind must be ${APP_KIND} (a product is one app repository of the sides it declares) or ${RUNTIME_KIND} (the StarCi runtime repository)`);
@@ -223,7 +223,7 @@ function productDeclarationProblems(declaration: Parsed, profiles: Parsed): stri
 }
 
 /**
- * PROJECT-1: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
+ * contexts/project/shape/project.yaml: `sides` declares a non-empty subset of be, fe and packages; `packages` is the empty object `{}` (the root workspace packages/*).
  * It may also hold `nivoos`, the business packages authored with the nivoos SDK, each at packages/<name>/ (nivoos-side.mts, R436), and `desktop`, the
  * Tauri shell that wraps a front-end app in a native window at desktop/ (desktop-side.mts).
  */

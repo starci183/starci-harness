@@ -8,5 +8,5 @@ data:
   tier: integrations
   tests: none
   coverage: required
-  why: a self-hosted ML model client is an integration; weights and datasets are never in git, and a language model is called through the ai-router gateway by the integrations/ai LangChain client (BE-AI-1, BE-AI-3)
+  why: a self-hosted ML model client is an integration; weights and datasets are never in git, and a language model is called through the ai-router gateway by the integrations/ai LangChain client (`code/be/ai/gateway`, `code/be/ai/client`)
   rules: [BE_TIER_DIRECTION, BE_INFRA_OWNER]

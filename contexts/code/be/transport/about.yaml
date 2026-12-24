@@ -1,2 +1,2 @@
-holds: GraphQL or REST, what a door does, uploads, the committed OpenAPI contract
+holds: GraphQL or REST, what a door does, uploads, downloads, the committed OpenAPI contract
 slots: [be.transport, be.transport.message, be.contract]

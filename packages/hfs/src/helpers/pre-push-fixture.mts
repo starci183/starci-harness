@@ -19,8 +19,8 @@ export const git = (cwd: string, ...args: string[]): string => {
 
 /**
  * Install a package-resolution wrapper so the rendered hook runs the actual bundled gate in a disposable Git repository, beside a
- * stand-in for the harness's `starci app check --env prod --level full|dev --push-refs <the hook's stdin>`: the CLI's deps gate (off when `depsMode` is off, except
- * for a push judged as main at the full level), then the check. It exits with `depsExit`, else `freshExit`. Its `starci lane into` prints `landInto`, the integration branch the lanes land into.
+ * stand-in for the harness's `starci app check --env prod --push-refs <the hook's stdin>`, which picks the level from the refs: the CLI's deps gate (off when `depsMode` is off, except
+ * for a push judged as main at the full level), then the check. It exits with `depsExit`, else `freshExit`. `landInto` is the integration branch of the machine's settings.
  */
 export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, freshExit = 0, depsMode = 'blocking', landInto = 'dev' }: { depsExit?: number; freshExit?: number; depsMode?: 'blocking' | 'off'; landInto?: string } = {}): PrePushRepository {
   const root = mkdtemp(t, 'hfs-pre-push-');
@@ -41,13 +41,14 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
   const harness = path.join(root, 'node_modules', 'starci-harness', 'dist');
   fs.mkdirSync(harness, { recursive: true });
   fs.writeFileSync(path.join(harness, 'main.js'), [
-    "const verb = process.argv.slice(2).join(' ');",
     "const args = process.argv.slice(2);",
-    "const pushes = (level) => args.slice(0, 7).join(' ') === 'app check --env prod --level ' + level + ' --push-refs' && args.length === 8 && args[7].includes(' refs/');",
+    "const refs = args[5] ?? '';",
+    `const onDevLine = refs.split(/\\r?\\n/).map((line) => line.split(' ')[2]).filter(Boolean).every((name) => name === 'refs/heads/dev' || name.startsWith('refs/heads/lane/') || name === ${JSON.stringify(`refs/heads/${landInto}`)});`,
+    "const level = process.env.STARCI_JUDGED_BRANCH !== 'main' && onDevLine ? 'dev' : 'full';",
+    "const pushes = (asked) => args.slice(0, 5).join(' ') === 'app check --env prod --push-refs' && args.length === 6 && refs.includes(' refs/') && level === asked;",
     `const deps = (always) => { if ('${depsMode}' === 'off' && !always) console.log('deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run'); else if (${depsExit} !== 0) { console.error('DEPS_PIN_UNPUBLISHED: stand-in'); process.exit(${depsExit}); } };`,
     `if (pushes('full')) { deps(process.env.STARCI_JUDGED_BRANCH === 'main'); console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', push gate: ' + (process.env.STARCI_PUSH_GATE || '(not set)') + ', level full'); if (${freshExit} !== 0) console.error('HFS_CHECK_CACHE_UNWARMED: stand-in'); process.exit(${freshExit}); }`,
-    `if (pushes('dev')) { console.log('app check level dev, push refs: ' + args[7].split(/\\r?\\n/).join(' | ')); deps(false); process.exit(${freshExit}); }`,
-    `if (verb === 'lane into') { console.log(${JSON.stringify(landInto)}); process.exit(0); }`,
+    `if (pushes('dev')) { console.log('app check level dev, push refs: ' + refs.split(/\\r?\\n/).join(' | ')); deps(false); process.exit(${freshExit}); }`,
     'process.exit(2);',
     '',
   ].join('\n'));

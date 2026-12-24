@@ -75,7 +75,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
   never starts with `--`; a repeated single-value flag is refused, and so is a flag the action does not take, never ignored
   (a read-only action refuses `--execute`); an unknown verb or flag fails with one message and code. A spelling outside the
   dictionary is unknown, and help is generated from the parser tables, so it cannot drift.
-- **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release push`
+- **One name, one object.** A verb name appears twice only where the object differs, which its help says once: `release promote`
   (the harness repository) and `app release push` (an app); `check secrets` and `app check --gate secrets` (`check *` judges the
   harness repository and its packages, `app check` a product app); `stack backup` (volumes) and `db dump` (the database);
   `stack prune` (Swarm objects) and `stack retire` (old compose projects), `doctor` and `host doctor` (host diagnostics).
@@ -233,12 +233,12 @@ const results = await orchestrate(
 
 ### Harness runs and the orphan reaper
 
-A run the harness starts for a caller (`lane lock`, `lane gate`, an install, `gallery shoot`, `app look`, `app check`) records itself in
+A run the harness starts for a caller (`lane lock`, `lane gate`, an install, `test shoot`, `test look`, `app check`) records itself in
 `<lanes>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`core/state/runs.ts` `registerRun`). A run whose
-launcher is gone has nobody to report to: `starci ops reap --execute` stamps when it first saw that, and once the stamp
+launcher is gone has nobody to report to: `starci lane reap --execute` stamps when it first saw that, and once the stamp
 is `reap.graceMinutes` (.config.example/lanes.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<lanes>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
-`starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
+`starci lane reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
 
 ### Locks
 
@@ -262,7 +262,7 @@ command, or the holder of a lock) and drops the row, dry until `--execute`; it r
 start cannot be matched. Every take, release, reclaim and kill is a row of `slot_events` with who did it and the evidence. No command lists any of this: read the tables, as
 [contexts/lane/lock/read.yaml](../contexts/lane/lock/read.yaml) says, or the machine page of the Monitor.
 
-### Browser walks (`starci uat run`)
+### Browser walks (`starci test uat`)
 
 A walk is a plain `.mjs` that does its work at top level and ends; the verb runs it in the pinned Playwright image and keeps a receipt
 ([machine actions](../contexts/every-task/machine-actions.yaml)). The script stands in the run folder, outside the app's source; a relative path it
@@ -289,7 +289,7 @@ Before it starts jest the verb asks the preset's `preflight` (`@starci/jest-pres
 
 A live suite using `useSandbox(...)` reads its declared keys from sealed members under `.starcistacks/<env>/<stack>/secrets`
 in the checkout the suite runs in. The CLI uses the same decryption code as `app secret materialize`
-and the age identity found from the app's main checkout in the order of PROJECT-STACKS-5, and
+and the age identity found from the app's main checkout in the order of `contexts/project/secrets/sealed-form.yaml`, and
 hands them to that test run's child environment alone (`core/testing/custody.ts`): never a file, an argument or a log, and
 every handed value is scrubbed from the run's output before it becomes evidence. The keys are read from each
 `useSandbox(...)` call's options with the TypeScript compiler (the app's, else the CLI's): a literal array of strings, or
@@ -333,7 +333,7 @@ mechanism in the doc comment of `core/deps/packages.ts`; nothing is linked or co
 runs the packages its lockfile names.
 The push gate is
 `judgePush` (`core/deps/push-gate.ts`), run by `app check --push-refs` (the app pre-push hook of
-`@starci/hfs`), `release push` and an executed `app release`.
+`@starci/hfs`), `release promote` and an executed `app release`.
 Use a [worktree of the harness](../hooks/start/worktree.yaml) for a package fix and the package's own `npm test` for its checks.
 A package build installs only a stale install: one whose npm record (`node_modules/.package-lock.json`, read through a junction too) lacks a package of the lockfile at its locked version (`installSatisfies`), so a worktree that links a cached install builds against it however new its lockfile is. A stale install behind a `node_modules` junction or symlink is refused
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
@@ -358,7 +358,7 @@ The require-ci gate (`core/check/ci.ts`) reads a commit's verdict from `gh run l
 verdict is `pending` while any of those runs is not completed, `red` when any concluded in anything but success, skipped or cancelled (a failed `ci`
 and a failed `publish` alike), `cancelled` when the only blemish is a cancelled run (a `ci` superseded by a newer push, a `publish` replaced in its
 queue), `green` otherwise, `none` without a run and `unreadable` when GitHub cannot be asked; only `green` exits 0, so `requireCi` actions never act on
-a commit that was cancelled, still publishing or failed to publish. `release push` and CI's plan measure from the head of the last `ci` run on main
+a commit that was cancelled, still publishing or failed to publish. `release promote` and CI's plan measure from the head of the last `ci` run on main
 whose conclusion is `success` (`ciBase`, the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
 `release publish` plans every version not yet on npm, however many runs were cancelled between. `release publish --tarballs <dir>` publishes
 the `npm pack` tarballs a CI job packed after its tests (`name-version.tgz`, stamped with the commit's source digest and `gitHead`, never rebuilt;
@@ -370,7 +370,7 @@ commit whose CLI version npm serves (`isDoneFollow`).
 in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
 `backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
-(`core/release/push.ts`, the judgements `release push` makes) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
+(`core/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
@@ -379,7 +379,7 @@ landing pushed is green (`afterGreen` of `core/integration/dev-ci-watch.ts`, `re
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
 the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `core/dev/promote.ts` (a detached worktree at dev's tip, installed
-and prepared as a lane is, under the gate lock of its name, removed after; `dev promote`'s push from a worktree runs in it too) runs the app's own CLI for
+and prepared as a lane is, under the gate lock of its name, removed after; `lane promote`'s push from a worktree runs in it too) runs the app's own CLI for
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
 `starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `core/integration/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
@@ -430,7 +430,7 @@ left alone); it never runs `compose down` and removes no container or volume, an
 one compose process, never argv, a file, output or evidence; an unset one is `HOST_SECRET_MISSING`, naming the key. These
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
-`starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
+`starci host exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
 counterpart to `starci vps exec` for host operations no CLI primitive covers (`contexts/machine/computer/no-command-fits.yaml`).
 A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
 `install-guard` (`core/dependencies/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
@@ -438,14 +438,13 @@ them, streams redacted output, and appends an audit record to `.runtime/os-exec.
 
 ### Roles and machines
 
-`starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
-`<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite.
+The first `starci vps add` or `starci host config set` writes `.config/settings.yaml`. A server's file is copied to `.config/vps/<id>.yaml`, and `starci vps plan <id>` checks it.
 `starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
 See `contexts/machine/vps/install-file.yaml` for the contract and scope.
 
 `starci vps up <name>` and `starci host doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
-written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
+written by `starci vps add` and `starci host config set`; `local` always there) and the union of the services its roles turn on
 ([infra/roles.yaml](../infra/roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`, `backup`; `cli/src/core/services/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `host doctor --host` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
@@ -492,4 +491,4 @@ under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, it
 The Telegram bridge uses [.config.example/telegram.yaml](../.config.example/telegram.yaml) for release failure alerts.
 It reads the bot token by name. Keep the value in the installation's secret store.
 The bridge checks the configured GitHub release workflows and local automatic release status.
-Use `starci connect telegram bridge status` to check liveness.
+Use `starci host telegram bridge status` to check liveness.

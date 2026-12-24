@@ -4,5 +4,4 @@ answer: >-
   writes is tracked. Either is `HFS_DOCS_SITE_FORBIDDEN`.
 why: A second harness context would give an agent working in the site other rules than the repository's.
 held: [R452]
-code: PROJECT-DOCS-6
 paths: ["<app>/docs/**"]

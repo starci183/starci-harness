@@ -69,7 +69,7 @@ export interface FreshnessInput {
 
 /**
  * Whether HEAD is the pristine first commit of an app: a root commit (no parent) whose tree holds no file under the cache folder, which is what
- * `starci app scaffold` records (it writes no cache, contexts/lane/cache/what.yaml). Its push is the bootstrap push of PROJECT-BRANCH-1 (main and dev at
+ * `starci app scaffold` records (it writes no cache, contexts/lane/cache/what.yaml). Its push is the bootstrap push of contexts/lane/branch/app-branches.yaml (main and dev at
  * that one commit into an empty remote): it carries no record to be stale, so CI runs it in full (HFS_CHECK_CACHE_MISSING warns there), and the cache the
  * hook's run writes is the first commit on dev.
  */

@@ -7,7 +7,6 @@
 - What makes the distance between siblings? `contexts/ui/structure/space/gap-owner.yaml`
 - How far does a heading stand from what it names? `contexts/ui/structure/space/heading-gap.yaml`
 - How loose may the inside of a group be? `contexts/ui/structure/space/nested-gap.yaml`
-- What do the `PADDING-*` and `MARGIN-*` stamps of a component say? `contexts/ui/structure/space/padding-stamps.yaml`
 - Which gap stands between rows or messages? `contexts/ui/structure/space/row-gap.yaml`
 - Which gap role stands between two siblings? `contexts/ui/structure/space/space.choose.gap.yaml`
 - What do the title, the tabs and the headings of a page line up with? `contexts/ui/structure/space/text-edge.yaml`

@@ -3,8 +3,7 @@ import { userEvent, within } from "storybook/test"
 import * as G from "../common/index.js"
 import type { ItemMenu, TileData, TilePoster } from "../core/surfaceCardData.js"
 import { Matrix, State, noop, placeholderImage } from "./fixtures.js"
-import { TablerFilter } from '../core/leaf/Icon/tabler.js';
-import { TablerCalendar } from '../core/leaf/Icon/tabler.js';
+import { HeroCalendar, HeroFunnel } from './heroicons.js';
 
 const meta: Meta = { title: "Surfaces/Media tiles" }
 export default meta
@@ -157,8 +156,8 @@ export const TileGroundAndBare: Story = {
       <State label="a marked tile shorter than its row keeps its rows at the top" direction="column">
         <div data-story-grid="rows">
           <G.Grid kind="cards" size="tile" columns={2} gap="inline">
-            <G.SurfaceCard kind="tile" name="Short" mark={{ icon: TablerFilter }} byline="One line" tone="success" badge={{ label: "Open", tone: "success" }} />
-            <G.SurfaceCard kind="tile" name="Taller neighbour" mark={{ icon: TablerCalendar }} byline="Version 2" description="A description that runs over several lines so that this tile sets the height of the row for its short neighbour on the left." facts={["Updated today", "3 members"]} />
+            <G.SurfaceCard kind="tile" name="Short" mark={{ icon: HeroFunnel }} byline="One line" tone="success" badge={{ label: "Open", tone: "success" }} />
+            <G.SurfaceCard kind="tile" name="Taller neighbour" mark={{ icon: HeroCalendar }} byline="Version 2" description="A description that runs over several lines so that this tile sets the height of the row for its short neighbour on the left." facts={["Updated today", "3 members"]} />
           </G.Grid>
         </div>
       </State>

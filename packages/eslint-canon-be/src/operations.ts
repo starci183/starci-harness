@@ -1,5 +1,5 @@
 /**
- * The rules that hold BE-OPERATIONS-1 (R95 `BE_OPERATION_CONTRACT`).
+ * The rules that hold contexts/code/be/api/operations.yaml (R95 `BE_OPERATION_CONTRACT`).
  *
  * A versioned operation is declared once, in the app's typed operation table (`platform/operations`: `query({ input, output })`
  * and `mutation({ input, output })` registered by `defineOperations`), and the contract emit derives `contracts/<app>/openapi.json`
@@ -594,7 +594,7 @@ export const restRouteDeclared: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        // A rest back end's (or rest-only app/feature's) controllers are its declared contract (BE-TRANSPORT-1, -4): R396 judges them in the emitted document, not a table.
+        // A rest back end's (or rest-only app/feature's) controllers are its declared contract (contexts/code/be/transport/files.yaml): R396 judges them in the emitted document, not a table.
         if (!isTransportSlot(hfs.slotOf(context.filename)) || fileServedOnlyByRestApps(context)) return {}
         const declared = operationRouteEvidence(context)
         return {

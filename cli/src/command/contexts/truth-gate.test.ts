@@ -134,7 +134,7 @@ void test("`see`, `held` and the paths in a text name what exists, and a law nam
     only(changed(GAP, "R12", "R13"), "truth-see", GAP, /held names R13/)
     only(changed(LAW, "role: card", "role: icon-tile"), "truth-see", LAW, /names the role icon-tile/)
     assert.deepEqual(judged(changed(LAW, "role: card", "role: root")), [])
-    only(changed(LAW, "owner: grammar/role/card", "owner: CTA-1"), "truth-see", LAW, /names its owner CTA-1/)
+    only(changed(LAW, "owner: grammar/role/card", "owner: grammar/role/gone"), "truth-see", LAW, /names its owner grammar\/role\/gone/)
 })
 
 void test("a file outside contexts/ names only what is there", () => {

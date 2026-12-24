@@ -4,7 +4,7 @@ import type { OsExecRuntime } from "../services/os-exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 
-/** The structured output of `starci os exec` (dry-run or executed). */
+/** The structured output of `starci host exec` (dry-run or executed). */
 export interface OsExecData {
     readonly platform: NodeJS.Platform
     readonly runtime: OsExecRuntime
@@ -20,17 +20,17 @@ export interface OsExecData {
 }
 
 /**
- * `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`:
+ * `starci host exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`:
  * runs a local `.ps1`, `.sh`, `.mjs` or `.mts` script directly (no shell string), checked against the install guard,
  * with streamed and captured output scrubbed of secrets and one audit line appended to `<shared state>/os-exec.log`.
  * Without `--execute`, prints the runtime, sha256 and script without running it.
  */
-export const osExecVerb = defineVerb({
-    path: ["os", "exec"],
+export const hostExecVerb = defineVerb({
+    path: ["host", "exec"],
     summary: "run a local script file (.ps1, .sh, .mjs or .mts) directly on this host with install-guard checks, secret redaction and an audit line in <shared state>/os-exec.log; dry run until --execute",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/os-exec",
+    schema: "starci/host-exec",
     flags: {
         script: { kind: "string", required: true, summary: "the local script file (.ps1, .sh, .mjs or .mts; 1 to 262144 bytes)" },
         cwd: { kind: "string", summary: "the working folder the script runs in (default: current folder)" },
@@ -46,7 +46,7 @@ export const osExecVerb = defineVerb({
         })
         const stdinEnv = flags["stdin-env"]
         if (stdinEnv !== undefined) parseStdinEnvNames(stdinEnv)
-        const head = `os exec (${prepared.runtime}): ${prepared.script} in ${prepared.cwd} (sha256 ${prepared.sha256}, ${String(prepared.lines.length)} lines, timeout ${String(prepared.timeoutSeconds)}s)`
+        const head = `host exec (${prepared.runtime}): ${prepared.script} in ${prepared.cwd} (sha256 ${prepared.sha256}, ${String(prepared.lines.length)} lines, timeout ${String(prepared.timeoutSeconds)}s)`
         if (!flags.execute) {
             return {
                 data: {

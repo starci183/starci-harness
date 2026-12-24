@@ -29,7 +29,7 @@ An alert that is always drawn, or a guarded one in content with no form, is refu
 
 ### What it reads
 
-The JSX of the file, and one step through a same-file `const`, component or helper; `.map`, `.filter`, `useMemo`, conditions and array spreads. It never reports what it cannot see: imported components and data, props and parameters, hook results, `let`, items pushed into an array, a title or tone that is not a literal, an accordion whose `kind` is not spelled (a `kind={x}` or an opaque spread), and an item whose object spread may bring the `summary`. It does not judge the other rows of LAYOUT-7 (what belongs in the first view, the four-region budget, settings rows).
+The JSX of the file, and one step through a same-file `const`, component or helper; `.map`, `.filter`, `useMemo`, conditions and array spreads. It never reports what it cannot see: imported components and data, props and parameters, hook results, `let`, items pushed into an array, a title or tone that is not a literal, an accordion whose `kind` is not spelled (a `kind={x}` or an opaque spread), and an item whose object spread may bring the `summary`. It does not judge the other rows of `contexts/ui/structure/fold/part-place.yaml` (what belongs in the first view, the four-region budget, settings rows).
 
 **Invalid**
 
@@ -48,4 +48,4 @@ The JSX of the file, and one step through a same-file `const`, component or help
 <Disclosure title="Đổi tên" body={<Form>{error && <Alert tone="negative" title={error} />}<Input label="Tên" /></Form>} />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

@@ -39,13 +39,13 @@ components:
     volumes: [storage-data]
     image: "ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff"
     compose: infra/swarm/stack.yaml
-    purpose: The app's own MinIO, the digest-pinned StarCi MinIO; in dev, storage-init mirrors statics/ into its bucket through S3 and never deletes (PROJECT-STATICS-2).
+    purpose: The app's own MinIO, the digest-pinned StarCi MinIO; in dev, storage-init mirrors statics/ into its bucket through S3 and never deletes (contexts/media/statics/storage-condition.yaml).
     required: true
   storage-init:
     role: job
     image: "{{project}}/static-assets:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     compose: infra/swarm/stack.yaml
-    purpose: The Swarm job that mirrors the repo-owned statics/ into the storage bucket through S3 once per statics image (PROJECT-STATICS-5).
+    purpose: The Swarm job that mirrors the repo-owned statics/ into the storage bucket through S3 once per statics image (contexts/media/statics/deployed-image.yaml).
   ingress:
     role: ingress
     stateful: true
@@ -71,11 +71,11 @@ environments:
     runbook: README.md
     # Dev custody is generated once, dev-only, by the owner-armed `starci app secret init --env dev/app --execute`, which also declares each key here.
     secrets: []
-    # `starci app stack up --env dev/app --execute` reads this block (PROJECT-STACKS-6): host prerequisites, dev custody, setup, the compose services,
+    # `starci app stack up --env dev/app --execute` reads this block (contexts/project/stacks/operations.yaml): host prerequisites, dev custody, setup, the compose services,
     # the environment's own database role, migrations, native api and web processes, readiness, origins.
     local:
       # The project base port: web = base, api = base+1, an AI gateway base+2, further native processes up to base+79; the compose services
-      # take base+80 to base+99: db base+90, mail base+91, mailui base+92, storage base+93, storage-console base+94 (R389, PROJECT-STACKS-10).
+      # take base+80 to base+99: db base+90, mail base+91, mailui base+92, storage base+93, storage-console base+94 (R389, contexts/project/dev-stack/port-table.yaml).
       # Each project owns its own hundred: the scaffold took one no other project of the machine holds; the doctor fails an overlap.
       basePort: {{basePort}}
       ports:
@@ -113,7 +113,7 @@ environments:
         - {name: codegen, argv: [npm, run, codegen, --silent], heavy: build}
       processes:
         - name: api
-          # The watcher runs only with `stack up --watch` (live coding); a plain up, `stack restart` and `starci dev sync` build and serve the built api.
+          # The watcher runs only with `stack up --watch` (live coding); a plain up, `stack restart` and `starci lane pull` build and serve the built api.
           argv: [npx, ts-node-dev, --respawn, --transpile-only, --debounce, "1000", --watch, "src,apps", -r, tsconfig-paths/register, apps/api/src/main.ts]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/api/src/main.js]}
@@ -187,7 +187,7 @@ environments:
     #   traces: false
     #   profiles: false
     # While the branch carries the next shape and this environment still runs the previous release, declare it pending its cutover
-    # (PROJECT-STACKS-20): app check reports this environment's not-yet-cut-over findings instead of blocking, and every deploy refuses it
+    # (contexts/project/cutover/cutover-pending.yaml): app check reports this environment's not-yet-cut-over findings instead of blocking, and every deploy refuses it
     # (STACK_CUTOVER_PENDING) until the cutover runbook's last step removes the block. reason and until are required; a past until blocks.
     # cutover:
     #   state: pending
@@ -347,7 +347,7 @@ data:
     - {id: database, kind: database, level: logical, component: db, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts}}
   derived:
     - {component: ingress, rebuild: the ingress re-issues its certificates (ACME)}
-    - {component: storage, rebuild: the storage entrypoint reloads the repo-owned statics/ into the bucket (PROJECT-STATICS-2)}
+    - {component: storage, rebuild: the storage entrypoint reloads the repo-owned statics/ into the bucket (contexts/media/statics/storage-condition.yaml)}
 k8s:
   status: deferred
   reason: Production uses Docker Swarm with its own PostgreSQL service; Kubernetes belongs to a later deployment.

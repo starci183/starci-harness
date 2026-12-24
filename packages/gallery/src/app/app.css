@@ -459,7 +459,7 @@ body,
     gap: 0.5rem;
 }
 
-/* The shapes (PROJECT-GALLERY-11): the Grammar lays the page out; here is only how pictures stand. */
+/* The shapes (contexts/media/shape/what-is.yaml): the Grammar lays the page out; here is only how pictures stand. */
 /* A page is known by its top; a block, a layout and an overlay are seen whole. */
 .sg-wall ul {
     grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 17rem), 1fr));

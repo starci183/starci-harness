@@ -1,4 +1,4 @@
-// The monitor bot of PROJECT-MONITORING-6 without Telegram, Prometheus, Loki, Alertmanager or Docker: every one of them is a fake. The
+// The monitor bot of contexts/machine/monitoring/bot-runtime.yaml without Telegram, Prometheus, Loki, Alertmanager or Docker: every one of them is a fake. The
 // renderers (table, bar, sparkline, Vietnamese numbers), the command parsing, the owner-only and admin-only refusals, the PromQL and LogQL
 // builders and their scope, the alert-button flow (an offer, an admin's confirmation, the silence's matchers), the resolved message, the
 // daily report's schedule and the code's purity (Node built-ins and this folder only). Built with the CLI, run by `npm test`.

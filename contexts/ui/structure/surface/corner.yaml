@@ -1,5 +1,4 @@
 ask: Which corner does a box take?
-code: [RADIUS-1, RADIUS-2, RADIUS-3, RADIUS-4, RADIUS-5, RADIUS-6, RADIUS-7, RADIUS-8, RADIUS-9]
 answer: The one of its role, all derived from the corner the app sets. These are the defaults; a family may give a part another role, as its look says.
 rows:
 - {row: radius-1, when: 'an avatar, an icon tile, an icon button, a number tile, a status dot', then: '`--grammar-radius-round`'}

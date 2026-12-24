@@ -9,7 +9,7 @@ data:
   tier: platform
   owner: true
   why: >-
-    the same QueueOutbox and QueueWorkerRegistry ports and the BullMQ adapter on the declared Redis (backing: [redis]): the relay adds each committed outbox row with the outbox id as the job id, workers retry a transient failure with exponential backoff and platform/jobs parks a job a retry cannot fix as failed_awaiting_fix until it is resumed (BE-RESILIENCE-2); the outbox table comes from a db migration, and a schedule is a BullMQ job scheduler of its queue (contexts/code/be/queues/ adapter)
+    the same QueueOutbox and QueueWorkerRegistry ports and the BullMQ adapter on the declared Redis (backing: [redis]): the relay adds each committed outbox row with the outbox id as the job id, workers retry a transient failure with exponential backoff and platform/jobs parks a job a retry cannot fix as failed_awaiting_fix until it is resumed (`code/be/resilience/flow`); the outbox table comes from a db migration, and a schedule is a BullMQ job scheduler of its queue (contexts/code/be/queues/ adapter)
   requires: [index.ts, queue.module.ts, queue.port.ts, queue.contracts.ts, queue-outbox.service.ts, queue-outbox.service.spec.ts]
   tests: unit-beside
   coverage: required

@@ -2,5 +2,5 @@ ask: Which suffixes parameters do the be rules read?
 data:
   # R89 BE_SOURCE_FORM: the closed role-suffix vocabulary of a source file name (<kebab-name>.<suffix>.ts; BE-CONVENTION 1.15)
   # and the suffixes that are never a role. index.ts, main.ts, app.module.ts and the migrations of be.persistence are the
-  # only names outside it. Typed realtime topic builders use the existing policy role (BE-REALTIME-3 of contexts/code/be/realtime/).
+  # only names outside it. Typed realtime topic builders use the existing policy role (`code/be/realtime/topic` of contexts/code/be/realtime/).
   suffixes: [module, module-definition, decorators, options, config, connection, service, schema, command, query, handler, templates, compensation, saga-state, saga-step, saga, contracts, port, resolver, controller, gateway, webhook, subscription, consumer, cli, event, queue, projection, projection-entity, processor, step, input, type, args, request, response, mapper, policy, entity, sql, rows, error, messages, log-events, cache-keys, guard, interceptor, filter, client, adapter, spec, integration-spec, e2e-spec, contract-spec, global-setup, builder]

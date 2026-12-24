@@ -1,6 +1,6 @@
 # Grammar surface composition
 
-Law module: `surface-rules.mjs`. HFS rule: R318. Canon: ANATOMY-2 and PADDING-0.
+Law module: `surface-rules.mjs`. HFS rule: R318. Canon: `contexts/ui/judge/source/layers.yaml`.
 
 ## `starci-fe/no-app-surface-paint`
 

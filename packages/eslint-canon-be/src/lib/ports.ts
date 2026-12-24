@@ -33,23 +33,6 @@ export const ownerNameOf = (hfs: HfsView, file: string): string | null | undefin
     return root === null || root === undefined ? null : root.split("/").pop()
 }
 
-/**
- * The part of a file's path below its slot root (`migrations/1-x.ts` for a file of `be.persistence`), or null when no slot owns it.
- *
- * @param {object} hfs - The HFS view.
- * @param {string} file - A file path.
- * @returns {string | null} The slot-relative path.
- */
-const pathInSlot = (hfs: HfsView, file: string): string | null => {
-    const found = hfs.classify(file)
-    if (!found.slot) return null
-    const rel = hfs.relative(file)
-    return found.root ? rel.slice(found.root.length + 1) : rel
-}
-
-/** A migration: a file of slot `be.persistence` below its `migrations/` folder - the one place schema-changing SQL may be written. */
-export const isMigrationFile = (hfs: HfsView, file: string): boolean => hfs.slotOf(file) === "be.persistence" && (pathInSlot(hfs, file) ?? "").startsWith("migrations/")
-
 /** True when the file belongs to the named capability of the named tier (`platform`, `clock`). */
 export const isOwnedBy = (hfs: HfsView, file: string, tier: string | null, capability: string | null | undefined): boolean => hfs.tierOf(file) === tier && ownerNameOf(hfs, file) === capability
 

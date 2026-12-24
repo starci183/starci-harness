@@ -1,4 +1,3 @@
-code: FE-STORAGE
 ask: How does the front end use browser storage?
 answer: >-
   Through the typed `LocalStorage` of `modules/storage` (an enum of keys, values serialized by `modules/superjson`,

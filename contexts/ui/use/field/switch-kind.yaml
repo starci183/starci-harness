@@ -1,5 +1,4 @@
 ask: Which kind of `Switch` stands where?
-code: SWITCH-KIND
 rows:
 - when: it stands alone, level with the buttons beside it, as the theme switch of a top bar
   then: '`toggle`, the default, which may have a glyph'

@@ -9,7 +9,7 @@ import type { NoChildren } from "../../tier.js"
 
 /**
  * The colour of the fill: the meaning of what is measured. `accent` is the default; `foreground` is HeroUI's text colour,
- * a bar that spends no accent beside a screen's one commit (ACCENT-6). HeroUI's palette tones, and any tone the app declared
+ * a bar that spends no accent beside a screen's one commit (contexts/ui/structure/accent/budget.yaml). HeroUI's palette tones, and any tone the app declared
  * in `GrammarToneRegistry`.
  */
 export type ProgressTone = "accent" | "foreground" | "info" | "success" | "warning" | "danger" | CustomTone
@@ -71,7 +71,6 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 {...vendorColorOf(tone)}
                 ref={custom.ref as never}
                 {...custom.attrs}
-                data-contract="MEASURE-2"
                 className="starci-core-progress"
             >
                 <ProgressBar.Track className="starci-core-progress-steps" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
@@ -94,9 +93,8 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 data-component="Progress"
                 data-loading="true"
                 aria-hidden
-                // Fluid width matches MEASURE-2. The resting bar's 0.5rem height is a fixed
+                // Fluid width matches contexts/ui/structure/width/region-size.yaml. The resting bar's 0.5rem height is a fixed
                 // height, which measure.md excludes from its catalog on purpose, so it stays unclaimed.
-                data-contract="MEASURE-2"
                 className={SKELETON_CLASS_NAME}
             />
         )
@@ -115,8 +113,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
             ref={custom.ref as never}
             {...custom.attrs}
             size="sm"
-            // Fluid width matches MEASURE-2 in measure.md `## Scale`/catalog.
-            data-contract="MEASURE-2"
+            // Fluid width matches contexts/ui/structure/width/region-size.yaml in measure.md `## Scale`/catalog.
             className="starci-core-progress"
         >
             <ProgressBar.Track>

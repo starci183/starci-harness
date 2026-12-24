@@ -29,4 +29,4 @@ A row list declared elsewhere and passed by name is not followed. A `figure` Tex
 <Section kind="list" items={rows.map((r) => ({ id: r.id, title: r.name, description: r.note }))} />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

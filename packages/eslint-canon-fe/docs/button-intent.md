@@ -1,4 +1,4 @@
-# Button variant: the one primary (CTA-6)
+# Button variant: the one primary (`contexts/ui/structure/action/button-look.yaml`)
 
 Owner: contexts/ui/structure/action/primary-count.yaml
 
@@ -7,7 +7,7 @@ A Grammar `Button` and `IconButton` have three looks, one prop: `variant` is `pr
 | Rule | Finding code | Required behavior |
 | --- | --- | --- |
 | `starci-fe/single-commit-per-render` | `FE_SINGLE_COMMIT_PER_RENDER` | Render at most one `variant="primary"` per component path. Different return paths, opposite conditional arms and opposite guards are mutually exclusive. |
-| `starci-fe/no-commit-in-collection-item` | `FE_NO_COMMIT_IN_COLLECTION_ITEM` | An item's command is `border` (the default). A `.map` callback or explicit Grammar collection item context cannot expose a primary, except the one lead item of a `.map` (CTA-6b below). |
+| `starci-fe/no-commit-in-collection-item` | `FE_NO_COMMIT_IN_COLLECTION_ITEM` | An item's command is `border` (the default). A `.map` callback or explicit Grammar collection item context cannot expose a primary, except the one lead item of a `.map` (`contexts/ui/structure/action/primary-in-item.yaml` below). |
 
 ```tsx
 <AlertDialog>
@@ -16,7 +16,7 @@ A Grammar `Button` and `IconButton` have three looks, one prop: `variant` is `pr
 </AlertDialog>
 ```
 
-## CTA-6b The lead item
+## `contexts/ui/structure/action/primary-in-item.yaml` The lead item
 
 The law exists so a collection never shows a primary in every item (N solid buttons, no main action). A set of peers may still
 recommend ONE of them (the lead path, the popular plan: `SurfaceCard emphasis="accent"`), and that one item may carry the view's

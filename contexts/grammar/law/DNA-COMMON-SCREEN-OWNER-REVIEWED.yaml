@@ -2,5 +2,5 @@ ask: "When may the `screen.yaml` of a screen be written?"
 answer: "A screen's `screen.yaml` is written only after the owner approves the screen's look."
 data:
   role: card
-  measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
+  measure: { kind: source, check: "review:media/screen-record/owner-ok" }
   owner: media/screen-record/lane-brief

@@ -4,7 +4,7 @@
 // proves: STACK_K3S_SEED_POD
 // proves: STACK_SEED_NOT_APPLIED
 // proves: STACK_SEED_NOT_APPLIED
-// The seed step of a k3s environment (stack/k3s-seed.mts; PROJECT-STACKS-12, -13) against a fake cluster behind the SSH runner: a real git repository holds the
+// The seed step of a k3s environment (stack/k3s-seed.mts; contexts/project/data/seed-levels.yaml) against a fake cluster behind the SSH runner: a real git repository holds the
 // pinned standard, the fake database pod answers psql and the fake seed pod serves the app's store. The deploy loads the standard after the upgrade, the
 // content crosses on stdin only, the receipt is written by the loader once the stores hold what the standard says, and an exit code alone proves nothing.
 import test from 'node:test';

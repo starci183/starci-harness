@@ -1,4 +1,3 @@
-code: FE-I18N-3
 ask: What must the message catalogs hold?
 answer: >-
   `modules/i18n/messages/<locale>.json` with one top-level namespace per feature: a catalog for every locale `defineI18n`

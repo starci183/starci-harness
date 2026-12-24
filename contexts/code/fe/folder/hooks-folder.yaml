@@ -1,4 +1,3 @@
-code: FE-FOLDER-3
 ask: What belongs in `hooks/`?
 answer: >-
   One hook per `use*.ts` file, a function that calls a hook (React, SWR, Redux, a listed library hook or the app's own,

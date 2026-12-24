@@ -287,7 +287,7 @@ const SCHEMA_GOOD = {
     ...DATABASE,
     ...connection("core", "CORE", "CORE"),
     ...connection("agentos", "AGENTOS", "AGENTOS"),
-    // the owned shape (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list
+    // the owned shape (contexts/code/be/persistence/entity.yaml): entities and their list, CORE_ENTITIES the one registered list
     [`${BILLING}/index.ts`]: "export { billingEntities } from './persistence/entities/index';\n",
     [`${BILLING}/persistence/entities/index.ts`]: "import { RecordEntity } from './record.entity';\nexport const billingEntities = [RecordEntity];\n",
     "src/modules/platform/database/entities.ts": "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n",
@@ -302,7 +302,7 @@ const schemaRepo = (t: TestContext, files: Readonly<Record<string, string>>) => 
 })
 const OWNER_FILES = [`${BILLING}/index.ts`, `${BILLING}/persistence/entities/index.ts`, `${BILLING}/persistence/entities/record.entity.ts`]
 
-test("schema-owner: entities sit in the persistence folders of the owner, a misplaced entity or migration class is refused", (t) => {
+test("schema-owner: entities sit in the persistence folders of the owner, a misplaced entity and every migration class are refused", (t) => {
     const f = schemaRepo(t, {
         "src/features/api/a/index.ts": "export const a = 1;\n",
         "src/features/api/a/application/order.entity.ts": ENTITY("OrderEntity", "orders"),
@@ -316,10 +316,10 @@ test("schema-owner: entities sit in the persistence folders of the owner, a misp
         valid: ok(f, [...OWNER_FILES, CORE_APP]),
         invalid: [...bad(f, [
             ["src/features/api/a/application/order.entity.ts", [3, /Entity OrderEntity is declared outside persistence\/entities\//]],
-            ["src/features/api/a/migrations/1789800000001-orders.ts", [1, /migrations\/ folder outside the persistence/], [2, /Migration Orders1789800000001 is declared outside/]],
+            ["src/features/api/a/migrations/1789800000001-orders.ts", [1, /migrations\/ folder of the back end.*db\/migrations\/<connection>\/<stamp>_<name>\.sql/]],
             ["src/modules/integrations/beta-pay/persistence/entities/token.entity.ts", [1, /entities\/ folder outside the persistence/], [3, /Entity TokenEntity is declared outside/]],
-            [`${BILLING}/persistence/migrations/1789800000002-swap.ts`, [3, /Entity SwapEntity is declared outside persistence\/entities\//]],
-            [`${BILLING}/persistence/entities/late.entity.ts`, [2, /Migration Late1789800000003 is declared outside persistence\/migrations\//]],
+            [`${BILLING}/persistence/migrations/1789800000002-swap.ts`, [1, /migrations\/ folder of the back end/], [3, /Entity SwapEntity is declared outside persistence\/entities\//]],
+            [`${BILLING}/persistence/entities/late.entity.ts`, [2, /Late1789800000003 is a TypeORM migration class.*db\/migrations\/<connection>\/<stamp>_<name>\.sql/]],
         ])],
     })
 })

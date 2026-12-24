@@ -290,7 +290,7 @@ export function seedPlanLine(repoRoot: string, env: string): string {
 }
 
 /**
- * The seed step of a deploy (PROJECT-STACKS-6), after convergence so a document entry's app command is the new release's: in the database
+ * The seed step of a deploy (contexts/project/stacks/operations.yaml), after convergence so a document entry's app command is the new release's: in the database
  * container under the credentials it holds (the role the migrations ran as), each app command inside a running task of the jobs service
  * (`deploy.jobs.service`), the documents on its stdin.
  */

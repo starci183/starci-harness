@@ -33,10 +33,8 @@ import {
     ENTITY_MANAGER_INJECTOR,
     inDatabaseCapability,
     inCli,
-    implementsMigration,
     infraTypeOf,
     injectionSites,
-    isMigrationFile,
 } from "./lib/persistence.ts"
 import { isPackageType, originsOfType, typed, typeOrigins } from "./lib/types.ts"
 import { isGlobalReference } from "./resilience.ts"
@@ -100,7 +98,7 @@ export const namedEntityManagerOnly: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename
-        const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename) || isMigrationFile(hfs, filename)
+        const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename)
         const CONNECTION_TYPES = new Set(["DataSource", "QueryRunner"])
         /** The connection type (DataSource / QueryRunner) a value or written type is declared as, else null. */
         const connectionTypeOf = (node: Node): string | null => {
@@ -114,13 +112,6 @@ export const namedEntityManagerOnly: RuleModule = {
             const awaited = checker.getAwaitedType(type) ?? type
             const origin = originsOfType(checker, awaited).find((entry) => entry.module === "typeorm" && CONNECTION_TYPES.has(entry.name))
             return origin ? origin.name : null
-        }
-        /** True when the node sits inside a class that implements typeorm's `MigrationInterface` (it receives a `QueryRunner` by contract). */
-        const insideMigrationClass = (node: Node): boolean => {
-            for (let current: Node | undefined = node.parent; current; current = current.parent) {
-                if ((current.type === "ClassDeclaration" || current.type === "ClassExpression") && implementsMigration(context, current)) return true
-            }
-            return false
         }
         /** The annotation of the constructor parameter or class property that contains this type node, else null. */
         const siteAnnotationOf = (node: Node): TSESTree.TypeNode | null => {
@@ -169,13 +160,13 @@ export const namedEntityManagerOnly: RuleModule = {
             TSTypeReference(node) {
                 if (mayHoldConnections) return
                 const type = connectionTypeOf(node)
-                if (!type || insideMigrationClass(node)) return
+                if (!type) return
                 const site = siteAnnotationOf(node)
                 if (site && infraTypeOf(context, site)) return
                 context.report({ node, messageId: "exposed", data: { type } })
             },
             AwaitExpression(node) {
-                if (mayHoldConnections || insideMigrationClass(node)) return
+                if (mayHoldConnections) return
                 const { checker, toTs } = typed(context)
                 const tsNode = toTs(node)
                 const type = tsNode ? connectionOfType(checker.getTypeAtLocation(tsNode)) : null

@@ -85,7 +85,7 @@ void test("an imported machine whose inventory files are not in the inventory fo
     }
     const caught = refusal() as { code?: string; message?: string }
     assert.equal(caught.code, "VPS_LOGIN_MISSING", "never VPS_SEALED_KEY_MISSING: the file was never meant to hold a login")
-    assert.match(caught.message ?? "", /starci vps set sv-x --ssh-key <path>/)
+    assert.match(caught.message ?? "", /starci host config set settings\.machines\.sv-x\.sshKey <path>/)
     assert.match(caught.message ?? "", /put those inventory files back into \.config\/vps\/servers\/ \(or set STARCI_CONFIG_DIR/)
     assert.doesNotMatch(caught.message ?? "", /generated/, "no sealed value is ever in a refusal")
     // No sealed file at all is the same refusal, not VPS_SEALED_MISSING.

@@ -192,7 +192,7 @@ test('world dispatches up, down and status to the installed test-world cli, on a
   }
   assert.deepEqual(calls.map((call) => call.argv), [['up', '--k3d'], ['down', '--k3d'], ['status', '--k3d']]);
   assert.ok(calls.every((call) => call.cwd === path.join(base, 'app')));
-  assert.match((await run(['world', 'logs'], { cwd: base, stackMain })).err, /starci app: starci app world takes up, down, status/);
+  assert.match((await run(['world', 'logs'], { cwd: base, stackMain })).err, /starci app: starci test world takes up, down, status/);
   assert.equal(calls.length, 3);
   const none = await run(['world', 'status'], { cwd: temp(t, 'hfs-canonical-world-none-') });
   assert.equal(none.code, 2);

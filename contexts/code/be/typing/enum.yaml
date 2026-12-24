@@ -1,4 +1,3 @@
-code: BE-TYPING-4
 ask: How is a fixed set of values written?
 rows:
   - { when: public, then: "an enum with explicit strings and documented members, or a union of literals; no `const enum`" }

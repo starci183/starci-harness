@@ -1,27 +1,20 @@
 import "./erd.css"
-import type { IconSource } from "../../src/common/index.ts"
 import { useState, type ReactElement, type ReactNode } from "react"
 import { ErdMap, type ErdEntity, type ErdField, type ErdRelation } from "../../src/core/ext/graph/index.ts"
+import { HeroClock as clock, HeroFolder as folder } from "../../src/core/leaf/Icon/heroicons.tsx"
+import {
+    HeroBookOpen as book,
+    HeroBuildingOffice as building,
+    HeroCreditCard as card,
+    HeroCube as box,
+    HeroListBullet as list,
+    HeroShoppingBag as bag,
+    HeroTag as tag,
+    HeroUser as person,
+    HeroWrench as wrench,
+} from "../../src/stories/heroicons.tsx"
 
 /** The ERD stories of the demo: the words are the app's, here Vietnamese. */
-/** An outline glyph as the app's own icon component (a Grammar `IconSource`). */
-const glyph =
-    (d: string): IconSource =>
-    (props) => (
-        <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d={d} />
-        </svg>
-    )
-const person = glyph("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0")
-const bag = glyph("M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0")
-const list = glyph("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01")
-const box = glyph("M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8")
-const clock = glyph("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2")
-const wrench = glyph("M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3z")
-const folder = glyph("M4 6h6l2 2h8v10H4z")
-const building = glyph("M5 21V4h9v17M14 9h5v12M9 8h1M9 12h1M9 16h1")
-const tag = glyph("M4 4h8l8 8-8 8-8-8z")
-const card = glyph("M3 6h18v12H3zM3 10h18")
 
 const TEXT = "chữ"
 const NUMBER = "số"
@@ -114,10 +107,10 @@ const longRelations: ErdRelation[] = [
 ]
 
 const library: ErdEntity[] = [
-    { id: "book", label: "Sách", count: "4.120 bản ghi", icon: glyph("M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 17h11"), fields: [f("title", "Nhan đề", TEXT), f("writer", "Tác giả"), f("year", "Năm xuất bản", NUMBER), f("shelf", "Kệ", CHOICE)] },
-    { id: "writer", label: "Tác giả", count: "860 bản ghi", icon: glyph("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"), fields: [f("name", "Họ tên", TEXT), f("born", "Năm sinh", NUMBER)] },
-    { id: "loan", label: "Mượn", count: "12.300 bản ghi", icon: glyph("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"), fields: [f("copy", "Sách"), f("reader", "Bạn đọc"), f("due", "Hạn trả", DATE)] },
-    { id: "reader", label: "Bạn đọc", count: "2.050 bản ghi", icon: glyph("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"), fields: [f("name", "Họ tên", TEXT), f("card", "Số thẻ", TEXT)] },
+    { id: "book", label: "Sách", count: "4.120 bản ghi", icon: book, fields: [f("title", "Nhan đề", TEXT), f("writer", "Tác giả"), f("year", "Năm xuất bản", NUMBER), f("shelf", "Kệ", CHOICE)] },
+    { id: "writer", label: "Tác giả", count: "860 bản ghi", icon: person, fields: [f("name", "Họ tên", TEXT), f("born", "Năm sinh", NUMBER)] },
+    { id: "loan", label: "Mượn", count: "12.300 bản ghi", icon: clock, fields: [f("copy", "Sách"), f("reader", "Bạn đọc"), f("due", "Hạn trả", DATE)] },
+    { id: "reader", label: "Bạn đọc", count: "2.050 bản ghi", icon: person, fields: [f("name", "Họ tên", TEXT), f("card", "Số thẻ", TEXT)] },
 ]
 const libraryRelations: ErdRelation[] = [
     { source: "book", field: "writer", target: "writer", label: "1 tác giả · nhiều sách" },

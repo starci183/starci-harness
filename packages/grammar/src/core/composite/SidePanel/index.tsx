@@ -34,7 +34,6 @@ export type SidePanelProps = NoChildren & {
  * with its count right beside it and named in a tooltip, the current one in the accent ink on the accent underline; the strip is as tall as
  * the NoteTabs row and ends on the same line. Under it the open view's name and count, then the view, scrolling on its own. Only the current
  * view is drawn. A tab list for assistive technology: the arrows move between tabs, the panel is named by its tab.
- * Contract: A11Y-2, FOCUS-1, OVERFLOW-3.
  */
 export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "Side panel" }: SidePanelProps) => {
     const base = useId()
@@ -52,7 +51,7 @@ export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "S
         row.current?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(next.id)}"]`)?.focus()
     }
     return (
-        <div className="starci-core-side-panel" data-tier="composite" data-component="SidePanel" data-contract="A11Y-2 FOCUS-1 OVERFLOW-3">
+        <div className="starci-core-side-panel" data-tier="composite" data-component="SidePanel">
             <div ref={row} className="starci-core-side-panel-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
                 {tabs.map((tab) => {
                     const isActive = tab.id === active?.id

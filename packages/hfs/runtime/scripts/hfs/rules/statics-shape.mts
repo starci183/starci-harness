@@ -18,7 +18,7 @@ const PROMPT_SUFFIX = '.prompt.yaml';
 const PREFIX = 'statics/';
 
 const MIB = 1024 * 1024;
-const WHY = '(PROJECT-STATICS-1)';
+const WHY = '(contexts/media/statics/home.yaml)';
 
 function sizeOf(repoRoot: string, file: string): number | null {
   readText(repoRoot, file); // records the read for the result cache: the size is a function of the file's bytes

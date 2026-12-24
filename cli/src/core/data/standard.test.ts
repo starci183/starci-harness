@@ -1,4 +1,4 @@
-// `starci data standard init` (PROJECT-STACKS-13, R434): a seed-standard copy repository is born with its guard, the commit hook and the CI
+// `starci app data-standard init` (contexts/project/data/seed-copies.yaml, R434): a seed-standard copy repository is born with its guard, the commit hook and the CI
 // workflow each running `starci app check --staged`, and with --adapter its raw/ and adapter/; it refuses a name that is no standard's and
 // a code project, and keeps a file a person changed. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { VerbContext } from "../../shared/verb.js"
-import { SEED_PIN, STANDARD_GUARD, STANDARD_HOOK, STANDARD_WORKFLOW, dataStandardVerb, emptyManifest, initStandard } from "./standard.js"
+import { SEED_PIN, STANDARD_GUARD, STANDARD_HOOK, STANDARD_WORKFLOW, appDataStandardVerb, emptyManifest, initStandard } from "./standard.js"
 
 const scratch = (name: string, then: (root: string) => void): void => {
     const parent = mkdtempSync(join(tmpdir(), "starci-standard-"))
@@ -79,12 +79,12 @@ void test("a file a person changed is kept unless --force; a name that is no sta
     assert.equal(emptyManifest("a-seed-standard", "a").endsWith("}\n"), true)
     // reason: the verb reads only cwd of its context.
     const context = { cwd: tmpdir() } as unknown as VerbContext
-    await assert.rejects(dataStandardVerb.run(context, { action: "update", dir: undefined, adapter: false, force: false, name: undefined }), { code: "CLI_USAGE" })
+    await assert.rejects(appDataStandardVerb.run(context, { action: "update", dir: undefined, adapter: false, force: false, name: undefined }), { code: "CLI_USAGE" })
     const parent = mkdtempSync(join(tmpdir(), "starci-standard-verb-"))
     try {
         const root = join(parent, "x-seed-standard")
         mkdirSync(root)
-        const result = await dataStandardVerb.run(context, { action: "init", dir: root, adapter: true, force: false, name: undefined })
+        const result = await appDataStandardVerb.run(context, { action: "init", dir: root, adapter: true, force: false, name: undefined })
         assert.match(result.message, /^x-seed-standard: wrote 10 file\(s\); no git repository yet.*; next: npm install --prefix adapter/u)
     } finally {
         rmSync(parent, { recursive: true, force: true })

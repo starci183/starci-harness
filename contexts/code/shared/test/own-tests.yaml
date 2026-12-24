@@ -1,4 +1,3 @@
-code: SHARED-TEST-2
 ask: Which tests does an author write and run?
 answer: >-
   It writes or updates the spec of every changed back-end file that owes one (`code/be/test/unit-owed`), though the goal does not say so, and runs only the

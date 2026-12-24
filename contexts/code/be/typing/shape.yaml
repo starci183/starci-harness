@@ -1,4 +1,3 @@
-code: BE-TYPING-1
 ask: Is a type an `interface` or a `type`?
 rows:
   - { when: the shape of an object, then: "`interface`, its members `readonly` and documented" }

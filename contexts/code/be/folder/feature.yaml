@@ -1,4 +1,3 @@
-code: BE-FOLDER-2
 ask: What stands in the folder of a back-end feature?
 answer: The folder is `<kind>/<name>/`, of a kind that `sides.be.kinds` of `hfs.json` declares (`cli/` has no name level). It holds its module files,
   `application/` for CQRS only, and one `transport/<protocol>/` with its `<feature>-<protocol>.module.ts` for each protocol the slot of the kind

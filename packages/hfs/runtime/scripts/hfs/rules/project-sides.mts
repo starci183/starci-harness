@@ -28,8 +28,8 @@ export function sideFolderFindings(repo: Repo, all: readonly string[]): Finding[
   for (const side of PROJECT_SIDES) {
     const tracked = all.some((file) => file.startsWith(`${side}/`));
     const declared = sideDeclared(repo, side);
-    if (declared && !tracked) findings.push(found('HFS_SIDE_FOLDER_MISSING', `${side}/`, `hfs.json declares the ${side} side, but no file is tracked under ${side}/: track the side's tree, or remove sides.${side} from hfs.json (PROJECT-1)`, { side }));
-    if (!declared && tracked) findings.push(found('HFS_SIDE_UNDECLARED', `${side}/`, `${side}/ is tracked, but hfs.json does not declare the ${side} side: declare it under sides (${side === 'packages' ? '"packages": {}' : `"${side}": { "apps": [...] }`}), or remove the folder (PROJECT-1)`, { side }));
+    if (declared && !tracked) findings.push(found('HFS_SIDE_FOLDER_MISSING', `${side}/`, `hfs.json declares the ${side} side, but no file is tracked under ${side}/: track the side's tree, or remove sides.${side} from hfs.json (contexts/project/shape/project.yaml)`, { side }));
+    if (!declared && tracked) findings.push(found('HFS_SIDE_UNDECLARED', `${side}/`, `${side}/ is tracked, but hfs.json does not declare the ${side} side: declare it under sides (${side === 'packages' ? '"packages": {}' : `"${side}": { "apps": [...] }`}), or remove the folder (contexts/project/shape/project.yaml)`, { side }));
   }
   return findings;
 }
@@ -40,10 +40,10 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
   const findings: Finding[] = [];
   const expected = Object.fromEntries(PROJECT_SIDES.map((side) => [side, sideDeclared(repo, side)])) as Record<ProjectSide, boolean>;
   const stated = doc.sides;
-  if (stated === undefined) findings.push({ ...found('STACKS_SIDES_UNDECLARED', STACK_FILE, `the stack declaration states no sides: add \`sides: ${JSON.stringify(expected).replaceAll('"', '').replaceAll(',', ', ').replaceAll(':', ': ')}\`, the sides hfs.json declares (PROJECT-STACKS-2)`), level: 'warning' });
+  if (stated === undefined) findings.push({ ...found('STACKS_SIDES_UNDECLARED', STACK_FILE, `the stack declaration states no sides: add \`sides: ${JSON.stringify(expected).replaceAll('"', '').replaceAll(',', ', ').replaceAll(':', ': ')}\`, the sides hfs.json declares (contexts/project/stacks/manifest.yaml)`), level: 'warning' });
   else {
     const off = PROJECT_SIDES.filter((side) => !plain(stated) || stated[side] !== expected[side]);
-    if (off.length) findings.push(found('STACKS_SIDES_DRIFT', STACK_FILE, `the stack declaration states sides ${JSON.stringify(stated ?? null)}, but hfs.json declares ${PROJECT_SIDES.filter((side) => expected[side]).join(', ')}: ${off.map((side) => `${side} must be ${String(expected[side])}`).join('; ')} (PROJECT-1, PROJECT-STACKS-2)`, { sides: off }));
+    if (off.length) findings.push(found('STACKS_SIDES_DRIFT', STACK_FILE, `the stack declaration states sides ${JSON.stringify(stated ?? null)}, but hfs.json declares ${PROJECT_SIDES.filter((side) => expected[side]).join(', ')}: ${off.map((side) => `${side} must be ${String(expected[side])}`).join('; ')} (contexts/project/shape/project.yaml, contexts/project/stacks/manifest.yaml)`, { sides: off }));
   }
   const apps = declaredApps(repo);
   // A job-only stack image (`images.jobs`) is built from .starcistacks/images/<name>, not from a side.
@@ -52,14 +52,14 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
     const images = mapping(mapping(mapping(spec).deploy).images);
     for (const [component, image] of Object.entries(images)) {
       const app = mapping(image).app === undefined ? component : String(mapping(image).app);
-      if (!apps.has(app) && !jobs.has(app)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} builds the app ${app}, which no declared side declares: remove the component, or declare the side that holds the app (PROJECT-1)`, { component }));
-      else if (!sideDeclared(repo, 'fe') && mapping(image).buildArgs !== undefined) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} carries front-end build configuration (buildArgs), but the project declares no fe side (PROJECT-1)`, { component }));
+      if (!apps.has(app) && !jobs.has(app)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} builds the app ${app}, which no declared side declares: remove the component, or declare the side that holds the app (contexts/project/shape/project.yaml)`, { component }));
+      else if (!sideDeclared(repo, 'fe') && mapping(image).buildArgs !== undefined) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} carries front-end build configuration (buildArgs), but the project declares no fe side (contexts/project/shape/project.yaml)`, { component }));
     }
     const processes = Array.isArray(mapping(mapping(spec).local).processes) ? mapping(mapping(spec).local).processes as Parsed[] : [];
     for (const process of processes) {
       const argv = Array.isArray(process?.argv) ? process.argv.map(String) : [];
       const side = (['be', 'fe'] as const).find((candidate) => process?.cwd === candidate || argv.includes(`dev:${candidate}`));
-      if (side && !sideDeclared(repo, side)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.local.processes ${String(process?.name)} runs the ${side} side, which the project does not declare (PROJECT-1)`, { component: process?.name }));
+      if (side && !sideDeclared(repo, side)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.local.processes ${String(process?.name)} runs the ${side} side, which the project does not declare (contexts/project/shape/project.yaml)`, { component: process?.name }));
     }
   }
   return findings;

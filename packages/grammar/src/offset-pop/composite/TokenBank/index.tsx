@@ -58,7 +58,7 @@ const LABELS: TokenBankLabels = {
 /**
  * COMPOSITE - `TokenBank` (Offset Pop): put blocks in order instead of typing code on a phone. The line is dug into the ground, each block is a
  * small key. Pressing a block in the bank places it at the end of the line and leaves a dashed socket behind, so nothing moves under the thumb;
- * pressing a placed block takes it back. Every block is a real button and each move is announced. Contract: A11Y-1 A11Y-2 FOCUS-1.
+ * pressing a placed block takes it back. Every block is a real button and each move is announced.
  */
 const TokenBankInner = ({ label, tokens, value, onValueChange, result, isDisabled = false, isLoading = false, labels }: TokenBankProps) => {
     const words = { ...LABELS, ...labels }
@@ -85,7 +85,6 @@ const TokenBankInner = ({ label, tokens, value, onValueChange, result, isDisable
         <div
             data-tier="composite"
             data-component="TokenBank"
-            data-contract="A11Y-1 A11Y-2 FOCUS-1"
             data-loading={isLoading ? "true" : "false"}
             {...(result === undefined ? {} : { "data-grammar-result": result })}
             className="starci-offset-token-bank"

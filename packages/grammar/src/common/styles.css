@@ -180,7 +180,7 @@
      * rule reads `--accent` unchanged. A text link paints no accent: it is `--link`, the foreground (components-navigation.css).
      */
     .starci-core-text-action[data-appearance="tab"][data-current="true"] {
-        --accent: var(--accent-soft-foreground);
+        --accent: var(--accent);
     }
 
     /* The reader's system colours replace the theme whatever the app set. */
@@ -229,7 +229,7 @@
     }
 
     /*
-     * Grammar never shows scrollbars (OVERFLOW-6). Every scroller under the family root hides its bar and
+     * Grammar never shows scrollbars (contexts/ui/structure/width/scrollbar.yaml). Every scroller under the family root hides its bar and
      * keeps wheel, touch and keyboard scrolling; the edge says where content continues, as HeroUI's ScrollShadow draws it.
      * ScrollShadow hosts draw their own fade; the scrollers listed in the second rule take the same fade from the scroll
      * position (CSS scroll-driven animation: no fade where nothing overflows, none on the edge already reached).
@@ -296,7 +296,7 @@
 
     /*
      * The page body is capped at the page measure (80rem) and centred in its region. The header band's ground runs the region's full width, and its
-     * content is a PageContainer of the same measure, so the title, the tabs and the body share one start edge at every width (MEASURE-8, 0.41.0: before,
+     * content is a PageContainer of the same measure, so the title, the tabs and the body share one start edge at every width (contexts/ui/structure/width/start-edge.yaml, 0.41.0: before,
      * the band's content stayed flush left at the page inset while the body centred, two start edges on a screen wider than the measure).
      */
     .starci-core-page-container {
@@ -319,7 +319,7 @@
     }
 
     /*
-     * A section is blocks under one heading: its head, its filter and its body stand one row step apart (GAP-3). Proximity: a
+     * A section is blocks under one heading: its head, its filter and its body stand one row step apart (contexts/ui/structure/space/space.choose.gap.yaml). Proximity: a
      * section stands a region step (32) from its siblings in the page body, so its own children take the row step (12), and
      * a container inside it takes the inline step (8) or less. Was the section step (24) before 0.27.
      */
@@ -375,7 +375,7 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* The head row: the copy and the page command are companions of one unit (GAP-2); the command hugs its label. */
+    /* The head row: the copy and the page command are companions of one unit (contexts/ui/structure/space/space.choose.gap.yaml); the command hugs its label. */
     .starci-core-section-header {
         display: flex;
         min-width: 0;
@@ -455,7 +455,7 @@
     }
 
     /*
-     * Proximity (GAP-3 under GAP-5): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
+     * Proximity (contexts/ui/structure/space/space.choose.gap.yaml under contexts/ui/structure/space/space.choose.gap.yaml): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
      * parts it from what is above; in the fixed 40 box the line's own room made that 20 against 40. A head with a command keeps the box, and so does a head in a
      * grid, where the sections of two columns start on one line.
      */
@@ -473,7 +473,7 @@
 
     /*
      * The filter row of a section, a list's or a region's alike (0.43.1): ONE flat wrapping row in the order given, the controls on one bottom
-     * edge (GAP-2). The tabs hug their labels, the search grows into what is left (never under 12rem), each select keeps its own width and
+     * edge (contexts/ui/structure/space/space.choose.gap.yaml). The tabs hug their labels, the search grows into what is left (never under 12rem), each select keeps its own width and
      * never wraps its words; a peer that no longer fits wraps to the next line. Every peer is a field the vendor draws full width, so the row
      * sets each one's share here. Its own width decides the narrow step (48rem, the Grammar's stacking step): below it the tabs, the search and a
      * `field` select each take a full line, while a `pill` or `compact` select keeps its content width and shares a wrapping line with the next
@@ -521,9 +521,16 @@
         width: max-content;
     }
 
+    /* On a phone the filter tabs take their own line. A wider column, the reading measure too, keeps them on one row with a compact control. */
+    @container starci-core-section-filter (max-width: 30rem) {
+        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+    }
+
     @container starci-core-section-filter (max-width: 48rem) {
         /* The same selectors as the wide shares above, so the narrow step outranks none of them by accident and wins by order. */
-        :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="SearchField"],
         :is(.starci-core-section-filter, .starci-core-section-filter > .starci-core-skeleton-placeholder) > [data-component="Select"][data-grammar-select-appearance="field"] {
             min-width: 0;
@@ -555,7 +562,7 @@
         padding-inline: var(--grammar-inline-gap);
     }
 
-    /* The trailing meta (0.6.0): the section's source time, FONT-1 muted, at the end of the row. */
+    /* The trailing meta (0.6.0): the section's source time, contexts/ui/structure/type/rank.yaml muted, at the end of the row. */
     .starci-core-section-meta {
         min-width: 0;
         flex: 0 1 auto;
@@ -1446,7 +1453,7 @@
     }
 
     /*
-     * LABEL / SUBLABEL HIERARCHY (0.37.7, LABEL-SUBLABEL-HIERARCHY). A Label (section head, 14 / 500) stands one ROW step (12) above its content: the Section's own gap and the card's
+     * LABEL / SUBLABEL HIERARCHY (0.37.7, contexts/ui/use/card/sublabel.yaml). A Label (section head, 14 / 500) stands one ROW step (12) above its content: the Section's own gap and the card's
      * label gap are both --grammar-row-gap. A Sublabel (12 / 500 muted) names a group nested in a labelled section and stands one INLINE step (8) above its card; sibling groups
      * ALSO stand 8 apart (owner: they must read as belonging to their Label); the larger step (24) is only BETWEEN top-level Label sections. A section or card with a sublabel has no Label of its own (the types refuse both).
      */
@@ -1495,8 +1502,8 @@
      *
      * The vendor's `.scroll-shadow--horizontal` sets `overflow-x: auto` alone, and a computed
      * `overflow-x: auto` forces `overflow-y` to compute to `auto` as well, so the region rendered
-     * `overflow: auto auto` - two scrolling axes under an OVERFLOW-3 claim that promises one. Naming
-     * both axes here keeps the render at the one axis the claim describes.
+     * `overflow: auto auto` - two scrolling axes where contexts/ui/structure/width/overflow.yaml allows one. Naming
+     * both axes here keeps the render at one.
      */
     .starci-horizontal-scroll-frame {
         position: relative;
@@ -1578,7 +1585,7 @@
      * this region wears - the chat conversation, the chat overlay rail, the accordion region, the
      * form scroll viewport - names that same single axis or names none at all. A computed non-visible
      * overflow on one axis forces the other from `visible` to `auto`, so the region rendered
-     * `overflow: auto auto`: two scrolling axes under an OVERFLOW-3 claim that promises one. Naming
+     * `overflow: auto auto`: two scrolling axes where contexts/ui/structure/width/overflow.yaml allows one. Naming
      * both axes on the region's own identity holds the render at the one axis the claim describes,
      * and needs no `!important` to do it: no host class and no vendor rule ever names `overflow-x`,
      * so this declaration is unopposed whichever order a consumer imports the two sheets in.
@@ -1686,7 +1693,7 @@
     /* The accent corner: one logical corner of a media viewport at the Common accent radius. */
 
     /*
-     * BOUNDARY-6: a card is one object, drawn the same on every ground: the surface, a 1px `--border` edge, the card radius and no
+     * contexts/ui/structure/surface/card-edge.yaml: a card is one object, drawn the same on every ground: the surface, a 1px `--border` edge, the card radius and no
      * shadow. Only an overlay (Dialog, Drawer, Popover) casts a shadow. A card never stands inside another card, so there is one depth.
      */
 
@@ -2323,7 +2330,7 @@
      * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding: its divider and hover fill run
      * from the band's edge while the row's text stands 16 in, as on the page.
      */
-    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail) .starci-core-section-list,
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-data-table-detail, .starci-core-docs-frame-navigation) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
         --_row-fill-reach: var(--grammar-inline-gap);
@@ -2453,8 +2460,9 @@
     /* The copy takes the line beside the action and shrinks there, so a long value wraps next to its button and never runs under it. */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
 
-    /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
-    .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
+    /* The second line of a settings row is its value: it wraps and is never cut (contexts/ui/structure/fold/part-place.yaml: the closed row says the answer). */
+    /* @grammar-owner: ListRow */
+    .grammar-common-root .starci-core-list-row[data-grammar-in-list="settings"] .starci-core-list-row-description {
         overflow: visible !important;
         white-space: normal !important;
         text-overflow: clip !important;
@@ -2527,7 +2535,7 @@
 
     /*
      * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0): a diff row is a ROUNDED block
-     * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (RADIUS-4, a row inside a surface) with 12
+     * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (contexts/ui/structure/surface/corner.yaml, a row inside a surface) with 12
      * padding on every side (`--grammar-inset`), and consecutive diff blocks stand a small gap (8) apart with no hairline between them. The gutter mark (+, −, ~)
      * is monospace in the pair's ink, one width, in a column of its own a row gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
      * the pair's ink over the title; a removed row's title is struck through, its label is not. A changed row's "from", arrow icon, "to" is the 12 muted line.
@@ -2741,7 +2749,7 @@
         gap: var(--grammar-inline-gap);
     }
 
-    /* Skeleton row (knowledge STATE-8): the copy lines take a share of the row, the action keeps a button footprint. */
+    /* Skeleton row (contexts/ui/state/loading-and-failed.yaml): the copy lines take a share of the row, the action keeps a button footprint. */
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-name { flex: 0 1 55%; }
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-description { inline-size: 85%; }
     /* A row whose leading mark is a tile (a provider logo) draws its skeleton as the tile: a rounded square, not a circle. */
@@ -3822,6 +3830,12 @@
         width: 100%;
     }
 
+    /* In an overlay the row words stand on the title's line, the row's ground one inline step outside them. */
+    .starci-core-sidebar[data-presentation="drawer"] .starci-core-sidebar-list {
+        margin-inline: var(--_overlay-list-shift) !important;
+        padding-inline: var(--_overlay-list-pad) !important;
+    }
+
     .starci-core-sidebar[data-presentation="rail"] {
         width: var(--starci-core-sidebar-width);
         height: 100%;
@@ -4176,7 +4190,7 @@
      * alone in its pane (a head band, a lone scroll band) has no sibling, so `gap="row"` or `"section"` stays open to it.
      */
     /*
-     * THE WORKSPACE MAIN PANE IS CAPPED (MEASURE-8): in a workspace page the pane of cards (the main pane and its cards) holds its content to the
+     * THE WORKSPACE MAIN PANE IS CAPPED (contexts/ui/structure/width/start-edge.yaml): in a workspace page the pane of cards (the main pane and its cards) holds its content to the
      * report layout's own token, --grammar-content-max (80rem), centred in the well. The well's ground still fills the whole pane,
      * and the side (surface) panes and the header band are not capped.
      */
@@ -4969,7 +4983,7 @@
             display: flex;
         }
 
-        /* The opener band keeps the bar's band height (FE-APP-SHELL-4): under an adaptive bar (52 on a phone) it is 52 too. */
+        /* The opener band keeps the bar's band height (contexts/ui/structure/shell/phone-bar.yaml): under an adaptive bar (52 on a phone) it is 52 too. */
         .starci-core-workspace-shell:has(.starci-core-top-bar[data-grammar-top-bar-density="adaptive"]) .starci-core-workspace-shell-opener {
             block-size: 3.25rem;
             min-block-size: 3.25rem;
@@ -5038,7 +5052,7 @@
      * of one family drawing the same boundary in two places. The label row and the content shell
      * were already given `padding: 0 !important` here for the same reason; the root was missed.
      *
-     * The card keeps its inset where the contract puts it: `PADDING-4` is claimed by the CONTENT
+     * The card keeps its inset on the CONTENT
      * REGION inside the surface, which is where the reader's copy is held off the boundary.
      */
     .starci-core-surface-card {
@@ -5056,14 +5070,14 @@
      * `.starci-core-form-surface(--compact)` on this same root, but the important `width: 100%` above
      * beat their normal `min(100%, 30rem)`, so a form card stretched across the whole content region
      * (the StarCi Next sign-in card at 1184px). The capped card is centred in its
-     * column (knowledge MEASURE-4 case-3: a cap plus `mx-auto`, never a left-aligned cap).
+     * column (contexts/ui/structure/width/region-size.yaml: a cap plus `mx-auto`, never a left-aligned cap).
      */
     .starci-core-surface-card.starci-core-form-surface {
         width: min(100%, var(--starci-core-form-measure)) !important;
         margin-inline: auto;
     }
 
-    /* measure="narrow" (0.37.5): an order card in a chat bubble is capped at 30rem and stays at the start edge (never centred like a form). */
+    /* measure="narrow" (0.37.5): an order card is capped at 30rem and stays at the start edge (never centred like a form). */
     .starci-core-surface-card.starci-core-surface-card--narrow {
         width: min(100%, var(--starci-core-narrow-measure)) !important;
     }
@@ -6367,6 +6381,7 @@
     /* Straddling a border or wire (EdgeSlotContext, A14-02): InlineStatus owns its surface mask and 1px tone border. */
     .starci-core-inline-status[data-grammar-on-edge="true"] {
         box-sizing: border-box;
+        --starci-core-soft-ink: initial;
         block-size: 1.125rem;
         padding-inline: var(--grammar-inline-gap);
     }
@@ -6487,8 +6502,7 @@
      * Tailwind utility classes on the component alone - and a utility class exists only where the
      * CONSUMER's Tailwind build scanned this package's dist, which is the same debt
      * the family already refuses for layout. A consumer whose scan stopped finding
-     * the package measured 36px under a `FONT-4` stamp and 30px under `FONT-3`: the vendor's sizes,
-     * under the family's promise. The scale is the family's, so the family's sheet draws it, the way
+     * the package measured 36px for a page title and 30px for a section title: the vendor's sizes. The scale is the family's, so the family's sheet draws it, the way
      * `.starci-core-text` above already draws its own.
      *
      * `!important` because the vendor rule has to lose in either import order - consumers import
@@ -6496,7 +6510,7 @@
      * values re-state what the utilities carry, so nothing moves where a scan still finds them.
      *
      * `display` is the one row a family may re-cut: `offset-pop` gives it its own weight, tracking
-     * and 0.96 line height. So only FONT-6's SIZE is important here; its rhythm stays a normal
+     * and 0.96 line height. So only contexts/ui/structure/type/rank.yaml's SIZE is important here; its rhythm stays a normal
      * declaration that a later family layer can still own.
      */
     /* @grammar-owner: Heading */
@@ -6580,9 +6594,9 @@
     .starci-core-text[data-loading="true"] > :not(.starci-core-text-skeleton) { visibility: hidden; }
 
     /*
-     * A figure's unit (`Text unit`, 0.64.79): "/tháng" after "490.000đ", "người" after "12". Lighter than the value (DISCIPLINE-2): the
+     * A figure's unit (`Text unit`, 0.64.79): "/tháng" after "490.000đ", "người" after "12". Lighter than the value (contexts/ui/structure/rank/key-figure.yaml): the
      * body role's size, line and weight in the muted ink, on the value's baseline, with no tracking or tabular figures of its own. It is
-     * part of the figure's one line (FONT-8 reads one Text), the look of a figure cell's unit in `Section kind="figures"`. A loading
+     * part of the figure's one line (contexts/ui/structure/type/same-line.yaml reads one Text), the look of a figure cell's unit in `Section kind="figures"`. A loading
      * figure keeps its unit's place, unseen (the rule above).
      */
 
@@ -6605,7 +6619,7 @@
      * here and `route` keeps its own row, now redundant but harmless, so no appearance can lose it
      * again. `min-block-size` rather than `padding-block` for the reason `route` already states:
      * these appearances draw no background at rest, so the extra block size is invisible chrome
-     * around unchanged FONT-2/PADDING-2 typography and never a bigger pill. `align-items: center`
+     * around unchanged typography and inset and never a bigger pill. `align-items: center`
      * above keeps the glyph and label centred inside the taller box.
      */
     /* @grammar-owner: TextAction */
@@ -6648,7 +6662,7 @@
      * scoped to one composition: this is the SAME family law the band's action slots carry, applied
      * to a text-shaped pressable. `min-block-size` is used instead of a taller `padding-block`
      * because `route` draws no background at rest - only `data-current="true"` paints one - so the
-     * extra block size is invisible chrome around unchanged FONT-2/PADDING-2 typography, not a
+     * extra block size is invisible chrome around unchanged typography and inset, not a
      * bigger pill. The band row still has 3rem (48px) to give a control after its own block inset,
      * so 44px fits with headroom and `--starci-core-band-height` is untouched.
      */
@@ -6738,7 +6752,7 @@
     }
 
     /*
-     * A Button's focus ring is the keyboard's alone (FOCUS-2: never stuck after a mouse click). react-aria calls focus that script moves with no key or
+     * A Button's focus ring is the keyboard's alone (contexts/ui/judge/focus/order.yaml: never stuck after a mouse click). react-aria calls focus that script moves with no key or
      * pointer event before it "virtual" and marks it `data-focus-visible`, so a sheet that gives focus back to the button that opened it with a mouse click left the vendor's
      * ring on it. The browser's own :focus-visible tells a keyboard from a script that follows a pointer, so it alone draws the ring: a button react-aria marks and the
      * browser does not wears neither the outline nor the vendor's ring shadow.
@@ -6929,6 +6943,13 @@
         box-sizing: border-box;
         block-size: 1.25rem;
     }
+
+    /*
+     * A filled chip is a ground with its own ink (soft pair, or the solid pair where a family fills it): a status in it reads that ink (`--starci-core-soft-ink`).
+     * A neutral chip is a neutral ground, so a tone keeps its own colour; a muted chip paints nothing and keeps what is around it.
+     */
+    [data-component="Badge"][data-tier="leaf"]:not([data-tone="muted"]) { --starci-core-soft-ink: currentcolor; }
+    [data-component="Badge"][data-tier="leaf"][data-tone="neutral"] { --starci-core-soft-ink: initial; }
 
     .starci-core-badge-muted {
         display: inline-flex;
@@ -7186,6 +7207,10 @@
 
     .starci-core-message-status[data-grammar-message-status="transport"] {
         display: block;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline-start: auto;
+        text-align: end;
     }
     /* @grammar-owner: Calendar */
 
@@ -7285,7 +7310,7 @@
     }
 
     /*
-     * Loading bubble (knowledge STATE-8): the face on its side with two Skeleton lines; a thread alternates sides. The outgoing face is
+     * Loading bubble (contexts/ui/state/loading-and-failed.yaml): the face on its side with two Skeleton lines; a thread alternates sides. The outgoing face is
      * the brand's SOFT pair, `--accent-soft` with its lines in `--accent-soft-foreground` at a tint: lines on a ground take the ground's
      * soft pair (the tone-pair rule), so a loading message never reads as a real one. It was the solid `--accent` fill with grey lines.
      */
@@ -8349,7 +8374,7 @@
     }
 
     .starci-core-tabs-frame:is([data-grammar-tabs-kind="views"], [data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"])) .starci-core-tabs .tabs__tab[aria-selected="true"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
     /* @grammar-owner: Tabs */
@@ -8357,7 +8382,7 @@
     .starci-core-tabs-more{ color: var(--muted) !important; font-size: var(--grammar-text-sm) !important;
     }
 
-    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent-soft-foreground) !important; font-weight: var(--grammar-weight-medium) !important;
+    .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]{ color: var(--accent) !important; font-weight: var(--grammar-weight-medium) !important;
     }
 
     .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after{
@@ -8531,7 +8556,7 @@
         line-height: var(--grammar-type-caption-line) !important;
     }
 
-    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-list-row-meta[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     .starci-core-list-row[data-grammar-in-side-panel="true"]{
@@ -9416,7 +9441,7 @@
     .starci-core-file-button-note{ color: var(--muted) !important; font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
     }
 
-    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-file-button-note[data-tone="danger"]{ color: var(--danger) !important;
     }
     /* @grammar-owner: Select */
 
@@ -9844,25 +9869,25 @@
         white-space: nowrap !important;
     }
 
-    .starci-core-inline-status[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="success"]{ color: var(--starci-core-soft-ink, var(--success)) !important;
     }
 
-    .starci-core-inline-status[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="info"]{ color: var(--starci-core-soft-ink, var(--info)) !important;
     }
 
-    .starci-core-inline-status[data-tone="accent"]{ color: var(--accent-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="accent"]{ color: var(--starci-core-soft-ink, var(--accent)) !important;
     }
 
-    .starci-core-inline-status[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="warning"]{ color: var(--starci-core-soft-ink, var(--warning)) !important;
     }
 
-    .starci-core-inline-status[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="danger"]{ color: var(--starci-core-soft-ink, var(--danger)) !important;
     }
 
-    .starci-core-inline-status[data-tone="pink"]{ color: var(--grammar-pink-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="pink"]{ color: var(--starci-core-soft-ink, var(--grammar-pink-soft-foreground)) !important;
     }
 
-    .starci-core-inline-status[data-tone="neutral"]{ color: var(--default-soft-foreground) !important;
+    .starci-core-inline-status[data-tone="neutral"]{ color: var(--starci-core-soft-ink, var(--default-soft-foreground)) !important;
     }
 
     :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code) .starci-core-inline-status,
@@ -9962,14 +9987,14 @@
         box-shadow: none !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
         outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
         outline-offset: 0 !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         outline: none !important;
     }
     /* @grammar-owner: Heading */
@@ -10022,7 +10047,7 @@
         line-height: var(--grammar-leading-tight) !important;
     }
 
-    /* No word stands alone on a heading's last line (TASTE-6): a heading that wraps shares its words between its lines. */
+    /* No word stands alone on a heading's last line (contexts/ui/judge/taste/type.yaml): a heading that wraps shares its words between its lines. */
     .grammar-common-root [data-component="Heading"][data-scale],
     .starci-core-page-header-title,
     :is(.starci-type-display-hero, .starci-type-display-section){
@@ -10051,16 +10076,16 @@
         color: var(--muted) !important;
     }
 
-    .starci-core-text[data-tone="info"]{ color: var(--info-soft-foreground) !important;
+    .starci-core-text[data-tone="info"]{ color: var(--info) !important;
     }
 
-    .starci-core-text[data-tone="success"]{ color: var(--success-soft-foreground) !important;
+    .starci-core-text[data-tone="success"]{ color: var(--success) !important;
     }
 
-    .starci-core-text[data-tone="warning"]{ color: var(--warning-soft-foreground) !important;
+    .starci-core-text[data-tone="warning"]{ color: var(--warning) !important;
     }
 
-    .starci-core-text[data-tone="danger"]{ color: var(--danger-soft-foreground) !important;
+    .starci-core-text[data-tone="danger"]{ color: var(--danger) !important;
     }
 
     [data-component="Text"][data-grammar-on-accent]{ color: inherit !important;
@@ -10145,7 +10170,7 @@
     }
 
     .starci-core-text-action[data-appearance="destructive"]{
-        color: var(--danger-soft-foreground) !important;
+        color: var(--danger) !important;
         font-weight: var(--grammar-weight-medium) !important;
         text-decoration-line: underline !important;
     }
@@ -10204,7 +10229,7 @@
     }
 
     .starci-core-text-action[data-appearance="disclosure"]{
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
         font-weight: var(--grammar-weight-semibold) !important;
     }
 
@@ -10628,6 +10653,10 @@
     .starci-core-message-status[data-grammar-message-status="receipt"][data-grammar-message-status-state="seen"] .starci-core-message-status-label{ color: var(--accent) !important;
     }
 
+    /* "Seen" is one mark of two ticks: the second lies over the first. */
+    .starci-core-message-status[data-grammar-message-status-state="seen"] .starci-core-message-status-label > :nth-child(2){ margin-inline-start: calc(-0.65em - var(--grammar-inline-gap)) !important;
+    }
+
     .starci-core-message-status-more-readers{ color: var(--muted) !important;
     }
 
@@ -10636,9 +10665,12 @@
         overflow-wrap: anywhere !important;
     }
 
-    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--accent) !important;
+    .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]){ color: var(--danger) !important;
     }
     /* @grammar-owner: Calendar */
+
+    .starci-core-calendar-nav{ color: var(--accent) !important;
+    }
 
     .starci-core-calendar-day-label{
         color: var(--muted) !important;
@@ -10715,7 +10747,7 @@
     /* @grammar-owner: Skeleton */
 
     .starci-core-skeleton[data-grammar-on-accent="true"]{
-        background-color: color-mix(in oklab, var(--accent-soft-foreground) 16%, transparent) !important;
+        background-color: color-mix(in oklab, var(--accent) 16%, transparent) !important;
     }
     /* @grammar-owner: Quote */
 

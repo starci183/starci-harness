@@ -1,4 +1,3 @@
-code: PROJECT-STATICS-2
 ask: When does a project ship its own MinIO?
 rows:
   - { when: "`statics/` holds a file other than `.gitkeep`", then: "it declares a `storage` service in its dev compose, and its Swarm stack defines one" }

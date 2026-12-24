@@ -1,4 +1,3 @@
-code: BE-REALTIME-1
 ask: Which door does a realtime channel have?
 answer: One, with its spec, in `features/realtime/<channel>/transport/<protocol>/` beside `<channel>-<protocol>.module.ts`; no query, mutation or
   other route. Only an `api` app composes it.

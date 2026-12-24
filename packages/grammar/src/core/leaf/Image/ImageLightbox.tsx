@@ -3,6 +3,7 @@
 import { Modal as HeroModal } from "@heroui/react"
 import { IconButton } from "../IconButton/index.js"
 import { resolveTriggerlessOpenProps, useOverlayContainer } from "../../overlayScope.js"
+import { StandingReset } from "../../standingContext.js"
 
 export type ImageLightboxProps = {
     readonly isOpen: boolean
@@ -33,18 +34,17 @@ export const ImageLightbox = ({ isOpen, onOpenChange, title, closeLabel, src, sr
                     className="starci-core-overlay-backdrop"
                     {...resolveTriggerlessOpenProps(undefined, { isOpen, onOpenChange })}
                 >
-                    <HeroModal.Container placement="center" size="full" scroll="inside" data-size="full" data-contract="MOTION-2" className="starci-core-lightbox-container">
+                    <HeroModal.Container placement="center" size="full" scroll="inside" data-size="full" className="starci-core-lightbox-container">
                         <HeroModal.Dialog
                             aria-label={title}
                             data-tier="leaf"
                             data-component="ImageLightbox"
                             data-grammar-overlay-surface="lightbox"
-                            data-contract="FOCUS-3 LAYOUT-4"
                             className="starci-core-lightbox"
                         >
                             {({ close }) => (
                                 <>
-                                    <span className="starci-core-lightbox-close"><IconButton variant="border" label={closeLabel} onPress={close} /></span>
+                                    <span className="starci-core-lightbox-close"><StandingReset><IconButton variant="border" label={closeLabel} onPress={close} /></StandingReset></span>
                                     <img
                                         alt={alt}
                                         className="starci-core-lightbox-image"

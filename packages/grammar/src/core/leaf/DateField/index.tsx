@@ -18,7 +18,7 @@ import type { NoChildren } from "../../tier.js"
 export type DateGranularity = "day" | "hour" | "minute" | "second"
 
 export type DateFieldProps = NoChildren & FieldControlProps & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-and-failed.yaml): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateValue | null
     readonly defaultValue?: DateValue | null
@@ -102,7 +102,6 @@ const DateFieldControl = ({
         <HeroDateField
             data-tier="leaf"
             data-component="DateField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-date-field"
             fullWidth
             {...vendorFieldProps(field)}

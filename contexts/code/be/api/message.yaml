@@ -1,4 +1,3 @@
-code: BE-CQRS-2
 ask: What does a command or a query carry?
 answer: It extends `Command<R>` or `Query<R>` of `@nestjs/cqrs` and holds only `readonly params`, a type of `platform/cqrs`. `R` is a view or a
   contract of the domain, never a row, an entity or a DTO.

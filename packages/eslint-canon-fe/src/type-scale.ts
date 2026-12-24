@@ -53,7 +53,7 @@ export const noRawFont = defineRule({
       style:
         "An inline `{{key}}`. Typography is the grammar's scale, never a style on a component: use `Text`, `Heading` or a Section, list or row part.",
       family:
-        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (PROJECT-BRAND-5): drop it, and the text inherits the face.",
+        "`{{key}}` names a font family. The brand's one font module loads the face and `<body>` carries it (contexts/media/brand/typeface-module.yaml): drop it, and the text inherits the face.",
     },
   },
   create(context) {
@@ -102,7 +102,7 @@ export const nextFontOwner = defineRule({
     schema: [],
     messages: {
       owner:
-        "`{{from}}` is imported outside the brand font module. One module loads the app's face (`modules/brand/font.ts`, or `font` of the shared brand package) and the root layout puts its class on `<body>` (PROJECT-BRAND-5): a second import is a second face and a second download.",
+        "`{{from}}` is imported outside the brand font module. One module loads the app's face (`modules/brand/font.ts`, or `font` of the shared brand package) and the root layout puts its class on `<body>` (contexts/media/brand/typeface-module.yaml): a second import is a second face and a second download.",
     },
   },
   create(context) {

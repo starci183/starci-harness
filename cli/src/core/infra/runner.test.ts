@@ -139,7 +139,7 @@ void test("the pinned downloads name their version and a sha256; the runner's fo
     )
 })
 
-void test("a machine's settings override the catalog's defaults by type; --setting reads the default's type and drops back without a value", () => {
+void test("a machine's settings override the catalog's defaults by type; a value is read as the default's type, and none drops back to it", () => {
     let own = applySetting(catalog, {}, "ci.gh-runners.repos=acme/shop, acme/api")
     own = applySetting(catalog, own, "ci.gh-runners.count=4")
     assert.deepEqual(own, { "ci.gh-runners": { repos: ["acme/shop", "acme/api"], count: 4 } })
@@ -262,7 +262,7 @@ void test("the observation judges the service: running, topped up, retired, or u
     assert.deepEqual([...retiredFolders(slots, extra)], [["https://github.com/acme/old", ["actions-runner-acme-old-1"]]])
     const unset = judgeRunners("s", placement, runnerSettings(policy.runner, { repos: [], count: 6, labels: ["starci"] }), [], readRunnerObservation(""), "box-1")
     assert.equal(unset.state, "unsupported")
-    assert.match(unset.evidence, /starci vps set box-1 --setting ci\.gh-runners\.repos=<owner>\/<name>/)
+    assert.match(unset.evidence, /starci host config set settings\.machines\.box-1\.settings\.ci\.gh-runners\.repos <owner>\/<name>/)
     assert.equal(repoOfUrl("https://github.com/acme/shop"), "acme/shop")
     assert.equal(repoOfUrl("https://example.com/acme/shop"), undefined)
 })

@@ -11,5 +11,5 @@ data:
   tests: none
   path: scripts/codegen.mts
   managedBy: codegen
-  managedWhenSides: [fe] # the codegen generates the front end's wire types: rendered only for a project that declares fe (PROJECT-1)
+  managedWhenSides: [fe] # the codegen generates the front end's wire types: rendered only for a project that declares fe (`project/shape/project`)
   rules: [HFS_SCRIPT_ONE_OFF, BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK] # one-off codemods and fix-* scripts are agent output, not tooling

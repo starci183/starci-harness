@@ -1,4 +1,3 @@
-code: SHARED-COMMENT-1
 ask: What does the docblock of an export say?
 answer: >-
   Every export has a `/** */` docblock directly above it whose first sentence says what it owns, promises or refuses

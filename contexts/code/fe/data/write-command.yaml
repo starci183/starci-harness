@@ -1,4 +1,3 @@
-code: FE-DATA-COMMAND
 ask: How does a block write?
 answer: >-
   It calls a domain hook `hooks/<domain>/use<X>Commands.ts` that triggers the `useMutate<X>Swr` wrappers through

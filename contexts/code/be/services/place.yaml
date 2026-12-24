@@ -1,4 +1,3 @@
-code: BE-SERVICES-1
 ask: Where does a second back-end service lie?
 answer: "In `be/apps/<service>/`, a Nest app with its own Dockerfile and image; it shares `be/src` and the one `package.json`. The default is one
   stateless back end, and only an app that runs several declares this. Each has its kind in `appKinds.be` and is a component `role: service` of the

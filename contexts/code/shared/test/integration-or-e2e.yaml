@@ -1,10 +1,9 @@
-code: SHARED-TEST-3
 ask: When is a spec integration and when e2e?
 rows:
   - { when: a browser journey, then: opt-in (`release/ci/world-suites`) }
   - { when: an e2e flow exists, then: it never replaces the wiring proof of the app }
   - { when: "it proves one module or capability through its real infrastructure with no door of ours", then: "integration: `useTestWorld({ modules })`" }
-  - { when: "it proves a whole flow", then: "e2e: `useTestWorld({ apps })` boots the app, seeds a real package through the deploy door, drives it only through external doors (HTTP, webhook, GraphQL), fakes only at the network edge and asserts persisted state (BE-TEST-12)" }
+  - { when: "it proves a whole flow", then: "e2e: `useTestWorld({ apps })` boots the app, seeds a real package through the deploy door, drives it only through external doors (HTTP, webhook, GraphQL), fakes only at the network edge and asserts persisted state (`code/be/test/no-own-world`)" }
 why: One rule makes a spec's place and runner mechanical, and a flow that reaches past the doors is an integration spec in disguise.
 held: ["`BE_APP_BOOT_PROOF_MISSING` (the wiring proof stays the gate): R272", "`BE_TEST_TOPOLOGY`, `BE_SPEC_WORLD_MISSING`: R47", "run only on request: R12"]
-see: [BE-TEST-12]
+see: [code/be/test/no-own-world]

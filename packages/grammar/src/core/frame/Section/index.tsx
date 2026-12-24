@@ -14,6 +14,7 @@ import { PaneHostContext, usePageChrome } from "../../paneContext.js"
 import type { Figure, ListRowData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 import { SectionCaption, SectionHead, type SectionHeadProps } from "./head.js"
+import { Stand } from "../../standingContext.js"
 
 export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
 
@@ -97,7 +98,7 @@ type FiguresSection = NoChildren & {
 /** The status every section takes from its read (contexts/ui/state/read-states.yaml). */
 type SectionStatus = {
     /**
-     * The first read has no data yet (knowledge STATE-8). The head keeps its title and draws `meta` and
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The head keeps its title and draws `meta` and
      * `action` as geometry, and the caption below the body as a skeleton line; the count is hidden; the rows are drawn from the rows given (the block's same-shape placeholder)
      * or a default few; a region's children follow. A refresh that already has data is not loading. Inside a loading
      * region the section follows the region.
@@ -126,7 +127,7 @@ type SectionCaption = {
 type NoSublabel = { readonly sublabel?: never }
 
 /**
- * A GROUP inside a labelled section (0.37.7, LABEL-SUBLABEL-HIERARCHY): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
+ * A GROUP inside a labelled section (0.37.7, contexts/ui/use/card/sublabel.yaml): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
  * exactly ONE Label; sibling groups stand 24px apart. `sublabel` and `title` are never given together.
  */
 type SublabelSection = (RegionSection | ListSection) & {
@@ -169,7 +170,7 @@ const listRows = (props: ListSection, isLoading: boolean) => {
  * the row's full width. A list's filter and a region's are this one row.
  */
 export const FilterRow = ({ filter, isLoading }: { readonly filter: ReactNode; readonly isLoading: boolean }) => filter === undefined ? null : (
-    <div className="starci-core-section-filter" data-contract="GAP-2">
+    <div className="starci-core-section-filter">
         <PaneHostContext.Provider value="section-filter">
             <SectionFilterContext.Provider value={true}>
                 {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
@@ -194,9 +195,8 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
                     data-grammar-list="true"
                     {...(list.layout === "keyValue" || list.layout === "suggestions" || list.layout === "settings" ? { "data-grammar-list-layout": list.layout } : {})}
                     {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
-                    data-contract="MARGIN-0 PADDING-0 GAP-0"
                 >
-                    {listRows(list, isLoading)}
+                    <Stand isRaised list={{ layout: list.layout ?? "rows" }}>{listRows(list, isLoading)}</Stand>
                 </Rows>
             )}
         </>
@@ -206,13 +206,13 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
 /**
  * A named part of a page: a real `<section>` landmark with no surface, border or padding, headed by its own title.
  * The title is the heading and the landmark's name, so there is no free heading to place and no label to repeat.
- * Its head, its filter and its body are blocks under one heading: one row step apart (GAP-3; the section step before 0.27),
+ * Its head, its filter and its body are blocks under one heading: one row step apart (contexts/ui/structure/space/space.choose.gap.yaml; the section step before 0.27),
  * one step closer than the region step a section keeps from its siblings (the proximity law).
  *
  * `kind="region"` (the default) holds `children`, with an optional flat `filter` row that narrows all of them (a catalog of several lists under one
  * toolbar, never a rowless card borrowed for its zones); a region whose heading the page already gives takes `ariaLabel` in place of `title`
  * (0.43.1). `kind="list"` is THE list, wherever it stands (the page canvas, a card body, a
- * drawer, a pane): rows divided by hairlines, bare or in one surface as LAYOUT-8 says (a pressable list on the page). Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
+ * drawer, a pane): rows divided by hairlines, bare or in one surface as contexts/ui/structure/surface/bare-or-surface.yaml says (a pressable list on the page). Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
  * accessible name.
  * `kind="figures"` is the one strip of key figures: separate soft-grey tiles with no border and no line between them, wherever it stands, never a bordered card; a required `ariaLabel`
  * keeps an already-headed strip headless, while `title` gives a strip its own visible heading. Those forms cannot be mixed.
@@ -268,7 +268,6 @@ export const Section = (props: SectionProps) => {
             data-grammar-skeleton={isLoading ? "true" : undefined}
             data-grammar-section-fill={props.fill === true ? "true" : undefined}
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
-            data-contract="GAP-3 MARGIN-0 PADDING-0"
         >
             {sectionRole === undefined ? content : (
                 <div className="starci-core-section-role-inner">

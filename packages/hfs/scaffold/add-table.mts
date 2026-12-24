@@ -570,7 +570,7 @@ function wireTableFrontends({ root, feature, values, apps, edit }: { root: strin
       }
 }
 
-/** The entity lists: platform/database/entities.ts names the capability's `<c>Entities` in the `<NAME>_ENTITIES` of its database (BE-PERSISTENCE-3). */
+/** The entity lists: platform/database/entities.ts names the capability's `<c>Entities` in the `<NAME>_ENTITIES` of its database (contexts/code/be/persistence/entity.yaml). */
 const ENTITIES_FILE = "be/src/modules/platform/database/entities.ts";
 
 /** `text` of entities.ts with `<c>Entities` imported from the capability barrel and spread into the entity list of `database`, once. */

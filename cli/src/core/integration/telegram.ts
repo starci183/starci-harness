@@ -118,7 +118,7 @@ export const chatName = (chat: TelegramMessage["chat"]): string => chat.title ??
 
 /**
  * The channel's tables in the host store (shared/state/schema.ts):
- * - telegram_channel: the one owner chat (`connect telegram discover-chat`), when it was connected (no fact older is noticed),
+ * - telegram_channel: the one owner chat (`host telegram discover-chat`), when it was connected (no fact older is noticed),
  *   the getUpdates offset, and the running bridge's pid and beat.
  * - telegram_notices: release delivery attempts keyed by the release failure.
  */
@@ -153,10 +153,10 @@ export const readChannel = (db: DatabaseSync): Channel => {
     }
 }
 
-/** The channel, refused TELEGRAM_NO_CHAT until `connect telegram discover-chat` stored the owner's chat. */
+/** The channel, refused TELEGRAM_NO_CHAT until `host telegram discover-chat` stored the owner's chat. */
 export const connectedChannel = (): Channel & { readonly chatId: string; readonly connectedAt: string } => {
     const channel = withChannelStore(readChannel)
-    if (channel.chatId === null || channel.connectedAt === null) throw new Refusal("TELEGRAM_NO_CHAT", "no owner chat is stored: the owner messages the bot once, then runs starci connect telegram discover-chat")
+    if (channel.chatId === null || channel.connectedAt === null) throw new Refusal("TELEGRAM_NO_CHAT", "no owner chat is stored: the owner messages the bot once, then runs starci host telegram discover-chat")
     return { ...channel, chatId: channel.chatId, connectedAt: channel.connectedAt }
 }
 

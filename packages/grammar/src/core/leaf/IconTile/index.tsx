@@ -3,8 +3,7 @@
 import { cn, skeletonVariants } from "@heroui/react"
 import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
-import { HeroCheck, HeroXMark } from "../Icon/heroicons.js"
-import { TablerExclamationMark } from "../Icon/tabler.js"
+import { HeroCheck, HeroExclamationMark, HeroXMark } from "../Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
@@ -14,6 +13,7 @@ import { useMarkerHost } from "../../markerContext.js"
 import { useInDiagramChip } from "../../diagramChipContext.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { StepHostContext } from "../../stepHostContext.js"
+import { tileStanding, useStanding } from "../../standingContext.js"
 import { type TILE_ACTIVITIES, TILE_ACTIVITY_LOOK } from "./activity.js"
 
 export type IconTileBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
@@ -165,17 +165,6 @@ const stepNumber = (step: number): number => (Number.isFinite(step) ? Math.min(9
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
 /**
- * surface.md Catalog / tone.md Scale: only these tone classes have a published rule for their exact
- * pairing. `bg-default` (neutral) and the warning/danger soft pairs are not catalogued, so they are
- * left unclaimed.
- */
-const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
-    neutral: "TONE-2",
-    accent: "SURFACE-4",
-    success: "SURFACE-5",
-}
-
-/**
  * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
  * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/use/identity-mark/status-marks.yaml);
  * with `step` the step tile (D), its number on the identity plate.
@@ -210,7 +199,7 @@ export const IconTile = (props: IconTileProps) => {
         const isEmpty = isItem && !isWarning && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
             <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={props.size ?? "row"}>
-                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <TablerExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
+                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : isWarning ? <HeroExclamationMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="waiting" /> : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
     }
@@ -248,7 +237,7 @@ const IdentityTile = ({
     const custom = useCustomTone(tone, SLOT_AND_BUILT_IN_TONES)
     const markerHost = useMarkerHost()
     const inDiagram = useInDiagramChip()
-    const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
+    const standing = useStanding()
     const number = step === undefined ? undefined : stepNumber(step)
     // A step tile is one image to a screen reader: its name, never the bare numeral (a loading tile is hidden, as every tile is).
     const named = number === undefined || isLoading ? {} : { role: "img", "aria-label": ariaLabel ?? `Step ${String(number)}` }
@@ -266,12 +255,12 @@ const IdentityTile = ({
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
             data-size={number !== undefined ? stepSize : state === undefined ? size : size === "item" ? "item" : "row"}
             {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
+            {...tileStanding(standing, markerHost)}
             {...(inDiagram ? { "data-grammar-in-diagram": "" } : {})}
             data-artwork={showsArtwork ? "true" : "false"}
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}
             aria-hidden={isLoading || undefined}
-            data-contract={[look === undefined ? "OVERFLOW-2" : undefined, toneRule].filter(Boolean).join(" ")}
             className={cn("starci-core-icon-tile", isLoading ? SKELETON_CLASS_NAME : undefined)}
         >
             {isLoading ? null : showsArtwork ? artwork : image !== undefined ? <TileImageFace image={image} /> : number !== undefined ? (

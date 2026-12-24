@@ -1,4 +1,3 @@
-code: BE-JOBS-10
 ask: How can a person watch a job run?
 answer: "The job declares `progress`: `topic(payload)` returns a `JobProgressTopic`, the principal first and then the root of the chain, the same for
   every job of the chain."

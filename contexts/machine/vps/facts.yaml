@@ -1,4 +1,4 @@
-ask: Which primitive does a scan fact call for?
+ask: Which primitive does a fact of a server call for?
 rows:
   - { when: "server file `tunnel` but `edge.traefik: true`, or `cgroup v1` with `ci.gh-runners`", then: "stop and ask the owner (the runners need cgroup v2)" }
   - { when: "bare box with `sshd: keep`", then: "ask the owner before any bootstrap, since it would turn password login off" }

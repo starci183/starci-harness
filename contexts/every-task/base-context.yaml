@@ -4,6 +4,7 @@ answer: "In the repository itself: the business, which repository and files, and
 do:
   - "The prompt: what the owner wants, and which words in it you cannot place yet."
   - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services."
+  - "`hfs.json` in the root of the app: its sides, its apps with the `contract` of each api (none written means GraphQL), its databases, and the family of the Grammar it wears (`sides.fe.grammar`)."
   - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
   - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one."
   - "The code as it runs today: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
@@ -15,4 +16,4 @@ never:
   - a business rule guessed from a name or from another app
 why: Whoever begins with the rules builds the right button for the wrong task.
 held: ["HFS_CONCEPT_CONVENTIONS_MISSING: every app has the concept `conventions`", review]
-see: [project/concept, project/shape, every-task/needs]
+see: [project/concept, project/shape, hfs/declaration, every-task/needs]

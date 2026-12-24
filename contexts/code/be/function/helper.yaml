@@ -1,4 +1,3 @@
-code: BE-FUNCTION-7
 ask: Where does a helper function go?
 answer: It has one owner; a second definition is a finding, import the first. It is a plain arrow function, no provider class, when nothing is injected.
 rows:

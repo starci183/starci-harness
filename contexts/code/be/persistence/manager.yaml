@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-7
 ask: How does a class reach the database?
 answer: 'A domain service, or a platform capability with its own tables, injects `@InjectEntityManagerOf("<db>") private readonly entityManager:
   EntityManager`. A door, a handler, an integration and an app get no manager.'

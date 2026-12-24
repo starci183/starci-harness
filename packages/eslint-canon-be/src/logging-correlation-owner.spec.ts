@@ -24,7 +24,7 @@ const asyncImports = [
     'export * from "node:async_hooks"',
 ]
 
-test(`BE-LOGGING-4: async context belongs only to logging and CLS is refused everywhere`, () => {
+test(`contexts/code/be/logging/correlation.yaml: async context belongs only to logging and CLS is refused everywhere`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = canonRuleTester({
           languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },

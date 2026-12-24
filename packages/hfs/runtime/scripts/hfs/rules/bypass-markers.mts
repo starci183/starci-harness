@@ -59,7 +59,7 @@ export const productBypassHits = (file: string, text: string, idle: ReadonlySet<
 };
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {
-  // The jobs of the managed ci.yml the gate declaration idles are its render (PROJECT-LINT-4), not a bypass.
+  // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/lane/lint/gate-off.yaml), not a bypass.
   // Read only when the managed ci.yml is judged: its per-file record depends on the declaration (perFileRules deps), every other file on itself alone.
   const idle = files.includes(MANAGED_CI) ? idleJobs(declaredGatesOff(repoRoot)) : new Set<string>();
   return files.flatMap((file: string) => {

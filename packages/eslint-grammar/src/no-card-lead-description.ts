@@ -6,7 +6,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 
 /**
- * NO CARD LEAD DESCRIPTION (CARD-NO-DESCRIPTION). A card head is its label, a count chip, one fact and one end action: it has NO description. The
+ * NO CARD LEAD DESCRIPTION (contexts/ui/use/card/no-description.yaml). A card head is its label, a count chip, one fact and one end action: it has NO description. The
  * words that explain a card's data go in the card's `note` (a legend, a source, a period); the words that explain a row are that row's own subtitle (a `ListRow` subtitle of a
  * `Section kind="list"`, or an option `description` of a `RadioGroup`). A free-standing muted line placed directly above a card (the title + description + card pattern) is the same description drawn by hand.
  *
@@ -28,7 +28,7 @@ const isCard = (context: Context, node: Node | undefined): boolean =>
 export const noCardLeadDescription: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "CARD-NO-DESCRIPTION: a card has no lead description; the line goes in a row subtitle or the card `note`." },
+    docs: { description: "contexts/ui/use/card/no-description.yaml: a card has no lead description; the line goes in a row subtitle or the card `note`." },
     schema: [],
     messages: {
       lead: "A muted `Text` stands directly above a `SurfaceCard` as its description. A card has no description: put the line in the row subtitle (a `ListRow` subtitle of a `Section kind=\"list\"`, or an option `description` of a `RadioGroup`) or, if it explains the card's data (a legend, a source, a period), in the card `note`.",

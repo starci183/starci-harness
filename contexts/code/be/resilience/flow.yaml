@@ -1,4 +1,3 @@
-code: BE-RESILIENCE-2
 ask: What makes a job or a saga recover by itself from any failure?
 answer: "Every step may run again and nothing swallows a failure: a processor, a consumer, a saga step and the domain method a job calls let it reach
   the runner."

@@ -1,5 +1,5 @@
 ask: What does FE_APP_SHELL_BOTTOM_TABS require?
-answer: FE-APP-SHELL-4 preserves the selected Grammar shell navigation model across viewports; an application does not replace its sidebar-derived mobile drawer with a hand-made bottom tab bar. The one bottom bar of places is the Grammar BottomNav as the compactNavigation of a WorkspaceShell (two to four places beside a more place, which opens a bottom sheet, or three to five without one); a BottomNav anywhere else is refused.
+answer: ui/structure/shell/phone-bar preserves the selected Grammar shell navigation model across viewports; an application does not replace its sidebar-derived mobile drawer with a hand-made bottom tab bar. The one bottom bar of places is the Grammar BottomNav as the compactNavigation of a WorkspaceShell (two to four places beside a more place, which opens a bottom sheet, or three to five without one); a BottomNav anywhere else is refused.
 data:
   code: "FE_APP_SHELL_BOTTOM_TABS"
   failureCodes: ["FE_APP_SHELL_BOTTOM_TABS"]

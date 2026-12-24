@@ -207,7 +207,7 @@ const exportedRenderers = (program: TSESTree.Program): Renderer[] => program.bod
   return functions.filter((fn) => fn.params.length === 1 && containsJsx(fn.body))
 })
 
-/** Props are readonly all the way down: every field, index signature, nested object and collection (FE-TYPING-2). */
+/** Props are readonly all the way down: every field, index signature, nested object and collection (contexts/code/fe/typing/vocabulary.yaml). */
 export const propsFieldsReadonly = defineRule({
   meta: {
     type: "problem",
@@ -303,7 +303,7 @@ export const propsFieldsReadonly = defineRule({
 /**
  * Children belong to frames. A frame owns a region and draws what its caller places in it; a leaf's only child is its text label; a
  * composite and branch draw fixed anatomy from named fields. A block receives atoms and takes children only when its mounted
- * one-level RootPage composition is proved; ordinary blocks declare `children?: never` (FE-FUNCTION-2).
+ * one-level RootPage composition is proved; ordinary blocks declare `children?: never` (contexts/code/fe/function/split-unit.yaml).
  */
 export const tierChildren = defineRule({
   meta: {

@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-6
 ask: What is the monitor bot?
 answer: >-
   One Node process for every app bot of a server: the CLI's `cli/src/core/infra/monitor-bot`, shipped as swarm configs under `/app` on the pinned

@@ -1,4 +1,4 @@
-/** The databases an app names in hfs.json (BE-PERSISTENCE-27, R454): the shape, the folder layout, the env keys of each listed app and the choice of one database by the db verbs. */
+/** The databases an app names in hfs.json (contexts/code/be/database/names.yaml, R454): the shape, the folder layout, the env keys of each listed app and the choice of one database by the db verbs. */
 // proves: DB_DATABASES_MISSING
 // proves: DB_MIGRATIONS_LAYOUT
 // proves: DB_MIGRATIONS_MISSING

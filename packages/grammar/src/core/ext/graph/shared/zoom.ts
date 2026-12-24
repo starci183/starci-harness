@@ -3,7 +3,7 @@
 import { Panel, useReactFlow, useStore, type FitViewOptions } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
 import { Button, IconButton } from "../../../index.js"
-import { TablerArrowsMaximize, TablerMinus, TablerPlus, TablerRefresh } from "../../../leaf/Icon/tabler.js"
+import { HeroArrowPath, HeroArrowsPointingOut, HeroMinus, HeroPlus } from "../../../leaf/Icon/heroicons.js"
 
 /** The words of the zoom buttons, in the app's language. */
 export interface ZoomWords {
@@ -33,10 +33,10 @@ export const ZoomButtons = ({ words, onZoomIn, onZoomOut, onFit, reset }: ZoomBu
     h(
         "div",
         { className: "starci-graph-zoom", role: "group" },
-        h(IconButton, { key: "in", source: TablerPlus, label: words.zoomIn, onPress: onZoomIn }),
-        h(IconButton, { key: "out", source: TablerMinus, label: words.zoomOut, onPress: onZoomOut }),
-        h(IconButton, { key: "fit", source: TablerArrowsMaximize, label: words.fit, onPress: onFit }),
-        reset === undefined ? null : h(IconButton, { key: "reset", source: TablerRefresh, label: reset.label, onPress: reset.onPress }),
+        h(IconButton, { key: "in", source: HeroPlus, label: words.zoomIn, onPress: onZoomIn }),
+        h(IconButton, { key: "out", source: HeroMinus, label: words.zoomOut, onPress: onZoomOut }),
+        h(IconButton, { key: "fit", source: HeroArrowsPointingOut, label: words.fit, onPress: onFit }),
+        reset === undefined ? null : h(IconButton, { key: "reset", source: HeroArrowPath, label: reset.label, onPress: reset.onPress }),
     )
 
 /** The zoom buttons of an xyflow canvas, at its bottom left; `onFit` replaces xyflow's own fit (a graph that keeps clear of the buttons). */
@@ -80,9 +80,9 @@ export const ZoomBar = ({ words, fitOptions, onFit, reset }: ZoomBarProps): Reac
     return h(
         "div",
         { className: "starci-graph-zoom-bar", role: "group", "aria-label": words.fit },
-        h(IconButton, { key: "in", source: TablerPlus, label: words.zoomIn, onPress: () => void flow.zoomIn() }),
-        h(IconButton, { key: "out", source: TablerMinus, label: words.zoomOut, onPress: () => void flow.zoomOut() }),
+        h(IconButton, { key: "in", source: HeroPlus, label: words.zoomIn, onPress: () => void flow.zoomIn() }),
+        h(IconButton, { key: "out", source: HeroMinus, label: words.zoomOut, onPress: () => void flow.zoomOut() }),
         h(Button, { key: "fit", onPress: onFit ?? (() => void flow.fitView(fitOptions)), children: `${words.fit} · ${String(percent)}%` }),
-        reset === undefined ? null : h(IconButton, { key: "reset", source: TablerRefresh, label: reset.label, onPress: reset.onPress }),
+        reset === undefined ? null : h(IconButton, { key: "reset", source: HeroArrowPath, label: reset.label, onPress: reset.onPress }),
     )
 }

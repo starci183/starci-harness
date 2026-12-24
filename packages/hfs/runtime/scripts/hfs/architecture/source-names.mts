@@ -17,7 +17,7 @@ const SOURCE_LAYOUT_RULE_ID = 'BE_FEATURE_LAYOUT_INVALID';
 const SOURCE_NAME_RULE_ID = 'BE_SOURCE_FORM';
 const FRAMEWORK_EXPORTS = new Map([
   ['@nestjs/graphql', new Set(['Args', 'ArgsType', 'InputType', 'Mutation', 'ObjectType', 'Query', 'Subscription', 'registerEnumType'])],
-  ['typeorm', new Set(['Entity', 'EntitySchema', 'MigrationInterface', 'ViewEntity'])],
+  ['typeorm', new Set(['Entity', 'EntitySchema', 'ViewEntity'])],
 ]);
 const APPLICATION_ROLES = new Set(['command', 'contracts', 'handler', 'query']);
 const TRANSPORT_ROLES = new Set(['args', 'cli', 'consumer', 'controller', 'gateway', 'input', 'processor', 'request', 'resolver', 'response', 'type']);
@@ -324,11 +324,6 @@ function callsNamedHelper(ts: TypeScriptApi, checker: TypeChecker, call: CallExp
   });
 }
 
-function implementsFramework(ts: TypeScriptApi, checker: TypeChecker, declaration: ClassDeclaration, targets: Map<TsSymbol, string>, name: string): boolean {
-  return (declaration.heritageClauses ?? []).some(clause => clause.token === ts.SyntaxKind.ImplementsKeyword
-    && clause.types.some(type => kindOfSymbol(targets, valueSymbol(ts, checker, type.expression)) === name));
-}
-
 /** Names of the interfaces a class implements that are declared in a *.port.ts or *.contracts.ts file (resolved by the type checker). */
 function portNamesForImplementedType(ts: TypeScriptApi, checker: TypeChecker, type: ExpressionWithTypeArguments): string[] {
   const names: string[] = [];
@@ -354,7 +349,7 @@ function locatedRoot(roots: string[], fileName: string): string | null {
 const checkBackendSourceShapeImpl = createBackendSourceShapeChecker({
   absoluteRoots, canonical, frameworkTargets, locatedRoot, sourceRole, kebabSourceBase, exportedDeclarations,
   classValueStatus, objectContractStatus, companionInterfaceAllowed, hasModifier, graphqlField, graphqlArgument,
-  graphqlEnumRegistration, selectedCallKind, callsNamedHelper, implementsFramework, implementedPortNames, decoratorKind,
+  graphqlEnumRegistration, selectedCallKind, callsNamedHelper, implementedPortNames, decoratorKind,
   SOURCE_LAYOUT_RULE_ID, SOURCE_NAME_RULE_ID, APPLICATION_ROLES, TRANSPORT_ROLES, APPLICATION_LAYER_ROLES,
   TRANSPORT_LAYER_ROLES, CLASS_ROLE_SUFFIX, TRANSPORT_OBJECT_SUFFIX, NON_CLASS_ROLES, SPECIAL_BASENAMES,
   TRACE_NEW,

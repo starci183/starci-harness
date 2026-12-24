@@ -1,4 +1,3 @@
-code: BE-TYPING-3
 ask: What may be changed after it was made?
 rows:
   - { when: "an injected dependency, the params of a message, the members of a contract", then: "`readonly`" }

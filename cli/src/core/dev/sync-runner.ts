@@ -6,7 +6,7 @@ import { captureGit, repositoryRoot } from "../../shared/git.js"
 import { captureTool, killPidTree } from "../../shared/exec.js"
 import { declaredProcesses } from "./declared.js"
 import { startRelayed } from "../../shared/relay.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { writeJsonWhole } from "../landing/lane-state.js"
 import { loadDevSettings } from "../services/machines.js"
@@ -18,11 +18,11 @@ import { devSync, markResyncWhole } from "./sync.js"
 import { appCli, readStackProcesses } from "./stack-stop.js"
 
 /**
- * The debounced dev sync of an app's dev checkout (contexts/release/train/dev-and-prod.yaml): a landing on dev only marks the checkout as wanting a sync
+ * The debounced lane pull of an app's dev checkout (contexts/release/train/dev-and-prod.yaml): a landing on dev only marks the checkout as wanting a sync
  * (`requestDevSync`, written by `lane gate --land`) and makes sure its one runner runs. The runner waits until no landing marked it for the debounce
- * window (devSync.debounceSeconds, 120 s by default), syncs ONCE to the newest origin/dev (`dev sync --execute`: the new tree is built in a staging
+ * window (devSync.debounceSeconds, 120 s by default), syncs ONCE to the newest origin/dev (`lane pull --execute`: the new tree is built in a staging
  * worktree first, the api and web are swapped last), writes its status with the reason of a failure, and syncs again only when a landing marked the
- * checkout during the sync. One runner per checkout (a lock with its pid), and `dev sync` takes the checkout's sync lock besides, so two syncs never run
+ * checkout during the sync. One runner per checkout (a lock with its pid), and `lane pull` takes the checkout's sync lock besides, so two syncs never run
  * at once. It is started through a relay, so no terminal tab or agent owns it. Its files live in the checkout's git folder, which every CLI copy of the
  * machine finds the same way: `<git common dir>/starci-dev-sync/{wanted.json,status.json,runner.lock,runner.log}`.
  */
@@ -98,11 +98,11 @@ export const requestDevSync = async (checkout: string, reason: string, say: (lin
     const held = existsSync(paths.lock) ? readFileSync(paths.lock, "utf8") : ""
     const pid = Number(/\bpid=(\d+)/.exec(held)?.[1] ?? "0")
     if (pid > 0 && pidLive(pid)) {
-        say(`dev sync of ${checkout}: marked (${reason}); its runner (pid ${String(pid)}) syncs once no landing marked it for the debounce window`)
+        say(`lane pull of ${checkout}: marked (${reason}); its runner (pid ${String(pid)}) syncs once no landing marked it for the debounce window`)
         return { paths }
     }
     const started = await start(paths, checkout)
-    say(`dev sync of ${checkout}: marked (${reason}); started its runner (pid ${String(started)}, log ${paths.log})`)
+    say(`lane pull of ${checkout}: marked (${reason}); started its runner (pid ${String(started)}, log ${paths.log})`)
     return { paths, started }
 }
 
@@ -116,7 +116,7 @@ const pidLive = (pid: number): boolean => {
 }
 
 const startRunner = (paths: RunnerPaths, checkout: string): Promise<number> =>
-    startRelayed([process.execPath, mainScript(), "dev", "sync-runner", "--dir", resolve(checkout)], resolve(checkout), paths.log)
+    startRelayed([process.execPath, mainScript(), "lane", "pull-runner", "--dir", resolve(checkout)], resolve(checkout), paths.log)
 
 /** The settings of the checkout: its devSync.repos entry (the one whose checkout it is, else whose key it is) over the machine-wide ones. Pure. */
 export const settingsForCheckout = (settings: DevSyncSettings, checkout: string): DevSyncSettings => {
@@ -167,7 +167,7 @@ export interface RunnerDeps {
     readonly sleep: (ms: number) => Promise<void>
     /** Stops the stray dev servers of the checkout; the lines saying which. */
     readonly strays: (checkout: string, settings: DevSyncSettings) => Promise<readonly string[]>
-    /** One `dev sync --execute`; `watch` hears each line it says and when it holds stack processes stopped (the watchdog's window). */
+    /** One `lane pull --execute`; `watch` hears each line it says and when it holds stack processes stopped (the watchdog's window). */
     readonly sync: (checkout: string, settings: DevSyncSettings, watch: SyncWatch) => Promise<{ readonly exitCode?: number; readonly data: { readonly to: string; readonly restart: string } }>
     /** Ends this runner after a stalled sync, so the stalled steps never go on beside the next sync (process.exit by default). */
     readonly exit?: (code: number) => void
@@ -248,11 +248,11 @@ const SWAP_RETRY_MS = 20_000
 const WAIT_STEP_MS = 15_000
 
 /** The refusal of a sync the watchdog ended: stack processes stopped and no step said anything for devSync.stallMinutes. */
-export const DEV_SYNC_STALLED = "DEV_SYNC_STALLED"
+export const LANE_PULL_STALLED = "LANE_PULL_STALLED"
 
 /**
  * Runs one sync under the watchdog: while the sync holds stack processes stopped, a look every `everyMs` that finds no line said for `stallMs` ends the
- * wait with DEV_SYNC_STALLED, naming the last line (the step that stalled). Outside that window nothing is judged: a sync may wait in the heavy queue as
+ * wait with LANE_PULL_STALLED, naming the last line (the step that stalled). Outside that window nothing is judged: a sync may wait in the heavy queue as
  * long as the host is busy while the stack keeps serving.
  */
 export const watchedSync = async <T>(run: (watch: SyncWatch) => Promise<T>, now: () => number, stallMs: number, everyMs: number): Promise<T> => {
@@ -262,7 +262,7 @@ export const watchedSync = async <T>(run: (watch: SyncWatch) => Promise<T>, now:
     let timer: ReturnType<typeof setInterval> | undefined
     const stalled = new Promise<never>((_, reject) => {
         timer = setInterval(() => {
-            if (stopped && now() - last >= stallMs) reject(Object.assign(new Error(`no step progressed for ${String(Math.round((now() - last) / 60_000))} min with stack processes stopped; the last step said: ${lastLine.slice(0, 300)}`), { code: DEV_SYNC_STALLED }))
+            if (stopped && now() - last >= stallMs) reject(Object.assign(new Error(`no step progressed for ${String(Math.round((now() - last) / 60_000))} min with stack processes stopped; the last step said: ${lastLine.slice(0, 300)}`), { code: LANE_PULL_STALLED }))
         }, everyMs)
     })
     const watch: SyncWatch = {
@@ -326,14 +326,14 @@ export const runDevSyncRunner = async (checkout: string, paths: RunnerPaths, dep
                 const done = await watchedSync((watch) => deps.sync(checkout, settings, watch), deps.now, settings.stallMinutes * 60_000, deps.watchEveryMs ?? 30_000)
                 failed = (done.exitCode ?? 0) !== 0
                 if (!failed) for (const line of (await deps.ensureUp?.(checkout, settings)) ?? []) say(line)
-                write(failed ? { state: "failed", reason: `${wanted.reason}; dev sync moved to ${done.data.to.slice(0, 10)} but the restart failed (read the stack log)`, to: done.data.to } : { state: "synced", reason: `${wanted.reason}; restart ${done.data.restart}`, to: done.data.to })
+                write(failed ? { state: "failed", reason: `${wanted.reason}; lane pull moved to ${done.data.to.slice(0, 10)} but the restart failed (read the stack log)`, to: done.data.to } : { state: "synced", reason: `${wanted.reason}; restart ${done.data.restart}`, to: done.data.to })
             } catch (error) {
                 failed = true
-                swapRefused = typeof error === "object" && error !== null && "code" in error && error.code === "DEV_SYNC_SWAP"
-                stalledSync = typeof error === "object" && error !== null && "code" in error && error.code === DEV_SYNC_STALLED
+                swapRefused = typeof error === "object" && error !== null && "code" in error && error.code === "LANE_PULL_SWAP"
+                stalledSync = typeof error === "object" && error !== null && "code" in error && error.code === LANE_PULL_STALLED
                 const code = typeof error === "object" && error !== null && "code" in error ? `${String(error.code)}: ` : ""
                 const message = error instanceof Error ? error.message : String(error)
-                write({ state: "failed", reason: `${wanted.reason}; dev sync refused: ${code}${reasonLine(message)}` })
+                write({ state: "failed", reason: `${wanted.reason}; lane pull refused: ${code}${reasonLine(message)}` })
                 // The status keeps one line; the log keeps the whole refusal (npm's exit, its output's tail, its log's error lines), redacted where it was made.
                 for (const line of message.split("\n").slice(1).filter((one) => one.trim() !== "")) say(`  ${line}`)
             }
@@ -346,10 +346,10 @@ export const runDevSyncRunner = async (checkout: string, paths: RunnerPaths, dep
                 }
             }
             // A stalled sync may still be stuck inside a step: the checkout is marked to be redone whole and this runner ends, so the stuck step never runs on
-            // beside the next sync, which the standing mark (dev sync-runner --request) or the next landing starts.
+            // beside the next sync, which the standing mark (lane pull-runner --request) or the next landing starts.
             if (stalledSync) {
                 await deps.markWhole?.(checkout, "stalled")
-                say(`the watchdog ended the stalled sync: the stack was brought up again and the checkout is marked to sync whole; this runner exits (starci dev sync-runner --request --dir ${checkout} starts the next one)`)
+                say(`the watchdog ended the stalled sync: the stack was brought up again and the checkout is marked to sync whole; this runner exits (starci lane pull-runner --request --dir ${checkout} starts the next one)`)
                 releaseLock(paths.lock)
                 deps.exit?.(1)
                 return written
@@ -375,13 +375,13 @@ export const runDevSyncRunner = async (checkout: string, paths: RunnerPaths, dep
     }
 }
 
-/** `starci dev sync-runner`: the debounced dev sync of a checkout (run in the foreground, as the relay starts it), its status, or a mark that starts it. */
-export const devSyncRunnerVerb = defineVerb({
-    path: ["dev", "sync-runner"],
-    summary: "the debounced dev sync of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (dev sync --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
+/** `starci lane pull-runner`: the debounced lane pull of a checkout (run in the foreground, as the relay starts it), its status, or a mark that starts it. */
+export const lanePullRunnerVerb = defineVerb({
+    path: ["lane", "pull-runner"],
+    summary: "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
     effect: "local-write",
-    roles: WRITERS,
-    schema: "starci/dev-sync-runner",
+    roles: EVERYONE,
+    schema: "starci/lane-pull-runner",
     flags: {
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },
         request: { kind: "boolean", summary: "mark the checkout as wanting a sync and start its runner detached when none runs" },
@@ -398,7 +398,7 @@ export const devSyncRunnerVerb = defineVerb({
         }
         if (flags.request) {
             const requested = await requestDevSync(checkout, "requested by hand", context.progress)
-            return { data: { checkout, started: requested.started ?? null }, message: `dev sync of ${checkout} requested` }
+            return { data: { checkout, started: requested.started ?? null }, message: `lane pull of ${checkout} requested` }
         }
         const written = await runDevSyncRunner(checkout, paths, realRunnerDeps, context.progress)
         const failed = written.some((status) => status.state === "failed")

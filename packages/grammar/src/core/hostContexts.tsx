@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react"
 
-/** Provided by Badge so InlineStatus sizes itself in its own section (edge slots are owned by EdgeSlotContext). */
+/** Provided by Badge so InlineStatus takes the size and the ink of the chip in its own section (edge slots are owned by EdgeSlotContext). */
 export type ChipHost = "badge"
 
 export const ChipHostContext = createContext<ChipHost | null>(null)

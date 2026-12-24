@@ -1,4 +1,4 @@
-// brand.mts - R437: an AI-generated image is prompted from the app's brand folder (contexts/media/brand/sheet.yaml, PROJECT-BRAND-2). The folder `.starcistacks/brand/` holds
+// brand.mts - R437: an AI-generated image is prompted from the app's brand folder (contexts/media/brand/sheet.yaml, contexts/media/brand/base-or-shot.yaml). The folder `.starcistacks/brand/` holds
 // `illustration.yaml`, whose `basePrompt` every prompt of an image starts with: `{ version, text }`, or `{ version, medium, line, colour, ... }`, whose block ../brand-prompt.mts renders; each image under `statics/` has a sibling `<name>.prompt.yaml` that records the
 // `basePrompt.version` it was prompted with and its `subject`. The findings:
 //   HFS_BRAND_INVALID            `.starcistacks/brand/illustration.yaml` is not YAML or its `basePrompt` is neither `{ version: <positive integer>, text: <non-empty> }` nor an art direction (an error);
@@ -22,12 +22,12 @@ import type { Parsed } from './rule-types.mjs';
 export const BRAND_DIR = '.starcistacks/brand';
 /** The machine-readable half of the brand: the one place the base prompt and its version are written. */
 export const BRAND_ILLUSTRATION_FILE = `${BRAND_DIR}/illustration.yaml`;
-/** The named media bases beside the illustration (PROJECT-BRAND-2): `bases: { <name>: { version, text } }`. Optional. */
+/** The named media bases beside the illustration (contexts/media/brand/base-or-shot.yaml): `bases: { <name>: { version, text } }`. Optional. */
 export const BRAND_MEDIA_FILE = `${BRAND_DIR}/media.yaml`;
 /** The folder of the app's statics (contexts/media/statics/home.yaml) whose prompt files this rule judges. */
 export const STATICS_DIR = 'statics';
 export const PROMPT_SUFFIX = '.prompt.yaml';
-const RULE = '(PROJECT-BRAND-2)';
+const RULE = '(contexts/media/brand/base-or-shot.yaml)';
 /** A walk of the statics folder reads at most this many prompt files: more is a generated dump, not provenance. */
 const MAX_PROMPT_FILES = 2000;
 

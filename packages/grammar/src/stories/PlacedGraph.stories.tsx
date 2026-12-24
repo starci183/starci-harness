@@ -17,7 +17,7 @@ import {
 } from '../core/ext/graph/index.js'
 import { stepCardFrame } from "../core/ext/graph/stepCardLook.js"
 import '../core/ext/graph/styles.css';
-import { TablerPencil, TablerTrash } from '../core/leaf/Icon/tabler.js';
+import { HeroPencil, HeroTrash } from '../core/leaf/Icon/heroicons.js';
 
 /**
  * `PlacedGraph` (A19-19):
@@ -194,8 +194,8 @@ const factNode = (
 };
 
 const STEP_ACTIONS = [
-  { id: 'edit', label: 'Sửa bước', source: TablerPencil, onPress: () => undefined },
-  { id: 'remove', label: 'Xoá bước', source: TablerTrash, onPress: () => undefined },
+  { id: 'edit', label: 'Sửa bước', source: HeroPencil, onPress: () => undefined },
+  { id: 'remove', label: 'Xoá bước', source: HeroTrash, onPress: () => undefined },
 ] as const;
 
 const FACT_NODES: readonly PlacedGraphNode[] = [

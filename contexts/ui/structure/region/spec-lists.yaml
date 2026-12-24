@@ -1,5 +1,4 @@
 ask: What does the spec of a page list?
-code: COVERAGE-1
 rows:
 - {when: its actions, then: 'for each the pointer route, the keyboard route, every state and how every pending path settles'}
 - {when: its regions, then: for each the composition that owns it and the family's idiom}

@@ -1,5 +1,4 @@
 ask: Where does each part of a page go?
-code: LAYOUT-7
 answer: Ask in this order; the first yes is its place, written with its reason as `place` and `why` in `shape.yaml`.
 rows:
 - when: it is wrong now, or waits on the reader

@@ -26,7 +26,7 @@ export type InlineStatusProps = NoChildren & {
     readonly label: string
     /** What trails the words: a time or a short fact ("2 phút trước"). */
     readonly meta?: ReactNode
-    /** Unresolved status (knowledge STATE-8): the glyph and the words as one short skeleton line. */
+    /** Unresolved status (contexts/ui/state/loading-and-failed.yaml): the glyph and the words as one short skeleton line. */
     readonly isLoading?: boolean
 }
 
@@ -36,7 +36,6 @@ export type InlineStatusProps = NoChildren & {
  * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, ellipsis-circle for a person under way, clock needs you, pause-circle
  * pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a
  * cell, a legend, a graph edge label, and the status that trails a (B) or (C) tile in a row: glyph, then words, then time.
- * Contract: TRUTH-1 (the words state the fact), A11Y-2 (the glyph is decorative).
  */
 export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: InlineStatusProps) => {
     const isLoading = useIsLoading(ownLoading)
@@ -49,7 +48,7 @@ export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: Inli
     const tone: TileActivityTone = TILE_ACTIVITY_LOOK[activity].tone
     const Glyph = RUN_STATE_GLYPH[activity]
     return (
-        <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-tone={tone} data-grammar-mark-state={state} data-grammar-activity={activity} data-grammar-in-chip={chipHost ?? undefined} data-grammar-on-edge={onEdge ? "true" : undefined} data-contract="TRUTH-1 A11Y-2">
+        <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-tone={tone} data-grammar-mark-state={state} data-grammar-activity={activity} data-grammar-in-chip={chipHost ?? undefined} data-grammar-on-edge={onEdge ? "true" : undefined}>
             <Glyph aria-hidden="true" className={activity === "running" ? "starci-core-inline-status-glyph starci-core-status-spin" : "starci-core-inline-status-glyph"} data-grammar-status-glyph={activity} />
             <span className="starci-core-inline-status-label">{label}</span>
             {meta === undefined ? null : <span className="starci-core-inline-status-meta">{meta}</span>}

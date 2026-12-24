@@ -16,7 +16,7 @@ import {
 } from "../../leaf/Field/index.js"
 import type { ChoiceOption, ChoiceOrientation } from "../CheckboxGroup/index.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerCheck, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { HeroCheck, HeroPlus } from "../../leaf/Icon/heroicons.js"
 import { radioGroupAppearanceOf, radioVerdictOf } from "./rules.js"
 
 /**
@@ -90,7 +90,7 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
      * picked colour goes to `onValueChange` as `#rrggbb`; a `value` that is no option's and starts with `#` is shown in it.
      */
     readonly ownColor?: { readonly label: string }
-    /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -132,7 +132,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
@@ -189,7 +189,6 @@ const RadioGroupControl = ({
         <HeroRadioGroup
             data-tier="composite"
             data-component="RadioGroup"
-            data-contract="A11Y-1 STATE-6 FOCUS-2"
             data-grammar-orientation={layout}
             data-grammar-radio-appearance={look}
             {...(look === "amounts" && options.some((option) => typeof option.detail === "string" && textLength(option.detail) > AMOUNT_TILE_LINE) ? { "data-grammar-amounts-wide": "true" } : {})}
@@ -237,7 +236,7 @@ const RadioGroupControl = ({
                                     {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
-                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
+                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
                                 {extra == null ? null : <FieldDescription>{isDataLoading ? <SkeletonPlaceholder>{extra}</SkeletonPlaceholder> : extra}</FieldDescription>}
@@ -260,9 +259,9 @@ const RadioGroupControl = ({
                             onChange={(event) => choose(event.currentTarget.value)}
                         />
                         <span className="starci-core-choice-swatch" aria-hidden="true" {...(isOwnColor ? { style: { "--_choice-color": current } as CSSProperties } : {})}>
-                            {isOwnColor ? null : <TablerPlus />}
+                            {isOwnColor ? null : <HeroPlus />}
                         </span>
-                        {isOwnColor ? <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span> : null}
+                        {isOwnColor ? <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span> : null}
                     </label>
                 ) : null}
                 {isOwnColor && field.name !== undefined ? <input type="hidden" name={field.name} value={current} /> : null}
@@ -273,7 +272,7 @@ const RadioGroupControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const RadioGroup = withRegionLoading(RadioGroupInner)

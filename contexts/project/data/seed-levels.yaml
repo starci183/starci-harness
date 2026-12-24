@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-12
 ask: Where does the data an app seeds live?
 answer: >-
   In two tracked levels of `.starcistacks/` with one structure each, a manifest `seeds.yaml` (schema `starci/seeds`) and `sql/`, `data/`, `files/`:

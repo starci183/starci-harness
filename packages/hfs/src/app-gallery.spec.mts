@@ -96,7 +96,7 @@ test('the shipped gallery is a thin config over @starci/gallery: one vite.config
   assert.equal(JSON.parse(read(root, 'gallery/package.json')).devDependencies['@starci/gallery'], pin);
 });
 
-test('the thin gallery is the one truth: neither the gallery rule nor a template asks for gallery/src (PROJECT-GALLERY-1)', async (t) => {
+test('the thin gallery is the one truth: neither the gallery rule nor a template asks for gallery/src (contexts/media/gallery/app.yaml)', async (t) => {
   const root = starter(t);
   assert.deepEqual(findings(root), []);
   assert.deepEqual(await drift(root), [], 'the starter equals its templates');
@@ -153,7 +153,7 @@ test('the check shows an existing app the whole text of each gallery file it lac
   assert.deepEqual(rest, []);
   assert.match(edited?.['difference'] as string, /^--- a\/gallery\/package\.json\n[\s\S]*^-.*"dev"[\s\S]*^\+.*--strictPort/mu);
   fs.writeFileSync(at(root, 'gallery', 'package.json'), before);
-  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING'], 'the files are the app, never its screens: an app that had no gallery/pages has every route to cover (PROJECT-GALLERY-4)');
+  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING'], 'the files are the app, never its screens: an app that had no gallery/pages has every route to cover (contexts/media/gallery/route-coverage.yaml)');
 });
 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {
@@ -291,7 +291,7 @@ test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is e
   assert.deepEqual(findings(root, []), []);
 });
 
-// ---- the explanation of every page (PROJECT-GALLERY-2) ----
+// ---- the explanation of every page (contexts/media/gallery/explain-regions.yaml) ----
 
 const EXPLAIN_OK = [
   '---', 'title: Inbox today', 'route: /inbox/today', 'area: inbox', '---', '',

@@ -12,7 +12,7 @@ import { doorOn, ownStore, steadyMachine } from "../heavy/virtual-host-fixture.j
 import { STEP_FACTS, orchestrate } from "./index.js"
 import type { CommandStep, StepFacts } from "./index.js"
 import { withCore } from "../state/store.js"
-import { WRITERS } from "../verb.js"
+import { EVERYONE } from "../verb.js"
 import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "../verb.js"
 
 const store = ownStore("starci-call-")
@@ -22,7 +22,7 @@ mkdirSync(other)
 
 const seen: { readonly path: string; readonly context: VerbContext; readonly flags: RawFlagValues }[] = []
 const verb = (path: AnyVerb["path"], more: Partial<AnyVerb> = {}, answer: VerbResult<unknown> = { data: path.join(" "), message: "said" }): AnyVerb => ({
-    path, summary: "a verb of the spec", effect: "read", roles: WRITERS, schema: "starci/spec", flags: {}, ...more,
+    path, summary: "a verb of the spec", effect: "read", roles: EVERYONE, schema: "starci/spec", flags: {}, ...more,
     run: (context, flags) => {
         seen.push({ path: path.join(" "), context, flags })
         return Promise.resolve(answer)
@@ -34,7 +34,7 @@ const verbs: readonly AnyVerb[] = [
     verb(["app", "check"], { forward: true, flags: { args: { kind: "rest", summary: "" } } }),
     verb(["check"], { flags: { base: { kind: "string", summary: "" } } }),
     verb(["check", "one"], { flags: { file: { kind: "string", positional: true, required: true, summary: "" } } }),
-    verb(["os", "exec"], { flags: { cwd: { kind: "string", summary: "" } } }),
+    verb(["host", "exec"], { flags: { cwd: { kind: "string", summary: "" } } }),
     verb(["say", "red"], {}, { data: { findings: 2 }, message: "", exitCode: 3 }),
     verb(["say", "measured"], {}, run("measured", 4)), verb(["say", "stopped"], {}, run("stopped", 124, "timeout")), verb(["say", "lost"], {}, run("lost", 1)),
     verb(["say", "passed"], {}, run("passed", 0)), verb(["say", "odd"], {}, run("passed", 1)), verb(["say", "running"], {}, run("running", 1)),
@@ -99,7 +99,7 @@ void test("a step runs in its own folder, else in the orchestrator's, and --cwd 
     assert.equal(await cwdOf(step("check")), store.dir)
     assert.equal(await cwdOf(step("check", [], { cwd: other })), other)
     assert.equal(await cwdOf(step("check", ["--cwd", "other"])), other)
-    assert.equal(await cwdOf(step("os exec", ["--cwd", "other"])), store.dir)
+    assert.equal(await cwdOf(step("host exec", ["--cwd", "other"])), store.dir)
     assert.equal(last().flags.cwd, "other")
 })
 

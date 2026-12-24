@@ -1,4 +1,3 @@
-code: FE-TYPING-3
 ask: Which type does a component receive?
 answer: >-
   A feature or view type only. Operation types come from `__generated__/graphql` (`XQuery`, `XMutation`,

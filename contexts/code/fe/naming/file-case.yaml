@@ -1,4 +1,3 @@
-code: FE-NAMING-5
 ask: Which case does a file or folder name take?
 rows:
   - { when: component and feature folders, then: PascalCase }

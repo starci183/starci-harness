@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../landing/lane-state.js"
 import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../landing/land-profile.js"
@@ -37,7 +37,7 @@ import { worktreeGit } from "../worktree/worktree-turn.js"
  * 3. Bump once: each published package the batch changes gets one version step above the land branch's, every exact pin of it raised in the same commit
  *    (raise-pins.ts), its changelog sections (merged by the union merge of .gitattributes) folded into one section.
  * 4. Gate once: `starci lane gate <batch> [--push]` on the batch branch, the very gate a lane runs at its level. Green lands the batch on the land branch as it is
- *    (fast-forward, under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing). Red halves the batch, each half on its own
+ *    (fast-forward, under the dev lock, with the dev publish, lane pull, CI watch and lane cleanup of a lane landing). Red halves the batch, each half on its own
  *    branch and gate until the failing lanes are isolated; they are reported and not landed, the rest land.
  *    When the land branch moved while the group gated, the group is rebuilt on its newest commit (the lanes merged again, the bump recomputed against it)
  *    and re-checked as a lane landing re-checks (`recheckMoved`), then pushed; a push refused because it moved again repeats that, LAND_PUSH_TRIES at most.
@@ -397,15 +397,15 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
         const checkouts = profile === "harness"
             ? published.length === 0 ? [] : Object.entries(settings.repos).filter(([, entry]) => entry.afterLand).map(([key, entry]) => entry.checkout ?? key)
             : own.afterLand ? [own.checkout ?? given.main] : []
-        if (profile === "app" && checkouts.length === 0) say(`dev sync: off for ${given.main} (devSync.afterLand / devSync.repos of the local settings): the dev checkout is NOT synced`)
+        if (profile === "app" && checkouts.length === 0) say(`lane pull: off for ${given.main} (devSync.afterLand / devSync.repos of the local settings): the dev checkout is NOT synced`)
         for (const checkout of checkouts) {
             try {
                 await deps.requestSync(checkout, `${group.branch} (${names.join(", ")}) landed as ${landed.sha.slice(0, 10)}`, say)
             } catch (error) {
-                say(`dev sync of ${checkout}: NOT requested (${firstLine(error)}); run starci dev sync-runner --request --dir ${checkout}`)
+                say(`lane pull of ${checkout}: NOT requested (${firstLine(error)}); run starci lane pull-runner --request --dir ${checkout}`)
             }
         }
-    } else say(`landed on ${into}, not on dev: no dev sync marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci dev promote --dir ${given.main} --from ${into} --execute`)
+    } else say(`landed on ${into}, not on dev: no lane pull marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci lane promote --dir ${given.main} --from ${into} --execute`)
     await deps.watchCi(given.main, given.dir, landed.sha, names, say)
 }
 
@@ -562,9 +562,9 @@ const laneList = (flag: string | undefined): string[] | undefined => (flag === u
 
 export const laneBatchVerb = defineVerb({
     path: ["lane", "batch"],
-    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate beside the others until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, lane pull, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate beside the others until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
     effect: "remote",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-batch",
     flags: {
         lanes: { kind: "string", summary: "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)" },

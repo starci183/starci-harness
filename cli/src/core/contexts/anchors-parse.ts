@@ -40,7 +40,7 @@ const WORD_ID = /^[a-z]+(?:-[a-z]+)*$/
 
 /**
  * True when a yaml entry's `id` may stand alone as an anchor: a rule id with a digit or a capital (`R12`,
- * `DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`STATE-8/loading-keeps-anatomy`). A
+ * `DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`R12/loading-keeps-anatomy`). A
  * lower-case word (`card`, `button-group`, `impl-fe`) names a record, which two files may both key, and is a record key.
  */
 export const isAnchorId = (id: string): boolean => {

@@ -1,4 +1,3 @@
-code: BE-TEST-17
 ask: How many spec files of a world kind run at once?
 answer: As many as the app declares in `.starcistacks/application-stacks.yaml`, from 1 to 8 for each kind, 1 when nothing is said. Each file runs in a
   process of its own on a data slot of its own. One run may be given another number; jest's `--maxWorkers` is not read.

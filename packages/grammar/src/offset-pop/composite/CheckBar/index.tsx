@@ -21,12 +21,12 @@ export type CheckBarProps = NoChildren & {
 /**
  * COMPOSITE - `CheckBar` (Offset Pop): the one place of a question screen for its main action and its verdict, stuck to the bottom under the
  * thumb. A right answer has a wavy top edge, a wrong one a torn edge and the yellow ground, so the two read apart with no colour. The verdict
- * is a live region. Contract: A11Y-1 FEEDBACK-1.
+ * is a live region.
  */
 export const CheckBar = ({ status, actionLabel, title, message, onAction }: CheckBarProps) => {
     const isGraded = status === "right" || status === "wrong"
     return (
-        <div data-tier="composite" data-component="CheckBar" data-contract="A11Y-1 FEEDBACK-1" data-grammar-status={status} className="starci-offset-check-bar">
+        <div data-tier="composite" data-component="CheckBar" data-grammar-status={status} className="starci-offset-check-bar">
             <div className="starci-offset-check-bar-verdict" role="status">
                 {isGraded && title !== undefined ? <strong className="starci-offset-check-bar-title">{title}</strong> : null}
                 {isGraded && message !== undefined ? <span className="starci-offset-check-bar-message">{message}</span> : null}

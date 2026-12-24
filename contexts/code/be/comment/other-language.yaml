@@ -1,4 +1,3 @@
-code: BE-COMMENT-7
 ask: Where may a letter of another language stand in back-end code?
 answer: Only in the bundles `messages/<owner>.messages.ts` and in `src/tests/fixtures/i18n/`. Specs and other fixtures are source like any other.
 rows:

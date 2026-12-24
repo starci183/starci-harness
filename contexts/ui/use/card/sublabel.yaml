@@ -1,5 +1,4 @@
 ask: How are the groups inside one section named?
-code: LABEL-SUBLABEL-HIERARCHY
 answer: 'With a sublabel: `Section sublabel` or `SurfaceCard sublabel`, never one composed by hand. A section has exactly one label, its head, and no label stands
   inside a labelled section.'
 held: ['types: `sublabel` refuses `title` and `label`', starci-grammar/no-nested-label, story Surfaces/Label hierarchy]

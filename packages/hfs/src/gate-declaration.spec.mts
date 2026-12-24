@@ -1,6 +1,6 @@
 // proves: HFS_GATE_DECLARATION_INVALID
 // proves: HFS_GATE_DECLARATION_INVALID
-// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, PROJECT-LINT-4): the reader refuses hfs, secrets and db, an id that is
+// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): the reader refuses hfs, secrets and db, an id that is
 // no gate, a missing reason and a gate whose reader stays on; the one reader (activeProfile) folds the declaration into every gate's mode on every branch, the default branch
 // included; the managed hooks, the rendered CI and the release gate follow it, and every one reports an off gate as `off (declared: <reason>)`.
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';

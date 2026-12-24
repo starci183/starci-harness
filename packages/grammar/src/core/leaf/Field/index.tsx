@@ -107,7 +107,7 @@ export const FieldDescription = ({ children }: { readonly children?: ReactNode }
  * and is referenced by the control's `aria-describedby` only while the control is invalid.
  */
 export const FieldErrorText = ({ children }: { readonly children?: ReactNode }) => (
-    <HeroFieldError className="starci-core-field-error" data-grammar-field-error="true" data-contract="FEEDBACK-1">
+    <HeroFieldError className="starci-core-field-error" data-grammar-field-error="true">
         {(validation) => children ?? validation.validationErrors.join(" ")}
     </HeroFieldError>
 )
@@ -128,7 +128,7 @@ const INVALID_NOW = Object.freeze({
  */
 export const StaticFieldError = ({ id, children }: { readonly id: string, readonly children?: ReactNode }) => (
     <FieldErrorContext.Provider value={INVALID_NOW}>
-        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true" data-contract="FEEDBACK-1">{children}</HeroFieldError>
+        <HeroFieldError id={id} className="starci-core-field-error" data-grammar-field-error="true">{children}</HeroFieldError>
     </FieldErrorContext.Provider>
 )
 
@@ -198,7 +198,7 @@ export type FieldProps = NoChildren & FieldControlProps & {
     readonly id?: string
     /** Renders the control with the attributes that bind it to this field's label, guidance and error. */
     readonly control: (attributes: FieldControlAttributes) => ReactNode
-    /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control box painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control box painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
@@ -236,7 +236,6 @@ const FieldControl = ({
         <div
             data-tier="leaf"
             data-component="Field"
-            data-contract="A11Y-1 FEEDBACK-1"
             className="starci-core-field"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
         >
@@ -327,7 +326,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
 }
 
 /**
- * Loading view of a form control (knowledge STATE-8). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
+ * Loading view of a form control (contexts/ui/state/loading-and-failed.yaml). A loading control is `isLoading ? <FieldSkeletonScope … /> : <Control … />`: this draws HeroUI's own Skeleton as shipped,
  * in the field's anatomy, and nothing real. The label, the description and the control are each a Skeleton shape of about their size (a label line, a 40px field box,
  * a Switch track at its kind's size, a check box beside a line, choice rows, pills, marks, a slider track, a drop zone), with one fill, no border, no ring and no tone.
  * The parts keep the field's slots (`data-slot="label"`, `data-grammar-field-control`, `data-grammar-field-description`), so a form grid places them as it places a ready
@@ -350,7 +349,6 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
             data-grammar-skeleton="true"
             data-loading="true"
             data-row={isRow ? "true" : undefined}
-            data-contract="A11Y-1 STATE-8"
             aria-hidden={regionBusy ? "true" : undefined}
             {...(regionBusy ? {} : { "aria-busy": "true" })}
             inert

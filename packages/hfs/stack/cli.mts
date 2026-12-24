@@ -1,14 +1,14 @@
 // cli.mts - `starci app stack <action>` for the Swarm deploy tooling: flags, dry run versus --execute, dispatch, text and --json output.
 //   starci app stack <action> --env <env>/<stack> [the action's FLAGS]     (only the READ_ONLY actions default --env to the one prod unit, resolveUnit 'prod')
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
-// An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
+// An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; contexts/project/cutover/cutover-pending.yaml).
 // `cutover` (no --env) lists the units that declare one, for the plan job of a release run; red when a declaration is expired or not sound.
 // An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, preflight, seed, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/release/target/k3s-verbs.yaml); every other action refuses it.
-// Moving a stack to new runtime names (PROJECT-STACKS-18): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
+// Moving a stack to new runtime names (contexts/project/data/runtime-rename.yaml): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
 // A database login's password rotated on the server of a k3s environment, seen by no one: `rotate-login` (rotate-login.mts).
 // A declared one-shot command run in a k3s workload with a server-made password on stdin, returned only age-encrypted: `run-command` (run-command.mts).
-// A Postgres major upgrade (PROJECT-STACKS-19): `db-upgrade` (db-upgrade.mts; a docker-compose environment runs local-db-upgrade.mts).
-// (`starci app world <up|down|status>` is the test world's, dispatched by packages/hfs/src/main.mts; `stack status` below is the deploy's drift report.)
+// A Postgres major upgrade (contexts/project/data/postgres-major.yaml): `db-upgrade` (db-upgrade.mts; a docker-compose environment runs local-db-upgrade.mts).
+// (`starci test world <up|down|status>` is the test world's, dispatched by packages/hfs/src/main.mts; `stack status` below is the deploy's drift report.)
 // Every action module exports one async function (ctx, config, options) -> { ok, lines, data }; a refusal throws StackError.
 import path from 'node:path';
 import { stackContext } from './context.mjs';
@@ -317,7 +317,7 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
   const ctx = stackContext(io);
   try {
     const action = argv[0];
-    // An environment pending its cutover (PROJECT-STACKS-20) takes no deploy and no executed prepare, in any form, before anything else is read.
+    // An environment pending its cutover (contexts/project/cutover/cutover-pending.yaml) takes no deploy and no executed prepare, in any form, before anything else is read.
     refuseCutoverPending(ctx.cwd, action, argv.slice(1));
     if (isLocalOnly(action)) return await runLocal(ctx, action as string, argv.slice(1), io.localDeps);
     if (action === 'cutover') return await reportCutovers(ctx, argv.slice(1));

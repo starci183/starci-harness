@@ -1,4 +1,3 @@
-code: SHARED-TYPING-4
 ask: Which failures does typed linting refuse on both sides?
 answer: >-
   Every promise is awaited, returned or handled; no promise where a void callback is expected; a `switch` over a union

@@ -1,4 +1,4 @@
-/* PADDING-0: panel list boxes share the field and tabs edge; HeroUI owns list and item padding. */
+/* Panel list boxes share the field and tabs edge; HeroUI owns list and item padding. */
 @layer starci-grammar-common {
     .grammar-common-root .starci-core-list-box[data-grammar-list-inset="panel"] {
         inline-size: 100%;

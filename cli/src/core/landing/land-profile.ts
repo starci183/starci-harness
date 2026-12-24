@@ -27,7 +27,7 @@ export interface LandProfile {
     readonly gateLabel: string
 }
 
-/** The folder of an app's database migrations (the one its stack's migrate step applies and receipts): a landed lane is told the files it added there, and `dev sync` migrates when it moved. */
+/** The folder of an app's database migrations (the one its stack's migrate step applies and receipts): a landed lane is told the files it added there, and `lane pull` migrates when it moved. */
 export const MIGRATIONS_FOLDER = "db/migrations/"
 
 /** The app's own pinned CLI: an app is judged with the harness it pins. */
@@ -46,7 +46,7 @@ export const harnessProfile = (cliMain: string): LandProfile => ({
 
 /**
  * The profile a repository lands with: the one `flag` names (`--profile app|harness`), else the harness when `root` is the harness checkout (the
- * marker `release push` and `starci npm publish-local` read: cli/ and an hfs.json of kind runtime), else an app.
+ * marker `release promote` and `starci npm publish-local` read: cli/ and an hfs.json of kind runtime), else an app.
  */
 export const profileNameFor = (root: string, flag: string | undefined, isHarness: (root: string) => boolean = isHarnessCheckout): LandProfileName => {
     if (flag === "app" || flag === "harness") return flag

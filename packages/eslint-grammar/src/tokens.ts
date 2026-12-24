@@ -1,4 +1,4 @@
-/** StarCi scale and theme-token choices; ownership follows FE-RULE-OWNERSHIP. */
+/** StarCi scale and theme-token choices; ownership follows contexts/code/fe/ownership/placement.yaml. */
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Rule } from "eslint"

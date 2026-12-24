@@ -13,7 +13,7 @@ export type BreadcrumbItem = {
     readonly href?: string
     readonly leading?: ReactNode
     /**
-     * A data-driven crumb (usually the current page) whose label is not known yet (knowledge STATE-8): it draws a short
+     * A data-driven crumb (usually the current page) whose label is not known yet (contexts/ui/state/loading-and-failed.yaml): it draws a short
      * Skeleton text line in place of `label` and `leading`, `aria-hidden`, and carries no link. The other crumbs stay real.
      */
     readonly isLoading?: true
@@ -48,14 +48,12 @@ const phoneCrumb = (index: number, count: number, isLong: boolean): "parent" | "
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
  * keeps one line: on a phone a long trail folds every ancestor before the parent into "…", the parent stays whole and the current page is cut with an ellipsis.
- * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProps) => (
     <nav
         aria-label={label}
         className="starci-core-breadcrumbs"
         data-component="Breadcrumbs"
-        data-contract="LAYOUT-3 OVERFLOW-3"
         data-tier="composite"
     >
         <HeroBreadcrumbs
@@ -71,7 +69,6 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
                         key={item.id}
                         id={item.id}
                         className="starci-core-breadcrumb"
-                        data-contract="ACTION-3"
                         {...(item.href === undefined || isCurrent ? {} : { href: item.href })}
                     >
                         {item.isLoading === true ? (
@@ -88,7 +85,7 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
                                 data-grammar-current={isCurrent ? "true" : "false"}
                                 data-grammar-crumb={crumb}
                             >
-                                {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-breadcrumb-leading" data-contract="A11Y-2">{item.leading}</span>}
+                                {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-breadcrumb-leading">{item.leading}</span>}
                                 {crumb === "folded" ? <span className="starci-core-breadcrumb-text">{item.label}</span> : item.label}
                             </span>
                         )}
@@ -104,6 +101,5 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
  * keeps one line: on a phone a long trail folds every ancestor before the parent into "…", the parent stays whole and the current page is cut with an ellipsis.
- * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 export const Breadcrumbs = withRegionInert(BreadcrumbsInner)

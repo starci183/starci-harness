@@ -1,4 +1,3 @@
-code: BE-NAMING-1
 ask: How is a back-end file named?
 answer: "`<kebab-name>.<role>.ts`, with a role of the closed list `ruleParams.be.suffixes`; those of `ruleParams.be.bannedSuffixes` (`repository`,
   `use-case`, `util`, `helper`, `types`, `constants`, `dto`) do not exist."

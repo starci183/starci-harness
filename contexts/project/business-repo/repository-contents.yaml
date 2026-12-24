@@ -6,4 +6,3 @@ rows:
   - { when: "the reference data of a new environment", then: "the repository `<project>-seed-standard`, named by `data.sets` of the stack declaration (`project/data/seed-copies`), judged by the data rules R400 to R435" }
 why: A business that writes its package in its own repository and deploys it with `nivoos package deploy` runs.
 held: [R436]
-code: PROJECT-BUSINESS-1

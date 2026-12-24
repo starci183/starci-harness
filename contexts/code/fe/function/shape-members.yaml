@@ -1,4 +1,3 @@
-code: FE-FUNCTION-7
 ask: What does each member of a unit's shape need?
 answer: >-
   A line in the inventory the type comes from (`export const X_SHAPES = [...] as const`, `type XShape = (typeof

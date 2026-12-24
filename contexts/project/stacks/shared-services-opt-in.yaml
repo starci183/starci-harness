@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-21
 ask: May an app unit run its own copy of a server's shared service?
 answer: >-
   No: a Swarm unit calling one (the embeddings server) declares `services` and the server's one stack serves it (`machine/shared-services/opt-in`).

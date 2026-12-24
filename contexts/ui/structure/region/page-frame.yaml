@@ -1,5 +1,4 @@
 ask: Is a page a report, a workspace or a document?
-code: LAYOUT-5
 rows:
 - when: it has a selection column that stays, or a chat or an editor of full height
   then: 'a workspace: `chrome="panes"`, or `"bleed"` for the one chat or editor'

@@ -1,4 +1,3 @@
-code: BE-AI-6
 ask: How does the agent runtime act on the app?
 answer: Only through the tools of the one MCP gateway. It authenticates the agent, applies the same rights as every door, runs the app's use case and
   writes the audit row. The runtime calls models through the ai-router gateway with `STARCI_AI_KEY` and holds no database credential. The app neither

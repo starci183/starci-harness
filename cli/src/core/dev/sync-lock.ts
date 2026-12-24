@@ -17,7 +17,7 @@ export const syncLockFile = (checkout: string, base: string = tmpdir()): string 
 
 /**
  * Runs `work` while this process alone holds the checkout's sync lock. A second sync of the same checkout waits for the first (both would
- * rewrite node_modules); the lock of a process that is gone is reclaimed; a wait past `waitMs` refuses DEV_SYNC_BUSY. Syncs of different
+ * rewrite node_modules); the lock of a process that is gone is reclaimed; a wait past `waitMs` refuses LANE_PULL_BUSY. Syncs of different
  * checkouts never wait for each other.
  */
 export const withSyncLock = async <T>(file: string, say: (line: string) => void, work: () => Promise<T>, pause: (ms: number) => Promise<void>, waitMs: number = SYNC_LOCK_WAIT_MS): Promise<T> => {
@@ -40,8 +40,8 @@ export const withSyncLock = async <T>(file: string, say: (line: string) => void,
             }
             continue
         }
-        if (Date.now() - started > waitMs) throw new Refusal("DEV_SYNC_BUSY", `another dev sync of this checkout still runs (${held.trim()}); nothing was moved. Run it again when that one ends`)
-        if (!told) say(`another dev sync of this checkout runs (${held.trim()}): waiting for it to end`)
+        if (Date.now() - started > waitMs) throw new Refusal("LANE_PULL_BUSY", `another lane pull of this checkout still runs (${held.trim()}); nothing was moved. Run it again when that one ends`)
+        if (!told) say(`another lane pull of this checkout runs (${held.trim()}): waiting for it to end`)
         told = true
         await pause(2000)
     }

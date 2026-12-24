@@ -1,4 +1,3 @@
-code: FE-BOUNDARY-4
 ask: How does the front end write a cookie?
 answer: >-
   With one `as const` options constant of the owning module that states the attributes of `code/be/api-auth/cookie`, `secure` read from

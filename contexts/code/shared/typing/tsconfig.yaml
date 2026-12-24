@@ -1,4 +1,3 @@
-code: SHARED-TYPING-1
 ask: What does an app's `tsconfig.json` set?
 answer: >-
   It extends a preset of `@starci/tsconfig` (`be.json` back end, `next.json` front-end app or package, the `build.json`

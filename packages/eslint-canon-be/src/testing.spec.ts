@@ -87,7 +87,7 @@ test("R47: only a service is unit-tested, its spec sits beside it, and there are
       { filename: at("src/modules/domain/order/covered.service.ts"), code: "export class CoveredService {}" },
       // the real spec beside its real service
       { filename: at("src/modules/domain/order/covered.service.spec.ts"), code: "export {}" },
-      // a spec over its line budget splits by facet: <name>.<role>.<facet>.spec.ts beside the main spec and the subject (BE-TEST-1)
+      // a spec over its line budget splits by facet: <name>.<role>.<facet>.spec.ts beside the main spec and the subject (contexts/code/be/test/place.yaml)
       { filename: at("src/modules/domain/order/covered.service.refunds.spec.ts"), code: "export {}" },
       // a cli command of the cli feature root is a unit-tested role (ruleParams.be.unitRoles): its spec sits beside it, and the spec beside its command
       { filename: at("src/features/cli/migrate/subs/run.cli.ts"), code: "export class RunCli {}" },

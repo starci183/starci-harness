@@ -44,7 +44,7 @@ export type ColorPickerProps = NoChildren & FieldControlProps & {
     readonly openLabel?: string
     /** The accessible name of the preset list. Defaults to the open label. */
     readonly presetsLabel?: string
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept. */
+    /** Unresolved (contexts/ui/state/loading-and-failed.yaml): the ready anatomy as geometry, inert and `aria-busy`, label and description kept. */
     readonly isLoading?: boolean
 }
 
@@ -98,7 +98,6 @@ const ColorPickerControl = ({
             <HeroColorField
                 data-tier="branch"
                 data-component="ColorPicker"
-                data-contract="A11Y-1 FEEDBACK-1 STATE-1"
                 className="starci-core-field starci-core-color-field"
                 fullWidth
                 {...vendorFieldProps(field)}
@@ -121,7 +120,7 @@ const ColorPickerControl = ({
                 <FieldDescription>{field.description}</FieldDescription>
                 <FieldErrorText>{field.errorMessage}</FieldErrorText>
             </HeroColorField>
-            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" data-contract="LAYOUT-4 FOCUS-3" {...portalProps}>
+            <HeroColorPicker.Popover className="starci-core-color-popover" data-grammar-popover="ColorPicker" {...portalProps}>
                 <HeroColorArea className="starci-core-color-area" colorSpace="hsb" xChannel="saturation" yChannel="brightness">
                     <HeroColorArea.Thumb />
                 </HeroColorArea>
@@ -148,7 +147,7 @@ const ColorPickerControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
  * `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) => isLoading

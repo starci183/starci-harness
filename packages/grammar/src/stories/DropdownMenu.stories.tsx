@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as G from '../common/index.js';
-import { TablerCopy, TablerEye, TablerFolder, TablerPencil, TablerTrash } from '../core/leaf/Icon/tabler.js';
+import { HeroDocumentDuplicate, HeroEye, HeroFolder, HeroPencil, HeroTrash } from '../core/leaf/Icon/heroicons.js';
 import { noop } from './fixtures.js';
 
 /**
@@ -28,12 +28,12 @@ export const SectionsSwitchesAndDanger: Story = {
         id: 'actions',
         label: 'Thao tác ghi chú',
         items: [
-          { id: 'rename', label: 'Đổi tên', description: 'Cập nhật tiêu đề hiển thị trong cây tệp', iconSource: TablerPencil, shortcut: ['F2'] },
-          { id: 'copy-link', label: 'Sao chép liên kết', iconSource: TablerCopy, shortcut: ['ctrl', 'C'], badge: 2 },
+          { id: 'rename', label: 'Đổi tên', description: 'Cập nhật tiêu đề hiển thị trong cây tệp', iconSource: HeroPencil, shortcut: ['F2'] },
+          { id: 'copy-link', label: 'Sao chép liên kết', iconSource: HeroDocumentDuplicate, shortcut: ['ctrl', 'C'], badge: 2 },
           {
             id: 'move',
             label: 'Chuyển thư mục',
-            iconSource: TablerFolder,
+            iconSource: HeroFolder,
             submenu: [
               { id: 'move-services', label: 'Dịch vụ' },
               { id: 'move-customers', label: 'Khách hàng' },
@@ -47,7 +47,7 @@ export const SectionsSwitchesAndDanger: Story = {
         id: 'archived',
         label: 'Hiện mục đã lưu trữ',
         description: 'Bao gồm các ghi chú đã ngừng áp dụng',
-        iconSource: TablerEye,
+        iconSource: HeroEye,
         isSelected: showArchived,
         onChange: setShowArchived,
       },
@@ -65,7 +65,7 @@ export const SectionsSwitchesAndDanger: Story = {
         kind: 'section',
         id: 'danger',
         items: [
-          { id: 'delete', label: 'Xoá ghi chú', iconSource: TablerTrash, tone: 'danger' },
+          { id: 'delete', label: 'Xoá ghi chú', iconSource: HeroTrash, tone: 'danger' },
         ],
       },
     ];
@@ -92,9 +92,9 @@ export const OpenByDefault: Story = {
         defaultOpen
         trigger={<G.Button variant="border">Mở sẵn</G.Button>}
         entries={[
-          { id: 'edit', label: 'Chỉnh sửa', iconSource: TablerPencil, onAction: noop },
-          { id: 'copy', label: 'Nhân bản', iconSource: TablerCopy, onAction: noop },
-          { id: 'delete', label: 'Xoá bỏ', iconSource: TablerTrash, tone: 'danger', onAction: noop },
+          { id: 'edit', label: 'Chỉnh sửa', iconSource: HeroPencil, onAction: noop },
+          { id: 'copy', label: 'Nhân bản', iconSource: HeroDocumentDuplicate, onAction: noop },
+          { id: 'delete', label: 'Xoá bỏ', iconSource: HeroTrash, tone: 'danger', onAction: noop },
         ]}
       />
     </div>

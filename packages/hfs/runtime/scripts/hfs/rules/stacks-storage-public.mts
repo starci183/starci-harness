@@ -36,7 +36,7 @@ export function storagePublicFindings(doc: Parsed): Finding[] {
     for (const store of stores) {
       if (store.console === undefined) continue;
       for (const entry of routes.filter((candidate) => candidate.port === store.console)) {
-        findings.push(found('STORAGE_PUBLIC_ROUTE_CONSOLE', STACK_FILE, `environments.${env}.local.tunnel.routes.${entry.name}: the route ${entry.name} reaches the admin console of ${store.name}: publish the S3 API port only (PROJECT-STACKS-15)`, { environment: env, service: store.name }));
+        findings.push(found('STORAGE_PUBLIC_ROUTE_CONSOLE', STACK_FILE, `environments.${env}.local.tunnel.routes.${entry.name}: the route ${entry.name} reaches the admin console of ${store.name}: publish the S3 API port only (contexts/project/ingress/object-store-route.yaml)`, { environment: env, service: store.name }));
       }
     }
   }

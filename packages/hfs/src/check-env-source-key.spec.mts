@@ -176,13 +176,12 @@ test('local tolerates exactly the listed local findings, prod blocks them, and a
 test('the managed hook, the CI templates and the release gate judge as prod', () => {
   const templates = new URL('../templates/app/', import.meta.url);
   const read = (file: string): string => fs.readFileSync(new URL(file, templates), 'utf8');
-  assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full --push-refs "\$refs"$/mu);
-  assert.match(read('hooks/husky/pre-push'), /^ {2}node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu, 'the fast level of a landing on dev judges as prod too');
+  assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --push-refs "\$refs"$/mu);
   for (const flavour of ['ci-workflows']) {
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);
     assert.match(verify, /starci app check --env prod --fresh \$\{\{ matrix\.args \}\} --verdict /mu, 'every shard of the verify judges as prod');
     const ci = read(`${flavour}/github/workflows/ci.yml`);
-    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, PROJECT-LINT-4): the placeholder stands for a command that judges as prod.
+    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, contexts/lane/lint/gate-off.yaml): the placeholder stands for a command that judges as prod.
     const rendered = ciWorkflowCommands({ files: [], read: () => { throw Object.assign(new Error('absent'), { code: 'ENOENT' }); } });
     const runs = ci.split('\n').filter((line) => /starci app check\b/u.test(line) && !line.trimStart().startsWith('#'));
     assert.ok(runs.length > 0 || ci.includes('{{ciFormatRun}}'));

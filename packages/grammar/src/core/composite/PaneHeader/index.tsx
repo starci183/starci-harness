@@ -13,7 +13,7 @@ import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
-import { TablerArrowLeft } from "../../leaf/Icon/tabler.js"
+import { HeroArrowLeft } from "../../leaf/Icon/heroicons.js"
 
 /** One secondary command of a head (0.64.66): a text command, drawn as a `border` Button in a wide head and as a row of the "..." menu in a narrow one. */
 export type PaneHeaderSecondary = {
@@ -66,7 +66,7 @@ export type PaneHeaderProps = NoChildren & {
      * after `actions`, for a side pane that opens beside the page and goes away.
      */
     readonly close?: { readonly label: string; readonly onPress: () => void }
-    /** The subject is unresolved (STATE-8): `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
+    /** The subject is unresolved (contexts/ui/state/loading-and-failed.yaml): `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
     readonly isLoading?: boolean
 }
 
@@ -108,18 +108,17 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
         <div
             data-tier="composite"
             data-component="PaneHeader"
-            data-contract="GAP-3"
             className="starci-core-pane-header"
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}
         >
             {back === undefined ? null : (
                 <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
-                    <IconButton variant="border" source={TablerArrowLeft} label={back.label} onPress={back.onPress} />
+                    <IconButton variant="border" source={HeroArrowLeft} label={back.label} onPress={back.onPress} />
                 </span>
             )}
             {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}
-            <div className="starci-core-pane-header-copy" data-contract="GAP-1">
-                <div className="starci-core-pane-header-title-line" data-contract="GAP-2">
+            <div className="starci-core-pane-header-copy">
+                <div className="starci-core-pane-header-title-line">
                     <div className="starci-core-pane-header-title">
                         <PaneHostContext.Provider value="pane-header">
                             <Heading level={headingLevel} isLoading={isLoading}>{title}</Heading>
@@ -132,10 +131,10 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
                         <Text role="caption" isLoading={isLoading}>{description}</Text>
                     </PaneHostContext.Provider>
                 )}
-                {meta === undefined ? null : <div className="starci-core-pane-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
+                {meta === undefined ? null : <div className="starci-core-pane-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
             </div>
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
-                <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>
+                <span className="starci-core-pane-header-actions" aria-hidden={isLoading || undefined}>
                     {secondaryControls === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{secondaryControls}</SkeletonPlaceholder> : secondaryControls}
                     {actions === undefined ? null : (
                         <span className="starci-core-pane-header-primary">{isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}</span>

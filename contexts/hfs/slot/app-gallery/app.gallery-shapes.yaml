@@ -2,7 +2,7 @@ ask: What does slot app.gallery-shapes hold?
 data:
   order: 400
   profiles: [app]
-  # The gallery by shape (contexts/project/gallery.md PROJECT-GALLERY-11): what each block, page, layout and overlay is made of, one record per thing.
+  # The gallery by shape (contexts/project/gallery.md `media/shape/what-is`): what each block, page, layout and overlay is made of, one record per thing.
   path: "gallery/shapes/**/shape.yaml"
   presence: optional
   tracked: tracked

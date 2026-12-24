@@ -84,7 +84,7 @@
     }
     .starci-core-choice-card-cell[data-col="1"] { border-inline-start: var(--grammar-separator-edge) !important;
     }
-    .starci-core-choice-card-cell[data-destructive="true"] { color: var(--danger-soft-foreground) !important;
+    .starci-core-choice-card-cell[data-destructive="true"] { color: var(--danger) !important;
     }
     .starci-core-choice-card-cell[data-other="true"] { color: var(--muted) !important;
     }

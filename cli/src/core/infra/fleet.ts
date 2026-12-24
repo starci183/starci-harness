@@ -10,6 +10,7 @@ import { requireKey, SERVER_KEYS } from "./sealed.js"
 import type { SealedStore } from "./sealed.js"
 import { openSession } from "./ssh.js"
 import type { SshSession, SshTarget } from "./ssh.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /** The user's own known_hosts (`~/.ssh/known_hosts`), which pins a settings.yaml machine's host keys; refused when absent. */
 export const userKnownHosts = (): string => {
@@ -42,7 +43,7 @@ export const loginOf = (server: ManagedServer, store: SealedStore, as?: string, 
         if (login.some((value) => value.trim() === ""))
             throw new Refusal(
                 "VPS_LOGIN_MISSING",
-                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into .config/vps/servers/ (or set STARCI_CONFIG_DIR), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
+                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into .config/vps/servers/ (or set STARCI_CONFIG_DIR), or name its private key file with \`${machineSettingCall(server.id, "sshKey", "<path>")}\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
             )
     }
     const sealed = store.open(server.sealedFile)

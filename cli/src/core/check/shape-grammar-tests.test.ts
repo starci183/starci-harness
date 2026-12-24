@@ -1,5 +1,5 @@
 // The Grammar carries no tests (contexts/ui/judge/grammar-no-tests.yaml).
-// The harness shape's gate slot `never.grammar-tests` (contexts/hfs/harness.yaml) holds the rule, and CI's
+// The harness shape's gate slot `never.grammar-tests` (contexts/hfs/harness-slot/never.grammar-tests.yaml) holds the rule, and CI's
 // `check shape` row runs it. These specs read the real manifest, so a slot loosened or given an exception turns them red.
 // They belong to the harness's own suite, never to the Grammar's. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"

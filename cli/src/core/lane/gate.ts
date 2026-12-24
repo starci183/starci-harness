@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { blockingFindings, isOutOfMemory, lanesDir } from "../landing/lane-state.js"
 import type { LaneFinding } from "../landing/lane-state.js"
@@ -141,7 +141,7 @@ const keepOutput = async (root: string, run: Pick<ToolRun, "stdout" | "stderr">)
 const gateLines = (data: LaneGate): string[] => [
     `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
     ...data.findings.slice(0, 20).flatMap((finding) => findingLines(finding)),
-    ...(data.landed === null ? [] : [`landed on ${data.landed.into} as ${data.landed.sha.slice(0, 10)}${data.landed.rechecked ? ` (re-checked: ${data.landed.into} had moved)` : ""}${data.landed.publishNote === undefined ? "" : `; ${data.landed.publishNote}`}; dev sync ${data.landed.syncs.length === 0 ? "not requested" : `marked for ${data.landed.syncs.join(", ")}`}`]),
+    ...(data.landed === null ? [] : [`landed on ${data.landed.into} as ${data.landed.sha.slice(0, 10)}${data.landed.rechecked ? ` (re-checked: ${data.landed.into} had moved)` : ""}${data.landed.publishNote === undefined ? "" : `; ${data.landed.publishNote}`}; lane pull ${data.landed.syncs.length === 0 ? "not requested" : `marked for ${data.landed.syncs.join(", ")}`}`]),
     ...(data.cleanup === null ? [] : [data.cleanup.line, ...describeSweep(data.cleanup.earlier)]),
     ...(data.timings.length === 0 ? [] : [`timings: ${data.timings.map((each) => `${each.phase} ${String(each.seconds)}s`).join(", ")}${data.installSource === "none" ? "" : ` (node_modules: ${data.installSource})`}`]),
 ]
@@ -230,18 +230,18 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
  */
 export const laneGateVerb = defineVerb({
     path: ["lane", "gate"],
-    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
     effect: "remote",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-gate",
     flags: {
         lane: { kind: "string", summary: "the lane name (default: STARCI_LANE, else the branch lane/<lane>)", positional: true },
         ref: { kind: "string", summary: "the ref merged before the gate (default: origin/<the land branch>, origin/dev unless the repository lands into an integration branch)" },
-        into: { kind: "string", summary: "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no dev sync and publishes no harness dev line; dev takes it with starci dev promote" },
+        into: { kind: "string", summary: "the branch to merge and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev): an integration branch (dev2) lands under its own lock, marks no lane pull and publishes no harness dev line; dev takes it with starci lane promote" },
         "skip-merge": { kind: "boolean", summary: "gate the tree as it is, merging nothing" },
         install: { kind: "boolean", summary: "run npm ci whatever the merge changed" },
         push: { kind: "boolean", summary: "instead of the check, app push origin HEAD:<branch>: it runs the check, commits the cache records and pushes once" },
-        land: { kind: "boolean", summary: "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the dev sync follows" },
+        land: { kind: "boolean", summary: "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows" },
         keep: { kind: "boolean", summary: "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)" },
         wait: { kind: "string", summary: "seconds to wait for a lock another process holds before LOCK_BUSY (default: until it is free)" },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml)" },
@@ -274,7 +274,7 @@ export const laneGateVerb = defineVerb({
         if (cancelled !== undefined) say(`superseded by ${head.slice(0, 10)}: cancelled the running gate of ${lane} (pid ${String(cancelled)})`)
         // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/lane/branch/integration-branch.yaml).
         const into = landInto(flags.into, await mainCheckout(root))
-        if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci dev promote`)
+        if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci lane promote`)
         const ref = flags.ref ?? `origin/${into}`
         const appGate = flags.push ? "app push" : "app check"
         const gate = profileName === "harness" ? "check" : appGate

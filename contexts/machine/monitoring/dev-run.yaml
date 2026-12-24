@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-4
 ask: How does the monitoring stack run on the dev machine?
 answer: >-
   The machine `local` runs the default components, brought up as `monitor.prometheus`, on its own swarm (`docker swarm init` first; the scripts run

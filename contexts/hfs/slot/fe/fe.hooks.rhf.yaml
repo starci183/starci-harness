@@ -2,7 +2,7 @@ ask: What does slot fe.hooks.rhf hold?
 data:
   order: 1750
   profiles: [fe]
-  # The forms (fe-stack forms, FE-FORM): react-hook-form with the zod resolver; the schema carries next-intl messages and the
+  # The forms (fe-stack forms, `code/fe/form/form-hook`): react-hook-form with the zod resolver; the schema carries next-intl messages and the
   # submit runs an SWR mutation through modules/toast.
   path: "apps/<app>/src/hooks/rhf/"
   presence: optional

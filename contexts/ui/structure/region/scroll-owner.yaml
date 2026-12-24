@@ -1,5 +1,4 @@
 ask: How many things scroll on a page?
-code: LAYOUT-3
 answer: One named owner for each axis; a scroller inside another differs in axis or in task. Content wider than its column has one horizontal scroll region, and the
   page never scrolls sideways.
 held: [review]

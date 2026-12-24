@@ -4,4 +4,3 @@ answer: >-
   number, each a folder `docs/<site>/` of the root declared in `hfs.json`, built with one of two stacks and written in two languages. Rule R452
   holds the tree (`runtime/scripts/hfs/docs-sites.mts` holds the shapes).
 held: [R452]
-code: PROJECT-DOCS-1

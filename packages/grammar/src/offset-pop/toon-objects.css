@@ -342,7 +342,7 @@
         justify-content: center;
     }
 
-    /* ---------------------------------------------------------------- toast: a speech bubble whose tail points to where it came from */
+    /* ---------------------------------------------------------------- toast: a speech bubble whose tail stands at one fixed place, toward the end */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast {
         position: relative;
         margin-block-end: var(--grammar-row-gap);
@@ -576,8 +576,9 @@
         background: transparent !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: IconTile */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice:not([data-grammar-empty-kind="all-clear"]) > .starci-core-icon-tile {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile:is([data-grammar-slot="empty-mark"], [data-grammar-slot="error-mark"])[data-grammar-slot] {
         width: 6rem !important;
         height: 6rem !important;
         border: var(--offset-pop-outline-width) dashed var(--muted) !important;
@@ -585,7 +586,7 @@
         color: var(--foreground) !important;
         background: transparent !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-error] > .starci-core-icon-tile {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-slot="error-mark"][data-grammar-slot] {
         border: 0 !important;
         animation: offset-pop-wobble var(--offset-pop-act) var(--offset-pop-ease-pop) 1;
     }
@@ -750,7 +751,7 @@
         background: transparent !important;
         color: var(--foreground) !important;
     }
-    /* Pink is never text: what Common writes in the bare accent reads its text-safe pair. */
+    /* Words off a tint read the tone's own colour. */
     /* @grammar-owner: Calendar, Clause, SidePanel, MessageStatus, Button, IconButton, SiteHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(
         .starci-core-calendar-day-label[data-grammar-calendar-day-today="true"],
@@ -762,11 +763,11 @@
         .starci-core-site-header-entry[data-grammar-current="true"],
         .starci-core-site-header-entry[data-grammar-current="true"] > a
     ) {
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
     /* @grammar-owner: FunnelChart */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-step[data-grammar-drop="largest"] {
-        color: var(--offset-pop-error) !important;
+        color: var(--danger) !important;
     }
     /* @grammar-owner: VaultFrame */
     /* The rail, the head and the status bar are the frame's edges; the lines between its panes stay 1px. */

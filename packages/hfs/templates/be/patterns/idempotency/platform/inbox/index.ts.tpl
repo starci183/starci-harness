@@ -1,4 +1,4 @@
-export { inboxEntities, inboxMigrations } from "./persistence/connection"
+export { inboxEntities } from "./persistence/connection"
 export { INBOX, InjectInbox } from "./inbox.decorators"
 export { Effectful } from "./effectful.decorators"
 export { InboxModule } from "./inbox.module"

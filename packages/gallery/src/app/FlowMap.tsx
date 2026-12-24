@@ -4,7 +4,7 @@ import { cap } from "./cap.ts"
 import type { Labels } from "../labels.ts"
 import type { Model } from "../model.ts"
 
-/** The flow map (PROJECT-GALLERY-3): each named flow as its screens in order, then every link of every links.json as an edge. Each step opens its screen. */
+/** The flow map (contexts/media/gallery/links-and-flows.yaml): each named flow as its screens in order, then every link of every links.json as an edge. Each step opens its screen. */
 export function FlowMap({ model, labels, onOpen }: { readonly model: Model; readonly labels: Labels; readonly onOpen: (id: string) => void }): ReactElement {
     const edges = Object.values(model.screens).flatMap((screen) => screen.links.map((link) => [screen.id, link.to] as const))
     if (model.flows.length === 0 && edges.length === 0) return <Text tone="muted">{labels.noFlows}</Text>

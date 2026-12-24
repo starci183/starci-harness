@@ -1,4 +1,3 @@
-code: BE-COMMENT-1
 ask: Where does the docblock of a decorated class stand?
 rows:
   - { when: a class, then: between its decorators and `export class` }

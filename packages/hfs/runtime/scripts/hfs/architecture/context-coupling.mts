@@ -1,34 +1,28 @@
 import path from 'node:path';
-import type { CallExpression, Decorator, Expression, Identifier, Node, PropertyAccessExpression, StringLiteralLike, TemplateExpression, TypeChecker } from 'typescript';
-import type { TypeScriptApi } from './config.mjs';
+import type { CallExpression, Decorator, Expression, Identifier, Node, PropertyAccessExpression, TypeChecker } from 'typescript';
 import type { ArchitectureViolation, CheckInput, GraphFile, HfsGraph } from './hfs-graph.mjs';
 import type { ContextModel } from './context-map.mjs';
-import type { TableDeclaration } from './sql-owner.mjs';
 import type { ImportBinding, MachineKit } from './machine-ast.mjs';
 import { contextModelOf } from './context-map.mjs';
 import { machineKit } from './machine-ast.mjs';
-import { entitiesOf } from './sql-owner.mjs';
 
 /**
  * R175 `context-coupling` (BE_CONTEXT_COUPLING). Bounded contexts are coupled by events only, never by their schema or their code:
  *   - an entity relation (`OneToOne`, `OneToMany`, `ManyToOne`, `ManyToMany` imported from typeorm) whose target class is an entity of a capability
  *     of another context is refused;
- *   - a migration foreign key (`REFERENCES <table>` in a string of a migration file) onto a table whose entity belongs to another context is refused;
  *   - a domain or projection file imports no file of a capability of another context (its entities, services or SQL).
- * A capability's context is the database its entity lists are registered on (context-map.mts). A file or table with no proven context
- * (a platform capability, a capability registered nowhere) is never judged, and the table of a foreign key is looked up through the entities the
- * program declares, never guessed from a name.
+ * A capability's context is the database its entity lists are registered on (context-map.mts). A file with no proven context
+ * (a platform capability, a capability registered nowhere) is never judged. A foreign key across databases is refused in the SQL migration
+ * itself (R459 DB_CROSS_SCHEMA_REFERENCE).
  */
 export const CONTEXT_COUPLING_RULE_IDS = ['BE_CONTEXT_COUPLING'];
 
 const RULE = 'BE_CONTEXT_COUPLING';
 const TYPEORM = 'typeorm';
 const RELATIONS = new Set(['OneToOne', 'OneToMany', 'ManyToOne', 'ManyToMany']);
-// The table identifier after the SQL keyword REFERENCES, optionally schema-qualified and quoted.
-const REFERENCES = /\bREFERENCES\s+(?:"?\w+"?\s*\.\s*)?"?(\w+)"?/giu;
 
 /** The tallies the coverage line reports. */
-interface CouplingCounts { relations: number; foreignKeys: number; imports: number }
+interface CouplingCounts { relations: number; imports: number }
 
 /** Reports one finding once per key. */
 type Once = (key: string, violation: { message: string; [extra: string]: unknown }) => void;
@@ -37,7 +31,6 @@ type Once = (key: string, violation: { message: string; [extra: string]: unknown
 interface CouplingScan {
   kit: MachineKit;
   model: ContextModel;
-  tables: Map<string, TableDeclaration>;
   counts: CouplingCounts;
   covered: Set<string>;
   once: Once;
@@ -90,42 +83,23 @@ const checkRelations = (scan: CouplingScan, file: GraphFile, ownContext: string)
   });
 };
 
-const stringText = (ts: TypeScriptApi, node: StringLiteralLike | TemplateExpression): string => (ts.isTemplateExpression(node) ? node.head.text + node.templateSpans.map((span) => ` ${span.literal.text}`).join('') : node.text);
-
-const checkForeignKeys = (scan: CouplingScan, file: GraphFile, ownContext: string) => {
-  const { kit, model, tables, counts, once } = scan;
-  const { ts } = kit;
-  kit.walk(file.sourceFile, (node: Node) => {
-    if (!(ts.isStringLiteralLike(node) || ts.isTemplateExpression(node))) return;
-    for (const match of stringText(ts, node).matchAll(REFERENCES)) {
-      counts.foreignKeys += 1;
-      const entity = tables.get((match[1] as string).toLowerCase());
-      const targetContext = entity?.owner ? model.contextOfCapability(entity.owner) : null;
-      if (!entity || !targetContext || targetContext === ownContext) continue;
-      once(`${file.rel}|${node.getStart()}|${match[1]}`, { ...kit.at(file.rel, file.sourceFile, node), message: `A foreign key in ${file.rel} references table ${entity.table} of ${entity.owner} (context ${targetContext}), but this migration belongs to context ${ownContext}; a foreign key never crosses a context. Keep the id as a plain column and validate it through the other context's API or a local copy fed by its events.`, context: ownContext, targetContext, table: entity.table });
-    }
-  });
-};
-
 const checkPersistenceFile = (scan: CouplingScan, file: GraphFile) => {
   if (file.slot !== 'be.persistence' || !file.owner) return;
   const ownContext = scan.model.contextOfCapability(file.owner.root);
   if (!ownContext) return;
   if (path.posix.basename(file.rel).endsWith('.entity.ts')) checkRelations(scan, file, ownContext);
-  if (file.rel.slice(file.owner.root.length + 1).startsWith('persistence/migrations/')) checkForeignKeys(scan, file, ownContext);
 };
 
 export function checkContextCoupling(input: CheckInput) {
   const { graph } = input;
   const kit = machineKit(input);
   const model = contextModelOf(kit, graph);
-  const { tables } = entitiesOf(kit, graph);
   const violations: ArchitectureViolation[] = [];
   const seen = new Set<string>();
   const once: Once = (key, violation) => { if (!seen.has(key)) { seen.add(key); violations.push({ ruleId: RULE, ...violation }); } };
-  const counts: CouplingCounts = { relations: 0, foreignKeys: 0, imports: 0 };
+  const counts: CouplingCounts = { relations: 0, imports: 0 };
   const covered = new Set<string>(); // `${fromRel}|${targetRoot}` pairs a relation already reported, so the import edge is not a second finding
-  const scan: CouplingScan = { kit, model, tables, counts, covered, once };
+  const scan: CouplingScan = { kit, model, counts, covered, once };
 
   for (const file of graph.files.values()) checkPersistenceFile(scan, file);
 

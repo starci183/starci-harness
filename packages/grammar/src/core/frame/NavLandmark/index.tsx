@@ -28,7 +28,6 @@ export const NavLandmark = (props: NavLandmarkProps) => {
             aria-label={label}
             className={"starci-core-nav-landmark"}
             data-component="NavLandmark"
-            data-contract={layout === "bar" ? "GAP-4" : "GAP-1"}
             data-grammar-nav-layout={layout}
             data-tier="frame"
         >

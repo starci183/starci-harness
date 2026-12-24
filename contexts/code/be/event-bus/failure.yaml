@@ -1,11 +1,9 @@
 ask: What happens to an event its consumer cannot handle?
+answer: It is delivered again, without a limit. `@starci/bus` counts no tries and keeps no dead letters.
 rows:
-  - when: it was delivered more than `maxDeliveries` times (5 when nothing is said), or its envelope or dedupe key is malformed
-    then: the dead letters of that consumer, as below
-  - { when: the failure is transient, then: the event stays and is delivered again }
-  - { when: any other failure, then: "the dead letters of that consumer, with its class, a log line and one item for a person" }
-  - when: a person has mended it
-    then: read with `eventBus.deadLetters(queue, limit)`, hand back with `eventBus.requeue(queue, id)`, from a cli command or the page of stopped work
-why: Kept for each consumer, a poisoned event blocks no other one.
-held: [ "review: `@starci/bus` does it; the budget of tries fits what the consumer does outside" ]
-see: [ code/be/resilience/failure-class, code/be/jobs/person-item ]
+  - when: the consumer can never handle it, as when its payload does not parse
+    then: the consumer calls `delivery.nack(false)`, which drops the event for good, and logs its id, its topic and the cause
+  - { when: any other failure, then: "the consumer throws; its transaction takes the claim of the inbox back, so the next delivery does the work" }
+why: An event retried for ever costs a try on every round, and in one process it holds back every event behind it.
+held: [ review ]
+see: [ code/be/resilience/failure-class, code/be/event-bus/consumer ]

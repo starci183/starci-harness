@@ -24,82 +24,6 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
     className: "starci-core-text-action-resting",
 })
 
-const FONT_RULE_BY_SIZE: Record<ActionTextSize, string> = {
-    xs: "FONT-1",
-    sm: "FONT-2",
-    md: "FONT-3",
-    control: "FONT-2",
-}
-
-/**
- * Padding rule ids per appearance, from the shipped `.starci-core-text-action`
- * appearance rules. Each side is matched against padding.md's `## Scale` via the
- * axis-variant rule: choice is PADDING-2 inline / PADDING-1 block; route and
- * section are PADDING-3 inline / PADDING-2 block; tab is PADDING-3 block only.
- * `inline`, `muted`, `disclosure` and `plain` draw no inset.
- */
-const PADDING_RULES_BY_APPEARANCE: Partial<Record<ActionAppearance, ReadonlyArray<string>>> = {
-    choice: ["PADDING-2", "PADDING-1"],
-    route: ["PADDING-3", "PADDING-2"],
-    section: ["PADDING-3", "PADDING-2"],
-    tab: ["PADDING-3"],
-}
-
-/**
- * Tone rule ids per appearance, from the shipped `.starci-core-text-action`
- * appearance rules, matched against tone.md `## Scale`. `choice`, `route` and
- * `section` swap to the accent-soft foreground (TONE-3) only at
- * `data-current="true"`, mirrored here from the already-known `isCurrent` prop.
- * `tab`'s current-state colour is the accent itself, which tone.md does not
- * publish, so that state stays unclaimed.
- */
-const getToneRule = (appearance: ActionAppearance, isCurrent: boolean): string | undefined => {
-    switch (appearance) {
-    case "inline":
-    case "plain":
-        return "TONE-1"
-    case "destructive":
-        return "TONE-1"
-    case "muted":
-        return "TONE-2"
-    case "choice":
-    case "section":
-        return isCurrent ? "TONE-3" : "TONE-1"
-    case "route":
-        return isCurrent ? "TONE-3" : "TONE-2"
-    case "tab":
-        // Current state renders the accent itself, which tone.md does not publish.
-        return isCurrent ? undefined : "TONE-2"
-    case "disclosure":
-        return "TONE-3"
-    }
-}
-
-/**
- * Rule ids this element can claim from actionStyles.ts's shared recipe.
- * The always-present 0.5rem gap matches gap.md's scale directly (GAP-2), and the
- * content width matches measure.md's MEASURE-3 (Content width) catalog entry.
- * Size selects the FONT-1/2/3 row. Appearance (with `isCurrent`) selects the tone
- * row and any padding rows. Medium/semibold weight, the pill and section corners,
- * and the `tab` underline/border carry no rule id in their topic files and stay
- * unclaimed.
- */
-/**
- * `choice`, `route` and `section` swap to the accent-soft surface only at
- * `data-current="true"`, pairing with the same accent-soft foreground as TONE-3.
- * That pair matches surface.md's SURFACE-4 catalog entry exactly.
- */
-const CURRENT_SURFACE_APPEARANCES: ReadonlySet<ActionAppearance> = new Set(["choice", "route", "section"])
-
-const getActionContract = (appearance: ActionAppearance, size: ActionTextSize, isCurrent: boolean) => {
-    const toneRule = getToneRule(appearance, isCurrent)
-    const ids = ["GAP-2", "MEASURE-3", FONT_RULE_BY_SIZE[size], ...(toneRule === undefined ? [] : [toneRule])]
-    if (isCurrent && CURRENT_SURFACE_APPEARANCES.has(appearance)) ids.push("SURFACE-4")
-    const paddingRules = PADDING_RULES_BY_APPEARANCE[appearance]
-    if (paddingRules !== undefined) ids.push(...paddingRules)
-    return ids.join(" ")
-}
-
 /** Text-shaped action: an anchor for a destination, a button for a command. */
 const TextActionInner = (props: TextActionProps) => {
     const {
@@ -127,7 +51,6 @@ const TextActionInner = (props: TextActionProps) => {
         "aria-busy": isPending || undefined,
         "data-size": size,
         "data-grammar-control-size": size === "control" ? "control" : undefined,
-        "data-contract": getActionContract(appearance, size, isCurrent),
         className: getActionClassName(),
     } as const
 
@@ -138,7 +61,7 @@ const TextActionInner = (props: TextActionProps) => {
      */
     if (isLoading) {
         return (
-            <span {...shared} aria-busy={undefined} data-element="span" data-loading="true" aria-hidden="true" data-contract={FONT_RULE_BY_SIZE[size]}>
+            <span {...shared} aria-busy={undefined} data-element="span" data-loading="true" aria-hidden="true">
                 {startContent == null ? null : <span className="starci-core-text-action-placeholder">{startContent}</span>}
                 <span className={SKELETON_CLASS_NAME}>{children}</span>
                 {endContent == null ? null : <span className="starci-core-text-action-placeholder">{endContent}</span>}

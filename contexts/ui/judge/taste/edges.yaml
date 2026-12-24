@@ -1,4 +1,3 @@
 ask: Do things line up?
-code: TASTE-3
 answer: Stacked text shares its start edge, gutters between peers are equal, the edges of regions align or differ by a declared inset, and centring carries a meaning.
 held: [taste.edgeTolerance]

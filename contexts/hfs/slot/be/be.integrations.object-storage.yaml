@@ -4,7 +4,7 @@ data:
   profiles: [be]
   # The glue of @starci/object-storage, the owner of the S3 client (@aws-sdk/client-s3 and @aws-sdk/s3-request-presigner) over
   # S3-compatible storage (MinIO): this folder keeps the bucket, parses the settings, registers the module and adds the bucket's
-  # readiness probe (object-storage-probe.service.ts, BE-AUTH-8); no app file imports an S3 SDK or minio, and no other module imports the package.
+  # readiness probe (object-storage-probe.service.ts, `code/be/api-auth/health`); no app file imports an S3 SDK or minio, and no other module imports the package.
   path: "src/modules/integrations/object-storage/"
   presence: required
   tracked: tracked

@@ -1,4 +1,3 @@
-code: FE-BOUNDARY-1
 ask: What does an error, not-found or loading file render?
 answer: One feature owner and no markup of its own.
 rows:

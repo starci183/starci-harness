@@ -7,12 +7,12 @@
  *
  *   - `catch-must-account` refuses a `catch` (and a promise `.catch`) that swallows. A handler passes when it rethrows,
  *     returns an outcome carrying the caught error, or calls a method on a receiver typed `Logger` from `platform/logging`.
- *     A failure is logged once, where it is answered (BE-ERROR-4): outside the owners that answer failures (`platform/errors`,
+ *     A failure is logged once, where it is answered (contexts/code/be/error/log.yaml): outside the owners that answer failures (`platform/errors`,
  *     `platform/logging`, and the handler bases of `platform/cqrs` and `platform/jobs`) a handler that logs through the `Logger`
  *     and also lets a throw escape is refused as a double log, since the base or the global filter logs it again.
  *   - `replacement-throw-carries-cause` (R108 `BE_ERROR_CAUSE_DROPPED`) refuses a `throw` that escapes a `catch` (or a
  *     promise `.catch` handler) and neither rethrows the caught value nor carries it: the replacement capability error
- *     takes the exact caught value as `cause` (BE-ERROR-4). A value the rule cannot see through (a parameter, a call that
+ *     takes the exact caught value as `cause` (contexts/code/be/error/log.yaml). A value the rule cannot see through (a parameter, a call that
  *     is handed the caught value) counts as carrying, so a kept cause is never reported.
  *   - `error-home` keeps every error class where its owner is: a class that derives from `DomainError` is declared only in
  *     `errors/<capability>.error.ts` of its own owner (a root workspace package places its errors freely), and a class that derives from the built-in `Error` some other way
@@ -89,7 +89,7 @@ export const catchMustAccount: RuleModule = {
             swallowed:
                 "This `catch` neither rethrows, logs through the `Logger` of `platform/logging`, nor returns an outcome carrying the caught error, so the failure leaves no trace. Rethrow it, log it through the `Logger`, or return a typed outcome with `cause`.",
             loggedAndThrown:
-                "This `catch` logs the failure through the `Logger` and then throws, so it is logged twice: the handler base or the global errors filter logs what escapes (BE-ERROR-4). Throw without logging here (carry the caught value as `cause`), or handle it here without throwing.",
+                "This `catch` logs the failure through the `Logger` and then throws, so it is logged twice: the handler base or the global errors filter logs what escapes (contexts/code/be/error/log.yaml). Throw without logging here (carry the caught value as `cause`), or handle it here without throwing.",
         },
     },
     create(context) {
@@ -191,7 +191,7 @@ const throwCarriesCaught = (sourceCode: Readonly<TSESLint.SourceCode>, argument:
     return false
 }
 
-/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (BE-ERROR-4). */
+/** A catch that replaces the caught failure passes the caught value on as the replacement's `cause` (contexts/code/be/error/log.yaml). */
 export const replacementThrowCarriesCause: RuleModule = {
     meta: {
         type: "problem",

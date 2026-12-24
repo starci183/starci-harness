@@ -1,4 +1,4 @@
-/** The nivoos packages a project declares (PROJECT-BUSINESS-1, R436): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
+/** The nivoos packages a project declares (contexts/project/business-repo/repository-contents.yaml, R436): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_UNDECLARED
@@ -198,7 +198,7 @@ test('HFS_NIVOOS_SPEC_MISSING: every cell and flow of a declared package has its
   ], 'a cell without its .cell.spec.ts and a flow whose spec is in another folder are findings; a step, an event and an undeclared package are not');
   assert.match(found[0]!.message, /add packages\/biz\/src\/booking\/tell-booking\.cell\.spec\.ts/);
   assert.match(found[1]!.message, /a flow of the business package biz/);
-  // A spec per cell and flow is a test obligation: an app that declares its test (or coverage) gate off is not judged for it (PROJECT-LINT-4).
+  // A spec per cell and flow is a test obligation: an app that declares its test (or coverage) gate off is not judged for it (contexts/lane/lint/gate-off.yaml).
   for (const gates of ['gates:\n  test: {run: off, reason: "specs after the release"}\n  coverage: {run: off, reason: "reads the unit run"}\n  codecov: {run: off, reason: "reads the coverage"}\n  sonar: {run: off, reason: "reads the coverage"}\n',
     'gates:\n  coverage: {run: off, reason: "coverage after the release"}\n  codecov: {run: off, reason: "reads the coverage"}\n']) {
     fs.mkdirSync(path.join(repoRoot, '.starcistacks'), { recursive: true });

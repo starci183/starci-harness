@@ -2,6 +2,6 @@ ask: What may a renderer of a root package do?
 answer: >-
   Presentation only: it maps rows to components, chooses what to show and formats. Data computation, aggregation, date
   math, a comparison of two data values and a mutation outside a declared action live in a measured `.ts` module it calls.
-why: The unit run measures `.ts` only (BE-TEST-13).
+why: The unit run measures `.ts` only (`code/be/test/coverage`).
 held: ["renderer-presentation-only: R384"]
-see: [BE-TEST-13]
+see: [code/be/test/coverage]

@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-8
 ask: Where is the connection to a database declared?
 answer: In `platform/database`, once for each database `hfs.json` names; no other file declares one or calls the injectors of the framework.
 rows:

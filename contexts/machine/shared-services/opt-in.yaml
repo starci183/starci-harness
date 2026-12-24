@@ -1,4 +1,3 @@
-code: PROJECT-SHARED-SERVICES-4
 ask: How does an app unit opt in to a shared service?
 answer: >-
   With `environments.<env>/<stack>.services.embeddings` in `application-stacks.yaml`: `member` (the sealed member holding the key, `ai`), `key`

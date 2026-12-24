@@ -52,7 +52,7 @@ export interface FailWrite extends GuardedWrite {
     readonly reason: string
 }
 
-/** A guarded write that parks the job as `failed_awaiting_fix` (BE-RESILIENCE-2). */
+/** A guarded write that parks the job as `failed_awaiting_fix` (contexts/code/be/resilience/flow.yaml). */
 export interface ParkWrite extends GuardedWrite {
     /** The class `classifyFailure` gave the failure. */
     readonly failureClass: FailureClass
@@ -163,7 +163,7 @@ const RUN_KEY = /^[^:]+:[^:]+:\d+$/u
 export const isRunKey = (text: string): text is RunKey => RUN_KEY.test(text)
 
 /**
- * The key of one external effect of a job, the same across its claims and its resumes (BE-RESILIENCE-2): only `JobClaims.effectKey`
+ * The key of one external effect of a job, the same across its claims and its resumes (contexts/code/be/resilience/flow.yaml): only `JobClaims.effectKey`
  * makes one. The module service claims it in the inbox under `JOB_EFFECT_SOURCE` in the transaction of the effect, so a resumed job
  * finds it claimed and never repeats the effect.
  */

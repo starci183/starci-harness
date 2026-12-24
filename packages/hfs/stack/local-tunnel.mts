@@ -1,4 +1,4 @@
-// local-tunnel.mts - the dev tunnel routes of `environments.<env>.local.tunnel` (PROJECT-STACKS-15), made by `starci app stack up --env <env> --execute` and
+// local-tunnel.mts - the dev tunnel routes of `environments.<env>.local.tunnel` (contexts/project/ingress/object-store-route.yaml), made by `starci app stack up --env <env> --execute` and
 // read back by `stack verify`. The tunnel is the machine's locally managed named tunnel (`cloudflared tunnel create <name>` once): its ingress file is
 // `<cloudflared home>/<name>.yml`, its DNS records are made with `cloudflared --config <that file> tunnel route dns --overwrite-dns <its tunnel id> <host>`
 // over the account certificate (`cert.pem`) of that home, so no dashboard step is needed. The command names the tunnel's own ingress file and the id

@@ -15,8 +15,6 @@ export type PageContainerProps = AriaAttributes & {
 /** What Page and PageHeader pass when they draw the container inside their own anatomy. */
 export type PageContainerPartProps = PageContainerProps & {
     readonly className?: string | undefined
-    /** Additional rule ids a composing branch already knows apply to this same element. */
-    readonly "data-contract"?: string | undefined
     readonly "data-grammar-page-body"?: string | undefined
 }
 
@@ -24,14 +22,12 @@ export type PageContainerPartProps = PageContainerProps & {
 export const PageContainerPart = ({
     className,
     measure = "product",
-    "data-contract": composedContract,
     "data-grammar-page-body": pageBody,
     ...rest
 }: PageContainerPartProps) => (
     <div
         {...rest}
         className={cn("starci-core-page-container", className)}
-        data-contract={["MARGIN-AUTO", "MEASURE-1", composedContract].filter(Boolean).join(" ")}
         data-grammar-page-body={pageBody}
         data-grammar-page-measure={measure}
         data-component="PageContainer"

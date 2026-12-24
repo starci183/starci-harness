@@ -3,7 +3,7 @@
 import { createElement as h, type KeyboardEvent, type MouseEvent, type ReactElement } from "react"
 import { type StepCardRowTone } from "../StepCard.js"
 import { STEP_CARD_DASH } from "../stepCardLook.js"
-import { PLUS_PATH } from "../steps/glyphs.js"
+import { HeroPlus } from "../../../leaf/Icon/heroicons.js"
 import { measureLabel } from "./canvas.js"
 import { roundedPath } from "./StepEdge.js"
 import { stepStateTone } from "../steps/stateRules.js"
@@ -163,8 +163,8 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
                       },
                   },
                   h("circle", { className: "starci-graph-wire-insert-ring", r: WIRE.insert / 2 }),
-                  // The Heroicons plus, its 24 frame scaled to 12px and centred on the button.
-                  h("path", { className: "starci-graph-wire-insert-plus", d: PLUS_PATH, transform: "translate(-6 -6) scale(0.5)" }),
+                  // The plus, its 24 frame scaled to 12px and centred on the button.
+                  h("path", { className: "starci-graph-wire-insert-plus", d: HeroPlus.paths.join(""), transform: "translate(-6 -6) scale(0.5)" }),
               ),
     )
 }

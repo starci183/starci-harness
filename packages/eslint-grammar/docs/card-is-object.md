@@ -53,4 +53,4 @@ filter), a lone field, a `Fieldset`, a `Section` holding the form, and every col
 <SurfaceCard><Form label="Contact"><Stack gap="section">{fields}<Button variant="primary" type="submit">Send</Button></Stack></Form></SurfaceCard>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

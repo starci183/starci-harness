@@ -258,7 +258,7 @@ const memberKey = (member: Member): string | null => {
   return name === null ? null : `${"static" in member && member.static ? "static " : ""}${name}`
 }
 
-/** Every public member of an exported class, interface or object type opens with a doc block (BE-COMMENT-3). */
+/** Every public member of an exported class, interface or object type opens with a doc block (contexts/code/be/comment/members.yaml). */
 export const requirePublicMemberJsdoc: RuleModule = {
   meta: {
     type: "suggestion",

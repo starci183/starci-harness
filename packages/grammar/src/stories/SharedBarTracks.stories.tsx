@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
  * Shared measure track-and-fill internal part (`core/barTrack.tsx`, `common/components-bar-track.css`, A13-03):
  * Progress (continuous + steps), Meter (continuous + segmented, Decision 9 accent fill), ProportionBar,
  * SegmentBar, FunnelChart, and IntervalChart sharing `--grammar-bar-track`, `--_bar-fill`, size ramp,
- * forced-colors, and Offset Pop MEASURE-5 parity.
+ * forced-colors, and Offset Pop contexts/ui/structure/width/region-size.yaml parity.
  */
 const meta: Meta = {
   title: 'Data Views/Shared Bar Tracks (A13-03)',

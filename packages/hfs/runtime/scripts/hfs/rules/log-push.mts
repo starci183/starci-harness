@@ -34,5 +34,5 @@ export function logPushFindings({ repoRoot, all }: { repoRoot: string; all: read
   if (pushing.length === 0) return [];
   const sources = all.filter((file) => file.startsWith(LOGGING) && /\.ts$/u.test(file) && !/\.spec\.ts$/u.test(file));
   if (sources.some((file) => TRANSPORT_IMPORT.test(readText(repoRoot, file) ?? ''))) return [];
-  return [found(BE_LOGGER_REQUIRED, LOGGING, `${STACKS} pushes logs to Loki (monitoring.logPush of ${pushing.join(', ')}), but no source of ${LOGGING} imports winston-loki: the pushed services get LOKI_URL and their stdout is no longer collected, so their lines reach no store. Bring platform/logging to the Winston adapter with its Loki transport (BE-LOGGING-1), or remove logPush`)];
+  return [found(BE_LOGGER_REQUIRED, LOGGING, `${STACKS} pushes logs to Loki (monitoring.logPush of ${pushing.join(', ')}), but no source of ${LOGGING} imports winston-loki: the pushed services get LOKI_URL and their stdout is no longer collected, so their lines reach no store. Bring platform/logging to the Winston adapter with its Loki transport (contexts/code/be/logging/port.yaml), or remove logPush`)];
 }

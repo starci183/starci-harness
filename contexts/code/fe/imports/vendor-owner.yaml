@@ -1,4 +1,3 @@
-code: FE-IMPORTS-3
 ask: Where may a vendor package be imported?
 rows:
   - { when: "`@heroui/react`", then: "`cn` in a `classNames.ts`; `I18nProvider` and the toast region in `providers.tsx` and `modules/toast` only (the router reaches the grammar through its root, `code/fe/i18n/navigation`)" }

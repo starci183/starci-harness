@@ -128,7 +128,7 @@ test("OBSERVABILITY-5: a failure log carries the exception's code, not only its 
   })
 })
 
-test("BE-ERROR-4: a DomainError is answered by the errors filter, never logged as a failure", () => {
+test("contexts/code/be/error/log.yaml: a DomainError is answered by the errors filter, never logged as a failure", () => {
   const HEAD = [
     'import type { Logger } from "@modules/platform/logging/logging.port"',
     'import { DomainError } from "@modules/platform/errors"',

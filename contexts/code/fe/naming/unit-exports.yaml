@@ -1,4 +1,3 @@
-code: FE-NAMING-1
 ask: What does a unit folder export?
 answer: >-
   A folder `X` exports `X` from `index.tsx` and, when split, `XBase` from `component.tsx`; only `X` leaves the folder. A

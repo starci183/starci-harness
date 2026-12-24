@@ -1,4 +1,3 @@
-code: BE-JOBS-8
 ask: Who builds the page where a person sees stopped work?
 answer: The app, as an ordinary feature behind its own authorization; the harness knows no owner of an app. Its service is the only caller of two ports.
 rows:

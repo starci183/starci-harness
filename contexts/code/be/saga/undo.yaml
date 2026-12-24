@@ -1,4 +1,3 @@
-code: BE-SAGA-1
 ask: How is a step of a flow undone?
 answer: "By a person, who presses it; never by a machine because a later step failed. The undo is a compensation beside its step: an ordinary forward
   step with a job, a row, effects and a dead letter of its own. It undoes everything the step did, in other services too. A step needs none."

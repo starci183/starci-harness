@@ -1,5 +1,4 @@
 ask: When does an icon stand in a tile?
-code: ICONS-OUTLINE
 rows:
 - {when: 'it stands alone as the mark of a row, a card, an empty state or a graph step', then: an `IconTile`}
 - {when: 'it stands in a line of text: a status beside a label, a search field, a link arrow, meta', then: 'a plain icon, no tile'}

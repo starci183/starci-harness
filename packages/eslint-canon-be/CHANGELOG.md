@@ -4,7 +4,9 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 3.28.28 - 2026-12-24
 
-- Changed: the README and the code comments name the managed templates where they named `starci app sync`; no rule changes.
+- Changed: a TypeORM migration has no exemption left. `named-entity-manager-only` and `no-repository-class` judge a class implementing `MigrationInterface` like any other, and `no-runtime-schema`, `no-interpolated-sql` and `file-size-growth` judge a file in `persistence/migrations/`; the schema changes by `db/migrations/<connection>/*.sql`. App follow-up: none, no app has a TypeORM migration.
+- Removed: `migration-down-reversible` (R74, `BE_MIGRATION_REVERSIBLE`). It judged TypeORM classes in `persistence/migrations/`, a folder the slots forbid; an app's migrations are SQL files in `db/migrations/`. App follow-up: none, no app names the rule.
+- Changed: the README and the code comments name the managed templates where they named `starci app sync`.
 
 ## 3.28.27 - 2026-12-24
 

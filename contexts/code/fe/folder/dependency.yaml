@@ -1,4 +1,3 @@
-code: FE-PACKAGES-3
 ask: Which dependencies may a front end declare?
 answer: >-
   A package of `package/stack/fe.yaml`, or one declared in `hfs.json` `sides.fe.extraPackages` with a reason, at the one exact

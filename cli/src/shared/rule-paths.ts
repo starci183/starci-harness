@@ -23,5 +23,5 @@ const RULE_ID = /^(?=.*[A-Za-z])(?=.*[\d-])[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]
 /** True when `id` has the shape of a rule or record id. */
 export const isRuleId = (id: string): boolean => RULE_ID.test(id)
 
-/** The rule ids a yaml file of contexts/ gives: the value of each `id:` entry, and the `code:` a truth is still cited by. */
-export const ruleIdsIn = (text: string): Set<string> => new Set(Array.from(text.matchAll(/^\s*(?:-\s+)?(?:id|code):\s*["']?([^"'\s#[]+)/gm), ([, id = ""]) => id))
+/** The rule ids a yaml file of contexts/ gives: the value of each `id:` entry. */
+export const ruleIdsIn = (text: string): Set<string> => new Set(Array.from(text.matchAll(/^\s*(?:-\s+)?id:\s*["']?([^"'\s#[]+)/gm), ([, id = ""]) => id))

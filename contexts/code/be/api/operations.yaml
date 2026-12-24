@@ -1,4 +1,3 @@
-code: BE-OPERATIONS-1
 ask: How does an app serve versioned operations on one route?
 answer: "It declares them once with `defineOperations` of `platform/operations`: `query` and `mutation` entries with bounded input and output of
   `*.schema.ts` and literal refusal codes. The route checks the request with `OperationValidationPolicy` of the same table and answers

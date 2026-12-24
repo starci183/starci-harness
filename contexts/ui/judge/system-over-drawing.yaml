@@ -1,5 +1,4 @@
 ask: What if the capture and the accepted drawing differ?
-code: AUDIT-2
 rows:
 - when: the capture follows a system source (the Grammar's anatomy, a brand token, a shared registry, the message catalogue)
   then: a resolved note, no finding

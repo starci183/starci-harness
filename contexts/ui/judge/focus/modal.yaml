@@ -1,4 +1,3 @@
 ask: What does a layer do with the focus?
-code: FOCUS-3
 answer: A modal keeps it, closes on Escape and on a control, and gives it back to what opened it; a region that is not modal never traps it.
 held: ['UAT: active element trace']

@@ -27,7 +27,7 @@ export interface LaneStatus {
     readonly sha: string
     readonly laneSha: string
     readonly branch: string
-    /** The branch it landed on when that is not dev: an integration branch (`dev2`), which reaches dev only by `starci dev promote`. */
+    /** The branch it landed on when that is not dev: an integration branch (`dev2`), which reaches dev only by `starci lane promote`. */
     readonly into?: string
     readonly at: string
     readonly reason?: string
@@ -52,7 +52,7 @@ export const landPaths = (dir: string, scope = ""): LandPaths => ({
 /** The lanes folder of this machine: the flag, else STARCI_LANES_DIR, else `root` of .config/lanes.yaml; refused when none names one. */
 export const lanesDir = (flag: string | undefined): string => {
     const dir = flag !== undefined && flag !== "" ? flag : configuredLanesRoot()
-    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci config set lanes.root <dir> (the folder that holds _land-status and _dev-push.lock)")
+    if (dir === undefined || dir === "") throw new Refusal("LANE_DIR_UNSET", "name the lanes folder with --dir, STARCI_LANES_DIR or starci host config set lanes.root <dir> (the folder that holds _land-status and _dev-push.lock)")
     return dir
 }
 

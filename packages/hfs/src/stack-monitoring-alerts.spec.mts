@@ -1,4 +1,4 @@
-// PROJECT-MONITORING-5 (stack/monitoring.mts): an environment names its own alert bot with `monitoring.alerts.telegram.member`, a sealed member
+// contexts/machine/monitoring/alert-bot.yaml (stack/monitoring.mts): an environment names its own alert bot with `monitoring.alerts.telegram.member`, a sealed member
 // of that environment, and its owner with `telegram.owner`, a plain Telegram username; the server's Alertmanager reads them, never the harness
 // bot. Absent, its alerts are held. A member that is not sealed, no member name, or an owner that is no username is refused with the other problems.
 import test from 'node:test';

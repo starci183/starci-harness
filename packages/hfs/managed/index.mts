@@ -117,7 +117,7 @@ export interface AppSourceFacts {
   rootPackages?: readonly string[];
   /** The root packages whose `src/` holds a `*.spec.ts`, a subset of rootPackages: their specs run in the unit run, measured or not. */
   rootPackageSpecs?: readonly string[];
-  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, PROJECT-LINT-3), by app-relative folder. */
+  /** The unmeasured globs of each root package the project declares sound slots for (ext/manifest.json packages, contexts/lane/lint/own-rules.yaml), by app-relative folder. */
   packageScopes?: Readonly<Record<string, readonly string[]>>;
   /** The default locale the app declares in its i18n routing source (the gallery's UI language, ruleParams.gallery); absent when none is declared. */
   defaultLocale?: string | null;
@@ -177,7 +177,7 @@ export function signInAppOf(apps: readonly { name: string; kind: string; signIn?
 
 function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: string) => boolean, enabled: (slot: ManifestSlot) => boolean, declares: (side: string) => boolean, needs: (fact: string) => boolean, feApps: readonly { name: string; kind: string; signIn?: boolean }[]): Target[] {
   if (!slot.profiles.includes(scope)) return [];
-  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, PROJECT-1).
+  // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/project/shape/project.yaml).
   if ((slot.managedWhenSides ?? []).some(side => !declares(side))) return [];
   // A slot whose managed files serve a condition (managedWhen: swarm, k3s-ci) renders them only for a project where it holds.
   if ((slot.managedWhen ?? []).some(fact => !needs(fact))) return [];
@@ -370,7 +370,7 @@ export const rootPackageFolders = (source: Partial<Pick<AppSourceFacts, 'rootPac
 
 /**
  * The root packages the back end measures and builds as libraries: the root workspace packages less the nivoos packages the project declares. A declared
- * nivoos package is SDK-authored business content that `nivoos package check` proves (PROJECT-BUSINESS-1): it has no unit specs, no dist and no `build`
+ * nivoos package is SDK-authored business content that `nivoos package check` proves (contexts/project/business-repo/repository-contents.yaml): it has no unit specs, no dist and no `build`
  * script, so it is no jest project, Codecov path or component, Sonar source, test or tsconfig, and no `build:modules` or dev watch entry. Its source is
  * still linted (packagesLintTargets) and its seed output is kept out of the formatter (nivoosSeedIgnore).
  */
@@ -396,7 +396,7 @@ export const buildModulesCommand = (workspaces: readonly string[]): string => `t
 export const nivoosSeedIgnore = (app: Pick<ResolvedApp, 'nivoosPackages'>): string[] =>
   (app.nivoosPackages ?? []).map(entry => `packages/${entry.name}/${path.posix.normalize(entry.out).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')}/`);
 
-/** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (FE-I18N-1). */
+/** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (contexts/code/fe/i18n/stack-owner.yaml). */
 function routingFiles(root: string): string[] {
   const names = (dir: string): string[] => { try { return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit); } catch { return []; } };
   return [
@@ -659,7 +659,7 @@ function bootCheckModules(be: { apps?: readonly { name: string; boot?: unknown }
  */
 function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefined): RenderedTarget[] {
   if (!source?.rootPackages?.length) return [];
-  // The canon of a side lints the packages' subpaths only when the project declares that side (PROJECT-1): its canon is installed with it.
+  // The canon of a side lints the packages' subpaths only when the project declares that side (contexts/project/shape/project.yaml): its canon is installed with it.
   const withFe = sideDeclared(app, 'fe');
   const grammar = withFe ? grammarLintFor(app.sides.fe.grammar) : null;
   const family = grammar?.package ? { name: grammar.package, factory: grammar.factory.replace(/Config$/, 'PackagesConfig') } : null;
@@ -688,11 +688,11 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   // Every coverage number of the canon (knowledge/sonar-gate.yaml): the per-file floor, the patch bar and the tier bars.
   const bar = coverageBar();
   // The root packages are built before anything imports them (typecheck, lint, the fe build and the be
-  // run), and their logic is measured by the back end's unit run like its own (packagesCoverage, BE-TEST-13).
+  // run), and their logic is measured by the back end's unit run like its own (packagesCoverage, contexts/code/be/test/coverage.yaml).
   const rootPackages = packagesCoverage(libraryPackageFolders(app, source), (folder) => source.packageScopes?.[folder] ?? null);
   const moduleDirs = rootPackages.folders;
   // A declared nivoos package is no library package (no build:modules, Sonar source or tsconfig path: its SDK is linked), but its logic is measured by the same
-  // unit run at the business bar (BE-TEST-13): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
+  // unit run at the business bar (contexts/code/be/test/coverage.yaml): it joins the packages of the jest coverage scope and of codecov.yml, in a component of its own.
   const businessFolders = rootPackageFolders(source).filter(folder => (app.nivoosPackages ?? []).some(entry => `packages/${entry.name}` === folder));
   const business = packagesCoverage(businessFolders, (folder) => source.packageScopes?.[folder] ?? null);
   const measuredPackages: PackagesCoverage = { folders: [...moduleDirs, ...business.folders], files: [...rootPackages.files, ...business.files], excludes: [...rootPackages.excludes, ...business.excludes] };
@@ -707,7 +707,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // The gallery's words follow the app's default locale (vi and en; en when none is declared or the locale has no table, gallery.mts GALLERY_LABELS).
     ...galleryTexts(source.defaultLocale, app.project, galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
     galleryVite: galleryParams(manifest).vite,
-    // The gallery app is the published @starci/gallery at the version canon-pins.yaml pins (PROJECT-GALLERY-1 item 1): the managed gallery/ is a thin config over it.
+    // The gallery app is the published @starci/gallery at the version canon-pins.yaml pins (contexts/media/gallery/app.yaml): the managed gallery/ is a thin config over it.
     galleryPackage: bundledPins()['@starci/gallery']?.version ?? '',
     // The tunnel hosts the stack declares for the gallery (`local.tunnel.routes[]` named gallery): Vite answers 403 to any other Host.
     galleryAllowedHosts: galleryAllowedHosts(source.stack?.galleryHosts ?? []),
@@ -725,7 +725,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
-    // (PROJECT-1) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
+    // (contexts/project/shape/project.yaml) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
     // generate nothing first.
     buildScripts: withFe ? [
       `"build:fe": ${JSON.stringify(`${modulesFirst}npm run codegen --silent && turbo run build --filter=./fe/apps/*`)},`,
@@ -776,7 +776,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
 
 /**
  * Where the managed sign-in keeps its tables: the declared database `identity`, else `core`. The entities state the schema that database declares in
- * hfs.json (BE-PERSISTENCE-27), so an app whose identity service has its own schema reads its own tables; a declaration without databases is one on `public`.
+ * hfs.json (contexts/code/be/database/names.yaml), so an app whose identity service has its own schema reads its own tables; a declaration without databases is one on `public`.
  */
 function identityVariables(app: ResolvedApp): { identityConnection: string; identityEntityManagerToken: string; identitySchema: string } {
   const declared = (name: string) => app.databases?.find(database => database.name === name);
@@ -825,7 +825,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
 } = {}): RenderedTarget[] {
   const app = validateHfs(hfs, manifest);
   const hasTemplate = (name: string): boolean => { try { return readTemplate(name) !== undefined; } catch { return false; } };
-  // The root and each side the app declares (PROJECT-1): an undeclared side has no managed file.
+  // The root and each side the app declares (contexts/project/shape/project.yaml): an undeclared side has no managed file.
   return [APP_SCOPE, ...declaredAppSides(app)].flatMap(scope => {
     const vars = variables(app, scope, presets, sonarKey, manifest, source);
     const repo = scope === APP_SCOPE ? app : app.sides[scope as 'be' | 'fe'];

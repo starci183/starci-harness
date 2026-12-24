@@ -1,5 +1,4 @@
 ask: What decides the width and the height of a region?
-code: [MEASURE-1, MEASURE-2, MEASURE-3, MEASURE-4, MEASURE-5, MEASURE-6, MEASURE-7]
 answer: Fluid before fitted, fitted before capped, never fixed.
 rows:
 - {row: measure-1, when: a routed page, then: 'the measure of the page container (default, reading, full); it never caps a region'}

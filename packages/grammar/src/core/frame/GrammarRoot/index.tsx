@@ -23,10 +23,8 @@ export type GrammarRootProps = AriaAttributes & {
 }
 
 /**
- * Neutral Common boundary. Select a visual family with its `scopeProps`.
- *
- * Contract: COLOR-5 - the root declares no theme token: an app's HeroUI tokens, on `:root`, `.light` and `.dark`,
- * reach every part, and a family's defaults are its optional `theme.css`.
+ * Neutral Common boundary. Select a visual family with its `scopeProps`. It declares no theme token (contexts/ui/judge/contrast/pairs.yaml): an app's HeroUI tokens, on `:root`,
+ * `.light` and `.dark`, reach every part, and a family's defaults are its optional `theme.css`.
  */
 export const GrammarRoot = ({ navigate, useHref, ...props }: GrammarRootProps) => {
     const root = (
@@ -34,7 +32,6 @@ export const GrammarRoot = ({ navigate, useHref, ...props }: GrammarRootProps) =
     <div
         {...props}
         className={"grammar-common-root"}
-        data-contract="COLOR-5"
         data-grammar="common"
         data-component="GrammarRoot"
         data-tier="frame"

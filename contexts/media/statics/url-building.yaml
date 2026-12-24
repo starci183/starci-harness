@@ -1,4 +1,3 @@
-code: PROJECT-STATICS-4
 ask: How does a front end turn a staticsKey into a URL?
 answer: >-
   `${base}/${staticsKey}`, the base read once from `NEXT_PUBLIC_STATICS_URL` (the gallery: `VITE_STATICS_URL`) by the front end's env owner module

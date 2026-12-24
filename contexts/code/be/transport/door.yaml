@@ -1,4 +1,3 @@
-code: BE-TRANSPORT-2
 ask: What does a door, the resolver or controller of an operation, do?
 answer: It maps the input with a pure mapper, dispatches exactly one message, and maps the result. It injects only `@InjectCommandBus()` or
   `@InjectQueryBus()`, in REST also `RequestLocale`; no manager, domain service, branch or loop. The principal comes from `@CurrentPrincipal()`, a

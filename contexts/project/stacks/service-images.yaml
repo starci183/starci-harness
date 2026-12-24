@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-11
 ask: How is a service that the app customises built?
 answer: >-
   As the app's own image from `.starcistacks/images/<name>/`, every `FROM` a digest-pinned base; where the harness owns a StarCi image

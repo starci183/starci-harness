@@ -1,4 +1,3 @@
-code: FE-CSS-1
 ask: Which classes may an app write?
 answer: >-
   Those in a colocated `classNames.ts` that arrange the boxes the app owns (flex and grid, gap, width and measure, order,

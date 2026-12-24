@@ -1,4 +1,4 @@
-/** Every store that must be kept has an adapter (PROJECT-STACKS-14, R426): the data declaration's stores and derived entries against the stack's stateful components. */
+/** Every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml, R426): the data declaration's stores and derived entries against the stack's stateful components. */
 // proves: DATA_STORE_INVALID
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const tracked = new Set(Object.keys(SOURCES));
 const source = (file: string): string | null => SOURCES[file] ?? null;
 const codes = (findings: readonly { code: string }[]): string[] => findings.map((finding) => finding.code);
 
-/** The smallest example of PROJECT-STACKS-14: a database and an object store, a Redis rebuilt from the outbox. */
+/** The smallest example of contexts/project/data/store-adapters.yaml: a database and an object store, a Redis rebuilt from the outbox. */
 const stack = (data: Json = {}): Json => ({
   schema: 'starci/application-stacks',
   components: { db: { role: 'stateful', image: 'postgres' }, minio: { role: 'stateful', image: 'minio' }, redis: { role: 'stateful', image: 'redis' }, api: { role: 'stateless', image: 'api' } },

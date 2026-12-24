@@ -6,7 +6,7 @@ import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
  * The scripts that prepare an installed app tree before anything checks or runs it, in order: its `codegen`, then `build:modules`, the
  * app's declared build of its workspace packages (a package whose `main` is `./dist/index.js` resolves only once it is built). Each is the
  * app's own root npm script, and one the app does not declare is skipped (`--if-present`). The lane gate (after an install)
- * and `dev sync` both prepare a tree through `prepareTree`.
+ * and `lane pull` both prepare a tree through `prepareTree`.
  */
 export const PREPARE_SCRIPTS: readonly string[] = ["codegen", "build:modules"]
 

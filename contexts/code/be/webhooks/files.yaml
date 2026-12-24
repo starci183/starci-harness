@@ -1,4 +1,3 @@
-code: BE-WEBHOOK-1
 ask: Which files does a webhook have?
 answer: "`features/webhooks/<provider>/` with `index.ts` and `transport/http/`: `<provider>-http.module.ts` with its definition and options, the door
   `<provider>.webhook.ts`, its spec `<provider>.webhook.spec.ts` and perhaps `dto/`. No application layer, handler or bus. Only an `api` app composes

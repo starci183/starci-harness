@@ -32,6 +32,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
 import { RUNNER_SERVICE, runnerSettings } from "../infra/app-placement.js"
 import type { RunnerSettings } from "../infra/app-placement.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /**
  * The deployer of `ci.gh-runners` that `vps up <name>` hands the service to, its rollback and its doctor call (the pure half is
@@ -87,7 +88,7 @@ const run = async (reach: RunnerReach, script: string): Promise<string> => {
 export const deployRunners = async (reach: RunnerReach, catalog: HostRoles, machine: Machine, dockerVersion: string, progress: (line: string) => void): Promise<{ readonly ok: boolean; readonly detail: string }> => {
     const { policy, server } = reach
     const settings = settingsOf(policy, catalog, machine)
-    if (settings.repos.length === 0) return { ok: false, detail: `no repository is set: \`starci vps set ${server.id} --setting ${RUNNER_SERVICE}.repos=<owner>/<name>\`` }
+    if (settings.repos.length === 0) return { ok: false, detail: `no repository is set: \`${machineSettingCall(server.id, `settings.${RUNNER_SERVICE}.repos`, "<owner>/<name>")}\`` }
     const probe = readRunnerProbe(await run(reach, runnerProbeScript(policy)))
     const reasons = hostRefusals(policy, server, probe, machine.roles, settings)
     if (reasons.length > 0) return { ok: false, detail: `refused, nothing was changed: ${reasons.join("; ")}` }

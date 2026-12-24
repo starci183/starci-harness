@@ -11,7 +11,7 @@ import type { NoChildren } from "../../tier.js"
 export type SliderValue = number | ReadonlyArray<number>
 
 export type SliderProps = NoChildren & FieldControlProps & {
-    /** Unresolved (knowledge STATE-8): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
+    /** Unresolved (contexts/ui/state/loading-and-failed.yaml): the ready anatomy as geometry, inert and `aria-busy`, label and description kept; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: SliderValue
     readonly defaultValue?: SliderValue
@@ -78,7 +78,6 @@ const SliderControl = ({
         <HeroSlider
             data-tier="leaf"
             data-component="Slider"
-            data-contract="A11Y-1 A11Y-3 STATE-1"
             data-grammar-orientation={orientation}
             className="starci-core-field starci-core-slider"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}

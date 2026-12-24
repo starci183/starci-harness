@@ -2,8 +2,7 @@ ask: What happens to a job after it failed?
 answer: A run a customer waits for has the ladder `waited`, and tells the customer when it parks; the rows hold for it too.
 rows:
   - { when: a step that only informs, then: "recorded and raised, and the run goes on; it is never parked" }
-  - { when: "an event consumer, transient", then: the event is delivered again }
-  - { when: "an event consumer, any other failure", then: "its dead letter at once, under its class, until a person requeues it" }
+  - { when: an event consumer, then: "the event is delivered again, without a limit: `code/be/event-bus/failure`" }
   - { when: the failure is transient and starts are left, then: it goes back to the queue and runs again on its ladder }
   - { when: "any other failure, or no start left", then: a dead letter }
 held: [ "flow-failure: R377" ]
@@ -11,7 +10,7 @@ see:
   [
     code/be/jobs/dead-letter,
     code/be/event-bus/consumer,
-    code/be/event-bus/loop,
+    code/be/event-bus/failure,
     code/be/saga/side-step,
     code/be/saga/holding-line,
     code/be/saga/waited

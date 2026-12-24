@@ -11,7 +11,7 @@
  *     token: it is either a broken provider or a raw string/number injection.
  *   - `no-repository-class` (R83): a class that receives or returns an `EntityManager`, a typeorm `Repository`, a
  *     `DataSource` or a `QueryRunner` in any member lives only where the manager may be held (an application handler,
- *     a domain service, a platform persistence capability), in the cli app, in the test world or in a migration.
+ *     a domain service, a platform persistence capability), in the cli app or in the test world.
  *     A per-entity persistence class anywhere else is a repository under another name.
  *   - `no-test-double-in-source` (R89): a class, function or constant of production source is not named as a test
  *     double (`Mock`, `Fake`, `Stub` as a PascalCase or camelCase word). A double lives in a spec or `src/tests`;
@@ -25,7 +25,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { paramParts } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import { isSpecFile, normalizePath } from "./lib/path.ts"
-import { implementsMigration, inCli, isMigrationFile, mayHoldEntityManager } from "./lib/persistence.ts"
+import { inCli, mayHoldEntityManager } from "./lib/persistence.ts"
 import { typed, typeOrigins } from "./lib/types.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
@@ -142,7 +142,7 @@ const persistenceMember = (context: Context, classNode: ClassNode): { member: Ty
 export const noRepositoryClass: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A class with a member typed `EntityManager`, `Repository`, `DataSource` or `QueryRunner` lives only in an application handler, a domain service, a platform persistence capability, the cli app, the test world or a migration." },
+        docs: { description: "A class with a member typed `EntityManager`, `Repository`, `DataSource` or `QueryRunner` lives only in an application handler, a domain service, a platform persistence capability, the cli app or the test world." },
         schema: [],
         messages: {
             statements:
@@ -155,9 +155,8 @@ export const noRepositoryClass: RuleModule = {
         const hfs = hfsOf(context)
         const filename = context.filename
         const file = normalizePath(filename)
-        if (mayHoldEntityManager(hfs, file) || inCli(hfs, file) || inTestWorld(hfs, file) || isMigrationFile(hfs, file) || (hfs.slotOf(file) ?? "").startsWith("be.tests.")) return {}
+        if (mayHoldEntityManager(hfs, file) || inCli(hfs, file) || inTestWorld(hfs, file) || (hfs.slotOf(file) ?? "").startsWith("be.tests.")) return {}
         const check = (node: ClassNode): void => {
-            if (implementsMigration(context, node)) return
             const found = persistenceMember(context, node)
             if (!found) return
             const key = found.member.key

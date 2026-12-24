@@ -1,4 +1,3 @@
-code: BE-SERVICES-4
 ask: What proves a consumed event between services?
 answer: Each entry of `consumes.ts` is named by an e2e spec that boots the apps with `useTestWorld`, publishes the event, reads the stored effect back
   and delivers it again without a second effect. A delivery that uses up its tries is covered too.

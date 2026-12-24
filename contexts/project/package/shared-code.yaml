@@ -5,4 +5,3 @@ answer: >-
 held: [ARCH_INTERNAL_IMPORT_OUTSIDE]
 paths: [<app>/packages/**]
 see: [contexts/hfs/slot]
-code: PROJECT-3

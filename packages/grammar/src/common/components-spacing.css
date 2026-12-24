@@ -27,6 +27,9 @@
     :is(.starci-core-dialog, .starci-core-drawer) > .starci-core-overlay-header ~ .starci-core-overlay-body {
         margin: calc(-1 * var(--grammar-identity-gap)) calc(-1 * var(--grammar-inline-gap));
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        /* A nav list standing in the body puts its row words on the title's line: what it shifts and pads from where the body starts. */
+        --_overlay-list-shift: calc(-1 * var(--grammar-inline-gap));
+        --_overlay-list-pad: 0px;
     }
 
     /* bodyInset="none": the body runs edge to edge across the sheet; block-end too when no footer follows it. */
@@ -34,6 +37,8 @@
         margin-block: 0;
         margin-inline: calc(-1 * var(--grammar-overlay-inset));
         padding: 0;
+        --_overlay-list-shift: 0px;
+        --_overlay-list-pad: calc(var(--grammar-overlay-inset) - var(--grammar-inline-gap));
     }
     .starci-core-drawer > .starci-core-overlay-body[data-grammar-body-inset="none"]:last-child {
         margin-block-end: calc(-1 * var(--grammar-overlay-inset));

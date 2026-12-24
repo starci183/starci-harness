@@ -2,6 +2,7 @@
 
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Description as HeroDescription, Header as HeroHeader, Label as HeroLabel, ListBox as HeroListBox, Separator as HeroSeparator, type Selection } from "@heroui/react"
+import { selectionTick } from "../../selectionTick.js"
 import type { ComponentPropsWithRef, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { usePaneContext } from "../../paneContext.js"
@@ -26,7 +27,7 @@ type ListBoxItemFields = {
     readonly agentLabel?: string
     /**
      * An optional decorative glyph in the title line, inside HeroUI's `Label` before `label`.
-     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (A11Y-2) and never
+     * It sits on the text baseline in the shared leading wrapper, is `aria-hidden` (contexts/ui/judge/accessibility/icon-name.yaml) and never
      * joins the name; a glyph that carries meaning belongs in `label` or `description`.
      */
     readonly labelLeading?: ReactNode
@@ -112,7 +113,7 @@ export type ListBoxProps = NoChildren & ListBoxContent & {
     readonly selectionIndicator?: "check" | "none"
     readonly emptyContent?: ReactNode
     /**
-     * The first read has no data yet (knowledge STATE-8). The list draws one skeleton option per item it was given, each with the
+     * The first read has no data yet (contexts/ui/state/loading-and-failed.yaml). The list draws one skeleton option per item it was given, each with the
      * leading mark, description lines and trailing node that item has (the block's same-shape placeholder), or a default few when
      * it has none, inside the same named list, which is `aria-busy`. A refresh that has data is not loading. Loading comes first,
      * then `error`, then `emptyContent`.
@@ -126,7 +127,6 @@ export type ListBoxProps = NoChildren & ListBoxContent & {
  * A list of selectable or actionable rows (`role="listbox"`). Arrow keys, Home/End and typeahead
  * move between rows; Space/Enter select. A row is HeroUI's own item: its `Label` (with a `Description` under it), then the vendor
  * selection indicator at the end of the row; the selected row carries the vendor `aria-selected`.
- * Contract: list FOCUS-2 STATE-1, empty STATE-3, leading and title-line glyphs A11Y-2.
  */
 export const ListBox = ({
     label,
@@ -154,7 +154,7 @@ export const ListBox = ({
     const renderLabel = (item: ListBoxItem) => (
         <HeroLabel data-grammar-item-label="true">
             {item.labelLeading === undefined ? null : (
-                <><span aria-hidden="true" data-grammar-list-leading="label" data-contract="A11Y-2">{item.labelLeading}</span>{" "}</>
+                <><span aria-hidden="true" data-grammar-list-leading="label">{item.labelLeading}</span>{" "}</>
             )}
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
@@ -176,7 +176,7 @@ export const ListBox = ({
             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
         >
             <>
-            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true" data-contract="A11Y-2">{item.leading}</span>}
+            {item.leading === undefined ? null : <span aria-hidden="true" data-grammar-list-leading="true">{item.leading}</span>}
             {item.description === undefined && item.footer === undefined && item.meta === undefined ? renderLabel(item) : (
                 <div data-grammar-list-copy="true">
                     {item.meta === undefined ? renderLabel(item) : (
@@ -192,7 +192,7 @@ export const ListBox = ({
                 </div>
             )}
             {item.trailing === undefined ? null : <span data-grammar-list-trailing="true">{item.trailing}</span>}
-            {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator />}
+            {selectionMode === "none" || selectionIndicator === "none" ? null : <HeroListBox.ItemIndicator>{selectionTick}</HeroListBox.ItemIndicator>}
             </>
         </HeroListBox.Item>
     )
@@ -201,7 +201,6 @@ export const ListBox = ({
         aria-label={label}
         className="starci-core-list-box"
         data-component="ListBox"
-        data-contract="FOCUS-2 STATE-1 PADDING-0"
         data-tier="branch"
         data-loading={String(isLoading)}
         {...(isLoading ? { render: (domProps: ComponentPropsWithRef<"div">) => <div {...domProps} aria-busy="true" inert tabIndex={-1}>{loadingSkeleton(allItems, size)}</div> } : {})}
@@ -219,7 +218,7 @@ export const ListBox = ({
         {...(isLoading
             ? {}
             : error !== undefined ? { renderEmptyState: () => <div className="starci-core-list-box-empty" data-grammar-list-error="true"><ErrorView error={error} /></div> }
-            : emptyContent === undefined ? {} : { renderEmptyState: () => <div className="starci-core-list-box-empty" data-contract="STATE-3" data-grammar-list-empty="true">{emptyContent}</div> })}
+            : emptyContent === undefined ? {} : { renderEmptyState: () => <div className="starci-core-list-box-empty" data-grammar-list-empty="true">{emptyContent}</div> })}
     >
         {isLoading ? [] : error !== undefined ? [] : sections === undefined ? items.map(renderItem) : sections.flatMap((section, index) => {
             const sectionElement = <HeroListBox.Section key={section.id} id={`${section.id}-section`} aria-label={section.label}>

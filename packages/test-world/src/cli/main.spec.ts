@@ -100,14 +100,14 @@ describe("main", () => {
     test("help prints usage on stdout with exit 0", async () => {
         const result = await run(["--help"], RUNNING)
         assert.equal(result.code, 0)
-        assert.match(result.out, /Usage: starci app stack/)
+        assert.match(result.out, /Usage: starci test world/)
     })
 
     test("unknown command or flag prints usage on stderr with exit 2", async () => {
         for (const argv of [["restart"], ["up", "--nope"], []]) {
             const result = await run(argv, RUNNING)
             assert.equal(result.code, 2)
-            assert.match(result.err, /Usage: starci app stack/)
+            assert.match(result.err, /Usage: starci test world/)
             assert.equal(result.out, "")
         }
     })

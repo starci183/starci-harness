@@ -30,7 +30,7 @@ import type { ReaderContext } from "./lib/types.ts"
  * the layout owners they render (the same one level). A page owner that draws no JSX (its body only calls
  * `redirect()` or `notFound()`, or returns null) draws no UI and is not judged, nor is a layout owner for a missing
  * `Page`. A `Tabs` lower in the body, a `Page` wrapped alone in a provider, and files outside a page or layout owner (for
- * R325) are not judged. The segment boundary owners of FE-BOUNDARY-1 (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
+ * R325) are not judged. The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
  * an app-level boundary stands in for whichever page failed or waits and draws its notice.
  */
 
@@ -90,7 +90,7 @@ const ownerKind = (context: ReaderContext): "pages" | "layouts" | null => {
   return kind === "pages" || kind === "layouts" ? kind : null
 }
 
-/** The segment boundary owners of FE-BOUNDARY-1: an error, loading or not-found page, which may draw a notice. */
+/** The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml: an error, loading or not-found page, which may draw a notice. */
 const BOUNDARY_OWNER = /\/features\/pages\/[^/]*(?:ErrorPage|LoadingPage|NotFoundPage)\//
 
 /** True when the file is a boundary owner's, judged by its owner folder. */

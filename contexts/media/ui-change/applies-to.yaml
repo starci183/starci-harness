@@ -2,4 +2,3 @@ ask: Which changes follow the drawn, coded, shot, reviewed order?
 answer: >-
   Any change a user can see on a screen (a new screen, a redesign, a fix round, a moved region, a changed copy or state), by every author, people
   and agents. A change with no visible region (rename, refactor, type fix) needs no drawing.
-code: PROJECT-GALLERY-7

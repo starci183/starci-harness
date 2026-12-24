@@ -1,4 +1,3 @@
-code: FE-PACKAGES-1
 ask: What shape does a shared front-end package have?
 answer: >-
   `fe/packages/<pkg>/` with a `package.json` whose `exports` point at `dist/*.js` and `.d.ts`, a `build` script

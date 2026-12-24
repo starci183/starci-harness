@@ -12,21 +12,15 @@
  * There is no soft-limit lint rule: a warning under a zero-warning gate is an exception in disguise. Listing the
  * files over the soft budget (`fileLines.soft`) is a report item of the starci app check, never a block.
  * There is no baseline file and no allowlist: the record is the repository's own history. A spec, a fixture and an e2e
- * file are source files like any other. A migration is exempt (a file of the `be.persistence` slot named
- * `<timestamp>-<name>.ts`: append-only, never edited), and so is a declaration file.
+ * file are source files like any other. A declaration file is exempt.
  */
-import { basename } from "node:path"
 import { hfsOf } from "./lib/hfs.ts"
 import { recordedLines } from "../runtime/scripts/api/git/recorded-lines.mjs"
 import { hardGrowthLines, lineCount } from "../runtime/scripts/lib/line-count.mjs"
 import type { Recommended, RuleModule, Rules } from "./lib/rule.ts"
-import type { HfsView } from "./lib/hfs.ts"
-
-/** A migration is a file of the persistence slot named `<timestamp>-<name>.ts`. */
-const isMigration = (hfs: HfsView, filename: string) => hfs.slotOf(filename) === "be.persistence" && /^\d{13,14}-[^/]+\.[cm]?ts$/.test(basename(filename))
 
 /** Whether a file is a source file this budget governs. */
-const governed = (hfs: HfsView, filename: string) => /\.[cm]?tsx?$/.test(filename) && !/\.d\.[cm]?ts$/.test(filename) && !isMigration(hfs, filename)
+const governed = (filename: string) => /\.[cm]?tsx?$/.test(filename) && !/\.d\.[cm]?ts$/.test(filename)
 
 /** The ratchet: a file over the budget must not be new and must not grow. */
 export const fileSizeGrowth: RuleModule = {
@@ -43,7 +37,7 @@ export const fileSizeGrowth: RuleModule = {
     create(context) {
         const filename = context.filename
         const hfs = hfsOf(context)
-        if (!governed(hfs, filename)) return {}
+        if (!governed(filename)) return {}
         const max = hardGrowthLines(hfs.ruleParams.fileLines)
         return {
             "Program:exit"(node) {

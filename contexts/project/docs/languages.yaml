@@ -4,5 +4,4 @@ answer: >-
   other, and a new, renamed or removed page changes both in the same commit. A missing side is `HFS_DOCS_SITE_LOCALE_PARITY`. Navigation files
   (`_meta`, `_category_.json`) are not compared. The stack's i18n configuration names the same two and the same default; no check reads it.
 held: [R452, review]
-code: PROJECT-DOCS-3
 paths: ["<app>/docs/**"]

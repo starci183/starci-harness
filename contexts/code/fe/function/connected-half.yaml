@@ -1,4 +1,3 @@
-code: FE-FUNCTION-3
 ask: What does the connected half do?
 answer: >-
   A connected block's `index.tsx` is `"use client"`: it calls the query, command and form hooks and `useTranslations`,

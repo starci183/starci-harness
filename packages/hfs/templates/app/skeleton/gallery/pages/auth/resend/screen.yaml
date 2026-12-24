@@ -4,7 +4,7 @@ title: Resend confirmation
 route: /auth/resend
 area: auth
 summary: The resend-confirmation door of the starter. One Grammar Page; replace the copy and the
-  form with the product's own and keep this explanation current (PROJECT-GALLERY-5).
+  form with the product's own and keep this explanation current (contexts/media/gallery/coupling.yaml).
 form: The page is the request form of the confirmation mail, one email field.
 code:
   - features/pages/AppResendPage

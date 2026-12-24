@@ -1,4 +1,3 @@
-code: BE-AUTH-6
 ask: How does a list answer page by page?
 answer: "With an opaque cursor: it takes `PageRequest { first, after }`, `first` at most `MAX_PAGE_SIZE` of `platform/pagination`, and answers
   `Connection<T> { nodes, pageInfo { endCursor, hasNextPage } }`. The service reads `first + 1` rows after the key in a total order (`created_at DESC,

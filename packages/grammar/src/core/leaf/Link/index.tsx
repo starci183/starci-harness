@@ -5,7 +5,7 @@ import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import { Icon } from "../Icon/index.js"
-import { glyphSource } from "../Icon/glyphs.js"
+import { ExternalGlyph, glyphSource } from "../Icon/glyphs.js"
 import { FramedGroundScope } from "../../framedGroundContext.js"
 import { Image, type ImageProps } from "../Image/index.js"
 import { useLinkHost } from "../../linkHostContext.js"
@@ -63,7 +63,6 @@ export type LinkProps = (TextLinkContent | MediaLinkContent) & {
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 const LinkInner = ({
     children,
@@ -103,7 +102,6 @@ const LinkInner = ({
             className="starci-core-link"
             data-component="Link"
             {...(onAccent ? { "data-grammar-on-accent": "true" } : {})}
-            data-contract="ACTION-3 FOCUS-1"
             data-tier="leaf"
             data-grammar-link-kind={kind}
             data-grammar-link-variant={media === undefined ? variant : "inline"}
@@ -121,7 +119,7 @@ const LinkInner = ({
         >
             {media === undefined ? children : <FramedGroundScope host="link"><Image {...media} /></FramedGroundScope>}
             {media === undefined && variant === "head" ? <span aria-hidden="true" className="starci-core-link-arrow" data-grammar-link-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : null}
-            {media === undefined && variant === "inline" && external ? <HeroLink.Icon aria-hidden="true" data-grammar-link-icon="true" /> : null}
+            {media === undefined && variant === "inline" && external ? <span aria-hidden="true" className="starci-core-link-external" data-grammar-link-icon="true"><Icon source={ExternalGlyph} usage="text" /></span> : null}
             {external && externalHint !== undefined ? <span className="starci-core-nav-visually-hidden">{` ${externalHint}`}</span> : null}
         </HeroLink>
     )
@@ -133,6 +131,5 @@ const LinkInner = ({
  * It is always a real anchor (middle-click, copy-link and the `link` role come from the platform).
  * `TextAction` owns action-shaped links; `Link` owns prose and directory links, including the
  * visited and current destination states that action chrome does not draw.
- * Contract: anchor ACTION-3 (always a destination) FOCUS-1, external glyph A11Y-2.
  */
 export const Link = withRegionInert(LinkInner)

@@ -1,6 +1,6 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
-// (contexts/media/shape/review-commands.yaml, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
+// shape-cli.mts - `starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
+// (contexts/media/shape/review-commands.yaml). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
+// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (contexts/media/shape/review.yaml).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-s
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import { isAnswerDue, isPictured, isPlanned, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>]';
+export const USAGE = 'usage: starci test ui-review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci test ui-review --all --out <folder> [--builder <model>] [--reviewer <model>]';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
 
@@ -58,7 +58,7 @@ function besideOf(cwd: string, records: readonly ShapeRecord[], { id, doc }: Sha
 function prepare(cwd: string, records: readonly ShapeRecord[], record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
   const { id, kind, file, doc } = record;
   if (doc === null) return { error: `${file} is not YAML` };
-  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (PROJECT-GALLERY-12)` };
+  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: write it again in schema 2 by hand (contexts/media/shape/review.yaml)` };
   const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
   const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()), isPictured(dir));
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };
@@ -93,7 +93,7 @@ function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, s
     fs.writeFileSync(brief, `${made.brief}\n`);
     ready += 1;
   }
-  stdout(`shape review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
+  stdout(`test ui-review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
   return waits === 0 && absent === 0 ? 0 : 1;
 }
 
@@ -105,7 +105,7 @@ function review(argv: readonly string[], io: Io): number {
   const [id] = rest;
   if (id === undefined || rest.length !== 1 || !ID.test(id)) throw new Error(`name the thing as blocks/<Name>, pages/<Name>, layouts/<Name> or overlays/<Name>, or pass --all; ${USAGE}`);
   const record = records.find((one) => one.id === id);
-  if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (PROJECT-GALLERY-11)\n`); return 2; }
+  if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (contexts/media/shape/what-is.yaml)\n`); return 2; }
   const made = prepare(cwd, records, record, flags);
   if ('error' in made) { stderr(`starci shape: ${id}: ${made.error}\n`); return 1; }
   const out = flags.get('out');
@@ -115,7 +115,7 @@ function review(argv: readonly string[], io: Io): number {
   return 0;
 }
 
-/** `starci shape review`. */
+/** `starci test ui-review`. */
 export function shapeMain(argv: string[], io: Io): number {
   const [action, ...rest] = argv;
   try {

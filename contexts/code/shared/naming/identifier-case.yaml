@@ -1,4 +1,3 @@
-code: SHARED-NAMING-1
 ask: Which case does an identifier take?
 rows:
   - { when: "types, interfaces, classes, enums, components", then: PascalCase }

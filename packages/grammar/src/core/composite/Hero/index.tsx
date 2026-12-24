@@ -57,7 +57,7 @@ export type HeroProps = NoChildren & {
     readonly supporting?: ReactNode
     /** Optional visual or product stage beside the copy. When omitted, `Hero` automatically centres its copy column. */
     readonly media?: ReactNode
-    /** The hero content is unresolved (STATE-8): keeps the ready box under a shimmer; a loading region is inherited. */
+    /** The hero content is unresolved (contexts/ui/state/loading-and-failed.yaml): keeps the ready box under a shimmer; a loading region is inherited. */
     readonly isLoading?: boolean
 }
 
@@ -82,7 +82,6 @@ const renderAction = (action: HeroAction, variant: "primary" | "border", isLoadi
 /**
  * The opening or closing hero of a page: a display headline, supporting copy and actions, paired with optional
  * media in a responsive split or centred automatically when no media is present.
- * Contract: FONT-6 GAP-3 GAP-4 GAP-5 STATE-8.
  */
 export const Hero = ({
     headingLevel = 1,
@@ -105,7 +104,6 @@ export const Hero = ({
             data-tier="composite"
             data-component="Hero"
             data-has-media={hasMedia ? "true" : "false"}
-            data-contract="FONT-6 GAP-3 GAP-4 GAP-5 STATE-8"
             className="starci-core-hero"
             {...(isLoading ? { "data-loading": "true", "aria-busy": "true" } : {})}
         >

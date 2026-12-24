@@ -50,8 +50,6 @@
         --grammar-motion-stagger: 60ms;
         --grammar-loop-marquee: 32s;
         --grammar-loop-marquee-compact: 24s;
-        /* The danger tone is a fill (3.57:1 as text), so danger painted as TEXT is mixed toward the ink. */
-        --offset-pop-error: color-mix(in srgb, var(--danger) 65%, var(--foreground));
         /*
          * Common's material tokens, re-bound once for the family so every renderer that reads them is a sticker without a rule of its
          * own (0.60.1): an outlined part's edge (a code block, a graded answer, the other party's message) is the ink outline; the
@@ -63,13 +61,13 @@
         --grammar-shadow-popover: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
         --grammar-shadow-lift: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
         --grammar-radius-surface: var(--offset-pop-surface-radius);
-        /* Every row seam (a list, a table, a stack of records) is one 2px ink line, from Common's `--grammar-seam-width`; Core leaves it a hairline (BOUNDARY-3, BOUNDARY-5). */
+        /* Every row seam (a list, a table, a stack of records) is one 2px ink line, from Common's `--grammar-seam-width`; Core leaves it a hairline (contexts/ui/structure/surface/line.yaml). */
         --grammar-seam-width: var(--offset-pop-outline-width);
     }
     /* @grammar-owner: Heading */
     /* @grammar-owner: Text */
 
-    /* The current tab keeps its pink underline (non-text, a decision mark); only the label reads the text-safe accent. */
+    /* The current tab keeps its pink underline (non-text, a decision mark); the label reads the accent too. */
     /* @grammar-owner: TextAction */
     /* @grammar-owner: Button */
 
@@ -83,7 +81,7 @@
     /* IconTile inside a Stepper marker reads MarkerContext and leaves the plate to the family's filled disc (Law 7). */
     /* @grammar-owner: IconTile */
 
-    /* IconTile inside StateMark reads MarkerContext and wears the family's filled success sticker (A13-02, BOUNDARY-5). */
+    /* IconTile inside StateMark reads MarkerContext and wears the family's filled success sticker (A13-02, contexts/ui/structure/surface/line.yaml). */
     /* @grammar-owner: Badge */
     /* @grammar-owner: Code */
 
@@ -221,7 +219,7 @@
     /* @grammar-owner: TextAction */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"]{
         border-block-end-color: var(--accent) !important;
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
 
     /* @grammar-owner: Button */

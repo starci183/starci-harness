@@ -1,4 +1,3 @@
-code: BE-TEMPORAL-1
 ask: How does code read the time or make an id?
 answer: "Through `Clock.now()` (`@InjectClock()`) and `Ids.next()` (`@InjectIds()`); nothing else reads them, a spec included: no `Date.now`, `new
   Date()` without a value, `performance.now`, `randomUUID` or a library for ids."

@@ -1,4 +1,3 @@
-code: FE-NAMING-4
 ask: What is an operation, its hook and its key called?
 rows:
   - { when: a query, then: "`modules/api/graphql/queries/query-<x>.ts` exports `query<X>`; hook `hooks/swr/api/graphql/queries/useQuery<X>Swr.ts`" }

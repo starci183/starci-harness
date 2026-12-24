@@ -12,7 +12,7 @@ The package owns `nodemailer`; an app imports it nowhere (the lint refuses it) a
 ```ts
 MailModule.registerAsync({
     isGlobal: true,
-    useFactory: () => parsedOptions, // parsed in the app (BE-CONFIG-2); the package reads no environment
+    useFactory: () => parsedOptions, // parsed in the app (`contexts/code/be/config/capability.yaml`); the package reads no environment
 })
 
 await mailer.send({ to: "ada@example.com", message: renderTransactional({

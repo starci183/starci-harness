@@ -4,7 +4,15 @@ import { BaseEdge, Background, Handle, MarkerType, MiniMap, Panel, Position, Rea
 import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type RefObject } from "react"
 import { Focusable } from "react-aria-components"
 import { Icon, IconButton, IconTile, Popover, Tooltip } from "../../../index.js"
-import { TablerAdjustmentsHorizontal, TablerArrowsMaximize, TablerDatabase, TablerFile, TablerFileText, TablerMinus, TablerPlus } from "../../../leaf/Icon/tabler.js"
+import {
+    HeroAdjustmentsHorizontal,
+    HeroArrowsPointingOut,
+    HeroCircleStack,
+    HeroDocument,
+    HeroDocumentText,
+    HeroMinus,
+    HeroPlus,
+} from "../../../leaf/Icon/heroicons.js"
 import { useGraphScheme } from "../shared/scheme.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
@@ -64,7 +72,7 @@ const MAX_ZOOM = 2
 /** Room the arrowhead takes at the target end, in graph units (the marker is drawn at the line's width). */
 const ARROW_GAP = 2
 
-const KIND_ICON = { note: TablerFileText, record: TablerDatabase, file: TablerFile } as const
+const KIND_ICON = { note: HeroDocumentText, record: HeroCircleStack, file: HeroDocument } as const
 
 /** A node: a note card (IconTile 20 + title) or a record/file chip (glyph 16 + name), in its box, the title on one line or two. */
 const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
@@ -263,9 +271,9 @@ const ZoomControls = ({ labels, compact, onZoom, onFit }: { readonly labels: Kno
     return (
         <Panel position="bottom-left" className="starci-graph-zoom-panel">
             <div className="starci-graph-zoom" role="group" aria-label={labels.fit} data-compact={compact ? "true" : "false"}>
-                <IconButton source={TablerPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
-                <IconButton source={TablerMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
-                <IconButton source={TablerArrowsMaximize} label={labels.fit} onPress={onFit} />
+                <IconButton source={HeroPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
+                <IconButton source={HeroMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
+                <IconButton source={HeroArrowsPointingOut} label={labels.fit} onPress={onFit} />
             </div>
         </Panel>
     )
@@ -385,7 +393,6 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
             role="region"
             aria-label={labels.graph}
             data-component="KnowledgeGraph"
-            data-contract="A11Y-2"
             data-compact={compact ? "true" : "false"}
             data-labels={labelsHidden ? "hidden" : "shown"}
         >
@@ -430,7 +437,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                                     label={labels.settings}
                                     placement="bottom"
                                     size="sm"
-                                    trigger={<IconButton source={TablerAdjustmentsHorizontal} label={labels.settings} />}
+                                    trigger={<IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} />}
                                 >
                                     <div className="starci-knowledge-graph-settings">
                                         <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
@@ -459,7 +466,6 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
  * forces: GraphView's own panel) open in a Popover from the settings button at the top end; node size and forces are only reported
  * (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
- * Contract: A11Y-2 (the canvas named, each node a named button), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY.
  */
 export const KnowledgeGraph = (props: KnowledgeGraphProps): ReactElement => (
     <ReactFlowProvider>

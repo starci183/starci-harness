@@ -96,6 +96,14 @@ test('no verb, action or flag is named after migrating or syncing code; the name
   assert.deepEqual(named.sort(), Object.keys(NOT_CODE).sort());
 });
 
+test('--help after a verb prints the lines of that verb alone; an unknown verb gets them all', async (t) => {
+  const world = await app(t, ['world', '--help']);
+  assert.match(world.out, /^starci test world <up\|down\|status> .*\nevery verb: .*\n$/);
+  const release = await app(t, ['release', 'push', '--help']);
+  assert.ok(release.out.trimEnd().split('\n').slice(0, -1).every((text) => text.startsWith('starci app release ')), release.out);
+  assert.equal((await app(t, ['nope', '--help'])).out, (await app(t, ['--help'])).out);
+});
+
 test('the usage is generated from the parser tables: every flag every verb parses appears on that verb\'s lines', async (t) => {
   const { out } = await app(t, ['--help']);
   const { FLAGS: STACK_FLAGS, ACTIONS: STACK_ACTIONS } = await import('../stack/cli.mjs');
@@ -124,7 +132,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   for (const [verb, spec] of Object.entries(db)) expect(`db ${verb}`, flagsOfSpec(spec));
   expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--fresh', '--staged']);
   // The canonical spellings are on the usage lines.
-  for (const line of ['starci app slot <path> [--json]', 'starci app world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
+  for (const line of ['starci app slot <path> [--json]', 'starci test world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
     'starci app check [--staged]']) assert.ok(out.includes(line), line);
   assert.match(out, /^starci app check .*\[--fix\] .*\[--side be\|fe\|packages\] \[--out <path>\]/m);
   assert.match(out, /^starci app scaffold <name> \[--registry-visibility public\|private\] \[--without <be\|fe\|packages>\[,\.\.\.\]\] \[--contract graphql\|rest\] \[--base-port <port>\]$/m);
@@ -154,6 +162,6 @@ test('the scaffold hint and the managed scripts name commands that exist', async
   for (const [, verb = '', rest = ''] of calls) {
     assert.ok(VERBS.includes(verb), `starci app ${verb}`);
     if (verb === 'stack') assert.ok((STACK_ACTIONS as readonly string[]).includes(rest.trim().split(' ')[0] as string), `starci app stack${rest} names no action`);
-    if (verb === 'world') assert.ok(['up', 'down', 'status'].includes(rest.trim().split(' ')[0] as string), `starci app world${rest} names no action`);
+    if (verb === 'world') assert.ok(['up', 'down', 'status'].includes(rest.trim().split(' ')[0] as string), `starci test world${rest} names no action`);
   }
 });

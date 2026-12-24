@@ -11,7 +11,7 @@ import type { AuditFlag, ScreenDoc } from "./screen.ts"
  */
 export type Status = "matches" | "differs" | "stale" | "notBuilt" | "drawn" | "unrecorded" | "codedOnly" | "none"
 
-/** The state suffixes of a screen id, in the order of the state table of PROJECT-GALLERY-6 item 2. */
+/** The state suffixes of a screen id, in the order of the state table of contexts/media/canvas/purpose.yaml. */
 export const STATE_KINDS = ["detail", "empty", "first-visit", "loading", "error", "no-match", "editing"] as const
 export type StateKind = (typeof STATE_KINDS)[number]
 
@@ -112,7 +112,7 @@ export function splitState(id: string): { page: string; state: StateKind | "base
 
 /**
  * The status of a screen: its design.json entry says drafted or approved (no code yet: not built), built (coded, not yet compared) or matches. A built or matching
- * screen whose PNGs are not the sha256 the manifest records, and a drafted or approved one that still records shots, is stale (PROJECT-GALLERY-6 item 6).
+ * screen whose PNGs are not the sha256 the manifest records, and a drafted or approved one that still records shots, is stale (contexts/media/canvas/purpose.yaml).
  */
 export function statusOf(entry: unknown, shotsMatchRecord: boolean | undefined, hasShot = false, hasFrame = false): Status {
     if (!plain(entry)) return hasShot ? (hasFrame ? "unrecorded" : "codedOnly") : hasFrame ? "drawn" : "none"

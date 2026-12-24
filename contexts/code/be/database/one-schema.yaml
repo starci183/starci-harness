@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-29
 ask: What may one database know of another?
 answer: "Nothing but a plain id. Each owns exactly one schema and can be moved to a server of its own: a dump of its schema, a restore and a new
   `<N>_DB_URL`."

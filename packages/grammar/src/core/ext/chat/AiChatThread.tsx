@@ -153,7 +153,6 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
                     className="starci-ai-chat"
                     data-component="AiChatThread"
                     data-tier="ext"
-                    data-contract="A11Y-1 A11Y-2 FEEDBACK-1"
                     data-grammar-ai-chat-running={isRunning ? "true" : "false"}
                 >
                     {header === undefined || header === null ? null : <div className="starci-ai-chat-head">{header}</div>}

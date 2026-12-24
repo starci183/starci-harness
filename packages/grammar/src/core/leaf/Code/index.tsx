@@ -6,7 +6,7 @@ import { SkeletonPlaceholder } from "../Skeleton/index.js"
 export type CodeProps = {
     /** The literal: an identifier, a path, a command, a value. */
     readonly children: string
-    /** Unresolved literal (knowledge STATE-8): the same plate, its text laid out unseen under a shimmer (skeleton parity). */
+    /** Unresolved literal (contexts/ui/state/loading-and-failed.yaml): the same plate, its text laid out unseen under a shimmer (skeleton parity). */
     readonly isLoading?: boolean
 }
 

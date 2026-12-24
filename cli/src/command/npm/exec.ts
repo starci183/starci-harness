@@ -1,4 +1,4 @@
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { run } from "../../shared/heavy/index.js"
 import { SHARED, answer, callOf, execRequest, perform } from "./request.js"
 import type { NpmCall, NpmResult } from "./request.js"
@@ -11,7 +11,7 @@ export const npmExecVerb = defineVerb({
     path: ["npm", "exec"],
     summary: "run one program of node_modules/.bin, or node <file> or node --test, under the machine's memory pool, never fetching it; its output and exit code are the program's own",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-exec",
     flags: {
         command: { kind: "rest", required: true, summary: "the program and its arguments, after --; tsc, eslint, stylelint, jest, vitest, node --test, next build and vite build say their kind, any other needs --kind" },

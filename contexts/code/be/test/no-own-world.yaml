@@ -1,4 +1,3 @@
-code: BE-TEST-12
 ask: How does an integration or e2e spec get its world?
 answer: Only from `useTestWorld` of `src/tests/world/use-test-world`, with `src/tests/world/test-world.config.ts` as the declaration. Anywhere else
   under `src/tests/`, a boot helper, `Test.createTestingModule`, an import of AppModule, `NestFactory`, a container, a docker client or `.listen(` is

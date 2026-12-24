@@ -14,7 +14,7 @@ import { runHfs } from "./hfs.js"
 import { appRootAbove, appStore } from "./hfs.js"
 
 /**
- * `starci app alerts --env <env> [--owner @username] [--token]`: declares an app environment's own alert bot (PROJECT-MONITORING-5), the
+ * `starci app alerts --env <env> [--owner @username] [--token]`: declares an app environment's own alert bot (contexts/machine/monitoring/alert-bot.yaml), the
  * owner's one step. It writes `monitoring.alerts.telegram` (`member`, default `alerts`, and `owner`, the owner's plain Telegram username)
  * into .starcistacks/application-stacks.yaml, and, when the member holds no ALERTS_TELEGRAM_BOT_TOKEN yet (or with `--token`), asks the token
  * at a masked prompt, checks it with the Bot API (getMe) and seals it with `starci app secret set` (the member's own recipients). It then names

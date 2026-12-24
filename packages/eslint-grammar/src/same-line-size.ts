@@ -12,7 +12,7 @@ import { attributeOf, elementOf, grammarBindings, literalAttribute } from "./lib
  * `Text` whose `size` is not a literal (a variable, a spread) is skipped. A `Badge`, `StatusDot`, `Chip` or `TagGroup` is not a
  * `Text`, so it is exempt. The first `Text` sets the line's size; each later `Text` of another size is a finding.
  *
- * A FIGURE'S UNIT. A price's "/tháng" or a count's "người" is lighter than its value (DISCIPLINE-2) and belongs to it: it is the figure's
+ * A FIGURE'S UNIT. A price's "/tháng" or a count's "người" is lighter than its value (contexts/ui/structure/rank/key-figure.yaml) and belongs to it: it is the figure's
  * own `unit` (`<Text role="figure" unit="/tháng">490.000đ</Text>`), which Grammar draws on the value's line, never a second, smaller
  * `Text` beside or inside the figure (message `unit`, the fix named). A `unit` on a `Text` whose literal role is not `figure` or
  * `display.figure` (no role is `body`) is refused (message `unitRole`): elsewhere it would mix two sizes on one line by the back door.

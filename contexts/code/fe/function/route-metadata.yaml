@@ -1,4 +1,3 @@
-code: FE-FUNCTION-5
 ask: Where does the title of a page live?
 answer: >-
   `page.tsx` declares `const Page` (async only when it awaits `params`), passes atoms to one page owner and re-exports

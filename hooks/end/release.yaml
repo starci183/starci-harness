@@ -10,8 +10,8 @@ steps:
   - do: "the watcher of `dev` cannot run the release of an app: only then by hand. A worktree detached at the commit, apart from the running app; read the diff from `origin/main`, the pins, and that no tag of
       this version exists. In it `starci npm ci`, `starci npm run codegen`, `starci npm run build:modules` (skip a script the app lacks, stop at a failure), `npx --no-install starci app check --release
       --execute`. Its commit holds generated records only and the tag points at `HEAD`. Then `npx --no-install starci app release push --execute`. A refusal is mended on `dev`, and the commit is chosen again"
-  - do: "CI cannot run the train of the harness: only then by hand. In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do. With `main` fast-forwarded to that commit
-      `starci check --release`, `starci release push`, then with `--execute`; wait until every run of the commit is green. `starci release publish` prints the plan: the owner says yes to those packages
+  - do: "CI cannot run the train of the harness: only then by hand. In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it runs the whole check, commits
+      the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is green. `starci release publish` prints the plan: the owner says yes to those packages
       and versions, then with `--execute`. Last `starci release back-merge --execute`"
   - do: "production is down and CI cannot be waited for: the owner runs `starci app stack deploy --env <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by
       the CI of its tag or `starci app check --release --backfill <tag>`"

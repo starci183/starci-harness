@@ -7,7 +7,7 @@ import {
 import { createElement } from "react"
 
 // Offset Pop inherits every Common renderer and type, exactly like Core; the names Offset Pop defines
-// itself (its root, tokens, DNA, conformance) win over the same names below. A consumer may import
+// itself (its root, tokens, DNA) win over the same names below. A consumer may import
 // renderers from this entry or from @starci/grammar/common; both name the same Common components.
 export * from "../common/index.js"
 
@@ -30,7 +30,6 @@ export {
     type OffsetPopSpacingValue,
 } from "./dna.js"
 
-export { OFFSET_POP_FAMILY_EVIDENCE, offsetPopRuleConformance } from "./conformance.js"
 
 /** Installs the Offset Pop scope without changing Common root props or behavior. */
 const OffsetPopGrammarRootRenderer: GrammarComponentRenderer<GrammarRootProps> = (props) => {

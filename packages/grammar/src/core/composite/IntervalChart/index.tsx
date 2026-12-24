@@ -93,7 +93,6 @@ export const IntervalChart = ({ label, rows, empty, format = String, isLoading: 
         <div
             data-tier="composite"
             data-component="IntervalChart"
-            data-contract="GAP-1 STATE-8"
             className="starci-core-interval-chart"
             style={chartStyle}
             {...(reference === undefined ? {} : { "data-grammar-interval-reference": "true" })}

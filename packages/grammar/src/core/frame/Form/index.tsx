@@ -4,6 +4,7 @@ import { Form as HeroForm } from "@heroui/react"
 import type { FormEvent, ReactNode } from "react"
 import { fieldPresentationState } from "../../leaf/Field/index.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { useFocusFirstInvalid } from "./useFocusFirstInvalid.js"
 
 /** Server-side errors keyed by field `name`; each named control shows its own. */
 export type FormValidationErrors = Readonly<Record<string, string | ReadonlyArray<string>>>
@@ -40,7 +41,8 @@ export type FormProps = {
 /**
  * The form boundary. Controls inside validate on submit (native constraint validation, required
  * values, and any `validationErrors` from the server matched by field name) and show the message in
- * their own error slot; the first invalid control receives focus.
+ * their own error slot; the first invalid control receives focus. So does it when the app validates (`errorMessage` or
+ * `validationErrors` after `onSubmit`): after that submit, once, never while typing.
  */
 export const Form = ({
     children,
@@ -58,6 +60,7 @@ export const Form = ({
     isLoading: ownLoading,
 }: FormProps) => {
     const isLoading = useIsLoading(ownLoading)
+    const focusFirstInvalid = useFocusFirstInvalid()
     const errors = validationErrors === undefined
         ? undefined
         : Object.fromEntries(Object.entries(validationErrors).map(([key, value]) => [key, typeof value === "string" ? value : [...value]]))
@@ -67,7 +70,6 @@ export const Form = ({
         <HeroForm
             data-tier="frame"
             data-component="Form"
-            data-contract="FEEDBACK-1 ACTION-1 ACTION-2"
             data-grammar-pending={isPending ? "true" : "false"}
             data-grammar-disabled={isDisabled ? "true" : "false"}
             data-grammar-form-layout={layout}
@@ -89,6 +91,7 @@ export const Form = ({
                 }
                 if (onSubmit === undefined) return
                 event.preventDefault()
+                focusFirstInvalid(event.currentTarget)
                 onSubmit(new FormData(event.currentTarget), event)
             }}
         >

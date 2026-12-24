@@ -1,4 +1,4 @@
-// db-upgrade.mts - `starci app stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (PROJECT-STACKS-19): the
+// db-upgrade.mts - `starci app stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (contexts/project/data/postgres-major.yaml): the
 // sanctioned Postgres major upgrade of a Swarm environment's own database, a dump and restore into a NEW volume (db-upgrade-core.mts) that keeps the old
 // volume byte for byte for rollback. A dev (docker-compose) environment runs local-db-upgrade.mts instead.
 // Both volumes come from the declaration, never from a guess: the new volume is the one the stack source mounts as the database's data directory (one of

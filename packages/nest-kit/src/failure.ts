@@ -1,5 +1,5 @@
 /**
- * The class of a flow failure (BE-RESILIENCE-2): `transient` is retried with backoff; `input`, `code` and `config` park the flow,
+ * The class of a flow failure (contexts/code/be/resilience/flow.yaml): `transient` is retried with backoff; `input`, `code` and `config` park the flow,
  * because a retry cannot help until the input, the code or the configuration changes.
  */
 export type FailureClass = "transient" | "input" | "code" | "config"

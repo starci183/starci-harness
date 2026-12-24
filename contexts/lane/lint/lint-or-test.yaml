@@ -10,4 +10,3 @@ why: >-
   refuses.
 held: [review]
 see: [code/shared/test/tested-side, code/be/test/place]
-code: PROJECT-LINT-8

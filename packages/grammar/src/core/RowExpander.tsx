@@ -23,7 +23,7 @@ export type RowExpanderProps = {
  */
 export const RowExpander = ({ isExpanded, label, onExpandedChange, isDisabled }: RowExpanderProps) => (
     <PlainPressable size="control" aria-label={label} aria-expanded={isExpanded} onPress={() => onExpandedChange(!isExpanded)} {...(isDisabled === undefined ? {} : { isDisabled })}>
-        <span className="starci-core-row-expander" data-component="RowExpander" data-contract="A11Y-2 MOTION-2" data-expanded={isExpanded ? "true" : undefined} aria-hidden="true">
+        <span className="starci-core-row-expander" data-component="RowExpander" data-expanded={isExpanded ? "true" : undefined} aria-hidden="true">
             <Icon source={glyphSource("chevron-down")} usage="text" />
         </span>
     </PlainPressable>

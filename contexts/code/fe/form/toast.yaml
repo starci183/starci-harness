@@ -1,4 +1,3 @@
-code: FE-TOAST
 ask: How does the outcome of a user-started write reach the user?
 answer: >-
   Through `modules/toast` with the toast of `@starci/grammar` and no other library; every write runs through one of its

@@ -16,17 +16,17 @@ const decision = (path: string, cookie?: string): { readonly rewrite: string | n
     return { rewrite: response.headers.get("x-middleware-rewrite"), redirect: response.headers.get("location"), next: response.headers.get("x-middleware-next") === "1" }
 }
 
-test("FE-I18N-1: the default locale is served at the bare path, rewritten to its [locale] form", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the default locale is served at the bare path, rewritten to its [locale] form", () => {
     assert.equal(decision("/").rewrite, "http://localhost:3000/vi")
     assert.equal(decision("/orders").rewrite, "http://localhost:3000/vi/orders")
 })
 
-test("FE-I18N-1: a path that names a served locale passes through", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: a path that names a served locale passes through", () => {
     assert.equal(decision("/en/orders").rewrite, null)
     assert.equal(decision("/en/orders").next, true)
 })
 
-test("FE-I18N-1: the locale cookie decides the language of a bare path", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the locale cookie decides the language of a bare path", () => {
     assert.equal(decision("/orders", "NEXT_LOCALE=en").redirect, "http://localhost:3000/en/orders")
 })
 

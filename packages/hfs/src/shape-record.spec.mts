@@ -1,4 +1,4 @@
-// What a gallery record may say beside its parts and shapes (PROJECT-GALLERY-11, -12): the thinking written before the code, the pick of a part in any words, what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
+// What a gallery record may say beside its parts and shapes (contexts/media/shape/what-is.yaml): the thinking written before the code, the pick of a part in any words, what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -173,7 +173,7 @@ test('a finding needs no law and may lie in the sample; the last word is the rev
 
 test('a review from before the audit starts again at round 1, whatever it left open, and keeps each finding as a line', (t) => {
   const old = (n: number, findings: string): string => round(n, `findings: ${findings}`);
-  const yaml = reviewed(old(1, '[{shape: main, law: LAYOUT-7, says: Hai nút, verdict: kept, why: cần cả hai}]'), old(2, '[]'), old(3, '[]'), old(4, '[{shape: main, law: CONTENT-1, says: Chữ dài, verdict: open}]'));
+  const yaml = reviewed(old(1, '[{shape: main, law: contexts/ui/structure/fold/part-place.yaml, says: Hai nút, verdict: kept, why: cần cả hai}]'), old(2, '[]'), old(3, '[]'), old(4, '[{shape: main, law: contexts/ui/words/business-first.yaml, says: Chữ dài, verdict: open}]'));
   assert.equal(problems(yaml), '');
   assert.equal(state(reviewed(old(1, '[]'))), 'stale: reviewed before an audit wrote what it saw');
   const root = repo(t, { [FILE]: yaml });
@@ -183,7 +183,7 @@ test('a review from before the audit starts again at round 1, whatever it left o
   const review = recordOf(text)?.['review'] as { builder: string; rounds: { n: number }[]; earlier: string[] };
   assert.equal(problems(text), '');
   assert.deepEqual([review.builder, review.rounds.map(({ n }) => n)], ['a', [1]]);
-  assert.deepEqual(review.earlier, ['2026-12-21 round 1, main [LAYOUT-7]: Hai nút (kept, cần cả hai)', '2026-12-24 round 4, main [CONTENT-1]: Chữ dài (open)']);
+  assert.deepEqual(review.earlier, ['2026-12-21 round 1, main [contexts/ui/structure/fold/part-place.yaml]: Hai nút (kept, cần cả hai)', '2026-12-24 round 4, main [contexts/ui/words/business-first.yaml]: Chữ dài (open)']);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'briefs/blocks.Use.md'), 'utf8'), /Hai nút|Chữ dài/u, 'the reviewer looks before it reads what others found');
   assert.equal(run(root, 'review', 'blocks/Use').code, 0);
   assert.equal((recordOf(fs.readFileSync(path.join(root, FILE), 'utf8'))?.['review'] as { earlier: string[] }).earlier.length, 2, 'a second call adds nothing');

@@ -464,7 +464,7 @@ const isStreamCallee = (source: SourceCode, input: Node | null | undefined, loca
  * A stream or subscription has no replay of what it missed (graphql-ws has none, an SSE reconnect replays a bounded buffer), so the
  * subscription hook revalidates the snapshot query each time the stream opens: its call of the stream operation (named, through a
  * namespace or an alias) passes an `onOpen` handler that calls `mutate`, and a subscription hook that calls no stream operation at
- * all is not one (FE-REALTIME-2).
+ * all is not one (contexts/code/fe/realtime/door.yaml).
  */
 export const subscriptionRefetchesSnapshot = defineRule({
   meta: {

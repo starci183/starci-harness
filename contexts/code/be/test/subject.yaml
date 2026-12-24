@@ -1,4 +1,3 @@
-code: BE-TEST-2
 ask: How does a unit spec build its subject?
 answer: "With the testing module from providers only, usually in one `build()`: the subject and exactly the dependencies of its constructor. No `new`
   of the subject, no `imports`, no `override*`, no `jest.mock`."

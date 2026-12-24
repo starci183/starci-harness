@@ -166,7 +166,7 @@ export const noSelfModuleAlias: RuleModule = {
 
 // -- no-folder-reexport ----------------------------------------------------------------------------
 
-/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (BE-PERSISTENCE-3). */
+/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (contexts/code/be/persistence/entity.yaml). */
 const ENTITY_LIST = /(?:^|\/)persistence\/entities\/index\.ts$/
 
 /** Whether a file is an index by its role name. */

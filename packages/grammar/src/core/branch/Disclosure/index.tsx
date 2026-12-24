@@ -4,6 +4,7 @@ import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Disclosure as HeroDisclosure } from "@heroui/react"
+import { HeroChevronDown } from "../../leaf/Icon/heroicons.js"
 import { useId, useState, type ReactNode } from "react"
 import { DisclosureGroupStateContext } from "react-aria-components"
 import { NestedBlockScope } from "../../nestedBlockContext.js"
@@ -45,7 +46,6 @@ export type DisclosureProps = NoChildren & {
  * One show/hide section (the generic, unframed disclosure; a stack of them is `Accordion`, never a card).
  * The trigger is a real button inside a heading with `aria-expanded`/`aria-controls`;
  * `data-grammar-disclosure-state` mirrors the open state for the stylesheet.
- * Contract: root STATE-7 (controlled expansion), trigger FOCUS-1, indicator MOTION-2.
  */
 const DisclosureInner = ({
     title,
@@ -63,7 +63,7 @@ const DisclosureInner = ({
      * THE DISCLOSURE CARET: one caret, one side. It is HeroUI's, at the END of the head after the words and the summary, pointing
      * down while closed and turned up (-180) when open (one glyph, never swapped), the same as an `Accordion`'s. The whole row (label and caret) is the press target.
      */
-    const indicator = <HeroDisclosure.Indicator className="starci-core-disclosure-indicator" data-contract="MOTION-2" />
+    const indicator = <HeroDisclosure.Indicator className="starci-core-disclosure-indicator"><HeroChevronDown aria-hidden="true" /></HeroDisclosure.Indicator>
     const [uncontrolled, setUncontrolled] = useState(defaultExpanded)
     const expanded = isExpanded ?? uncontrolled
     const summaryId = useId()
@@ -82,7 +82,6 @@ const DisclosureInner = ({
                 className="starci-core-disclosure"
                 data-component="Disclosure"
                 data-tier="branch"
-                data-contract="STATE-7"
                 data-grammar-disclosure-state={expanded ? "open" : "closed"}
                 data-grammar-disclosure-kind={kind}
                 data-grammar-disclosure-chevron="end"
@@ -94,7 +93,7 @@ const DisclosureInner = ({
                 }}
             >
                 <HeroDisclosure.Heading className="starci-core-disclosure-heading" level={headingLevel}>
-                    <HeroDisclosure.Trigger className="starci-core-disclosure-trigger" data-contract="FOCUS-1" data-grammar-disclosure-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
+                    <HeroDisclosure.Trigger className="starci-core-disclosure-trigger" data-grammar-disclosure-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
                         {leading === undefined ? null : isLoading
                             ? <SkeletonPlaceholder shape="circle"><StepMark state={leading.state} position={leading.position} /></SkeletonPlaceholder>
                             : <StepMark state={leading.state} position={leading.position} />}
@@ -115,6 +114,5 @@ const DisclosureInner = ({
  * One show/hide section (the generic, unframed disclosure; a stack of them is `Accordion`, never a card).
  * The trigger is a real button inside a heading with `aria-expanded`/`aria-controls`;
  * `data-grammar-disclosure-state` mirrors the open state for the stylesheet.
- * Contract: root STATE-7 (controlled expansion), trigger FOCUS-1, indicator MOTION-2.
  */
 export const Disclosure = withRegionInert(DisclosureInner)

@@ -82,7 +82,7 @@ export const why = {
   "no-hand-skeleton": {
     code: "FE_HAND_SKELETON",
     en: "`<file>` draws a skeleton by hand.",
-    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (FE-ERROR-1).",
+    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe/status/region.yaml).",
   },
   "no-placeholder-as-data": {
     code: "FE_PLACEHOLDER_AS_DATA",

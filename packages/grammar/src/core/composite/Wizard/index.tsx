@@ -152,7 +152,6 @@ const WizardInner = ({
             className="starci-core-wizard"
             data-tier="composite"
             data-component="Wizard"
-            data-contract="HIERARCHY-3 STATE-1 STATE-8"
             data-grammar-wizard-state={showingResult ? "result" : "active"}
             data-grammar-wizard-step={activeStep?.id ?? ""}
             data-grammar-wizard-step-index={String(activeIndex)}

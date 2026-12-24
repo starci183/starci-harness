@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-8
 ask: What does the services block declare?
 answer: >-
   Every delivery, quality and platform service code and CI use (static analysis, coverage, dependency bot, audit, registry, error tracking,

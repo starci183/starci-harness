@@ -1,4 +1,3 @@
 ask: What colour does a mark that says who or what take?
-code: ACCENT-2
 answer: 'None: an `IconTile` or an avatar is neutral. Only a tile that reports a real outcome takes a status tone, and a mark never replaces the visible name.'
 held: [review]

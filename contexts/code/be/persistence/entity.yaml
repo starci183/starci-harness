@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-3
 ask: Where does the entity of a table stand, and what does it say?
 answer: In `persistence/entities/<table>.entity.ts` of the capability that owns the table; every table a migration creates has one. No `*.repository.ts`.
 rows:

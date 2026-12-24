@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-2
 ask: What does application-stacks.yaml declare?
 answer: >-
   Everything the app runs and reads (schema `starci/application-stacks`); everything else is checked against it.
@@ -9,7 +8,7 @@ rows:
   - { when: "`environments`", then: "per unit: runtime (`docker-compose`, `docker-swarm`, `k3s`), infra files, components that run, runbook, secrets" }
   - { when: "`secrets`", then: "per unit, each member's `name`, `where`, `recipientPolicy`, `keyCustody`; names only" }
   - { when: "`data`", then: "stores kept, components rebuilt, data sets (`project/data/`)" }
-  - { when: "`tests`", then: "`{integration, e2e: {workers: 1..8}}`, absent is 1 (BE-TEST-17)" }
+  - { when: "`tests`", then: "`{integration, e2e: {workers: 1..8}}`, absent is 1 (`code/be/test/slots`)" }
   - { when: "`ci`, `services`", then: "what CI reads, the delivery services, `ci.runner`" }
   - { when: "`branches`", then: "a `dev` branch that lowers a polish gate (`lane/lint/branch-profile`)" }
   - { when: "remote APIs", then: "each with its owner (`project/stacks/remote-api`)" }

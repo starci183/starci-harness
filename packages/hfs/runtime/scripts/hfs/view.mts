@@ -36,7 +36,7 @@ export interface HfsView {
   slot: OpenedHfs['slot'];
   /** The vocabulary a root workspace package declares for itself (`starci` of its manifest); only the view of the root packages has it. */
   packageContract?: (file: string) => PackageContract | null;
-  /** What each canon lints of the root packages the project declares slots for (ext/manifest.json packages, PROJECT-LINT-3); only the view of the root packages has it. */
+  /** What each canon lints of the root packages the project declares slots for (ext/manifest.json packages, contexts/lane/lint/own-rules.yaml); only the view of the root packages has it. */
   packageLint?: PackageLintView;
 }
 

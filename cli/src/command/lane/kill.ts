@@ -1,7 +1,7 @@
 import { Refusal } from "../../shared/errors.js"
 import { killHeavySlot } from "../../shared/heavy/pool.js"
 import type { HeavyKill } from "../../shared/heavy/pool.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { killLock, tableProbe } from "../../core/resources/locks.js"
 
@@ -21,7 +21,7 @@ export const laneKillVerb = defineVerb({
     path: ["lane", "kill"],
     summary: "the last resort: end the process tree of one row, a heavy command (the command itself, else the process that waits for it) or the holder of a lock, and drop the row, logged in slot_events; the id is the one a waiting command names; refuses a pid that now runs another process (LANE_KILL_REUSED) or whose start cannot be matched (LANE_KILL_UNPROVEN); a row whose process is gone is only dropped; dry until --execute",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/lane-kill",
     flags: {
         id: { kind: "string", summary: "the id of the row: a heavy command's, or a lock's name (stack, gate:<lane>, install:<folder>)", required: true, positional: true },

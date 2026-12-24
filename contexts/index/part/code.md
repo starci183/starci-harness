@@ -15,7 +15,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [be/database](code/be/database.md): naming a database, its environment keys, its roles and schema, bootstrap, extensions, grants between databases
 - [be/domain](code/be/domain.md): a capability and its tables, call now or enqueue
 - [be/error](code/be/error.md): a capability's errors, throw or Outcome, catch, what a client receives
-- [be/event-bus](code/be/event-bus.md): events between contexts: the class and its contract, publishing, consumers, dead letters, reactors, proof
+- [be/event-bus](code/be/event-bus.md): events between contexts: the class and its contract, publishing, consumers, failure, reactors, proof
 - [be/folder](code/be/folder.md): the roots of the back end, a feature's folder, a capability's folder
 - [be/function](code/be/function.md): races, helpers and their owner, size of a function, async and parse, smells of the scan
 - [be/idempotency](code/be/idempotency.md): claim a delivery, the inbox table, a repeated client command
@@ -36,7 +36,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [be/saga](code/be/saga.md): a flow with an undo: when it is one, its files, its state, side steps, a waiting customer, proof
 - [be/services](code/be/services.md): a product with several services: where one lies, its image, the contract between them, proof
 - [be/test](code/be/test.md): back-end specs: where one lies, how its subject is built, doubles, what it asserts, coverage, the test world
-- [be/transport](code/be/transport.md): GraphQL or REST, what a door does, uploads, the committed OpenAPI contract
+- [be/transport](code/be/transport.md): GraphQL or REST, what a door does, uploads, downloads, the committed OpenAPI contract
 - [be/typing](code/be/typing.md): interface or type, the types of each layer, readonly, enums, narrowing outside data, zod
 - [be/webhooks](code/be/webhooks.md): receiving a provider's delivery: the door, the receipt, an app's own receipt store, proof
 - [fe/architecture](code/fe/architecture.md): tiers, route owners, apps and packages, no API

@@ -1,4 +1,3 @@
-code: PROJECT-STATICS-1
 ask: Where do an app's own images and videos live?
 answer: >-
   In `statics/` at the app root, beside `fe/` and `be/` (slot `app.statics`: optional, tracked), never inside a side (slot

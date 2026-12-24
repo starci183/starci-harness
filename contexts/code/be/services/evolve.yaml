@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-15
 ask: How may the contract of an event change?
 answer: It only adds. `events.json` is compared with `events.pin.json`, which is renewed only when the contract is published.
 rows:

@@ -59,7 +59,7 @@ export type CheckListProps = NoChildren & {
      */
     readonly tone?: CheckListTone
     /**
-     * Skeleton parity (STATE-8): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
+     * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
      * with no items yet, renders three placeholder rows. Marks the list `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -75,7 +75,6 @@ const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
  * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs; an included item
  * may state its own glyph (`icon`, A21: the icon bullet list), drawn on the same toned disc in place of the check.
  * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
- * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
  * Reads `BentoContext`: inside a `BentoCell` a list of more than three rows shows three at a time and slides through the rest as a track
  * (motion allowed only; the static base shows every row).
  */
@@ -91,7 +90,6 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
             aria-label={label}
             data-component="CheckList"
             data-tier="composite"
-            data-contract="A11Y-2 TRUTH-1"
             data-grammar-in-surface={surfaceHost === "card" ? "" : undefined}
             data-grammar-in-bento={slides ? "" : undefined}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}

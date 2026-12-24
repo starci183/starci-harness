@@ -1,4 +1,3 @@
-code: FE-ARCHITECTURE-3
 ask: Which unit may read data, session, store, locale or the router?
 answer: >-
   A connected block, in its `"use client"` `index.tsx`, which renders its sibling `XBase`. Pages and layouts are server

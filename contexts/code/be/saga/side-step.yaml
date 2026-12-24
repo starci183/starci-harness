@@ -1,4 +1,3 @@
-code: BE-SAGA-5
 ask: Which step may fail without stopping the run?
 answer: "One that only informs: a notice to the owner, a report, analytics, an echo of the message. It is declared non-blocking beside the step, on a
   branch the flow does not wait for; its failure is recorded with one item, and the run goes on."

@@ -4,7 +4,7 @@ import { Background, EdgeLabelRenderer, Handle, Position, ReactFlow, ReactFlowPr
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react"
 import { Alert, CodeBlock, Drawer, IconTile, Skeleton, Text } from "../../../index.js"
 import { DiagramChipContext } from "../../../diagramChipContext.js"
-import { TablerPencil } from "../../../leaf/Icon/tabler.js"
+import { HeroPencil } from "../../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../../tier.js"
 import type { FlowLayout, SizedNode } from "../layout.js"
 import { measureLabel } from "../shared/canvas.js"
@@ -86,7 +86,7 @@ export type MermaidDiagramProps = NoChildren & {
     readonly errorTitle?: string
     /** Accessible name of the source code block in the error state. Default: `${label} source`. */
     readonly sourceLabel?: string
-    /** Unresolved source (STATE-8): the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
+    /** Unresolved source (contexts/ui/state/loading-and-failed.yaml): the frame at its height with a Skeleton block, Mermaid not loaded, `aria-busy`. */
     readonly isLoading?: boolean
     /**
      * The tone of a flowchart node or a state, by its id (`{ B: "danger", C: "success" }`). The source may say the same with Mermaid's own
@@ -241,7 +241,7 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
                 ) : null}
                 {node.edit === true ? (
                     <span className="starci-graph-diagram-edit" data-grammar-mermaid-edit="true" aria-hidden="true">
-                        <IconTile source={TablerPencil} tone="accent" size="item" />
+                        <IconTile source={HeroPencil} tone="accent" size="item" />
                     </span>
                 ) : null}
             </span>
@@ -1057,7 +1057,6 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
  * Mermaid tooltip `click O call note() "..."`, its tech, port and tables); pressing it keeps the card open. Loading keeps the canvas box with a Skeleton; a
  * source Mermaid refuses is an error inside the same region, the title then the source as code. A visually hidden text version (the nodes and links, or
  * the messages in order) follows the canvas. Import `@starci/grammar/core/ext/graph.css` once.
- * Contract: overflow OVERFLOW-4; loading and failure keep the anatomy STATE-8.
  */
 export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "This diagram could not be drawn.", sourceLabel, isLoading = false, tones, messageTones, edgeTones, legend, icons, caption, labels }: MermaidDiagramProps): ReactElement => {
     const frame = useRef<HTMLElement | null>(null)
@@ -1119,7 +1118,6 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
             ref={frame}
             className="starci-graph-diagram"
             data-component="MermaidDiagram"
-            data-contract={state === "ready" ? "OVERFLOW-4" : "OVERFLOW-4 STATE-8"}
             data-grammar-mermaid-height={height}
             data-grammar-mermaid-state={state}
             {...(ready === undefined ? {} : { "data-grammar-mermaid-kind": ready.kind === "graph" ? ready.graph.kind : ready.kind })}

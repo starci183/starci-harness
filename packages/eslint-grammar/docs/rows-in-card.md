@@ -23,4 +23,4 @@ A Grammar `DescriptionList` that no `SurfaceCard` or `Section` of the same file 
 <SurfaceCard label="Agent"><DescriptionList items={items} /><Button>Pause</Button></SurfaceCard>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

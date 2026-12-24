@@ -1,4 +1,3 @@
-code: BE-JOBS-4
 ask: Which files does a job feature have?
 answer: "`features/jobs/<job>/` with `index.ts` (it exports `<Job>QueueModule`) and:"
 rows:

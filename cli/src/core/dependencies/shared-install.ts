@@ -99,7 +99,7 @@ const readEntry = (entry: string): Entry | undefined => {
     }
 }
 
-/** The dev checkouts of the repository a lane may fill a cache entry from: the dev sync's checkout of this machine's settings, then the main checkout. */
+/** The dev checkouts of the repository a lane may fill a cache entry from: the lane pull's checkout of this machine's settings, then the main checkout. */
 export const referenceCheckouts = (root: string, devSyncCheckout?: string): string[] => {
     const trees = worktrees(root).map((tree) => tree.replaceAll("\\", "/").toLowerCase())
     const named = devSyncCheckout === undefined ? [] : [resolve(devSyncCheckout)]
@@ -281,7 +281,7 @@ export interface SharedInstallPorts {
     readonly say: (line: string) => void
     /** Runs `npm run <script> --ignore-scripts` in the lane (the lifecycle scripts `npm ci` would run); true when it exited 0. */
     readonly runScript: (script: string) => Promise<boolean>
-    /** The dev sync checkout of this machine's settings, when it names one for this repository. */
+    /** The lane pull checkout of this machine's settings, when it names one for this repository. */
     readonly devSyncCheckout?: string | undefined
     readonly mode?: "link" | "copy"
 }

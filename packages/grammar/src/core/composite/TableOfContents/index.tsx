@@ -74,7 +74,6 @@ const reachedSection = (items: readonly TableOfContentsItem[], offset: number): 
  * jumps to the section (smoothly unless the reader asks for reduced motion), moves focus to it and updates the address hash. A section
  * may carry a short `meta` lead (a time) or a trailing `count` (questions in a group), and the outline may carry a `footer` slot (e.g. a share row). `kind="bar"` (0.58.0) is the same outline on a phone: one sticky selector naming the section in
  * view, which opens the list.
- * Contract: A11Y-2 (a named navigation landmark), FOCUS-1, STATE-7 (controlled active section).
  */
 const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onActiveChange, kind = "rail", note, position = POSITION, footer }: TableOfContentsProps) => {
     const flatItems = useMemo(
@@ -84,7 +83,7 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
     const [ownActive, setOwnActive] = useState<string | undefined>(flatItems[0]?.id)
     const [isOpen, setOpen] = useState(false)
     const host = usePaneHost()
-    const collapses = kind === "rail" && host === "primary-rail"
+    const collapses = kind === "rail" && (host === "primary-rail" || host === "docs-aside")
     const listId = useId()
     const active = activeId ?? ownActive
 
@@ -165,7 +164,6 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
         className: "starci-core-toc",
         "data-component": "TableOfContents",
         "data-tier": "composite",
-        "data-contract": "A11Y-2 FOCUS-1 STATE-7",
         "aria-label": title,
         style: { insetBlockStart: offset },
     } as const

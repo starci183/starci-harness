@@ -6,7 +6,7 @@ import '../core/ext/graph/styles.css';
 import { BookGlyph } from './fixtures.js';
 
 /**
- * WHAT IS QUIET IS STILL SEEN (COLOR-5). A mark that says "not yet", the line of a timeline and the edge of a drawn node are 3:1 on what they stand on; words, a
+ * WHAT IS QUIET IS STILL SEEN (contexts/ui/judge/contrast/pairs.yaml). A mark that says "not yet", the line of a timeline and the edge of a drawn node are 3:1 on what they stand on; words, a
  * destructive command and the words on a pressed or hovered fill are 4.5:1. Judged in light and in dark, in both families.
  */
 const meta: Meta = { title: 'Foundations/Quiet contrast' };

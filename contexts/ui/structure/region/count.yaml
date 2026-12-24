@@ -1,5 +1,4 @@
 ask: How many regions does a page need?
-code: LAYOUT-1
 rows:
 - {when: one task without support, then: one region}
 - {when: support the reader consults beside the task, then: a rail with a named role; every further region names its task as well}

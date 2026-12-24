@@ -6,7 +6,7 @@
 //   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
 //                                         that is not the one recorded.
 // A gallery of shapes (records in gallery/shapes, no screen folder) keeps a built page and its pictures in the record and its review, so a built page is judged there, not here.
-// All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (PROJECT-GALLERY-1 item 5), so the recorded sha
+// All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (contexts/media/gallery/app.yaml), so the recorded sha
 // is the evidence a fresh checkout judges; the work tree's PNGs are compared with it wherever they exist.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -31,7 +31,7 @@ export interface DesignPage {
   matchedAt?: string;
   board: string;
   shots?: Partial<Record<(typeof DESIGN_WIDTHS)[number], string>>;
-  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API: the UI Audit skips it, and the reason is listed (PROJECT-GALLERY-6 item 9). */
+  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API: the UI Audit skips it, and the reason is listed (contexts/media/canvas/purpose.yaml). */
   pending?: { reason: string };
 }
 export interface DesignManifest {
@@ -46,7 +46,7 @@ const PAGE_KEYS = new Set(['status', 'approvedAt', 'matchedAt', 'board', 'shots'
 export const PENDING_UNBUILT = 'HFS_APP_GALLERY_DESIGN_PENDING';
 
 /**
- * The release of the critique rule (PROJECT-GALLERY-7 item 3, HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING): a `matches` page whose `matchedAt` is at or after this instant must carry the
+ * The release of the critique rule (contexts/media/ui-change/applies-to.yaml, HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING): a `matches` page whose `matchedAt` is at or after this instant must carry the
  * section "Phương án đã cân nhắc" in its explain.md. A `matches` page with an earlier `matchedAt`, or none (every page matched before the rule), is only reported as not final yet.
  */
 export const CRITIQUE_SINCE = '2026-11-18T00:00:00+07:00';
@@ -125,13 +125,13 @@ function sha256(file: string): string | null {
   try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
 }
 
-/** Findings of the design manifest against the gallery screens (PROJECT-GALLERY-6); none when the app keeps no `.starcistacks/canvas/design.json`. `onlyShapes`: the gallery keeps records of shapes and no screen. */
+/** Findings of the design manifest against the gallery screens (contexts/media/canvas/purpose.yaml); none when the app keeps no `.starcistacks/canvas/design.json`. `onlyShapes`: the gallery keeps records of shapes and no screen. */
 export function designFindings(repoRoot: string, params: GalleryParams, screens: readonly GalleryScreen[], onlyShapes = false) {
   const file = DESIGN_FILE;
   const text = readText(repoRoot, file);
   if (text === null) return [];
   const { manifest, problems } = parseDesign(text);
-  const rule = '(PROJECT-GALLERY-6)';
+  const rule = '(contexts/media/canvas/purpose.yaml)';
   if (manifest === null) return [found('HFS_APP_GALLERY_DESIGN_MANIFEST', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} ${rule}`)];
   const local = { local: true };
   const findings = [];

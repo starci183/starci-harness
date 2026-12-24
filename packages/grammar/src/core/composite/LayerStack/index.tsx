@@ -21,7 +21,7 @@ export type LayerStackProps = NoChildren & {
     readonly spread?: number
     /** The layer being explained now: it slides out and grows a little with a halo while the others fade. Omit when no layer is singled out. */
     readonly activeId?: string
-    /** Skeleton parity (STATE-8): the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
+    /** Skeleton parity (contexts/ui/state/loading-and-failed.yaml): the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
     readonly isLoading?: boolean
 }
 
@@ -47,7 +47,6 @@ const LayerStackInner = ({ label, layers, spread = 1, activeId, isLoading = fals
                 className="starci-core-layer-stack"
                 data-component="LayerStack"
                 data-tier="composite"
-                data-contract="STATE-8"
                 data-loading="true"
                 role="img"
                 aria-label={label}
@@ -62,7 +61,6 @@ const LayerStackInner = ({ label, layers, spread = 1, activeId, isLoading = fals
             className="starci-core-layer-stack"
             data-component="LayerStack"
             data-tier="composite"
-            data-contract="MOTION-1 MOTION-2 MOTION-3 A11Y-2"
             data-grammar-layer-stack-spread={open >= 1 ? "full" : open <= 0 ? "packed" : "moving"}
             data-grammar-layer-stack-active={hasActive ? "true" : undefined}
             role="img"

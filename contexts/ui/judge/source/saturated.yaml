@@ -1,4 +1,3 @@
 ask: Where does a strong colour on a page come from?
-code: BRAND-3
 answer: From a HeroUI token the app set, or the family's default, never a literal. Which colours an app chose is judged by no gate.
 held: [starci-fe/no-raw-brand-value, stylelint raw-brand-value]

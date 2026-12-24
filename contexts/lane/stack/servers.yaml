@@ -2,4 +2,4 @@ ask: "How many web and api servers does an app run on this machine?"
 answer: >-
   One of each, those of the shared dev stack. A lane never starts another to look or to shoot; it lands, the sync brings the change, and it looks at
   the running stack.
-held: ["STACK_LOCAL_SECOND_COPY: something else listens on the port", GALLERY_SHOOT_NO_SERVER]
+held: ["STACK_LOCAL_SECOND_COPY: something else listens on the port", TEST_SHOOT_NO_SERVER]

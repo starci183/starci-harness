@@ -11,7 +11,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { BadgeData, ItemAction, TileData, TileMark, TilePoster } from "../../surfaceCardData.js"
 import { tileClassName } from "./classNames.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
-import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { HeroEllipsisHorizontal } from "../../leaf/Icon/heroicons.js"
 import { StatusDotMark } from "../../leaf/StatusDot/index.js"
 
 /** A tile poster names its frame by shape; the picture claims that shape as a ratio. */
@@ -65,48 +65,48 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
     <div className={tileClassName} data-grammar-tile="true" data-grammar-tile-media={data.poster === undefined ? "false" : "true"} {...(data.status === undefined ? {} : { "data-grammar-tile-status": "true" })} {...(data.menu !== undefined && data.figure === undefined && data.badge === undefined && data.action === undefined ? { "data-grammar-tile-menu-only": "true" } : {})}>
         {data.poster === undefined ? null : <TilePosterView poster={data.poster} isLoading={isLoading} />}
         {data.mark === undefined || data.poster !== undefined ? null : <TileMarkView mark={data.mark} isLoading={isLoading} />}
-        <div className="starci-core-tile-copy" data-contract="GAP-1" data-grammar-tile-copy-beside-mark={data.mark !== undefined && data.poster === undefined ? "true" : undefined}>
+        <div className="starci-core-tile-copy" data-grammar-tile-copy-beside-mark={data.mark !== undefined && data.poster === undefined ? "true" : undefined}>
             {isLoading || data.isAgent !== true
                 ? <Label as={`h${headingLevel}`} id={headingId} isLoading={isLoading}>{data.name}</Label>
                 : <AgentName isAgent name={<Label as={`h${headingLevel}`} id={headingId}>{data.name}</Label>} {...(data.agentLabel === undefined ? {} : { agentLabel: data.agentLabel })} />}
             {data.status === undefined ? null : (
-                <span className="starci-core-tile-status" data-grammar-tile-status-mark="true" data-contract="GAP-1 FONT-2">
+                <span className="starci-core-tile-status" data-grammar-tile-status-mark="true">
                     {isLoading
                         ? <SkeletonPlaceholder>{data.status.label}</SkeletonPlaceholder>
                         : <><StatusDotMark tone={data.status.tone === undefined || data.status.tone === "muted" ? "neutral" : data.status.tone} /><span className="starci-core-tile-status-label">{data.status.label}</span></>}
                 </span>
             )}
             {data.byline === undefined ? null : (
-                <span className="starci-core-tile-byline" data-grammar-tile-byline="true" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{data.byline}</SkeletonPlaceholder> : data.byline}</span>
+                <span className="starci-core-tile-byline" data-grammar-tile-byline="true">{isLoading ? <SkeletonPlaceholder>{data.byline}</SkeletonPlaceholder> : data.byline}</span>
             )}
             {data.badges === undefined ? null : (
-                <span className="starci-core-tile-badges" data-contract="GAP-2">
+                <span className="starci-core-tile-badges">
                     {data.badges.map((badge) => <TileBadge key={badge.label} badge={badge} isLoading={isLoading} />)}
                 </span>
             )}
             {data.description === undefined ? null : (
-                <span className="starci-core-tile-description" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{data.description}</SkeletonPlaceholder> : data.description}</span>
+                <span className="starci-core-tile-description">{isLoading ? <SkeletonPlaceholder>{data.description}</SkeletonPlaceholder> : data.description}</span>
             )}
             {data.facts === undefined ? null : (typeof data.facts === "string" ? [data.facts] : data.facts).map((line) => (
-                <span key={line} className="starci-core-tile-description" data-grammar-tile-facts="true" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</span>
+                <span key={line} className="starci-core-tile-description" data-grammar-tile-facts="true">{isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</span>
             ))}
         </div>
         {data.figure === undefined && data.badge === undefined && data.action === undefined && data.menu === undefined ? null : (
-            <div className="starci-core-tile-foot" data-contract="GAP-2" {...(data.figure === undefined ? {} : { "data-grammar-tile-figure": "true" })}>
+            <div className="starci-core-tile-foot" {...(data.figure === undefined ? {} : { "data-grammar-tile-figure": "true" })}>
                 {data.figure !== undefined
-                    ? <span className="starci-core-tile-figure" data-grammar-tile-figure-value="true" data-contract="FONT-2">{isLoading ? <SkeletonPlaceholder>{data.figure}</SkeletonPlaceholder> : data.figure}</span>
+                    ? <span className="starci-core-tile-figure" data-grammar-tile-figure-value="true">{isLoading ? <SkeletonPlaceholder>{data.figure}</SkeletonPlaceholder> : data.figure}</span>
                     : data.badge === undefined ? null : <TileBadge badge={data.badge} isLoading={isLoading} />}
-                <span className="starci-core-tile-actions" data-contract="GAP-2">
+                <span className="starci-core-tile-actions">
                     {data.action === undefined ? null : <TileAction action={data.action} isLoading={isLoading} isDisabled={isDisabled} />}
                     {data.menu === undefined ? null : (
                         <span className="starci-core-tile-menu">
                             {isLoading || isDisabled ? (
-                                <IconButton label={data.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={isDisabled} />
+                                <IconButton label={data.menu.label} source={HeroEllipsisHorizontal} variant="border" isLoading={isLoading} isDisabled={isDisabled} />
                             ) : (
                                 <DropdownMenu
                                     placement="bottom end"
                                     entries={data.menu.entries}
-                                    trigger={<IconButton label={data.menu.label} source={TablerDots} variant="border" />}
+                                    trigger={<IconButton label={data.menu.label} source={HeroEllipsisHorizontal} variant="border" />}
                                 />
                             )}
                         </span>

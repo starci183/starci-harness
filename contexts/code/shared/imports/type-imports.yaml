@@ -1,4 +1,3 @@
-code: SHARED-IMPORTS-2
 ask: How is a type imported?
 answer: >-
   With `import type` (or `export type`). A module is imported once: a value and a type from it are one

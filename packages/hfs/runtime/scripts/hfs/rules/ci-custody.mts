@@ -77,7 +77,7 @@ function driftFindings(doc: Parsed, ci: Parsed, references: Parsed) {
   const findings = workflowFindings(doc, declared, references);
   if (doc.ci === undefined) return findings;
   const reads = new Set(references.map(({ kind, name }: { kind: string; name: string }) => identity(kind, name)));
-  // A service whose id names a gate the declaration switches off (PROJECT-LINT-4: sonar, codecov) has no workflow consumer in the render, so its names need no read.
+  // A service whose id names a gate the declaration switches off (contexts/lane/lint/gate-off.yaml: sonar, codecov) has no workflow consumer in the render, so its names need no read.
   const off = readGateDeclarations(doc).off;
   const unconsumed = new Set(ciNamesOfServices(doc).filter((entry) => off[entry.service as ProfileGate] !== undefined && typeof entry.name === 'string')
     .map((entry) => identity(`${entry.kind}s`, String(entry.name))));

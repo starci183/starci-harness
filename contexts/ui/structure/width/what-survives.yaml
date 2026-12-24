@@ -1,5 +1,4 @@
 ask: What may a page lose on a narrow screen?
-code: RESPONSIVE-1
 answer: 'Nothing that carries meaning: the commit and the current state stay in one readable flow, support stays reachable. Content is laid out anew instead of being
   clipped, squeezed or scrolled sideways. A branch that is hidden is absent, with a trigger in its place that holds its state and gives the focus back.'
 held: [review]

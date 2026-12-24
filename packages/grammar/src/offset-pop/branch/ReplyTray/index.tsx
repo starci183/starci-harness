@@ -199,7 +199,6 @@ const ReplyTrayInner = (props: ReplyTrayProps) => {
             className="starci-offset-pop-tray"
             data-component="ReplyTray"
             data-tier="branch"
-            data-contract="A11Y-1 FOCUS-1 STATE-8"
             data-grammar-tray-mode={props.mode}
             {...(isLoading ? { "data-grammar-skeleton": "true", "aria-hidden": true } : {})}
             {...focus}
@@ -222,6 +221,5 @@ const ReplyTrayInner = (props: ReplyTrayProps) => {
 /**
  * BRANCH - `ReplyTray` (Offset Pop): where the reader answers, at the foot of a `ChatFrame`, under the thumb. `replies` are ready lines sent with one
  * press, `choices` the answers of a question with radio-group semantics, `compose` the field, `stop` the one way out of running work.
- * Contract: A11Y-1 (real buttons and a named radio group), FOCUS-1, STATE-8 by `isLoading`.
  */
 export const ReplyTray = withRegionLoading(ReplyTrayInner)

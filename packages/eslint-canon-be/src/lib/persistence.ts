@@ -67,18 +67,6 @@ export const inDatabaseCapability = (hfs: HfsView, file: string) => {
 export const inCli = (hfs: HfsView, file: string) => hfs.slotOf(file) === "be.app.cli" || hfs.slotOf(file) === "be.cli"
 
 /**
- * Whether a file is a migration: a `be.persistence` file below its `migrations/` folder.
- *
- * @param {object} hfs - The HFS view of the repository.
- * @param {string} file - A file path.
- * @returns {boolean} True for a migration file.
- */
-export const isMigrationFile = (hfs: HfsView, file: string) => {
-    const found = hfs.classify(file)
-    return found.slot === "be.persistence" && hfs.relative(file).startsWith(`${found.root}/migrations/`)
-}
-
-/**
  * Whether a file is `database.<role>.ts` of the platform database capability (`decorators`, `names` or `config`): the one file of
  * that role, holding every declared database.
  *
@@ -120,17 +108,6 @@ export const infraTypeOf = (context: Context, node: Node): string | null => {
     const origin = typeOrigins(context, node).find((entry) => entry.module === "typeorm" && INFRA_TYPES.has(entry.name))
     return origin ? origin.name : null
 }
-
-/**
- * Whether a class is a TypeORM migration: it implements the `MigrationInterface` typeorm declares. A migration receives a
- * `QueryRunner` by contract, wherever the file sits (a fixture migration is one too).
- *
- * @param {object} context - The ESLint rule context.
- * @param {object} classNode - A ClassDeclaration or ClassExpression.
- * @returns {boolean} True when the class implements typeorm's `MigrationInterface`.
- */
-export const implementsMigration = (context: Context, classNode: TSESTree.ClassDeclaration | TSESTree.ClassExpression): boolean =>
-    (classNode.implements ?? []).some((entry) => typeOrigins(context, entry).some((origin) => origin.module === "typeorm" && origin.name === "MigrationInterface"))
 
 /** The decorator names written on a node: `@Foo()` and `@Foo` both give `Foo`. */
 const decoratorNamesOf = (node: { readonly decorators?: readonly TSESTree.Decorator[] }): string[] =>

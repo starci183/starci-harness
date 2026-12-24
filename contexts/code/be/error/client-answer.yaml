@@ -1,4 +1,3 @@
-code: BE-ERROR-5
 ask: What does a client receive when a request fails?
 answer: The api root binds `ErrorsFilter` as `APP_FILTER`, and GraphQL answers through the formatter of `platform/graphql`; both describe the error
   through `ErrorsService`.

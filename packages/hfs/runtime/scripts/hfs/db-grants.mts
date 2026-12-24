@@ -63,7 +63,7 @@ export function grantProblem(grant: DatabaseGrant, scopes: readonly DatabaseScop
   if (CLOSED_SCHEMAS.has(grant.schema) || grant.schema.startsWith('pg_')) return `schema ${grant.schema} is shared or the system's: no grants file opens it`;
   const home = scopes.find((scope) => scope.schema === grant.schema);
   if (home !== undefined && home.name === to.scope.name) return `${grant.schema} is the schema of database ${home.name} itself: its own migrations grant to ${grant.role}`;
-  if (grant.kind === 'select' && (home !== undefined || to.kind !== 'migrator')) return `select is granted to a migrator role alone, on a table of a schema no declared database owns; another database is asked through its API or a SECURITY DEFINER function (BE-PERSISTENCE-29)`;
+  if (grant.kind === 'select' && (home !== undefined || to.kind !== 'migrator')) return `select is granted to a migrator role alone, on a table of a schema no declared database owns; another database is asked through its API or a SECURITY DEFINER function (contexts/code/be/database/one-schema.yaml)`;
   if (grant.kind === 'execute' && (home === undefined || to.kind !== 'app')) return 'execute is granted to an app role alone, on a function of another declared database';
   if (grant.kind === 'usage' && (home === undefined) !== (to.kind === 'migrator')) return 'usage is granted to an app role on the schema of another declared database, or to a migrator role on a schema no declared database owns';
   return null;

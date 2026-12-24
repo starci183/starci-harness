@@ -206,7 +206,6 @@ export const DemoStage = ({
         <div
             data-tier="frame"
             data-component="DemoStage"
-            data-contract="MOTION-1 MOTION-2 MOTION-3"
             className="starci-core-demo-stage"
             data-grammar-demo-stage-float={isAmbientFloat ? "true" : undefined}
             role="region"
@@ -233,7 +232,6 @@ export const DemoStageScene = ({
         <div
             data-tier="frame"
             data-component="DemoStageScene"
-            data-contract="MOTION-1 MOTION-2 MOTION-3"
             className="starci-core-demo-stage-scene"
             data-grammar-demo-stage-motion={motion}
             data-active={isActive ? "true" : "false"}
@@ -261,7 +259,6 @@ export const DemoStageSpotlight = ({ target, progress, isCelebrating = false }: 
         <div
             data-tier="frame"
             data-component="DemoStageSpotlight"
-            data-contract="MOTION-2 MOTION-3"
             className="starci-core-demo-stage-spotlight"
             data-grammar-demo-stage-celebrating={isCelebrating ? "true" : undefined}
             aria-hidden="true"
@@ -291,7 +288,6 @@ export const DemoStagePointer = ({
         <span
             data-tier="frame"
             data-component="DemoStagePointer"
-            data-contract="MOTION-2 MOTION-3"
             className="starci-core-demo-stage-pointer"
             data-grammar-demo-stage-pressed={isPressed ? "true" : undefined}
             data-grammar-demo-stage-confirmed={isConfirmed ? "true" : undefined}
@@ -337,7 +333,6 @@ export const DemoStageBeam = ({
         <svg
             data-tier="frame"
             data-component="DemoStageBeam"
-            data-contract="MOTION-2 MOTION-3"
             className="starci-core-demo-stage-beam"
             viewBox={`0 0 ${String(safeW)} ${String(safeH)}`}
             aria-hidden="true"
@@ -367,7 +362,6 @@ export const DemoStageToast = ({ message, progress, x, tone = "neutral" }: DemoS
         <div
             data-tier="frame"
             data-component="DemoStageToast"
-            data-contract="MOTION-2 MOTION-3"
             className="starci-core-demo-stage-toast"
             data-grammar-demo-stage-tone={tone}
             role="status"
@@ -424,7 +418,6 @@ export const DemoStageTiles = ({ label, tiles, frame, stageWidth, stageHeight, t
         <div
             data-tier="frame"
             data-component="DemoStageTiles"
-            data-contract="MOTION-1 MOTION-2 MOTION-3"
             className="starci-core-demo-stage-tiles"
             data-grammar-demo-stage-outcome={outcome}
             data-grammar-demo-stage-resolving={resolve > 0 ? "true" : undefined}
@@ -495,7 +488,7 @@ export const DemoStageCarry = ({ card, from, to, progress, lift }: DemoStageCarr
         "--grammar-demo-stage-lift": String(k),
     }
     return (
-        <div data-tier="frame" data-component="DemoStageCarry" data-contract="MOTION-2 MOTION-3" className="starci-core-demo-stage-carry" aria-hidden="true" inert style={vars}>
+        <div data-tier="frame" data-component="DemoStageCarry" className="starci-core-demo-stage-carry" aria-hidden="true" inert style={vars}>
             <div className="starci-core-demo-stage-carry-card">{card}</div>
             <DemoStagePointer target={{ x: at.x + at.width * CARRY_HOLD.x, y: at.y + at.height * CARRY_HOLD.y }} progress={1} isPressed />
         </div>

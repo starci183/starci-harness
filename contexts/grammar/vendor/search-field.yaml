@@ -16,7 +16,7 @@ data:
         - kind: slot
           target: ".search-field__group"
           rule: starci-grammar/one-control-size
-          reason: "one control height (grammar/token/size) and the field corner (RADIUS-9)"
+          reason: "one control height (grammar/token/size) and the field corner (`ui/structure/surface/corner`)"
         - kind: style
           target: "SearchField.Group:block-size"
           rule: starci-grammar/one-control-size

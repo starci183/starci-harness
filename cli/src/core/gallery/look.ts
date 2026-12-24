@@ -8,7 +8,7 @@ import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { coordinate } from "../../shared/heavy/index.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import { lanesRoot } from "../resources/lanes.js"
@@ -20,7 +20,7 @@ import { appRootAbove, appStore } from "../app/hfs.js"
 /** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
 export const LOOK_CONFIG = "gallery/look.json"
 
-/** The widths of a look by default: the two of every gallery shot (PROJECT-GALLERY-1). */
+/** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/app.yaml). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
 
 /** The viewport height of each width; a look is a full-page shot, so the height only decides what the first paint sees. */
@@ -298,7 +298,7 @@ const signIn = async (root: string, env: string, settings: LookEnv): Promise<Loo
     return cookies
 }
 
-/** The sha the running dev serves: HEAD of the app's main checkout (the one `dev sync` moves), else origin/dev. */
+/** The sha the running dev serves: HEAD of the app's main checkout (the one `lane pull` moves), else origin/dev. */
 const devShaOf = async (root: string): Promise<string | null> => {
     try {
         return (await git(await mainCheckout(root), ["rev-parse", "HEAD"])).trim()
@@ -326,7 +326,7 @@ const evidenceDir = (root: string, out: string | undefined, cwd: string, env: st
     const evidence = join(root, "reports", "look")
     mkdirSync(evidence, { recursive: true })
     const ignore = join(evidence, ".gitignore")
-    if (!existsSync(ignore)) writeFileSync(ignore, "# local look evidence (starci app look): shots are never source\n*\n")
+    if (!existsSync(ignore)) writeFileSync(ignore, "# local look evidence (starci test look): shots are never source\n*\n")
     return join(evidence, `${lookStamp(at)}-${unitSlug(env)}`)
 }
 
@@ -350,17 +350,17 @@ const shoot = async (page: Page, shot: LookShot, file: string, settle: number): 
 }
 
 /**
- * `starci app look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (PROJECT-GALLERY-7 step 2b). It never
+ * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (contexts/media/ui-change/applies-to.yaml). It never
  * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
  * app's api (the password read from the app's secret custody, never printed), opens every route at every width in the installed Chrome
  * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into the lane's evidence bundle.
  */
-export const appLookVerb = defineVerb({
-    path: ["app", "look"],
-    summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+export const testLookVerb = defineVerb({
+    path: ["test", "look"],
+    summary: "look at the running dev stack with real data (contexts/media/ui-change/applies-to.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
-    roles: WRITERS,
-    schema: "starci/app-look",
+    roles: EVERYONE,
+    schema: "starci/test-look",
     flags: {
         app: { kind: "string", summary: "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)" },
         env: { kind: "string", summary: "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)" },
@@ -369,7 +369,7 @@ export const appLookVerb = defineVerb({
         widths: { kind: "list", summary: "viewport widths, comma-separated (default 1440,390)" },
         out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)" },
         settle: { kind: "string", summary: "milliseconds to wait after the page settles, before the shot (default 1500)" },
-        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci ops reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
+        dir: { kind: "string", summary: "the lanes folder, where the run is recorded for starci lane reap (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
     },
     run: async (context, flags) => {
         const say = context.progress
@@ -380,14 +380,14 @@ export const appLookVerb = defineVerb({
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)
         const plan = lookPlan(settings, listValues(flags.paths), widthsOf(flags.widths), workspace)
         const settle = positiveInt("settle", flags.settle) ?? 1500
-        for (const url of [settings.web, settings.api]) if (!(await reachable(url))) throw new Refusal("LOOK_DEV_DOWN", `${url} does not answer: app look looks at the running ${env} stack and never starts it (starci dev sync --execute in the app's dev checkout)`)
+        for (const url of [settings.web, settings.api]) if (!(await reachable(url))) throw new Refusal("LOOK_DEV_DOWN", `${url} does not answer: test look looks at the running ${env} stack and never starts it (starci lane pull --execute in the app's dev checkout)`)
         const started = new Date()
         const out = evidenceDir(root, flags.out, context.cwd, env, started)
         mkdirSync(out, { recursive: true })
         const devSha = await devShaOf(root)
         const chromium = await loadChromium(root)
-        const recorded = await registerRun(lanesRoot(flags.dir), `app look ${env}`, root)
-        const shots = await coordinate({ kind: "task", label: "app look browser", cwd: root, lane: await laneIfAny(context.cwd), ownMb: heavyRules().caps.uat.capMb, tree: true }, async () => {
+        const recorded = await registerRun(lanesRoot(flags.dir), `test look ${env}`, root)
+        const shots = await coordinate({ kind: "task", label: "test look browser", cwd: root, lane: await laneIfAny(context.cwd), ownMb: heavyRules().caps.uat.capMb, tree: true }, async () => {
             const browser = await chromium.launch({ channel: "chrome", headless: true })
             const results: LookIndexShot[] = []
             try {

@@ -47,7 +47,7 @@ export interface StarciCoverageScope {
   readonly perFile: StarciCoverageMetrics
 }
 /**
- * The root workspace packages of an app (`packages/<name>` at the app root, PROJECT-3), as the managed templates render them from the same derivation as the
+ * The root workspace packages of an app (`packages/<name>` at the app root, contexts/project/package/shared-code.yaml), as the managed templates render them from the same derivation as the
  * coverage scope, every path relative to the app root: the package folders whose `src/` holds specs, the files measured in them and the ones never measured.
  */
 export interface StarciPackagesScope {

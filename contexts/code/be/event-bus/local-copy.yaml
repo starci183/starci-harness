@@ -1,4 +1,3 @@
-code: BE-REACTORS-3
 ask: How does a context keep facts of another context?
 answer: "In a table of its own, on its own connection, written by its own domain service: an upsert by the id of the thing, guarded by the version or
   the id of the event. A replay from the start builds the same rows, and a repeat changes nothing."

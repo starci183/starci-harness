@@ -23,7 +23,7 @@ const OUTAGE_REPORT_MS = 60_000
 
 /**
  * The causes already written by any logger of this process: a failure is logged once, by the first owner that logs it (a handler
- * base, else the errors filter), however many owners it passes on its way out (BE-ERROR-4).
+ * base, else the errors filter), however many owners it passes on its way out (contexts/code/be/error/log.yaml).
  */
 const loggedCauses = new WeakSet<object>()
 

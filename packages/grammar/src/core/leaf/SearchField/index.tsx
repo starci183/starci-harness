@@ -2,6 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { SearchField as HeroSearchField, Spinner as HeroSpinner } from "@heroui/react"
+import { HeroXMark } from "../Icon/heroicons.js"
 import type { ClipboardEvent } from "react"
 import {
     FieldDescription,
@@ -31,7 +32,7 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
     /** Accessible name of the clear button. Pass the app's localized "clear" copy. */
     readonly clearLabel?: string
     /**
-     * Initial unresolved content (knowledge STATE-8), with skeleton parity: the ready anatomy at the same props (label,
+     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
      * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
      * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
@@ -56,7 +57,7 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const SearchFieldInner = ({ isLoading = false, ...props }: SearchFieldProps) => {
@@ -91,7 +92,6 @@ const SearchFieldControl = ({
         <HeroSearchField
             data-tier="leaf"
             data-component="SearchField"
-            data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-search-field"
             data-grammar-search-measure={measure}
             fullWidth
@@ -118,7 +118,9 @@ const SearchFieldControl = ({
                 <HeroSearchField.ClearButton
                     className="starci-core-search-field-clear"
                     {...(clearLabel === undefined ? {} : { "aria-label": clearLabel })}
-                />
+                >
+                    <HeroXMark aria-hidden="true" data-slot="close-button-icon" />
+                </HeroSearchField.ClearButton>
             </HeroSearchField.Group>
             <FieldDescription>{field.description}</FieldDescription>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
@@ -127,7 +129,7 @@ const SearchFieldControl = ({
 }
 
 /**
- * Skeleton parity (knowledge STATE-8): `isLoading` renders the ready anatomy at the same props inside
+ * Skeleton parity (contexts/ui/state/loading-and-failed.yaml): `isLoading` renders the ready anatomy at the same props inside
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 export const SearchField = withRegionLoading(SearchFieldInner)

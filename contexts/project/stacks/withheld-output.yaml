@@ -1,4 +1,3 @@
-code: PROJECT-STACKS-16
 ask: What does a failed seed command or post-deploy task print?
 answer: >-
   Its failure line and an error-only, redacted tail (`runtime/scripts/lib/error-tail.mts`): only error, stack-frame, Nest dependency and `ERR_*`,

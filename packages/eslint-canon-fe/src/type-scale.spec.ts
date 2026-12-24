@@ -37,7 +37,7 @@ test("TYPE-1: no raw font utility or inline font style", () => {
   })
 })
 
-test("PROJECT-BRAND-5: no component or page names a font family", () => {
+test("contexts/media/brand/typeface-module.yaml: no component or page names a font family", () => {
   assert.doesNotThrow(() => {
     tester.run("no-raw-font", noRawFont, {
       valid: [
@@ -59,7 +59,7 @@ test("PROJECT-BRAND-5: no component or page names a font family", () => {
   })
 })
 
-test("PROJECT-BRAND-5: next/font is imported by the brand font module or the root layout alone", () => {
+test("contexts/media/brand/typeface-module.yaml: next/font is imported by the brand font module or the root layout alone", () => {
   const code = "import { Inter } from \"next/font/google\""
   assert.doesNotThrow(() => {
     tester.run("next-font-owner", nextFontOwner, {

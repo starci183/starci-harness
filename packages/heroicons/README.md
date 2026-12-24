@@ -11,7 +11,9 @@ import { MindMapIcon as MindMapSolidIcon } from "@starci/heroicons/16/solid"
 Shape cuts include `InsetHomeIcon`, `OpenBookLinesIcon`, `SplitPaneIcon`,
 `CodeWindowIcon`, `CardStackIcon`, `MicNotesIcon`, `FoundationBlocksIcon`,
 `SandboxIcon`, `MindMapIcon`, `PodiumIcon`, and `QuestionAnswerIcon`, plus `BrainIcon`
-(a shared memory).
+(a shared memory). The outline also has the cuts Grammar draws itself: `SplitPaneEndIcon`, `GripVerticalIcon`
+(a drag handle), `QuoteIcon`, `PushPinIcon`, `CloudSlashIcon`, `DocumentQuestionMarkIcon`, `WebhookIcon`,
+`ExclamationMarkIcon`, `ListCheckIcon` and `JoinPathsIcon`.
 
 Both subpaths export custom StarCi cuts only. Consumers import upstream icons directly from
 `@heroicons/react`, which is used first; this package never re-exports them and never redraws one of them: its

@@ -176,7 +176,7 @@ test("FE-NEXT-9: a route is built by modules/routes, not written at the call", (
   }))
 })
 
-test("FE-I18N-1: the next-intl stack is built by @starci/next-i18n, never by a product source", () => {
+test("contexts/code/fe/i18n/stack-owner.yaml: the next-intl stack is built by @starci/next-i18n, never by a product source", () => {
   const multi = slotTester()
   const single = slotTester({ declaration: { ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] } })
   const ROUTING = 'import { defineRouting } from "next-intl/routing"\nexport const routing = defineRouting({ locales: ["vi"], defaultLocale: "vi", localePrefix: "as-needed" })'

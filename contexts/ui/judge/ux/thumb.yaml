@@ -1,4 +1,3 @@
 ask: Where does the main act lie on a phone?
-code: UX-9
 answer: In the lower half, or in a pinned bar that hides nothing. What destroys stands at least one target away from it.
 held: [target.*]

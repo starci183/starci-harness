@@ -56,7 +56,6 @@ export const EntryFrame = (props: EntryFrameProps) => (
         data-component="EntryFrame"
         data-tier="frame"
         data-grammar-entry-layout={props.layout === "centred" ? "centred" : "split"}
-        data-contract="LAYOUT-2 RESPONSIVE-1 PADDING-7"
     >
         {props.layout === "centred" ? (
             <CentredTask label={props.label} identity={props.identity} tools={props.tools} footer={props.footer}>

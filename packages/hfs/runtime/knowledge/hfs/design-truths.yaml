@@ -33,7 +33,7 @@ outsideTheGates:
 
 # The gate limits of the Sonar gate (knowledge/sonar-gate.yaml): a floor is a number that may not be lower, a ceiling a number that may not be higher.
 # A key is a dotted path suffix of the number in that file (the longest one that names it wins), so each coverage tier keeps its own floor. The coverage
-# floors are the owner's tiers of 2026-11-25 (BE-TEST-13, R273): the patch 80, every measured file 50, tier A 85/80, B 75/65, C and a business package 60.
+# floors are the owner's tiers of 2026-11-25 (contexts/code/be/test/coverage.yaml, R273): the patch 80, every measured file 50, tier A 85/80, B 75/65, C and a business package 60.
 gateLimits:
   file: knowledge/sonar-gate.yaml
   cite: {rule: R303}
@@ -102,7 +102,7 @@ truths:
       - {list: sonar-scope, derivedBy: runtime-coverage-scope}
   - id: thin-wiring-roles-outside-coverage
     cite: {rule: R47}
-    says: Back end unit coverage is the coverage bar (BE-TEST-13) on the logic roles only; the files of a thin wiring role (module, controller, resolver, port, options, entity and the like) and the slots marked coverage none are outside coverage, derived once from the slot manifest.
+    says: Back end unit coverage is the coverage bar (contexts/code/be/test/coverage.yaml) on the logic roles only; the files of a thin wiring role (module, controller, resolver, port, options, entity and the like) and the slots marked coverage none are outside coverage, derived once from the slot manifest.
     allows:
       - {list: coverage-exclusions, derivedBy: coverage-scope}
   - id: app-config-renders-from-the-canon
@@ -145,7 +145,7 @@ truths:
     allows:
       - {exceptionFile: modules/kernel/allowlist.yaml, maxEntries: 0}
   - id: audit-exceptions-are-time-boxed-and-owner-approved
-    cite: {rule: PROJECT-LINT-5}
+    cite: {rule: contexts/lane/lint/audit-exception.yaml}
     says: An app's production-audit exceptions live in one file, each entry an exact advisory and package, the dependency routes it is allowed through, a reason, the owner's approval and an expiry at most 14 days after it; the audit judge (starci app audit) refuses an entry that is malformed, expired, too long, unused or whose package has a fix, and prints every active one on every run, so the file is a design truth, not a loosening.
     allows:
       - {exceptionFile: .starcistacks/security/audit-exceptions.yaml, maxEntries: 10}

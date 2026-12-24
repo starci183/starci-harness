@@ -8,6 +8,7 @@ import { layoutLayered } from "./layered.js"
 import { foldFlow, type FlowCollapse } from "./collapse.js"
 import type { CanvasLayout } from "./shared/canvas.js"
 import { Badge, IconTile, InlineStatus, Text, type IconSource } from "../../index.js"
+import { HeroClock } from "../../leaf/Icon/heroicons.js"
 import { EdgeSlotContext } from "../../edgeSlotContext.js"
 import { focusStep } from "./shared/status.js"
 import { useLayoutDirection } from "./shared/phone.js"
@@ -66,15 +67,6 @@ const CHIPS_SHOWN = 3
  * A node's mark, the core's status mark (B): the node's icon on its state's plate (`IconTile state source`). An icon given as an element of an icon
  * component (`<TruckIcon />`) is drawn by its component; any other node (a picture, an intrinsic element) keeps its look as artwork on a neutral plate.
  */
-/** The clock a wait step shows when the app gives it no icon of its own (the wait shape, a pill with a clock). */
-const ClockGlyph: IconSource = (props) =>
-    h(
-        "svg",
-        { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-        h("circle", { cx: 12, cy: 12, r: 9 }),
-        h("path", { d: "M12 7v5l3 2" }),
-    )
-
 /** The outline of a hexagon shape (a switch, or a call with a dashed stroke): flat top and bottom, its points at the middles of its sides. */
 const HEX_POINT = 22
 const hexagon = (width: number, height: number): ReactElement => {
@@ -196,7 +188,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
     const head = (data: FlowRfNode["data"]): ReactElement => {
         const { node } = data
         // A wait with no icon of its own shows the clock; a switch shows its count ("3 ways", the app's words) as a badge, not a figure.
-        const icon = node.icon ?? (data.shape === "pill" ? ClockGlyph : undefined)
+        const icon = node.icon ?? (data.shape === "pill" ? HeroClock : undefined)
         const badgeCount = data.shape === "hexagon"
         const sub = (data.status === "wait" ? node.wait?.detail : undefined) ?? (data.status === "error" ? node.errorReason : undefined) ?? node.description
         return h(

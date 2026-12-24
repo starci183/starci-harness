@@ -110,7 +110,7 @@ export const infraImportOwner: RuleModule = {
 const isHttpClient = (context: Context, node: Node) => isOwnedType(context, node, { name: "HttpClient", capability: "http", tier: "platform" })
 
 /**
- * A provider is spoken to only by its integration (BE-INFRA-3): a call on the `HttpClient` port is made only in an
+ * A provider is spoken to only by its integration (contexts/code/be/infra/integration.yaml): a call on the `HttpClient` port is made only in an
  * `integrations` owner, in `platform/http` itself and in the test world. A domain service, a feature or another platform
  * capability that calls an identity provider's token or admin endpoint, a mailer API or any other remote over HTTP holds a
  * second copy of that provider's protocol, credentials and failure mapping; it calls the integration's public API instead.

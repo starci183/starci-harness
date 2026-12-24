@@ -1,4 +1,3 @@
 ask: What decides that a layout changes with the width?
-code: RESPONSIVE-2
 answer: 'One named owner for each branch: the container query or the viewport query of a composition, with its values. No general tablet breakpoint.'
 held: [review]

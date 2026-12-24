@@ -1,4 +1,3 @@
-code: FE-UI-1
 ask: What may an app render?
 answer: >-
   Only the grammar its `hfs.json` names (`sides.fe.grammar`), driven by published props (a button by `variant`: primary,

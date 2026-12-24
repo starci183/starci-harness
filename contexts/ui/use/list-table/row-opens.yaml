@@ -1,5 +1,4 @@
 ask: How is a row that opens something pressed?
-code: LIST-ROW-NAVIGATION
 answer: 'Whole, with `href` or `onPress` on the row: no small "Xem" or "Mở" button and no navigation link beside it. Row actions that do something (pause, remove,
   delete) go in the row menu.'
 held: [review]

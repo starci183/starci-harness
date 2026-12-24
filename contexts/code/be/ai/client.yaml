@@ -1,4 +1,3 @@
-code: BE-AI-3
 ask: How is the model client built?
 answer: "`integrations/ai` alone imports `@langchain/*`. Its `ai.client.ts` builds two clients, `ChatOpenAI` and `OpenAIEmbeddings`, each with
   `configuration.baseURL` (`env.url`, no default) and `apiKey` revealed from the `Secret` of `STARCI_AI_KEY`."

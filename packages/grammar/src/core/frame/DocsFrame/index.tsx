@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { PaneHostContext } from "../../paneContext.js"
 
 export type DocsFrameProps = {
     /** The primary reading article. */
@@ -22,7 +25,6 @@ export type DocsFrameProps = {
  *
  * The track geometry follows purely from which content rails are present (`both`, `navigation`, `aside`, `none`):
  * no caller passes column widths, breakpoints or sticky flags.
- * Contract: LAYOUT-2, GAP-4, RESPONSIVE-1, A11Y-2.
  */
 export const DocsFrame = ({
     children,
@@ -42,7 +44,6 @@ export const DocsFrame = ({
             data-component="DocsFrame"
             data-tier="frame"
             data-grammar-docs-rails={rails}
-            data-contract="LAYOUT-2 GAP-4 RESPONSIVE-1 A11Y-2"
             {...(label === undefined ? {} : { role: "region", "aria-label": label })}
         >
             <div className="starci-core-docs-frame-grid">
@@ -54,7 +55,7 @@ export const DocsFrame = ({
                 <div className="starci-core-docs-frame-article">{children}</div>
                 {hasAside ? (
                     <aside className="starci-core-docs-frame-aside" aria-label={asideLabel}>
-                        {aside}
+                        <PaneHostContext.Provider value="docs-aside">{aside}</PaneHostContext.Provider>
                     </aside>
                 ) : null}
             </div>

@@ -109,7 +109,7 @@ test(`R91 accepts valid tier placement and rejects invalid source layout`, (t) =
   }))
 })
 
-test(`R91 FE-FOLDER-5: a package accepts exactly the entries its exports map declares in src/entries/<name>.ts`, (t) => {
+test(`R91 contexts/code/fe/folder/second-entry.yaml: a package accepts exactly the entries its exports map declares in src/entries/<name>.ts`, (t) => {
   const fixture = projectFixture({ profile: "fe", files: PACKAGE_ENTRY_FILES, declaration: PACKAGE_ENTRY_DECLARATION })
   t.after(fixture.cleanup)
   const file = (rel: string) => ({ filename: fixture.at(rel), code: PACKAGE_ENTRY_FILES[rel] ?? "" })

@@ -6,6 +6,7 @@ import { usePaneHost } from "../../paneContext.js"
 import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole } from "../../../common/typeRoles.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useBandInk } from "../../bandInkContext.js"
+import { useStanding } from "../../standingContext.js"
 
 export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole }
 
@@ -16,7 +17,7 @@ export type TextAs = "div" | "p" | "span"
  * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
  */
 export type TextTone = "default" | "muted" | "info" | "success" | "warning" | "danger"
-/** `figure` is the leading value of a region (FONT-5): a price, a total, a count read first, in tabular figures. */
+/** `figure` is the leading value of a region (contexts/ui/structure/type/rank.yaml): a price, a total, a count read first, in tabular figures. */
 export type TextLive = "off" | "polite" | "assertive"
 export type TextOverflow = "wrap" | "truncate" | "clamp-2"
 
@@ -55,7 +56,7 @@ export type TextProps = {
     readonly tabular?: boolean
     /**
      * The unit of a figure (`role="figure"` or `"display.figure"`, 0.64.79): the "/tháng" after a price, the "người" after a count. It
-     * stands right after the value on the value's baseline, lighter than the value (DISCIPLINE-2): the body size and weight in the muted
+     * stands right after the value on the value's baseline, lighter than the value (contexts/ui/structure/rank/key-figure.yaml): the body size and weight in the muted
      * ink, the look of a figure cell's unit in `Section kind="figures"`. It belongs to the figure's one line, so it is never a second,
      * smaller `Text` beside or inside the figure (`starci-grammar/same-line-size` refuses that, and a `unit` on any other role).
      */
@@ -76,51 +77,8 @@ const TEXT_CLASS_NAME = "starci-core-text"
 /** The roles drawn in the muted tone. */
 const MUTED_ROLES: ReadonlySet<TextRole> = new Set(["label.field", "label.group", "caption"])
 
-/** The font rank a role claims (font.md `## Scale`). */
-const FONT_RULE_BY_ROLE: Record<TextRole, string> = {
-    figure: "FONT-5",
-    "title.page": "FONT-4",
-    "title.section": "FONT-3",
-    "label.item": "FONT-3",
-    body: "FONT-3",
-    "label.field": "FONT-2",
-    "label.group": "FONT-1",
-    caption: "FONT-1",
-    badge: "FONT-1",
-    code: "FONT-1",
-    "display.hero": "FONT-6",
-    "display.section": "FONT-6",
-    "display.figure": "FONT-5",
-    lead: "FONT-3",
-    "title.card": "FONT-3",
-    "reading.title": "FONT-4",
-    "reading.body": "FONT-3",
-}
-
-
-const TONE_RULE_BY_RESOLVED_TONE: Partial<Record<TextTone, string>> = {
-    default: "TONE-1",
-    muted: "TONE-2",
-}
-
 /** The tones that state a status: they win over a muted role. */
 const STATUS_TONES: ReadonlySet<TextTone> = new Set(["success", "warning", "danger"])
-
-/**
- * Rule ids this element can claim from its resolved size and tone.
- * `role` (none is `body`) selects the exact scale row in font.md `## Scale` (FONT-1 to 5); the
- * resolved tone (forced `muted` for the muted roles) selects the exact row in
- * tone.md `## Scale` (TONE-1/2/3). the 0.5rem inline gap fires only while `startContent`
- * is shown, matching the `Text` with `startContent` row in gap.md's
- * "Gaps Common already owns" table (GAP-2). The strong weight carries no rule
- * id here and stays unclaimed.
- */
-const getTextContract = (font: string, resolvedTone: TextTone, showsStartContent: boolean) => {
-    const tone = TONE_RULE_BY_RESOLVED_TONE[resolvedTone]
-    const ids = tone === undefined ? [font] : [font, tone]
-    if (showsStartContent) ids.push("GAP-2")
-    return ids.join(" ")
-}
 
 /**
  * The skeleton keeps the size geometry (its FONT id alone) but its copy is
@@ -158,10 +116,10 @@ export const Text = ({
 }: TextProps) => {
     const inPaneHeader = usePaneHost() === "pane-header"
     const { onAccent } = useOutgoingBubble()
+    const { slot } = useStanding()
     const band = useBandInk()
     const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
-    const font = FONT_RULE_BY_ROLE[role ?? "body"]
     const body = (
         <>
             {isLoading ? <span className={SKELETON_BAR_CLASS_NAME} data-empty={children == null ? "true" : undefined}>{children ?? "\u00a0"}</span> : children}
@@ -175,6 +133,7 @@ export const Text = ({
             data-tier="leaf"
             data-component="Text"
             data-grammar-in-pane-header={inPaneHeader ? "" : undefined}
+            data-grammar-slot={slot === "dropzone-name" ? slot : undefined}
             data-role={role}
             data-tone={resolvedTone}
             data-strong={isStrong ? "true" : undefined}
@@ -187,7 +146,6 @@ export const Text = ({
             data-loading={isLoading ? "true" : "false"}
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             data-grammar-on-band={band ?? undefined}
-            data-contract={isLoading ? font : getTextContract(font, resolvedTone, showsStartContent)}
             aria-live={isLoading || live === "off" ? undefined : live}
             aria-atomic={isLoading || live === "off" ? undefined : true}
             aria-hidden={isLoading || undefined}

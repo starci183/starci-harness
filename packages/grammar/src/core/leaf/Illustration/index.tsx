@@ -36,7 +36,7 @@ export type IllustrationProps = NoChildren & AssetSlotProps & MediaSourceRef & {
  * not. The box claims its ratio, a shimmer stands in it until the art decodes, and a failed file leaves the box empty with no
  * mark (the art is never the only way to read the page). The box paints no plate in any fit (full white, 0.64.18): a transparent file (such as
  * brand character art with `fit="contain"`) stands directly on the ground under it. Below 48rem a `compact` file and ratio may replace the wide crop
- * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it (A11Y-2); carries `AssetSlotProps`
+ * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it (contexts/ui/judge/accessibility/icon-name.yaml); carries `AssetSlotProps`
  * tying generated artwork to its asset-workflow slot.
  */
 const IllustrationInner = ({
@@ -71,7 +71,6 @@ const IllustrationInner = ({
             className="starci-core-illustration"
             data-component="Illustration"
             data-tier="leaf"
-            data-contract="A11Y-2"
             data-grammar-illustration-ratio={ratio}
             data-grammar-illustration-compact-ratio={compact?.ratio}
             data-grammar-illustration-fit={fit}
@@ -86,7 +85,6 @@ const IllustrationInner = ({
                         ref={imageRef}
                         alt={alt}
                         className="starci-core-illustration-element"
-                        data-contract="MOTION-2"
                         decoding="async"
                         loading={loading}
                         src={url ?? undefined}
@@ -95,7 +93,7 @@ const IllustrationInner = ({
                     />
                 </picture>
             )}
-            {state === "loading" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-illustration-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+            {state === "loading" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-illustration-skeleton" /> : null}
         </span>
     )
 }

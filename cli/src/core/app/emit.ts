@@ -1,4 +1,4 @@
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { FORWARDED, runHfs } from "./hfs.js"
 
 /** `starci app emit`: emit back-end GraphQL, operation and event contract snapshots; @starci/hfs runs it in-process in the app. */
@@ -6,7 +6,7 @@ export const appEmitVerb = defineVerb({
     path: ["app", "emit"],
     summary: "emit back-end GraphQL, operation and event contract snapshots",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/app-emit",
     forward: true,
     flags: FORWARDED,

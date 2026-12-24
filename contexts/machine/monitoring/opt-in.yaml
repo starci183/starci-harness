@@ -1,4 +1,3 @@
-code: PROJECT-MONITORING-2
 ask: How does an app unit opt in to monitoring?
 answer: >-
   With `environments.<env>/<stack>.monitoring`: `metrics` (`{service, port, path}`, path `/metrics`), `logs` (default true), `logPush`, `probes`,

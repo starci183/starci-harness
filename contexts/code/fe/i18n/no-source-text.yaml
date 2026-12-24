@@ -1,4 +1,3 @@
-code: FE-I18N-2
 ask: May source hold text that a reader sees or hears?
 answer: >-
   No: no tier writes JSX text, `aria-*`, `label`, `title`, `alt`, `placeholder`, copy objects, validation or toast

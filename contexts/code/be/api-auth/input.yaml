@@ -1,4 +1,3 @@
-code: BE-AUTH-4
 ask: How is input checked and bounded?
 answer: The global validation pipe of `platform/http-security` checks every DTO and refuses an unknown field; its refusal is an error of that
   capability. Every property carries its bound.

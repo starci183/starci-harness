@@ -860,13 +860,13 @@
         color: var(--danger) !important;
     }
     .starci-graph-diagram-message-text[data-tone="success"] {
-        color: var(--success-soft-foreground) !important;
+        color: var(--success) !important;
     }
     .starci-graph-diagram-message-text[data-tone="accent"] {
-        color: var(--accent-soft-foreground) !important;
+        color: var(--accent) !important;
     }
     .starci-graph-diagram-message-text[data-tone="info"] {
-        color: var(--info-soft-foreground) !important;
+        color: var(--info) !important;
     }
     .starci-graph-diagram-message-number {
         color: var(--muted) !important;

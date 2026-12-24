@@ -1,6 +1,6 @@
-// local-up.mts - `starci app stack up --env <dev env> [--execute]`: the one command that brings the whole dev environment up (PROJECT-STACKS-6).
+// local-up.mts - `starci app stack up --env <dev env> [--execute]`: the one command that brings the whole dev environment up (contexts/project/stacks/operations.yaml).
 // Order: the base port range against the machine's other projects (an overlap refuses before anything starts), host prerequisites, dev custody, setup (install, codegen), compose services and their health, the environment's own database role,
-// migrations with a receipt, the migration runners (seed commands of mode always), the services declared `after: migrate` and their health, the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (PROJECT-STACKS-15), origins. Idempotent: what runs is kept, what changed is converged.
+// migrations with a receipt, the migration runners (seed commands of mode always), the services declared `after: migrate` and their health, the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (contexts/project/ingress/object-store-route.yaml), origins. Idempotent: what runs is kept, what changed is converged.
 // Native processes run built (their `serve` block: build, then the built artifact) unless `--watch` opts into their own watcher argv (local-run.mts ProcessMode).
 // `compose up --build` rebuilds any custom service image whose build inputs changed and is a cached no-op otherwise; `storage-init` mirrors statics/ once `storage` is healthy.
 // A dry run prints the plan. It never generates a replacement secret, never removes a volume and touches only its own compose project.
@@ -244,7 +244,7 @@ async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, de
 }
 
 /**
- * Applies the seed levels (seeds.mts, PROJECT-STACKS-12) on the environment's database under its owner role, the role the migrations ran as: the
+ * Applies the seed levels (seeds.mts, contexts/project/data/seed-levels.yaml) on the environment's database under its owner role, the role the migrations ran as: the
  * receipts in the database keep a rerun from applying anything that did not change. A document entry's app command runs from the app root in
  * the environment the app's api process gets (the first declared process: its env with the ports expanded, its custody files, the app
  * role's database URL; runEnvironment owns that), the documents on its stdin.
@@ -432,7 +432,7 @@ function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[
   ];
 }
 
-/** The refusal of `stack up` on a dev environment whose hundred another project of the machine owns (PROJECT-STACKS-10). */
+/** The refusal of `stack up` on a dev environment whose hundred another project of the machine owns (contexts/project/dev-stack/project-hundreds.yaml). */
 export const BASE_PORT_TAKEN = 'STACK_LOCAL_BASE_PORT_TAKEN';
 
 /**

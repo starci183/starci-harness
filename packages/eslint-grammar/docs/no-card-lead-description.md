@@ -22,4 +22,4 @@ A Grammar `Text` with `tone="muted"` written immediately before a Grammar `Surfa
 <Section title="Mode"><RadioGroup label="Mode" isLabelHidden options={[{ value: "auto", label: "Automatic", description: "The agent answers at once; you review later." }]} ... /></Section>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

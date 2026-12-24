@@ -12,7 +12,7 @@ The package owns `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`; an ap
 ```ts
 ObjectStorageModule.registerAsync({
     isGlobal: true,
-    useFactory: () => parsedOptions, // parsed in the app (BE-CONFIG-2); the package reads no environment
+    useFactory: () => parsedOptions, // parsed in the app (`contexts/code/be/config/capability.yaml`); the package reads no environment
 })
 
 const put = await storage.presignPut("media", `users/${id}/avatar.png`, { contentType: "image/png", contentLength: 48_211 })

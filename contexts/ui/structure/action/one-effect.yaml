@@ -1,5 +1,4 @@
 ask: What answers a press?
-code: ACTION-1
 answer: 'One node owns each effect: a `Button`, or a `TextAction` where the command reads as text. No ancestor, wrapper or document listener answers the same press,
   and a smaller action inside a pressable surface has a place of its own. In a form the spec names `Button.type`.'
 held: [review]

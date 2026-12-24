@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { buildShootArgv, galleryShootVerb, resolveShooterCli } from "./shoot.js"
+import { buildShootArgv, testShootVerb, resolveShooterCli } from "./shoot.js"
 
 const write = (root: string, rel: string, text: string): void => {
     const file = join(root, ...rel.split("/"))
@@ -11,11 +11,11 @@ const write = (root: string, rel: string, text: string): void => {
     writeFileSync(file, text, "utf8")
 }
 
-void test("gallery shoot verb declares optional command and shooter forwarding flags", () => {
-    assert.deepEqual(galleryShootVerb.path, ["gallery", "shoot"])
-    assert.equal("required" in galleryShootVerb.flags.command, false)
+void test("test shoot verb declares optional command and shooter forwarding flags", () => {
+    assert.deepEqual(testShootVerb.path, ["test", "shoot"])
+    assert.equal("required" in testShootVerb.flags.command, false)
     for (const flag of ["screens", "shapes", "skeletons", "member", "widths", "local-web", "out", "port", "ready-url"]) {
-        assert.ok(flag in galleryShootVerb.flags, flag)
+        assert.ok(flag in testShootVerb.flags, flag)
     }
 })
 

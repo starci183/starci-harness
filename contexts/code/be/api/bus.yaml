@@ -1,4 +1,3 @@
-code: BE-CQRS-4
 ask: How is a handler reached?
 answer: Only through `CommandBus.execute` or `QueryBus.execute`, from a door.
 rows:

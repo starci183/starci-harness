@@ -7,9 +7,10 @@ import { Badge } from "../Badge/index.js"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
+import { HeroXMark } from "../Icon/heroicons.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
-import { DismissGlyph } from "./dismissGlyph.js"
 import type { NoChildren } from "../../tier.js"
+import { useStanding } from "../../standingContext.js"
 
 /**
  * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
@@ -88,7 +89,7 @@ export const iconButtonBadgeText = (badge: number | string | undefined, max = 99
  */
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 const IconButtonInner = (props: IconButtonProps) => (props.isLoading === true ? <HiddenSkeleton><IconButtonFace {...props} /></HiddenSkeleton> : <IconButtonFace {...props} />)
 
 const IconButtonFace = ({
@@ -114,8 +115,13 @@ const IconButtonFace = ({
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const hostGround = useGroundContext()
     const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
+    const { isOnFill, isFillRefused } = useStanding()
+    const standingAttrs = {
+        ...(isOnFill === true && isFillRefused !== true ? { "data-grammar-on-fill": "true" } : {}),
+        ...(hostGround?.kind === "alert" ? { "data-grammar-in-alert": "true" } : {}),
+    }
     const variant = BUTTON_VENDOR_VARIANT[look]
-    const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
+    const source = givenSource ?? (givenGlyph === undefined ? HeroXMark : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading
     const glyph = isLoading ? null : isPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : <Icon source={source} usage="control" />
@@ -124,10 +130,10 @@ const IconButtonFace = ({
             <HeroLink
                 data-tier="leaf"
                 data-component="IconButton"
-                data-contract="A11Y-2"
                 data-active={isActive ? "true" : "false"}
                 data-variant={look}
                 {...hostGroundAttr}
+                {...standingAttrs}
                 data-size={size}
                 data-floating={isFloating ? "true" : "false"}
                 data-loading={isLoading ? "true" : "false"}
@@ -142,7 +148,7 @@ const IconButtonFace = ({
                 {...(unavailable ? {} : { href })}
             >
                 {glyph}
-                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
             </HeroLink>
         )
     }
@@ -150,10 +156,10 @@ const IconButtonFace = ({
     <HeroButton
         data-tier="leaf"
         data-component="IconButton"
-        data-contract="A11Y-2"
         data-active={isActive ? "true" : "false"}
         data-variant={look}
         {...hostGroundAttr}
+                {...standingAttrs}
         data-size={size}
         data-floating={isFloating ? "true" : "false"}
         data-loading={isLoading ? "true" : "false"}
@@ -173,10 +179,10 @@ const IconButtonFace = ({
         {...(unavailable || onPress === undefined ? {} : { onPress })}
     >
         {glyph}
-        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
+        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
     </HeroButton>
     )
 }
 
-/** Circular glyph-only action with a mandatory accessible name (A11Y-2). */
+/** Circular glyph-only action with a mandatory accessible name (contexts/ui/judge/accessibility/icon-name.yaml). */
 export const IconButton = withRegionInert(IconButtonInner)

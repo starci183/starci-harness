@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process"
 import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { defineVerb, WRITERS } from "../../shared/verb.js"
+import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { appRootOf } from "../resources/memory-plan.js"
 import { levelOfTarget, pushTargetOfArgs } from "./fast-check.js"
@@ -276,7 +276,7 @@ export const appPushVerb = defineVerb({
     path: ["app", "push"],
     summary: "push once: a landing on dev (every pushed ref dev, a lane branch or the integration branch the repository's lanes land into) runs no check of its own, and its pre-push hook runs the fast level once (app check --level dev); any other push (main, a release tag, another branch) first runs app check --env prod --level full, commits the cache records a real run writes as their own commit, then git push (its pre-push hook finds nothing to refuse); refuses a tree with uncommitted work or a red check",
     effect: "remote",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/app-push",
     flags: FLAGS,
     run: (context: VerbContext, flags): Promise<VerbResult<PushOutcome>> => {

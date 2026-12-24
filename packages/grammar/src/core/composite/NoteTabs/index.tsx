@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { Icon } from "../../leaf/Icon/index.js"
-import { TablerPin, TablerX } from "../../leaf/Icon/tabler.js"
+import { HeroPushPin, HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { withRegionInert } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -39,7 +39,6 @@ export type NoteTabsProps = NoChildren & {
  * close button; the current tab stands on the editor's ground with the accent line under it, the others on the secondary surface. Too many
  * tabs scroll sideways (the current one scrolled into view), the `trailing` slot staying in place after them. A middle click closes a tab,
  * Delete closes the focused one, the arrows move between tabs. A tab with unsaved changes shows a dot; a pinned one a pin and no close.
- * Contract: A11Y-2, FOCUS-1, OVERFLOW-4.
  */
 export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, label = "Tabs", closeLabel = (title) => `Close ${title}`, pinnedLabel = "Pinned", trailing }: NoteTabsProps) => {
     const list = useRef<HTMLDivElement>(null)
@@ -67,7 +66,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
         onClose(tab.id)
     }
     return (
-        <div className="starci-core-note-tabs" data-tier="composite" data-component="NoteTabs" data-contract="A11Y-2 FOCUS-1 OVERFLOW-4">
+        <div className="starci-core-note-tabs" data-tier="composite" data-component="NoteTabs">
             <div ref={list} className="starci-core-note-tabs-list" role="tablist" aria-label={label}>
                 {tabs.map((tab, index) => {
                     const isActive = tab.id === activeId
@@ -94,7 +93,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
                             <span className="starci-core-note-tab-title">{tab.title}</span>
                             {tab.isPinned === true ? (
                                 <span className="starci-core-note-tab-end" data-grammar-note-tab-end="pin" role="img" aria-label={pinnedLabel}>
-                                    <Icon source={TablerPin} usage="text" />
+                                    <Icon source={HeroPushPin} usage="text" />
                                 </span>
                             ) : (
                                 <span className="starci-core-note-tab-end">
@@ -109,7 +108,7 @@ export const NoteTabs = withRegionInert(({ tabs, activeId, onSelect, onClose, la
                                             onClose(tab.id)
                                         }}
                                     >
-                                        <Icon source={TablerX} usage="text" />
+                                        <Icon source={HeroXMark} usage="text" />
                                     </button>
                                 </span>
                             )}

@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react"
 import { LoadingScope, useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { Stand, useStanding } from "../../standingContext.js"
 
 export type InsetProps = {
     /** What stands on the ground: rows, a figure, a short form. Anything but a surface (a card in an inset is refused like a card in a card). */
@@ -24,18 +25,20 @@ export const Inset = ({ children, label, isLoading: ownLoading }: InsetProps) =>
     const isLoading = useIsLoading(ownLoading)
     const ownsBusy = useRegionOwnsBusy()
     const labelId = useId()
+    const { bubble } = useStanding()
+    const inBubbleBody = bubble?.inBody === true
     return (
         <div
             className="starci-core-inset"
+            {...(inBubbleBody ? { "data-grammar-bubble-body": bubble.side, "data-grammar-bubble-card": bubble.isCard ? "true" : "false" } : {})}
             data-component="Inset"
             data-tier="frame"
-            data-contract="INSET-NESTED STATE-8"
             role="group"
             {...(label === undefined ? {} : { "aria-labelledby": labelId })}
             {...(isLoading && !ownsBusy ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}
         >
             {label === undefined ? null : <span id={labelId} className="starci-core-inset-label">{label}</span>}
-            <LoadingScope isLoading={isLoading}>{children}</LoadingScope>
+            <Stand {...(inBubbleBody ? { isFillRefused: true } : { isOnFill: true })}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></Stand>
         </div>
     )
 }

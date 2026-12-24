@@ -1,4 +1,3 @@
-code: BE-NAMING-7
 ask: Which ending does a type have?
 answer: The one of its layer, so storage never shows in a contract; none ends in `Entity`.
 rows:

@@ -43,7 +43,6 @@ export const Legend = ({ label, items, isLoading: ownLoading }: LegendProps) => 
         <ul
             data-tier="composite"
             data-component="Legend"
-            data-contract="STATE-8"
             className="starci-core-legend"
             aria-label={label}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}

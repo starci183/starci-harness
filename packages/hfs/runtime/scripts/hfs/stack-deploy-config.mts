@@ -27,7 +27,7 @@ export interface ImageEntry { app: string; image?: string; buildArgs: ImageBuild
 
 /** The repository name an image of `deploy.images` is published under: its `image`, else its app. */
 export const imageNameOf = (entry: { app: string; image?: string | undefined }): string => entry.image ?? entry.app;
-/** One sealed source of a grant; `optional` is set only for an explicit `required: false`, whose member may not be sealed yet (PROJECT-STACKS-5). */
+/** One sealed source of a grant; `optional` is set only for an explicit `required: false`, whose member may not be sealed yet (contexts/project/secrets/sealed-form.yaml). */
 export interface SourceEntry { member: string; keys: string[] | null; required: boolean; fill: boolean; optional?: true }
 export interface GrantEntry { service: string; filePointers: boolean; from: SourceEntry[] }
 export interface SettingsEntry { member: string; keys: string[] }
@@ -47,12 +47,12 @@ export interface NotifyConfig { webhook: { member: string; key: string }; on: st
 /** The image registry of an environment: the host, the visibility, and from `images.registry` the namespace, the CI push secret names, the pull secret and the ghcr mirror. */
 export interface RegistryConfig { host: string; visibility: string; namespace?: string | undefined; pushSecret?: PushSecret | undefined; pullSecret?: PullSecret | undefined; mirrorGhcr?: true | undefined }
 /**
- * `deploy.renamedFrom`: the stack this environment's stack was renamed from (PROJECT-STACKS-18). `stack` is the old stack name, `releasesBase` its
+ * `deploy.renamedFrom`: the stack this environment's stack was renamed from (contexts/project/data/runtime-rename.yaml). `stack` is the old stack name, `releasesBase` its
  * release store on the manager (default /srv/<old stack>), `volumes` maps each new volume of this environment to the old volume its data is copied from.
  */
 export interface RenamedFrom { stack: string; releasesBase: string; volumes: Record<string, string> }
 /**
- * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (PROJECT-STACKS-19). `volumes` maps the new volume
+ * `deploy.dbUpgrade`: the database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data/postgres-major.yaml). `volumes` maps the new volume
  * (one of `deploy.volumes`, the one the stack source mounts as the database data directory) to the old volume `stack db-upgrade` restores it from.
  */
 export interface DbUpgrade { volumes: Record<string, string> }
@@ -326,7 +326,7 @@ export function runtimePublicArgs(entry: ImageArgsSource): ImageBuildArgs {
 
 function memberRef(c: Collector, at: string, member: unknown, members: Set<string>): void {
   if (!nameField(c, at, member)) return;
-  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (PROJECT-STACKS-20) can report it.
+  // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (contexts/project/cutover/cutover-pending.yaml) can report it.
   if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
 }
 

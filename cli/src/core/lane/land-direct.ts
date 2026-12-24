@@ -27,8 +27,8 @@ import { assertLaneVersions } from "./version-gate.js"
  *
  * A repository whose lanes land into an integration branch (`landInto` of the local settings, or `lane gate --land --into <branch>`;
  * contexts/lane/branch/integration-branch.yaml) lands the same way on that branch, under that branch's own lock: it merges origin/<into>, squashes onto it
- * and pushes it, writes the status and starts the CI watch, but marks no dev sync and publishes no harness dev line: only dev runs the app's dev stack,
- * and dev moves to the integration branch only by `starci dev promote`.
+ * and pushes it, writes the status and starts the CI watch, but marks no lane pull and publishes no harness dev line: only dev runs the app's dev stack,
+ * and dev moves to the integration branch only by `starci lane promote`.
  */
 
 /** What a landing did. */
@@ -174,7 +174,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
     const repo = await mainCheckout(root)
     if (!onDev) {
         // Only dev runs the app's dev stack and feeds the harness dev line: a landing on the integration branch marks no sync and publishes nothing.
-        say(`landed on ${into}, not on dev: no dev sync marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci dev promote --dir ${repo} --from ${into} --execute`)
+        say(`landed on ${into}, not on dev: no lane pull marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci lane promote --dir ${repo} --from ${into} --execute`)
         await deps.watchCi(repo, dir, landed.sha, [lane], say)
         return { into, sha: landed.sha, laneSha: landed.laneSha, base: landed.base, rechecked: landed.rechecked, migrations: landed.migrations, published: [], syncs: [] }
     }
@@ -199,14 +199,14 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
     const checkouts = profile === "harness"
         ? published.length === 0 ? [] : Object.entries(settings.repos).filter(([, entry]) => entry.afterLand).map(([key, entry]) => entry.checkout ?? key)
         : own.afterLand ? [own.checkout ?? repo] : []
-    if (profile === "app" && checkouts.length === 0) say(`dev sync: off for ${repo} (devSync.afterLand / devSync.repos of the local settings): the dev checkout is NOT synced`)
+    if (profile === "app" && checkouts.length === 0) say(`lane pull: off for ${repo} (devSync.afterLand / devSync.repos of the local settings): the dev checkout is NOT synced`)
     const syncs: string[] = []
     for (const checkout of checkouts) {
         try {
             await deps.requestSync(checkout, `${lane} landed as ${landed.sha.slice(0, 10)}${profile === "harness" ? " (harness dev line published)" : ""}`, say)
             syncs.push(checkout)
         } catch (error) {
-            say(`dev sync of ${checkout}: NOT requested (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}); run starci dev sync-runner --request --dir ${checkout}`)
+            say(`lane pull of ${checkout}: NOT requested (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}); run starci lane pull-runner --request --dir ${checkout}`)
         }
     }
     // The watcher lives up to 45 minutes: it stands in the main checkout, never in the lane's worktree, which the cleanup removes right after.

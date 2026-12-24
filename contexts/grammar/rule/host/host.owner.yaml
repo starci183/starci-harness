@@ -1,6 +1,6 @@
 ask: Who paints a child that looks different inside some parent?
-answer: The child. The parent publishes a React context (`src/core/*Context.tsx`); the child reads it, stamps a `data-grammar-*` attribute on itself
-  and holds the rule in its own CSS section.
+answer: The child. The parent says where the child stands, through `Stand` (`src/core/standingContext.tsx`) or a context of its own (`src/core/*Context.tsx`); the child
+  reads it, stamps a `data-grammar-*` attribute on itself and holds the rule in its own CSS section. A portal starts again with `StandingReset`.
 why: A parent selector or a look prop would give one look two owners.
 held: [ starci-grammar/component-owns-look ]
 see: [ grammar/rule/change/look.home ]

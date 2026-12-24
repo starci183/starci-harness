@@ -1,4 +1,3 @@
-code: BE-TYPING-5
 ask: How does data from outside get a type?
 rows:
   - { when: a double in a spec, then: "`mock<T>()` and builders, never a cast" }

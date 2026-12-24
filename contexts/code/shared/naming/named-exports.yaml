@@ -1,4 +1,3 @@
-code: SHARED-NAMING-2
 ask: When may a file export by default?
 answer: >-
   Only where a framework loads it by default: a Next.js route file (`page`, `layout`, `loading`, `not-found`, `error`),

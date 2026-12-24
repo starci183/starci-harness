@@ -1,5 +1,4 @@
 ask: Which component does each kind of collection take inside its section?
-code: COLLECTION-4
 rows:
 - {when: rows of peers, then: '`Section kind="list"`'}
 - {when: records compared across columns, then: 'the `Section`''s `filter` row, a flat `DataTable` and its `footer` pager'}

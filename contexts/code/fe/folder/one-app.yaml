@@ -1,4 +1,3 @@
-code: FE-APPS-1
 ask: What is one front-end app?
 answer: >-
   `fe/apps/<app>/`, one private npm workspace for one audience, declared in `hfs.json` `sides.fe.apps`, with its own

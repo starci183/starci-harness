@@ -1,4 +1,3 @@
-code: BE-WEBHOOK-3
 ask: How is a delivery recorded?
 answer: "The intake parses the raw body through the guard of its owner. Then one transaction claims the provider's stable delivery id together with
   the receipt (`inbox.claimRow`), returns on a repeat, and enqueues the job with the same manager. Nothing is processed there: no provider, no bus, no

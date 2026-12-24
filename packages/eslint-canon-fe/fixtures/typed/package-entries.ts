@@ -1,5 +1,5 @@
 /**
- * The tree of a front-end UI package that declares extra entries (FE-FOLDER-5), shared by the specs that judge them: the layout of
+ * The tree of a front-end UI package that declares extra entries (contexts/code/fe/folder/second-entry.yaml), shared by the specs that judge them: the layout of
  * `src/entries/<name>.ts` (R91 `frontend-source-layout`) and the server-safe entry check (R55 `server-safe-entry`).
  *
  * The package is `packages/app-ui` beside one app. Its root barrel re-exports a hook-using composite and a `"use client"` leaf; its

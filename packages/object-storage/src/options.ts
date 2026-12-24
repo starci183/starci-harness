@@ -14,7 +14,7 @@ export interface UploadLimits {
     readonly contentTypes?: readonly string[]
 }
 
-/** The settings of object storage, parsed by the app (BE-CONFIG-2); the package reads no environment. */
+/** The settings of object storage, parsed by the app (contexts/code/be/config/capability.yaml); the package reads no environment. */
 export interface ObjectStorageOptions {
     /** The S3 address the back end itself calls: MinIO on the internal network or the public origin. */
     readonly endpoint: string

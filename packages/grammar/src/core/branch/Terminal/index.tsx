@@ -13,7 +13,7 @@ export type TerminalProps = NoChildren & {
     /** Names the log when there is no `title`. */
     readonly label?: string
     /**
-     * Unresolved log (knowledge STATE-8): the same frame and title; each line (three when none arrived yet) is laid out
+     * Unresolved log (contexts/ui/state/loading-and-failed.yaml): the same frame and title; each line (three when none arrived yet) is laid out
      * unseen under a shimmer bar, so the log keeps its ready box (skeleton parity). Nothing is announced; the root is `aria-busy`.
      */
     readonly isLoading?: boolean

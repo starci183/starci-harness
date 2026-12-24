@@ -1,4 +1,3 @@
-code: FE-ICON
 ask: How does an app draw an icon?
 answer: >-
   Through `components/leaves/Icon`, the only importer of the glyph sets: it maps a semantic name to its glyph cuts and

@@ -11,7 +11,17 @@ import { TextAction } from "../../leaf/TextAction/index.js"
 import type { MarkState } from "../../statusMark.js"
 import { fileKindOf, type DropzoneFileKind, type DropzoneRejection } from "./files.js"
 import type { DropzoneLabels, DropzoneStatusCounts } from "./labels.js"
-import { TablerArchive, TablerCloudUpload, TablerFile, TablerFileText, TablerMovie, TablerMusic, TablerPhoto, TablerTable } from "../../leaf/Icon/tabler.js"
+import {
+    HeroArchiveBox,
+    HeroCloudArrowUp,
+    HeroDocument,
+    HeroDocumentText,
+    HeroFilm,
+    HeroMusicalNote,
+    HeroPhoto,
+    HeroTableCells,
+} from "../../leaf/Icon/heroicons.js"
+import { Stand } from "../../standingContext.js"
 
 /** The upload state of one file, driven by the app: waiting in the queue, uploading (with `progress`), done, or failed. */
 export type DropzoneItemStatus = "waiting" | "uploading" | "done" | "error"
@@ -33,7 +43,7 @@ export type DropzoneItem = {
 export type DropzonePhase = "idle" | "over" | "rejected"
 
 const KIND_ICON: Readonly<Record<DropzoneFileKind, IconSource>> = {
-    image: TablerPhoto, video: TablerMovie, audio: TablerMusic, pdf: TablerFileText, sheet: TablerTable, archive: TablerArchive, text: TablerFileText, file: TablerFile,
+    image: HeroPhoto, video: HeroFilm, audio: HeroMusicalNote, pdf: HeroDocumentText, sheet: HeroTableCells, archive: HeroArchiveBox, text: HeroDocumentText, file: HeroDocument,
 }
 
 const MARK_OF_STATUS: Readonly<Record<DropzoneItemStatus, MarkState>> = { waiting: "waiting", uploading: "running", done: "done", error: "error" }
@@ -79,7 +89,7 @@ const DropzoneRow = ({ item, labels, onRetry }: { readonly item: DropzoneItem; r
             <Icon source={KIND_ICON[fileKindOf(item.name, item.type)]} usage="control" />
         </span>
         <div className="starci-core-dropzone-row-main">
-            <Text role="body" overflow="truncate">{item.name}</Text>
+            <Stand slot="dropzone-name"><Text role="body" overflow="truncate">{item.name}</Text></Stand>
             <Progress label={labels.progressOf(item.name)} value={progressOfItem(item)} tone="success" />
         </div>
         <div className="starci-core-dropzone-row-status">
@@ -120,7 +130,7 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
     const title = phase === "over" ? labels.dropTo(target) : phase === "rejected" ? labels.rejectedTitle : labels.title
     const textTone = phase === "over" ? "info" : phase === "rejected" ? "danger" : undefined
     return (
-        <div data-tier="ext" data-component="Dropzone" data-contract="A11Y-1 FEEDBACK-1 FOCUS-5" className="starci-core-dropzone">
+        <div data-tier="ext" data-component="Dropzone" className="starci-core-dropzone">
             <div
                 {...zoneProps}
                 className="starci-core-dropzone-zone"
@@ -132,7 +142,7 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
                 aria-disabled={isDisabled ? true : undefined}
             >
                 {input}
-                <Icon source={TablerCloudUpload} usage="control" />
+                <Icon source={HeroCloudArrowUp} usage="control" />
                 <Text id={titleId} role="label.item" {...(textTone === undefined ? {} : { tone: textTone })}>{title}</Text>
                 <div id={detailId} className="starci-core-dropzone-detail">
                     {phase === "over" ? <Text role="caption" tone="info">{labels.dragged(draggedCount)}</Text> : null}
@@ -141,8 +151,10 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
                 </div>
                 {phase === "over" ? null : (
                     <div className="starci-core-dropzone-actions">
-                        <Button variant="border" isDisabled={isDisabled} onPress={onChooseFiles}>{labels.chooseFiles}</Button>
-                        {folders ? <Button variant="border" isDisabled={isDisabled} onPress={onChooseFolder}>{labels.chooseFolder}</Button> : null}
+                        <Stand slot="dropzone-actions">
+                            <Button variant="border" isDisabled={isDisabled} onPress={onChooseFiles}>{labels.chooseFiles}</Button>
+                            {folders ? <Button variant="border" isDisabled={isDisabled} onPress={onChooseFolder}>{labels.chooseFolder}</Button> : null}
+                        </Stand>
                     </div>
                 )}
             </div>
@@ -166,7 +178,7 @@ export const DropzoneSkeleton = ({ rows }: { readonly rows: number }) => (
             <div className="starci-core-dropzone-list" aria-hidden="true">
                 {Array.from({ length: rows }, (_, index) => (
                     <div key={index} className="starci-core-dropzone-row">
-                        <Icon source={TablerFile} usage="control" isLoading />
+                        <Icon source={HeroDocument} usage="control" isLoading />
                         <div className="starci-core-dropzone-row-main"><Skeleton shape="text" /><Progress label="" isLoading /></div>
                         <div className="starci-core-dropzone-row-status"><Skeleton shape="text" /></div>
                     </div>

@@ -71,7 +71,6 @@ const ExpandableInner = ({
             className={TRIGGER_CLASS_NAME}
             aria-expanded={expanded}
             aria-controls={contentId}
-            data-contract="FOCUS-1"
             onClick={toggle}
         >
             {expanded ? lessLabel : moreLabel}
@@ -82,7 +81,6 @@ const ExpandableInner = ({
             className="starci-core-expandable"
             data-component="Expandable"
             data-tier="branch"
-            data-contract="STATE-7"
             data-grammar-expandable-state={expanded ? "open" : "closed"}
         >
             <div
@@ -104,6 +102,5 @@ const ExpandableInner = ({
  * on press ("Xem thêm" / "Thu gọn"), drawing no toggle when the text already fits. For hidden optional sections or technical
  * details, use `Disclosure kind="quiet"` instead. The trigger is HeroUI's link on a native button with `aria-expanded` and
  * `aria-controls`; nothing animates (no motion to reduce).
- * Contract: root STATE-7 (controlled expansion), trigger FOCUS-1.
  */
 export const Expandable = withRegionInert(ExpandableInner)

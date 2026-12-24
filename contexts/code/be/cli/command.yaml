@@ -10,4 +10,3 @@ never:
 why: An operator action runs against production data, often once, on a path nothing else exercises.
 held: [R149, R203, R102]
 see: [code/be/cli/command-class]
-code: BE-CLI-3

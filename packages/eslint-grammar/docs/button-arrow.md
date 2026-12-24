@@ -49,4 +49,4 @@ A `Button` bound to `@starci/grammar` is a finding when:
 <Button variant="primary" onPress={send} startGlyph="send">Send</Button>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).

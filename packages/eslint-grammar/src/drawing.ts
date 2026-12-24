@@ -1,4 +1,4 @@
-/** StarCi per-slot status composition, governed by FE-RULE-OWNERSHIP. */
+/** StarCi per-slot status composition, governed by contexts/code/fe/ownership/placement.yaml. */
 import type { Rule } from "eslint"
 import { pureHalf } from "./shared/drawing-scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"

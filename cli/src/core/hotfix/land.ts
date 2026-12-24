@@ -22,14 +22,14 @@ import { escalationOf, isNamed, overlayFiles, readChanges, scopeOf, tooBigMessag
 import type { Change, Changes, Scope } from "./scope.js"
 
 /**
- * `starci hotfix land` (contexts/lane/hotfix/make.yaml): the coordinator edited the dev checkout in place, and
+ * `starci lane hotfix` (contexts/lane/hotfix/make.yaml): the coordinator edited the dev checkout in place, and
  * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (contexts/lane/data/hotfix.yaml), else it
  * refuses "quá lớn cho hotfix (N file / M dòng), mở lane". No typecheck, no hfs rule sweep, no secret scan, no spec; the push passes the pre-push gate by the pass
  * of core/hotfix/pass.ts, the one sanctioned way past it, and the CI watch (the same one every landing starts) judges the commit after the fact.
  *
  * Under the repository's dev lock (the one `lane gate --land` takes, so nothing else pushes dev or moves the checkout meanwhile) it refuses while a dev
  * sync of the checkout runs, makes ONE commit of the working tree (git plumbing, no commit hook) with a `Hotfix:` trailer, rebases it onto the newest origin/dev, and pushes
- * dev, never forced. Then the dev stack restarts through `dev sync` (core/dev/sync.ts) told where the checkout was before the hotfix: a light restart of the changed
+ * dev, never forced. Then the dev stack restarts through `lane pull` (core/dev/sync.ts) told where the checkout was before the hotfix: a light restart of the changed
  * api/web only, or the full sync steps (npm ci, build, migrate) when a lockfile, a migration, a schema or a workspace package changed, and it says which. On the harness the
  * changed packages are published to the dev line and every app's dev checkout syncs. After the lock is released it waits for the health url and starts the CI watch.
  */
@@ -48,7 +48,7 @@ export interface HotfixDeps {
     readonly watchCi: LandDeps["watchCi"]
     /** Restarts the dev stack of `checkout` on the code it holds: from `since` with the light or the full steps, or (no since) as a plain sync of origin/dev. Never throws. */
     readonly restart: (checkout: string, request: { readonly since?: string; readonly light: boolean }, say: (line: string) => void) => Promise<Restart>
-    /** Why a dev sync of the checkout is running now (the sync lock or the runner mid-sync), or undefined. */
+    /** Why a lane pull of the checkout is running now (the sync lock or the runner mid-sync), or undefined. */
     readonly busy: (checkout: string) => Promise<string | undefined>
     /** The dev-line packages the apps consume that a harness hotfix's own files change (command/npm/publish-dev.ts consumedPackages): docs and contexts name none. */
     readonly consumed: (root: string, files: readonly string[]) => Promise<readonly string[]>
@@ -84,19 +84,19 @@ export interface HotfixLanded {
 
 const firstLine = (text: string): string => (text.split(/\r?\n/).find((line) => line.trim() !== "") ?? "").slice(0, 300)
 
-/** Why a dev sync of `checkout` is running: its sync lock names a live process, or its runner is mid-sync. */
+/** Why a lane pull of `checkout` is running: its sync lock names a live process, or its runner is mid-sync. */
 export const syncBusy = async (checkout: string): Promise<string | undefined> => {
     const lock = syncLockFile(checkout)
     if (existsSync(lock)) {
         const held = readFileSync(lock, "utf8")
         const pid = Number(/pid=(\d+)/.exec(held)?.[1] ?? "0")
-        if (pid > 0 && pidAlive(pid)) return `a dev sync of ${checkout} holds ${lock} (${held.trim()})`
+        if (pid > 0 && pidAlive(pid)) return `a lane pull of ${checkout} holds ${lock} (${held.trim()})`
     }
     const paths = await runnerPaths(checkout)
     const status = readRunnerStatus(paths)
     if (status?.state === "syncing" && existsSync(paths.lock)) {
         const pid = Number(/pid=(\d+)/.exec(readFileSync(paths.lock, "utf8"))?.[1] ?? "0")
-        if (pid > 0 && pidAlive(pid)) return `the dev sync runner (pid ${String(pid)}) is syncing ${checkout} (${status.reason})`
+        if (pid > 0 && pidAlive(pid)) return `the lane pull-runner (pid ${String(pid)}) is syncing ${checkout} (${status.reason})`
     }
     return undefined
 }
@@ -204,7 +204,7 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
     const restarts: Restart[] = []
     try {
         const busy = await deps.busy(root)
-        if (busy !== undefined) throw new Refusal("HOTFIX_SYNC_BUSY", `${busy}: nothing was committed; run starci hotfix land again once it ends`)
+        if (busy !== undefined) throw new Refusal("HOTFIX_SYNC_BUSY", `${busy}: nothing was committed; run starci lane hotfix again once it ends`)
         const fetched = await git(root, ["fetch", "-q", "origin"])
         if (!fetched.ok) throw new Refusal("HOTFIX_FETCH", `git fetch origin: ${fetched.err}`)
         const before = (await git(root, ["rev-parse", "HEAD"])).out
@@ -227,7 +227,7 @@ export const hotfixLand = async (given: { readonly root: string; readonly dir: s
                 const conflicts = (await git(root, ["diff", "--name-only", "--diff-filter=U"])).out.split("\n").filter((file) => file !== "")
                 await git(root, ["rebase", "--abort"])
                 await undo()
-                throw new Refusal("HOTFIX_CONFLICT", conflicts.length > 0 ? `the hotfix conflicts with origin/dev in ${conflicts.join(", ")}: your edit is back in the working tree; fetch, resolve it and run starci hotfix land again` : `git rebase origin/dev: ${firstLine(rebased.err)}; your edit is back in the working tree`)
+                throw new Refusal("HOTFIX_CONFLICT", conflicts.length > 0 ? `the hotfix conflicts with origin/dev in ${conflicts.join(", ")}: your edit is back in the working tree; fetch, resolve it and run starci lane hotfix again` : `git rebase origin/dev: ${firstLine(rebased.err)}; your edit is back in the working tree`)
             }
             say(`rebased the hotfix onto origin/dev ${(await git(root, ["rev-parse", "origin/dev"])).out.slice(0, 10)}`)
         }
@@ -306,27 +306,4 @@ const afterLock = async (given: { readonly root: string; readonly dir: string; r
     // The watcher lives in the checkout, up to 45 minutes; a red CI is printed loudly and sent to the notify session, never reverted.
     await deps.watchCi(given.root, given.dir, given.sha, ["hotfix"], say)
     return { dryRun: false, sha: given.sha, base: given.base, files: given.files, scope: given.scope, escalation: given.escalation, published: given.published, consumed: given.consumed, publishFailed: given.publishFailed, restarts: given.restarts, ...(given.cliCopy === undefined ? {} : { cliCopy: given.cliCopy }), health }
-}
-
-/** `hotfix abort`: the paths it restores from HEAD (tracked) and deletes (new files); `execute` does it. */
-export const hotfixAbort = async (given: { readonly root: string; readonly execute: boolean; readonly only?: readonly string[] }): Promise<{ readonly restore: readonly string[]; readonly remove: readonly string[] }> => {
-    const { changes } = await readChanges(given.root, given.only ?? [], overlayFiles(given.root))
-    const restore: string[] = []
-    const remove: string[] = []
-    for (const change of changes) {
-        const tracked = (await git(given.root, ["cat-file", "-e", `HEAD:${change.path}`])).ok
-        if (tracked) restore.push(change.path)
-        else remove.push(change.path)
-    }
-    if (given.execute) {
-        if (restore.length > 0) {
-            const run = await git(given.root, ["checkout", "HEAD", "--", ...restore])
-            if (!run.ok) throw new Refusal("HOTFIX_ABORT", `git checkout HEAD: ${run.err}`)
-        }
-        if (remove.length > 0) {
-            const run = await git(given.root, ["clean", "-f", "-q", "--", ...remove])
-            if (!run.ok) throw new Refusal("HOTFIX_ABORT", `git clean: ${run.err}`)
-        }
-    }
-    return { restore, remove }
 }

@@ -88,7 +88,7 @@ export type CodeBlockProps = NoChildren & CodeBlockSource & {
     readonly copyable?: boolean
     readonly scheme?: CodeBlockScheme
     readonly labels?: Partial<CodeBlockLabels>
-    /** Unresolved code (STATE-8): the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
+    /** Unresolved code (contexts/ui/state/loading-and-failed.yaml): the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
     readonly isLoading?: boolean
 }
 
@@ -132,7 +132,6 @@ const lineCount = (code: string): number => code.replace(/\n$/, "").split("\n").
  * `scheme` sets the block in the dark or the light theme whatever the page's, from the same tokens. With `diff` in place of `code` it draws one
  * change: added rows on the code palette's inserted tint, removed rows on its `deleted` tint, a `+`/`−` gutter, each changed row's kind in words
  * for a screen reader, the header counting the rows added and removed. `tokens` colour either through the code palette.
- * Contract: overflow OVERFLOW-4 (the code scrolls inline, a named Tab stop), the fold FOCUS-1 and STATE-7, loading STATE-8.
  */
 export const CodeBlock = ({
     code,
@@ -211,7 +210,6 @@ export const CodeBlock = ({
             className={scheme === "page" ? "starci-core-code-block" : `starci-core-code-block ${scheme}`}
             data-component="CodeBlock"
             data-tier="frame"
-            data-contract={isLoading ? "OVERFLOW-4 STATE-8" : isFoldable ? "OVERFLOW-4 FOCUS-1 STATE-7" : "OVERFLOW-4"}
             data-grammar-code-collapsed={collapsed ? "true" : "false"}
             {...(scheme === "page" ? {} : { "data-theme": scheme })}
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}

@@ -7,6 +7,7 @@ import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { ChatThreadContext } from "../../hostContexts.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useRegisterDrawerChat } from "../../outgoingBubbleContext.js"
+import { usePageChrome } from "../../paneContext.js"
 
 export type ChatFrameProps = {
     /** The thread's accessible name (its `role="log"` region). */
@@ -27,7 +28,7 @@ export type ChatFrameProps = {
     readonly footer?: ReactNode
     /** The element that scrolls (the thread), for jump-to-message. */
     readonly scrollRef?: Ref<HTMLDivElement>
-    /** The first read of the thread has no data yet (knowledge STATE-8): the thread draws its loading structure. */
+    /** The first read of the thread has no data yet (contexts/ui/state/loading-and-failed.yaml): the thread draws its loading structure. */
     readonly isLoading?: boolean
     /** The read failed: this takes the place of the thread's messages. Loading comes first, then error. */
     readonly error?: ErrorData
@@ -72,15 +73,16 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
     useRegisterDrawerChat()
     const isLoading = useIsLoading(ownLoading)
     const threadRef = useFollowNewest(scrollRef)
+    const pageChrome = usePageChrome()
     const isEmpty = !isLoading && error === undefined && empty !== undefined && Children.toArray(messages).length === 0
     const content = !isLoading && error !== undefined ? <ErrorView error={error} /> : isEmpty ? empty : <LoadingScope isLoading={isLoading}>{messages}</LoadingScope>
     return (
         <SurfaceNesting host="chat">
             <div
+                {...(pageChrome?.chrome === "standard" ? { "data-grammar-in-standard-page": "true" } : {})}
                 className="starci-core-chat-frame"
                 data-component="ChatFrame"
                 data-tier="frame"
-                data-contract="PADDING-4 GAP-2"
                 data-grammar-chat-footer={footer === undefined ? "false" : "true"}
                 aria-busy={isLoading ? true : undefined}
             >

@@ -9,7 +9,7 @@
 //       or a raw/ change committed without re-running the adapter;
 //     - an adapter repository lacks what runs the drift check: its entry adapter/main.ts and adapter/package.json,
 //       the commit hook .githooks/pre-commit and the CI workflow .github/workflows/seed-standard.yml, each of the
-//       last two running `starci app check --staged` (`starci data standard init` writes all four).
+//       last two running `starci app check --staged` (`starci app data-standard init` writes all four).
 // The sealing, size and manifest judgements of R400 (data-copies.mts) cover raw/ too. Findings name files, never a value.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -46,7 +46,7 @@ export const blobId = (bytes: Buffer): string => crypto.createHash('sha1').updat
 /** One adapter run: every output file it wrote with its blob id, or why it did not run. */
 export type Rendered = { ok: true; files: ReadonlyMap<string, string> } | { ok: false; reason: string };
 
-const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci data standard init --adapter\` writes it (PROJECT-STACKS-13)`);
+const unguarded = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message}; \`starci app data-standard init --adapter\` writes it (contexts/project/data/seed-copies.yaml)`);
 
 /** HFS_DATA_ADAPTER_DRIFT: the entry, the package, the hook and the workflow an adapter repository cannot be without. `read` answers a tracked file's text (null: absent). */
 export function adapterGuardFindings({ files, read }: { files: readonly string[]; read: (file: string) => string | null }): Finding[] {
@@ -63,7 +63,7 @@ export function adapterGuardFindings({ files, read }: { files: readonly string[]
   return findings;
 }
 
-const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (R434, PROJECT-STACKS-13)`);
+const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (R434, contexts/project/data/seed-copies.yaml)`);
 
 /**
  * HFS_DATA_ADAPTER_DRIFT from two runs of the adapter over the same raw/ and the committed outputs (`committed`: output file -> blob id).

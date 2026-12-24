@@ -87,7 +87,7 @@ const deployOf = (model: Model) => production(model).deploy;
 const byText = (a: string, b: string) => a.localeCompare(b);
 const messages = (findings: { message: string }[]) => findings.map((finding) => finding.message);
 
-// A sealed member the environment has not sealed is STACKS_SEALED_MEMBER_MISSING (the code a pending cutover reports, PROJECT-STACKS-20).
+// A sealed member the environment has not sealed is STACKS_SEALED_MEMBER_MISSING (the code a pending cutover reports, contexts/project/cutover/cutover-pending.yaml).
 const MEMBER_MISSING = 'STACKS_SEALED_MEMBER_MISSING';
 const PROBLEMS: [string, (m: Model) => void, string, string?][] = [
   ['a postDeploy entry that names no declared task', (m) => { deployOf(m).tasks = { sync: { service: 'api', command: ['node', 'dist/cli.js', 'sync'] } }; deployOf(m).postDeploy = ['sync', 'nope']; }, 'environments.prod/app.deploy.postDeploy[1]: must name a task declared under deploy.tasks'],

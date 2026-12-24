@@ -1,4 +1,3 @@
-code: BE-JOBS-7
 ask: When does a job become a dead letter?
 answer: "`JobRunnerService` alone judges it, and parks the row (`JobClaims.park`) as `failed_awaiting_fix`, with its class, build, time and episode;
   the job's failure hook writes the state the domain row shows. A start is counted before the work runs, so a crash is a counted start."

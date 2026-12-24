@@ -1,4 +1,3 @@
-code: SHARED-IMPORTS-1
 ask: Through which path does a file import another owner?
 answer: >-
   Through that owner's public entry: the side's alias (`@modules/*`, `@features/*`, `@tests/*` back end; `@/` front-end

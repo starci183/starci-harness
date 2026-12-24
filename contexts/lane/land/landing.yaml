@@ -4,4 +4,3 @@ answer: >-
   fast-forward under the repository's dev lock, never by force.
 why: "`dev` reads as one line of finished work, and one landing can be found, read and undone as one."
 held: ["`cli/src/core/lane/land-direct.ts`"]
-code: PROJECT-BRANCH-2

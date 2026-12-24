@@ -1,5 +1,4 @@
 ask: What does a business sentence look like in each situation?
-code: CONTENT-3
 rows:
 - {when: 'a run in the chat, not "Run #48213 · workflow quote.send · 3/5 steps"', then: 'Báo giá cho chị Hoa: chờ bạn duyệt", with "Duyệt và gửi'}
 - {when: 'an error, not "Webhook failed: 401"', then: Không nhận được tin nhắn mới từ Facebook. Hãy kết nối lại trang.}

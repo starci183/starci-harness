@@ -4,7 +4,46 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.127 - 2026-12-24
 
-- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section. The reaches still held are counted in `scripts/lint/component-owns-look.known.mts`; comments only in the CSS, nothing draws differently.
+- Removed: the `data-contract` attribute, on every element, and the table it fed: `COMMON_UI_RULE_IDS`, `defineGrammarRuleConformance`, `GrammarRuleConformance`, `coreRuleConformance`, `offsetPopRuleConformance` and `OFFSET_POP_FAMILY_EVIDENCE`. Nothing read them; what a family does differently stands in `contexts/grammar/<family>/why/departures.yaml`.
+  App follow-up: none, no app reads the attribute or an export of the table.
+- Changed: the GROUND decides a tone's token, in every family: on an `x-soft` ground words, numbers and glyphs read `x-soft-foreground`, anywhere else `x`. Field labels' errors and messages, status words (`Text tone`, inline status, trends, diff and graph words), tabs, links, today, "seen" and Offset Pop's accent words are the tone's own colour now. No token value changes; a tone's own colour on a neutral ground is exempt from the contrast thresholds (owner 2026-12-24).
+  `check:tones` refuses the other ground's token; a parent that lays the soft ground is declared in `SOFT_GROUNDS`.
+- Fixed: the same rule in four more places: Core's toast stands on white, so its title and glyph take the tone's own colour; InlineStatus in a toned DataTable row and the diagram cache tag take the soft ink; a linked ERD type takes the tone's own colour on a plain row and the soft ink on a lit or selected one.
+- Fixed: HeroUI's accent-soft ink on white is gone from the calendar's month arrows, and Core's alert glyph and leading mark take the tone's own colour.
+- Fixed: `MessageStatus` of a failed or unknown delivery reads in `--danger` in every family, and its line ends where its bubble ends.
+- Fixed: the "seen" receipt of `MessageStatus` is one mark of two overlapping ticks, not two marks a gap apart.
+- Fixed: a status inside a filled `Badge` reads the badge's ink, not its own tone on the soft ground (1.98:1 before).
+- Changed (Offset Pop): danger words, field errors, the failed delivery and its dashes read the plain `--danger`; `--offset-pop-error`, the ink-mixed red, is gone.
+- Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
+- Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
+- Changed: `Form` moves the focus to the first field in error after a submit also when the app validates (`errorMessage`, `isInvalid`, `validationErrors`), once per submit and never while the reader types. No prop.
+  App follow-up: in starci-next remove `focusFirstWrong` (`fe/apps/app/src/hooks/auth/auth.shared.ts`) and its calls in the three auth forms.
+- A field or a `CopyField` inside a notice or an accordion card on the page has the grey fill, never white on white.
+  App follow-up: none.
+- A `Section` filter keeps its filter tabs and a compact `Select` on one row in a reading-width column; the tabs take their own line only on a phone.
+  App follow-up: none.
+- A stacked dialog or drawer footer keeps the order of the wide one, so the commit is the last button (CTA-5).
+  App follow-up: a footer that passes the commit first puts it after its way out.
+- A labelled `Switch` draws its label at 14 and its description at 12 at both kinds.
+  App follow-up: none.
+- A segmented `RadioGroup` is 40 high, as every control.
+  App follow-up: none.
+- New: `RadioOption.logo`, the mark of the thing an option names, drawn before its label. A name in text is a type error.
+  App follow-up: an option that passes `logo` as a name passes the mark as an element.
+- The `TopBar` menu button draws no ring.
+  App follow-up: none.
+- A progress or meter track stays visible on a hovered or current list row.
+  App follow-up: none.
+- `DocsFrame`: the navigation list is flat, and on a narrow screen a `TableOfContents` aside is the contents bar leading the column.
+  App follow-up: none.
+- `DataTable`: all cells of a row stand on one middle line, a wrapping prose cell too.
+  App follow-up: none.
+- `SegmentBar`: every row's track starts and ends at the same place, whatever its words, and the reading drops under the label below 30rem (22rem before).
+  App follow-up: none.
+- New: `SegmentBarSeries.valueLabel`, the series' amount in the legend. Bars over the same parts are rows of one `SegmentBar`, a total among them, with one legend.
+  App follow-up: a page that draws a total bar and a `SegmentBar` over the same parts passes the total as the first row.
+- The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section, and no rule reaches from one component into another. The 42 reaches that stood are gone: a parent publishes where its content stands and the child styles itself. Nothing draws differently. A selector that names one attribute twice carries the weight it had as a descendant rule.
+  App follow-up: none.
 - `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
 - `Avatar`: initials on the foreground plate turn light with dark letters on a dark page.
 - `Alert` with a row action: the chevron stands halfway down the banner.

@@ -8,4 +8,3 @@ rows:
   - { when: publishing, then: "`npm pack --dry-run` and `npm publish --dry-run` in the lane; the publish and the npm account are the owner's" }
 why: A package that needs the monorepo, or a doc teaching three ways, breaks on the customer's machine.
 held: [review, R397]
-code: BE-CLI-6

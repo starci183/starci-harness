@@ -1,4 +1,3 @@
-code: FE-ROUTE
 ask: May the front end serve requests?
 answer: >-
   No: the browser calls the back end directly. No file carries `"use server"`, and the only route handlers are `app/health/live/route.ts` and the auth callback

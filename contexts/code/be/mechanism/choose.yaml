@@ -1,4 +1,3 @@
-code: BE-MECHANISM-1
 ask: Which consistency or failure mechanism does a scenario take?
 answer: The smallest one that holds an invariant of the scenario; no invariant, no mechanism. Every question that applies is a row of its own; the
   file named in it owns the code and the proof, and the file of the next question says when to take more.

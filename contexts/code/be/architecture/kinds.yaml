@@ -1,4 +1,3 @@
-code: BE-ARCHITECTURE-6
 ask: How do features of different trigger kinds work together?
 answer: "Never by an import: a kind imports only `modules/*`. Work crosses through something durable."
 rows:

@@ -1,4 +1,3 @@
-code: BE-BACKGROUND-2
 ask: Who calls a background method?
 answer: Every processor, step, scheduler or sweep, and every method it reaches, has a runner that an app composes. A sweep nothing calls is a finding,
   even with a test; a name such as `retry*` or `replay*` does not make a method background.

@@ -1,4 +1,3 @@
-code: BE-NAMING-2
 ask: How is a back-end class named?
 answer: "The subject of its file and its role, in PascalCase: `GetOrderHandler`, `OrdersReadService`, `TelegramClient`, `SendReceiptStep`,
   `MigrateCli`. No `I` in front, except `ICQRSHandler`."

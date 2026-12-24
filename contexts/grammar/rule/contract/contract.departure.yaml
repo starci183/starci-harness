@@ -1,7 +1,9 @@
 ask: What does a grammar do when it departs from a rule of every grammar?
 rows:
-  - when: the rule is a UI rule id
-    then: it accounts for the id with evidence that names the mechanism, and gives the reason in its own file
+  - when: the rule is one of the UI
+    then: "it says so in its own truth, with the reason, and `<family>/why/departures` names it"
   - when: the rule is a common DNA law
     then: "the law is not deleted: it moves from `common` to the grammars that keep it"
-why: Accounting for an id does not prove behaviour, so a departure also needs its reason.
+why: A departure nobody wrote down reads as a mistake, and the next one mends it away.
+held: [review]
+see: [grammar/core/why/departures, grammar/offset-pop/why/departures]

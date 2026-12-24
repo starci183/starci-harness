@@ -1,4 +1,3 @@
-code: BE-AUTH-8
 ask: How does an app say that it is healthy?
 answer: "With two routes, both `@Public({ reason: PublicReason.Health })`, each dispatching a query."
 rows:

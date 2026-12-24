@@ -1,5 +1,5 @@
 // proves: UI_REVIEW_DUE
-// R395, the gallery by shape (rules/gallery-shapes.mts, PROJECT-GALLERY-11): what a shape.yaml must be, and that every block is in a record once the app keeps them.
+// R395, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/what-is.yaml): what a shape.yaml must be, and that every block is in a record once the app keeps them.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,7 +75,7 @@ test('a folder of no kind and a thing with no record are named', (t) => {
   assert.deepEqual(codes(root), ['HFS_APP_GALLERY_SHAPE_INVALID', 'HFS_APP_GALLERY_SHAPE_INVALID', 'HFS_APP_GALLERY_SHAPE_MISSING']);
 });
 
-// Schema 2 (PROJECT-GALLERY-11, -12): the parts are declared once, a shape has them by id, and the review is on the record.
+// Schema 2 (contexts/media/shape/what-is.yaml): the parts are declared once, a shape has them by id, and the review is on the record.
 const V2 = `schema: 2
 kind: block
 title: Đơn
@@ -200,7 +200,7 @@ review: null
   assert.deepEqual(due(), [], 'an untouched record');
   fs.writeFileSync(path.join(root, 'fe/apps/web/src/components/blocks/OrderQr/index.tsx'), 'export const OrderQr = 1\n');
   assert.equal(due().length, 1);
-  assert.match(due()[0] ?? '', /blocks\/Order changed: not reviewed yet.*starci shape review blocks\/Order/u);
+  assert.match(due()[0] ?? '', /blocks\/Order changed: not reviewed yet.*starci test ui-review blocks\/Order/u);
   assert.deepEqual(lost(), []);
   fs.writeFileSync(path.join(root, FILE), V2.replace("  cancel: {title: Nút huỷ, actions: [Huỷ đơn]}\n", '').replace('has: [qr, cancel]', 'has: [qr]'));
   assert.equal(lost().length, 1);

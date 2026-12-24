@@ -24,7 +24,7 @@ type SlotViewProps<T> = {
     readonly render: (items: T, isLoading: boolean) => ReactNode
 }
 
-/** The one status view (FE-ERROR-1): every region renders its loading, forbidden, error and empty status through here. */
+/** The one status view (contexts/code/fe/status/region.yaml): every region renders its loading, forbidden, error and empty status through here. */
 export const SlotView = <T,>(props: SlotViewProps<T>): ReactNode => {
     const { slot } = props
     if (slot.isLoading === true) return props.render(props.placeholder, true)

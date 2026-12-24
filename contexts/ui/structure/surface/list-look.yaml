@@ -1,5 +1,4 @@
 ask: Does a list look different in a card, a drawer or on the page?
-code: BOUNDARY-7
 answer: 'No: plain rows divided by hairlines, drawn by `Section kind="list"` everywhere, and never a list made by hand from blocks and `Divider`s. Whether a surface
   stands round it is `ui/structure/surface/bare-or-surface`.'
 held: [starci-grammar/surface-in-surface]

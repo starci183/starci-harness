@@ -1,4 +1,3 @@
 ask: May one type role have two sizes?
-code: FONT-7
 answer: 'No: one role, one size, one weight everywhere. Weight and tone refine a rank and never create one, so the structure still reads without them.'
 held: ['check:type']

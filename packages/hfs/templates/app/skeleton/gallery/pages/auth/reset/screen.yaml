@@ -4,7 +4,7 @@ title: Reset password
 route: /auth/reset
 area: auth
 summary: The reset-password door of the starter. One Grammar Page; replace the copy and the form
-  with the product's own and keep this explanation current (PROJECT-GALLERY-5).
+  with the product's own and keep this explanation current (contexts/media/gallery/coupling.yaml).
 form: The page is the form that sets the new password.
 code:
   - features/pages/AppResetPage

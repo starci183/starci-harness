@@ -32,13 +32,11 @@ export type PlainPressableProps = {
 /**
  * A pressable that does not look like a button: the content itself is the control. Use it for a brand or
  * workspace lockup, or an avatar, that opens a menu or goes somewhere. Name it with `aria-label` when the content has no text.
- * Contract: A11Y-2 (a named control), FOCUS-1 (a visible ring), MOTION-2 (reduced motion removes the zoom, never the control).
  */
 /** Exported from `@starci/grammar/common` (outside the tier ladder, not a registry component) so an app can wrap its own content as a DropdownMenu or Popover trigger; IdentityLockup and interactive Avatar use it too. */
 export const PlainPressable = ({ children, "aria-label": ariaLabel, "aria-describedby": describedBy, "aria-expanded": expanded, onPress, isDisabled = false, shape = "rounded", size }: PlainPressableProps) => (
     <HeroButton
         data-component="PlainPressable"
-        data-contract="A11Y-2 FOCUS-1 MOTION-2"
         data-grammar-pressable-shape={shape}
         data-grammar-control-size={size}
         className="starci-core-plain-pressable"

@@ -4,7 +4,7 @@ name: promote
 # run of a push to dev succeeds (never when it failed or was cancelled: every job of dev's FAST level green) and runs `starci release promote --execute` on
 # that run's commit: a dev that moved past it waits for its newer run; a main dev lacks is brought back into dev first; a dev holding nothing main lacks
 # releases nothing; else `starci check --release` (the FULL gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
-# and `release push`'s judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
+# and the push gate's judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
 # RELEASE_PIN_UNPUBLISHED, the anchors) before main is pushed, never forced. A red step pushes nothing and fails the run, which the owner's channel tells as
 # a failure to fix (.config.example/telegram.yaml `release`). main's pushed commit starts main's ci (FULL level), whose green run publish.yml publishes; publish.yml's
 # back-merge job then brings main back into dev.
@@ -37,7 +37,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      # The release check trusts the check cache by the newest cache-verify.yml run, and release push measures the plan from main's last green ci run.
+      # The release check trusts the check cache by the newest cache-verify.yml run, and release promote measures the plan from main's last green ci run.
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}

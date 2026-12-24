@@ -1,4 +1,3 @@
-code: BE-AI-1
 ask: Which way does a model call go?
 answer: "Through the `@starci/ai-router` gateway, always. The app hosts it in its own process: `integrations/ai-gateway` registers `AiRouterModule`
   (the pool of providers) and `AiRouterGatewayModule` with `listen: true`. It serves the OpenAI-compatible API on the port of the app plus one."

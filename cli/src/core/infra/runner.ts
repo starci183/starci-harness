@@ -9,6 +9,7 @@ import { shellQuote } from "./ssh.js"
 import { BUILT_IN_LABELS, REPO, RUNNER_SERVICE, repoSlug } from "./app-placement.js"
 import type { RunnerPolicy, RunnerSettings } from "./app-placement.js"
 import type { RunnerObservation } from "../services/host-machine.js"
+import { machineSettingCall } from "../services/machines.js"
 
 /**
  * The GitHub Actions runners of a machine, the service `ci.gh-runners` of infra/roles.yaml, deployed by `starci vps up <name>`
@@ -191,7 +192,7 @@ export const hostRefusals = (policy: VpsPolicy, server: Pick<ManagedServer, "id"
     const allowed = allowance(runner, probe, roles)
     if (caps.memoryMb > allowed.memoryMb) {
         const share = besideApps(probe, roles) ? `${String(Math.round(runner.capacity.maxShareBesideApps * 100))}% of ${gb(probe.totalMb)}, beside an environment's stack` : `${gb(probe.totalMb)} less ${runner.capacity.keepMemory}`
-        reasons.push(`${String(runners)} runners cap at ${gb(caps.memoryMb)} of memory (${runner.capacity.memoryPerJob} each, infra/vps/policy.yaml runner.capacity); the box allows ${gb(allowed.memoryMb)} (${share}), which holds ${String(fittingCount(runner, probe, roles, settings.repos.length))} per repository: \`starci vps set <name> --setting ${RUNNER_SERVICE}.count=<n>\` or a larger box`)
+        reasons.push(`${String(runners)} runners cap at ${gb(caps.memoryMb)} of memory (${runner.capacity.memoryPerJob} each, infra/vps/policy.yaml runner.capacity); the box allows ${gb(allowed.memoryMb)} (${share}), which holds ${String(fittingCount(runner, probe, roles, settings.repos.length))} per repository: \`${machineSettingCall("<name>", `settings.${RUNNER_SERVICE}.count`, "<n>")}\` or a larger box`)
     }
     const growMb = caps.diskMb - probe.imageMb
     const keepMb = megabytes(policy.services.capacity.keepDisk)
@@ -569,7 +570,7 @@ export const judgeRunners = (summary: string, placement: Placement, settings: Ru
     const found = observation.runners.map((runner) => ({ as: runner.folder, image: "", replicas: runner.state }))
     const base = { id: RUNNER_SERVICE, summary, kind: placement.kind, via: placement.via, images: [], endpoint: null, found, drift: [], configDrift: [] }
     if (settings.repos.length === 0) {
-        return { ...base, state: "unsupported", evidence: observation.runners.length === 0 ? `no repository is set: \`starci vps set ${machine} --setting ${RUNNER_SERVICE}.repos=<owner>/<name>\`, then host up` : `no repository is set, yet ${String(observation.runners.length)} runner folders remain: set the repositories again, or \`--setting ${RUNNER_SERVICE}.count=0\` and host up retires them` }
+        return { ...base, state: "unsupported", evidence: observation.runners.length === 0 ? `no repository is set: \`${machineSettingCall(machine, `settings.${RUNNER_SERVICE}.repos`, "<owner>/<name>")}\`, then host up` : `no repository is set, yet ${String(observation.runners.length)} runner folders remain: set the repositories again, or \`--setting ${RUNNER_SERVICE}.count=0\` and host up retires them` }
     }
     const gaps: string[] = []
     if (observation.rootless !== "active") gaps.push(`the runners' rootless Docker is ${observation.rootless === "" ? "not set up" : observation.rootless}`)

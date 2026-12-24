@@ -3,11 +3,13 @@ paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/fe/**/i18n/messages/*.j
 after: [review, design, image, package, fe-logic]
 guideline:
   - { know: "how the brand sheet is read: colours, typeface, mark, voice", where: media/brand, missing: stop }
-  - { know: "how to think a screen through before it is built", where: ui/think, missing: stop }
-  - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
-  - { know: "which component does each job", where: ui/pick, missing: stop }
-  - { know: "what each component you picked is given, and how it is used", where: ui/use/<component>, missing: stop }
-  - { know: "how each component you picked looks in the app's family", where: grammar/<family>/look, missing: stop }
+  - { know: "what the drawing of the screen says, and what its status means", where: media/canvas, missing: leave }
+  - { know: "which component does a job the drawing leaves open", where: ui/pick, missing: stop }
+  - { know: "which gap stands between two parts, and who writes it", where: ui/structure/space, missing: stop }
+  - { know: "how a page and its regions take width and overflow, and what changes on a phone", where: ui/structure/width, missing: stop }
+  - { know: "which type role and tone a line of text takes, and how it wraps", where: ui/structure/type, missing: stop }
+  - { know: "what each component of the screen is given, and how it is used", where: ui/use/<component>, missing: stop }
+  - { know: "how each component of the screen looks in the app's family", where: grammar/<family>/look, missing: stop }
   - { know: "the page of the app's family this screen is closest to, and the ground, frame and width it takes", where: grammar/<family>/page, missing: stop }
   - { know: "which token a colour of words, glyphs or edges takes", where: grammar/rule/paint, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
@@ -18,10 +20,9 @@ guideline:
   - { know: "which folder each part lies in", where: code/fe/folder, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
   - { know: "how a screen and its parts are recorded in the gallery before the code", where: media/shape, missing: stop }
-  - { know: "what the drawing of the screen says, and what its status means", where: media/canvas, missing: leave }
   - { know: "what is looked for on the screen once it runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
-  - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, make it first (`flows/design`)
+  - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, or it leaves open what leads, what folds or what a part is for, settle that in the drawing first (`flows/design`)
   - do: write or change the record of each page, block, layout and overlay the change touches, before the code
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a block"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale

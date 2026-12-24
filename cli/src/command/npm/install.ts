@@ -10,7 +10,7 @@ import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { run } from "../../shared/heavy/index.js"
 import type { RunResult } from "../../shared/heavy/index.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { installRoot, ownModules, recoverAside, setAside, sharedWith } from "./detach.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
@@ -116,7 +116,7 @@ export const npmInstallVerb = defineVerb({
     path: ["npm", "install"],
     summary: "add packages to package.json and the lockfile at exact versions; a node_modules linked to a shared install is detached first, so no other checkout's packages change (a failed install puts everything back); a second install of the same folder waits for the first",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/npm-install",
     flags: {
         packages: { kind: "rest", required: true, summary: "the packages, each with an optional @<version> (without one npm picks the latest and its exact number is written)" },

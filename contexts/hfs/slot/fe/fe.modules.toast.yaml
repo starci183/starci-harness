@@ -2,7 +2,7 @@ ask: What does slot fe.modules.toast hold?
 data:
   order: 1950
   profiles: [fe]
-  # Mutation feedback (fe-stack toast, FE-TOAST): the HeroUI toast wrapper, showGraphQLToast over a GraphQLResponse and the
+  # Mutation feedback (fe-stack toast, `code/fe/form/toast`): the HeroUI toast wrapper, showGraphQLToast over a GraphQLResponse and the
   # use*WithToast hooks with next-intl labels.
   path: "apps/<app>/src/modules/toast/"
   presence: optional

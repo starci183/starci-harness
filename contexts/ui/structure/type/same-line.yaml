@@ -1,4 +1,3 @@
 ask: May words on one line differ in size?
-code: FONT-8
 answer: No, except a chip or `Badge` beside them. The lighter unit of a figure is the figure's own `unit`, no second size.
 held: [starci-grammar/same-line-size, 'check:type']

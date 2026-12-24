@@ -1,11 +1,12 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import type { NoChildren } from "../../tier.js"
-
-/** The most keys one keyboard row holds; a longer row is split into rows of this many, in order, so no key is lost. */
-export const CARD_KEYBOARD_ROW_MAX = 3
+import { useStanding } from "../../standingContext.js"
+import { CARD_KEYBOARD_ROW_MAX } from "./rowMax.js"
 
 /**
  * One key of a card keyboard: its label and what pressing it does, a destination (`href`) or a command (`onPress`).
@@ -104,11 +105,11 @@ const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly ki
  * foreground. `list`: one key per row, the label at the start and its `meta` at the end. `input`: the app's field and the primary send key on one row at
  * the card's inset. `settled`: the answered card, one muted line in the keyboard's place. `placement="attached"`: the reply keyboard under the card face,
  * the face's bottom corners squared and the keyboard's rounded, one shared edge.
- * Contract: BOUNDARY-3 (the seams), A11Y-2 (the group is named by `label`), TARGET-1 (the 44 key).
  */
 export const CardKeyboard = (props: CardKeyboardProps) => {
     const placement = props.placement ?? "inside"
-    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, "data-contract": "BOUNDARY-3 A11Y-2" } as const
+    const { bubble } = useStanding()
+    const base = { className: "starci-core-card-keyboard", "data-component": "CardKeyboard", "data-tier": "composite", "data-grammar-keyboard-kind": props.kind, "data-grammar-keyboard-placement": placement, ...(bubble === undefined ? {} : { "data-grammar-in-bubble": "true", "data-grammar-bubble-card": bubble.isCard ? "true" : "false" }) } as const
     if (props.kind === "settled") {
         return props.line.trim() === "" ? null : (
             <div {...base}>

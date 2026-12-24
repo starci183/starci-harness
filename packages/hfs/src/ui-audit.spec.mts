@@ -17,7 +17,7 @@
 // The UI Audit gate (cache/uiaudit-family.mts, rules/screen-yaml.mts; contexts/media/screen-record/when-used.yaml, train 188): a screen the diff touches carries a
 // screen.yaml audit whose first cycle passes (2 to 4 rounds of the ten lenses by an auditor who is not the builder, on the shots it records, with the options considered); that pass is its
 // baseline, and after it nothing about the audit (drift, later cycles) is a finding. A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID for every screen. An unchanged screen is
-// grandfathered; `audit run` prepares the next round and records the baseline; `audit cycle` opens the next cycle.
+// grandfathered; `test ui-audit` prepares the next round and records the baseline; `test ui-audit-close` opens the next cycle.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -196,7 +196,7 @@ test(`screen.yaml questions (contexts/ui/words/business-first.yaml): optional, a
   assert.match(doc('Một câu'), /questions is the 2 or 3/);
 });
 
-test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone, and audit run writes it back as ISO`, (t) => {
+test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone, and ui-audit writes it back as ISO`, (t) => {
   const pyyaml = '2026-11-19 12:00:00.425000+00:00';
   const doc = (at: string) => parseScreen(screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [{ ...round(1), at }, round(2)], escalate: null, baseline: { at, rounds: 2 } } }), 'customers/list').audit;
   assert.deepEqual(doc(pyyaml), []);
@@ -227,7 +227,7 @@ test(`a malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID; open lenses are
   assert.ok(!codesOf(open.root).includes('HFS_APP_GALLERY_SCREEN_INVALID'), codesOf(open.root).join(','));
 });
 
-test(`audit run records nothing after a cycle's round 4; audit cycle closes it into considered and run opens round 1`, (t) => {
+test(`ui-audit records nothing after a cycle's round 4; ui-audit-close closes it into considered and ui-audit opens round 1`, (t) => {
   const four = [round(1, { layout: 'open' }), round(2, { layout: 'open' }), round(3, { layout: 'open' }), round(4, { layout: 'open' })];
   const { root } = app(t, screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: four, escalate: 'needs owner: layout' } }));
   write(root, `${FOLDER}/1440.png`, 'new-wide');
@@ -237,7 +237,7 @@ test(`audit run records nothing after a cycle's round 4; audit cycle closes it i
   const capped = io(root);
   assert.equal(uiauditMain(['run', 'customers/list'], capped.io), 0, capped.err.join(''));
   assert.equal(fs.readFileSync(file, 'utf8'), before, 'a closed cycle keeps the shots its last round judged');
-  assert.match(capped.err.join(''), /starci audit cycle/);
+  assert.match(capped.err.join(''), /starci test ui-audit-close/);
   const usage = io(root);
   assert.equal(uiauditMain(['cycle', 'customers/list'], usage.io), 2, 'cycle needs a reason');
   const cycled = io(root);
@@ -258,7 +258,7 @@ test(`audit run records nothing after a cycle's round 4; audit cycle closes it i
   assert.equal(uiauditMain(['cycle', 'customers/list', '--reason', 'x'], nothing.io), 1);
 });
 
-test(`audit run records the baseline the first time the rounds pass, and a new cycle keeps it`, (t) => {
+test(`ui-audit records the baseline the first time the rounds pass, and a new cycle keeps it`, (t) => {
   const { root } = app(t, screen());
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');
@@ -283,7 +283,7 @@ test(`R395 reads screen.yaml, flags an invalid one and the route coverage counts
   assert.ok(!legacy.includes('HFS_APP_GALLERY_EXPLAIN_MISSING') && !legacy.includes('HFS_APP_GALLERY_ROUTE_MISSING'), legacy.join(','));
 });
 
-test(`audit run records the shots and writes ten open lenses`, (t) => {
+test(`ui-audit records the shots and writes ten open lenses`, (t) => {
   const { root } = app(t, screen({ audit: null }));
   write(root, `${FOLDER}/1440.png`, 'x');
   write(root, `${FOLDER}/390.png`, 'y');

@@ -1,4 +1,3 @@
-code: BE-PERSISTENCE-19
 ask: What must a row-level policy prove?
 answer: For every role but the trusted application role it compares the row with the caller.
 rows:

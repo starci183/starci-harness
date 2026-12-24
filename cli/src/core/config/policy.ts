@@ -93,7 +93,7 @@ export type LooseningException = z.infer<typeof looseningException>
 
 /** The polish gates of an app check, the only gates an app's branch profile may lower (@starci/hfs keeps every other gate blocking). */
 export const POLISH_GATES = ["lint", "sonar", "codecov"] as const
-/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, PROJECT-LINT-4): every gate but the hfs ones (hfs, secrets, db). */
+/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): every gate but the hfs ones (hfs, secrets, db). */
 export const OPTIONAL_GATES = ["lint", "format", "sonar", "codecov", "test", "coverage", "types", "build", "audit", "wiring", "checks", "deps"] as const
 
 // A branch name, or a pattern of @starci/hfs (`ui/*`: a literal first segment, then segments where `*` stands for any characters but `/`), which can never be a

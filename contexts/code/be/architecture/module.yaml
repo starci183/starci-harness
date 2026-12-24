@@ -1,4 +1,3 @@
-code: BE-ARCHITECTURE-3
 ask: What is the shape of a Nest module?
 answer: Three files, and it is listed only as `X.register({ ... })`; one module in a file.
 rows:

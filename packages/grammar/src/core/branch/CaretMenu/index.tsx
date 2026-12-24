@@ -124,7 +124,6 @@ const CaretMenuInner = ({
             style={floatingStyle}
             data-tier="branch"
             data-component="CaretMenu"
-            data-contract="OVERLAY-1 FOCUS-1"
             data-grammar-caret-menu-floating={anchor === undefined ? "false" : "true"}
             onMouseDown={(event) => event.preventDefault()}
             onKeyDown={handleKeyDown}

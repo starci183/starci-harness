@@ -1,4 +1,3 @@
-code: BE-LOGGING-2
 ask: What does a log call say?
 answer: "Its first argument is a member of the owner's enum in `<owner>.log-events.ts`, never a sentence; the fields are plain ids and codes, and a
   failure passes the caught value as `cause`: `this.logger.error(OrdersLogEvent.ShipFailed, cause, { workspaceId, orderId })`."

@@ -12,7 +12,7 @@ export type Role = "owner" | "release" | "coordinator" | "lead" | "worker" | "ag
 
 /**
  * One flag of a verb: its spelling, kind and help line. A `rest` flag is the verb's last operands, typed after its positional
- * (`starci uat run <script> -- <args...>`), handed over as they were; a `list` flag may be given more than once and keeps every
+ * (`starci test uat <script> -- <args...>`), handed over as they were; a `list` flag may be given more than once and keeps every
  * value in order (`--changed a --changed b`).
  */
 export interface FlagSpec extends PositionalFlag {
@@ -64,7 +64,7 @@ export interface VerbResult<T> {
 
 /** The single definition of a verb: catalog metadata and handler in one object, so help, docs and json never drift. */
 export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>> {
-    readonly path: readonly [string] | readonly [string, string]
+    readonly path: readonly [string] | readonly [string, string] | readonly [string, string, string]
     readonly summary: string
     /** A verb of the harness runtime alone: an app tree never sees it. */
     readonly runtimeOnly?: true
@@ -104,11 +104,8 @@ export const defineVerb = <T, F extends Readonly<Record<string, FlagSpec>>>(
     definition: VerbDefinition<T, F>,
 ): VerbDefinition<T, F> => definition
 
-/** The roles that may run a read-only verb: every role. */
+/** Every role: who may run a command that reads, and one that writes locally or lands a lane. Debug lands lanes of its own like any other. */
 export const EVERYONE: readonly Role[] = ["owner", "release", "coordinator", "lead", "worker", "agent", "debug"]
-
-/** The roles that may run a local-write verb open to all: everyone but debug. */
-export const WRITERS: readonly Role[] = EVERYONE.filter((role) => role !== "debug")
 
 /** The command spelling of a verb, e.g. `check secrets`. */
 export const spellingOf = (verb: AnyVerb): string => verb.path.join(" ")

@@ -1,5 +1,4 @@
 ask: What makes the edge of a card?
-code: BOUNDARY-6
 answer: The one edge of its family over the surface fill. A surface never stands in a surface, so no edge is doubled; the one floating layer is the overlay (a `Dialog`,
   `Drawer`, `Popover`).
 held: [starci-grammar/surface-in-surface]

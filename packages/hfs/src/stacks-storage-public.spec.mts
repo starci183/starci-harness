@@ -1,4 +1,4 @@
-/** A dev object store publishes its S3 API port only, never its admin console (PROJECT-STACKS-15, R428). */
+/** A dev object store publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml, R428). */
 // proves: STORAGE_PUBLIC_ROUTE_CONSOLE
 // proves: STORAGE_PUBLIC_ROUTE_CONSOLE
 import test from 'node:test';
@@ -10,7 +10,7 @@ import { storagePublicFindings } from '../runtime/scripts/hfs/rules/stacks-stora
 type Json = any;
 const codes = (doc: Json): string[] => storagePublicFindings(doc).map((finding) => finding.code);
 
-/** The smallest example of PROJECT-STACKS-15: one object store, one tunnel route to its S3 port, the api with its two values. */
+/** The smallest example of contexts/project/ingress/object-store-route.yaml: one object store, one tunnel route to its S3 port, the api with its two values. */
 const local = (): Json => ({
   ports: { api: 4301, storage: 4393, 'storage-console': 4394 },
   services: [{ name: 'storage', wait: 'tcp', port: 'storage', kind: 'object-store', console: 'storage-console' }],

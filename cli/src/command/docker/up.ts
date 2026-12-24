@@ -1,5 +1,5 @@
 import { laneIfAny } from "../../core/lane/holder.js"
-import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import { dockerUp, dockerPorts } from "./docker.js"
 import { readWords } from "./words.js"
@@ -9,7 +9,7 @@ export const dockerUpVerb = defineVerb({
     path: ["docker", "up"],
     summary: "start the services of a compose file, always detached, under the machine's memory pool; it never renews a volume",
     effect: "local-write",
-    roles: WRITERS,
+    roles: EVERYONE,
     schema: "starci/docker-up",
     flags: {
         args: { kind: "rest", summary: "the options of docker compose and of up, then the services, after --" },

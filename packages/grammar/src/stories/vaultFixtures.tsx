@@ -1,29 +1,20 @@
 import { createElement } from 'react';
 import type { FileTreeNode, RibbonItem } from '../common/index.js';
-import { TablerBell, TablerDatabase, TablerFileText, TablerFolder, TablerHash, TablerLink, TablerSearch } from '../core/leaf/Icon/tabler.js';
+import { HeroBell, HeroCircleStack, HeroDocumentText, HeroFolder, HeroLink, HeroMagnifyingGlass } from '../core/leaf/Icon/heroicons.js';
+import { HeroHashtag, HeroShare } from './heroicons.js';
 import { SettingsGlyph } from './fixtures.js';
 import { KNOWLEDGE_GRAPH_BOX, type GraphViewEdge, type GraphViewLabels, type GraphViewNode, type KnowledgeGraphNode } from '../core/ext/graph/index.js';
-
-/** Tabler `affiliate`-like glyph for the graph place (an app takes its own from @tabler/icons-react). */
-export const GraphGlyph = (props: Record<string, unknown>) =>
-  createElement('svg', { ...props, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
-    createElement('path', { d: 'M5.931 6.936l1.275 4.249m5.607 5.609l4.251 1.275' }),
-    createElement('path', { d: 'M11.683 12.317l5.759 -5.759' }),
-    createElement('path', { d: 'M4 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0' }),
-    createElement('path', { d: 'M17 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0' }),
-    createElement('path', { d: 'M17 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0' }),
-    createElement('path', { d: 'M4 15.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0' }));
 
 /** A glyph as an app passes it to a vault part: a node at the control size. */
 export const glyph = (source: (props: Record<string, unknown>) => unknown) => createElement(source as never, { width: '100%', height: '100%', 'aria-hidden': true });
 
 /** The ribbon of a vault: files, search, graph, tags; settings at the foot. */
 export const RIBBON: readonly RibbonItem[] = [
-  { id: 'files', icon: glyph(TablerFolder), label: 'Tệp' },
-  { id: 'search', icon: glyph(TablerSearch), label: 'Tìm kiếm' },
-  { id: 'graph', icon: glyph(GraphGlyph), label: 'Đồ thị' },
-  { id: 'tags', icon: glyph(TablerHash), label: 'Thẻ' },
-  { id: 'inbox', icon: glyph(TablerBell), label: 'Ghi chú đọc lỗi', badge: 2, tone: 'danger' },
+  { id: 'files', icon: glyph(HeroFolder), label: 'Tệp' },
+  { id: 'search', icon: glyph(HeroMagnifyingGlass), label: 'Tìm kiếm' },
+  { id: 'graph', icon: glyph(HeroShare), label: 'Đồ thị' },
+  { id: 'tags', icon: glyph(HeroHashtag), label: 'Thẻ' },
+  { id: 'inbox', icon: glyph(HeroBell), label: 'Ghi chú đọc lỗi', badge: 2, tone: 'danger' },
 ];
 export const RIBBON_BOTTOM: readonly RibbonItem[] = [{ id: 'settings', icon: glyph(SettingsGlyph), label: 'Cài đặt kho' }];
 
@@ -56,19 +47,19 @@ export const TREE: readonly FileTreeNode[] = [
 
 /** A flat list of every note and record, for the quick switcher. */
 export const SWITCHER_ITEMS = [
-  { id: 'n-price', label: 'Bảng giá dịch vụ', hint: 'Dịch vụ', group: 'Ghi chú', icon: glyph(TablerFileText) },
-  { id: 'n-facial', label: 'Quy trình chăm sóc da mặt', hint: 'Dịch vụ', group: 'Ghi chú', icon: glyph(TablerFileText) },
-  { id: 'n-vip', label: 'Chính sách khách hàng thân thiết', hint: 'Khách hàng', group: 'Ghi chú', icon: glyph(TablerFileText) },
-  { id: 'n-welcome', label: 'Bắt đầu từ đây', group: 'Ghi chú', icon: glyph(TablerFileText) },
-  { id: 'r-facial', label: 'Facial cơ bản', hint: 'Dịch vụ', group: 'Bản ghi', icon: glyph(TablerDatabase) },
-  { id: 'r-massage', label: 'Massage đá nóng 90 phút', hint: 'Dịch vụ', group: 'Bản ghi', icon: glyph(TablerDatabase) },
+  { id: 'n-price', label: 'Bảng giá dịch vụ', hint: 'Dịch vụ', group: 'Ghi chú', icon: glyph(HeroDocumentText) },
+  { id: 'n-facial', label: 'Quy trình chăm sóc da mặt', hint: 'Dịch vụ', group: 'Ghi chú', icon: glyph(HeroDocumentText) },
+  { id: 'n-vip', label: 'Chính sách khách hàng thân thiết', hint: 'Khách hàng', group: 'Ghi chú', icon: glyph(HeroDocumentText) },
+  { id: 'n-welcome', label: 'Bắt đầu từ đây', group: 'Ghi chú', icon: glyph(HeroDocumentText) },
+  { id: 'r-facial', label: 'Facial cơ bản', hint: 'Dịch vụ', group: 'Bản ghi', icon: glyph(HeroCircleStack) },
+  { id: 'r-massage', label: 'Massage đá nóng 90 phút', hint: 'Dịch vụ', group: 'Bản ghi', icon: glyph(HeroCircleStack) },
 ] as const;
 
 export const COMMANDS = [
-  { id: 'new-note', label: 'Tạo ghi chú mới', hint: 'Ctrl N', icon: glyph(TablerFileText) },
-  { id: 'open-graph', label: 'Mở đồ thị', hint: 'Ctrl G', icon: glyph(GraphGlyph) },
+  { id: 'new-note', label: 'Tạo ghi chú mới', hint: 'Ctrl N', icon: glyph(HeroDocumentText) },
+  { id: 'open-graph', label: 'Mở đồ thị', hint: 'Ctrl G', icon: glyph(HeroShare) },
   { id: 'toggle-left', label: 'Ẩn hoặc hiện thanh tệp' },
-  { id: 'copy-link', label: 'Sao chép liên kết tới ghi chú', icon: glyph(TablerLink) },
+  { id: 'copy-link', label: 'Sao chép liên kết tới ghi chú', icon: glyph(HeroLink) },
 ] as const;
 
 /** The note the stories edit: front matter, headings, a callout, links to a note and a record, tags, a task list. */

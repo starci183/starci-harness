@@ -1,5 +1,5 @@
-// cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`
-// (reached as `starci audit run|cycle`; contexts/media/screen-record/when-used.yaml). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
+// cli.mts - `starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci test ui-audit-close <area>/<screen> --reason <why>`
+// (reached as `starci test ui-audit|ui-audit-close`; contexts/media/screen-record/when-used.yaml). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
 // for later fixes, never a gate: no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
 // after round 4.
@@ -10,11 +10,11 @@ import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { cropShots } from '../runtime/scripts/hfs/shot-crops.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, SCREEN_FILE, shotsOnDisk, stringifyYaml, type Audit } from '../runtime/scripts/hfs/screen-yaml.mjs';
 
-export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why>';
+export const USAGE = 'usage: starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci test ui-audit-close <area>/<screen> --reason <why>';
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
-  'contexts/media/ui-change/applies-to.yaml (canvas first, the critique rounds) and PROJECT-GALLERY-8 (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/business-first.yaml (business-first: the audience, the never-render list, the words map)',
+  'contexts/media/ui-change/applies-to.yaml (canvas first, the critique rounds) and contexts/media/screen-record/when-used.yaml (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/business-first.yaml (business-first: the audience, the never-render list, the words map)',
   'contexts/ui/structure/fold/part-place.yaml (the place of each region: open, a setting row, an accordion, a dialog, a drawer, its own page, or not drawn)',
   'contexts/grammar/law/ (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
   'flows/fe-ui.yaml, the truths its guideline names (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
@@ -65,7 +65,7 @@ export function uiauditMain(argv: string[], { cwd, stdout, stderr }: Io): number
   const folder = `${params.pages}/${opts.screen}`;
   const file = path.join(cwd, ...folder.split('/'), SCREEN_FILE);
   const text = readText(file);
-  if (text === null) { stderr(`starci audit: ${folder}/${SCREEN_FILE} does not exist: write it (PROJECT-GALLERY-8)\n`); return 2; }
+  if (text === null) { stderr(`starci audit: ${folder}/${SCREEN_FILE} does not exist: write it (contexts/media/screen-record/when-used.yaml)\n`); return 2; }
   const parsed = parseScreen(text, opts.screen);
   if (parsed.value === null || parsed.parseError !== null || parsed.doc.length > 0) { stderr(`starci audit: ${folder}/${SCREEN_FILE} ${parsed.parseError ?? parsed.doc.slice(0, 6).join('; ')}\n`); return 1; }
   if (opts.action === 'cycle') {

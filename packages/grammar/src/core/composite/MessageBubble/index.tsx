@@ -11,6 +11,7 @@ import { MessageMarkdown } from "./MessageMarkdown.js"
 import { CardKeyboard, isEmptyKeyboard, type CardKeyboardData, type CardKeyboardRows } from "../CardKeyboard/index.js"
 import type { NoChildren } from "../../tier.js"
 import { ReactionPill, topReaction, useReactionBursts, type MessageReaction } from "./Reactions.js"
+import { Stand } from "../../standingContext.js"
 
 export type { MessageReaction } from "./Reactions.js"
 export { REACTION_EMOJI } from "./reactionEmoji.js"
@@ -111,7 +112,7 @@ type MessageBubbleFace =
     }
 
 /**
- * One unresolved message (knowledge STATE-8): with a `side`, the bubble face on that side with two Skeleton text lines in the
+ * One unresolved message (contexts/ui/state/loading-and-failed.yaml): with a `side`, the bubble face on that side with two Skeleton text lines in the
  * body and, only with `hasAvatar`, a Skeleton circle in its column. No author, meta, status, actions or footer are drawn, so no
  * control exists. The bubble is `aria-hidden`.
  */
@@ -123,7 +124,7 @@ type MessageBubbleSkeleton = {
 }
 
 /**
- * A conversation whose messages have not been read (knowledge STATE-8): without a `side`, one `aria-busy` thread of bubbles that
+ * A conversation whose messages have not been read (contexts/ui/state/loading-and-failed.yaml): without a `side`, one `aria-busy` thread of bubbles that
  * alternate incoming and outgoing, the way a list of `MessageBubble` reads. The Grammar chooses how many. Place it as the
  * conversation content of a `PaneGrid` (or any scroll owner). `hasAvatar` gives each incoming bubble a Skeleton circle.
  */
@@ -143,19 +144,18 @@ type MessageBubbleFailed = {
 }
 
 export type MessageBubbleProps = NoChildren & (MessageBubbleMessage | MessageBubbleSkeleton | MessageBubbleSkeletonThread | MessageBubbleFailed)
-
-const SKELETON_CONTRACT = "SURFACE-3 SURFACE-4 RADIUS-3 STATE-8"
 const THREAD_LINES = [2, 1, 3] as const
 
 const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => {
     const ownFace = useContext(OwnMessageFaceContext)
+    const bubble = { side, isCard: false, isSkeleton: true, inBody: false }
     return (
+    <Stand bubble={bubble}>
     <div
         aria-hidden="true"
         className="starci-core-message-bubble"
         data-component="MessageBubble"
         data-tier="composite"
-        data-contract={SKELETON_CONTRACT}
         data-grammar-bubble-side={side}
         data-grammar-bubble-highlight="false"
         data-grammar-bubble-footer="false"
@@ -164,10 +164,13 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
         {hasAvatar ? <div className="starci-core-message-bubble-avatar"><Skeleton shape="circle" size="md" /></div> : null}
         <div className="starci-core-message-bubble-stack">
             <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing" && ownFace === "accent", isPicking: false }}>
-                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body">
+                    <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" ? { isOnFill: true } : {})}><Skeleton shape="text" lines={lines} /></Stand>
+                </div>
             </OutgoingBubbleContext.Provider>
         </div>
     </div>
+    </Stand>
     )
 }
 
@@ -201,6 +204,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const isOnAccent = useContext(OwnMessageFaceContext) === "accent" && side === "outgoing"
     const bodyHost = useMemo(() => ({ onAccent: isOnAccent, isPicking }), [isOnAccent, isPicking])
     const actionsHost = useMemo(() => ({ onAccent: false, isPicking }), [isPicking])
+    const bubble = { side, isCard: content === "card", isSkeleton: false, inBody: false }
     const bodyElement = (
         <div
             className="starci-core-message-bubble-body"
@@ -212,7 +216,9 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             {...(replyKeyboard === undefined ? {} : { "data-grammar-card-reply": "true" })}
         >
             <OutgoingBubbleContext.Provider value={bodyHost}>
-                {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
+                <Stand bubble={{ ...bubble, inBody: true }} {...(side === "outgoing" || content === "card" ? { isOnFill: true } : {})}>
+                    {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
+                </Stand>
             </OutgoingBubbleContext.Provider>
         </div>
     )
@@ -225,13 +231,13 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     )
     const avatarVisible = groupPosition === "single" || groupPosition === "last"
     return (
+        <Stand bubble={bubble}>
         <div
             ref={root}
             {...(id === undefined ? {} : { id })}
             className="starci-core-message-bubble"
             data-component="MessageBubble"
             data-tier="composite"
-            data-contract="SURFACE-3 SURFACE-4 RADIUS-3"
             data-grammar-bubble-side={side}
             data-grammar-bubble-highlight={isHighlight ? "true" : "false"}
             data-grammar-bubble-footer={footer == null ? "false" : "true"}
@@ -287,6 +293,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             </div>
             {actions == null || actionsPlacement !== "inline" ? null : actionsToolbar}
         </div>
+        </Stand>
     )
 }
 
@@ -295,7 +302,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 const MessageBubbleInner = (props: MessageBubbleProps) => {
@@ -320,7 +327,7 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (contexts/ui/structure/surface/corner.yaml). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 export const MessageBubble = withRegionLoading(MessageBubbleInner)

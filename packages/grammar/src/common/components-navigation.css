@@ -48,6 +48,7 @@
 
     /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
     .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .starci-core-link-external { display: inline-flex; margin-inline-start: 0.25rem; vertical-align: middle; }
     .starci-core-link-arrow { display: inline-flex; flex: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
     .starci-core-link[data-grammar-link-variant="head"]:is(:hover, [data-hovered="true"], :focus-visible) .starci-core-link-arrow { transform: translateX(var(--grammar-link-arrow-travel)); }
     [dir="rtl"] .starci-core-link-arrow { scale: -1 1; }
@@ -140,7 +141,7 @@
         max-width: none;
     }
 
-    /* A crumb whose label is not known yet (knowledge STATE-8): a short Skeleton text line of the label's size. */
+    /* A crumb whose label is not known yet (contexts/ui/state/loading-and-failed.yaml): a short Skeleton text line of the label's size. */
     .starci-core-breadcrumb-skeleton { display: inline-block; inline-size: 6rem; }
     .starci-core-breadcrumb-skeleton > .starci-core-skeleton-group { gap: 0; }
     .starci-core-breadcrumb-skeleton .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -406,7 +407,7 @@
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-control { min-block-size: 0; }
 
-    /* Loading stepper (knowledge STATE-8): a static Skeleton circle for the mark, labels stay real. */
+    /* Loading stepper (contexts/ui/state/loading-and-failed.yaml): a static Skeleton circle for the mark, labels stay real. */
     .starci-core-step-skeleton-label { display: block; inline-size: 5rem; }
     .starci-core-step-skeleton-label > .starci-core-skeleton-group { gap: 0; }
     .starci-core-step-skeleton-label .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -794,7 +795,7 @@
         list-style: none;
     }
 
-    /* A finger needs the whole target (A11Y-4): on a phone each link is a touch-high line across its column, with no gap between two of them. */
+    /* A finger needs the whole target (contexts/ui/judge/accessibility/targets.yaml): on a phone each link is a touch-high line across its column, with no gap between two of them. */
     @media (max-width: 40rem) {
         .starci-core-footer-links { gap: 0; }
         .starci-core-footer-links > li > .starci-core-link { min-block-size: var(--grammar-touch-size); inline-size: 100%; }
@@ -877,7 +878,7 @@
 
     .starci-core-avatar [data-grammar-avatar-mark="accent"] {
         --_avatar-mark-plate: var(--accent-soft);
-        --_avatar-mark-ink: var(--accent-soft-foreground);
+        --_avatar-mark-ink: var(--accent);
     }
 
     .starci-core-avatar [data-grammar-avatar-mark="strong"] {
@@ -929,7 +930,7 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* A loading avatar (knowledge STATE-8): the Skeleton circle at the avatar's size. */
+    /* A loading avatar (contexts/ui/state/loading-and-failed.yaml): the Skeleton circle at the avatar's size. */
     .starci-core-avatar-skeleton { display: inline-flex; }
 
     /*
@@ -1410,11 +1411,11 @@
      * swapping it for the neutral hover fill.
      */
     .starci-core-data-table-row, .starci-core-data-table-list-row { --_row-ground: transparent; --_row-ground-ink: var(--foreground); }
-    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     /*
      * A selected row is the accent soft pair: the `--accent-soft` fill and `--accent-soft-foreground` words in every cell, no bar on any edge. A pressable row under the pointer
@@ -1535,11 +1536,6 @@
     /* A chip is never cut: a truncating column that holds one is at least as wide as it. */
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"]:has(.starci-core-data-table-truncate > :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { max-inline-size: none; }
     .starci-core-data-table .starci-core-data-table-truncate:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { min-inline-size: max-content; overflow: visible; }
-
-    /* Multiline prose columns wrap naturally inside their column and align to the top. */
-    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
-        vertical-align: top;
-    }
 
     .starci-core-data-table-truncate {
         display: block;
@@ -1826,11 +1822,11 @@
         touch-action: manipulation;
     }
 
-    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); --starci-core-soft-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); --starci-core-soft-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); --starci-core-soft-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); --starci-core-soft-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); --starci-core-soft-ink: var(--danger-soft-foreground); }
 
     .starci-core-data-table-cards[data-grammar-selecting="true"] .starci-core-data-table-list-select {
         position: relative;
@@ -2048,8 +2044,8 @@
      * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
      * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
      * 2 x 2 from 18rem (a phone), one column below. Three figures take one row from 30rem, and on a phone when their words fit, else one column. Five figures take one row
-     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (FONT-2, muted, beside an optional neutral IconTile), the
-     * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
+     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (contexts/ui/structure/type/rank.yaml, muted, beside an optional neutral IconTile), the
+     * value contexts/ui/structure/type/rank.yaml (tabular) with its unit muted on the same baseline, the meta contexts/ui/structure/type/rank.yaml muted. Loading keeps the same figures (contexts/ui/state/loading-and-failed.yaml).
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
         --_figure-pad-inline: 1.125rem;
@@ -2361,7 +2357,7 @@
         margin-inline-start: auto;
     }
 
-    /* Loading list (knowledge STATE-8): the stack of skeleton options, in the same column the real options use. */
+    /* Loading list (contexts/ui/state/loading-and-failed.yaml): the stack of skeleton options, in the same column the real options use. */
     .starci-core-list-box-skeleton {
         display: flex;
         min-width: 0;
@@ -2369,7 +2365,7 @@
         gap: 0.25rem;
     }
 
-    /* Loading options (knowledge STATE-8): a label line and a description line, at the loaded option's height. */
+    /* Loading options (contexts/ui/state/loading-and-failed.yaml): a label line and a description line, at the loaded option's height. */
     .starci-core-list-box-skeleton-option {
         display: flex;
         align-items: center;
@@ -2732,7 +2728,7 @@
         inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
     }
 
-    /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
+    /* Loading timeline (contexts/ui/state/loading-and-failed.yaml): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
     .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }
@@ -3494,6 +3490,10 @@
         border-radius: var(--grammar-radius-round) !important;
         color: transparent !important;
     }
+    /* A tick fills its slot; inside the small box of a checkbox or a row's mark it is drawn heavier, so it stays as clear as the box. */
+    .starci-core-tick { flex: none; inline-size: var(--grammar-icon-control) !important; block-size: var(--grammar-icon-control) !important; }
+    [data-slot="checkbox-indicator"] > .starci-core-tick { inline-size: var(--grammar-icon-item) !important; block-size: var(--grammar-icon-item) !important; }
+    :is([data-slot="checkbox-indicator"], .starci-core-data-table-list-mark) path { stroke-width: 2.5 !important; }
     .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
     }
     .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
@@ -3676,11 +3676,11 @@
     }
     .starci-core-description-trend { font-size: var(--grammar-text-2xs) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info) !important;
     }
-    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger-soft-foreground) !important;
+    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger) !important;
     }
     .starci-core-description-trend-line { line-height: 0 !important;
     }

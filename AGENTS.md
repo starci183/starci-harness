@@ -9,13 +9,14 @@ This checkout, the **harness**, holds how StarCi work is done. What the work is 
    Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)), the next one mends it.
 4. **Choose for each stage** one hook of `hooks/` and the flows of `flows/`. Go by the files that will change (`paths`) and by `when`, not by the words of the prompt; often it is several flows. The `when` in
    `hooks/start/` tells `worktree` from `small`; a stage that changes no file of a repository has only an end: `picture`, `report`, `release` or `healthy`. No flow fits: [flex](flows/flex.yaml).
+   Whether a flow is needed may only show in the result of another, as `design` names the operations the code lacks: note it as possible, and take steps 5 and 6 for it when that result calls for it.
    **`small` has no flow**: skip 5, 6 and 8, but open the truth of what you change before you edit.
-5. **Gather the `guideline`** of all these flows. A line says what to know and in `where` the folder of `contexts/` that answers it. `code/be/error` is listed in `contexts/index/part/code/be/error.md`, a folder
+5. **Gather the `guideline`** of every flow that is certain. A line says what to know and in `where` the folder of `contexts/` that answers it. `code/be/error` is listed in `contexts/index/part/code/be/error.md`, a folder
    without a page of its own in the page of its domain, `contexts/index/part/<domain>.md`. Pick the questions that touch your task and open their yaml files: one holds a rule, or it says `free:` and what you may
    choose. `missing: stop` means nothing begins without an answer, `leave` that the rest may go on; `cli` is the command that does or checks that very thing.
-6. **Fill the table in your plan**: the part, what must be known, where you found it, the result ([its form](contexts/every-task/needs.yaml)). Nothing is opened or changed before both parts are settled.
+6. **Fill the table in your plan**: the part, what must be known, where you found it, the result ([its form](contexts/every-task/needs.yaml)). Nothing is changed in a flow before both parts are settled for it.
 7. **Begin**: the steps of `hooks/start/<hook>.yaml`, once.
-8. **Do the flows** one after the other, in the order of their `after`. You touch a file of another flow: add that flow and its guideline.
+8. **Do the flows** one after the other, in the order of their `after`. A result calls for another flow, or you touch a file of one: add it, with steps 5 and 6, before you go on.
 9. **End**: the steps of `hooks/end/<hook>.yaml`, once. The work failed or stops halfway: do what it says in `stopped`.
 
 - **Something missing? Look on, never guess**: for a guideline the other domains, then a text search of `contexts/`; for the base context `.starcistacks`, then the code. When no place is left, ask the owner and say

@@ -1,4 +1,3 @@
-code: BE-EVENT-BUS-4
 ask: What does a consumer do with an event?
 answer: It dispatches one command with `delivery.eventId` and `delivery.correlationId`. It is `transport/message/<event>.consumer.ts`, a class that
   implements `EventConsumer<E>` with `readonly event = <Event>Event`. The service behind it claims the event in its own transaction and changes only

@@ -1,4 +1,4 @@
-// A release tag run and a unit pending its cutover (PROJECT-STACKS-20, R450): the plan job of ci.yml asks `starci app stack cutover` at run time, the unit is
+// A release tag run and a unit pending its cutover (contexts/project/cutover/cutover-pending.yaml, R450): the plan job of ci.yml asks `starci app stack cutover` at run time, the unit is
 // not contacted, the images still build and the verdict accepts that one skipped preflight and no other. The run is played here as GitHub plays it: the verb
 // over a declaration, the `if` of each job over the plan's outputs, the verdict script under bash with the results of the jobs.
 // proves: HFS_CUTOVER_EXPIRED HFS_CUTOVER_DECLARATION_INVALID CI_STANDARD

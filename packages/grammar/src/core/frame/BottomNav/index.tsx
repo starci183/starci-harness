@@ -10,6 +10,7 @@ import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 import { Drawer } from "../Drawer/index.js"
 import { BOTTOM_NAV_MAX_PLACES, BOTTOM_NAV_MIN_PLACES, type BottomNavItem, type BottomNavMore } from "./data.js"
+import { Stand } from "../../standingContext.js"
 
 export type BottomNavProps = NoChildren & {
     /** The places of the bar, in order: two to four with a `more`, three to five without. */
@@ -58,7 +59,6 @@ const nameProps = ({ label, badge, badgeLabel, badgeMax }: Place): { readonly "a
  *
  * The sheet is a bottom `Drawer` holding a `Sidebar presentation="drawer"` of the places, so a place has one look in the drawer, the rail
  * and the sheet, and its count takes the same tones.
- * Contract: FE-APP-SHELL-4 (compact navigation), A11Y-2 (every place has a name), `aria-current` on the current place.
  */
 export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps) => {
     const places = items.length + (more === undefined ? 0 : 1)
@@ -71,7 +71,7 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
     const moreGroups: ReadonlyArray<SidebarGroup> = more === undefined ? [] : (more.groups ?? [{ id: "more", items: more.items ?? [] }])
     const moreIsCurrent = selectedKey !== undefined && moreGroups.some((group) => group.items.some((item) => item.id === selectedKey))
     return (
-        <div data-tier="frame" data-component="BottomNav" data-contract="FE-APP-SHELL-4 A11Y-2 BOUNDARY-1" className="starci-core-bottom-nav">
+        <div data-tier="frame" data-component="BottomNav" className="starci-core-bottom-nav">
             <ul className="starci-core-bottom-nav-list" data-grammar-bottom-nav-places={places}>
                 {items.map((item) => {
                     const isCurrent = selectedKey === item.id
@@ -83,9 +83,11 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
                     } as const
                     return (
                         <li key={item.id} className="starci-core-bottom-nav-place">
+                            <Stand nav={{ kind: "bottom-nav", isCurrent }}>
                             {item.href === undefined
                                 ? <AriaButton {...common} {...nameProps(item)} type="button" {...(isCurrent ? { "aria-current": "page" as const } : {})}><PlaceContent {...item} /></AriaButton>
                                 : <AriaLink {...common} {...nameProps(item)} href={item.href} {...(isCurrent ? { "aria-current": "page" as const } : {})}><PlaceContent {...item} /></AriaLink>}
+                            </Stand>
                         </li>
                     )
                 })}
@@ -105,7 +107,7 @@ export const BottomNav = ({ items, selectedKey, more, onAction }: BottomNavProps
                                     {...nameProps(more)}
                                     type="button"
                                 >
-                                    <PlaceContent {...more} />
+                                    <Stand nav={{ kind: "bottom-nav", isCurrent: moreIsCurrent }}><PlaceContent {...more} /></Stand>
                                 </AriaButton>
                             )}
                         >

@@ -1,4 +1,3 @@
 ask: Can a form be filled?
-code: UX-8
 answer: Labels stay, errors stand at their field, the keyboard follows the order and Enter sends, and the inputs carry autofill and input mode.
 held: [UAT]

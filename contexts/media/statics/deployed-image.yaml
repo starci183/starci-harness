@@ -1,4 +1,3 @@
-code: PROJECT-STATICS-5
 ask: Which storage image does a deployed environment run?
 answer: >-
   The same digest-pinned StarCi MinIO as dev. It never builds a storage or database image: `deploy.images` names neither `db` nor `storage`, and

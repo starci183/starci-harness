@@ -86,7 +86,7 @@ type BodyProps = Omit<CommandPaletteSearchProps, "closeLabel" | "footer" | "item
 const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, groups, onAction, empty, isLoading = false, error }: BodyProps) => {
     const overlay = useContext(OverlayTriggerStateContext)
     return (
-        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-contract="FOCUS-3 STATE-3 STATE-8">
+        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true">
             <Autocomplete inputValue={query} onInputChange={onQueryChange}>
                 <SearchField
                     label={label}
@@ -127,7 +127,6 @@ const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, gro
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut`; a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 const SearchPalette = ({ closeLabel, footer, ...rest }: CommandPaletteSearchProps) => {
     const { isOpen, defaultOpen, onOpenChange, items: _items, onSelect: _onSelect, ...body } = rest
@@ -196,7 +195,7 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
     const overlay = useContext(OverlayTriggerStateContext)
     const content = items === undefined ? { sections: sections ?? [] } : { items }
     return (
-        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-grammar-palette-mode="items" data-contract="FOCUS-3 STATE-3">
+        <div className="starci-core-command-palette" data-component="CommandPalette" data-tier="frame" data-grammar-command-palette="true" data-grammar-palette-mode="items">
             <Autocomplete inputValue={query} onInputChange={onQueryChange}>
                 <SearchField label={label} isLabelHidden value={query} onValueChange={onQueryChange} autoFocus placeholder={placeholder} {...(clearLabel === undefined ? {} : { clearLabel })} />
                 <ListBox
@@ -228,7 +227,6 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut` (Ctrl K) or `useHotkey` (any chord); a `TopBar` search control (an `IconButton` or a `Button`
  * with a `Kbd`) opens it by press.
- * Contract: FOCUS-3 (modal trap and return), STATE-3 (empty), STATE-8 (loading keeps the list's shape).
  */
 export const CommandPalette = (props: CommandPaletteProps) => (props.items === undefined ? <SearchPalette {...props} /> : <ListPalette {...props} />)
 

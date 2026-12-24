@@ -5,4 +5,3 @@ answer: >-
 held: [R399]
 paths: [<app>/hfs.json]
 see: [project/shape/side-repository, project/shape/missing-side, hfs/declaration]
-code: PROJECT-1
