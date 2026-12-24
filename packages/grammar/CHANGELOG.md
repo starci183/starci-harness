@@ -21,6 +21,8 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up: drop `size="sm"` from those controls, write `tabs: [views, { kind: "filter", ... }]` for `subTabs`, and `content="full"` for `surface`.
 - Removed: the empty theme hook list, its export `@starci/grammar/theme-hooks.json` and the `check:hooks` script.
   App follow-up: none unless an app imports the export.
+- A `Section kind="list"` in the detail of an open `DataTable` row is flat: no card of its own inside the table, its words and the lines between its rows on one edge, and a pressable row keeps the room for its arrow, so the words end before it.
+  App follow-up: none.
 
 ## 0.64.125 - 2026-12-23
 
