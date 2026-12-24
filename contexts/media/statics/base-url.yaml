@@ -2,5 +2,5 @@ ask: What is the value of the statics base URL?
 answer: "`<public storage origin>/<bucket>/<prefix>`, the full prefix of the statics in the store."
 rows:
   - { when: "dev without a tunnel", then: "`http://localhost:${port.storage}/<project>-dev/statics`" }
-  - { when: "dev with a tunnel declared", then: "`https://<the storage route host>/<project>-dev/statics` (R428, `project/stacks/object-store-route`)" }
+  - { when: "dev with a tunnel declared", then: "`https://<the storage route host>/<project>-dev/statics` (R428, `project/ingress/object-store-route`)" }
 held: [review]

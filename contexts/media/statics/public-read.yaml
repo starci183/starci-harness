@@ -1,5 +1,5 @@
 ask: What of the bucket is publicly readable?
 answer: >-
   Only the statics prefix (`mc anonymous set`, policy `download`); `STATICS_PUBLIC: none` turns even that off. The bucket as a whole stays
-  private, so app uploads keep presigned links (`project/stacks/object-store-route`).
+  private, so app uploads keep presigned links (`project/ingress/object-store-route`).
 held: [R440]
