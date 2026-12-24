@@ -1,5 +1,6 @@
 ask: Who may change a server?
 answer: >-
-  The owner, or an agent on the owner's yes for that run. A check of a server only reads, but it opens the sealed logins with the owner key, so it works
-  only where `SOPS_AGE_KEY` is.
-held: ["`roles: owner` of each verb that changes a server"]
+  Only the role owner: the owner, or an agent working as the owner, on the owner's yes for that run. A session with any other role is refused. A check of
+  a server only reads, but it opens the sealed logins with the owner key, so it works only where `SOPS_AGE_KEY` is.
+held: [ROLE_REFUSED]
+see: [every-task/role, machine/vps/customer-server]
