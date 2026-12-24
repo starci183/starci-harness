@@ -112,13 +112,13 @@ until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed f
 
 ### Host settings
 
-The harness keeps its files in three strictly separated directories ([state.md](state.md)): `infra/` and `ops/` hold git-tracked policy,
+The harness keeps its files in three strictly separated directories ([state.md](state.md)): `infra/` holds git-tracked declarations,
 `.config.example/` the tracked examples and defaults (`vps/server.example.yaml`, `telegram.yaml`); `.config/` (git-ignored) holds all installation-private configuration and sealed
 envelopes; and `.runtime/` (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs — never private
 configuration or sealed envelopes.
 
 Each installation keeps non-secret settings in one `.config/settings.yaml` (CONTRIB-4). Consumers read validated settings through the harness.
-A process may pass a resolved budget to a child. Shared defaults live in `infra/`, `ops/` and `.config.example/`, measurements in `.runtime/`. The schema and tracked
+A process may pass a resolved budget to a child. Shared defaults live in `infra/` and `.config.example/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
 The installation reads private overrides in `.config/{heavy,slots,retention,telegram}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
@@ -138,7 +138,7 @@ The private `.config/` folder belongs to one harness installation:
 - `.config/vps/servers/<id>.yaml` and `.config/vps/servers/<id>.enc.yaml`: server inventory and the one sealed envelope per
   server or machine.
 - `.config/vps/cloudflare.enc.yaml`: sealed Cloudflare API token.
-- `.config/secret.env`: the host secret file, every key policy/security.yaml `secretKeys` lists (`KEY=VALUE` lines), read by the one
+- `.config/secret.env`: the host secret file, every key contexts/checks/security.yaml `secretKeys` lists (`KEY=VALUE` lines), read by the one
   secret loader `cli/src/core/config/secret-env.ts` after the process environment; never printed. It is the one place: a `secret.env` at
   the harness root is not read, and a refusal names `.config/secret.env`.
 
@@ -271,7 +271,7 @@ machine.
   config.yml, as [project/stacks.md](../project/stacks.md) says for an app's tunnel); no dashboard step.
 - **Auth.** Every call carries `Authorization: Bearer <EMBEDDINGS_API_KEY>`. The token is a host secret: a random value
   appended to the harness `.config/secret.env` once, never printed, read by the secret loader ([rules.md](rules.md) rule 1,
-  policy/security.yaml `secretKeys`) into the one compose process `host up` starts, and by Caddy from its environment when it
+  contexts/checks/security.yaml `secretKeys`) into the one compose process `host up` starts, and by Caddy from its environment when it
   loads the Caddyfile; the tunnel's run token, `HOST_SERVICES_TUNNEL_TOKEN`, is kept the same way. The gate strips the token
   before Ollama. `embeddings-gate` and `embeddings-tunnel` read up only while `GET /v1/models` without the token answers 401,
   so a gate that answered openly reads down.

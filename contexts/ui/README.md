@@ -55,7 +55,7 @@ product spec (.starcistacks)
 Every app is built from the grammar package plus `contexts/` and comes out the same in structure. A structural choice an app
 could make two ways is a gap, closed by a grammar API, a ui rule or a lint rule, never left to the app. Adding a grammar
 means implementing the contract; nothing in `code/` or `ui/` changes. Which gates run, loosening, secrets and coverage
-are `policy/`, not this tree.
+are [checks/](../checks/README.md), not this tree.
 
 ## Three layers decide an interface
 

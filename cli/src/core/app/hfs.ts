@@ -165,7 +165,7 @@ export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (req
         }),
     )
 
-/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (policy/loosening.yaml). */
+/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (contexts/checks/loosening.yaml). */
 export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
     const policy = loadPolicy(context.treeRoot)
     Object.assign(process.env, hfsLimitsEnv(heavyRules()), {
@@ -198,7 +198,7 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     }
     let stdout = ""
     let stderr = ""
-    // What an app's branch profile may lower (policy/loosening.yaml branchProfiles, after the
+    // What an app's branch profile may lower (contexts/checks/loosening.yaml branchProfiles, after the
     // app's own overlay narrowed it), which @starci/hfs reads from its environment.
     applyHfsEnv(context)
     const { hostIdentity = hostAgeIdentity(context.cwd), ...more } = extra

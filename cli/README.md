@@ -4,7 +4,7 @@ The npm package `starci-harness` is the `starci` command (its bins `starci` and 
 `dist/main.js`): one TypeScript source on `commander`, built with `tsc` into `dist/`, which git never tracks. `npm ci`
 in a checkout builds it (`prepare`, which builds nothing where no `src/` is, as in an installed package);
 `prepublishOnly` gates on typecheck and lint. `npm pack` and `npm publish` build in `prepack` instead (their `prepare`
-builds nothing, as it would run after the copies and index them), which then copies the runtime's `infra/`, `ops/`, `policy/`,
+builds nothing, as it would run after the copies and index them), which then copies the runtime's `infra/`,
 `contexts/`, `skills/starci/`, the harness documents and `LICENSE` into the package (`files` of
 [package.json](package.json)), with the repository's README as the package's own and this file as `cli/README.md`; `postpack` puts this README back and removes the copies. A published CLI therefore carries its data,
 holds the corpus its search index was
@@ -92,7 +92,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   app's directory. Such a verb is `forward: true` with one `rest` flag: `main.ts` hands it every argument after its path
   as typed, `--help` included, once the CLI's own `--json` and `--cwd` are taken out, and @starci/hfs owns its flags, their
   parsing and its help. The CLI still does what is its own before it forwards: the role and the harness (its version,
-  the caller's role, the age identity), `STARCI_PROFILE_BRANCHES` and `STARCI_PROFILE_GATES` from `branchProfiles` of policy/loosening.yaml (after the app's own overlay),
+  the caller's role, the age identity), `STARCI_PROFILE_BRANCHES` and `STARCI_PROFILE_GATES` from `branchProfiles` of contexts/checks/loosening.yaml,
   the green-CI or urgent-record gate of an executed production `app stack deploy`, the install judgement of an executed
   `app release`, and `app secret set --from-host`, which it takes out and resolves. `runHfs` streams hfs's output in human mode (the verb's message is empty) or, under `--json`, passes `--json` to a verb
   that prints a report and carries it in the envelope; the exit code is hfs's, 3 included (a database mutation not
@@ -431,7 +431,7 @@ recreated, and no volume is touched; the registry starts like them, `docker comp
 service and what requires it, dependents first, with the declared command (a service with no `stop`, the bootstrap job among them, is
 left alone); it never runs `compose down` and removes no container or volume, and it refuses to run with no service named
 (`HOST_DOWN_NEEDS_SERVICE`). A service's `start.secrets` (`SONARQUBE_DB_PASSWORD`, `SONARQUBE_ADMIN_PASSWORD`,
-`CLOUDFLARE_TUNNEL_TOKEN`, `EMBEDDINGS_API_KEY`, `HOST_SERVICES_TUNNEL_TOKEN`, all in policy/security.yaml `secretKeys`) are resolved by the loader below into the environment of the
+`CLOUDFLARE_TUNNEL_TOKEN`, `EMBEDDINGS_API_KEY`, `HOST_SERVICES_TUNNEL_TOKEN`, all in contexts/checks/security.yaml `secretKeys`) are resolved by the loader below into the environment of the
 one compose process, never argv, a file, output or evidence; an unset one is `HOST_SECRET_MISSING`, naming the key. These
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
@@ -471,9 +471,9 @@ environment's `hostServices` (contexts/harness/host.md "What an app needs") is j
 ### Host secrets
 
 `core/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
-process environment, else from `.config/secret.env` at the harness root (the folder above policy/; the private, git-ignored
+process environment, else from `.config/secret.env` at the harness root (the folder above contexts/; the private, git-ignored
 `.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
-keeping no other key. It reads only the keys [policy/security.yaml](../policy/security.yaml) `secretKeys` lists and refuses any
+keeping no other key. It reads only the keys [contexts/checks/security.yaml](../contexts/checks/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service
 (`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `core/services/host.ts`).
 [.config.example/secret.env.example](../.config.example/secret.env.example) names every key the host's `.config/secret.env` holds. A provider key the owner sets once

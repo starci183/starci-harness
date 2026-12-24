@@ -12,7 +12,7 @@ import { ciReuse } from "./check-cache.js"
 const NODE = /^(?:packages\/[^/]+|cli)$/
 
 /** Trees the CLI reads at run time, so a change there is the harness job's (the CLI node's). */
-const HARNESS_TREES = ["contexts/", "infra/", "ops/", "policy/", "hfs.json"]
+const HARNESS_TREES = ["contexts/", "infra/", "policy/", "hfs.json"]
 
 /** Trees whose change makes every node affected: the workflows that run CI. */
 const FULL_TREES = [".github/"]
@@ -145,7 +145,7 @@ export interface GraphNode {
 }
 
 /** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "infra", "ops", "policy", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
+export const CLI_READS = ["contexts", "infra", "policy", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", ".github"]
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 

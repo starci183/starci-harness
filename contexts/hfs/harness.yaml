@@ -25,7 +25,7 @@ slots:
       - "**/{.env,*.env}.example"
     presence: forbidden
     holds: an env or secret file; secrets stay on the machine, read only by the CLI's secret loader for the keys secretKeys lists
-    rule: policy/security.yaml neverRead; .gitignore
+    rule: contexts/checks/security.yaml neverRead; .gitignore
   - id: never.examples
     path: "**/examples/"
     presence: forbidden
@@ -107,7 +107,7 @@ slots:
           [
             add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
             emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
-            master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
+            push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
             skew.ts, slot.ts, stack.ts, ui-audit.ts, world.ts
           ]
       - path: cli/src/core/check/
@@ -127,7 +127,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            defaults.ts, get.ts, host-settings.ts, init.ts, list.ts, ops.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
+            defaults.ts, get.ts, host-settings.ts, infra.ts, init.ts, list.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
             secret-env.ts, set.ts, settings.test.ts, settings.ts
           ]
       - path: cli/src/core/connect/
@@ -320,7 +320,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            a08-enforcement.test.ts, dna.test.ts, dna.ts, master-plan.ts, rule-book.ts
+            a08-enforcement.test.ts, dna.test.ts, dna.ts, rule-book.ts
           ]
       - path: cli/src/core/release/
         until: "2027-01-31"
@@ -330,7 +330,7 @@ slots:
           [
             affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
             check-cache.ts, check-rename.test.ts, cut-from.test.ts, cut.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
-            harness-checkout.ts, package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
+            package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
             promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
             publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
           ]
@@ -518,12 +518,12 @@ slots:
       - .config.example/telegram.yaml
       - .config.example/vps/server.example.yaml
     holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, the default limits of heavy work, of the lane slots and of the kept history, the Telegram channel and an example server file
-    rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
+    rule: contexts/checks/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
     presence: optional
     holds: the Sonar scope of the repository
-    rule: policy/quality.yaml ci.sonar-new-code
+    rule: contexts/checks/quality.yaml ci.sonar-new-code
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
@@ -604,24 +604,24 @@ slots:
     rule: CONTRIB-10 general checks only
   - id: contexts.knowledge
     path: "contexts/**/*.{md,yaml,html}"
-    presence: optional
-    holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammars, vendor, stack, project), product-agnostic
-    rule: CONTRIB-4
+    presence: required
+    requires:
+      - contexts/checks/README.md
+      - contexts/checks/canon.yaml
+      - contexts/checks/loosening.yaml
+      - contexts/checks/quality.yaml
+      - contexts/checks/security.yaml
+      - contexts/checks/uat.yaml
+      - contexts/authority/hotfix.yaml
+    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammars, vendor, stack, project), product-agnostic, and the data the CLI validates beside it (gate tiers, profiles, banned markers, the secret scan, the canon packages per stack, the UAT and hotfix bounds)
+    rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
   - id: contexts.model-page-pictures
     path: "contexts/grammars/*/pages/*.webp"
     presence: optional
     holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
     rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
 
-  # --- machine rules: ops/, infra/ and policy/
-  - id: ops.data
-    path: "ops/*.yaml"
-    presence: required
-    requires:
-      - ops/checks.yaml
-      - ops/uat.yaml
-    holds: check presets, hotfix limits and the uat image, as data the CLI validates
-    rule: CONTRIB-9 data is data
+  # --- machine rules: infra/ and the data of contexts/
   - id: infra.roles
     path: infra/roles.yaml
     presence: required
@@ -662,18 +662,11 @@ slots:
     presence: optional
     holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps service up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
     rule: CONTRIB-9 data is data
-  - id: policy.rules
-    path: "policy/{README.md,*.yaml}"
+  - id: policy.cli-exceptions
+    path: "policy/cli.yaml"
     presence: required
-    requires:
-      - policy/README.md
-      - policy/canon.yaml
-      - policy/cli.yaml
-      - policy/loosening.yaml
-      - policy/quality.yaml
-      - policy/security.yaml
-    holds: gate tiers, profiles, overlays, banned markers, the secret scan, the canon packages per stack and the business identifiers the tree never holds
-    rule: CONTRIB-9; CONTRIB-11
+    holds: the commands that break the CLI's structure today, by rule, until a date
+    rule: contexts/harness/cli.md
 
   # --- the exams of the harness: evals/
   - id: evals.sets

@@ -214,7 +214,7 @@ const rebuild = async (context: VerbContext, flags: { readonly cwd: string | und
 
 /**
  * `starci contexts search`: layer two of the context, knowledge looked up on demand. Ranks the chunks of contexts/, the op
- * files, policy/, the starci skill and the harness documents (each a Markdown section or a yaml entry) for a question, by BM25
+ * files, the starci skill and the harness documents (each a Markdown section or a yaml entry) for a question, by BM25
  * fused with local embeddings when the index carries them, and prints each hit's anchor first, then its file, line, score and
  * text: the anchor is what a worker cites, and `contexts anchor <anchor>` resolves it. The tree is English, so a question in
  * another language ranks on whatever it shares with the tree (rule ids, names). With no question it judges the index (its dry run): exit 1

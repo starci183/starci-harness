@@ -3,7 +3,7 @@
 Walk the implemented screens in a real browser and capture
 one screenshot per screen and state, each held by the run's receipt. The machine is the harness's
 ([contexts/harness/rules.md](../../../contexts/harness/rules.md) hard rule 8): your script runs through the harness's uat run
-verb (section 3) in the image pinned in [ops/uat.yaml](../../../ops/uat.yaml). The run folder is the task's only allowPath.
+verb (section 3) in the image pinned in [contexts/checks/uat.yaml](../../../contexts/checks/uat.yaml). The run folder is the task's only allowPath.
 
 ## 1. Write the script
 
@@ -40,7 +40,7 @@ starci uat run <run-folder>/walk.mjs --forward 3000,3001 --out <run-folder>
 ```
 
 - `--out` is relative to the repository root and is created. `--timeout <seconds>` bounds the run (the default is in
-  `ops/uat.yaml`); at the deadline the container is killed and removed.
+  `contexts/checks/uat.yaml`); at the deadline the container is killed and removed.
 - `--json` reports the image, the forwards, the files the run wrote, the exit code, the duration and the tail of
   stdout and stderr. Exit 0 is green, 1 is red or refused, 2 is bad usage.
 - Before the container starts, the checkout the verb runs in gets what a wave gives the checkout it judges: its install,

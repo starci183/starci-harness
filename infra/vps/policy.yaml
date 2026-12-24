@@ -4,9 +4,9 @@
 #
 # This file is POLICY ONLY. The harness repository is public: no host, IP, port, user name or secret is ever written here or in
 # any tracked file. The inventory (one `<id>.yaml` and one sealed `<id>.enc.yaml` per server) lives in `inventory.dir`, which
-# .gitignore keeps out of git, and the secret scan refuses a tracked server file (policy/security.yaml `refusedPaths`).
+# .gitignore keeps out of git, and the secret scan refuses a tracked server file (contexts/checks/security.yaml `refusedPaths`).
 # A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
-# refused anywhere (policy/security.yaml `refusedKeys`).
+# refused anywhere (contexts/checks/security.yaml `refusedKeys`).
 schema: starci/vps
 # Where the private inventory lives: `dir` and `cloudflare` resolve under `.config/` (gitignored), while `example` is tracked under `.config.example/`.
 inventory:

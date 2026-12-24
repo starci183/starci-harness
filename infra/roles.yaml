@@ -28,7 +28,7 @@
 #                 vps-monitor   the components of infra/vps/monitor/components.yaml (`starci vps monitor up`)
 #                 vps-ci        the components of infra/vps/ci/components.yaml (`starci vps ci up`)
 #                 vps-ui        infra/vps/policy.yaml `ui` (`starci vps ui up`); vps-edge: infra/vps/policy.yaml `edge` (`starci vps edge up`)
-#                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (ops/<dir>/compose.yaml), with
+#                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (infra/<dir>/compose.yaml), with
 #                               its adapter registered in cli/src/core/services/host-compose.ts (BuildKit: lane t190-buildkit)
 #                 gh-runners    the GitHub Actions runners of infra/vps/policy.yaml `runner` (cli/src/core/infra/runner.ts): a user, its disk image,
 #                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them

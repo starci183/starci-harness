@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 
 /**
  * The addon catalog of host files (contexts/harness/host-config.md "The addon catalog"): a library of ready-made, pinned addon definitions in

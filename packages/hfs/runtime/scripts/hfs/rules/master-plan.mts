@@ -4,8 +4,7 @@
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
 //   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule id
-//                            (`R<n>`) the rule catalog does not hold. A check preset name or `review` is not resolved here: the presets
-//                            are the harness's (ops/checks.yaml), and `starci app master-plan` reports each rule's enforcement against them.
+//                            (`R<n>`) the rule catalog does not hold; `review` names no machine.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { isLegacyWorkPath } from '../../lib/legacy-work.mjs';
@@ -23,8 +22,6 @@ export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns',
 const RULE = '(PROJECT-MASTER-PLAN-1)';
 const RULE_ID = /^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/u;
 const HFS_RULE_ID = /^R\d+$/u;
-/** A check preset name of ops/checks.yaml: lowercase kebab-case. */
-const PRESET = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const TOP_KEYS = new Set(['schema', 'project', 'layers']);
 const LAYER_KEYS = new Set(['id', 'title', 'decisions', 'reason', 'rules', 'roadmap']);
 const RULE_KEYS = new Set(['id', 'kind', 'text', 'enforcedBy']);
@@ -51,7 +48,7 @@ function ruleProblems(rule: unknown, at: string, ids: Set<string>): string[] {
     const names = enforcersOf(enforcedBy);
     const shaped = typeof enforcedBy === 'string' || (Array.isArray(enforcedBy) && enforcedBy.length > 0 && names.length === enforcedBy.length);
     if (!shaped) problems.push(`${at}.enforcedBy is not a name or a non-empty list of names`);
-    for (const name of names) if (name !== 'review' && !HFS_RULE_ID.test(name) && !PRESET.test(name)) problems.push(`${at}.enforcedBy names ${JSON.stringify(name)}, which is neither an hfs rule id (R<n>), a check preset name nor \`review\``);
+    for (const name of names) if (name !== 'review' && !HFS_RULE_ID.test(name)) problems.push(`${at}.enforcedBy names ${JSON.stringify(name)}, which is neither an hfs rule id (R<n>) nor \`review\``);
   }
   return problems;
 }

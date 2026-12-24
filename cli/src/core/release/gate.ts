@@ -14,7 +14,7 @@ import { installPackage, tail } from "../deps/packages.js"
 import { affectedBy } from "./affected.js"
 import type { Affected } from "./affected.js"
 import { grammarProofNoticesIn } from "./grammar-proof.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, loadPrimitives, readRunVerdict, readTreeFiles, treeKeys, trustOf, verdictOf, writeRecords } from "./check-cache.js"
 import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
 

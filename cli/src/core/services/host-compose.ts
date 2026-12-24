@@ -1,4 +1,4 @@
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { buildkitDesiredFiles, buildkitDoctorScript, buildkitDownPlan, buildkitImage, buildkitUpPlan, loadBuildkit, renderBuildkit } from "../infra/buildkit.js"
 import type { DesiredFile } from "../infra/drift.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"

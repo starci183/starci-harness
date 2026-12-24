@@ -161,7 +161,7 @@ Each layer holds `decisions[]` (what was chosen, one text each), `reason` (why, 
 optional `roadmap[]` (what is planned and not decided now, never built ahead), plus an optional `title` in the product's
 language. A rule is `{ id, kind, text, enforcedBy? }`: `id` is unique across the plan (`DATA-3`), `kind` is `always` or
 `never`, `text` is the rule in the plan's own words, and `enforcedBy` names what holds it, one name or a list: an hfs rule id
-(`R431`) of [hfs/rules.yaml](../hfs/rules.yaml), a check preset of [ops/checks.yaml](../../ops/checks.yaml), or `review`.
+(`R431`) of [hfs/rules.yaml](../hfs/rules.yaml), or `review`.
 A later layer never contradicts an earlier one, and a decision changes in this file first, then in the code.
 
 The paths are admitted by slot `app.starcistacks` ([hfs/slots.yaml](../hfs/slots.yaml)); `starci app scaffold` writes the
@@ -169,8 +169,7 @@ skeleton (the nine layers with nothing decided) from the template `packages/hfs/
 The app check judges the file (R449): a file that is not this shape, repeats a rule id or names in `enforcedBy` an hfs rule the
 installed catalog does not hold is `HFS_MASTER_PLAN_INVALID`, an error; an app that tracks none yet is the warning
 `HFS_MASTER_PLAN_MISSING`, never blocking. The check reads the shape and the ids, never whether a decision is right, which is
-held by review. Known gap: a check preset named in `enforcedBy` is not resolved by the app check, which has no harness checkout;
-`starci app master-plan` (PROJECT-MASTER-PLAN-3) resolves it.
+held by review.
 
 Why: a decision kept only in chat or in a person's head is rebuilt differently by every agent; nine fixed layers make the same
 questions answered in the same place, and a rule as data can be handed to the task it binds and matched to the gate that holds it.
@@ -182,22 +181,11 @@ business and domains for documentation, and all nine layers for review.
 If a change contradicts the plan, stop and ask the owner. Name the rule or decision, explain the conflict and propose the
 plan change. The owner changes the plan first. Reviewers check compliance.
 
-## PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds
-
-`starci app master-plan` (`--json` for machines) lists every rule of the plan with its status:
-
-| status | means |
-|---|---|
-| `enforced` | it names machines only, each an hfs rule of the app's installed catalog with a built enforcer or a check preset |
-| `partial` | a named machine holds a part of it and the `review` beside it holds the rest |
-| `planned` | it names an hfs rule whose enforcers are all still owed (`status: planned`) |
-| `review` | only a reviewer holds it |
-| `unenforced` | it names nothing |
-| `unknown` | a name resolves to no hfs rule and no check preset; the verb exits 1 |
+## PROJECT-MASTER-PLAN-3 A rule names only what truly holds it
 
 A rule is mapped to an hfs rule only where that rule truly judges it, or a named part of it, and a part no machine reads is
-written as `review` beside it (`partial`), so `enforced` never reads as more than the gate holds. A rule that stays `review` or `unenforced`
-and that a machine could decide is a gap to close as a gate ([lint.md](lint.md) PROJECT-LINT-1).
+written as `review` beside it, so the plan never reads as held by more than the gate holds. A rule that names only `review`,
+or nothing, and that a machine could decide is a gap to close as a gate ([lint.md](lint.md) PROJECT-LINT-1).
 
 ## Read with
 

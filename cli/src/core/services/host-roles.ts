@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
 import { scheduleSchema } from "./host.js"
 

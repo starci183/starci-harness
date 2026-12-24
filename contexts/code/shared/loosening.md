@@ -1,7 +1,7 @@
 # Loosening
 
 What makes a check pass without the code satisfying it. The banned markers are selected in
-[policy/loosening.yaml](../../../policy/loosening.yaml) and detected by the harness (`cli/src/core/check/markers.ts`);
+[contexts/checks/loosening.yaml](../../checks/loosening.yaml) and detected by the harness (`cli/src/core/check/markers.ts`);
 this topic says what an author does instead.
 
 ## SHARED-LOOSENING-1 No inline suppression, escape marker or swallowed failure
@@ -35,7 +35,7 @@ empty `catch`, the back-end `catch-must-account` (R40, BE-ERROR-4) and the front
 When a canon rule, the grammar or the harness refuses correct code, the fix is a change to that package, made by its
 own task. A coding op reports it (`blocked`, naming the package, the rule and the finding) and never adds a local rule,
 an override, a shim or an exception to make its checks green. The only exception mechanism is an entry of the
-repository's `policy/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a
+repository's `contexts/checks/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a
 rule of the rule book covers, citing that rule's id (its header says the form), which the owner adds.
 
 Why: a local workaround forks the standard silently, and the next app repeats the same fight.

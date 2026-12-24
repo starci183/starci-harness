@@ -13,7 +13,7 @@ import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { affectedBy } from "../../core/release/affected.js"
-import { isHarnessCheckout } from "../../core/release/harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { NPMJS_FLAGS } from "../../shared/local-refs.js"
 import { ensureRegistry, PORT, registryFolder, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
 import { packStamped } from "../../core/deps/pack-stamped.js"
@@ -35,7 +35,7 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
  */
 
 /** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */
-const CLI_TREES = ["contexts/", "infra/", "ops/", "policy/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
+const CLI_TREES = ["contexts/", "infra/", "skills/", "hfs.json", "CONTRIBUTING.md", "packages/README.md", "packages/jest-preset/README.md", "README.md", "LICENSE"]
 
 const CLI_DIR = "cli"
 

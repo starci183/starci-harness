@@ -7,11 +7,9 @@ import { join } from "node:path"
 import test from "node:test"
 import { locateFleetInfra } from "../infra/policy.js"
 
-/** A checkout's infra/ folder as locateFleetInfra accepts it (roles.yaml and vps/policy.yaml); `ops/checks.yaml` marks its checkout. */
+/** A checkout's infra/ folder as locateFleetInfra accepts it (roles.yaml and vps/policy.yaml). */
 const infraAt = (dir: string): string => {
     mkdirSync(join(dir, "infra", "vps"), { recursive: true })
-    mkdirSync(join(dir, "ops"), { recursive: true })
-    writeFileSync(join(dir, "ops", "checks.yaml"), "schema: fixture\n")
     writeFileSync(join(dir, "infra", "roles.yaml"), "schema: fixture\n")
     writeFileSync(join(dir, "infra", "vps", "policy.yaml"), "schema: fixture\n")
     return join(dir, "infra")
@@ -27,9 +25,9 @@ void test("the fleet's infra/ is STARCI_INFRA_DIR, else the harness home of the 
     })
     delete process.env.STARCI_INFRA_DIR
     const home = join(root, ".claude")
-    mkdirSync(join(home, "cli"), { recursive: true })
-    mkdirSync(join(home, "policy"), { recursive: true })
-    writeFileSync(join(home, "policy", "quality.yaml"), "schema: fixture\n")
+    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(home, dir), { recursive: true })
+    writeFileSync(join(home, "cli", "package.json"), "{}")
+    writeFileSync(join(home, "contexts", "README.md"), "# Contexts\n")
     const homeInfra = infraAt(home)
     const published = infraAt(join(root, "app", "node_modules", "starci-harness"))
     assert.equal(locateFleetInfra(join(root, "app")), homeInfra, "below a folder whose .claude is a checkout, its infra/")

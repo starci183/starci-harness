@@ -11,7 +11,6 @@ import { releaseBackMergeVerb } from "./core/release/back-merge.js"
 import { releasePromoteVerb } from "./core/release/promote.js"
 import { versionVerb } from "./core/version.js"
 import { appInfoVerb } from "./core/app/info.js"
-import { appMasterPlanVerb } from "./core/app/master-plan.js"
 import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appArtifactVerb } from "./core/app/artifact.js"
@@ -136,7 +135,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releaseBackMergeVerb,
     releasePromoteVerb,
     appInfoVerb,
-    appMasterPlanVerb,
     appAddVerb,
     appCheckVerb,
     appArtifactVerb,

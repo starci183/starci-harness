@@ -4,7 +4,7 @@ Before planning, reading source or running a verb, read [contexts/README.md](con
 what to read for your task, where state lives, how a project is found and the hard rules.
 
 This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`. Tracked policy and
-templates live in `infra/`, `ops/` and `.config.example/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
+templates live in `infra/`, `contexts/checks/` and `.config.example/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
 disposable runtime state lives in `.runtime/` (git-ignored), never in a product repository ([contexts/harness/state.md](contexts/harness/state.md)).
 When you delegate or change directory, pass this checkout's path and the project root on explicitly.
 
@@ -31,7 +31,7 @@ When you delegate or change directory, pass this checkout's path and the project
   recommended one marked, then one short question. A plain yes/no or a credential step needs none:
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 12.
 - What your role may edit, commit, merge and push: [contexts/authority/README.md](contexts/authority/README.md); a branch:
-  [contexts/authority/branch.md](contexts/authority/branch.md); a package edit and its local build:
+  [contexts/checks/README.md](contexts/checks/README.md#tier-1-a-branch); a package edit and its local build:
   [contexts/authority/packages.md](contexts/authority/packages.md); removing a worktree: [contexts/authority/README.md](contexts/authority/README.md) "Worktrees".
 - Integration and e2e suites run on request only (a `starci` verb or npm script the person invokes, `npm run test:e2e`), never in CI, a
   hook or a default gate row: an agent proves a change by the typecheck and the gates its contract declares, and runs a suite only
@@ -78,7 +78,7 @@ other's checkout ([contexts/project/cicd.md](contexts/project/cicd.md) "Dev and 
   commit on `dev` and pushes it ([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-2). The app's dev checkout syncs by
   its debounced runner and runs built artifacts, never a watcher; it is the one web and the one api of the app, and a lane looks at it, never starts its own
   ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Gate and land", "Shots and looks"). A harness change reaches apps through the local registry at once.
-- **Hotfix.** A small coordinator-only fix (the limits of `ops/hotfix.yaml`) goes straight to `dev` with `starci hotfix land` and no lane
+- **Hotfix.** A small coordinator-only fix (the limits of `contexts/authority/hotfix.yaml`) goes straight to `dev` with `starci hotfix land` and no lane
   ([contexts/authority/lanes.md](contexts/authority/lanes.md) "Hotfix").
 - **Prod.** A release is cut from one fixed sha on `main` with the full checks, npm pins, docker images, staging, the tag and CI
   ([contexts/project/cicd.md](contexts/project/cicd.md)).

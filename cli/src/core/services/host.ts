@@ -7,7 +7,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline, runTool, startDetached, ToolNotStarted } from "../../shared/exec.js"
 import { hostLauncherPath, runtimeRoot, sharedStateBase, stateBase } from "../../shared/state/ledger.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { inOrder } from "../../shared/sequential.js"
 
@@ -50,7 +50,7 @@ const serviceSchema = z.strictObject({
             detach: z.boolean().default(false),
             // Plain environment for the started process, on top of this process's session-free one.
             env: z.record(z.string().regex(/^[A-Za-z_]\w*$/), z.string()).optional(),
-            // Secret keys (policy/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
+            // Secret keys (contexts/checks/security.yaml secretKeys) the secret loader resolves into the started process's environment; never argv, a file or output.
             secrets: z.array(z.string().regex(/^[A-Za-z_]\w*$/)).optional(),
         })
         .optional(),
@@ -502,10 +502,10 @@ const SESSION_VARIABLE = /^(CLAUDE|CLAUDECODE$|ANTHROPIC_|CODEX_|OPENAI_|STARCI_
 export const serviceEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([name]) => !SESSION_VARIABLE.test(name)))
 
 /** The environment a started service gets: the session-free one, the service's plain `env`, and each of its `secrets` from the secret loader (HOST_SECRET_MISSING names a key that is unset, never a value). */
-export const startEnv = (start: NonNullable<HostService["start"]>): Record<string, string> => {
+export const startEnv = (start: NonNullable<HostService["start"]>, root?: string): Record<string, string> => {
     const env: Record<string, string> = Object.fromEntries(Object.entries(start.env ?? {}).map(([key, value]) => [key, expandToken(value)]))
     for (const key of start.secrets ?? []) {
-        const secret = lookupSecret(key)
+        const secret = lookupSecret(key, root)
         if (secret === undefined) throw new Refusal("HOST_SECRET_MISSING", `${key} is not set: ${secretHome(key)}`)
         env[key] = secret.value
     }

@@ -48,7 +48,7 @@ services:
   # infra/host/stack/ (sonar.yaml, tunnel.yaml, registry.yaml, embeddings.yaml). Every container of it is a service here with `stack: starci`, and
   # `starci host up --stack starci` brings the whole stack up. `start` runs `docker compose up -d --no-recreate <service>`: only what is
   # down starts, a running container is never recreated, and no volume is touched. `stop` is `docker stop`, never `compose down`.
-  # `secrets` come from the CLI's secret loader (policy/security.yaml secretKeys) into the compose process's environment only.
+  # `secrets` come from the CLI's secret loader (contexts/checks/security.yaml secretKeys) into the compose process's environment only.
   # A check's `http` reads one URL (a status, and with `json` a body value).
   - id: sonar-postgres
     summary: the PostgreSQL of the shared SonarQube (container starci-sonarqube-postgres, volume starci-sonarqube-postgres-data), healthy

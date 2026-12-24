@@ -16,7 +16,7 @@ import type { Observed, ObservedService } from "./probe.js"
 import { catalogStack, helmChart, sealsOf, secretLines, stackStep } from "./providers/catalog.js"
 import { HostConfigError, parseHostConfig } from "./schema.js"
 import type { HostConfig } from "./schema.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 
 const catalog = defaultCatalog()
 const infraDir = locateInfra()

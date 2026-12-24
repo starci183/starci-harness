@@ -48,7 +48,7 @@ npx starci-harness explain        # run it once, nothing installed
 npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
-The npm package `starci-harness` carries the built CLI with its `infra/`, `ops/`, `policy/`, `contexts/` and the search index.
+The npm package `starci-harness` carries the built CLI with its `infra/`, `contexts/` and the search index.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
 ([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
 
@@ -73,9 +73,8 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
 | [infra/](contexts/harness/host.md) | what is put on a machine: roles, host services, the addon catalog and the server stacks |
-| `ops/` | check presets, hotfix limits and UAT |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
+| [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm: the canon (ESLint fe and be, stylelint, tsconfig, prettier, jest), the Grammar and its lint families, `hfs`, the shared libraries (heroicons, event-stream, test-world) and the AI pool router |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |
@@ -117,7 +116,7 @@ change affects. Its `plan` job measures a pull request from its base and a push 
 succeeded (else its parent), and `starci release affected` names the packages to test, each with the siblings it needs
 (including local dependencies) and whether the harness job runs. CI runs one `gates` job per light gate over the whole tree (anatomy, anchor and search-index checks of
 `contexts/`, the loosening, secret and shape gates, and `check pins`: the CLI's `@starci` packages at their pins), one `package` job per affected package (install and build its siblings
-and itself, its declarations name `.js`, its specs), the `harness` job when `cli/`, `contexts/`, `infra/`, `ops/`, `policy/`
+and itself, its declarations name `.js`, its specs), the `harness` job when `cli/`, `contexts/`, `infra/`, `policy/`
 or a package the CLI requires changed (the CLI's typecheck, lint and build), and the Sonar new-code gate. A change under `.github/`, a manual run or an unreadable base checks
 everything. The `ci` job is the one required check, green when every job the plan needed passed. A newer push cancels the `ci` run
 still going for an older commit, on main too; the new run tests the whole tree. Publication is a separate workflow,

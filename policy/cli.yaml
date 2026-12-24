@@ -46,7 +46,6 @@ exceptions:
     why: only reads; removed when cli/src/core moves, its answer read from the file, git, gh, docker or the state database
     commands:
       - app info
-      - app master-plan
       - audit status
       - config get
       - config list

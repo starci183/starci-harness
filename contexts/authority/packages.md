@@ -3,7 +3,7 @@
 Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in
 `packages/<name>` (with its own `node:test` specs, exact stack pins, and a thin glue module in each app that parses settings and registers the module), following the same tier 1 branch and local-registry flow below — never write general runtime boilerplate inside one app first or duplicate it across app repositories ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-22).
 
-Fix package defects in the package itself. Use a [tier 1 branch](branch.md) in the harness repository.
+Fix package defects in the package itself. Use a [tier 1 branch](../checks/README.md#tier-1-a-branch) in the harness repository.
 
 1. Open a [harness lane](lanes.md) for the package edit.
 2. Edit and commit there. Bump only the package you changed, in the commit that changes it; a
@@ -13,7 +13,7 @@ Fix package defects in the package itself. Use a [tier 1 branch](branch.md) in t
 4. Hand the lane and commit to the person responsible for landing it.
 
 For package proof, `starci pkg test <package>` runs the package's typecheck, lint and specs at the package edit.
-Use the [check tiers](README.md) to decide when to run it. The lane lands on dev, and the [CI train](ci.md)
+Use the [check tiers](../checks/README.md) to decide when to run it. The lane lands on dev, and the [CI train](../checks/README.md#tier-3-ci)
 promotes and publishes the new version. Update the consumer's pin only for the edited package.
 
 ## The local registry: an urgent package change is used at once
@@ -93,7 +93,7 @@ the package's `typecheck`, its static checks (`check:*`), its literal lint and `
 (`eslint.config.ts`, `stylelint.config.ts`): a component or stylesheet holds no hardcoded colour, radius, type size, shadow,
 motion, opacity or off-scale spacing, and reads a token or a ramp of `src/common/ramps.css`. It adds no spec, test, snapshot, test folder, test helper or test-runner config ([proof](../ui/proof.md) GRAMMAR-NO-TESTS, the owner on 2026-11-26: "xóa tests grammars và ghi rules chặt vì useless"; the shape gate slot `never.grammar-tests` refuses one) and no screenshot (`never.grammar-shots`);
 it runs no DNA measurement locally; it bumps and re-pins only `@starci/grammar`. Its look is proven by its stories and contract, read by the reviewer and the
-owner, never by a picture; the DNA gate is run on demand ([ci.md](ci.md)), and a defect is fixed in the component, and the rule changes only if the rule was wrong. Apps on the Grammar keep no
+owner, never by a picture; the DNA gate is run on demand ([checks/README.md](../checks/README.md#tier-3-ci)), and a defect is fixed in the component, and the rule changes only if the rule was wrong. Apps on the Grammar keep no
 front-end tests either (`SHARED-TEST-1`).
 
 Other packages keep their specs ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-2, from which the Grammar alone is exempt): a rule change is written with the

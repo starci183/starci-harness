@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../errors.js"
 import { captureGitSync } from "../git.js"
+import { isHarnessCheckout } from "../harness-checkout.js"
 import { historySchema } from "./history.js"
 
 /** The ledger schema version this build writes. */
@@ -33,16 +34,38 @@ export const PROJECTS_ROOT_ENV = "STARCI_PROJECTS_ROOT"
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
 
-/** The runtime root, found like ops/: the harness checkout holding cli/ and ops/, else the installed package carrying ops/ itself. */
-export const runtimeRoot = (): string => {
-    const checkout = resolve(packageRoot, "..")
-    return existsSync(join(checkout, "ops", "checks.yaml")) && existsSync(join(checkout, "cli")) ? checkout : resolve(packageRoot)
+/** The runtime root of the CLI package in `pkg`: the harness checkout holding it (isHarnessCheckout), else the installed package itself. */
+export const runtimeRootOf = (pkg: string): string => {
+    const checkout = resolve(pkg, "..")
+    return isHarnessCheckout(checkout) ? checkout : resolve(pkg)
+}
+
+/** The runtime root of the CLI that runs. */
+export const runtimeRoot = (): string => runtimeRootOf(packageRoot)
+
+/** What to say before `<root>/.runtime` is used: undefined when `root` is a harness checkout or the folder already exists. */
+export const newStateNotice = (root: string): string | undefined => {
+    const folder = join(root, ".runtime")
+    if (isHarnessCheckout(root) || existsSync(folder)) return undefined
+    return `STATE_FOLDER_NEW: ${root} is not a harness checkout (cli/package.json, contexts/README.md, packages/), so the harness state starts empty in ${folder}. Expected: the CLI of a harness checkout, or ${LOCAL_ROOT_ENV} naming the state folder.\n`
+}
+
+let stateNoticed = false
+
+const ownStateBase = (): string => {
+    const root = runtimeRoot()
+    const notice = stateNoticed ? undefined : newStateNotice(root)
+    if (notice !== undefined) {
+        stateNoticed = true
+        process.stderr.write(notice)
+    }
+    return join(root, ".runtime")
 }
 
 /** The host's harness state, outside every product repository: STARCI_LOCAL_ROOT, else `<runtime root>/.runtime` (git-ignored). */
 export const stateBase = (): string => {
     const local = process.env[LOCAL_ROOT_ENV]
-    return local === undefined || local === "" ? join(runtimeRoot(), ".runtime") : resolve(local)
+    return local === undefined || local === "" ? ownStateBase() : resolve(local)
 }
 
 /** The folder holding every project's state folder (`<ledger_id>/`): STARCI_PROJECTS_ROOT, else `<state base>/projects`. */

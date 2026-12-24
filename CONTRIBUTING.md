@@ -1,6 +1,6 @@
 # Contributing to the harness
 
-These rules hold for every edit of this repository: `cli/`, `infra/`, `ops/`, `policy/`, `contexts/`, `packages/`, `skills/`
+These rules hold for every edit of this repository: `cli/`, `infra/`, `contexts/`, `packages/`, `skills/`
 and the root documents. Read [contexts/README.md](contexts/README.md) first. Each rule is a heading with a stable id (`CONTRIB-<n>`), so
 a task can name the ids it applied.
 
@@ -16,7 +16,7 @@ node cli/dist/main.js check loosening
 node cli/dist/main.js check secrets
 ```
 
-Which checks you run, and when, is [contexts/authority/](contexts/authority/README.md): a branch runs at most a typecheck
+Which checks you run, and when, is [contexts/checks/](contexts/checks/README.md): a branch runs at most a typecheck
 or lint of the files it touched, the merged batch runs one scoped round (`starci check run` runs the runtime tier of this
 repository's profile, `runtime` in [hfs.json](hfs.json), over the round's diff), and CI the rest. A package under
 `packages/` is installed and built inside its own folder ([packages/README.md](packages/README.md) says how, including
@@ -28,7 +28,7 @@ the siblings that must be installed together).
 
 A CLI change is proved by running the built CLI (`node cli/dist/main.js ...`) against a scratch git repository created
 under a temp directory, with `STARCI_LOCAL_ROOT` pointed at a temp state base, in the wave round on the merged tree
-([contexts/authority/wave.md](contexts/authority/wave.md)). The proof is scoped to what the change touches; never run it
+([contexts/checks/README.md](contexts/checks/README.md#tier-2-a-wave)). The proof is scoped to what the change touches; never run it
 inside a real project or this checkout's `.runtime/`. Do not add a test framework to `cli/`.
 
 ### CONTRIB-2 Packages keep their specs
@@ -39,7 +39,7 @@ rule change in a canon comes with the spec that holds it. The Grammar is exempt 
 ### CONTRIB-3 Test only what you changed
 
 A branch runs no tests, the wave runs the tests its scope decision names, and the full suite is CI's, after the push
-([contexts/authority/](contexts/authority/README.md)).
+([contexts/checks/](contexts/checks/README.md)).
 
 ## CONTRIB-4 One owner per fact
 
@@ -50,16 +50,17 @@ A second copy is a defect even while both agree.
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
 | other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
-| check presets and the uat image | `ops/checks.yaml`, `ops/uat.yaml` |
+| the bounds of a UAT run and the image it runs in | `contexts/checks/uat.yaml`, `contexts/stack/pins.yaml` |
 | lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
 | what is put on a machine (roles, services, catalog, server stacks) | `infra/`, mapped in [host.md](contexts/harness/host.md) |
-| gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
+| gate tiers, profiles, banned markers, the secret scan's configuration, the bounds of a UAT run | the files of [contexts/checks/](contexts/checks/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/shared/state/ledger.ts` |
 | the structure of the CLI: folders, imports, tools and orchestrators | [contexts/harness/cli.md](contexts/harness/cli.md) |
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
+| which tier runs which check, and what each gate judges | [contexts/checks/](contexts/checks/README.md) |
 | axes, roles, where state lives and how a project is found, the host environment, hard rules | one file each in [contexts/harness/](contexts/harness/README.md) |
 | what the harness is, how it works, how to install it, the verb groups, CI | [README.md](README.md) |
 | how a release is published and the secret it needs | CONTRIB-20 below |
@@ -82,7 +83,7 @@ A change is a change to a concept, never a line added beside the rules that alre
 harness for that concept, then:
 
 1. **Name it.** Write down the concept the change touches and every term, rule id and synonym it goes by.
-2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `infra/`, `ops/`, `policy/`, `skills/`,
+2. **Find every place it lives.** Search the whole tree for those terms (`contexts/`, `infra/`, `skills/`,
    `cli/src/`, `cli/README.md`, the root documents) and read each hit in its paragraph, not as a line.
 3. **Rewrite those places.** Rules A, B, C and D that the change touches become A', B', C' and D', so the general rule is
    true with the change. A new sentence is written only when the concept had no home, and then in its owner (CONTRIB-4).
@@ -114,7 +115,7 @@ code or remove the claim.
 
 ### CONTRIB-9 Data is data
 
-`infra/`, `ops/` and `policy/` hold declarative YAML the CLI validates; a key no code reads is
+`infra/` and `contexts/checks/` hold declarative YAML the CLI validates; a key no code reads is
 deleted. Numbers live there once and are never repeated in prose.
 
 ### CONTRIB-10 General checks only
@@ -162,7 +163,7 @@ go to the product's `.starcistacks`. What is specific to contexts:
 
 ESLint `strictTypeChecked` plus `stylisticTypeChecked` with `noInlineConfig`. Never `eslint-disable`, `ts-ignore`,
 `as any`, `NOSONAR`, a skipped check, `|| true` or `--no-verify`. Change the code, not the gate; an unavoidable marker
-is an exception in `policy/loosening.yaml` with its reason, never inline.
+is an exception in `contexts/checks/loosening.yaml` with its reason, never inline.
 
 ### CONTRIB-12 One verb, one file
 
@@ -230,7 +231,7 @@ Commit with hooks, in small commits whose message says what the change does.
 
 ### CONTRIB-18 Push after a green scoped check
 
-Main is pushed right after a green wave round ([contexts/authority/wave.md](contexts/authority/wave.md)) with
+Main is pushed right after a green wave round ([contexts/checks/README.md](contexts/checks/README.md#tier-2-a-wave)) with
 `starci release push --execute` (dry without it; it refuses a dirty tree, a non fast-forward and a secret in the pushed range). In this repository the
 push is the last step of the train CI runs after a green dev (`starci release promote`, the same judgements through `pushJudged` of
 `cli/src/core/release/push.ts`; CONTRIB-20), and the verb by hand is the step when CI cannot. In this repository it also

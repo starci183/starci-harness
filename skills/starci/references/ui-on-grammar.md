@@ -60,7 +60,7 @@ starci check run
 starci check loosening
 ```
 
-In a contract this is the `check-run-green` preset, which the `code` label carries by default. Taste
+Taste
 and UX are the owner's review after the checks, never a contract check.
 
 ## The end of a UI lane

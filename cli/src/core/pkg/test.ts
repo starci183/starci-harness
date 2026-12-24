@@ -66,7 +66,7 @@ const stepsOf = (scripts: Readonly<Record<string, string>>): { readonly step: st
 }
 
 /**
- * `starci pkg test <package>`: a package fix's behavioural proof (the `package-specs` check preset). The fix lives on this app's
+ * `starci pkg test <package>`: a package fix's behavioural proof. The fix lives on this app's
  * package edit branch (`pkg branch`), outside the task's checkout, so it runs there: in `packages/<folder>` of the newest package
  * edit worktree of this app that changes the package (or `--worktree`), the package's typecheck and lint scripts its test script
  * does not run already, then `npm test`, each through the one door for heavy work (shared/heavy). Red when any exits non-zero.

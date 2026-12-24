@@ -29,7 +29,7 @@ interface GateResult {
 interface RunData {
     readonly scope: Scope
     readonly profile: { readonly name: string; readonly source: string }
-    readonly policy: { readonly dir: string; readonly overlay: string | null; readonly ci: Readonly<Record<string, unknown>> }
+    readonly policy: { readonly dir: string; readonly ci: Readonly<Record<string, unknown>> }
     readonly tiers: { readonly runtime: readonly RuntimeGate[]; readonly ci: readonly string[] }
     readonly canon: CanonByTool
     readonly verdict: "green" | "red"
@@ -127,7 +127,7 @@ const runTier = async (cwd: string, treeRoot: string | undefined, flags: TierFla
 }
 
 /**
- * `starci check run`: the runtime tier of the project's profile (policy/quality.yaml) over the scope decided from the diff, or the
+ * `starci check run`: the runtime tier of the project's profile (contexts/checks/quality.yaml) over the scope decided from the diff, or the
  * given paths when it changes nothing; before typecheck and lint it prepares the scope's workspace dependencies (workspace-deps.ts).
  */
 export const checkRunVerb = defineVerb({
@@ -161,7 +161,7 @@ export const checkRunVerb = defineVerb({
         const data: RunData = {
             scope,
             profile: { name: choice.name, source: choice.source },
-            policy: { dir: policy.dir, overlay: policy.overlay ?? null, ci: policy.quality.ci ?? {} },
+            policy: { dir: policy.dir, ci: policy.quality.ci ?? {} },
             tiers: { runtime: tier, ci: choice.profile.ci },
             canon,
             verdict,

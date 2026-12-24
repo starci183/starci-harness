@@ -14,7 +14,7 @@ Act only within the owner's recorded scope. Selecting this skill grants no addit
 ## Resolve once, carry everywhere
 
 - **Runtime root**: the harness checkout that holds this skill, two folders up from this file (it holds
-  `cli/`, `infra/`, `ops/`, `policy/`, `contexts/`). Shared policy and templates live in `infra/`, `ops/` and `.config.example/` (git-tracked); installation-private
+  `cli/`, `infra/`, `contexts/`). Shared policy and templates live in `infra/`, `contexts/checks/` and `.config.example/` (git-tracked); installation-private
   overrides for the defaults in `.config.example/`, settings and sealed envelopes live in `<runtime root>/.config/` (git-ignored: `settings.yaml`, `vps/<id>.yaml`,
   `vps/servers/<id>.yaml`, `vps/servers/<id>.enc.yaml`, `vps/cloudflare.enc.yaml`); disposable runtime state lives in
   `<runtime root>/.runtime/` (git-ignored: `machine.sqlite`, `projects/<ledger_id>/`, caches, locks, logs).
@@ -68,4 +68,4 @@ Silence and questions grant no approval. Never enter credentials or print secret
 | Push, cut, publish, read CI | [references/release.md](references/release.md) |
 | Operate or diagnose the local host (disk, orphans, slots, stack, `os exec`) | [contexts/harness/host.md#host-operations-facts-to-primitives](../../contexts/harness/host.md#host-operations-facts-to-primitives) |
 
-Read [contexts/README.md](../../contexts/README.md) in load order. See [gate profiles](../../policy/quality.yaml).
+Read [contexts/README.md](../../contexts/README.md) in load order. See [gate profiles](../../contexts/checks/quality.yaml).

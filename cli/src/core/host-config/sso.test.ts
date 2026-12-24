@@ -12,7 +12,7 @@ import { describePlan, hostImages, planHost } from "./host.js"
 import type { Observed, ObservedService } from "./probe.js"
 import { parseHostConfig } from "./schema.js"
 import { planSso, realmMarker, ssoGuards, ssoSetup } from "./sso.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 
 const catalog = defaultCatalog()
 const images = hostImages(locateInfra(), catalog)

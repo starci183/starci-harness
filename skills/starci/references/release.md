@@ -2,9 +2,9 @@
 
 A release of green checks is routine ([rules.md](../../../contexts/harness/rules.md) rule 5): resolve the repository,
 the commit, the package and version from the state (the green dev tip, the bumped versions) and release without asking.
-Only when the state cannot settle one of them (two candidate commits, a version no rule decides) is it put to the owner. Push main after a green wave round ([contexts/authority/wave.md](../../../contexts/authority/wave.md): the
+Only when the state cannot settle one of them (two candidate commits, a version no rule decides) is it put to the owner. Push main after a green wave round ([contexts/checks/README.md](../../../contexts/checks/README.md#tier-2-a-wave): the
 scope decision first, then one scoped round); CI is the critic, runs the full suite on main and publishes new package
-versions ([contexts/authority/ci.md](../../../contexts/authority/ci.md)).
+versions ([contexts/checks/README.md](../../../contexts/checks/README.md#tier-3-ci)).
 
 ## 1. Scoped check
 
@@ -12,7 +12,7 @@ versions ([contexts/authority/ci.md](../../../contexts/authority/ci.md)).
 starci check run
 ```
 
-The runtime tier of the repository's policy profile ([policy/quality.yaml](../../../policy/quality.yaml)):
+The runtime tier of the repository's policy profile ([contexts/checks/quality.yaml](../../../contexts/checks/quality.yaml)):
 secrets, loosening, canon, typecheck and lint, scoped to the diff against the branch base (`origin/main` on main, else the
 fork point from main: `branchBase` of `cli/src/shared/git.ts`), the files your branch changed, committed or not; `--all`
 judges every package in full. Run one step alone with `starci check lint` (lint my changed files), `starci check
@@ -41,7 +41,7 @@ starci check ci --ref origin/main
 ```
 
 `check ci` prints the verdict (green, red, pending, none) with the runs (`--json` for machines) and exits 0 only on
-green, for a script or a deliver contract (preset `ci-green`). A red CI becomes a scoped `code` task for the red checks; it never
+green, for a script or a deliver contract. A red CI becomes a scoped `code` task for the red checks; it never
 blocks the next push.
 
 ## 4. Cut
@@ -81,7 +81,7 @@ means the registry does not show it yet.
 
 ## CI gate
 
-`requireCi` in [policy/quality.yaml](../../../policy/quality.yaml) lists the actions that wait for a green CI
+`requireCi` in [contexts/checks/quality.yaml](../../../contexts/checks/quality.yaml) lists the actions that wait for a green CI
 of their commit (`release.cut`, `release.publish`, `deploy.prod`; the file names which apply). They refuse `CI_NOT_GREEN`
 until `check ci` of that commit is green. Wait for CI; never route around the gate.
 

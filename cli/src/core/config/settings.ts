@@ -9,7 +9,7 @@ import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
 import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
-import { loadOps, locateInfra } from "./ops.js"
+import { locateInfra } from "./infra.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { loadUat } from "../testing/uat.js"
@@ -24,7 +24,6 @@ import { loadHotfixRules } from "../hotfix/rules.js"
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
     retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
-    checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: () => loadTelegram(),
@@ -89,11 +88,10 @@ const privateFiles = new Map(["slots", "retention", "heavy", "telegram"].map((fi
 
 /** Each file of the tree: its folder below the root, and its path in that folder. */
 const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {
-    checks: ["ops", "checks.yaml"],
     host: ["infra", "host/services.yaml"],
-    uat: ["ops", "uat.yaml"],
+    uat: ["contexts/checks", "uat.yaml"],
     vps: ["infra", "vps/policy.yaml"],
-    hotfix: ["ops", "hotfix.yaml"],
+    hotfix: ["contexts/authority", "hotfix.yaml"],
 }
 
 /** The folder a file's loader reads, below `root`; a private file reads none. */

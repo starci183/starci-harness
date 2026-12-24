@@ -8,7 +8,7 @@ import { defineVerb } from "../../shared/verb.js"
 import { appCli } from "../landing/land-profile.js"
 import { holderLine, landPaths, lanesDir, releaseLockFile, writeJsonWhole } from "../landing/lane-state.js"
 import { takeLiveLock } from "../resources/slots.js"
-import { isHarnessCheckout } from "../release/harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { inAppWorktree } from "../dev/promote.js"
 
 /**

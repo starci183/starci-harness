@@ -1,7 +1,7 @@
 import { resolve4 } from "node:dns/promises"
 import { captureTool } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
 import { desiredRoutes, planEdge, probeNames } from "./edge.js"
 import type { ApplyStep, Change, Health, Images, ProviderContext } from "./model.js"

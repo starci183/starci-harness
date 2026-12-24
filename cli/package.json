@@ -37,10 +37,8 @@
     "!dist/**/*.test.js.map",
     ".config.example/**/*.yaml",
     "infra",
-    "ops",
     "!infra/vps/servers",
     "!infra/vps/*.enc.yaml",
-    "policy",
     "contexts",
     "skills",
     "cli/README.md",
@@ -64,8 +62,8 @@
     "start": "node dist/main.js",
     "prepare": "node -e \"if (require('node:fs').existsSync('src') && !['pack', 'publish'].includes(process.env.npm_command)) require('node:child_process').execSync('npm run build', {stdio: 'inherit'})\"",
     "prepublishOnly": "npm run typecheck && npm run lint",
-    "prepack": "npm run build && node -e \"const fs = require('node:fs'); for (const d of ['.config.example','infra','ops','policy','contexts','skills/starci','packages/README.md','packages/jest-preset/README.md','CONTRIBUTING.md','LICENSE']) fs.cpSync('../'+d, d, {recursive: true}); if (!fs.existsSync('cli/README.md')) fs.cpSync('README.md', 'cli/README.md'); fs.cpSync('../README.md', 'README.md')\"",
-    "postpack": "node -e \"const fs = require('node:fs'); fs.cpSync('cli/README.md', 'README.md'); for (const d of ['.config.example','infra','ops','policy','contexts','skills','packages','cli','CONTRIBUTING.md','LICENSE']) fs.rmSync(d, {recursive: true, force: true})\""
+    "prepack": "npm run build && node -e \"const fs = require('node:fs'); for (const d of ['.config.example','infra','contexts','skills/starci','packages/README.md','packages/jest-preset/README.md','CONTRIBUTING.md','LICENSE']) fs.cpSync('../'+d, d, {recursive: true}); if (!fs.existsSync('cli/README.md')) fs.cpSync('README.md', 'cli/README.md'); fs.cpSync('../README.md', 'README.md')\"",
+    "postpack": "node -e \"const fs = require('node:fs'); fs.cpSync('cli/README.md', 'README.md'); for (const d of ['.config.example','infra','contexts','skills','packages','cli','CONTRIBUTING.md','LICENSE']) fs.rmSync(d, {recursive: true, force: true})\""
   },
   "dependencies": {
     "@starci/common": "1.0.4",

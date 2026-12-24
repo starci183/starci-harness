@@ -111,13 +111,13 @@ export const CATALOG = {
           "json": "flag"
         },
         "loosening": {
-          "summary": "scan the tree as it stands for banned loosening markers (policy/loosening.yaml); red with file:line for each",
+          "summary": "scan the tree as it stands for banned loosening markers (contexts/checks/loosening.yaml); red with file:line for each",
           "flags": [],
           "positional": [],
           "json": "flag"
         },
         "secrets": {
-          "summary": "scan the changed files (every file with --all) for secrets per policy/security.yaml; red with file:line and rule, never the value",
+          "summary": "scan the changed files (every file with --all) for secrets per contexts/checks/security.yaml; red with file:line and rule, never the value",
           "flags": [
             {
               "name": "base",
@@ -401,12 +401,6 @@ export const CATALOG = {
       "verbs": {
         "info": {
           "summary": "show what this app declares: back-end and front-end apps, canonical patterns and backing services",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "master-plan": {
-          "summary": "list each rule of the project's Master Plan (.starcistacks/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -882,7 +876,7 @@ export const CATALOG = {
     "uat": {
       "verbs": {
         "run": {
-          "summary": "run a Playwright ESM script in the pinned Playwright image (ops/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
+          "summary": "run a Playwright ESM script in the pinned Playwright image (contexts/checks/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
           "flags": [
             {
               "name": "forward",
@@ -897,7 +891,7 @@ export const CATALOG = {
             {
               "name": "timeout",
               "type": "string",
-              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default ops/uat.yaml timeoutMs)"
+              "summary": "seconds to the deadline of the run; the container is killed and removed at it (default contexts/checks/uat.yaml timeoutMs)"
             },
             {
               "name": "image",
@@ -1034,7 +1028,7 @@ export const CATALOG = {
             {
               "name": "cwd",
               "type": "string",
-              "summary": "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)"
+              "summary": "the tree to read instead of the harness's own (contexts/, infra/, skills/starci, docs)"
             }
           ],
           "positional": [
@@ -2258,7 +2252,7 @@ export const CATALOG = {
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: retention, heavy, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: retention, heavy, host, uat, telegram, vps, slots, hotfix"
             }
           ],
           "positional": [],
@@ -3008,7 +3002,7 @@ export const CATALOG = {
     "hotfix": {
       "verbs": {
         "land": {
-          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most ops/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
+          "summary": "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most contexts/authority/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs starci npm publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
           "flags": [
             {
               "name": "message",
@@ -3019,7 +3013,7 @@ export const CATALOG = {
             {
               "name": "health-url",
               "type": "string",
-              "summary": "after the restart, wait until this url answers 200 (ops/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
+              "summary": "after the restart, wait until this url answers 200 (contexts/authority/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands"
             },
             {
               "name": "dry-run",
@@ -3046,7 +3040,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "status": {
-          "summary": "where a hotfix stands in the dev checkout: the files and changed lines of its uncommitted edit against the limits of ops/hotfix.yaml, whether its restart would be light or the full sync steps, how far the checkout is behind origin/dev, who holds the dev lock and whether a dev sync of the checkout is running; changes nothing",
+          "summary": "where a hotfix stands in the dev checkout: the files and changed lines of its uncommitted edit against the limits of contexts/authority/hotfix.yaml, whether its restart would be light or the full sync steps, how far the checkout is behind origin/dev, who holds the dev lock and whether a dev sync of the checkout is running; changes nothing",
           "flags": [
             {
               "name": "only",

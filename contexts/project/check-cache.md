@@ -777,5 +777,5 @@ its rules above (families, fingerprint, sides) applies to it.
 ## Read with
 
 [lint.md](lint.md) (which machine judges what and where it runs), [stacks.md](stacks.md) (the `.starcistacks/` shape),
-the `app check` usage of `@starci/hfs`, and [policy/quality.yaml](../../policy/quality.yaml)
+the `app check` usage of `@starci/hfs`, and [contexts/checks/quality.yaml](../checks/quality.yaml)
 for the profiles the verdict runs under.

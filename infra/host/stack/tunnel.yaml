@@ -9,7 +9,7 @@
 # at Source scope.
 #
 # The tunnel's run token is never stored here (rules.md rule 1): ${CLOUDFLARE_TUNNEL_TOKEN} is filled in the one process
-# `host up` starts, from the CLI's secret loader (policy/security.yaml secretKeys), and `host up` refuses HOST_SECRET_MISSING
+# `host up` starts, from the CLI's secret loader (contexts/checks/security.yaml secretKeys), and `host up` refuses HOST_SECRET_MISSING
 # naming the key when it is unset.
 name: ${STARCI_HOST_PROJECT:-starci}
 

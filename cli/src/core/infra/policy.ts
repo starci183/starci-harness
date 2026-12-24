@@ -6,7 +6,7 @@ import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { configDir, LOCAL, machineSealedFile, readMachines } from "../services/machines.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**

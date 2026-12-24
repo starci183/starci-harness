@@ -1,7 +1,7 @@
 import { catalogRows, describeCatalog, testable, testCatalog } from "../host-config/catalog-test.js"
 import { loadCatalog } from "../host-config/catalog.js"
 import { hostImages } from "../host-config/host.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
 import { UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"

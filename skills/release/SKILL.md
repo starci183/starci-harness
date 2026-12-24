@@ -17,7 +17,7 @@ An app releases by itself (PROJECT-BRANCH-1 item 6): once the CI of a landed dev
 tag CI deploys every `deploy.auto` environment. To release, a lane raises the version; following it is reading the watcher's log
 (`<lanes>/_land-status/_dev-ci/<sha>.log`) and the tag CI. The steps below are that release by hand, for when the watcher cannot run it:
 
-1. Record the scope per [wave](../../contexts/authority/wave.md). Check the diff from remote main through the chosen
+1. Record the scope per [wave](../../contexts/checks/README.md#tier-2-a-wave). Check the diff from remote main through the chosen
    commit on dev, the root version, the published dependency pins and the absence of a conflicting tag. Use a clean
    release checkout detached at that commit, separate from the running app. Follow
    [Dev and prod](../../contexts/project/cicd.md#dev-and-prod) for the install and npm pins.

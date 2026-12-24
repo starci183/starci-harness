@@ -7,7 +7,7 @@ import type { HostRoles } from "./host-roles.js"
 import { allMachines, LOCAL, readMachines } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { inLevel, isUnitId } from "../../shared/stack-units.js"
-import { locateInfra } from "../config/ops.js"
+import { locateInfra } from "../config/infra.js"
 import { recipientPolicyFile } from "../infra/policy.js"
 
 /**

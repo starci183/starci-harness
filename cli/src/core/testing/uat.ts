@@ -11,38 +11,47 @@ import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { heavyRules } from "../../shared/heavy/host.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { stateBase } from "../../shared/state/ledger.js"
-import { locateOps } from "../config/ops.js"
+import { locateChecks, locateContexts } from "../config/policy.js"
 import { trimEndChars } from "../../shared/trim.js"
 
 const uatSchema = z.object({
     schema: z.literal("starci/uat"),
-    image: z.string().min(1),
+    image: z.strictObject({ image: z.string().min(1), pin: z.string().min(1) }),
     timeoutMs: z.number().int().positive(),
     prepareTimeoutMs: z.number().int().positive(),
     shmSize: z.string().regex(/^\d+[bkmg]?$/i),
     tailLines: z.number().int().positive(),
 })
 
-/** ops/uat.yaml, validated: the pinned Playwright image and the bounds of one run. */
-export type UatConfig = z.infer<typeof uatSchema>
+const pinsSchema = z.object({ images: z.record(z.string(), z.object({ version: z.string().min(1) })) })
 
-/** Loads and validates ops/uat.yaml from the ops folder. */
-export const loadUat = (dir: string = locateOps()): UatConfig => {
-    const file = join(dir, "uat.yaml")
+/** contexts/checks/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by contexts/stack/pins.yaml. */
+export type UatConfig = Omit<z.infer<typeof uatSchema>, "image"> & { readonly image: string }
+
+const readData = <T>(file: string, schema: z.ZodType<T>): T => {
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
-    const parsed = uatSchema.safeParse(raw)
+    const parsed = schema.safeParse(raw)
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
+/** Loads and validates contexts/checks/uat.yaml from `dir`. */
+export const loadUat = (dir: string = locateChecks()): UatConfig => {
+    const config = readData(join(dir, "uat.yaml"), uatSchema)
+    const pins = join(locateContexts(), "stack", "pins.yaml")
+    const version = readData(pins, pinsSchema).images[config.image.pin]?.version
+    if (version === undefined) throw new Refusal("OPS_INVALID", `${pins} holds no image pin ${config.image.pin}`)
+    return { ...config, image: `${config.image.image}:${version}` }
+}
+
 /** The Playwright version an official image's tag pins (`...:v1.64.1-noble` is 1.64.1); the npm package installed beside its browsers takes it. */
 export const playwrightVersionOf = (image: string): string => {
-    const version = /:v(\d+\.\d+\.\d+)(?:-[a-z0-9.]+)?$/i.exec(image)?.[1]
+    const version = /:v(\d+\.\d+\.\d+)(?:-[a-z0-9.]+)?(?:@sha256:[0-9a-f]{64})?$/i.exec(image)?.[1]
     if (version === undefined) throw new Refusal("UAT_IMAGE_UNVERSIONED", `${image} does not name a Playwright version in its tag (expected <repo>:v<x.y.z>-<distro>)`)
     return version
 }

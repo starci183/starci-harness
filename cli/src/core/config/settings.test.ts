@@ -8,7 +8,7 @@ import { parse } from "yaml"
 import { getSetting, listSettings, setSetting } from "./settings.js"
 import { readHeavyRules } from "./runtime-config.js"
 import { loadSlotRules } from "../resources/slots.js"
-import { locateInfra } from "./ops.js"
+import { locateInfra } from "./infra.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
 
 void test("config reads shipped settings, writes sparse private overrides and rejects invalid changes atomically", () => {
@@ -59,8 +59,8 @@ void test("a setting of a file of the tree or of telegram.yaml is read from the 
     process.env.STARCI_LOCAL_ROOT = root
     try {
         const tree = dirname(locateInfra())
-        const files = listSettings(["host", "vps", "checks", "uat", "hotfix", "telegram"], tree).map((row) => row.file.replaceAll("\\", "/"))
-        for (const owner of ["infra/host/services.yaml", "infra/vps/policy.yaml", "ops/checks.yaml", "ops/uat.yaml", "ops/hotfix.yaml", ".config/telegram.yaml"]) assert.ok(files.some((file) => file.endsWith(owner)), owner)
+        const files = listSettings(["host", "vps", "uat", "hotfix", "telegram"], tree).map((row) => row.file.replaceAll("\\", "/"))
+        for (const owner of ["infra/host/services.yaml", "infra/vps/policy.yaml", "contexts/checks/uat.yaml", "contexts/authority/hotfix.yaml", ".config/telegram.yaml"]) assert.ok(files.some((file) => file.endsWith(owner)), owner)
         assert.equal(getSetting("telegram.pollSeconds", tree).source, "core")
         const written = setSetting("telegram.pollSeconds", 7, tree)
         assert.ok(written.file.startsWith(root))

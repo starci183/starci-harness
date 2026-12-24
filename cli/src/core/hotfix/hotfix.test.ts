@@ -101,7 +101,7 @@ const land = (world: World, deps: HotfixDeps, extra: { readonly healthUrl?: stri
 
 const refusedWith = (code: string, text = "") => (error: unknown): boolean => error instanceof Error && "code" in error && error.code === code && error.message.includes(text)
 
-void test("ops/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
+void test("contexts/authority/hotfix.yaml holds the owner's limits: 5 files and 200 changed lines", () => {
     const rules = loadHotfixRules()
     assert.equal(rules.maxFiles, 5)
     assert.equal(rules.maxLines, 200)

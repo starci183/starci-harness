@@ -154,7 +154,7 @@ Where an app's secrets are sealed, who may open them and what CI holds. The unit
   environment's `.gitignore` still ignores everything under `secrets/` except its sealed members, so a mistaken decrypt cannot be
   committed.
 - **Never printed.** No agent opens, decrypts, echoes or logs a secret; a member is judged by its name
-  ([contexts/harness/rules.md](../harness/rules.md) hard rule 1, `neverRead` in [policy/security.yaml](../../policy/security.yaml)).
+  ([contexts/harness/rules.md](../harness/rules.md) hard rule 1, `neverRead` in [checks/security.yaml](../checks/security.yaml)).
   Logs keep tokens, prompts and decrypted values out.
 - **Dev values are created once, by the owner's yes.** `starci app secret init --env <dev env> [--execute]` creates the dev-only values the
   environment's `local.custody` declares (hex, base64, password, uuid, RSA or EC key pairs), seals them like any member, declares their keys and

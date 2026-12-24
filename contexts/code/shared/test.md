@@ -15,7 +15,7 @@ Automated checks can catch a broken transformation or invalid layout before revi
 screen and interactions that those checks cannot observe.
 
 R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. The standalone `fe` profile in
-[policy/quality.yaml](../../../policy/quality.yaml) keeps typechecking and lint in the runtime tier and build and Sonar in CI.
+[contexts/checks/quality.yaml](../../checks/quality.yaml) keeps typechecking and lint in the runtime tier and build and Sonar in CI.
 The `be` and combined `app` profiles keep the back-end unit gate.
 
 ## SHARED-TEST-2 An author tests what it changed and runs only those tests
