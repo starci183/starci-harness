@@ -8,7 +8,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
  * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height 40 (`--starci-core-field-min-height`), wherever
  * it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a phone. There is no smaller Button, IconButton or field. Since
  * @starci/grammar 0.64.49 the deprecated `size="sm"` renders exactly as the default; this rule asks the call site to drop it, so no new small
- * control is written. The rendered half is the DNA law DNA-COMMON-ONE-CONTROL-SIZE.
+ * control is written. The truth is contexts/grammar/token/size.yaml.
  *
  * WHAT IT READS. A Grammar `Button`, `IconButton`, `Input`, `Select`, `ComboBox`, `SearchField` or `NumberField` in product source with a literal
  * `size` of `sm` or `xs` (message `small`). The fix removes the attribute (the default is the one size).

@@ -154,7 +154,7 @@ const transportUses = (context: AnyContext): TransportUse[] => {
   return uses
 }
 
-// -- FE-TRANSPORT-1 --------------------------------------------------------------------------------
+// -- contexts/code/fe/imports/vendor-owner.yaml ----------------------------------------------------
 
 /** The HTTP methods of the REST client whose first argument is the request path. */
 /**
@@ -226,7 +226,7 @@ export const fetchOnlyInApiClient = defineRule({
   },
 })
 
-// -- FE-TRANSPORT-2 --------------------------------------------------------------------------------
+// -- contexts/code/fe/transport/graphql-operation.yaml ---------------------------------------------
 
 /** Read writes in order. Forwarded options may carry a signal until a later explicit value overrides it. */
 const signalWrite = (context: AnyContext, input: Node, seen = new Set<Node>()): boolean | undefined => {
@@ -279,8 +279,6 @@ export const clientFetchHasSignal = defineRule({
  */
 const isTransportFile = (context: AnyContext): boolean => isApiLayer(context) && !hfsOf(context).relative(context.filename).split("/").includes("__generated__")
 
-// -- FE-TRANSPORT-3 --------------------------------------------------------------------------------
-
 /** No module-level mutable state in the API layer: a token or locale in a `let` leaks across requests. */
 export const noSharedTransportState = defineRule({
   meta: {
@@ -306,7 +304,7 @@ export const noSharedTransportState = defineRule({
   },
 })
 
-// -- FE-TRANSPORT-4 --------------------------------------------------------------------------------
+// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
 
 /** Removes the wrappers that do not change what an expression is. */
 const unwrap = (node: Node | null | undefined): Node | null | undefined => {
@@ -531,7 +529,7 @@ export const clientMapsAuthToRefused = defineRule({
   },
 })
 
-// -- FE-STATUS-1 -----------------------------------------------------------------------------------
+// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
 
 /** The object of `x.ok`, else null. */
 const okSubject = (node: Node | null | undefined): TSESTree.Expression | null => {
@@ -644,7 +642,7 @@ export const noFailureCollapse = defineRule({
   },
 })
 
-// -- FE-WIRE-1 -------------------------------------------------------------------------------------
+// -- contexts/code/fe/transport/wire-types.yaml ----------------------------------------------------
 
 /** The operand under an `await` or a non-null assertion. */
 const awaitedOperand = (node: TSESTree.AwaitExpression | TSESTree.TSNonNullExpression): Node =>
@@ -754,7 +752,7 @@ export const noHandTypedWire = defineRule({
   },
 })
 
-// -- TRANSPORT-7 -----------------------------------------------------------------------------------
+// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
 
 /** The kinds of `Outcome<T>` (HFS section 6.2): a reader is owed a screen for each. */
 const OUTCOME_KINDS = ["ok", "refused", "invalid", "not-found", "unavailable"]
@@ -784,7 +782,7 @@ export const outcomeKindsExhaustive = defineRule({
   },
 })
 
-// -- FE-OUTCOME-1 ---------------------------------------------------------------------------------
+// -- contexts/code/fe/error/outcome.yaml -----------------------------------------------------------
 
 /** The `kind` values of an Outcome failure (HFS section 6.2, plus the session-accepted-but-denied `forbidden`): a `kind` union that carries one is a result union. */
 const RESULT_KINDS = new Set<unknown>([...OUTCOME_KINDS, "forbidden"])

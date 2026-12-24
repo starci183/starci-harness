@@ -180,7 +180,7 @@ const keyName = (property: TSESTree.Property): string | null => {
   return null
 }
 
-// -- COPY-1 ----------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/lower-tier.yaml -----------------------------------------------------
 
 /** A component below a block never resolves a word. */
 export const noCopyResolutionBelowBlock = defineRule({
@@ -205,7 +205,7 @@ export const noCopyResolutionBelowBlock = defineRule({
   },
 })
 
-// -- COPY-2 ----------------------------------------------------------------------------------------
+// -- contexts/code/fe/i18n/no-source-text.yaml -----------------------------------------------------
 
 /** No literal copy at any tier, in any language, and no pragma to allow one. */
 export const noHardcodedCopy = defineRule({

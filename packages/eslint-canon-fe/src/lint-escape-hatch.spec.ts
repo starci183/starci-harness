@@ -24,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("LINT-ESCAPE-1: product source cannot change its own lint policy", () => {
+test("contexts/code/shared/loosening/no-suppression.yaml: product source cannot change its own lint policy", () => {
   assert.doesNotThrow(() => {
   tester.run("no-inline-lint-config", noInlineLintConfig, {
     valid: [
@@ -104,7 +104,7 @@ test("the fence also reports a disable directive that suppresses nothing", () =>
   assert.deepEqual(linterOptions, { noInlineConfig: true, reportUnusedDisableDirectives: "error" })
 })
 
-test("LINT-ESCAPE-2: the directive cannot silence its own guard", () => {
+test("contexts/code/shared/loosening/no-suppression.yaml: the directive cannot silence its own guard", () => {
   const linter = new Linter({ configType: "flat" })
   const messages = linter.verify(
     "/* eslint-disable starci-fe/no-inline-lint-config */\nconst value = 1",

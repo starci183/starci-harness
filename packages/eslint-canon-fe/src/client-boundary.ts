@@ -97,7 +97,7 @@ export const useClientOnlyAtBoundary = defineRule({
   },
 })
 
-// -- FE-CLIENT-2 -----------------------------------------------------------------------------------
+// -- contexts/code/fe/boundaries/client-files.yaml -------------------------------------------------
 
 /** Node built-ins a browser bundle cannot carry. */
 const NODE_BUILTINS = /^(?:node:.+|fs|fs\/promises|path|os|net|tls|http|https|http2|child_process|cluster|crypto|stream|zlib|dns|worker_threads)$/
@@ -140,7 +140,7 @@ export const clientNoServerImport = defineRule({
   },
 })
 
-// -- FE-CLIENT-2b ----------------------------------------------------------------------------------
+// -- contexts/code/fe/boundaries/client-files.yaml -------------------------------------------------
 
 
 /** True when a statement is `import "server-only"`: an import with no bindings from the marker package. */
@@ -236,7 +236,7 @@ export const serverModuleMarksServerOnly = defineRule({
   },
 })
 
-// -- FE-CLIENT-2c (R243 FE_SERVER_ACTION_FORBIDDEN) ------------------------------------------------
+// -- contexts/code/fe/architecture/no-api.yaml (R243 FE_SERVER_ACTION_FORBIDDEN) -------------------
 
 /**
  * The front end serves no API: no `"use server"` directive, at the top of a module or as the first statement of a function.
@@ -272,7 +272,7 @@ export const noServerAction = defineRule({
   },
 })
 
-// -- FE-CLIENT-3 -----------------------------------------------------------------------------------
+// -- contexts/code/fe/data/browser-storage.yaml ----------------------------------------------------
 
 /** Web storage exists only in the browser and only under `modules/`, which guards it. */
 const STORAGE = new Set(["localStorage", "sessionStorage"])
@@ -312,7 +312,7 @@ export const webStorageOnlyInModules = defineRule({
   },
 })
 
-// -- FE-CLIENT-4 -----------------------------------------------------------------------------------
+// -- contexts/hfs/rule/fe/R55.yaml -----------------------------------------------------------------
 
 /** Raw HTML is set only on a `<script>`, where the framework has no other way to inline JSON-LD or the theme bootstrap. */
 export const noDangerousHtml = defineRule({
@@ -337,7 +337,7 @@ export const noDangerousHtml = defineRule({
   },
 })
 
-// -- FE-CLIENT-5 (R107 FE_COOKIE_ATTRIBUTES) -------------------------------------------------------
+// -- contexts/code/fe/boundaries/cookie.yaml (R107 FE_COOKIE_ATTRIBUTES) ---------------------------
 
 /** Forward-slash file name of a declaration, and the package a `node_modules/<pkg>/` (or `@scope/<pkg>`) file belongs to. */
 const packageOfDeclaration = (declaration: ts.Node): string | null => {

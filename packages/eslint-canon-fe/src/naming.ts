@@ -1,12 +1,12 @@
 /**
- * The rules that hold `naming.md`.
+ * The rules that hold `contexts/code/fe/naming/` and `contexts/code/shared/naming/`.
  *
  * Two spellings, both of which work, which is exactly why they are rules: nothing corrects the
  * second one, so a file written on a Tuesday reads differently from its neighbour and every diff
  * afterwards carries noise that has nothing to do with the change.
  *
- * Neither rule can see intent, and both are deliberately narrow because of it. NAMING-1 fires on
- * shape alone - a module-level `function` - which is exact. NAMING-2 fires on the `handle` prefix
+ * Neither rule can see intent, and both are deliberately narrow because of it. `prefer-arrow-export` fires on
+ * shape alone - a module-level `function` - which is exact. `handler-on-prefix` fires on the `handle` prefix
  * alone, which catches the rename-at-the-boundary case and nothing else; a name that merely
  * describes an action is not its business.
  */
@@ -35,7 +35,7 @@ const overloadNameOf = (statement: TSESTree.ProgramStatement): string | null => 
 const isAssertsPredicate = (node: TSESTree.FunctionDeclaration): boolean =>
   node.returnType?.typeAnnotation.type === "TSTypePredicate" && node.returnType.typeAnnotation.asserts === true
 
-// -- NAMING-1 --------------------------------------------------------------------------------------
+// -- contexts/code/shared/naming/arrow-functions.yaml ----------------------------------------------
 
 /** A module-level function is an arrow const, so nothing exists before the line that declares it. */
 export const preferArrowExport = defineRule({
@@ -72,7 +72,7 @@ export const preferArrowExport = defineRule({
   },
 })
 
-// -- NAMING-2 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/naming/contract-parts.yaml ---------------------------------------------------
 
 /** Something a reader triggers is named `onX`, so the name survives being passed. */
 export const handlerOnPrefix = defineRule({

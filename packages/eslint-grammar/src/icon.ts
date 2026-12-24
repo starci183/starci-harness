@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { FunctionNode, Node, ReaderContext, SourceView } from "./lib/types.ts"
 /**
- * The rules that hold `icon.md`.
+ * The rules that hold `contexts/code/fe/ui/glyphs.yaml`.
  *
  * Both exist because of the same escape, found by hand rather than by a gate: one leaf imported a
  * caret straight from the glyph library, at a size off both steps and a cut outside the two the
@@ -80,7 +80,7 @@ const isGlyphImport = (source: unknown): boolean => {
     (isExternalPackage && GLYPH_PACKAGE_NAME.test(value))
 }
 
-// -- ICON-6 ----------------------------------------------------------------------------------------
+// -- contexts/code/fe/ui/glyphs.yaml ---------------------------------------------------------------
 
 /** A glyph library is named in one file, and a caller asks for a MEANING instead. */
 export const noVendorIconOutsideIconLeaf: Rule.RuleModule = defineRule({
@@ -105,7 +105,7 @@ export const noVendorIconOutsideIconLeaf: Rule.RuleModule = defineRule({
   },
 })
 
-// -- ICON-7 ----------------------------------------------------------------------------------------
+// -- contexts/grammar/rule/icon/icon.set.yaml ------------------------------------------------------
 
 /**
  * The icon leaf owns the map, but that ownership does not license a second glyph vocabulary: every glyph comes from the
@@ -135,7 +135,7 @@ export const heroiconsIsTheGlyphVendor: Rule.RuleModule = defineRule({
   },
 })
 
-// -- ICON-1 (call site) ----------------------------------------------------------------------------
+// -- contexts/grammar/rule/icon/icon.size.yaml (call site) -----------------------------------------
 
 /** A size utility on the class of a glyph: `size-5`, `w-4`, `h-6`, `min-w-4`. */
 const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/

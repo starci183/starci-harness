@@ -94,7 +94,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
                 data-loading="true"
                 aria-hidden
                 // Fluid width matches contexts/ui/structure/width/region-size.yaml. The resting bar's 0.5rem height is a fixed
-                // height, which measure.md excludes from its catalog on purpose, so it stays unclaimed.
+                // height.
                 className={SKELETON_CLASS_NAME}
             />
         )
@@ -113,7 +113,7 @@ const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = 
             ref={custom.ref as never}
             {...custom.attrs}
             size="sm"
-            // Fluid width matches contexts/ui/structure/width/region-size.yaml in measure.md `## Scale`/catalog.
+            // Fluid width matches contexts/ui/structure/width/region-size.yaml.
             className="starci-core-progress"
         >
             <ProgressBar.Track>

@@ -15,7 +15,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("TYPE-1: no raw font utility or inline font style", () => {
+test("contexts/ui/structure/type/rank.yaml: no raw font utility or inline font style", () => {
   assert.doesNotThrow(() => {
     tester.run("no-raw-font", noRawFont, {
       valid: [

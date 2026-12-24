@@ -22,7 +22,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("TOKEN-3: a fractional step is off the ladder, wherever it is written", () => {
+test("a fractional step is off the ladder, wherever it is written", () => {
   tester.run("no-fractional-step", noFractionalStep, {
     valid: [
       // a file under a src folder that no product slot owns is not judged (the machine's HFS_SLOT_UNDECLARED covers it)
@@ -77,7 +77,7 @@ const themedTester = new RuleTester({
   settings: { starci: { hfs: hfsFromDeclaration(appDeclaration("fe", FE_DECLARATION), THEMED) } },
 })
 
-test("TOKEN-9: a class naming a theme token is dead unless the theme defines it", () => {
+test("a class naming a theme token is dead unless the theme defines it", () => {
   themedTester.run("no-unresolved-token-class", noUnresolvedTokenClass, {
     valid: [
       // The token exists, so the class means what it says.

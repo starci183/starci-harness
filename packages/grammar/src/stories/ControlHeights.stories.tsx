@@ -54,7 +54,7 @@ export const OneRowAllAtForty: Story = {
     ),
 }
 
-/** No smaller step (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): a control nested in an item stays 40; `lg` (48px) is only the landing hero call to action. */
+/** No smaller step (0.64.49, contexts/grammar/token/size.yaml): a control nested in an item stays 40; `lg` (48px) is only the landing hero call to action. */
 export const NestedAndHeroSteps: Story = {
     render: () => (
         <Matrix>

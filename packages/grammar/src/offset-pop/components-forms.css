@@ -35,7 +35,7 @@
             border-color var(--offset-pop-transition);
     }
 
-    /* The ink outline is 2px, so on the phone (HeroUI's 16px input text) the vendor's padding and line made the Input 44px; the box is exactly the field step, as every other field box (DNA-COMMON-FIELD-MD). */
+    /* The ink outline is 2px, so on the phone (HeroUI's 16px input text) the vendor's padding and line made the Input 44px; the box is exactly the field step, as every other field box (contexts/grammar/token/size.yaml). */
 
     /* The same for the Select trigger (the field appearance, not the pill or the compact one) and the ComboBox group: at 16px text and a 2px outline they grew to 44px on the phone. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"]:not([data-grammar-select-appearance="compact"], [data-grammar-select-appearance="pill"]) .starci-core-select-trigger,

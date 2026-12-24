@@ -16,7 +16,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("FORMAT-1: numbers, money and dates go through the next-intl formatter", () => {
+test("contexts/code/fe/i18n/formatting.yaml: numbers, money and dates go through the next-intl formatter", () => {
   assert.doesNotThrow(() => {
   tester.run("use-intl-formatter", useIntlFormatter, {
     valid: [

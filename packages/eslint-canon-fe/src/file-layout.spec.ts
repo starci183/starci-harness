@@ -35,7 +35,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("FILE-2: a surface folder holds its two halves and their twins", () => {
+test("contexts/code/fe/folder/unit-files.yaml: a surface folder holds its two halves and their twins", () => {
   assert.doesNotThrow(() => {
   tester.run("surface-folder-two-files-only", surfaceFolderTwoFilesOnly, {
     valid: [
@@ -61,7 +61,7 @@ test("FILE-2: a surface folder holds its two halves and their twins", () => {
   })
 })
 
-test("FILE-6: the routing tree holds route files and nothing else", () => {
+test("contexts/code/fe/folder/tier-folders.yaml: the routing tree holds route files and nothing else", () => {
   assert.doesNotThrow(() => {
   const A = "apps/web/src/app"
   const L = `${A}/[locale]`
@@ -114,7 +114,7 @@ test("FILE-6: the routing tree holds route files and nothing else", () => {
   })
 })
 
-test("FILE-3: a helper folder under components has a real home elsewhere", () => {
+test("contexts/code/fe/folder/unit-files.yaml: a helper folder under components has a real home elsewhere", () => {
   assert.doesNotThrow(() => {
   tester.run("no-helper-folder-in-components", noHelperFolderInComponents, {
     valid: [
@@ -139,7 +139,7 @@ test("FILE-3: a helper folder under components has a real home elsewhere", () =>
   })
 })
 
-test("FILE-1: the path predicts the name", () => {
+test("contexts/code/fe/folder/unit-files.yaml: the path predicts the name", () => {
   assert.doesNotThrow(() => {
   tester.run("export-matches-folder", exportMatchesFolder, {
     valid: [
@@ -165,7 +165,7 @@ test("FILE-1: the path predicts the name", () => {
   })
 })
 
-test("FILE-4: a family is exported as members, not as one object", () => {
+test("contexts/code/fe/naming/unit-exports.yaml: a family is exported as members, not as one object", () => {
   assert.doesNotThrow(() => {
   tester.run("no-runtime-namespace", noRuntimeNamespace, {
     valid: [
@@ -185,10 +185,10 @@ test("FILE-4: a family is exported as members, not as one object", () => {
 })
 
 /**
- * FILE-5: which side of the feature line a layer sits on comes from the slots (`fe.package.ui` kinds against the
+ * contexts/code/fe/folder/package-draws.yaml: which side of the feature line a layer sits on comes from the slots (`fe.package.ui` kinds against the
  * component and feature layers), and an app holds the shared layers only when the repository declares the UI package.
  */
-test("FILE-5: each tier sits on its own side of the feature line", () => {
+test("contexts/code/fe/folder/package-draws.yaml: each tier sits on its own side of the feature line", () => {
   assert.doesNotThrow(() => {
   tester.run("monorepo-tier-belongs-to-its-side", monorepoTierBelongsToItsSide, {
     valid: [
@@ -233,7 +233,7 @@ test("FILE-5: each tier sits on its own side of the feature line", () => {
   })
 })
 
-test("FILE-7: the source marker and owning tier agree", () => {
+test("contexts/hfs/rule/fe/R91.yaml: the source marker and owning tier agree", () => {
   assert.doesNotThrow(() => {
   tester.run("source-tier-marker-matches-folder", sourceTierMarkerMatchesFolder, {
     valid: [
@@ -255,7 +255,7 @@ test("FILE-7: the source marker and owning tier agree", () => {
   })
 })
 
-test("FILE-9: a route slot default-exports a component named after the slot", () => {
+test("contexts/code/fe/naming/unit-exports.yaml: a route slot default-exports a component named after the slot", () => {
   assert.doesNotThrow(() => {
   const app = "apps/web/src/app"
   tester.run("route-slot-fixed-name", routeSlotFixedName, {

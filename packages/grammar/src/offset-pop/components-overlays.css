@@ -49,7 +49,7 @@
     /* Side and bottom sheets throw their hard shadow away from the edge they slide from. */
 
     /* ---------------------------------------------------------------- pink decision accent */
-    /* A banner's buttons are never pink: they take the banner's tint, as in Common (0.55.1, DNA-COMMON-ALERT-ACTION-IN-TONE). */
+    /* A banner's buttons are never pink: they take the banner's tint, as in Common (0.55.1, contexts/ui/use/button/tone.yaml). */
     /* @grammar-owner: Button */
 
     /* A negative confirm is Common's danger Button. */

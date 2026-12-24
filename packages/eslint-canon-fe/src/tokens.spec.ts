@@ -15,7 +15,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("TOKEN-4: an arbitrary value escapes the vocabulary even when it matches it", () => {
+test("an arbitrary value escapes the vocabulary even when it matches it", () => {
   assert.doesNotThrow(() => tester.run("no-arbitrary-value", noArbitraryValue, {
     valid: [
       { filename: LEAF, code: "const C = \"gap-4 p-6 text-muted\"" },

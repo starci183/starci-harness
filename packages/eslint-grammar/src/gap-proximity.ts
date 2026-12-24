@@ -172,7 +172,7 @@ export const gapProximity: Rule.RuleModule = defineRule({
         if (parent.name === 'Grid kind="main-rail"' || child.name === 'Grid kind="main-rail"') return
         // A field stack (fields 24 apart) is the Field rule's own rhythm inside a Form or a Fieldset.
         if (child.name === "Stack" && child.role === "section" && (containerName === "Form" || containerName === "Fieldset") && holdsOnlyFields(context, element)) return
-        // A form on a page is a Section and a Form (card.md): the Section's gap is head to body, the Form's is field to field.
+        // A form on a page is a Section and a Form (contexts/grammar/rule/choose/form.in-section.yaml): the Section's gap is head to body, the Form's is field to field.
         if (containerName === "Section" && (child.name === "Form" || child.name === "Fieldset")) return
         const target = below(parent.role)
         const advice = target === null

@@ -1,5 +1,5 @@
 /**
- * The rules that hold `file-layout.md`.
+ * The rules that hold `contexts/code/fe/folder/`.
  *
  * Four rules locking the same habit: stuffing a cluster into the folder of one screen. It always
  * starts harmlessly - "only this page uses it" - and ends as a page folder holding four components,
@@ -70,7 +70,7 @@ const surfaceFolder = (context: AnyContext): SurfaceFolder | null => {
 const belongsInSurfaceFolder = (context: AnyContext, folder: SurfaceFolder): boolean =>
   !folder.rest.includes("/") && roleOfFile(context) !== null
 
-// -- FILE-2 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/unit-files.yaml -------------------------------------------------------
 
 /** A page, layout or overlay folder holds its two halves and its colocated class-name module. */
 export const surfaceFolderTwoFilesOnly = defineRule({
@@ -94,7 +94,7 @@ export const surfaceFolderTwoFilesOnly = defineRule({
   },
 })
 
-// -- FILE-3 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/unit-files.yaml -------------------------------------------------------
 
 /** What is not component code does not live in the component tree. */
 export const noHelperFolderInComponents = defineRule({
@@ -122,7 +122,7 @@ export const noHelperFolderInComponents = defineRule({
   },
 })
 
-// -- FILE-1 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/unit-files.yaml -------------------------------------------------------
 
 /** A PascalCase folder exports a family whose name belongs to the folder. */
 export const exportMatchesFolder = defineRule({
@@ -161,7 +161,7 @@ export const exportMatchesFolder = defineRule({
   },
 })
 
-// -- FILE-4 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/naming/unit-exports.yaml -----------------------------------------------------
 
 /** Members that make an object literal look like a component family rather than data. */
 const looksLikeComponentMember = (name: string): boolean => /^[A-Z]/.test(String(name))
@@ -198,7 +198,7 @@ export const noRuntimeNamespace = defineRule({
   },
 })
 
-// -- FILE-5 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/package-draws.yaml ----------------------------------------------------
 
 /**
  * Whether the repository declares the shared UI package (slot `fe.package.ui` is opt-in): the classification of a file
@@ -270,7 +270,7 @@ export const monorepoTierBelongsToItsSide = defineRule({
   },
 })
 
-// -- FILE-6 --------------------------------------------------------------------------------------
+// -- contexts/code/fe/folder/tier-folders.yaml -----------------------------------------------------
 
 /**
  * A file under `app/` names which page renders at which URL, and does nothing else.
@@ -288,7 +288,7 @@ export const monorepoTierBelongsToItsSide = defineRule({
  * groups it with its siblings - `components/pages/<Name>/`, where the next author looks for it.
  *
  * The cost is stated where it bites: a route file that draws inside `page.tsx` still passes. That is
- * FILE-2's `component.tsx` split to catch, and no path rule can see it.
+ * `surface-folder-two-files-only`'s to catch, and no path rule can see it.
  */
 export const routeTreeHoldsRoutesOnly = defineRule({
   meta: {

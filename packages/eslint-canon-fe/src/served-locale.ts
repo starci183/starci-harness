@@ -15,7 +15,7 @@
  * WHAT THEY CANNOT HOLD, stated rather than implied. Neither rule can tell whether the value the link
  * computes is CORRECT - whether it reads the address, the cookie or a constant - because that is
  * inside a function these rules only see the name of. A link that attaches `Accept-Language: "en"`
- * unconditionally satisfies both and is wrong. That case is a review question and LOCALE-2 is where
+ * unconditionally satisfies both and is wrong. That case is a review question and contexts/code/be/messages/locale.yaml is where
  * it is argued; pretending otherwise would be the rule claiming a guarantee it does not have.
  *
  * WHY THE FIRST RULE KEYS ON THE TERMINAL LINK RATHER THAN ON A FILE NAME. The clients folder (`modules/api/graphql/clients/`,

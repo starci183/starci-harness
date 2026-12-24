@@ -29,7 +29,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("NAME-2: a schema generation does not go in a name", () => {
+test("contexts/code/be/naming/method.yaml: a schema generation does not go in a name", () => {
   assert.doesNotThrow(() => {
       tester.run("no-version-in-name", noVersionInName, {
         valid: [

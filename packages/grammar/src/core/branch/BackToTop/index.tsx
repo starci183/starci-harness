@@ -18,7 +18,7 @@ export type BackToTopProps = NoChildren & {
 }
 
 /**
- * The box is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE, h-grammar-mobile-2: the old 44 box stood taller than every
+ * The box is the one control size, 40 (contexts/grammar/token/size.yaml, h-grammar-mobile-2: the old 44 box stood taller than every
  * other control on a phone). The svg's viewBox is the same 40, so one user unit is one css pixel.
  */
 const BOX = 40

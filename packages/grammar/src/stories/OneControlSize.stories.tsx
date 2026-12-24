@@ -9,7 +9,7 @@ import { BellGlyph, Matrix, SettingsGlyph, State, familyScope, noop } from "./fi
  * ONE CONTROL SIZE (0.64.49: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
  * thế, k có button nhỏ hơn"). Every control stands at the field height, 40, side by side: the fields, every Select appearance, the three Button looks,
  * the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
- * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story and the law DNA-COMMON-ONE-CONTROL-SIZE.
+ * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story; the truth is contexts/grammar/token/size.yaml.
  */
 const meta: Meta = { title: "Leaves/One control size" }
 export default meta

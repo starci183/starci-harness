@@ -1,5 +1,5 @@
 /**
- * The rule that holds `the-split.md`.
+ * The rule that holds `contexts/code/fe/function/split-unit.yaml`.
  *
  * ONE RULE, AND IT WATCHES ONE HALF. The drawing half's purity is checkable: a file that fetches,
  * reads a store or resolves a word is visible in what it calls. The connected half's discipline is
@@ -38,7 +38,7 @@ const connectedBlock = (context: AnyContext): string | null => {
 const REACHES_FOR_THE_WORLD =
   /^(?:useSWR|useSWRMutation|useSWRConfig|use[A-Za-z0-9]*Swr|useQuery|useLazyQuery|useMutation|useSubscription|useApolloClient|useForm|useFormContext|useController|useWatch|use[A-Za-z0-9]*Form|useAppSelector|useAppDispatch|useSelector|useDispatch|use[A-Za-z0-9]*Store|use[A-Za-z0-9]*SocketIo|use[A-Za-z0-9]*WithToast|useTranslations|useLocale|useFormatter|query[A-Z][A-Za-z0-9]*|mutation[A-Z][A-Za-z0-9]*)$/
 
-// -- SPLIT-1 ---------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/split-unit.yaml -----------------------------------------------------
 
 /** The drawing half receives everything and asks for nothing. */
 export const presentationalPurity = defineRule({
@@ -70,7 +70,7 @@ export const presentationalPurity = defineRule({
   },
 })
 
-// -- SPLIT-5 ---------------------------------------------------------------------------------------
+// -- contexts/code/fe/function/connected-half.yaml -------------------------------------------------
 
 /** A connected block delegates every render path to its exact pure twin. */
 export const connectedBlockHasPresentationalTwin = defineRule({

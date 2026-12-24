@@ -154,7 +154,7 @@ test("R83: persistence never arrives as a repository", () => {
   })
 })
 
-test("DATA-3: an entity names its table", () => {
+test("contexts/code/be/persistence/entity.yaml: an entity names its table", () => {
   assert.doesNotThrow(() => {
       tester.run("require-entity-table-name", requireEntityTableName, {
           valid: [
@@ -206,7 +206,7 @@ test("R83: everything inside a transaction receives the transactional manager", 
   })
 })
 
-test("DATA-5: a relation carries no eager: true", () => {
+test("contexts/code/be/persistence/entity.yaml: a relation carries no eager: true", () => {
   assert.doesNotThrow(() => {
       tester.run("no-eager-relation", noEagerRelation, {
           valid: [

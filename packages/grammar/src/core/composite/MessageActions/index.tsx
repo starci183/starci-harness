@@ -53,7 +53,7 @@ export type MessageActionsProps = NoChildren & {
 /** What `MessageBubble messageActions` takes: everything but the side, which the bubble knows. */
 export type MessageActionsConfig = Omit<MessageActionsProps, "side" | "isVisible">
 
-/** The one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49): the vendor `md` box, held at 40 by the sheet. */
+/** The one control size (40, contexts/grammar/token/size.yaml, 0.64.49): the vendor `md` box, held at 40 by the sheet. */
 const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
 
 /**

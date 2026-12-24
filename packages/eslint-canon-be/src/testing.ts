@@ -72,7 +72,7 @@ const matcherOf = (expectCall: Node) => {
 }
 
 
-// -- TESTING-6 -------------------------------------------------------------------------------------
+// -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
 
 /** A spec whose every assertion is about a call restates the source instead of testing it. */
 export const noCallOnlySpec: RuleModule = {
@@ -171,7 +171,7 @@ export const unitTestColocated: RuleModule = {
 }
 
 
-// -- TESTING-2 -------------------------------------------------------------------------------------
+// -- contexts/code/be/test/fake.yaml ---------------------------------------------------------------
 
 /** The typeorm types a flow reads persisted state through. */
 const STATE_TYPES = ["EntityManager", "DataSource", "QueryRunner"]
@@ -231,7 +231,7 @@ export const e2eAssertsPersistedState: RuleModule = {
 }
 
 
-// -- TESTING-9 -------------------------------------------------------------------------------------
+// -- contexts/code/be/test/place.yaml --------------------------------------------------------------
 
 /** Provider SDKs. Importing one into a flow test is a real model call by any other name. */
 const PROVIDER_PACKAGES = /^(?:@anthropic-ai\/|openai$|openai\/|ollama$|@google\/generative-ai|@google\/genai|@mistralai\/|cohere-ai)/
@@ -260,11 +260,6 @@ export const noModelCallInE2e: RuleModule = {
   },
 }
 
-
-// -- TESTING-1 (and E2E-1 in e2e-flow.md, the same requirement on the same file) -------------------
-
-
-// -- TESTING-7 -------------------------------------------------------------------------------------
 
 /** The rules this law contributes to the plugin. */
 
