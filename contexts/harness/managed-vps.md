@@ -55,7 +55,7 @@ that hosts it now in the same expression.
 
 ## Only the stacks it installs
 
-The harness cares only about the stacks it installs (owner 2026-12-12): whatever else is on the box (DirectAdmin, cPanel, Plesk, a
+The harness cares only about the stacks it installs: whatever else is on the box (DirectAdmin, cPanel, Plesk, a
 hand-built web server, the box's own firewall or Docker engine) is never a reason to refuse it; the harness finds a compatible way, as
 long as the domain comes out. `host up` deploys its services and runners beside it, `vps doctor` reports the panel and the other
 listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box in every step and adapts (infra/vps/policy.yaml
@@ -150,7 +150,7 @@ A fact this table does not cover: tell the owner what the scan says and what you
 script run by `starci vps exec <id> --script <file>`, dry run first and `--execute` with the owner's yes; if it is a step that will
 come again, propose the primitive (a lane) that replaces it.
 
-**`starci vps` is the only way to run anything on a server** (owner 2026-12-12). A primitive when one exists; otherwise the step is a
+**`starci vps` is the only way to run anything on a server**. A primitive when one exists; otherwise the step is a
 script file run by `starci vps exec <id> --script <file> [--timeout <s>]`: a dry run prints it with its sha256, `--execute` runs it as root
 (`sudo -n` when the sealed login is the ops user) over the sealed login, streams its output redacted, and appends one json line to
 `<runtime>/vps-exec.log`. Never raw ssh, never an ad-hoc script outside the harness; a custom script that repeats becomes a primitive in a lane.

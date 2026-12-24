@@ -3,7 +3,7 @@
 Contract: [Chip](../../grammars/contract.md#chip). Vendor: [Chip, Badge, Tag](../../vendor/heroui.md#chip).
 
 ## Job
-The words and the tone of a chip already say its state (owner 2026-12-22), so an app never adds a dot of its own before them. `isDot` marks the state as live; whether the family draws
+The words and the tone of a chip already say its state, so an app never adds a dot of its own before them. `isDot` marks the state as live; whether the family draws
 a dot for it is the family's ([core](../../grammars/core/look.md#chip-and-status), [offset-pop](../../grammars/offset-pop/look.md#chip-and-status)). A dot stands alone, as `StatusDot`, where there is no room for words.
 
 Different jobs share the pill shape, and a status may shrink to its dot:
@@ -20,7 +20,7 @@ Different jobs share the pill shape, and a status may shrink to its dot:
 Which component: [pick/state/chip.repeat](../pick/state/chip.repeat.yaml) `chip.choose.repeat` (a chip, plain words, a dot or nothing) and `chip.choose.role` (a pill the reader enters or adds). One value to choose is
 `select.choose.role`, a filter over a collection `tabs.choose.role`, a thing to say or ask next `button.choose.role:suggest`: none of them is ever a chip (R353 refuses a selection on `TagGroup`).
 
-A chip says one thing: how far this piece of work is (owner 2026-12-23: fewer chips, each with its meaning; running and done stay chips). The picture check `CHIP` reminds: more than one chip on a row,
+A chip says one thing: how far this piece of work is (fewer chips, each with its meaning; running and done stay chips). The picture check `CHIP` reminds: more than one chip on a row,
 the same word on every row, a chip that states no progress.
 
 - Never hide a chip by greying it: when a label should not be loud it is not a chip, so the code does not call one. Every chip that is drawn keeps its full colour.
@@ -71,7 +71,7 @@ A chip stands inline 8 from what it annotates. A chip keeps the vendor's padding
 `md` beside `md` controls, and its target meets the floor ([../scale.md](../scale.md)).
 
 ## States
-A run's states take one tone each (the owner's run-state table, 2026-11-30): running `info`, waiting for the reader `warning`, the agent asking the reader `pink` (the tone's own soft pair, the `ask` subject tile's), done `success`, error `danger`, pending, expired and stopped `neutral`. A badge has no hover or press. A badge, which carries its tone tint, takes the tone's soft foreground on it, and a status glyph with no tint behind it takes the tone itself (presentation "Tone"). Where the family draws the dot of a `Badge isDot`, it is the SAME colour as its words (owner 2026-12-02): the chip's soft foreground (hue-800, the soft tone rule) in every tone, never a brighter dot stop beside darker words; Grammar paints it from the chip's own foreground, so an app never colours it. A status with no text is a dot (`chip.choose.repeat:no room`), which
+A run's states take one tone each (the run-state table): running `info`, waiting for the reader `warning`, the agent asking the reader `pink` (the tone's own soft pair, the `ask` subject tile's), done `success`, error `danger`, pending, expired and stopped `neutral`. A badge has no hover or press. A badge, which carries its tone tint, takes the tone's soft foreground on it, and a status glyph with no tint behind it takes the tone itself (presentation "Tone"). Where the family draws the dot of a `Badge isDot`, it is the SAME colour as its words: the chip's soft foreground (hue-800, the soft tone rule) in every tone, never a brighter dot stop beside darker words; Grammar paints it from the chip's own foreground, so an app never colours it. A status with no text is a dot (`chip.choose.repeat:no room`), which
 shows its name in a tooltip on hover and focus; its echo stops under reduced motion.
 
 ## Owner split

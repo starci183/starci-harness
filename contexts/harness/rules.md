@@ -20,8 +20,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    thing shown and lasts while its scope stays; silence and a question grant none, and calling a skill grants no permission. When the app's or the
    harness's checks are green (the gate its role runs, then CI), releasing, publishing through CI and deploying (a
    `deploy.auto` environment deploys itself; a manual deploy by a listed `deploy.dispatch` actor) run without asking the owner
-   (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps; "ý là auto hết, push cũng auto, publish npm
-   cũng auto"). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
+   (a release must not stall while the owner sleeps). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
    (`.github/workflows/promote.yml`, `starci release promote`: `starci check --release`, the release record, `release push`'s
    judgements, main fast-forwarded), main's green `ci` publishes (publish.yml), and publish.yml brings main back into dev
    ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). An app's
@@ -38,13 +37,13 @@ These hold for every role and every task. A rule with a gate names it; the other
    customers ([managed-vps.md](managed-vps.md)), restoring data or rolling back over a data loss window
    ([contexts/project/cicd.md](../project/cicd.md)), and `release publish --execute` from a workstation (CI publishes;
    the workstation is only the fallback).
-6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by running the
-   built CLI against a scratch repository; a package keeps its own specs.
+6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by its
+   spec, and by a run of the built CLI against a scratch repository ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-1, CONTRIB-2).
 7. **Look the rule up; never quote it from memory.** Before an answer, a plan or a brief, and again after a context
    compaction, translate the request into English and look it up as [contexts/README.md](../README.md) "Looking a rule up"
    says (several phrasings through `starci contexts search --also`, the area's scope and index); open the hit's file and
    cite its rule id and path. A brief's "never", "must" or "wait for" carries that citation, and a subagent's brief tells
-   it to look up the same way. A rule found missed is recorded and closed as "When a rule was missed" says. The step is
+   it to look up the same way. A rule found missed is recorded and closed as [When a rule was missed](../update/harness/change-rule.md#when-a-rule-was-missed) says. The step is
    the agent's own, the same for every runtime (Claude, Codex, Devin): it lives in this file, which
    [AGENTS.md](../../AGENTS.md) links for every host, never in one runtime's hooks or settings. Held by review (the brief check of "Looking a
    rule up"); `starci contexts search --eval` measures that every recorded miss is found.

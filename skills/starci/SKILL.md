@@ -17,7 +17,7 @@ One code change, from an open lane to a removed worktree. What may be edited, la
 1. **Resolve** the harness checkout, its CLI and the repository of the change ([state](../../contexts/harness/state.md)).
 2. **Read** the row of the task in [contexts/README.md](../../contexts/README.md), then the repository's declarations and concepts
    ([rule 10](../../contexts/harness/rules.md#hard-rules)). A change of the harness also reads [CONTRIBUTING](../../CONTRIBUTING.md) CONTRIB-21; of the Grammar,
-   [its contributing page](../../contexts/grammars/contributing.md); of a package version an app takes,
+   [its update pages](../../contexts/update/grammar/README.md); of a package version an app takes,
    [packages](../../contexts/authority/packages.md); of the CLI, [its structure](../../contexts/harness/cli.md).
 3. **Open the lane.** `starci lane into` names the branch lanes land into. Then
    `git worktree add <lanes>/<lane> -b lane/<lane> origin/<that branch>`, `starci lane hooks` inside it, and the install

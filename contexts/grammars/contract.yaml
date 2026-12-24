@@ -87,7 +87,7 @@ buttonVariant:
 sizes:
   owner: common
   steps:
-    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size, owner 2026-12-02)
+    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size)
     lg: a landing hero call to action only
   increments: equal                               # reference 40 / 48 px, held at every breakpoint; no step below 40
   control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
@@ -1336,7 +1336,7 @@ mustKeep:
       law: "A Section with id sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
       measure: { kind: style, select: '[data-component="Section"][id]', checks: [{ metric: scroll-margin-top, op: ">", value: 0px }] }
       owner: contract roles.section
-    # The three type laws of nesting (owner 2026-11-28). The measures below hold a Section's lines against its title and every
+    # The three type laws of nesting. The measures below hold a Section's lines against its title and every
     # section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
     # measured on the live page by the app's lesson type probe (starci-next scripts/integration/lesson-type-probe.mts); the static
     # half is lint:starci-grammar/type-nesting. A figure (a value) and the site's display roles are no lines of copy and are exempt.
@@ -1606,7 +1606,7 @@ mustKeep:
       owner: ui/components/page-header.md; ui/presentation.md FONT-4
     - id: DNA-COMMON-PAGE-HEADER-SEPARATOR
       role: page
-      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content (owner 2026-12-11)."
+      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content."
       measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
       owner: ui/components/page-header.md
     # --- page

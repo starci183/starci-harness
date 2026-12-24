@@ -68,8 +68,8 @@ the release record):
    the GraphQL schema, i18n catalogs), migrations to types and integrations, schemas, catalogs and contexts a check reads,
    templates and configuration.
 4. **Commands:** the exact commands with their file or suite lists: the lint and typecheck of the reached files, the
-   tests related to the changed files, the named integration proofs, a CLI change run against a scratch repository
-   (CONTRIBUTING.md CONTRIB-1).
+   tests related to the changed files, the named integration proofs, the specs of a CLI change and its run against a
+   scratch repository (CONTRIBUTING.md CONTRIB-1).
 5. **Skipped, and why:** every check left out and the tier that covers it.
 
 Choose the cheapest command that covers the scope and run independent commands in parallel. Run the full set only when

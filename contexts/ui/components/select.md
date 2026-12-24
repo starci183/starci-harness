@@ -11,7 +11,7 @@ A grammar without `Select` and `ComboBox` says in its README what it picks with 
 
 Which component: [pick/choose/select.role](../pick/choose/select.role.yaml) `select.choose.role`.
 
-Two or three short options are laid out, not hidden behind a press (owner 2026-12-23).
+Two or three short options are laid out, not hidden behind a press.
 
 What a `RadioGroup` draws comes from what its options carry; the app never names a shape:
 

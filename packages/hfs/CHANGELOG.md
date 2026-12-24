@@ -9,6 +9,8 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up: none where the plan names only those.
 - Fixed: the machine registry of the harness home is found by what stays in a checkout (`cli/package.json`, `contexts/README.md`, `packages/`), no longer by `ops/checks.yaml` and `policy/quality.yaml`.
   App follow-up: raise the hfs pin, before the harness checkout loses `ops/` or `policy/`.
+- Changed: the findings for a canon pin and for a managed file that differs from its template name the harness page `contexts/update/app/take-version.md`. App follow-up: none.
+
 - Removed: `app sync`, `app shape migrate` and `app secret migrate`. No command converts an app to another form or writes its files from a template (HARNESS-CLI-10). `app check` shows what to edit: each managed-file finding carries `difference`, the diff from the file to its template, or the whole text of a file or block that is missing; it is printed whole, however many files differ. It now also reports a missing managed file and a deploy workflow no environment uses, which only `app sync` did. `app check --staged` compares the managed files, in the place of the hook's `app sync` line.
 - Changed: the UI audit brief cites `contexts/ui/README.md`, and the harness design skill is named `/design` in comments and rule texts.
 - Changed: `app secret split` takes one target for every key (`--group KEY=member` for each): it renames a member, merges it with `--into-existing`, or seals it again to its environment's rule. `app secret audit` prints the command.

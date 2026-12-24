@@ -21,6 +21,7 @@ name). [README.md](../README.md) is the overview and says how it works.
 | [grammars/](grammars/README.md) | how does a grammar draw it? Per grammar its choices (`pick.md`), its model pages (`layout.md`) and why it looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate |
 | [vendor/](vendor/README.md) | what does HeroUI ship, and what must a grammar keep? [parity.yaml](vendor/parity.yaml), [wrappers.yaml](vendor/wrappers.yaml) | grammar author; the parity gate |
 | [stack/](stack/README.md) | which library, at which version? [fe.yaml](stack/fe.yaml), [pins.yaml](stack/pins.yaml) | canon lint, pin gate, scaffolder |
+| [update/](update/README.md) | what do I read before I change the harness or the Grammar, or an app takes a new version? | whoever is about to change something |
 | [media/](media/film.md) | how is a film about a product made? | whoever films a demo |
 
 Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
@@ -44,11 +45,8 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | operate the harness, check a change or land a lane | [StarCi](../skills/starci/SKILL.md), then `starci explain <group>` for the verbs you call |
 | draw, build or change a screen (its first request) | [ui/think.md](ui/think.md) first, then the row "FE screen on a grammar" of "Reading order by task" |
 | audit a screen somebody else built | [ui/audit.md](ui/audit.md), before any rule |
-| edit the harness itself (`cli/`, `infra/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) (long: find the section with `starci contexts search` and open it with `starci contexts anchor <anchor>`, never the whole file), [checks/README.md](checks/README.md), and the header of the `infra/` file you change |
-| draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI [reading order](ui/README.md#reading-order) |
-| draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | [`/design`](../skills/design/SKILL.md), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI [reading order](ui/README.md#reading-order) |
-| draw a picture of a project (an illustration, a character, a page's art, a social image) | [project/brand.md](project/brand.md) PROJECT-BRAND-2 and PROJECT-BRAND-6, the app's `.starcistacks/brand/`, then `starci app draw`: the one way a picture is made |
-| author app code or UI | "Reading order by task" below and the files it routes you to (and [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22 before introducing any new general runtime capability); a change a user can see starts with its approved board section, or canvas page in an app without a board ([project/gallery.md](project/gallery.md) PROJECT-GALLERY-7); the app's own `hfs.json` and `.starcistacks/`, its `concepts/` before any design ([project/work.md](project/work.md) PROJECT-WORK-7) |
+| edit the harness itself, or take a new harness version into an app | [update/README.md](update/README.md) and the page it names for your moment, [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) (long: find the section with `starci contexts search` and open it with `starci contexts anchor <anchor>`, never the whole file), [checks/README.md](checks/README.md), and the header of the `infra/` file you change |
+| change the Grammar (a component, a prop, a look, a token, a story, its lint) | [update/grammar/README.md](update/grammar/README.md) and the one page it names, then [authority/packages.md](authority/packages.md) "Grammar edits are content only" |
 | install or repair a VPS (the harness stacks on a server, beside whatever else runs there) | `skills/install-vps/SKILL.md` (`/install-vps <id>`), then [harness/managed-vps.md](harness/managed-vps.md) "Install from one file" |
 | change a gate, a profile, a banned marker or the secret scan | [checks/README.md](checks/README.md) and the file it names; the code of the gate is under `cli/src/core/check/` |
 | write or change an app's docs site (`docs/<site>/`, Nextra or Docusaurus, Vietnamese and English) | [project/docs.md](project/docs.md) PROJECT-DOCS-1..6, then the sources each page documents (the app's packages and their READMEs, each command line's README and `--help`, `.starcistacks/concepts`) |
@@ -105,22 +103,4 @@ A feedback is absorbed by fixing its root cause, never by a check for that one c
 the rule and its order of preference, and CONTRIB-10 is the only way a check is added. Every rule therefore has exactly one place where a
 correction lands: its own section (ui, patterns), its contract role, or its threshold key.
 
-### When a rule was missed
-
-A miss is a brief, plan, answer or change that went against a rule the tree holds. Whoever finds it closes it in one loop,
-in the change that fixes the damage:
-
-1. **Record it** as a question of the search eval (`cli/src/core/contexts/search-eval.json`): the question the agent should
-   have asked, the anchors that answer it, and `miss` with the date, what happened, the causes and the anchors of the fix.
-   `starci contexts search --eval` scores every recorded miss with the rest and is red while an expected or fix anchor is
-   not in the index, so a miss stays measured after it is fixed.
-2. **Name its causes**: `not-looked-up` (no lookup ran, or a compaction dropped the step), `ranked-low` (the lookup ran and
-   the answer sat below the top 5), `not-in-core` (the initial reading lacked a rule it cannot act without),
-   `no-enforcer` (no check refused the mistake) or `brief-paraphrase` (a brief restated a rule from memory, wrongly).
-3. **Fix each cause where it lives.** `ranked-low`: rewrite the owning section so its heading and opening sentence carry the
-   words the question used, until the eval ranks it in the top 5 (CONTRIB-6); `not-in-core`: promote the rule into the
-   fixed core in AGENTS.md. For `no-enforcer`, ask
-   whether an existing general check should have caught it and widen that one; a new check only under CONTRIB-10, else the rule
-   stays held by review; `not-looked-up` and `brief-paraphrase`: the lookup steps and the
-   brief check of "Looking a rule up", or the brief that left them out. The record is the eval question; the fix is in
-   its owner, never a lessons note (CONTRIB-7).
+A rule that was missed is recorded and closed in one loop: [When a rule was missed](update/harness/change-rule.md#when-a-rule-was-missed).

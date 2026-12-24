@@ -106,7 +106,7 @@ What a command may do and call is [contexts/harness/cli.md](../contexts/harness/
   `STARCI_SEARCH_MODEL=off` builds BM25 only) for `contexts search`, which fuses BM25 and cosine, falls back to BM25
   when the model is absent, fuses the rankings of further phrasings given with `--also`, with no question judges the index (stale exits 1; `--execute`
   rebuilds it) and measures `--eval` on `core/contexts/search-eval.json`, whose questions carrying `miss` are the record of
-  the rules agents missed ([contexts/README.md](../contexts/README.md) "When a rule was missed").
+  the rules agents missed ([When a rule was missed](../contexts/update/harness/change-rule.md#when-a-rule-was-missed)).
 - **Host processes** run without a shell (`shared/exec.ts`; npm through the running Node), so no quoting breaks on
   Windows; git goes through `shared/git.ts`.
 
@@ -363,7 +363,8 @@ materialize a private install, or unlink the link itself and install that checko
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
 guard's (`core/dependencies/install-guard.ts`, contexts/harness/host.md "Dependencies through a link"), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
-`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`).
+`host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`). For a file edit it answers with the page
+of `contexts/update/` to read first (`shared/update-page.ts`).
 
 #### CI verdict and publication
 

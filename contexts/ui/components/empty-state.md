@@ -9,7 +9,7 @@ Tell the reader a region or a page has nothing yet (or could not load) and offer
 
 Which component: [pick/state/empty-state.cause](../pick/state/empty-state.cause.yaml) `empty-state.choose.cause`.
 
-**One page shows one kind of empty** (owner, 2026-12-23). When several parts of a page are empty, not ready or not read for one reason, they become ONE notice that says the reason once, with its one action, in the
+**One page shows one kind of empty**. When several parts of a page are empty, not ready or not read for one reason, they become ONE notice that says the reason once, with its one action, in the
 place of them all; never the same notice in each region. Two parts with two different reasons keep their own.
 
 **A failed read is drawn like an empty one**, never as an `Alert`: the same notice in the same place, with the icon of its reason and a retry when a retry is safe (FEEDBACK-2).
@@ -23,9 +23,9 @@ Choice `empty-state.choose.scope`: how large the state is, which decides its med
 | region | the state is inside a page: an empty Section, list or table that the reader can fill | `scope="region"` (the default), and its `media` is an `icon` | type: `illustration` is refused on a region |
 
 Why icons: a picture on every empty page is a picture the reader meets on every new screen, and each one has to be drawn, checked and kept in one style. The 404 and the 500 are the two pages with no
-content of their own to show, so only they carry art (owner, 2026-12-22).
+content of their own to show, so only they carry art.
 
-Choice `empty-state.choose.place`: where the notice stands (owner, 2026-12-23). The first row that applies wins.
+Choice `empty-state.choose.place`: where the notice stands. The first row that applies wins.
 
 | Row | When | Stands | Measure |
 | --- | --- | --- | --- |

@@ -87,7 +87,7 @@ the built-in tech logos of `techIcons` (exported from `@starci/grammar/core/ext/
 [identity-mark](identity-mark.md) "A product's logo", row technologies (simple-icons, CC0; `amazons3` is not shipped there; `database` marks any store without a logo, `service`
 any program without one). A logo stands in its own
 **logo chip** before the words (26px, the neutral tint, the mark 18px inside, `LogoChip`) and is hidden from a screen reader (the node's words name it). It is
-always **brand-coloured** (owner 2026-11-28: "logos render in their brand colours"): its brand's official hex (simple-icons' `hex`, `techIconColors`) on the plain chip while the two keep a
+always **brand-coloured**: its brand's official hex (simple-icons' `hex`, `techIconColors`) on the plain chip while the two keep a
 contrast of 2:1 (`LOGO_PLATE_BELOW`) in the theme in force, read from the page (`logoPaint` in `logoInk.ts`); under it (Express and Next.js black on a dark chip, React
 and JavaScript pale on a light one) the chip becomes the inverse plate and the logo keeps its hex. Only a hex that neither holds is drawn in the node's ink. The built-in set is simple-icons with its hex, not Iconify's `logos:` originals: one CC0 path per logo, no new dependency,
 and a contrast rule that keeps every mark legible in light and dark, where a multi-colour original often carries its own dark ink. `database` and `service`

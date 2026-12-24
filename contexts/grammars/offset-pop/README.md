@@ -1,8 +1,7 @@
 # offset-pop
 
 `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a
-hard edge under them), one pink for the decision, and motion that answers the finger. It is **another way of seeing, not Core repainted**
-(owner, 2026-12-22: "đổi cách nhìn nhé, đổi cả bố cục nếu cần. 1 component có thể nằm ở core nhma k ở offset và ngược lại"): it arranges, sizes
+hard edge under them), one pink for the decision, and motion that answers the finger. It is **another way of seeing, not Core repainted**: it arranges, sizes
 and moves its own way inside its scope, it has components Core does not have, and it does not have some of Core's. What it never changes is the
 vendor's behaviour underneath: role, keyboard, focus order and names (`parity: custom`).
 
@@ -17,7 +16,7 @@ this file says why.
 
 ## The cartoon laws
 
-The owner approved these on 2026-12-22. Each can be checked on the picture or in the code; colour removed, every one still reads.
+Each can be checked on the picture or in the code; colour removed, every one still reads.
 
 - **TOON-1 Three materials.** What is pressed stands up on a wall; what is filled in is carved into the ground; what is only read is flat.
   A Badge never has a wall, a button is never carved. The wall's height is the rank: the one main button highest, small keys lowest.

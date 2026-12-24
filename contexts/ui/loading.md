@@ -40,7 +40,7 @@ Loading is published by the region and read by every component inside it. `Secti
 `Form` and a `Dialog` or `Drawer` body take the first-load flag and tell everything inside; an app never passes `isLoading` to each field or
 button. A component draws the box it has when ready, inert (not focusable) and under the region's one `aria-busy`:
 
-- static chrome keeps its real words and only goes inert: titles, tab labels, "Cancel", links and icon buttons. A form control is the exception (owner 2026-11-21): it loads as one shape, its label a line too;
+- static chrome keeps its real words and only goes inert: titles, tab labels, "Cancel", links and icon buttons. A form control is the exception: it loads as one shape, its label a line too;
 - data becomes geometry: values, counts, rows, chips with data, avatars, a button labelled with a count (that button says so with its own
   `isLoading`, which overrides the region for one control, as does a `Select` waiting for its options);
 - a table given placeholder rows draws each cell's own box, so its columns and row height hold; without rows it draws three plain lines;

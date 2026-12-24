@@ -62,7 +62,7 @@ Story `Navigation & Data/Chat frame`: `InPane`, `InDrawer`, `Inline`, `WithoutFo
 
 ## Structured message cards and Markdown in a message
 
-A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message: owner 2026-11-26, "thông báo cũng làm card đẹp chứ không chat suông") is ONE `MessageBubble content="card"`, composing `Text` / `Badge` / `StatusDot` / `DescriptionList` in `body` and actions in `keyboard` / `replyKeyboard`. When a structured payload is absent or unknown, render a plain or Markdown `MessageBubble` (`format="markdown"`).
+A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message) is ONE `MessageBubble content="card"`, composing `Text` / `Badge` / `StatusDot` / `DescriptionList` in `body` and actions in `keyboard` / `replyKeyboard`. When a structured payload is absent or unknown, render a plain or Markdown `MessageBubble` (`format="markdown"`).
 
 - **Inside the card**: the meta line is 12, muted; one sender's parts stand at identity 4, its actions at inline 8.
 - **Markdown in a bubble**: `MessageBubble format="markdown"` draws a string body through `MessageMarkdown`: bold, italic, strikethrough, inline code, links, line breaks, paragraphs and lists (bulleted, numbered), and nothing else. The text is parsed to a syntax tree and mapped to Grammar's parts, so no HTML string is built; raw HTML, a heading, an image, a table, a fence or a quote keeps its words as plain text, and a link off http(s), mailto, tel or a relative path is shown as its words. An outgoing bubble keeps its foreground on the accent fill.
@@ -157,7 +157,7 @@ motion), and `messageActions` mounts the `MessageActions` hover/long-press rail 
 
 ## The hover rail: MessageActions
 
-Modelled on Messenger. The owner asked for "hover ra icon… như facebook, 3 cái icon bên phải/trái từng đoạn chat", then corrected it to "icon thôi size 16 đi, không có border", and then to "kiểu nút ghost size sm á … nút ghost của heroui á trò". The owner's words win:
+Modelled on Messenger:
 
 - **Three actions** beside a bubble: react (a smile), reply (a back arrow), more (three dots). Each is **HeroUI's own `Button variant="ghost" isIconOnly`, used as shipped, with a 16px icon**, at the one control size, 40 (0.64.49, `scale.one-control-size`; it was the vendor `sm` 32). No custom colour, radius or hover style: HeroUI's ghost look is the look. No border and no fill until the ghost hover fill; the open trigger keeps that fill. The gap between them is about 10px (one inline gap on Grammar's scale, 8), centred on the bubble.
 - **Side:** on the right of another person's or an agent's bubble (`side="incoming"`), on the left of the viewer's own (`side="outgoing"`). `MessageBubble messageActions` gives the rail its side.

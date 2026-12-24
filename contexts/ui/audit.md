@@ -101,7 +101,7 @@ touched. Nothing else is new, except a `high` that was missed: a screen that is 
 
 ## 6. Mend a fault once
 
-`root` says where: `page`, `grammar` or `law`, as [finding.choose.root](../grammars/contributing.md#something-looks-wrong-fix-it-at-its-root) tells them apart, or `sample`, the data of `gallery/data` it was seen with.
+`root` says where: `page`, `grammar` or `law`, as [finding.choose.root](../update/grammar/mend-a-finding.md) tells them apart, or `sample`, the data of `gallery/data` it was seen with.
 
 - **Same fault, same words.** On several records `says` is written alike, so that it is counted and mended once.
 - **A page** is mended together with the `why` that led there. Otherwise the next builder thinks the same again.

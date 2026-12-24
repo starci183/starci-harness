@@ -17,7 +17,7 @@ gallery/
   .session/                  git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
 ```
 
-**Everything the gallery keeps is a shape** (owner, 2026-12-22). A gallery written before that has screens: `pages/<area>/<screen>/` (`1440.png`, `390.png`,
+**Everything the gallery keeps is a shape**. A gallery written before that has screens: `pages/<area>/<screen>/` (`1440.png`, `390.png`,
 `screen.yaml` or `explain.md`, `links.json`), `screens/<area>/<screen>.state.json` and `fixtures/`. They are still read, PROJECT-GALLERY-1 to -10 say how, and
 an agent turns them into shapes by hand (PROJECT-GALLERY-12). A gallery with no screens left writes none again.
 
@@ -53,7 +53,7 @@ an agent turns them into shapes by hand (PROJECT-GALLERY-12). A gallery with no 
    table of the ports around it). `starci app stack up --env dev` starts it next to the other native processes, installs its
    dependencies once, waits for it to answer and records it with them; `stack down` stops it. An environment that declares its own
    process named `gallery` keeps it.
-   **What an address serves is the built gallery** (owner 2026-12-23): `npm run dev` of `gallery/` is `vite build && vite preview`, a folder of pictures and
+   **What an address serves is the built gallery**: `npm run dev` of `gallery/` is `vite build && vite preview`, a folder of pictures and
    their names. The build leaves out the routes, source paths, samples, reviews, reasons, design canvas and board (`publicCut` of `@starci/gallery`), since anyone with the
    address can open it; `vite build --mode full` keeps them, for a copy only its owner opens. `npm run live` is the live server of a developer (it reads files off the
    disk, `/@fs/`), so it answers localhost only; the board (PROJECT-GALLERY-9) is seen there. After a new shot, start the gallery again to build it in.
@@ -161,7 +161,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
 
 The design pass ([`/design`](../../skills/design/SKILL.md) holds its steps) is
 the gallery drawn before code: it takes the business of an existing or planned page and draws its best UX on the app's Grammar, for the owner
-for the page to be coded from. No owner approval gates the build (owner decision 2026-11-25): an agent drafts, builds, and the owner fixes later if needed; the same holds for NIVO and StarCi Next. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
+for the page to be coded from. No owner approval gates the build: an agent drafts, builds, and the owner fixes later if needed; the same holds for NIVO and StarCi Next. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
 the gate judges.
 
 1. **The canvas lives in the app.** `.starcistacks/canvas/` at the app root (slot `app.starcistacks.canvas`; a reserved folder,
@@ -292,8 +292,7 @@ same order until it adopts a board. In a gallery of shapes the record is written
 
 1. **Board first, no approval gate.** Draw or revise the app's board (`gallery/board`): one task per app or per board revision
    draws every screen it changes in every named state at 1440 and 390, from the Grammar's components and the app's tokens, raises `revision` and
-   drops `approvedAt`. The owner may look at the revision on the board (the gallery's `#/board`) and fixes it later if needed; nothing waits for an approval
-   (owner decision 2026-11-25), so the lead may set `approvedAt` (a full ISO timestamp with its zone) when the revision is settled, and the code lane starts at once. In an app
+   drops `approvedAt`. The owner may look at the revision on the board (the gallery's `#/board`) and fixes it later if needed; nothing waits for an approval, so the lead may set `approvedAt` (a full ISO timestamp with its zone) when the revision is settled, and the code lane starts at once. In an app
    with a canvas, the screen's page is drawn with `/design` and set `drafted` (PROJECT-GALLERY-6 item 5).
 2. **Then the code, copying the board.** The code lane builds the screens of the drawn revision, each state with the components its section
    draws; a section's `planned` mark goes once its route is coded. In an app with a canvas the same commit records the page's build in `design.json` (`built`).
@@ -328,14 +327,14 @@ same order until it adopts a board. In a gallery of shapes the record is written
    The owner gives feedback on the finished screens gradually, never all at once; a `matches` page from before this rule is listed as not final yet.
 5. **Who is bound.** Every author of a UI change: people and agents alike. A change that touches no visible
    region (a rename, a refactor, a type fix) needs no drawing.
-6. **No design gate.** Nothing in `starci app check` couples a screen's code change to an approved canvas page, and the UI audit (PROJECT-GALLERY-8) is a local helper, never a gate (owner 2026-11-27); the concept rules and the final review of item 4 are what a UI change answers to.
+6. **No design gate.** Nothing in `starci app check` couples a screen's code change to an approved canvas page, and the UI audit (PROJECT-GALLERY-8) is a local helper, never a gate; the concept rules and the final review of item 4 are what a UI change answers to.
 
 ## PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes
 
 **Only for a gallery that still has screens.** A gallery of shapes keeps a page in its `shape.yaml` and has it reviewed by PROJECT-GALLERY-12; the places below hold there too.
 
 A screen is described by one structured file. The UI audit of a screen (an agent other than its builder judging its shots through ten lenses) is an
-optional **local UX/UI helper**, never a gate (owner 2026-11-27: "chạy nhưng mà chỉ check local và dùng cái đó để sửa ux ui sau này ở local"; the gallery
+optional **local UX/UI helper**, never a gate (the gallery
 exists to TRACK screens). `--env local` lists every touched screen without a passed audit, every route without a screen and every built page without its
 shots as info findings, a to-do list for later UX/UI work; nothing about an audit, a missing `screen.yaml` or a missing shot ever refuses a commit, a push,
 a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, a malformed `screen.yaml`) still block.
@@ -476,7 +475,7 @@ what item 1 says of an element with no component holds in both.
    `pick.md` ([core](../grammars/core/pick.md), [offset-pop](../grammars/offset-pop/pick.md)). An element with no
    component is not composed from primitives in the app: it goes to Grammar first, as its own lane, and the screen lane waits for it.
 2. **The order of a screen.** land → dev test → a QA polish pass → the owner's OK on the look → `screen.yaml`. The `screen.yaml` (and its
-   audit) is written only AFTER the owner approves the screen as it renders ("screen phải duyệt kĩ"); a `screen.yaml` written before that
+   audit) is written only AFTER the owner approves the screen as it renders; a `screen.yaml` written before that
    is a draft the lane redoes once the owner has looked. The first audit cycle (PROJECT-GALLERY-8) then runs on the approved shots.
 3. **What the audit adds.** The three content lenses of PROJECT-GALLERY-8 item 2 judge what the brief promised: **business** (each region
    answers one of the questions, no tech on a summary), **hand-composed** (no known situation built from primitives, no hand-drawn status

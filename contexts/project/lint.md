@@ -265,7 +265,7 @@ A finding with no fix yet may be exempted, for a short time, by an exception:
 
 ## PROJECT-LINT-6 Lint has zero errors; a rule that catches a bug is an error, a style rule a warning
 
-The owner's decision (owner 2026-11-25): an app lands with **zero lint errors**, and a lint error is only what catches a real bug or holds
+The owner's decision: an app lands with **zero lint errors**, and a lint error is only what catches a real bug or holds
 the architecture. Every rule of the canon packages (`@starci/eslint-canon-be`, `@starci/eslint-canon-fe`) ships at one level, which the
 factory asserts and no repository can change:
 

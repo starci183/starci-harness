@@ -69,7 +69,7 @@ at 200). The fit never zooms above 100%.
 
 ## One nav item
 
-Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
+Every item a person moves between in a column is ONE box (0.64.46), the tokens
 `--grammar-nav-item-*`: height 40, the one control size on every pointer and width (0.64.49, `scale.one-control-size`), inline padding 8, 8 from a 16 glyph to 14 words on a
 20 line, the md corner, row actions 40, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each

@@ -35,7 +35,7 @@ test(`an edited managed hook fails and restoring its render passes`, async conte
   assert.deepEqual(found.map(finding => [finding.code, finding.path, finding.level]), [
     ['HFS_MANAGED_FILE_DRIFT', '.husky/pre-push', 'error'],
   ]);
-  assert.equal(found[0]!.message, '.husky/pre-push differs from its template; apply the diff');
+  assert.equal(found[0]!.message, '.husky/pre-push differs from its template; apply the diff (harness contexts/update/app/take-version.md)');
   assert.match(found[0]!['difference'] as string, /^--- a\/\.husky\/pre-push\n[\s\S]*\n-echo additional-step$/);
   fs.writeFileSync(file, rendered);
   assert.deepEqual(await findings(), []);

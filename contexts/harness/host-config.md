@@ -151,6 +151,8 @@ Picked, the realm `ops` of that Keycloak holds the tools, apart from every produ
 
 ## Apply
 
+The command is `starci host apply <host> --confirm`.
+
 `apply` with no `--confirm` prints the plan and the number of steps, and runs nothing. With it, the steps run in plan order:
 platforms, addons, then the edge. A step marked root runs through `sudo -n`. The run stops at the first failed step, and nothing is
 rolled back.

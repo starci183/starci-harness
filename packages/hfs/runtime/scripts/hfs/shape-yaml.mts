@@ -18,7 +18,7 @@ export const SHAPE_SCHEMA = 2;
 export const DATA_DIR = 'data';
 /** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
 export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
-/** Where a finding is fixed: on the page, in the Grammar, in the rule (contexts/grammars/contributing.md, finding.choose.root), or in the sample of `gallery/data` it was seen with. */
+/** Where a finding is fixed: on the page, in the Grammar, in the rule (contexts/update/grammar/mend-a-finding.md, finding.choose.root), or in the sample of `gallery/data` it was seen with. */
 export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law', 'sample'] as const);
 /** What a reviewer writes of the pictures before opening the record. */
 export const THINK_LINES = Object.freeze(['saw', 'job', 'beauty', 'better'] as const);

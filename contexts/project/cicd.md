@@ -8,15 +8,7 @@ on the Swarm verbs of `starci app stack`, and it changes neither: it adds the or
 
 ## Dev and prod
 
-An app has two delivery flows, and neither waits for the other. The owner's rules, verbatim:
-
-> ".claude nói rõ tách biệt quy trình dev (đưa lên cloudflare) và prod riêng biệt ko đợi nhau. npm cũng vào local và dev server mở thẳng lun"
-
-> "prod tối cũng dc, tập trung dev cho thầy trc!!!"
-
-> "dev thì chạy trên nhánh dev, code xong cứ merge vào dev, mở server local ra test (build từ code dev hiện tại và chạy để tránh hot-reload), trong quá trình làm có thể upgrade grammars,hfs,... nhưng mà đơn giản là publish local nên dev trơn tru. và cứ từ từ đưa lên .claude các bản vá, đưa lên code, check kĩ, build docker, app check,.. để dần dần lên prod sau dev"
-
-> "merge hết vô local dc không? pin 1 lần prod phát hành ntn kệ nó, và update .claude để tối đa hóa thời gian code local"
+An app has two delivery flows, and neither waits for the other.
 
 Dev is the fast path and comes first; prod is the slow, careful path and may run later the same day. They share no
 checkout and no lock: prod work never moves the dev checkout, and a dev batch never waits for a release.
@@ -194,7 +186,7 @@ that is refused or fails is written to the runner's status with its reason, and 
 ### Batch landing
 
 Batch landing is a merge queue over the lanes that passed their own gate: `starci lane batch --push --land [--dir <lanes>] [--lanes a,b,c]`
-(`cli/src/core/lane/batch.ts`, owner 2026-12-18). It is **off unless this machine's settings turn it on**, in `devSync.laneBatch` of
+(`cli/src/core/lane/batch.ts`). It is **off unless this machine's settings turn it on**, in `devSync.laneBatch` of
 `.config/settings.yaml` (never pushed); a missing key is off, and the verb then refuses `LANE_BATCH_OFF` naming the setting:
 
 ```yaml
@@ -456,13 +448,13 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
 - the builder is the hosted runner's own, unless the manifest says `ci.imageBuilder: remote`: then each image job first tries the
   rootless BuildKit of a managed VPS over ssh with the repository secrets `starci vps build-key add` sets, and builds on the runner
   when they are absent or it does not answer within 60 s ([harness/managed-vps.md](../harness/managed-vps.md#remote-buildkit));
-  `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable; owner 2026-12-11) builds through the BuildKit
+  `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable) builds through the BuildKit
   daemon the runner names in its environment variable `BUILDKIT_HOST` (`docker buildx create --driver remote`), with no fallback: a runner
   without it fails the job by name; on the hosted image the runner's own builder stays;
 - at most `ci.imageMaxParallel` image jobs run at once (default 4, see below);
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
 
-**Image concurrency and transient failures** (owner 2026-12-13; NIVO v0.0.29 ran its 13 image jobs at once against the remote BuildKit on sv-hk-1: three failed at connection
+**Image concurrency and transient failures** (one release ran 13 image jobs at once against one remote BuildKit: three failed at connection
 setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed to list workers`, one at `npm ci` with `ECONNRESET`, on an idle machine).
 
 - *The cap.* `ci.imageMaxParallel` in `.starcistacks/application-stacks.yaml`, beside `ci.imageBuilder` and `ci.imageCache`: a positive integer, default **4**, rendered as
@@ -482,7 +474,7 @@ setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed
   (SBOM and provenance) already reads that form, and `HFS_RELEASE_TAG_MISMATCH` (release-provenance) now judges its `--tag` flags like the action's `tags`: a commit name or the key step's `in_tag`, never a release name. With
   `ci.imageCache: gha` a bash build has no cache token, so the job first runs the pinned `crazy-max/ghaction-github-runtime`, which exports the job's runtime to the later steps; a registry cache (also every remote build) needs none.
 
-**Image source keys: nothing unchanged is built again** (owner 2026-12-13, master plan `_handoff/2026-12-13-master-plan-build-cache.md`).
+**Image source keys: nothing unchanged is built again**.
 An image is a function of what its Dockerfile reads, so the images job names each build by that content and builds a content only once:
 
 - *The key.* `starci app artifact key --kind image --name <image> --file <Dockerfile> --build-args-file <file> --part platforms=<list> --part builder=<kind>`

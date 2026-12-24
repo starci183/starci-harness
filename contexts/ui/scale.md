@@ -15,8 +15,7 @@ intent's job ([composition.md](composition.md) CTA-6), rank is the type scale's 
 
 ## One control size
 
-The law `starci-grammar/one-control-size` (owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay
-lệch hàng; button cũng thế, k có button nhỏ hơn"). **Every control has ONE size, the field height 40px**
+The law `starci-grammar/one-control-size`. **Every control has ONE size, the field height 40px**
 (`--starci-core-field-min-height` = `--starci-core-control-min-size`, 2.5rem), wherever it stands: a page head, a toolbar, a form, a
 card, a drawer, a pane head, a list or table row, a phone; on the same row as other controls or alone. It covers Input, SearchField,
 Select in every appearance (`field`, `pill`, `compact`: a look, never a smaller height), ComboBox, NumberField, DateField and TimeField

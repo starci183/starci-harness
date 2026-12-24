@@ -9,20 +9,20 @@ Switch which **panel of content** is shown. Each tab owns a panel; one controlle
 
 Which component: [pick/go/tabs.role](../pick/go/tabs.role.yaml) `tabs.choose.role`. The choices below are inside `Tabs`.
 
-**The look rule** (owner 2026-12-02): `appearance="secondary"` (called the underline below) is for views and for filters with counts; `appearance="primary"` (the pill) is ONLY a period or mode toggle of two to four options with no count and no navigation.
+**The look rule**: `appearance="secondary"` (called the underline below) is for views and for filters with counts; `appearance="primary"` (the pill) is ONLY a period or mode toggle of two to four options with no count and no navigation.
 
 **The switch** (`tabs.choose.role:switch`, "7 days / 30 days", "Day / Week / Month") is HeroUI's primary variant. It is the `action` of the `Section` that holds the data it switches, at the end of its head row, or, for the mode of one row ("Auto | Ask" on an ability row), that row's `control`; never loose in a page body, a pane or a drawer, never joined buttons. `starci-grammar/tabs-switch-zone` refuses it elsewhere; `starci-fe/no-primary-tabs-misuse` (R380) refuses items beyond two to four, a `count`, an `href` or `isAttention`: the type refuses `href` too, and a development throw catches what the type cannot see.
 
-**The filter strip** (`tabs.choose.role:filter`) is drawn as the page tabs, except in the toolbar tier (`tabs.choose.placement:toolbar`), where level 2 is compact: 8 between labels, no line of its own, its target 40 like every control (owner 2026-12-02).
+**The filter strip** (`tabs.choose.role:filter`) is drawn as the page tabs, except in the toolbar tier (`tabs.choose.placement:toolbar`), where level 2 is compact: 8 between labels, no line of its own, its target 40 like every control.
 - Its `count` is a 12px chip in the tab's `count` slot, never written into the label as "· N". It is neutral, selected or not; the accent soft pair is ONLY for a tab marked `isAttention`, work waiting for the owner (to handle, to approve, an error).
 - A filter tab keeps a neutral 0; a page tab at layers 1 and 2 hides the chip at 0.
 - A strip wider than its row scrolls sideways inside its own scroller with fading edges, every tab kept, the selected one scrolled into view; one tab is always selected. It never folds into a "+n" menu, which hides groups at 390.
 
-**The names say the role, the family draws it** (owner 2026-12-23): between the pages of an app, the second layer of `TopBar` (`subnavigation`) is one strip on one line across the whole bar; inside a page (`Page header.tabs`, a region, a filter) "underline" names the strip whatever a family draws, a line or a track ([core](../../grammars/core/look.md#tabs-and-navigation), [offset-pop](../../grammars/offset-pop/look.md#tabs-and-navigation)). An app with no sidebar gives the bar `measure="page"`, so the mark, the tabs and the page title start on one edge.
+**The names say the role, the family draws it**: between the pages of an app, the second layer of `TopBar` (`subnavigation`) is one strip on one line across the whole bar; inside a page (`Page header.tabs`, a region, a filter) "underline" names the strip whatever a family draws, a line or a track ([core](../../grammars/core/look.md#tabs-and-navigation), [offset-pop](../../grammars/offset-pop/look.md#tabs-and-navigation)). An app with no sidebar gives the bar `measure="page"`, so the mark, the tabs and the page title start on one edge.
 
 **Views are secondary**: anything that navigates (changes the route or URL) or switches a block's views ("Board / Calendar / List / Figures") is the underline, `appearance="secondary"` (the default) with `kind="views"`. Never a row of chips.
 
-Choice `tabs.choose.placement`: where a tab bar stands, decided by what the tabs switch (owner 2026-12-02). The first row that applies wins. Two full-width
+Choice `tabs.choose.placement`: where a tab bar stands, decided by what the tabs switch. The first row that applies wins. Two full-width
 underline rows are never stacked, and there is no level 3: a third choice is a dropdown in the toolbar.
 
 | Row | When | Choose | Measure |
@@ -101,7 +101,7 @@ controlled selection and its panel.
 Spacing under a tab line (`--grammar-tab-line-gap`, 16): under a `Page` header that carries row 1 alone, the body starts 16 below the band's bottom
 border (the line the page tabs stand on), not a region step. Owner: `packages/grammar/src/common/styles.css` (the page body rule beside `--grammar-tab-line-gap`).
 
-The second layer is row 2 of the tuple, drawn on the toolbar tier (owner 2026-12-02): inside the sticky band, 8 under row 1's line, its compact filter
+The second layer is row 2 of the tuple, drawn on the toolbar tier: inside the sticky band, 8 under row 1's line, its compact filter
 tabs (no full-width line of their own, the first label on the content edge, the same x as row 1) on one row with `end` pushed to the end, 8
 above the band's closing hairline; the list follows 8 below that line. `header.subTabs` is a deprecated alias of `tabs[1]`. A level-2 strip never stands loose in the
 page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a

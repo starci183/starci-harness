@@ -19,7 +19,7 @@ const SNIPPET_CHARS = 280
 const EVAL_DEPTH = 10
 const EVAL_RECALL_AT = 5
 
-/** Why an agent missed a rule the tree holds (contexts/README.md "When a rule was missed"). */
+/** Why an agent missed a rule the tree holds (contexts/update/harness/change-rule.md "When a rule was missed"). */
 const MISS_CAUSES = ["not-looked-up", "ranked-low", "not-in-core", "no-enforcer", "brief-paraphrase"] as const
 
 /**

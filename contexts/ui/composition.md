@@ -91,7 +91,7 @@ An owner that publishes no pending prop is a grammar gap, not an app substitute.
 ### CTA-6 Four looks
 A Button has four looks, one prop: `variant` is `primary`
 (solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
-`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-cell action repeated down a
+`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot: a per-cell action repeated down a
 `DataTable`, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
 an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call
 to action and the command of a settings row or of a decision that waits ("Đổi", "Duyệt báo giá") are `border` or `primary`. At most one primary per view,

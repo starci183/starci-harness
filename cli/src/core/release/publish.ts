@@ -315,7 +315,7 @@ export const judgePlan = async (root: string, packages: readonly WorkspacePackag
     const refused = settled.filter((row) => row.action === "refused")
     if (refused.length > 0) {
         const named = refused.map(refusedLine)
-        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry\n${planTable(settled)}`)
+        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry (contexts/update/harness/change-code.md)\n${planTable(settled)}`)
     }
     return rows
 }

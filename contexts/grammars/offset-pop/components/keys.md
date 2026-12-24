@@ -14,7 +14,7 @@ A `PickRow` hides its keys behind a press, so something else must need the room.
 
 - **The only question of a screen** keeps its keys in sight, in a `RadioGroup`, as many as the screen holds; more are a list to search.
 - **Among other values on a settings page** two or three short names are keys in sight under their label; from four on a `PickRow` says the value
-  and opens its keys (owner 2026-12-23), and so it does when the names are nearly sentences. At the end of a row stands a `Switch`, never keys, never a pill.
+  and opens its keys, and so it does when the names are nearly sentences. At the end of a row stands a `Switch`, never keys, never a pill.
 - **Anywhere else** up to four short names are keys in sight; from five on they open from a `PickRow`.
 
 ## Space
