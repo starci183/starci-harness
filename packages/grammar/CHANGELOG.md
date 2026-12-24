@@ -4,6 +4,12 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- `DataTable`: all cells of a row stand on one middle line, a wrapping prose cell too.
+  App follow-up: none.
+- `SegmentBar`: every row's track starts and ends at the same place, whatever its words, and the reading drops under the label below 30rem (22rem before).
+  App follow-up: none.
+- New: `SegmentBarSeries.valueLabel`, the series' amount in the legend. Bars over the same parts are rows of one `SegmentBar`, a total among them, with one legend.
+  App follow-up: a page that draws a total bar and a `SegmentBar` over the same parts passes the total as the first row.
 - The sheets are held to `starci-grammar/component-owns-look` (`npm run lint`): a component's look stands only in its own section, and no rule reaches from one component into another. The 42 reaches that stood are gone: a parent publishes where its content stands and the child styles itself. Nothing draws differently. A selector that names one attribute twice carries the weight it had as a descendant rule.
   App follow-up: none.
 - `WorkspaceShell viewport="flow"`: the compact navigation stands at the foot of the screen under a short page.
