@@ -124,7 +124,8 @@ Every interface decision belongs to exactly one of three layers, and no layer do
 
 1. **DNA, by the machine.** The grammar package gives the components and the constraints that make a grammar what it
    is (a label outside its card, a full-bleed divider, no surface inside a surface, the control height, chip padding
-   equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement; which constraints
+   equal to the vendor's), and the gates refuse a violation. These are constraints, never judgement (a law nobody can
+   measure is not in this layer); which constraints
    a grammar holds and which gate enforces each is owned by [grammar/README.md](grammar/README.md).
 2. **Choice, by the authoring model.** Which component, variant and spacing step goes where is chosen by reading the
    "Choose" sections of [ui/components](ui/components/README.md) and the rules of [ui/](ui/README.md), and every

@@ -44,7 +44,7 @@ WHEN to use it; a grammar file ([core](core/README.md), [offset-pop](offset-pop/
   change anatomy, roles, keyboard or focus.
 - **Its DNA laws held on every render.** `mustKeep.common` holds in every grammar and `mustKeep.<id>` in that
   grammar only; each entry is a law and the measurement a DNA gate performs (layer 1 of
-  [README](README.md#three-layers)). A role lists its ids under `dna`. A grammar that departs from a common law
+  [contexts/README](../README.md#three-layers-decide-an-interface)). A role lists its ids under `dna`. A grammar that departs from a common law
   does not delete it: the departure is a decision with family evidence, and the law moves from `common` to the
   grammars that keep it.
 

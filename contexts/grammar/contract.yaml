@@ -1073,7 +1073,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
-# Layer 1 of grammar/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
+# Layer 1 of ../README.md#three-layers-decide-an-interface: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
 mustKeep:
   shape:

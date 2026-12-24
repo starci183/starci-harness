@@ -12,7 +12,7 @@
     { "q": "when is a region a skeleton and when does it keep its content", "expect": ["contexts/ui/loading.md#choose", "STATE-8"] },
     { "q": "which tier may take children", "expect": ["contexts/grammar/contributing.md#which-tier", "FE-ARCHITECTURE-2"] },
     { "q": "which colour for text on a tinted status background", "expect": ["contexts/ui/presentation.md#type"] },
-    { "q": "may an app set its own colours and theme", "expect": ["contexts/grammar/README.md#theming"] },
+    { "q": "may an app set its own colours and theme", "expect": ["contexts/grammar/theme-contract.md#who-sets-a-value"] },
     { "q": "where does a card name sit for a tile in a grid", "expect": ["contexts/ui/components/card.md#choose"] },
     { "q": "which component for a long process with stages", "expect": ["contexts/ui/situations.md#the-situations", "contexts/ui/components/list-table.md#choose"] },
     { "q": "what to show when a region is not ready until a setup step", "expect": ["contexts/ui/components/empty-state.md#choose", "contexts/ui/situations.md#the-situations"] },

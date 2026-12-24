@@ -58,6 +58,6 @@ None. `core` inherits every universal rule id and claims no family evidence.
 
 `@starci/eslint-grammar-core` (`coreGrammarConfig`) is the core family's lint entry: [Common's lint](../common.md#lint) (`@starci/eslint-grammar-common`) with the `core` family
 selected, which it extends and re-exports. Every rule is a Common-API check that holds in every grammar, so `core` has no rule of its own (its decisions are paint, owned by its
-sheets and tokens); a rule that judged `core`'s own paint would live in this package, and none does today ([questions](../../harness/questions.md) 34, decided).
+sheets and tokens); a rule that judged `core`'s own paint would live in this package, and none does today.
 
 - Optional demo choreography extension (`@starci/grammar/core/ext/demo` + `@starci/grammar/core/ext/demo.css`, in `@layer starci-grammar-ext`): exports `DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`, `DemoStageTiles` (a frame-driven tile field that fuses or scatters) and `DemoStageCarry` (a card carried by the pointer) for choreographed product walkthroughs without adding demo runtime or CSS to `@starci/grammar/common` or `@starci/grammar/core`.

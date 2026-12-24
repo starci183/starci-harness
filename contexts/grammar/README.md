@@ -3,50 +3,12 @@
 A grammar is the visual language an app's UI is drawn in. It is code first: the `@starci/grammar` package
 publishes the components, their props and anatomy, the tokens and their values. This folder holds what code
 cannot say: the contract every grammar implements, why each grammar looks the way it does, and how to compose
-with it. Two apps built from the same package and the same knowledge must come out the same in structure, and paint is each app's own; a structural choice they could make differently is a gap until an API, a lint rule or
+with it. Who decides what on a screen (the machine, the choice, taste) is
+[contexts/README.md](../README.md#three-layers-decide-an-interface). Two apps built from the same package and the same knowledge must come out the same in structure, and paint is each app's own; a structural choice they could make differently is a gap until an API, a lint rule or
 one rule here removes it.
 
 Read by: an agent drawing or implementing UI, a grammar author, an auditor judging a render. Gates read
 [contract.yaml](contract.yaml), [HeroUI data](wrappers.yaml) and the code, never the prose.
-
-## Three layers
-
-A screen on a grammar is decided in three layers. Each decision has exactly one layer, and the layers never
-trade work: a gate never judges taste, a reviewer never re-measures a constraint, and the LLM never re-decides
-what a gate measures.
-
-| Layer | Who decides | What it decides | Owner | Proof |
-|---|---|---|---|---|
-| 1. Grammar and gates | the package, its types and lint, and the DNA gate | constraints: what holds on every render of the grammar, whatever was chosen | `@starci/grammar` code; the laws and their measures in [contract.yaml](contract.yaml) `mustKeep` | the compiler and lint refuse a wrong tree; `starci dna check` measures the rendered stories; render baselines detect change; pass or fail, no judgement ([who holds each proof](../ui/proof.md#who-holds-each-proof)) |
-| 2. The choice | the LLM drawing or implementing the screen | which component, which Button look (primary, border or danger), which spacing step | the Choose sections of [ui/components](../ui/components/README.md), [ui/scale](../ui/scale.md) and [ui/presentation](../ui/presentation.md) | the record cites the choice anchor and the row it took |
-| 3. Taste | a reviewer of a different model than the author | whether the whole reads well: hierarchy, balance, density, voice | [ui/proof](../ui/proof.md) scored lenses | the review verdict; a rejection names the rule that was missing |
-
-**Layer 1 is constraints, never judgement.** A DNA entry is one sentence of law plus one measurement on the DOM
-(a selector, a metric, an expected value). Examples: an `md` control is 40px tall
-(`DNA-COMMON-CONTROL-MD`); a horizontal divider has inline inset 0px inside its surface
-(`DNA-COMMON-DIVIDER-FULL-BLEED`); a Badge with its dot has the height of the HeroUI soft Chip of the
-same size (`DNA-COMMON-BADGE-DOT-CHIP-PARITY`); no surface sits inside a surface
-(`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`); a card's label row sits above its content frame
-(`DNA-COMMON-CARD-LABEL-ABOVE`); in `offset-pop` pink is never a text colour
-(`DNA-OFFSET-POP-PINK-NEVER-TEXT`). A law nobody can measure is not layer 1: it is a choice rule or taste.
-
-**Layer 2 is a choice, read from a table and cited.** The LLM reads the Choose table that owns the decision,
-takes the row whose condition the spec's facts meet, and cites it as `<anchor>:<row>`. Examples: page tabs or
-region tabs (`tabs.choose.level`); which look a command has, primary, border or
-danger (`button.choose.variant`); a decision with its way out or peer commands
-(`action-group.choose.kind`); which gap a relation takes (`space.choose.gap`); which step a control takes
-(`scale.choose.step`). The grammar then renders the look the choice implies; the app never passes it. A choice
-the tables do not settle is a gap the owner closes with a rule, never an improvisation.
-
-**Layer 3 is taste.** Whether a correct, cited page is also good is the reviewer's verdict on the render
-([ui/proof](../ui/proof.md)). A rejection is evidence that a rule is missing: the
-reviewer names the choice row or the law it would add.
-
-**A rule moves down when it becomes measurable.** A choice rule whose outcome can be read off the DOM becomes a
-DNA entry and its Choose row cites the id: "one primary per view" is a choice when the LLM assigns looks, and a
-constraint once counted (`DNA-COMMON-ONE-ACCENT-FILL`). A taste verdict that recurs becomes a choice row or a threshold. Movement is only
-downward, and each move deletes the sentence it replaces (CONTRIB-6). Every Choose row says whether it is
-measured (a DNA id), measurable (a candidate) or a judgement.
 
 ## The model: one contract, composed implementations
 
@@ -66,7 +28,7 @@ Common   renderers, anatomy, spacing, size ladder, the three Button looks, root 
 - **A grammar is a scope, not a subclass.** It replaces only `GrammarRoot`, which stamps
   `data-grammar-family="<id>"`, and ships one stylesheet whose rules sit in its layer under that attribute. Its
   types cannot change a Common prop (`owner: @starci/grammar src/common/registry.tsx`). Grammars are siblings;
-  none imports another, and Common imports none except the family switch of the intent resolver ([questions](../harness/questions.md) 33).
+  none imports another, and Common imports none except the family switch of the intent resolver.
 - **Nothing is a grammar outside its root** ([common](common.md#one-root)).
 - **No default grammar.** The app names its grammar (`hfs.json` `sides.fe.grammar`); unknown fails.
 
@@ -118,24 +80,6 @@ decides product facts and layout. A row whose last column is not "nothing" is a 
 | Composition for a business shape | [common](common.md#playbook-shapes) | product facts, copy and region order from the spec |
 | Checks on app code | `@starci/eslint-grammar-common` (Grammar API, every grammar), `@starci/eslint-grammar-<id>` (the grammar's entry; its own paint checks if it ever has any) and `@starci/eslint-canon-fe` (universal) | nothing |
 
-## Theming
-
-An app sets HeroUI's tokens in its own CSS and every part of the grammar follows it. It writes no grammar-private
-name and may set nothing and take a family's default. Choice `theme.choose.owner`: who sets a value.
-
-| Row | Value | Owner | Where |
-|---|---|---|---|
-| palette | every colour role of the contract `tokens.colour`, light and dark | the app, else the family's default | `:root`, `.light`, `.dark` in the app's CSS, else `@starci/grammar/<family>/theme.css` (optional, first layer) |
-| mode | light or dark | the app | `.dark` on `html`; `GrammarRoot` sets none |
-| status pair | `x`, `x-foreground` of each tone; its soft pair `x-soft`, `x-soft-foreground`, `x-soft-hover` | the tone: the app, else the family; the soft pair: Common, never an app or a family | the soft pair is derived from `x` by `src/common/tones-soft.css` (a solid ground at the tone's lightest stop, words at its darkest readable stop, neutral from its own ramp, mirrored in dark, declared `!important` so an app's own soft lines never decide it); read by name (`tone.choose.pair` in [presentation](../ui/presentation.md#type)) |
-| radius | `--radius` (the one corner knob) | the app, else the family | the six corner roles of Common (`--grammar-radius-*`, and HeroUI's `--field-radius` as the surface role) derive from it by `calc`; an app sets no other corner |
-| type family | `--font-sans`, `--font-mono` | the app; how it loads the face: [PROJECT-BRAND-5](../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it) | sizes, weights and tracking are Common's ramp (`src/common/ramps.css`) |
-| motion, opacity, scrollbar | `--disabled-opacity`, `--tooltip-delay`, `--skeleton-animation`, `--scrollbar*` | the app, else HeroUI's | honoured by the grammar; durations are a Common token |
-| spacing, control height, target, rhythm | `--grammar-*` | Common | never an app's and never a family's |
-| avatar initials | the seed palette | the grammar | identity art, not a theming violation |
-
-No gate judges an app's colours; a family's defaults are drawn by the package's own stories and read in review ([proof](../ui/proof.md) GRAMMAR-NO-TESTS).
-
 ## Reading order for an author
 
 1. Resolve the grammar from the app; verify the installed `@starci/grammar` version and exports.
@@ -145,13 +89,6 @@ No gate judges an app's colours; a family's defaults are drawn by the package's 
 5. [heroui](heroui.md) only when writing a Grammar wrapper or when a vendor variant's meaning
    is the question.
 6. Compose; lint with the canon and the grammar lint. Never re-derive what lint enforces.
-
-## Where feedback lands
-
-Feedback is fixed at its root and never accumulates ([contexts/README.md](../README.md#feedback-is-fixed-at-its-root)).
-Here it lands as an API that removes the choice (grammar package), a stricter row in the Choose table that owns the
-decision, or a stricter sentence in the one section that owns the concept: the contract role, the common section or the
-grammar's role row. It is never a case note appended beside a rule.
 
 ## Grammar lint
 

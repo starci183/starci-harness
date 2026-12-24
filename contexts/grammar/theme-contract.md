@@ -25,6 +25,24 @@ An app changes Grammar's paint in **at most two places** — never anywhere else
 - **Single corner knob:** `--radius` is the only corner token an app sets; every Grammar corner role derives from it.
 - **Meaning tones stay fixed:** `--info`, `--success`, `--warning`, and `--danger` never fall back to `--accent`.
 
+## Who sets a value
+
+An app sets HeroUI's tokens in its own CSS and every part of the grammar follows it. It writes no grammar-private
+name and may set nothing and take a family's default. Choice `theme.choose.owner`: who sets a value.
+
+| Row | Value | Owner | Where |
+|---|---|---|---|
+| palette | every colour role of the contract `tokens.colour`, light and dark | the app, else the family's default | `:root`, `.light`, `.dark` in the app's CSS, else `@starci/grammar/<family>/theme.css` (optional, first layer) |
+| mode | light or dark | the app | `.dark` on `html`; `GrammarRoot` sets none |
+| status pair | `x`, `x-foreground` of each tone; its soft pair `x-soft`, `x-soft-foreground`, `x-soft-hover` | the tone: the app, else the family; the soft pair: Common, never an app or a family | the soft pair is derived from `x` by `src/common/tones-soft.css` (a solid ground at the tone's lightest stop, words at its darkest readable stop, neutral from its own ramp, mirrored in dark, declared `!important` so an app's own soft lines never decide it); read by name (`tone.choose.pair` in [presentation](../ui/presentation.md#type)) |
+| radius | `--radius` (the one corner knob) | the app, else the family | the six corner roles of Common (`--grammar-radius-*`, and HeroUI's `--field-radius` as the surface role) derive from it by `calc`; an app sets no other corner |
+| type family | `--font-sans`, `--font-mono` | the app; how it loads the face: [PROJECT-BRAND-5](../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it) | sizes, weights and tracking are Common's ramp (`src/common/ramps.css`) |
+| motion, opacity, scrollbar | `--disabled-opacity`, `--tooltip-delay`, `--skeleton-animation`, `--scrollbar*` | the app, else HeroUI's | honoured by the grammar; durations are a Common token |
+| spacing, control height, target, rhythm | `--grammar-*` | Common | never an app's and never a family's |
+| avatar initials | the seed palette | the grammar | identity art, not a theming violation |
+
+No gate judges an app's colours; a family's defaults are drawn by the package's own stories and read in review ([proof](../ui/proof.md) GRAMMAR-NO-TESTS).
+
 ## Public token table (`GRAMMAR_THEME_CONTRACT`)
 
 Defaults below are from Core (`@starci/grammar/core/theme.css`) and `tones-info.css`. Families such as Offset Pop

@@ -19,7 +19,7 @@ Every page has the same sections, so a hardening always has one place to land:
 
 ## The Choose format
 
-A Choose section is layer 2 of [../../grammar/README.md](../../grammar/README.md#three-layers): what the LLM
+A Choose section is layer 2 of [../../README.md](../../README.md#three-layers-decide-an-interface): what the LLM
 decides, read from a table and cited. Each decision is one table, opened by one line:
 
 ```text
