@@ -4,4 +4,4 @@ rows:
   - { when: something is missing, then: "a wrap: `FROM` the upstream digest and only what is missing" }
   - { when: upstream publishes none, then: "a build from source, its reason written down" }
 held: ["`service-images.spec.mts`"]
-see: [package, images/README.md]
+see: [package, images/README.md, project/stacks/service-images]

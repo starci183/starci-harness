@@ -2,7 +2,8 @@ ask: How is a service that the app customises built?
 answer: >-
   As the app's own image from `.starcistacks/images/<name>/`, every `FROM` a digest-pinned base; where the harness owns a StarCi image
   (`images/sources.json`) the final stage is `FROM` it and adds only the app's files. Dev and prod run the same image: compose builds from
-  `images/<name>`, a stack names the project's or a variable reference, never a literal upstream image.
+  `images/<name>`, a stack names the project's image or a variable reference, never the upstream one it is made from.
+  A service the app adds nothing to has no folder: the upstream image or the one of the harness, pinned by digest (`release/image/upstream-or-own`).
 why: Code mounted at run time is a second, unreviewed build the image digest does not name, and a service that differs between dev and prod proves nothing about prod.
 held: ['R374: STACKS_CODE_BIND_MOUNT, STACKS_IMAGE_BASE_UNPINNED, STACKS_IMAGE_ENV_DIVERGES', 'review: the FROM of a StarCi image the harness owns']
 paths: ['.starcistacks/images/**']

@@ -1,5 +1,5 @@
 when: "you build or change what a reader sees: a screen, its layout, its states, its words"
-paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
+paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
 after: [review, design, image, package, fe-logic]
 guideline:
   - { know: "how the brand sheet is read: colours, typeface, mark, voice", where: media/brand, missing: stop }
@@ -27,5 +27,7 @@ steps:
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a block"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
-  - do: check the types or the lint of the files you touched, with the cheapest command that covers them
+  - do: "lint and typecheck what you touched, never the whole app: in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec --
+      tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `packages/` both in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is
+      the `tsconfig.json` they belong to. The commit hook and the gate build the app's own packages first: what is red here only for want of their built types, they judge"
   - do: write down every route and state the change reaches; they are looked at once it stands on dev

@@ -18,4 +18,6 @@ steps:
   - run: starci npm run codegen
   - do: write the operation, then the hook that owns the read or the command, then the form or the route that uses it
   - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
-  - do: check the types or the lint of the files you touched, with the cheapest command that covers them
+  - do: "lint and typecheck what you touched, never the whole app: in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p
+      packages/<name>`; for a file of `packages/` both in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong
+      to. The commit hook and the gate build the app's own packages first: what is red here only for want of their built types, they judge"
