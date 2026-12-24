@@ -144,9 +144,9 @@ On a card message, a card inside a surface or an `Inset` a `border` button is wh
 
 | When | Then |
 | --- | --- |
-| `border` | the grey circle, `--default` |
-| floating over content | white |
-| inside a bar | clear |
+| `border`, floating over content | white |
+| `border`, inside a bar | clear |
+| `border`, anywhere else | the grey circle, `--default` |
 
 **How much room do the words of a `Button` have?** ([core.look.button.room](look/button.room.yaml))
 The card inset at each side; on a phone the switcher in the bar and a card foot with three buttons give a step of it back.
@@ -371,7 +371,7 @@ See [toast-alert.choose.owner](../../ui/pick/state/toast-alert.owner.yaml).
 See [CTA-1](../../ui/composition.md#cta-1-one-primary-per-view).
 
 **What does a `Toast` look like?** ([core.look.notice.toast](look/notice.toast.yaml))
-White, with `--overlay-shadow` and no edge, for every tone; only the glyph and the title have the tone of a result.
+White, with `--overlay-shadow` and no edge, for every tone; only the glyph and the title have the tone of a result, and the description is muted.
 
 **What does an `EmptyNotice` look like?** ([core.look.notice.empty](look/notice.empty.yaml))
 No box: a neutral grey icon tile, the title, a muted line and the action, on the ground it stands on. `mark="none"` is the line alone.
@@ -443,7 +443,7 @@ See [ui/components/message-bubble.md#the-chat-frame](../../ui/components/message
 | --- | --- |
 | a `Textarea` in a `ChatFrame` | a `--fill` field with no outline |
 | the composer of `AiChat` | one white raised box on the ground, its hint centred |
-| the send button | the one thing in the brand's colour |
+| the send button | it keeps the brand's colour |
 
 **How are reactions drawn?** ([core.look.chat.reaction](look/chat.reaction.yaml))
 Pills with no edge, as the message toolbar has none; the reader's own keeps an accent edge.

@@ -1,5 +1,5 @@
 id: core.look.notice.toast
 ask: What does a `Toast` look like?
 scope: core
-answer: White, with `--overlay-shadow` and no edge, for every tone; only the glyph and the title have the tone of a result.
+answer: White, with `--overlay-shadow` and no edge, for every tone; only the glyph and the title have the tone of a result, and the description is muted.
 view: { page: core/look.md, heading: Notice, order: 1215 }

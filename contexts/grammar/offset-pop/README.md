@@ -7,7 +7,7 @@ Why Offset Pop looks as it does. A screen starts at [`contexts/ui/think.md`](../
 ## What it is
 
 **What is Offset Pop?** ([offset-pop.why.family](why/family.yaml))
-The cartoon grammar for learning, play and shopping on a phone, a few minutes at a time: one white ground, objects with weight, one pink for the decision, and motion that answers the finger. It is another way of seeing and not Core repainted: inside its scope it arranges, sizes and moves its own way, has components Core has not, and leaves out some of Core's.
+The cartoon grammar for learning, play and shopping on a phone, a few minutes at a time: one white ground, objects with weight, one pink for the decision, and motion that answers the finger. It is another way of seeing and not Core repainted: inside its scope it arranges, sizes and moves its own way, has components Core has not, and leaves out some of Core's. It adds no hue.
 
 Held by [`DNA-OFFSET-POP-PARITY-CUSTOM`](../law/DNA-OFFSET-POP-PARITY-CUSTOM.yaml).
 

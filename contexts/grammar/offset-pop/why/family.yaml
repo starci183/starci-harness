@@ -4,6 +4,6 @@ scope: offset-pop
 answer: >-
   The cartoon grammar for learning, play and shopping on a phone, a few minutes at a time: one white ground, objects with weight, one pink for the
   decision, and motion that answers the finger. It is another way of seeing and not Core repainted: inside its scope it arranges, sizes and moves its
-  own way, has components Core has not, and leaves out some of Core's.
+  own way, has components Core has not, and leaves out some of Core's. It adds no hue.
 held: [DNA-OFFSET-POP-PARITY-CUSTOM]
 view: { page: offset-pop/README.md, heading: What it is, order: 100 }

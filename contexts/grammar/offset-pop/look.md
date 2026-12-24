@@ -68,7 +68,7 @@ See [TOON-2](why/TOON-2.yaml).
 | When | Then |
 | --- | --- |
 | a key, a choice, a field that is typed into | a pink ring, 3px |
-| a date or time field, a `ColorPicker` | the hard shadow beside the ring |
+| a flat box: a date or time field, `CopyField`, `ColorPicker` | the hard shadow alone, with no ring |
 | a current place of `BottomNav` | the ring goes round its raised tile |
 
 **What is left of the edges in forced colours?** ([offset-pop.look.edge.forced-colors](look/edge.forced-colors.yaml))
@@ -172,8 +172,8 @@ See [text-field.choose.role](../../ui/pick/choose/text-field.role.yaml), [ui/com
 
 | When | Then |
 | --- | --- |
-| focus, typed into | a pink bar along the bottom as well as the ring |
-| invalid, typed into | the bottom edge is torn, and an icon stands before the sentence that fixes it |
+| focus on `Input`, `Textarea`, `SearchField`, `NumberField` | a pink bar along the bottom as well as the ring |
+| invalid `Input`, `Textarea`, `SearchField` | the bottom edge is torn, and an icon stands before the sentence that fixes it |
 | invalid, a flat box | its hard shadow is red on focus |
 | read-only, disabled | the line is dashed and the shade is gone |
 
@@ -338,12 +338,12 @@ See [table.narrow](../rule/scan/table.narrow.yaml).
 See [card.choose.role](../../ui/pick/scan/card.role.yaml), [COLLECTION-2](../../ui/composition.md#collection-2-a-card-is-one-object).
 
 **How does a card say that it needs the reader?** ([offset-pop.look.card.tone](look/card.tone.yaml))
-Its outline stays ink and nothing moves; the tape of an `Alert` runs along its top edge, so it reads without colour.
+With a `tone` or `isHighlight` on `body` or `spotlight`, its outline stays ink and nothing moves; the tape of an `Alert` runs along its top edge, so it reads without colour.
 
 | When | Then |
 | --- | --- |
 | broken, `danger` | torn |
-| waiting for the reader, `warning` or `isHighlight` | striped |
+| waiting for the reader, `warning` | striped |
 | a remark, another `tone` | plain, in its tone |
 
 See [TOON-3](why/TOON-3.yaml), [card.tile-tone](../rule/scan/card.tile-tone.yaml).
@@ -425,7 +425,7 @@ See [message-bubble.choose.part](../../ui/pick/talk/message-bubble.part.yaml).
 A card to read: the surface in the ink outline, its keys below it, each on its own wall.
 
 **What does a `ChatFrame` stand on, and how do its zones part?** ([offset-pop.look.chat.frame](look/chat.frame.yaml))
-The one ground. No line under the head; one ink line over the reply tray.
+The one ground. No line under the head; one ink line over the footer, where the reply tray holds the reader's ready answers.
 
 See [ui/components/message-bubble.md#the-chat-frame](../../ui/components/message-bubble.md#the-chat-frame).
 
