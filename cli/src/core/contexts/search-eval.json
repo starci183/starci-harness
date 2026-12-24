@@ -22,7 +22,7 @@
     { "q": "BE-WEBHOOK-2", "expect": ["BE-WEBHOOK-2"] },
     { "q": "how do I prove a change to the CLI when there is no test suite", "expect": ["CONTRIB-1"] },
     { "q": "may I add an eslint-disable comment when a lint rule is wrong", "expect": ["SHARED-LOOSENING-1", "SHARED-LOOSENING-2", "CONTRIB-11", "contexts/harness/rules.md#hard-rules"] },
-    { "q": "where is the project ledger runtime.sqlite stored", "expect": ["contexts/harness/state.md#where-state-lives", "contexts/harness/state.md#how-a-project-is-found", "cli/README.md#the-harness-inside-the-cli"] },
+    { "q": "where is the project ledger core.sqlite stored", "expect": ["contexts/harness/state.md#where-state-lives", "cli/README.md#the-harness-inside-the-cli"] },
     { "q": "the uat script must reach the app on 127.0.0.1 not localhost", "expect": ["contexts/harness/rules.md#hard-rules", "cli/README.md#browser-walks-starci-uat-run"] },
     { "q": "which library shows toasts in the front end", "expect": ["contexts/stack/fe.yaml#concerns.toast", "FE-TOAST"] },
     { "q": "pinned version of react", "expect": ["contexts/stack/pins.yaml#pins.react"] },

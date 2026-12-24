@@ -197,7 +197,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
 - [harness/run-ledger.md](../harness/run-ledger.md) · 9 KB — Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in `core.sqlite`, written before its ...
   - sections: Nothing of a run reaches a public page · Columns · States · Is a running row true · Queries · The log · How long they stay
-- [harness/state.md](../harness/state.md) · 5 KB — The harness stores policy, configuration and runtime state in separate directories.
+- [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
