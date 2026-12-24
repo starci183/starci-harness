@@ -1,0 +1,5 @@
+ask: What does the note of a drawn screen say?
+answer: >-
+  It is the screen's `explain.md` (`media/gallery/explain-regions`) plus the real back end operations the screen uses and the Grammar elements that
+  draw it. When the page is built the note is copied as that screen's `explain.md`; there is no second wording.
+held: [review]

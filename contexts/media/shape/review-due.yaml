@@ -1,0 +1,6 @@
+ask: Does a missing review block anything?
+answer: >-
+  No: `--env local` lists a record whose code or file changed and whose review is not `ok` as `UI_REVIEW_DUE` (info). Only a malformed `review`
+  blocks (`HFS_APP_GALLERY_SHAPE_INVALID`). That pictures were opened first and that the reviewer was another agent is the coordinator's word;
+  no tool compares a picture with `parts`, and the shooter takes light pictures only.
+held: [UI_REVIEW_DUE]

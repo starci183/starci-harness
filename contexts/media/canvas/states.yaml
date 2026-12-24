@@ -1,0 +1,13 @@
+ask: Which states of a page are drawn?
+answer: >-
+  Every state the page can reach, at 1440 and 390 only, each a gallery screen id `<area>/<screen>` named from the base screen with its suffix (an
+  existing page keeps its ids, a new one proposes them).
+rows:
+  - { when: at rest, then: "`<screen>`: real rows, primary action, filters at rest" }
+  - { when: one record open, then: "`<screen>-detail` (a pane on 1440, its own screen on 390; a detail with its own route is its own page)" }
+  - { when: no record yet, then: "`<screen>-empty`, with the one action that creates the first" }
+  - { when: first visit, then: "`<screen>-first-visit`: the onboarding hint or setup step" }
+  - { when: loading, then: "`<screen>-loading`: the skeleton of the ready layout" }
+  - { when: load failed, then: "`<screen>-error`: the error with retry, shell intact" }
+  - { when: filters with no match, then: "`<screen>-no-match`: the empty state that clears them" }
+  - { when: form open, then: "`<screen>-editing`: a validation message on one field" }

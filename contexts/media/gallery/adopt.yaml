@@ -1,0 +1,5 @@
+ask: How does an existing app get the gallery?
+do:
+  - "Declare `local.basePort` if the app has none (the gallery port derives from it)."
+  - "Write the files `starci app check` shows for `gallery/` (a new app has them from the scaffold)."
+  - "Install once (`npm install` in `gallery/`, or `starci app stack up`) and commit `gallery/` with its lockfile."

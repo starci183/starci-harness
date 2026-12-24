@@ -1,0 +1,6 @@
+ask: When is a screen touched for the UI audit?
+answer: >-
+  When the source of its route changed, a file its route's `page.tsx` reaches through value imports changed (shared composite, hook, module,
+  package, i18n keys; barrels are transparent, a `renders: false` slot marks nothing), or its audited `screen.yaml` changed.
+held: ["packages/hfs/cache/screen-reach.mts"]
+see: [media/gallery/coupling]

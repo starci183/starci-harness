@@ -1,0 +1,5 @@
+ask: May a part of a shape record disappear?
+answer: >-
+  Not unaccounted: a changed record keeps every part of its base version, as an id or in a `was`; a gone one is `HFS_APP_GALLERY_REGION_LOST`, which
+  names the actions it held.
+held: [HFS_APP_GALLERY_REGION_LOST]

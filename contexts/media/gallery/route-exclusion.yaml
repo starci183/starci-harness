@@ -1,0 +1,9 @@
+ask: How is a route without a screen excused?
+answer: >-
+  A route that is no product screen (developer tool, redirect) is listed in `gallery/routes.json` with its reason; a missing reason, a wrong shape
+  or a route that does not exist is `HFS_APP_GALLERY_LINKS`. The file is the app's (slot `app.gallery-routes`), committed.
+example:
+  lang: json
+  code: |
+    { "exclude": [{ "route": "/dev/flow-canvas", "reason": "developer tool, not shipped to users" }] }
+held: [HFS_APP_GALLERY_LINKS]

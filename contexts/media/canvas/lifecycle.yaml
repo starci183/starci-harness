@@ -1,0 +1,7 @@
+ask: Who sets the status of a designed screen?
+rows:
+  - { when: "`drafted`", then: "the lead, when drawn. A redraw of an approved screen returns here and drops `approvedAt` and `shots`" }
+  - { when: "`approved` (optional)", then: "the lead, when the drawing is settled (the owner's word is welcome, never required); sets `approvedAt`, drops `shots`, adds the area once all its screens are approved. A `drafted` page may be built without it" }
+  - { when: "`built`", then: "the code lane: codes the page with every `cần API` operation, saves the shots, copies the note as `explain.md`, records their sha256" }
+  - { when: "`matches` (final)", then: "the lead or a reviewer, never the builder, after the critique (`media/ui-change/review`) and comparing shots with frames; records the sha256 compared and `matchedAt`; needs `## Phương án đã cân nhắc`" }
+held: [HFS_APP_GALLERY_DESIGN_MANIFEST, HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING]

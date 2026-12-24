@@ -1,0 +1,5 @@
+ask: How hard is a route with no screen judged?
+answer: >-
+  As a to-do, not a refusal: a tracker code, info in `--env local` and left out of `--env prod` (`contexts/project/check-cache.md` owns the two
+  environments).
+held: [HFS_APP_GALLERY_ROUTE_MISSING]

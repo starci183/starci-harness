@@ -1,0 +1,9 @@
+ask: Which front end routes need a screen in the gallery?
+answer: >-
+  Every user-facing one: each `page.tsx` under `fe/apps/<app>/src/app` (slot `fe.route`) has a screen folder whose record's `route` matches, whether
+  or not a PNG is on this machine; a shot saved outside `gallery/pages/` covers nothing.
+rows:
+  - { when: "the pattern", then: "the folder path without `[locale]` and `(group)`; `@slot`, `(.)` intercepts and `_private` folders own no screen" }
+  - { when: "a dynamic segment (`[id]`, `[...rest]`)", then: "one screen (`/agents/[agentKey]` is `/agents/:key`); a state or agent variant is its own folder with the same route" }
+held: [HFS_APP_GALLERY_ROUTE_MISSING]
+code: PROJECT-GALLERY-4

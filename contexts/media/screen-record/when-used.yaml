@@ -1,0 +1,7 @@
+ask: Which gallery uses screen.yaml?
+answer: >-
+  Only one that still has screens; a gallery of shapes keeps a page in its `shape.yaml`. The audit of a screen is an optional local UX helper:
+  nothing about an audit, a missing `screen.yaml` or a missing shot ever refuses a commit, push, tag or release. Concept rules (canon, Grammar
+  laws, boundaries, a malformed `screen.yaml`) still block.
+code: PROJECT-GALLERY-8
+held: [review]

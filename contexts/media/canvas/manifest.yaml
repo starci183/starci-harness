@@ -1,0 +1,12 @@
+ask: What does design.json record?
+answer: >-
+  `areas` (areas whose screens are designed before code; every page id is in one) and `pages`, each with `status`, `board` (https link of the
+  published canvas), `approvedAt` (from `approved` on; full ISO with zone), `shots` (sha256 of the 1440 and 390 PNGs, from `built` on), `matchedAt`
+  (`matches` only) and optional `pending`. No other key.
+example:
+  lang: json
+  code: |
+    { "areas": ["customers"], "pages": { "customers/list": { "status": "matches", "approvedAt": "2026-11-17T09:30:00+07:00",
+      "matchedAt": "2026-11-18T16:00:00+07:00", "board": "https://claude.ai/artifact/…", "shots": { "1440": "<sha256>", "390": "<sha256>" } } } }
+held: [HFS_APP_GALLERY_DESIGN_MANIFEST]
+paths: ["<app>/.starcistacks/canvas/design.json"]

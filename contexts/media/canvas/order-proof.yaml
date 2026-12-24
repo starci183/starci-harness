@@ -1,0 +1,6 @@
+ask: How does the gate know a shot is newer than its drawing?
+answer: >-
+  By the manifest, never by file times or git: a redraw or approval drops the shot record, so a sha on a page was taken after its design, and one on
+  a drafted or approved page is older. Where the PNGs are on the machine each is hashed and must equal the record; a fresh checkout judges the
+  record alone.
+held: [HFS_APP_GALLERY_DESIGN_SHOT_STALE, HFS_APP_GALLERY_DESIGN_SHOT_MISSING]

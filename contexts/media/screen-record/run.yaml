@@ -1,0 +1,7 @@
+ask: How is a round of the UI audit run?
+do:
+  - "Shoot every touched screen at 1440 and 390, when an audit is wanted (the owner or the lane asks; never needed to land or release)."
+  - "`starci audit run <area>/<screen> [--builder] [--auditor] [--out <brief.md>]` records the shot sha256s, writes the next round of open lenses and full-resolution crops (first viewport, header, never scaled) and prints the brief. The harness calls no model."
+  - "Give the brief to an agent other than the builder; it fills the round, the builder fixes and shoots again, and `run` opens the next."
+  - "`starci audit cycle <area>/<screen> --reason <why>` closes a cycle into `considered` and starts an empty audit."
+held: ["packages/hfs/uiaudit/cli.mts"]

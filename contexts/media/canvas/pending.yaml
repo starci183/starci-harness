@@ -1,0 +1,9 @@
+ask: How is a screen that cannot be built yet marked?
+answer: >-
+  Its entry carries `"pending": { "reason": "<what it waits on>" }`, for a screen on a query state of a real route that waits on data or an API.
+  Only `drafted` or `approved` may carry it, and `reason` is required.
+rows:
+  - { when: "the local UI audit", then: "skips it" }
+  - { when: "the gallery", then: "shows `Chờ: <reason>`; it needs no folder in `gallery/pages`" }
+  - { when: "every run", then: "lists each with its reason and nudges one with shots to drop `pending` (info, never failing)" }
+held: [HFS_APP_GALLERY_DESIGN_PENDING]

@@ -1,0 +1,8 @@
+ask: From what is a screen drawn?
+answer: >-
+  From the business read in the code and from the Grammar. The current page's layout is never copied: it only tells which jobs exist. Only a choice
+  of what the business wants goes to the owner.
+rows:
+  - { when: "the Grammar lacks an element the screen needs", then: "draw it, marked `cần Grammar: <what>` in the frame and on its `Grammar:` line, and list it as a Grammar request; never stop" }
+  - { when: "the code lacks an operation, query or field", then: "draw it as existing, named `cần API: <operation>` in the note's introduction, list it; it is built with the page" }
+held: [review]

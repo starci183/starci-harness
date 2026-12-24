@@ -1,0 +1,6 @@
+ask: How does the gallery get a public address?
+answer: >-
+  By one declaration: a route of the environment's `local.tunnel` named `gallery` with `port: gallery` (the derived port; it needs
+  `local.basePort`), such as `{name: gallery, host: <project>-gallery-dev.example.org, port: gallery}`. The templates put the host into
+  `allowedHosts` (else Vite answers 403) and `stack up --execute` adds the ingress rule and DNS record.
+held: [STACK_LOCAL_TUNNEL_GALLERY]

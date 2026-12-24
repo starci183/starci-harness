@@ -1,0 +1,4 @@
+ask: What about a gallery that still keeps screens instead of shapes?
+answer: >-
+  Its `pages/<area>/<screen>/`, `screens/<area>/<screen>.state.json` and `fixtures/` are still read by the screen rules (`media/screen-record`), and
+  an agent turns them into shapes by hand (`media/shape/from-screens`). A gallery with no screen left writes none again.

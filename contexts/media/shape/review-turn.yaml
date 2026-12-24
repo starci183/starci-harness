@@ -1,0 +1,12 @@
+ask: Whose turn is it on a shape review?
+answer: "The state of the last round says it. A half-written round waits and is no broken file; a review whose last round holds no `think`, or whose fourth is settled, starts again at round 1 and keeps the findings under `earlier`."
+rows:
+  - { when: "`planned`: record before code, no picture or review", then: "the builder" }
+  - { when: "`none`: no review yet", then: "the coordinator: shoot, open a round" }
+  - { when: "`waiting`: a line, the findings or verdict not written", then: "the reviewer" }
+  - { when: "`waiting`: every finding of a `fix` answered", then: "the coordinator: shoot, open a round" }
+  - { when: "`open`: a finding is open", then: "the builder" }
+  - { when: "`needs-owner`: verdict `owner`, or open after round four", then: "the owner" }
+  - { when: "`stale`: a picture changed, a shape never judged, or no `think`", then: "the coordinator: shoot, open a round" }
+  - { when: "`no-picture`: passed, but a judged picture is not on this machine", then: "the coordinator: shoot; the kept sha256 then says `ok` or `stale`" }
+  - { when: "`ok`: `pass` on the pictures there are now", then: "nobody" }

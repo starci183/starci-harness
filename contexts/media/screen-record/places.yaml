@@ -1,0 +1,18 @@
+ask: Which place does each region of a screen get?
+answer: >-
+  Before code, every region gets a place by the questions of LAYOUT-7 (`contexts/ui/composition.md`), and `why` says why it stands there.
+rows:
+  - { when: "`place`", then: "`frame` (shell and title block), `open`, `setting` (a row with its value; Đổi opens the editor), `accordion`, `dialog`, `drawer`, `page` or `omitted`" }
+  - { when: "`setting`, `accordion`", then: "`answer` required: what the closed row shows" }
+  - { when: "`page` (required), `omitted` (allowed)", then: "`to`: a route or a gallery screen" }
+  - { when: "something is wrong now or waits on the reader", then: "`urgent: true`, place `open`" }
+  - { when: "it replaces older sections", then: "`was`: their ids" }
+  - { when: "`omitted`", then: "no `actions`: each moves to the section that now holds it" }
+  - { when: "more than 4 `open`", then: "only with `workspace: <reason>` (editor, board, chat, canvas)" }
+  - { when: "more than two fields standing open", then: "needs `form: <reason>` (sign-up, checkout, create)" }
+example:
+  lang: yaml
+  code: |
+    - { id: next-step, title: Việc cần làm, place: open, urgent: true, why: Khách đang chờ gọi lại, actions: [Gọi ngay] }
+    - { id: history, title: Lịch sử, place: accordion, answer: "5 mốc, mới nhất 10:12", why: Chỉ cần khi tra lại, was: [timeline, notes] }
+held: [HFS_APP_GALLERY_SCREEN_INVALID]

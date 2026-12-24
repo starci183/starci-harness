@@ -1,0 +1,6 @@
+ask: When is a page built in a gallery of shapes?
+answer: >-
+  When it is coded and its `gallery/shapes/pages/<Name>/shape.yaml`, whose `at` covers the route, holds the drawn states as its shapes with their
+  reasons. The `design.json` entry records no `shots`: the record's review keeps their sha256, and the page is `matches` when that review is `ok`
+  and the pictures were compared with the frames. Nothing is saved in `gallery/pages/`.
+see: [media/shape/record, media/shape/review]

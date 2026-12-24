@@ -1,0 +1,8 @@
+ask: Which design findings fail a check?
+rows:
+  - { when: "the manifest is not its shape", then: "an error" }
+  - { when: "a `built` or `matches` page has no record or shot (`HFS_APP_GALLERY_DESIGN_PAGE_MISSING`, `_SHOT_MISSING`)", then: "tracker codes: info in local, never blocking; not judged in a gallery of shapes" }
+  - { when: "a `matches` page with no `## Phương án đã cân nhắc` (`_CRITIQUE_MISSING`)", then: "error when `matchedAt` is at or after `2026-11-18T00:00:00+07:00`, else info" }
+  - { when: "a screen of a listed area with no entry or only `drafted`", then: "no finding: it is built like any other" }
+  - { when: "any other design finding", then: "a warning in `--env local`, an error in `--env prod`" }
+held: [R395]

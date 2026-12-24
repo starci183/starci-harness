@@ -1,0 +1,7 @@
+ask: When a screen's source changes, what else changes?
+answer: >-
+  Its record (`screen.yaml` or `explain.md`), re-read region by region against the new source and re-shot; a change with no visible effect still
+  confirms it. No check judges this. The source of a screen is the route's `page.tsx` and the files under `features/pages/<Name>/` it imports; a
+  route with several screens is current when any of them is touched.
+held: [review]
+code: PROJECT-GALLERY-5

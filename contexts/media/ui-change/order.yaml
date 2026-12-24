@@ -1,0 +1,8 @@
+ask: In which order is a visible UI change made?
+do:
+  - "Draw or revise the screen's canvas page with `/design` (every state the change touches, at 1440 and 390) and set it `drafted`; the code lane starts at once."
+  - "Code each drawn state with the components its frame draws; the same commit sets `built` in `design.json`."
+  - "After the lane lands, look on dev with real data (`media/ui-change/look-on-dev`)."
+  - "After the owner's OK on dev, shoot every screen the change reaches into `gallery/pages/<area>/<screen>/` with its `screen.yaml`; shots come from the running code, never drawn."
+  - "Have one other agent review the whole gallery (`media/ui-change/review`)."
+see: [media/shape/record, media/shape/review]

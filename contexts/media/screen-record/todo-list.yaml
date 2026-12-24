@@ -1,0 +1,15 @@
+ask: What does the app check do with an unaudited screen?
+answer: >-
+  `--env local` (and `--gate uiaudit`) lists touched screens only, as info findings; every other screen is grandfathered, a `pending` one skipped
+  and named, and one that passed once (`baseline` or passing rounds) is never judged again. The `uiaudit` gate is report-only in every profile,
+  `--env prod` does not run it, and an app may switch it off in `gates`.
+rows:
+  - { when: "`audit: null` or no `screen.yaml`", then: "`UI_AUDIT_MISSING`" }
+  - { when: "a shot sha missing or different, or source or text changed without the file", then: "`UI_AUDIT_STALE`" }
+  - { when: "auditor is builder", then: "`UI_AUDIT_SELF_REVIEW`" }
+  - { when: "fewer than 2 rounds", then: "`UI_AUDIT_ROUNDS_FEW`" }
+  - { when: "a lens open in the last round before round 4", then: "`UI_AUDIT_OPEN`" }
+  - { when: "open in round 4 of cycle one", then: "`UI_AUDIT_NEEDS_OWNER`" }
+  - { when: "`considered` empty", then: "`UI_AUDIT_CONSIDERED_EMPTY`" }
+  - { when: "a touched screen still schema 1", then: "`UI_PLACE_MISSING`" }
+held: [starci app check]

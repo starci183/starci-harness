@@ -1,0 +1,6 @@
+ask: In which language is the gallery?
+answer: >-
+  The app's default locale (`DEFAULT_LOCALE` of `fe/apps/<app>/src/modules/i18n/routing.ts`): title, README and the app's labels. `vi` and `en`
+  have tables (`GALLERY_LABELS`, `packages/gallery/src/labels.ts`); any other or none renders `en`. The field names `Vì sao`, `Luật`, `Grammar` stay
+  the same in every locale, and a changed locale is managed drift.
+held: [HFS_MANAGED_FILE_DRIFT]

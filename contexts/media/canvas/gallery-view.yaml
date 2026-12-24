@@ -1,0 +1,4 @@
+ask: Where is the canvas reviewed?
+answer: >-
+  In the gallery: every drafted or approved page not coded yet shows in its tree with frames, note and status chip, with no `gallery/pages` folder.
+  The gallery only reads; no button writes the status.

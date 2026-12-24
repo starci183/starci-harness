@@ -1,0 +1,6 @@
+ask: What does the audit block of screen.yaml record?
+answer: >-
+  `builder.agent`, a different `auditor.agent`, `rounds` (`n`, `at` ISO with zone, the ten `lenses`, each `{ verdict: pass | fixed | open, notes }`
+  with notes unless `pass`; a round from before the content lenses holds seven), `escalate` and `baseline` (`{ at, rounds }`, the first pass, kept
+  by later cycles).
+held: [HFS_APP_GALLERY_SCREEN_INVALID, UI_AUDIT_SELF_REVIEW]
