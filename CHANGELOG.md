@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.31 - 2026-12-25
+
+- Changed: the CLI ships the pin of `@starci/hfs` 6.18.82, whose skeleton brings the two unit specs the first commit of a new app was refused without. 1.0.30 was never on npm: an app comes from 1.0.28 and takes the entry below with this one. App follow-up: none.
+
 ## 1.0.30 - 2026-12-24
 
 - Fixed: `lane pull` refuses with `LANE_PULL_DIRTY` when a `package.json` of the local overlay holds another uncommitted edit; before, it dropped that edit without a word. App follow-up: none.

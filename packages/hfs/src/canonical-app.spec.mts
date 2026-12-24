@@ -33,9 +33,10 @@ const git = (cwd: string, ...args: string[]) => {
 const files = (dir: string) => fs.readdirSync(dir, { recursive: true }).map((file) => String(file).split(path.sep).join('/')).sort();
 
 /** A scaffolded app whose @starci/jest-preset resolves offline to the copy this package ships, so sync renders without an install. */
-async function scaffolded(t: TestContext, name = 'shop') {
+async function scaffolded(t: TestContext, shape: string[] = []) {
+  const name = 'shop';
   const base = temp(t, 'hfs-canonical-app-');
-  const created = await run(['scaffold', name, '--cwd', base]);
+  const created = await run(['scaffold', name, '--cwd', base, ...shape]);
   assert.equal(created.code, 0, created.err);
   const root = path.join(base, name);
   const preset = path.join(root, 'node_modules', '@starci', 'jest-preset');
@@ -108,6 +109,16 @@ test('check --staged is the pre-commit guard alone', async (t) => {
   const unreadable = await run(['check', '--staged'], { cwd: root });
   assert.equal(unreadable.code, 2, 'a declaration nobody can read renders no template: the guard stops, it does not pass');
   assert.match(unreadable.err, /^HFS_MANAGED_HFS_INVALID: /);
+});
+
+test('the first commit of a scaffolded app passes the pre-commit guard, also where git could not make it (no user.name): every file is new, and each logic file brings its spec', async (t) => {
+  for (const shape of [[], ['--contract', 'rest']]) {
+    const root = await scaffolded(t, shape);
+    git(root, 'checkout', '-q', '--orphan', 'unborn');
+    const first = await run(['check', '--staged'], { cwd: root });
+    assert.equal(first.code, 0, first.out + first.err);
+    assert.ok(Number(/(\d+) staged file\(s\) checked/.exec(first.out)?.[1]) > 50, 'the whole app is staged as new');
+  }
 });
 
 test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {

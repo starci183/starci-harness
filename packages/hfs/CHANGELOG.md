@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.82 - 2026-12-25
+
+- Fixed: the first commit of a scaffolded app was refused with `BE_UNIT_SPEC_NOT_STAGED` where git could not make it during the scaffold (no `user.name`): `pool-guard.policy.ts` and `log-redaction.policy.ts` came without a unit spec. The skeleton brings both, and the finding names no command that is gone. App follow-up: an app that takes over one of the two files takes its spec with it; nivoos has `pool-guard.policy.ts` without one.
+
 ## 6.18.81 - 2026-12-24
 
 - Changed: a rule and a slot are one file each in the harness (`contexts/hfs/rule/`, `contexts/hfs/slot/`); the package carries them as one bundle its build writes (`scripts/bundle-catalog.mjs`). `runtime/knowledge/hfs/rules.yaml` and `slots.yaml` are gone. App follow-up: none, no app reads them.
