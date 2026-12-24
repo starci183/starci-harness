@@ -458,8 +458,9 @@ slots:
       - "packages/*/runtime/engine/yaml.mjs"
       # generated modules
       - "packages/**/*.generated.*"
-      # the lint bundles' runtime copies: runtime/bundle.json names each file, generated from hfs's build output or kept as its own
-      - "packages/{eslint-canon-be,eslint-canon-fe,eslint-grammar-common,eslint-grammar-core,eslint-grammar-offset-pop}/runtime/**"
+      # the runtime files the two app canons own (the slot packages.lint-runtime lists each file)
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
+      - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
     presence: forbidden
     holds: hand-written JavaScript or hand-written declarations in a package; a package is TypeScript in src/ built to dist/
     rule: every package is TypeScript source built to JavaScript
@@ -550,7 +551,7 @@ slots:
 
   # --- the committed check cache of the harness itself
   - id: cache.check
-    path: ".cache/check/{build,types,declarations,bundles,lint,test}/*.jsonl"
+    path: ".cache/check/{build,types,declarations,lint,test}/*.jsonl"
     presence: optional
     holds: the harness check cache, one green verdict per CI node (a package or the CLI) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
     rule: contexts/harness/check-cache.md
@@ -782,9 +783,23 @@ slots:
     presence: optional
     holds: a package's tests kept apart from src/ (ai-router)
     rule: CONTRIB-2
+  - id: packages.lint-runtime
+    path:
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/packages/hfs/templates/app/package-scripts/package.json"
+      - "packages/{eslint-canon-be,eslint-canon-fe}/runtime/scripts/{api/git/recorded-lines,hfs/project-graph,hfs/project-rule,lib/jsdoc,lib/line-count,lib/sonar-syntax-rules,lib/sonar-way}.mjs"
+      - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
+      - "packages/eslint-grammar-common/runtime/knowledge/patterns/fe/{index,ui}.yaml"
+      - "packages/eslint-grammar-common/runtime/knowledge/ui/composition/app-shell.yaml"
+      - "packages/eslint-grammar-common/runtime/knowledge/ui/presentation/grammar-laws.yaml"
+      - "packages/eslint-grammar-common/runtime/knowledge/ui/proof/anatomy-source.yaml"
+      - "packages/eslint-grammar-common/runtime/modules/goal/source-phrases.yaml"
+    presence: optional
+    holds: the files a lint package ships under runtime/ and owns; a file there that this list does not name has no slot
+    rule: CONTRIB-4 one owner per fact
+
   - id: packages.generated
     path:
-      - "packages/<name>/runtime/"
+      - "packages/hfs/runtime/"
       - "packages/<name>/**/*.generated.*"
     presence: optional
     generated:

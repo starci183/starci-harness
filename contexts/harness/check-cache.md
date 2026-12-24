@@ -18,7 +18,6 @@ the per-node steps the harness gate and CI's `package (...)` job run:
 | `build` | `npm run build` | the package job's install and build |
 | `declarations` | a built declaration names `.js` only | "Declarations name .js" |
 | `types` | `npm run typecheck` | the harness job's typecheck |
-| `bundles` | `npm run bundles:check` | "Bundle copies match the hfs build" |
 | `lint` | `npm run lint` (the full level) | the harness job's lint (main) |
 | `test` | `npm test`; the CLI's `node --test` over its build (the full level) | "Test" of the package job |
 

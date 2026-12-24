@@ -22,7 +22,7 @@ import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
  * landed packages go to the local registry: the install, build and typecheck of the packages the diff since `--base` changed and of every package
  * that needs one of them (`release affected`, CI's plan), the CLI when it is affected, the cheap checks a publish
- * needs (built declarations name `.js` only; a package's bundled copies match the build they copy, `bundles:check`), and each of those packages'
+ * needs (built declarations name `.js` only), and each of those packages'
  * own `npm test`: the same packages and the same command as CI's `package (...)` jobs on the push to dev, so a package spec the lane breaks is red
  * here, before the landing, and never first in dev's CI. CI's light gates (anatomy, loosening, secrets, shape, pins, publish shape, heavy sites, anchors,
  * search index) run first, once the tree's CLI is built, and a red one stops the FAST gate there. The CLI's own suite and lint are not run at this level.
@@ -33,7 +33,7 @@ export type HarnessLevel = "dev" | "full"
 /** One step of the gate: where it runs and what it runs. */
 export interface GateStep {
     readonly dir: string
-    readonly kind: "install" | "build" | "typecheck" | "declarations" | "bundles" | "lint" | "test" | "check"
+    readonly kind: "install" | "build" | "typecheck" | "declarations" | "lint" | "test" | "check"
     /** A `check` step: the CLI verb CI's gates job runs (`check shape`, `contexts anchor`, ...). */
     readonly args?: readonly string[]
 }
@@ -70,7 +70,7 @@ const CLI_DIR = "cli"
 
 /**
  * The steps of one gate over a plan, in order and each once: every folder of a package's build order is installed and built before the package's own
- * typecheck and publish checks (its built declarations when it builds, its `bundles:check` when it has one), then, at full only, its lint, and at
+ * typecheck and publish checks (its built declarations when it builds), then, at full only, its lint, and at
  * both levels its `npm test` when it declares one (CI's `package (...)` job of the same plan runs exactly that);
  * the CLI is installed, built and typechecked when the plan names it (linted and tested at full only).
  * CI's light gates (`light`) run with the tree's built CLI: at dev first of all, the CLI built for them whatever the lane changed; at full last, with
@@ -98,7 +98,6 @@ export const harnessGateSteps = (
         const inTest = (script: string): boolean => tested && new RegExp(String.raw`\bnpm run ${script}\b`).test(scripts.test ?? "")
         if (scripts.typecheck !== undefined && !inTest("typecheck")) steps.push({ dir, kind: "typecheck" })
         if (dir !== CLI_DIR && scripts.build !== undefined) steps.push({ dir, kind: "declarations" })
-        if (scripts["bundles:check"] !== undefined) steps.push({ dir, kind: "bundles" })
         if (level === "full" && scripts.lint !== undefined && !inTest("lint")) steps.push({ dir, kind: "lint" })
         if (tested) steps.push({ dir, kind: "test" })
     }
@@ -171,7 +170,6 @@ export const runStep: StepRunner = async (root, step) => {
             const hits = tsSpecifierDeclarations(folder)
             return { ok: hits.length === 0, output: hits.length === 0 ? "" : `a built declaration imports a .ts specifier: ${hits.slice(0, 10).join(", ")}` }
         }
-        if (step.kind === "bundles") return await npmStep(root, step.dir, "build", "bundles:check")
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
         if (step.kind === "test" && step.dir === CLI_DIR) {
             const run = asToolRun(await runHeavy({ kind: "test", label: "release gate: the CLI's tests", cwd: folder, argv: [process.execPath, "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
@@ -411,7 +409,7 @@ export const renamedGateNotice = (level: string | undefined): string => `renamed
  */
 export const checkVerb = defineVerb({
     path: ["check"],
-    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/release-gate",
