@@ -59,6 +59,7 @@ Earlier history is in git.
 - Known limit: containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
 
 - App follow-up: raise `starci-harness` and `@starci/hfs` together. `starci deps <verb>` is `starci npm <verb>`.
+
 ## 1.0.28 - 2026-12-24
 
 - Changed: the CLI requires @starci/hfs@6.18.79, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
