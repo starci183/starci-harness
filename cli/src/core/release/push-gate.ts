@@ -6,8 +6,6 @@ import { listPackages } from "../../shared/workspace.js"
 import { EVAL_FILE, checkAnchors, loadAnchors } from "../contexts/anchors.js"
 import { judgePlan, planTable } from "./publish.js"
 
-export { isHarnessCheckout } from "./harness-checkout.js"
-
 /**
  * The base CI's plan measures this push from (the `base` step of ci.yml, which publish.yml reads back from the run): the head of the last successful CI run on main (`status=success` is a conclusion, so a run cancelled by a newer push never counts) when
  * this history holds it, else (GitHub cannot be asked, or the run is off this history) the remote tip being pushed over (a

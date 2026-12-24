@@ -5,7 +5,7 @@ import type { VerbContext } from "../../shared/verb.js"
 import { backMergeSettled } from "./back-merge.js"
 import type { BackMerge, BackMergeGit } from "./back-merge.js"
 import { checkVerb } from "./gate.js"
-import { isHarnessCheckout } from "./harness-checkout.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
 
 /**
