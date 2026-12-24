@@ -1,5 +1,0 @@
-interface:
-  display_name: "StarCi"
-  short_description: "Work in StarCi lanes, check changes and release authorized work"
-policy:
-  allow_implicit_invocation: false

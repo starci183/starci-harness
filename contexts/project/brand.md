@@ -70,8 +70,8 @@ pattern as the gallery rules ([gallery.md](gallery.md) PROJECT-GALLERY-1). An ap
 
 Before it draws a screen, writes an image brief or runs an image tool, an agent reads `.starcistacks/brand/` whole: `brand.md` for the name, the
 token names and the voice, `illustration.md` for the concept and the placements, `illustration.yaml` and `media.yaml` for the base prompts, and the reference
-images. `/claude-design` ([skills/claude-design/SKILL.md](../../skills/claude-design/SKILL.md)) and the UI flow of the harness skill
-([skills/starci/references/ui-on-grammar.md](../../skills/starci/references/ui-on-grammar.md)) start there, and a brief for an image states
+images. `/claude-design` ([skills/design/SKILL.md](../../skills/design/SKILL.md)) and the UI flow of the harness skill
+([skills/starci/references/screen.md](../../skills/starci/references/screen.md)) start there, and a brief for an image states
 the prompt as `basePrompt.text` plus the `subject`, never a prompt written from memory. A colour is named by its token, never by a value;
 an illustration is placed only where `illustration.md` allows. The gallery and canvas rules ([gallery.md](gallery.md) PROJECT-GALLERY-6,
 PROJECT-GALLERY-7) decide how a page is approved; this page decides what its pictures are made from.

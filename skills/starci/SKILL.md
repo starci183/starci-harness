@@ -63,7 +63,7 @@ Silence and questions grant no approval. Never enter credentials or print secret
 
 | Request | Read |
 | --- | --- |
-| Write or review front-end UI on a grammar (every UI change starts with its approved canvas page, `/claude-design`) | [references/ui-on-grammar.md](references/ui-on-grammar.md) |
+| Write or review front-end UI on a grammar (every UI change starts with its approved canvas page, `/claude-design`) | [references/screen.md](references/screen.md) |
 | Walk screens in a browser with evidence | [references/uat.md](references/uat.md) |
 | Push, cut, publish, read CI | [references/release.md](references/release.md) |
 | Operate or diagnose the local host (disk, orphans, slots, stack, `os exec`) | [contexts/harness/host.md#host-operations-facts-to-primitives](../../contexts/harness/host.md#host-operations-facts-to-primitives) |

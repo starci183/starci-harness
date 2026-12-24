@@ -159,7 +159,7 @@ Every design decision on a screen is traceable to an owner law and a Grammar ref
 
 ## PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status
 
-The design pass (`/claude-design`; [skills/claude-design/SKILL.md](../../skills/claude-design/SKILL.md) owns how it is drawn and produced) is
+The design pass (`/claude-design`; [skills/design/SKILL.md](../../skills/design/SKILL.md) owns how it is drawn and produced) is
 the gallery drawn before code: it takes the business of an existing or planned page and draws its best UX on the app's Grammar, for the owner
 for the page to be coded from. No owner approval gates the build (owner decision 2026-11-25): an agent drafts, builds, and the owner fixes later if needed; the same holds for NIVO and StarCi Next. This rule owns where the canvas lives, how it maps onto the gallery, the lifecycle of a screen and what
 the gate judges.
@@ -196,7 +196,7 @@ the gate judges.
    (PROJECT-GALLERY-1 item 2); no other width is drawn, shot, compared or recorded.
 3. **The note is the screen's `explain.md`.** Each drawn screen carries one note in the format of PROJECT-GALLERY-2 item 1 (front matter,
    introduction, one region per region with its `Vì sao`, `Luật` and `Grammar` lines); what it says, the real operations and Grammar elements and
-   the `cần Grammar` and `cần API` marks, is the [Method of the skill](../../skills/claude-design/SKILL.md#method). When the page is built, the
+   the `cần Grammar` and `cần API` marks, is the [Method of the skill](../../skills/design/SKILL.md#method). When the page is built, the
    note is copied as that screen's `explain.md`; the gallery never holds a second wording.
 4. **`design.json`.** One manifest records the status of every designed screen:
    ```json
@@ -314,7 +314,7 @@ same order until it adopts a board.
    **The record** is `considered` in each touched `screen.yaml` (`## Phương án đã cân nhắc` in an `explain.md` not migrated yet, and the canvas
    page's note): each option weighed, including the ones the builder and the drawing chose, with why it was chosen or rejected. An option that was
    not weighed is not a final screen. In an app with a canvas, only then does the reviewer move the page `built` → `matches`, setting `matchedAt`.
-   The critic brief template is in [skills/claude-design/references/production.md](../../skills/claude-design/references/production.md#the-final-critique-another-agent-after-code).
+   The critic brief template is in [skills/design/references/production.md](../../skills/design/references/production.md#the-final-critique-another-agent-after-code).
    The owner gives feedback on the finished screens gradually, never all at once; a `matches` page from before this rule is listed as not final yet.
 5. **Who is bound.** Every author of a UI change: people and agents alike. A change that touches no visible
    region (a rename, a refactor, a type fix) needs no drawing.
