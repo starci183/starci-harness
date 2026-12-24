@@ -397,14 +397,14 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         const busy = coresUsed(rules, running, parents, machine.cores)
         const others = running.filter((row) => !booking.parents.includes(String(row.id)))
         const ancestorsMb = used - others.reduce((sum, row) => sum + weigh(row), 0)
-        // Nothing but its own ancestors runs, and they wait for it. What it needs beyond the pool will never be free, and on CI nothing outside the pool gives
-        // memory back either: it starts on what there is instead of waiting for good, or of being refused.
+        // Nothing but its own ancestors runs, and they wait for it. What it needs beyond the pool will never be free, and on CI nothing outside the pool gives back
+        // memory or disk: there it starts on what there is, under a floor too, instead of waiting for good, or of being refused.
         const alone = others.length === 0 && (machine.ci || booking.mb > cap - ancestorsMb)
         const { turns, owed, working } = turnsOf({ rules, readings, running, waiting, order, cap, free: room.free, cores: total - busy, weigh, nowMs, ci: machine.ci })
         const turn = turns.get(booking.id)
         const { mb: aheadMb, count: ahead, cores: aheadCores } = turn ?? { mb: 0, count: 0, cores: 0 }
         const commit = commitFloorHeld(readings.commitMb, rules.commitFloorMb, alone ? 0 : need, recent + aheadMb)
-        const load = admission(rules, { room: { ...room, free: room.free - aheadMb }, used: used + aheadMb, running: others.length + ahead, need, cores: { used: busy + aheadCores, cap: total }, what: booking.label, floors: [...disk, ...commit], freeMb: readings.freeMb, alone })
+        const load = admission(rules, { room: { ...room, free: room.free - aheadMb }, used: used + aheadMb, running: others.length + ahead, need, cores: { used: busy + aheadCores, cap: total }, what: booking.label, floors: alone && machine.ci ? [] : [...disk, ...commit], freeMb: readings.freeMb, alone })
         const cores = Math.max(1, Math.min(booking.cores, total - busy - aheadCores))
         const start = (smoke: boolean): void => {
             db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_mb = ?, probe = ?, cores = ? WHERE id = ?").run(at, Math.max(0, need - Math.max(0, room.physical - aheadMb)), smoke ? 1 : null, cores, booking.id)

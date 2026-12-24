@@ -192,8 +192,18 @@ const builtCheckout = (): string | undefined => {
 export const machinesBase = (cwd: string = process.cwd()): string =>
     machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], opsDir: process.env.STARCI_OPS_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
 
+/** What lies at `path`, or undefined. A path through a file holds nothing: Windows calls that no entry, Linux an error of its own. */
+const entryAt = (path: string): ReturnType<typeof lstatSync> => {
+    try {
+        return lstatSync(path, { throwIfNoEntry: false })
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOTDIR") return undefined
+        throw error
+    }
+}
+
 const regular = (path: string, kind: "directory" | "file"): boolean => {
-    const stat = lstatSync(path, { throwIfNoEntry: false })
+    const stat = entryAt(path)
     if (stat === undefined) return false
     if (kind === "directory" ? !stat.isDirectory() : !stat.isFile()) throw new Refusal("MACHINES_INVALID", `${path} must be a regular ${kind}, not a link`)
     return true

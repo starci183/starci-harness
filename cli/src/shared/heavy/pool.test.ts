@@ -519,3 +519,19 @@ void test("the status names what holds the head, never a start that does not com
     assert.equal(headTurn({ admits: false, reason: "0 of 65536 MiB in use; big needs 24576 MiB" }), "0 of 65536 MiB in use; big needs 24576 MiB")
     assert.equal(headTurn({ admits: true, reason: "" }), "admitted at its next poll")
 })
+
+void test("on CI a floor holds a command only while another works: alone it starts on what there is, for nothing outside the job gives disk back", async () => {
+    const held = { totalMb: 16_384, cores: 5, floors: () => ["free disk 14.7 GB is under diskFloorMb 15 GB"] }
+    const job = virtualHost({ ...held, ci: true })
+    await Promise.all([job.job("build", { mb: 4096, seconds: 60 }), job.job("lint", { mb: 2048, seconds: 60 })])
+    assert.deepEqual(job.started, ["build", "lint"])
+    assert.equal(job.seconds() >= 120, true, "one after the other")
+    let full = true
+    const host = virtualHost({ ...held, floors: () => (full ? held.floors() : []) })
+    const waits = host.job("build", { mb: 4096, seconds: 60 })
+    await host.sleep(600)
+    assert.deepEqual(host.started, [], "a person's machine frees disk, and the command waits for it")
+    full = false
+    await waits
+    assert.deepEqual(host.started, ["build"])
+})

@@ -177,7 +177,8 @@ free, at least one, and hears how many through `onStart`; everything else waits 
 installed copy resolves alike, and the store's lock serialises the admissions. A row names its holder and its child, each with its start, and goes the moment the command ends; the row of a dead
 holder is dropped at the next admission, and so is one whose pid the OS has given to a later process (asked by the command next in line, once a minute).
 
-A CI job has a pool too, of the job's own size: its processes share it, an unmeasured command books its cap, and one that is alone starts on what there is.
+A CI job has a pool too, of the job's own size: its processes share it, an unmeasured command books its cap, and one that is alone starts on what there is,
+under a disk or commit floor too: nothing outside the job would ever free any.
 
 **The queue.** It is fair between root runs (the outermost parent, or the run itself): of the first waiting row of each root, the one whose root holds the least MiB goes
 next, ties by arrival, so a check with thirty children takes no more than the single command beside it. `priority` orders the rows of one root and never crosses to

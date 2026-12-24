@@ -5,7 +5,7 @@ import { setTimeout as sleepReal } from "node:timers/promises"
 import { parentKey } from "../allocation.js"
 import { captureCommand } from "../exec.js"
 import { peakProbe } from "../peak-rss.js"
-import { ledgerHost, thisProcess } from "./host.js"
+import { connectHeavy, ledgerHost, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
 import type { DoorHost } from "./index.js"
 import { ledgerOn } from "./ledger.js"
@@ -17,13 +17,17 @@ import type { HeavyRules } from "./rules.js"
 /** The shipped rules with some of them replaced. */
 export const rulesOf = (over: Partial<HeavyRules> = {}): HeavyRules => ({ ...parseHeavyRules(heavyDefaults), ...over })
 
-/** A host store of the spec's own in a temporary folder, and no trace of the run, its heap flags or the CI job the spec itself may be under. */
+/**
+ * A host store of the spec's own in a temporary folder, and no trace of the run, its heap flags or the CI job the spec itself may be under. What it runs through the
+ * live door waits for no floor either: how full the disk of the machine is that runs the spec is no question of it.
+ */
 export const ownStore = (prefix: string): { readonly dir: string; readonly remove: () => void } => {
     const dir = mkdtempSync(join(tmpdir(), prefix))
     process.env.STARCI_LOCAL_ROOT = dir
     Reflect.deleteProperty(process.env, parentKey)
     delete process.env.CI
     delete process.env.NODE_OPTIONS
+    connectHeavy({ rules: () => rulesOf({ diskFloorMb: 0, commitFloorMb: 0 }) })
     return { dir, remove: () => { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } }
 }
 

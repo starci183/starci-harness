@@ -22,7 +22,9 @@ Earlier history is in git.
 
 - Changed: a run that its deadline, a kill or a memory floor ended is `stopped`, one whose process died unseen is `lost`, one that was only measured is `measured`. Only `passed` is green.
 
-- Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`.
+- Changed: on CI an unmeasured command books its cap and starts on what the job has. It is no longer refused with `HEAVY_DEFERRED`, and it never waits for a disk floor while nothing else of the job runs.
+
+- Fixed: on Linux a state folder whose path runs through a file counts as absent, as on Windows. It ended the command with `CLI_UNEXPECTED: ENOTDIR`.
 
 - Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
 
