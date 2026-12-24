@@ -1,5 +1,5 @@
 ask: How does a screen refresh a status that changes on the server?
-answer: By exactly one door, an SWR `refreshInterval` that returns `0` once settled, or a push (`code/fe/realtime/push-to-cache`).
+answer: By exactly one door for each resource, never both, an SWR `refreshInterval` that returns `0` once settled, or a push (`code/fe/realtime/push-to-cache`).
 rows:
   - { when: the function form must restart for newer data, then: "the app's `SWRConfig` lists `pollingRestart` of `@starci/next-data` (`viewerSwrConfig` adds it)" }
   - { when: an app wants a middleware of its own, then: never }

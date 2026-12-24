@@ -1,5 +1,6 @@
 ask: Does work run in the call or later?
 rows:
+  - { when: "a clock starts the work, no call", then: "it is scheduled work: `code/be/queues/schedule`" }
   - when: the work is slow, external or may be tried again (a provider, a model, a notification)
     then: the service enqueues it in its transaction, and a job runs it
   - when: another domain service of the same database is needed
