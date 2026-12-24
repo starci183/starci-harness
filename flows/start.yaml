@@ -1,0 +1,24 @@
+when: any task begins
+guideline:
+  - { know: "the rules no task may bend, and what your role may do and has to leave to the owner", where: every-task, missing: stop }
+  - { know: "where the base context of a task is found, and when it is clear", where: every-task, missing: stop }
+steps:
+  - do: "find the base context, round after round until it is clear: what the owner wants, the business, the repository, the files, how it works today. The rules say how, this says about what"
+  - do: "small, and you are the coordinator: when `contexts/lane/hotfix/what.yaml` calls it small and `limits.yaml` beside it lets it through, open the rule of what you change, edit in the
+      dev checkout, read
+      `git status` and `git diff --stat`, then `starci hotfix land --message \"<what it fixes>\" --only <path>`; `starci hotfix abort --execute` gives it up. Say what landed: the task ends here"
+  - do: "big: split it first, each piece with its own table: `contexts/every-task/improve.yaml` for something that runs, `contexts/every-task/build-new.yaml` for something new"
+  - do: "choose the flows by the files the task will change (`paths`) and by `when`, not by the words of the prompt. A task often needs several; `after` gives their order. No `when` fits: `flex`"
+  - do: "gather the `guideline` of every flow you chose. Go from `where` through its page in `contexts/index/part/` to the yaml file that answers, and open it; nothing there:
+      `contexts/every-task/where-to-look.yaml`"
+  - do: "fill the table of `contexts/every-task/needs.yaml` in your plan, base context and guideline. Something is missing: look on, then ask the owner and say which of the two is missing.
+      Work only with both settled"
+  - do: "no flow you chose ends in `dev`: skip the next five steps. Else open one worktree for all flows of one repository and one goal; another repository or another goal gets another"
+  - run: starci lane into                     # prints the branch the work lands into; the CLI of the harness checkout, until the install below stands
+  - do: "`git fetch origin`, then `git worktree add <lanes>/<lane> -b lane/<lane> origin/<that branch>`; the lanes folder is `contexts/lane/worktree/lanes-folder.yaml`, the name says the change"
+  - run: starci lane hooks                    # in the worktree, as everything from here on
+  - run: starci npm ci                        # in the root of an app; in the harness in each package you will build
+  - do: "from here on an app is judged by the `starci` its own install brought (`contexts/lane/worktree/which-cli.yaml`)"
+  - do: "run the flows one after the other. A file belongs to a flow you did not choose: add that flow with its guideline. A small fix grows past its limits or needs thinking: stop and open
+      a worktree"
+  - do: "take the ending the flows name, `flows/end/<end>.yaml`, once, after the last flow"

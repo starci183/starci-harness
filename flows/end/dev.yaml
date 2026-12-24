@@ -1,0 +1,14 @@
+when: the task changed files of a repository
+steps:
+  - do: "stop every process you started, by the pid you noted"
+  - do: "commit only your own paths, hooks on: `git diff --cached --stat` shows them before each commit"
+  - do: "you are not the one who lands (`contexts/every-task/role.yaml`): stop here, and name the worktree and its last commit in the report"
+  - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
+  - do: "you coordinate and several worktrees are ready: `starci lane batch --push --land` puts them on dev together instead, and names those that are red"
+  - do: "refused or red: the line says why. Mend it in the flow it belongs to, commit, run the same command again. Never past it, never by force"
+  - do: "it printed `kept: <reason>`: settle the reason, mostly your own shell that still stands in the folder. Wait until dev reports synced, then from outside it `starci lane remove <worktree> --execute`"
+  - do: "a reader can see the change: once dev is synced, `starci app look --env <dev unit> --paths <route,...>` over every route and state it reaches, judged as `flows/review` does. What you find is mended in a
+      new worktree. Nobody looked: the report says `not looked at on dev`, never done"
+  - do: "read `ci` in `<lanes>/_land-status/<lane>.json` before the last word. Red: a new worktree mends exactly those checks, forward. Not settled: the report says `pending`"
+  - do: "report: the sha on dev, the worktree, the table of `contexts/every-task/needs.yaml`, where the code went against a truth, what is open and what only the owner can do"
+done: the change stands on dev, its worktree is gone, and the report names the sha

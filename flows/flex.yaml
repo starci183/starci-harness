@@ -1,0 +1,11 @@
+when: the `when` of no other flow fits the task
+guideline:
+  - { know: "how a rule is looked for, and what to do when there is none", where: every-task, missing: stop }
+  - { know: "whether your role may do it, or the owner has to say yes first", where: every-task, missing: stop }
+steps:
+  - do: "say in the plan why no other flow fits. A file that lies in the `paths` of another flow is worked on by that flow, not here"
+  - do: "write down what has to be known before this work can be right, one line each with the folder of `contexts/` that answers it; these lines are the guideline a flow of its own would have. Settle them all"
+  - do: "do it in small steps, the one that can be taken back first. You read with any tool; no command of `starci` that no flow names changes anything"
+  - do: "prove it: open, run or measure what came out, and keep what you saw for the report"
+  - do: "the same sort of task came before: propose a flow for it in the report, with the lines and steps you used"
+end: [dev, report]
