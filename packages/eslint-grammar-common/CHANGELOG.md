@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.14 - 2026-12-24
+
+- Changed: built and tested against @starci/hfs 6.18.79; no rule changes.
+
 ## 0.64.13 - 2026-12-24
 
 - Changed: built and tested against @starci/hfs 6.18.78; no rule changes.
