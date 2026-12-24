@@ -185,12 +185,6 @@ export interface KnowledgeStory {
 
 export const KNOWLEDGE_STORIES: readonly KnowledgeStory[] = [
     {
-        id: "knowledge-brain",
-        title: "Bản đồ kiến thức",
-        note: "Kho kiến thức của một doanh nghiệp: sáu chủ đề, hơn ba mươi bong bóng; kích thước theo số lượt dùng, đường nối dữ kiện với tài liệu nguồn.",
-        render: () => <KnowledgeMap label="Bản đồ kiến thức" clusters={BRAIN_CLUSTERS} items={BRAIN_ITEMS} legend={LEGEND} {...WORDS} />,
-    },
-    {
         id: "knowledge-docs",
         title: "Topics of a docs site",
         note: "The same component for any app: pages and details of a documentation site, in English, sized by visits.",
