@@ -15,7 +15,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [be/database](code/be/database.md): naming a database, its environment keys, its roles and schema, bootstrap, extensions, grants between databases
 - [be/domain](code/be/domain.md): a capability and its tables, call now or enqueue
 - [be/error](code/be/error.md): a capability's errors, throw or Outcome, catch, what a client receives
-- [be/event-bus](code/be/event-bus.md): events between contexts: the class and its contract, publishing, consumers, dead letters, reactors, proof
+- [be/event-bus](code/be/event-bus.md): events between contexts: the class and its contract, publishing, consumers, failure, reactors, proof
 - [be/folder](code/be/folder.md): the roots of the back end, a feature's folder, a capability's folder
 - [be/function](code/be/function.md): races, helpers and their owner, size of a function, async and parse, smells of the scan
 - [be/idempotency](code/be/idempotency.md): claim a delivery, the inbox table, a repeated client command

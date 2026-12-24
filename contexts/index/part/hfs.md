@@ -13,3 +13,27 @@ Holds which file of an app may lie where, which tier may import which, and what 
 - What do I do when a rule about the repository, its tools, branches or records fires? `contexts/hfs/repository-rule-fires.yaml`
 - What does each field of a slot mean? `contexts/hfs/slot-fields.yaml`
 - What does the word slot mean? `contexts/hfs/slot-word.yaml`
+
+- [harness-manifest](hfs/harness-manifest.md): what the harness shape says beside its slots
+- [harness-slot](hfs/harness-slot.md): the slots of the harness repository's own tree
+- [manifest](hfs/manifest.md): what the slot manifest says beside its slots
+- [params](hfs/params.md): the parameters rules read, one key a file
+- [rule-catalog](hfs/rule-catalog.md): what the rule catalog says beside its rules
+- [rule/be-app](hfs/rule/be-app.md): back-end rules of owners, tiers and app composition
+- [rule/be-code](hfs/rule/be-code.md): back-end rules of source code form and runtime safety
+- [rule/be-data](hfs/rule/be-data.md): back-end rules of schema, transactions, events and jobs
+- [rule/be-door](hfs/rule/be-door.md): back-end rules of doors, auth and input
+- [rule/be-test](hfs/rule/be-test.md): back-end rules of tests and boot proofs
+- [rule/db](hfs/rule/db.md): rules of the database and its migrations
+- [rule/delivery](hfs/rule/delivery.md): rules of CI, images, releases and branches
+- [rule/fe-ui](hfs/rule/fe-ui.md): front-end rules of the Grammar, controls and looks
+- [rule/fe](hfs/rule/fe.md): front-end rules of structure, data and copy
+- [rule/repo](hfs/rule/repo.md): rules of the repository tree, its files and its own configuration
+- [rule/secret](hfs/rule/secret.md): rules of secrets and their custody
+- [rule/stack](hfs/rule/stack.md): rules of stacks, their services, environments and data
+- [slot/app-gallery](hfs/slot/app-gallery.md): slots of an app's gallery
+- [slot/app](hfs/slot/app.md): slots at the app root
+- [slot/be-test](hfs/slot/be-test.md): slots of the back-end test tree
+- [slot/be](hfs/slot/be.md): slots of the back end
+- [slot/fe](hfs/slot/fe.md): slots of the front end
+- [slot/repo](hfs/slot/repo.md): slots any repository has

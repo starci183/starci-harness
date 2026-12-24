@@ -4,7 +4,7 @@
 
 Holds what an app is made of: its services, data, secrets, documentation and concepts. Not here: how code is written (code), how it is released (release).
 
-- [anatomy](project/anatomy.md): why the tree of an app has its shape; the slices are generated beside it
+- [anatomy](project/anatomy.md): why the tree of an app has its shape
 - [business-repo](project/business-repo.md): a business's own repository, its nivoos package and seed
 - [ci-services](project/ci-services.md): the outside services CI calls for an app: analysis, badges, their credentials
 - [concept](project/concept.md): what the owner ruled about a product, one page a topic

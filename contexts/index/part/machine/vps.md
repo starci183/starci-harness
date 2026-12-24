@@ -11,7 +11,7 @@
 - What does the check of a machine cover? `contexts/machine/vps/doctor.yaml`
 - What does a vps verb change without --execute? `contexts/machine/vps/dry-run.yaml`
 - How does the edge of a server get certificates? `contexts/machine/vps/edge-stack.yaml`
-- Which primitive does a scan fact call for? `contexts/machine/vps/facts.yaml`
+- Which primitive does a fact of a server call for? `contexts/machine/vps/facts.yaml`
 - What does a project get with access to a server? `contexts/machine/vps/grant.yaml`
 - How are a server's host keys trusted? `contexts/machine/vps/host-key.yaml`
 - What if a machine was imported under another private folder? `contexts/machine/vps/imported-elsewhere.yaml`
