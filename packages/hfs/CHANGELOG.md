@@ -2,9 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.81 - 2026-12-24
+## 6.18.82 - 2026-12-25
 
 - Fixed: the first commit of a scaffolded app was refused with `BE_UNIT_SPEC_NOT_STAGED` where git could not make it during the scaffold (no `user.name`): `pool-guard.policy.ts` and `log-redaction.policy.ts` came without a unit spec. The skeleton brings both, and the finding names no command that is gone. App follow-up: an app that takes over one of the two files takes its spec with it; nivoos has `pool-guard.policy.ts` without one.
+
+## 6.18.81 - 2026-12-24
+
 - Changed: a rule and a slot are one file each in the harness (`contexts/hfs/rule/`, `contexts/hfs/slot/`); the package carries them as one bundle its build writes (`scripts/bundle-catalog.mjs`). `runtime/knowledge/hfs/rules.yaml` and `slots.yaml` are gone. App follow-up: none, no app reads them.
 - Changed: every message, managed file and schema names the truth that answers (`contexts/<folder>/<question>.yaml`) where it named a page that is gone. App follow-up: `starci app check` prints the managed files that differ: the CI, cache-verify, k3s and desktop workflows, `.husky/pre-commit`, `.husky/pre-push`, `sonar-project.properties` and `.gitignore`. Take their text in the commit that raises the pin: the old `.husky/pre-commit` calls `starci app sync` and `starci slot run`, which this CLI does not have, so every commit would fail.
 - Added: `statics/` holds the WebVTT captions of a film, `<film>.<language>.vtt` beside `<film>.webm` or `<film>.mp4` (R438); under any other name, or without its film, it is `HFS_STATICS_FILE_KIND`, and captions beside the code are `HFS_STATIC_ASSET_OUTSIDE_STATICS` (R439). A new app loads them in dev and keeps them as text in git. App follow-up, before the first captions: add `-o -name '*.vtt'` to the `find` of `storage-init` in each dev compose file (nivoos has two, miamia and starci-next-app one), else dev serves none and says nothing; add `statics/**/*.vtt text eol=lf` to `.gitattributes`; nivoos also adds `text/vtt vtt;` to the `types` of `.starcistacks/images/statics/nginx.conf`. A video with captions from another origin takes `crossOrigin="anonymous"`, and then the film loads only from a store that allows the origin of the page: nivoos (dev self-hosted) and starci-next-app (dev) name their origins in `MINIO_API_CORS_ALLOW_ORIGIN` and check that each address their pages are opened from is in it. miamia names none, so its store allows every origin: nothing is missing there, it is only untested.
