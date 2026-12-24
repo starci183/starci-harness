@@ -102,8 +102,8 @@ Owner feedback and owner decisions become a code change that removes the cause, 
 file. Never a check written for that one case ([CONTRIB-10](#contrib-10-general-checks-only)). There is
 one rule book, `contexts/` and this file: a decision is written once, as the rule that holds now, and never logged a
 second time, attributed or dated. A rule cites other rules by their ids, never a ruling, a decision log or a date, and a
-CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner is one entry of
-[contexts/harness/questions.md](contexts/harness/questions.md) until it is answered. It never becomes a case note
+CHANGELOG entry says what changed, never which ruling asked for it. A question that awaits the owner stays in the report of the lane that
+met it until the owner answers. It never becomes a case note
 beside a rule or a "lessons" section. No design document sits beside the owners: plans, phases and history live in git,
 not in a file.
 

@@ -66,7 +66,7 @@ Common   renderers, anatomy, spacing, size ladder, the three Button looks, root 
 - **A grammar is a scope, not a subclass.** It replaces only `GrammarRoot`, which stamps
   `data-grammar-family="<id>"`, and ships one stylesheet whose rules sit in its layer under that attribute. Its
   types cannot change a Common prop (`owner: @starci/grammar src/common/registry.tsx`). Grammars are siblings;
-  none imports another, and Common imports none except the family switch of the intent resolver ([questions](../harness/questions.md) 33).
+  none imports another, and Common imports none except the family switch of the intent resolver.
 - **Nothing is a grammar outside its root** ([common](common.md#one-root)).
 - **No default grammar.** The app names its grammar (`hfs.json` `sides.fe.grammar`); unknown fails.
 

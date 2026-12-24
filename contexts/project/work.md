@@ -80,7 +80,7 @@ Every app keeps them, as Markdown with no schema, in `.starciwork/concepts/`:
   `concepts/README.md`, the `conventions` concept and the concept of every folder the work touches, then the code.
   A task that contradicts a declaration stops and asks the owner.
 - **Only what persists.** A concept holds no history, decision log, progress, status or file path: those go stale with every commit
-  and bury what stays true. History lives in git, a question that awaits the owner in [harness/questions.md](../harness/questions.md) or in the
+  and bury what stays true. History lives in git, a question that awaits the owner in the
   task's result until the owner rules.
 - **Edited to the current truth.** When that shared context changes (a term gains a meaning, a shape a key, a rule a new must), the
   concept is edited to say what holds now, in the change that makes it so; nothing is appended beside the old sentence.

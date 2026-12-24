@@ -68,6 +68,12 @@ Each leaves this list the day a machine checks it.
 - **Pins.** That an app's `@starci/*` and shared dependencies sit at the versions of [stack/pins.yaml](../stack/pins.yaml):
   no harness gate compares them (`starci app check` compares them with the copy @starci/hfs bundles, and `starci-harness`
   with the version of the CLI that runs it).
+- **A unit spec beside every logic-role file, over the whole tree** (R47, R281): the pre-commit check holds new files, and
+  eslint and coverage the tree, gates PROJECT-LINT-4 lets an app switch off while its product is not settled.
+- **A pinned previous copy of a published contract** (R177): whether a contract is published is not in the tree.
+- **A concept for every folder a task touches** (PROJECT-WORK-7 in [work.md](work.md)): no law requires one.
+- **A CHANGELOG section per published package** (CONTRIB-20): `release cut` refuses a tag without its section, `release publish` asks a package for none.
+- **A gallery shot per UI round** (R395): nothing couples gallery coverage to a UI change.
 - **The setup commands of a contract.** That a contract carries them (PROJECT-2 in [README.md](README.md)) is its
   author's duty; the clean verify only shows their absence as a red check, and the project keeps no persistent list
   of them yet.
@@ -75,6 +81,8 @@ Each leaves this list the day a machine checks it.
 ## PROJECT-LINT-1 A fact a machine can decide moves to the machine
 
 A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked once by the machine that owns it.
+A check of a law that requires something to exist refuses its absence as well as a wrong one: a check that judges only what
+exists lets work pass the law by not making the thing, or by putting it elsewhere.
 PROJECT-LINT-8 assigns code patterns and front-end checks to lint and checks, and back-end behaviour to tests. A rule moves into the package or gate that owns
 its kind (the placement test of [code/fe](../code/fe/README.md#fe-rule-ownership-the-placement-test-puts-each-requirement-and-its-check-with-one-owner) decides
 which), its law is added to [hfs/rules.yaml](../hfs/rules.yaml) with the enforcer, the pattern section cites the rule
