@@ -11,7 +11,7 @@ import path from 'node:path';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { DECLARATION } from './sonar-key.mjs';
 import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
 import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';

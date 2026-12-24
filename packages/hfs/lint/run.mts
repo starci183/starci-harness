@@ -18,7 +18,7 @@ import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclar
 import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { STYLE_GLOB } from '../managed/index.mjs';
 import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from './order.mjs';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';

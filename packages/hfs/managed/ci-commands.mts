@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { refusal } from '../stack/errors.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { idleJobs, isBranchPattern, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';

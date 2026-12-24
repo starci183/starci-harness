@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { ScaffoldError } from "./service.mjs"
-import { byCodeUnit } from "../report/order.mjs"
+import { byCodeUnit } from "../lint/order.mjs"
 
 /** One barrel export a generator registers: the names exported from `source` in `file`, placed before `beforeSource` when present. */
 interface Registration {

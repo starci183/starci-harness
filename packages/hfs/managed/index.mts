@@ -43,7 +43,7 @@ import { differenceOf } from './difference.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
 import { jobImageDockerfile, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
 import { canonImport, canonList } from './canon-layout.mjs';

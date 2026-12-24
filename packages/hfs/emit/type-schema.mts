@@ -8,7 +8,7 @@
  * Pure: takes the TypeScript module and a checker.
  */
 import type TypeScript from 'typescript';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 
 /** A JSON Schema (2020-12) object; its keywords are the schema's own, so values stay open here. */
 export type JsonSchema = Record<string, unknown>;

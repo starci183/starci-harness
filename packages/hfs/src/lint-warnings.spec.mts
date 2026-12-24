@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canonSeverity, toEslint, type CanonDeclarations } from '../cache/lint-family.mjs';
-import { linterReport } from '../report/sonar.mjs';
+import { linterReport } from '../lint/sonar.mjs';
 
 const canon = (levels?: Record<string, 'error' | 'warn'>): CanonDeclarations => ({ name: 'fixture', crossFileInputs: [], graphRules: false, projectGraph: null, ...(levels === undefined ? {} : { levels }) });
 

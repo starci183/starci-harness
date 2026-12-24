@@ -40,7 +40,7 @@ import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-k
 import type { AddKindSpec } from './add-plan.mjs';
 import { jsonText, packageJsonText, peerDependencies } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { registerDomainService, registerPackageExports } from './package-exports.mjs';
 import { ENVIRONMENT_LEVELS, isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 export { apiTemplates } from './add-plan.mjs';

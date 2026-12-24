@@ -12,7 +12,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { configuredRecipients } from '../runtime/scripts/hfs/secret-init.mjs';
 import { materializeDeclaredPlaceholders } from '../runtime/scripts/hfs/sealed-members.mjs';
 import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts, render } from '../managed/index.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { withSqlIdentifierError } from './add-database.mjs';
 import { jsonText, packageJsonText } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';

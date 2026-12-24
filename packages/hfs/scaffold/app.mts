@@ -41,7 +41,7 @@ import { add } from '../runtime/scripts/api/git/add.mjs';
 import { commit } from '../runtime/scripts/api/git/commit.mjs';
 import { switchBranch } from '../runtime/scripts/api/git/switch.mjs';
 import { insidePath, samePath } from '../runtime/scripts/lib/path-key.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 import { sonarGateName } from '../managed/sonar-key.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 

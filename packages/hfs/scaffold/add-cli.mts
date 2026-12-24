@@ -9,7 +9,7 @@ import { ScaffoldError } from "./service.mjs";
 import { jsonText, packageJsonText } from "./app.mjs";
 import { registerPackageExports } from "./package-exports.mjs";
 import { ensureQueuesCli } from "./queues-cli.mjs";
-import { byCodeUnit } from "../report/order.mjs";
+import { byCodeUnit } from "../lint/order.mjs";
 
 const read = (relative: string) =>
   fs

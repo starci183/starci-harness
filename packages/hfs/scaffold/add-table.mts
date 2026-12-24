@@ -10,7 +10,7 @@ import {
 import { render, TEMPLATES_DIR } from "../managed/index.mjs";
 import { ScaffoldError, pascalOf } from "./service.mjs";
 import { filesBelow, registerDomainService, registerPackageExports, registrationFiles } from "./package-exports.mjs";
-import { byCodeUnit } from "../report/order.mjs";
+import { byCodeUnit } from "../lint/order.mjs";
 import { coreFeApps, ENTITY_BASE_FILE } from "./app.mjs";
 import { addModuleImport, planComposeGroup } from "./add-compose.mjs";
 import { withSqlIdentifierError } from "./add-database.mjs";

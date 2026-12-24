@@ -81,7 +81,6 @@
     "uiaudit/**",
     "lint/**",
     "scaffold/**",
-    "report/**",
     "runtime/**",
     "!runtime/.runtime/**",
     "managed/**",

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { INPUT_BOUND_ARGUMENTS, INPUT_BOUNDS_DIRECTIVE, INPUT_BOUNDS_VERSION, INPUT_BOUNDS_VERSION_ARGUMENT, INPUT_BOUNDS_OPENAPI_EXTENSION, JSON_SCHEMA_BOUND_KEYS } from './input-bounds.mjs';
-import { byCodeUnit } from '../report/order.mjs';
+import { byCodeUnit } from '../lint/order.mjs';
 
 // The schema and the contracts are parsed input from the repository under generation (its own graphql, a contract file read
 // from disk), so they are read through the structural shapes below; this package imports no graphql type, and consumers of the
