@@ -1,0 +1,5 @@
+id: core.look.edge.forced-colors
+ask: What is left of the edges in forced colours?
+scope: core
+answer: The borders of Common come back, on every surface that had only a shadow.
+view: { page: core/look.md, heading: Edge and shadow, order: 235 }

@@ -1,0 +1,6 @@
+id: core.look.type.face
+ask: Which typeface does the family stand in?
+scope: core
+answer: "`--font-sans`: drawn for Inter, which the app loads; without it, the system face."
+see: [PROJECT-BRAND-5]
+view: { page: core/look.md, heading: Type, order: 405 }

@@ -1,0 +1,5 @@
+id: offset-pop.look.button.on-grey
+ask: How does a quiet button stay visible on a grey ground?
+scope: offset-pop
+answer: Its outline and its wall part it from every ground, so nothing changes.
+view: { page: offset-pop/look.md, heading: Button, order: 515 }

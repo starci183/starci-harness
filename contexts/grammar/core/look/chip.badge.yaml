@@ -1,0 +1,9 @@
+id: core.look.chip.badge
+ask: What does a `Badge` look like?
+scope: core
+rows:
+  - { when: a tone, then: words on the tone's soft ground }
+  - { when: neutral, then: on `--default-soft` }
+  - { when: in the reader's own message, then: white }
+see: [chip.choose.role]
+view: { page: core/look.md, heading: Chip and status, order: 805 }

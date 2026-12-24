@@ -1,0 +1,5 @@
+id: core.look.choice.locked
+ask: How does an option that cannot be chosen look?
+scope: core
+answer: A greyer surface with muted words at full opacity, so its reason stays readable; its logo is faded.
+view: { page: core/look.md, heading: Choice, order: 710 }

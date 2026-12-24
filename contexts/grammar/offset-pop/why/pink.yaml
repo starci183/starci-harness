@@ -1,0 +1,13 @@
+id: offset-pop.why.pink
+ask: What does the one pink mark, and what says the same without colour?
+scope: offset-pop
+answer: >-
+  The decision a view asks for, a checked or current state inside a control, a real measurement, and the focus ring. One hue marks four things, so
+  each has a second sign.
+rows:
+  - { when: the action, then: a wall }
+  - { when: the focus, then: a ring }
+  - { when: the chosen, then: "a key that lies down, or a stamp" }
+  - { when: the current, then: an underline or an outlined pill }
+held: [DNA-OFFSET-POP-INK-ON-PINK]
+view: { page: offset-pop/README.md, heading: Material and why, order: 420 }

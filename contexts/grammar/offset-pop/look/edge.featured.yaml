@@ -1,0 +1,6 @@
+id: offset-pop.look.edge.featured
+ask: What marks the featured surface among its peers?
+scope: offset-pop
+answer: The ink outline stays, and the hard shadow is pink.
+see: [card.choose.role]
+view: { page: offset-pop/look.md, heading: Edge and shadow, order: 215 }

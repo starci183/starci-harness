@@ -1,0 +1,5 @@
+id: offset-pop.look.nav.trail
+ask: How is the current page marked in breadcrumbs and in `Pagination`?
+scope: offset-pop
+answer: The current breadcrumb is an outlined blush pill; the current page of `Pagination` is a solid pink key with the hard shadow.
+view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 925 }

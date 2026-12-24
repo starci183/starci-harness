@@ -1,0 +1,5 @@
+id: offset-pop.look.notice.toast
+ask: What does a `Toast` look like?
+scope: offset-pop
+answer: A white outlined speech bubble with a tail and a ringed mark in its tone. The tail points at no cause.
+view: { page: offset-pop/look.md, heading: Notice, order: 1215 }

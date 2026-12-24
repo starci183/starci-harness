@@ -1,0 +1,10 @@
+id: core.look.choice.switch
+ask: How is a `Switch` drawn?
+scope: core
+answer: A white thumb on a pill track.
+rows:
+  - { when: "off", then: "`--default`, a step darker on a grey box, so the track keeps its shape" }
+  - { when: "on", then: solid accent }
+  - { when: "`kind=\"compact\"`", then: "the small track of HeroUI, `sm`" }
+  - { when: a `toggle` without glyphs, then: "the middle track, `md`; with glyphs, the large one" }
+view: { page: core/look.md, heading: Choice, order: 730 }

@@ -1,0 +1,5 @@
+id: offset-pop.page.wrong-answer
+ask: What does a wrong answer say?
+scope: offset-pop
+answer: What the reader really said ("Bạn vừa nói mình là bát phở!"), never only "Sai".
+view: { page: offset-pop/layout.md, heading: What makes a page this family's, order: 420 }

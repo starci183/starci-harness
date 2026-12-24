@@ -1,0 +1,9 @@
+id: offset-pop.look.nav.tabs
+ask: How do `Tabs` look?
+scope: offset-pop
+rows:
+  - { when: a strip, then: "words on one line, a pink underline under the current one; the line is 1px, and 2px under a page header" }
+  - { when: a strip on a phone, then: "the words keep their own width, the first on the content edge" }
+  - { when: a pill strip, then: a pill on its track; on a phone the track fills the row in equal shares }
+see: [tabs.choose.role, LAYOUT-6]
+view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 905 }

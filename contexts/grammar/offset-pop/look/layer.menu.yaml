@@ -1,0 +1,6 @@
+id: offset-pop.look.layer.menu
+ask: What does a menu or the list of a picker look like?
+scope: offset-pop
+answer: The outline and the hard shadow; an item under the pointer is blush, and a 2px line parts two groups.
+see: [menu.choose.placement]
+view: { page: offset-pop/look.md, heading: Layers, order: 1325 }

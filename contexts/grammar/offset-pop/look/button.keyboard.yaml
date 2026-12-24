@@ -1,0 +1,5 @@
+id: offset-pop.look.button.keyboard
+ask: How do the keys of a message card stand together?
+scope: offset-pop
+answer: Apart, each on its own wall, with no line between them; a key with no room for its longest word takes the next line.
+view: { page: offset-pop/look.md, heading: Button, order: 530 }

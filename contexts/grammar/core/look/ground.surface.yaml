@@ -1,0 +1,8 @@
+id: core.look.ground.surface
+ask: How is a thing that LAYOUT-8 gives a surface drawn?
+scope: core
+answer: >-
+  White and raised, `--surface` with `--surface-shadow`: a card, a list with a command, an `Accordion`, the main pane, a chat frame standing alone. So
+  white says that something can be done here.
+see: [LAYOUT-8]
+view: { page: core/look.md, heading: Ground and surfaces, order: 110 }

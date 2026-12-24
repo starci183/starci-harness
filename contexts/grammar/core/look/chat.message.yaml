@@ -1,0 +1,8 @@
+id: core.look.chat.message
+ask: How do the reader's own words differ from someone else's?
+scope: core
+rows:
+  - { when: the reader's own, then: "the one bubble: a soft neutral fill, `--default`, at the end side, one corner on every side, no tail, no avatar" }
+  - { when: someone else's, then: "plain words beside the avatar, no fill and no edge, as wide as the thread; the avatar stands at the first message of a run" }
+see: [message-bubble.choose.part]
+view: { page: core/look.md, heading: Conversation, order: 1405 }

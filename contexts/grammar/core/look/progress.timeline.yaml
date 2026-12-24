@@ -1,0 +1,14 @@
+id: core.look.progress.timeline
+ask: How does an entry of a `Timeline` show its state?
+scope: core
+rows:
+  - { when: done, then: "a check on the success soft ground, a success line under it" }
+  - { when: error, then: a cross on the danger soft ground }
+  - { when: running, then: an info dot in a turning info arc }
+  - { when: "waiting, skipped, not run", then: "a small quiet grey dot, no plate" }
+  - { when: "an entry that waits for the reader, `isAttention`", then: an ink title at medium and a larger dot in the row's tone }
+why: >-
+  The quiet grey of a dot, a line and a drawn node is `--muted` with a little `--border`, so it is seen on a card in both themes; `--border` alone is
+  a separator, never a mark.
+see: [list-table.choose.role]
+view: { page: core/look.md, heading: Progress, order: 1625 }

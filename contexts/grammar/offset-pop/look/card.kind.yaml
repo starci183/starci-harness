@@ -1,0 +1,8 @@
+id: offset-pop.look.card.kind
+ask: What does each kind of `SurfaceCard` look like?
+scope: offset-pop
+rows:
+  - { when: "`body`, `tile`", then: "an object to read: the surface in the ink outline, no shadow" }
+  - { when: "`spotlight`", then: the same on the recessed ground }
+see: [card.choose.role, COLLECTION-2]
+view: { page: offset-pop/look.md, heading: Card, order: 1105 }

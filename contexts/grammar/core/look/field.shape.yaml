@@ -1,0 +1,7 @@
+id: core.look.field.shape
+ask: Which shapes do the fields have?
+scope: core
+answer: >-
+  One shape for all: the filled frame at the field corner. The copy action of a `CopyField` is a muted glyph at the end; it turns to success while
+  copied and to danger when the copy failed.
+view: { page: core/look.md, heading: Field, order: 610 }

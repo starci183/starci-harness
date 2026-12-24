@@ -1,0 +1,5 @@
+id: offset-pop.look.progress.step-name
+ask: How do the names of the steps and the lines between them look?
+scope: offset-pop
+answer: The names are ink; the line between two steps is the ink line.
+view: { page: offset-pop/look.md, heading: Progress, order: 1615 }

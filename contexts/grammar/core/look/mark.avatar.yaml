@@ -1,0 +1,7 @@
+id: core.look.mark.avatar
+ask: What does an `Avatar` look like?
+scope: core
+answer: >-
+  Initials coloured by their seed, no ring. In a cluster the ring between two has the colour of the ground: white on a surface, else the page's.
+see: [identity-mark.choose.role]
+view: { page: core/look.md, heading: Marks and media, order: 1705 }

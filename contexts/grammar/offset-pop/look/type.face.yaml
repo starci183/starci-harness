@@ -1,0 +1,5 @@
+id: offset-pop.look.type.face
+ask: Which typeface does the family stand in?
+scope: offset-pop
+answer: "`--font-sans`, whatever the app loads: the family speaks by weight, not by a face of its own."
+view: { page: offset-pop/look.md, heading: Type, order: 405 }

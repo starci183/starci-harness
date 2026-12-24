@@ -1,0 +1,5 @@
+id: core.why.motion
+ask: Why is the motion of Core calm?
+scope: core
+answer: "A product is used all day: motion confirms a change and never carries its meaning."
+view: { page: core/README.md, heading: Material and why, order: 240 }

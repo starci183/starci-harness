@@ -1,0 +1,6 @@
+id: offset-pop.look.edge.dashed
+ask: What does a dashed line say?
+scope: offset-pop
+answer: "It is not here, or not now: disabled, loading, read-only, locked, or still ahead."
+see: [TOON-2]
+view: { page: offset-pop/look.md, heading: Edge and shadow, order: 225 }

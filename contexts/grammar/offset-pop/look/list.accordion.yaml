@@ -1,0 +1,6 @@
+id: offset-pop.look.list.accordion
+ask: How does an `Accordion` look?
+scope: offset-pop
+answer: "As Common draws it: the family adds no paint of its own."
+see: [offset-pop.page.place]
+view: { page: offset-pop/look.md, heading: List and table, order: 1025 }

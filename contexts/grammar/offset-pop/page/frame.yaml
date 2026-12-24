@@ -1,0 +1,7 @@
+id: offset-pop.page.frame
+ask: What stands round every page of an Offset Pop app?
+scope: offset-pop
+answer: A place stands in `Place`, a job in `Job`; an app writes each once.
+code: [packages/grammar/src/stories/pages/offset-pop/place.tsx, packages/grammar/src/stories/pages/offset-pop/job.tsx]
+see: [TOON-9]
+view: { page: offset-pop/layout.md, heading: The two frames, order: 900 }

@@ -1,0 +1,13 @@
+id: core.page.sign-in
+ask: What does the sign-in page hold?
+scope: core
+title: Sign in
+job: get in
+answer: "It is the door: nothing competes with it."
+pictures:
+  - { file: sign-in.webp }
+code: [packages/grammar/src/stories/pages/core/sign-in.tsx]
+regions:
+  - { region: "Google, or email and password", place: "`open`", why: "one card in the middle; the filled button is the form's, Google stays quiet" }
+  - { region: "forgotten password, trial", place: links, why: "needed by few, so words, not buttons" }
+view: { page: core/layout.md, heading: Sign in, order: 1070 }

@@ -1,0 +1,6 @@
+id: offset-pop.look.notice.empty
+ask: What does an `EmptyNotice` look like?
+scope: offset-pop
+answer: "No box: the icon in a dashed ring. The plain line has no mark."
+see: [empty-state.choose.cause]
+view: { page: offset-pop/look.md, heading: Notice, order: 1220 }

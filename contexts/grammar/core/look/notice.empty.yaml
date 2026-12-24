@@ -1,0 +1,6 @@
+id: core.look.notice.empty
+ask: What does an `EmptyNotice` look like?
+scope: core
+answer: "No box: a neutral grey icon tile, the title, a muted line and the action, on the ground it stands on. `mark=\"none\"` is the line alone."
+see: [empty-state.choose.cause]
+view: { page: core/look.md, heading: Notice, order: 1220 }

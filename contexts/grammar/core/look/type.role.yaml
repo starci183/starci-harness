@@ -1,0 +1,11 @@
+id: core.look.type.role
+ask: Which words leave the size or weight that Common gives them?
+scope: core
+rows:
+  - { when: "a page title, for every `titleScale`", then: "the `3xl` step, tight tracking" }
+  - { when: an overlay title, then: the `lg` step }
+  - { when: "a field label, a `Badge`", then: medium }
+  - { when: breadcrumbs, then: "the `sm` step, medium, muted" }
+  - { when: what is typed on a phone, then: "the `lg` step, so the phone does not zoom" }
+see: [contexts/ui/presentation.md#type]
+view: { page: core/look.md, heading: Type, order: 410 }

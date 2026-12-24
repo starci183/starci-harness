@@ -1,0 +1,5 @@
+id: offset-pop.look.nav.contents
+ask: How does a folded `TableOfContents` look on a phone?
+scope: offset-pop
+answer: "As Common draws it: the family adds no paint of its own."
+view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 935 }

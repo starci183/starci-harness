@@ -1,0 +1,5 @@
+id: TOON-8
+ask: What does the reader earn?
+scope: offset-pop
+answer: "The measure of the progress itself: no points and no coins."
+view: { page: offset-pop/README.md, heading: The cartoon laws, order: 208 }

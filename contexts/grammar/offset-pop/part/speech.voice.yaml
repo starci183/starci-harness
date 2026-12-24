@@ -1,0 +1,11 @@
+id: offset-pop.part.speech.voice
+ask: Which voice does a `SpeechBubble` have?
+scope: offset-pop
+rows:
+  - { when: a person or an assistant is writing right now, then: "`voice=\"think\"` with `typingLabel`; it holds no words" }
+  - { when: "good news of at most 40 characters on one line, at most one new in a turn", then: "`voice=\"shout\"`; a longer `text` is drawn as said" }
+  - { when: "an aside: a hint, a note for this reader", then: "`voice=\"whisper\"`; a look only, nothing is sent another way" }
+  - { when: anything else, then: no `voice` }
+held: [type, review]
+see: [speech.choose.form]
+view: { page: offset-pop/part.md, heading: Speech, order: 400 }

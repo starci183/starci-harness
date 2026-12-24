@@ -1,0 +1,14 @@
+id: offset-pop.page.talk
+ask: What does a talk with the character hold?
+scope: offset-pop
+title: Talk
+job: ask the character
+screen: job
+answer: A way back and no navigation, because the reply tray needs the foot of the screen.
+pictures:
+  - { 390: talk.390.webp, 1440: talk.1440.webp }
+code: [packages/grammar/src/stories/pages/offset-pop/talk.tsx]
+regions:
+  - { region: the thread, place: "`open`", why: short lines in bubbles; a comparison leaves the bubble as `Narration` }
+  - { region: "ready lines, or the field", place: footer, why: "the thumb answers first, typing is one press away" }
+view: { page: offset-pop/layout.md, heading: Talk, order: 1050 }

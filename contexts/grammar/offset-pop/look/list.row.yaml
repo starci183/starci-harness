@@ -1,0 +1,8 @@
+id: offset-pop.look.list.row
+ask: Which ground does a row take under the pointer, current or chosen?
+scope: offset-pop
+rows:
+  - { when: "a list row, pressable or current", then: "none: neither the pointer nor `isCurrent` gives it a ground" }
+  - { when: a chosen row of a `ListBox` or a `DataTable`, then: "`--accent-soft`" }
+  - { when: a pressable table row under the pointer, then: blush }
+view: { page: offset-pop/look.md, heading: List and table, order: 1015 }

@@ -1,0 +1,9 @@
+id: offset-pop.look.field.state
+ask: How does a field show its state?
+scope: offset-pop
+rows:
+  - { when: "focus, typed into", then: a pink bar along the bottom as well as the ring }
+  - { when: "invalid, typed into", then: "the bottom edge is torn, and an icon stands before the sentence that fixes it" }
+  - { when: "invalid, a flat box", then: its hard shadow is red on focus }
+  - { when: "read-only, disabled", then: the line is dashed and the shade is gone }
+view: { page: offset-pop/look.md, heading: Field, order: 615 }

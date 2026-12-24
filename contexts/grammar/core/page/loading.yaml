@@ -1,0 +1,13 @@
+id: core.page.loading
+ask: What does a page show while it is still reading?
+scope: core
+title: Loading
+job: still reading
+answer: >-
+  Itself, with its values missing: one tree, a placeholder of the same shape, `isLoading` on each region. The titles of the page and its sections
+  stay, so nothing jumps when the data lands.
+pictures:
+  - { file: loading.webp }
+code: [packages/grammar/src/stories/pages/core/loading.tsx]
+see: [loading.choose.situation]
+view: { page: core/layout.md, heading: Loading, order: 1120 }

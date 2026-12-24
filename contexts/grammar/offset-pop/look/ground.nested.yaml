@@ -1,0 +1,5 @@
+id: offset-pop.look.ground.nested
+ask: What ground does a box inside a surface take?
+scope: offset-pop
+answer: "`--surface-secondary`, with no shadow: blush in light, a lighter plum in dark. A `spotlight` card stands on it too."
+view: { page: offset-pop/look.md, heading: Ground and surfaces, order: 115 }

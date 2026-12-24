@@ -1,0 +1,12 @@
+id: offset-pop.look.nav.bottom
+ask: How does `BottomNav` look, and where is the current place?
+scope: offset-pop
+answer: >-
+  A white band flush with the screen's foot under a 3px ink line: bold ink glyphs over semibold names. The current place is a pink tile, outlined,
+  turned a little, standing half out above the line, its name extra bold and straight.
+rows:
+  - { when: the place changes, then: the tile springs up once }
+  - { when: a press, then: it goes down onto its shadow }
+  - { when: "the page, a pinned bar, a toast", then: "they keep the tile's rise, `--offset-pop-bar-rise`, free at their end" }
+see: [bottom-nav.choose.compact]
+view: { page: offset-pop/look.md, heading: Tabs and navigation, order: 910 }

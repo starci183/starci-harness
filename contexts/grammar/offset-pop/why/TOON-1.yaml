@@ -1,0 +1,8 @@
+id: TOON-1
+ask: Which material does a thing have?
+scope: offset-pop
+rows:
+  - { when: it is pressed, then: "it stands up on a wall; the wall's height is its rank, the one main button highest, small keys lowest" }
+  - { when: it is filled in, then: it is carved into the ground }
+  - { when: it is only read, then: "it is flat: a `Badge` never has a wall" }
+view: { page: offset-pop/README.md, heading: The cartoon laws, order: 201 }

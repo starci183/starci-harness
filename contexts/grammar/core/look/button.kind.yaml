@@ -1,0 +1,10 @@
+id: core.look.button.kind
+ask: What does each kind of `Button` look like?
+scope: core
+rows:
+  - { when: "`primary`", then: a solid `--accent` pill }
+  - { when: "`border`", then: "a quiet grey pill, `--default`, with no edge" }
+  - { when: "`danger`", then: a solid `--danger` pill }
+  - { when: "`link`", then: words alone }
+see: [button.choose.variant]
+view: { page: core/look.md, heading: Button, order: 505 }

@@ -1,0 +1,7 @@
+id: offset-pop.why.sticker
+ask: Why does an object have both an outline and a hard shadow?
+scope: offset-pop
+answer: >-
+  Without the outline the shadow is a floating block, without the shadow the outline is a line drawing; together they are a sticker, which can be
+  pressed or earned. One never stands inside another.
+view: { page: offset-pop/README.md, heading: Material and why, order: 400 }

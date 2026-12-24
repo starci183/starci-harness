@@ -1,0 +1,7 @@
+id: TOON-3
+ask: What may move by itself?
+scope: offset-pop
+answer: >-
+  One thing on a screen, and only because the reader just did something or work is really running. Two beats follow one another and never overlap.
+  Opening a screen moves nothing.
+view: { page: offset-pop/README.md, heading: The cartoon laws, order: 203 }

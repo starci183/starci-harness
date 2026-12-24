@@ -1,0 +1,5 @@
+id: offset-pop.page.density
+ask: How much stands in the first view of a phone?
+scope: offset-pop
+answer: One pink button, one ticket and at most about five rows.
+view: { page: offset-pop/layout.md, heading: "Ground, width, density", order: 310 }

@@ -1,0 +1,5 @@
+id: offset-pop.page.one-thing
+ask: How much does one screen of Offset Pop ask?
+scope: offset-pop
+answer: "One thing. A page of Core is never carried over: it is cut into screens."
+view: { page: offset-pop/layout.md, heading: A place or a job, order: 100 }

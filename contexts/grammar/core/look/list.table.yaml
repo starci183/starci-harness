@@ -1,0 +1,8 @@
+id: core.look.list.table
+ask: How does a `DataTable` look?
+scope: core
+answer: >-
+  A `--surface-secondary` tray holding the muted header and a white body at the item corner, on every ground; empty or failed, it keeps the white
+  body.
+see: [list-table.choose.role]
+view: { page: core/look.md, heading: List and table, order: 1030 }

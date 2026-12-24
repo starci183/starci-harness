@@ -1,0 +1,5 @@
+id: offset-pop.page.account
+ask: Where do signing in and signing out stand?
+scope: offset-pop
+answer: "Never on the home: the one is a first screen of its own, the other stands under the account."
+view: { page: offset-pop/layout.md, heading: What makes a page this family's, order: 430 }

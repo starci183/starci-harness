@@ -1,0 +1,7 @@
+id: offset-pop.look.choice.switch
+ask: How is a `Switch` drawn?
+scope: offset-pop
+rows:
+  - { when: alone, then: "a lever, with a ring on the knob when off and a tick when on" }
+  - { when: "in a row, or `kind=\"compact\"`", then: "a small flat outlined track, pink when on" }
+view: { page: offset-pop/look.md, heading: Choice, order: 730 }

@@ -1,0 +1,7 @@
+id: offset-pop.part.speech.run
+ask: How does a run of one speaker's bubbles read as one?
+scope: offset-pop
+answer: >-
+  The bubbles stand close and a change of speaker further apart. Only the last bubble keeps its tail, and under it stands the `SpeakerTag`; the
+  reader's own run has none. The app says which bubble ends a run.
+view: { page: offset-pop/part.md, heading: Speech, order: 420 }

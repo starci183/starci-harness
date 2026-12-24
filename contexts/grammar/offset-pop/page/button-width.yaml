@@ -1,0 +1,5 @@
+id: offset-pop.page.button-width
+ask: How wide is the main button of a phone screen?
+scope: offset-pop
+answer: "As wide as the column: `size=\"lg\" width=\"fill-narrow\"`."
+view: { page: offset-pop/layout.md, heading: "Ground, width, density", order: 320 }

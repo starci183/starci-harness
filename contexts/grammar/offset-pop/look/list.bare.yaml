@@ -1,0 +1,5 @@
+id: offset-pop.look.list.bare
+ask: How does a list without a surface look?
+scope: offset-pop
+answer: Its 2px lines alone, with no frame.
+view: { page: offset-pop/look.md, heading: List and table, order: 1010 }

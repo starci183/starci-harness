@@ -1,0 +1,9 @@
+id: core.look.data.board
+ask: How does a `Board` look?
+scope: core
+rows:
+  - { when: a column, then: a flat `--surface-secondary` lane at the surface corner }
+  - { when: a card, then: "white and raised, at the item corner" }
+  - { when: a lane under a drag, then: a faint accent ground and an accent outline }
+see: [data-views.choose.view]
+view: { page: core/look.md, heading: Data views, order: 1505 }

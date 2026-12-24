@@ -1,0 +1,9 @@
+id: offset-pop.look.field.shape
+ask: Which shapes do the fields have?
+scope: offset-pop
+rows:
+  - { when: "`Input`, `Textarea`, `SearchField`, `NumberField`, `OtpInput`", then: "carved: a hard blush shade inside the top edge" }
+  - { when: an `Input` with a command at its end, then: "one box: the line goes round both, the command draws none" }
+  - { when: "`NumberField`", then: two round keys beside a carved window that is typed into }
+  - { when: "a date or time field, `CopyField`, `ColorPicker`", then: a flat outlined box }
+view: { page: offset-pop/look.md, heading: Field, order: 610 }

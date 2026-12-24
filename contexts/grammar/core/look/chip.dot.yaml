@@ -1,0 +1,5 @@
+id: core.look.chip.dot
+ask: Is the dot of a state drawn?
+scope: core
+answer: "Never before the words of a chip: `isDot` only tells assistive technology that the state is live. A dot stands alone, as `StatusDot`."
+view: { page: core/look.md, heading: Chip and status, order: 810 }

@@ -1,0 +1,6 @@
+id: offset-pop.look.edge.surface
+ask: What edge does a surface have?
+scope: offset-pop
+answer: A 2px ink line, `--offset-pop-outline-width`; in the dark theme the ink is cream.
+see: [contexts/ui/presentation.md#boundary]
+view: { page: offset-pop/look.md, heading: Edge and shadow, order: 205 }

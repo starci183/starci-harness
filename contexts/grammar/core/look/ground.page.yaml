@@ -1,0 +1,8 @@
+id: core.look.ground.page
+ask: What is the ground of a page and its bars?
+scope: core
+answer: >-
+  One soft neutral grey, `--background`, under the page, the top bar, the site header, the rail, the page header and the side panes; a bar that sticks
+  is opaque in it. In the dark theme a surface is lighter than this ground.
+see: [contexts/ui/presentation.md#surface]
+view: { page: core/look.md, heading: Ground and surfaces, order: 105 }

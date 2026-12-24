@@ -1,0 +1,6 @@
+id: core.look.progress.measure
+ask: How is a bar that measures drawn?
+scope: core
+answer: A plain fill on an empty `--default` track.
+see: [bar.one-track, state.choose.progress]
+view: { page: core/look.md, heading: Progress, order: 1605 }

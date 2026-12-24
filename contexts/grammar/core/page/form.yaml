@@ -1,0 +1,14 @@
+id: core.page.form
+ask: What does a page to fill in hold?
+scope: core
+title: Form
+job: fill in and send
+answer: "Filling in is this page's job, so its fields stand open; `screen.yaml` records `form: <reason>`."
+pictures:
+  - { file: form.webp }
+code: [packages/grammar/src/stories/pages/core/form.tsx]
+regions:
+  - region: the fields and their one submit
+    place: "`open`"
+    why: one column of `narrow`, two fields are required; a choice of three short names is in view, five sources are a `Select`
+view: { page: core/layout.md, heading: Form, order: 1060 }

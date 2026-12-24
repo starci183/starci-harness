@@ -1,0 +1,8 @@
+id: core.look.chat.composer
+ask: What does the field for a message look like?
+scope: core
+rows:
+  - { when: a `Textarea` in a `ChatFrame`, then: a `--fill` field with no outline }
+  - { when: the composer of `AiChat`, then: "one white raised box on the ground, its hint centred" }
+  - { when: the send button, then: the one thing in the brand's colour }
+view: { page: core/look.md, heading: Conversation, order: 1420 }

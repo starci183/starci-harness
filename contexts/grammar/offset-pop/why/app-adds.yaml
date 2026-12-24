@@ -1,0 +1,7 @@
+id: offset-pop.why.app-adds
+ask: What may an app not add to an object of this family?
+scope: offset-pop
+answer: >-
+  A border, a blurred shadow, a gradient, a second accent, a palette for one screen: the outline, the offset and the pink are the grammar, and a layer
+  over them breaks the dark theme and forced colours. The app sets HeroUI's tokens and nothing else.
+view: { page: offset-pop/README.md, heading: What an app must not add, order: 600 }

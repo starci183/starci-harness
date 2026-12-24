@@ -1,0 +1,10 @@
+id: offset-pop.look.card.tone
+ask: How does a card say that it needs the reader?
+scope: offset-pop
+answer: Its outline stays ink and nothing moves; the tape of an `Alert` runs along its top edge, so it reads without colour.
+rows:
+  - { when: "broken, `danger`", then: torn }
+  - { when: "waiting for the reader, `warning` or `isHighlight`", then: striped }
+  - { when: "a remark, another `tone`", then: "plain, in its tone" }
+see: [TOON-3, card.tile-tone]
+view: { page: offset-pop/look.md, heading: Card, order: 1110 }

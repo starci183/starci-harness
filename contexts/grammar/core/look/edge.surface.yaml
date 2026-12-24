@@ -1,0 +1,8 @@
+id: core.look.edge.surface
+ask: What edge does a surface have?
+scope: core
+rows:
+  - { when: a surface, then: "no border: `--surface-shadow` draws a hairline ring and a small drop; in the dark theme the ring is light" }
+  - { when: "a surface that keeps an edge: `tone`, `isHighlight`, the featured one", then: "that edge and no shadow, so two edges never stand side by side" }
+see: [contexts/ui/presentation.md#boundary]
+view: { page: core/look.md, heading: Edge and shadow, order: 205 }

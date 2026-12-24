@@ -1,0 +1,8 @@
+id: core.look.chip.count
+ask: What does a count look like?
+scope: core
+rows:
+  - { when: anywhere, then: "a full pill, medium" }
+  - { when: "neutral, on a grey tab track or a current item", then: white }
+  - { when: on an icon, then: with a hairline ring of the ground }
+view: { page: core/look.md, heading: Chip and status, order: 815 }

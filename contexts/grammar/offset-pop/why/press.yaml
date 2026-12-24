@@ -1,0 +1,5 @@
+id: offset-pop.why.press
+ask: Why does a pressed object travel into its shadow?
+scope: offset-pop
+answer: It is pushed flat, as a real key is. No meaning rides on the travel.
+view: { page: offset-pop/README.md, heading: Material and why, order: 410 }

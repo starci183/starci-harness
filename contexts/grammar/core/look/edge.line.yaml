@@ -1,0 +1,5 @@
+id: core.look.edge.line
+ask: Which lines stand inside a surface?
+scope: core
+answer: "Hairlines in `--separator`: between two rows, over a card's `actions`, round a code block."
+view: { page: core/look.md, heading: Edge and shadow, order: 220 }

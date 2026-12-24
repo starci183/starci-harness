@@ -1,0 +1,8 @@
+id: core.look.nav.bottom
+ask: How does `BottomNav` look, and where is the current place?
+scope: core
+answer: >-
+  A white band flush with the screen's foot, `--grammar-bottom-bar-size` high: a glyph over its muted name. The current place has a grey pill,
+  `--default`, behind the glyph alone, a heavier glyph and a semibold name in ink: the one weight over 500 in a console.
+see: [bottom-nav.choose.compact]
+view: { page: core/look.md, heading: Tabs and navigation, order: 910 }

@@ -1,0 +1,5 @@
+id: core.look.motion.reduced
+ask: What is left of the motion when the reader wants less?
+scope: core
+answer: "The rest state from the start: the alarm shows its faint halo, the streak stands still."
+view: { page: core/look.md, heading: Motion, order: 1820 }

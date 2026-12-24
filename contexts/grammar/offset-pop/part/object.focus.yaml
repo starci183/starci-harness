@@ -1,0 +1,5 @@
+id: offset-pop.part.object.focus
+ask: What takes the focus in a ticket, an album and a finish?
+scope: offset-pop
+answer: The ordinary buttons and links of a ticket and a finish, in reading order. The album and the stamp take none.
+view: { page: offset-pop/part.md, heading: Objects, order: 340 }

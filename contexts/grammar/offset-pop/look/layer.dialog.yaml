@@ -1,0 +1,8 @@
+id: offset-pop.look.layer.dialog
+ask: What does a `Dialog` look like?
+scope: offset-pop
+answer: >-
+  A white panel turned by one degree over an ink one turned the other way, the words straight; an `AlertDialog` is the same. `size="full"` is not
+  turned.
+see: [dialog-drawer.choose.role, TOON-6]
+view: { page: offset-pop/look.md, heading: Layers, order: 1305 }

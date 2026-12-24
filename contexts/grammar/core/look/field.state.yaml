@@ -1,0 +1,7 @@
+id: core.look.field.state
+ask: How does a field show its state?
+scope: core
+rows:
+  - { when: focus, then: as `core.look.edge.focus` says }
+  - { when: invalid, then: "a danger line round the frame, and the label and the error in danger" }
+view: { page: core/look.md, heading: Field, order: 615 }

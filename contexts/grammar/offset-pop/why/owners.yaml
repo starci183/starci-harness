@@ -1,0 +1,11 @@
+id: offset-pop.why.owners
+ask: Which file of the package holds what of Offset Pop?
+scope: offset-pop
+rows:
+  - { when: "the values, with the `offset` group", then: "`src/offset-pop/dna.ts`, `OFFSET_POP_DNA`" }
+  - { when: the default palette as HeroUI's tokens; an app may set its own, then: "`src/offset-pop/theme.css`" }
+  - { when: what the tokens of Common are bound to, then: "`src/offset-pop/styles.css`" }
+  - { when: the paint of the components, then: "`src/offset-pop/components-*.css` and, over them, `toon-*.css`" }
+  - { when: the movements, then: "`src/offset-pop/motion.css`" }
+  - { when: the root, then: "`OffsetPopGrammarRoot`" }
+view: { page: offset-pop/README.md, heading: Owners, order: 700 }

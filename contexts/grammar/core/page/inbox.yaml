@@ -1,0 +1,15 @@
+id: core.page.inbox
+ask: What does a page that works through many conversations hold?
+scope: core
+title: Inbox
+job: work through many conversations in several columns
+answer: Three panes, because the reader needs the list, the talk and the facts at once.
+pictures:
+  - { file: inbox.webp }
+code: [packages/grammar/src/stories/pages/core/inbox.tsx]
+regions:
+  - { region: conversations, place: pane `list`, why: "unread ones are bold; the channel is a mark on the face, not a chip" }
+  - { region: the conversation, place: pane `room`, why: "the only white surface and the only filled button: answering is the job" }
+  - { region: what this customer needs now, place: pane `aside`, why: the free times the customer asked for come before the file }
+  - { region: on a phone, place: one pane, why: "the room, with a way back; the aside becomes a drawer" }
+view: { page: core/layout.md, heading: Inbox, order: 1030 }

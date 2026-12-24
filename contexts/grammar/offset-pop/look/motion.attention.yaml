@@ -1,0 +1,6 @@
+id: offset-pop.look.motion.attention
+ask: What moves by itself to be noticed?
+scope: offset-pop
+answer: "Nothing that waits: only what the reader just did, or work that is running."
+see: [TOON-3]
+view: { page: offset-pop/look.md, heading: Motion, order: 1810 }

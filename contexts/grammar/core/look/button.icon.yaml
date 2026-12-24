@@ -1,0 +1,8 @@
+id: core.look.button.icon
+ask: What does an `IconButton` look like?
+scope: core
+rows:
+  - { when: "`border`", then: "the grey circle, `--default`" }
+  - { when: floating over content, then: white }
+  - { when: inside a bar, then: clear }
+view: { page: core/look.md, heading: Button, order: 520 }

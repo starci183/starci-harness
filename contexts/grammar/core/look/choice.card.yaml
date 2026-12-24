@@ -1,0 +1,5 @@
+id: core.look.choice.card
+ask: How is the chosen answer of a `ChoiceCard` marked?
+scope: core
+answer: Its row stands on `--accent-soft`.
+view: { page: core/look.md, heading: Choice, order: 720 }

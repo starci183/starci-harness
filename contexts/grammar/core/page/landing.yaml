@@ -1,0 +1,20 @@
+id: core.page.landing
+ask: What does a landing page hold?
+scope: core
+title: Landing page
+job: win a stranger
+answer: It lets a stranger try the one thing only this product does, before asking for anything.
+pictures:
+  - { file: landing.webp }
+code: [packages/grammar/src/stories/pages/core/landing.tsx]
+regions:
+  - region: the promise and the message that can be answered
+    place: "`Hero` with `media`"
+    why: a customer asks to move, the free times stand under the words, one press moves and replies; it is real components, so a phone reads it as well as a desk
+  - region: one day at the desk
+    place: "`Timeline`, beside a `ProductFrame` 390 wide"
+    why: four moments with their hour, each something the book cannot do; the picture is the real `core.page.overview` at phone size, readable everywhere
+  - { region: prices, place: "`open`", why: "what it costs stands on the page, in the same three plans as `core.page.checkout`" }
+  - { region: four questions, place: "`Accordion`", why: "what stops a clinic from starting: the old book, the network, leaving, who sees the files" }
+  - { region: the last call, place: "`Hero`, level 2", why: "the same command as at the top; no invented praise, no logo wall" }
+view: { page: core/layout.md, heading: Landing page, order: 1100 }

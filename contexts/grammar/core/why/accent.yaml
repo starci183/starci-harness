@@ -1,0 +1,6 @@
+id: core.why.accent
+ask: What does Core spend its accent on?
+scope: core
+answer: The commit, a chosen value, a measure and the focus ring, each as a fill or a ring.
+why: "Navigation spends none: the current place is told by fill and ink, so the accent still means something where it stands."
+view: { page: core/README.md, heading: Material and why, order: 200 }

@@ -1,0 +1,13 @@
+id: core.look.field.ground
+ask: How does a field part from the ground it stands on?
+scope: core
+answer: >-
+  The host decides, for every value control, a filter `Select` and a search too. A white box painted by hand is no host the Grammar knows, so a field
+  in it stays white on white.
+rows:
+  - { when: the page, then: "white, `--surface`, with `--field-shadow`" }
+  - when: "a white host: a card, a list card, a dialog, a drawer, a popover, a raised pane, a chat frame, a vault editor"
+    then: grey, `--fill`, no shadow, the placeholder a little darker
+  - { when: "an alert in an overlay, which is grey", then: "white, `--surface`" }
+see: [text-field.choose.role, contexts/ui/components/field.md#choose]
+view: { page: core/look.md, heading: Field, order: 605 }

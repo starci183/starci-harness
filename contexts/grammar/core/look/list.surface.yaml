@@ -1,0 +1,6 @@
+id: core.look.list.surface
+ask: How is the surface of a list drawn?
+scope: core
+answer: One white raised card, its row lines inset to the words.
+see: [list-table.choose.surface, LAYOUT-8]
+view: { page: core/look.md, heading: List and table, order: 1005 }

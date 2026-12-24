@@ -1,0 +1,5 @@
+id: offset-pop.look.layer.popover
+ask: What does a `Popover` look like?
+scope: offset-pop
+answer: The outline and the hard shadow, on a phone too.
+view: { page: offset-pop/look.md, heading: Layers, order: 1320 }

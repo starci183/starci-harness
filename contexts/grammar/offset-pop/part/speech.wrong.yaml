@@ -1,0 +1,5 @@
+id: offset-pop.part.speech.wrong
+ask: How does a wrong answer in a `ReplyTray` look?
+scope: offset-pop
+answer: Yellow, its edge torn into dashes, struck through and crossed; it is disabled and read as "not right". Red stays for what destroys.
+view: { page: offset-pop/part.md, heading: Speech, order: 450 }

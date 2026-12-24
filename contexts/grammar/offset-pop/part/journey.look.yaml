@@ -1,0 +1,8 @@
+id: offset-pop.part.journey.look
+ask: What do the two kinds of a `Journey` look like?
+scope: offset-pop
+rows:
+  - { when: "`road`", then: "a winding path, inked pink where it is walked and dashed where it is not" }
+  - { when: "`strip`", then: "one tile for each stop, and no action" }
+see: [journey.choose.role]
+view: { page: offset-pop/part.md, heading: Journey, order: 100 }

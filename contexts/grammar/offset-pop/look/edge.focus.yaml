@@ -1,0 +1,8 @@
+id: offset-pop.look.edge.focus
+ask: What shows where the focus is?
+scope: offset-pop
+rows:
+  - { when: "a key, a choice, a field that is typed into", then: "a pink ring, 3px" }
+  - { when: "a date or time field, a `ColorPicker`", then: the hard shadow beside the ring }
+  - { when: a current place of `BottomNav`, then: the ring goes round its raised tile }
+view: { page: offset-pop/look.md, heading: Edge and shadow, order: 230 }

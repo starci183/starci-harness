@@ -1,0 +1,5 @@
+id: offset-pop.page.width
+ask: How wide does a region of Offset Pop stand?
+scope: offset-pop
+answer: "`measure=\"reading\"` everywhere, `narrow` for a question. A desk shows the same single column, with room at its sides."
+view: { page: offset-pop/layout.md, heading: "Ground, width, density", order: 300 }

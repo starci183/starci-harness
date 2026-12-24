@@ -1,0 +1,5 @@
+id: offset-pop.part.finish.stub
+ask: What stands on the torn stub of a `FinishScreen`?
+scope: offset-pop
+answer: One line that the reader takes along, `note`; without it no stub is drawn.
+view: { page: offset-pop/part.md, heading: Objects, order: 330 }

@@ -1,0 +1,10 @@
+id: core.look.data.vault
+ask: How does a `VaultFrame` part and mark its places?
+scope: core
+answer: The ribbon, the side panes and the status stand on the ground with no line between them.
+rows:
+  - { when: the current place of the ribbon, then: "`--accent-soft`" }
+  - { when: the current side tab, then: "accent, over an accent line" }
+  - { when: the current note tab, then: page ink over an accent line }
+see: [vault.choose.page]
+view: { page: core/look.md, heading: Data views, order: 1510 }

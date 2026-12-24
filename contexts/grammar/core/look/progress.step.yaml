@@ -1,0 +1,13 @@
+id: core.look.progress.step
+ask: How does the mark of a step show its state?
+scope: core
+answer: Only failed and paused spend a tone.
+rows:
+  - { when: current, then: "its number on a filled ink circle, the one strong mark; with `marks=\"symbol\"` a pause glyph on `--default`" }
+  - { when: running, then: its number on `--default` with a ring turning round it }
+  - { when: done, then: a muted check on `--default` }
+  - { when: ahead, then: its number in a dashed muted ring }
+  - { when: failed, then: a cross on the danger soft ground }
+  - { when: paused, then: an empty ring }
+see: [wizard.choose.role]
+view: { page: core/look.md, heading: Progress, order: 1610 }

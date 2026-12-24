@@ -1,0 +1,7 @@
+id: offset-pop.look.choice.mark
+ask: How is a `Checkbox` or a radio mark drawn?
+scope: offset-pop
+rows:
+  - { when: a `Checkbox`, then: "a carved square; checked, a pink star stamp with the tick; partly checked, with a dash" }
+  - { when: disabled, then: the dashed square and the tick alone }
+view: { page: offset-pop/look.md, heading: Choice, order: 725 }

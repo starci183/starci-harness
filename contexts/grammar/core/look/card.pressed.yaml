@@ -1,0 +1,5 @@
+id: core.look.card.pressed
+ask: How does a card that is pressed as a whole answer?
+scope: core
+answer: "`--surface-secondary` under the pointer and `--default` when pressed, a step darker on both in an overlay."
+view: { page: core/look.md, heading: Card, order: 1115 }

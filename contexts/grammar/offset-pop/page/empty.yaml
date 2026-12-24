@@ -1,0 +1,12 @@
+id: offset-pop.page.empty
+ask: What does a screen with nothing on it yet hold?
+scope: offset-pop
+title: Empty
+job: nothing yet
+screen: place
+pictures:
+  - { 390: empty.390.webp, 1440: empty.1440.webp }
+code: [packages/grammar/src/stories/pages/offset-pop/empty.tsx]
+regions:
+  - { region: nothing yet, place: "`open`", why: "the subject's own icon, what will come here, one way to start" }
+view: { page: offset-pop/layout.md, heading: Empty, order: 1110 }

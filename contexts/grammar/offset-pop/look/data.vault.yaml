@@ -1,0 +1,6 @@
+id: offset-pop.look.data.vault
+ask: How does a `VaultFrame` part and mark its places?
+scope: offset-pop
+answer: "By lines: 2px ink at the edges of the frame, the rail, the head and the status bar; 1px between its panes."
+see: [vault.choose.page]
+view: { page: offset-pop/look.md, heading: Data views, order: 1510 }

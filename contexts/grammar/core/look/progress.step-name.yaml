@@ -1,0 +1,7 @@
+id: core.look.progress.step-name
+ask: How do the names of the steps and the lines between them look?
+scope: core
+answer: >-
+  The name of a step that is current, running, failed or paused is medium; done and ahead are regular. The line is a hairline, solid after a finished
+  step and dashed after any other.
+view: { page: core/look.md, heading: Progress, order: 1615 }

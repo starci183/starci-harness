@@ -1,0 +1,5 @@
+id: offset-pop.look.edge.forced-colors
+ask: What is left of the edges in forced colours?
+scope: offset-pop
+answer: Every shadow goes and every outline stays; what is pink, the chosen and the current thing, becomes `Highlight`.
+view: { page: offset-pop/look.md, heading: Edge and shadow, order: 235 }

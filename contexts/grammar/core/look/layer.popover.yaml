@@ -1,0 +1,5 @@
+id: core.look.layer.popover
+ask: What does a `Popover` look like?
+scope: core
+answer: White, with `--overlay-shadow` and no edge; on a phone it is Common's sheet, with its edge and its scrim.
+view: { page: core/look.md, heading: Layers, order: 1320 }

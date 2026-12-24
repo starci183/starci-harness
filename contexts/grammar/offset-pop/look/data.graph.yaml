@@ -1,0 +1,6 @@
+id: offset-pop.look.data.graph
+ask: How do the boxes of a graph look?
+scope: offset-pop
+answer: The frame, the boxes and the loops are drawn in the 2px ink line; a box still ahead or skipped is dashed.
+see: [graph.choose.map]
+view: { page: offset-pop/look.md, heading: Data views, order: 1515 }

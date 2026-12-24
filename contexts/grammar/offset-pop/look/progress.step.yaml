@@ -1,0 +1,10 @@
+id: offset-pop.look.progress.step
+ask: How does the mark of a step show its state?
+scope: offset-pop
+answer: A flow of stops is a `Journey`; the round markers a `Wizard` still draws wear the ink ring.
+rows:
+  - { when: done, then: solid mint }
+  - { when: current, then: solid pink }
+  - { when: ahead, then: dashed }
+see: [wizard.choose.role, offset-pop.part.journey.state]
+view: { page: offset-pop/look.md, heading: Progress, order: 1610 }

@@ -1,0 +1,7 @@
+id: core.look.choice.mark
+ask: How is a `Checkbox` or a radio mark drawn?
+scope: core
+rows:
+  - { when: not chosen, then: "a thin muted ring: white on grey, `--default` in a white host" }
+  - { when: chosen, then: solid accent }
+view: { page: core/look.md, heading: Choice, order: 725 }
