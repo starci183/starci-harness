@@ -1,11 +1,15 @@
 // A tracked package.json that is a template or a vendored copy is not a manifest the deps verbs read.
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { basename, dirname, join } from "node:path"
 import test from "node:test"
+import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
-import { copiesStale, fileCopies, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
+import { runOn } from "../../shared/heavy/index.js"
+import type { DoorHost } from "../../shared/heavy/index.js"
+import { doorOn, ownStore, steadyMachine } from "../../shared/heavy/virtual-host-fixture.js"
+import { buildPackage, copiesStale, fileCopies, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
 
 void test("the root and workspace package.json files are manifests", () => {
     assert.equal(isManifest("package.json"), true)
@@ -113,25 +117,76 @@ void test("a failed npm run's text never carries a secret its output printed", (
     assert.match(text, /\[redacted:github-token\]/u)
 })
 
-void test("the CLI of a checkout is installed on the packages the tree holds at another version than its lockfile names, and no other folder is", () => {
-    const root = mkdtempSync(join(tmpdir(), "starci-siblings-ahead-"))
+/** A harness checkout nothing was built in: hfs copies seed, seed copies common, and the lockfile of the CLI names an hfs older than the tree's. */
+const unbuiltCheckout = (root: string): void => {
+    const put = (file: string, value: unknown): void => {
+        mkdirSync(dirname(join(root, file)), { recursive: true })
+        writeFileSync(join(root, file), typeof value === "string" ? value : JSON.stringify(value))
+    }
+    const sibling = (name: string, version: string, needs: Readonly<Record<string, string>>): void => {
+        const copies = Object.fromEntries(Object.keys(needs).map((need) => [need, `file:../${need.slice("@starci/".length)}`]))
+        put(`packages/${name}/package.json`, { name: `@starci/${name}`, version, scripts: { build: "tsc" }, dependencies: needs, devDependencies: copies })
+        put(`packages/${name}/package-lock.json`, { lockfileVersion: 3, packages: { "": {}, ...Object.fromEntries(Object.entries(copies).map(([need, resolved]) => [`node_modules/${need}`, { version: needs[need], resolved }])) } })
+    }
+    put("contexts/README.md", "")
+    put(".gitignore", "node_modules/\ndist/\n")
+    put(".github/scripts/cli-siblings.mts", readFileSync(new URL("../../../../.github/scripts/cli-siblings.mts", import.meta.url), "utf8"))
+    sibling("common", "1.0.4", {})
+    sibling("hfs", "6.18.80", { "@starci/seed": "0.3.4" })
+    sibling("seed", "0.3.4", { "@starci/common": "1.0.4" })
+    sibling("gallery", "0.1.0", { "@starci/hfs": "6.18.80" })
+    put("cli/package.json", { name: "starci-harness", version: "1.0.29", scripts: { build: "tsc" }, dependencies: { "@starci/hfs": "6.18.79" } })
+    put("cli/package-lock.json", { lockfileVersion: 3, packages: { "": {}, "node_modules/@starci/hfs": { version: "6.18.79" }, "node_modules/@starci/common": { version: "1.0.4" }, "node_modules/@starci/gone": { version: "1.0.0" }, "node_modules/zod": { version: "4.0.0" } } })
+}
+
+/** npm as far as an install on the tree needs it: a `file:` sibling is copied as its folder is, and nothing builds on a copy without its `dist`. */
+const npmOf = (ran: string[]): DoorHost["capture"] => (argv, cwd) => {
+    const [, verb = "", ...args] = argv
+    const answer = (exitCode: number, stderr = ""): Promise<ToolRun> => Promise.resolve({ exitCode, stdout: "", stderr, timedOut: false })
+    const at = basename(cwd)
+    const tarballs = args.filter((arg) => arg.endsWith(".tgz")).map((arg) => basename(arg))
+    ran.push([verb, at, ...tarballs].join(" "))
+    const manifest = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")) as { devDependencies?: Record<string, string> }
+    const copies = Object.entries(manifest.devDependencies ?? {})
+    if (verb === "ci") {
+        rmSync(join(cwd, "node_modules"), { recursive: true, force: true })
+        for (const [name, spec] of copies) cpSync(join(cwd, spec.slice("file:".length)), join(cwd, "node_modules", name), { recursive: true })
+        mkdirSync(join(cwd, "node_modules"), { recursive: true })
+        writeFileSync(join(cwd, "node_modules", ".package-lock.json"), readFileSync(join(cwd, "package-lock.json")))
+    }
+    if (verb === "run") {
+        const unbuilt = copies.filter(([name]) => !existsSync(join(cwd, "node_modules", name, "dist"))).map(([name]) => name)
+        if (unbuilt.length > 0) return answer(1, `error TS2307: Cannot find module '${unbuilt.join(", ")}'`)
+        mkdirSync(join(cwd, "dist"), { recursive: true })
+    }
+    if (verb === "pack") writeFileSync(join(args.at(-1) ?? "", `${at}.tgz`), "")
+    return answer(0)
+}
+
+void test("a CLI whose lockfile names an older package than the tree holds is installed on the tree's own, each built after those it copies, in a checkout nothing was built in", async () => {
+    const store = ownStore("starci-siblings-ahead-")
+    const root = join(store.dir, "checkout")
     try {
-        const put = (file: string, value: unknown): void => {
-            mkdirSync(join(root, file, ".."), { recursive: true })
-            writeFileSync(join(root, file), JSON.stringify(value))
-        }
-        put("contexts/README.md", "")
-        put("cli/package.json", { name: "starci-harness", version: "1.0.29" })
-        put("packages/hfs/package.json", { name: "@starci/hfs", version: "6.18.80", scripts: { build: "tsc" } })
-        put("packages/common/package.json", { name: "@starci/common", version: "1.0.4" })
-        const lock = { lockfileVersion: 3, packages: { "": {}, "node_modules/@starci/hfs": { version: "6.18.79" }, "node_modules/@starci/common": { version: "1.0.4" }, "node_modules/@starci/gone": { version: "1.0.0" }, "node_modules/zod": { version: "4.0.0" } } }
-        put("cli/package-lock.json", lock)
-        put("packages/gallery/package-lock.json", lock)
-        assert.deepEqual(siblingsAhead(join(root, "cli")), [{ name: "@starci/hfs", folder: join(root, "packages", "hfs"), version: "6.18.80", builds: true }])
-        assert.deepEqual(siblingsAhead(join(root, "packages", "gallery")), [])
-        put("packages/hfs/package.json", { name: "@starci/hfs", version: "6.18.79" })
-        assert.deepEqual(siblingsAhead(join(root, "cli")), [], "once the lockfile names what the tree holds, npm serves it")
+        unbuiltCheckout(root)
+        for (const args of [["init", "-q"], ["add", "."]]) assert.equal(captureGitSync(args, root).exitCode, 0)
+        assert.deepEqual(siblingsAhead(join(root, "cli")), ["@starci/hfs"])
+        assert.deepEqual(siblingsAhead(join(root, "packages", "gallery")), [], "the CLI alone follows a release later")
+        const ran: string[] = []
+        const host = doorOn(steadyMachine(), npmOf(ran))
+        const build = (): Promise<void> => buildPackage({ name: "starci-harness", folder: join(root, "cli"), version: "1.0.29", builds: true }, (request) => runOn(host, request))
+        await build()
+        assert.deepEqual(ran, [
+            "ci cli", "ci common", "run common", "pack common", "ci seed", "run seed", "pack seed", "ci hfs", "run hfs", "pack hfs",
+            "install cli common.tgz hfs.tgz seed.tgz", "run cli",
+        ])
+        ran.length = 0
+        await build()
+        assert.deepEqual(ran, ["run cli"], "nothing moved, so nothing is installed again")
+        writeFileSync(join(root, "packages", "seed", "index.ts"), "export {}\n")
+        captureGitSync(["add", "."], root)
+        await build()
+        assert.equal(ran.filter((line) => line.startsWith("install cli")).length, 1, "a package the CLI stands on moved")
     } finally {
-        rmSync(root, { recursive: true, force: true })
+        store.remove()
     }
 })
