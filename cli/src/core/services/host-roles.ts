@@ -6,6 +6,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { locateInfra } from "../config/infra.js"
 import { resolveImages } from "../infra/policy.js"
 import { scheduleSchema } from "./host.js"
+import { machineSettingCall } from "./machines.js"
 
 /**
  * The host roles of infra/roles.yaml: what a machine can host (contexts/machine/vps/role-catalog.yaml). A machine lists one or more roles in
@@ -179,8 +180,7 @@ export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<
     if (unknown.length > 0) throw new Refusal("HOST_ROLE_UNKNOWN", `${unknown.join(", ")} is no role of infra/roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
     const gone = Object.keys(choice.services).filter((id) => serviceOf(catalog.roles, id) === undefined)
     if (gone.length === 0) return
-    const drop = gone.map((id) => `-${id}`).join(",")
-    throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of infra/roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${drop}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
+    throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of infra/roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`${machineSettingCall(name, "roles", gone.map((id) => `-${id}`).join(","))}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
 }
 
 /** The services a machine hosts: each default-on service of its roles, plus the ones it turns on, minus the ones it turns off; in catalog order. */
@@ -193,15 +193,15 @@ export const machineServices = (catalog: HostRoles, choice: RoleChoice): string[
     })
 
 /**
- * Applies a `--roles` expression to a choice. Plain names replace the role list (`app-host,starci`); `+role` and `-role` add and remove a role;
+ * Applies an expression of roles (`vps add --roles`, `host config set settings.machines.<name>.roles`) to a choice. Plain names replace the role list (`app-host,starci`); `+role` and `-role` add and remove a role;
  * `+role.service` and `-role.service` turn one service on or off against its role's default, beside either. Mixing a plain role list with +/- roles is refused.
  */
 export const applyRoles = (catalog: HostRoles, current: RoleChoice | undefined, expression: string): RoleChoice => {
     const parts = expression.split(",").map((part) => part.trim()).filter((part) => part !== "")
-    if (parts.length === 0) throw new UsageError(`--roles takes a comma list of roles (${Object.keys(catalog.roles).join(", ")}): app-host,starci,monitor,edge or +ci,+starci.sonar,-starci.embed`)
+    if (parts.length === 0) throw new UsageError(`roles are a comma list (${Object.keys(catalog.roles).join(", ")}): app-host,starci,monitor,edge or +ci,+starci.sonar,-starci.embed`)
     const plain = parts.filter((part) => !part.includes(".") && !part.startsWith("+") && !part.startsWith("-"))
     const signedRoles = parts.filter((part) => !part.includes(".") && (part.startsWith("+") || part.startsWith("-")))
-    if (plain.length > 0 && signedRoles.length > 0) throw new UsageError(`--roles ${expression} mixes a plain list of roles with +/- roles; write one or the other`)
+    if (plain.length > 0 && signedRoles.length > 0) throw new UsageError(`${expression} mixes a plain list of roles with +/- roles; write one or the other`)
     // A plain list replaces the roles; +/- roles change them. Service toggles (+role.service, -role.service) go with either.
     let roles = plain.length > 0 ? [] : [...(current?.roles ?? [])]
     let services: Record<string, boolean> = { ...(current?.services ?? {}) }
@@ -270,14 +270,14 @@ export const serviceSettings = (catalog: HostRoles, machine: { readonly settings
 }
 
 /**
- * Applies one `--setting <role>.<service>.<key>=<value>` to a machine's settings: the value is read as the default's type (a comma list for a
+ * Applies one `<role>.<service>.<key>=<value>` to a machine's settings (`host config set settings.machines.<name>.settings.<role>.<service>.<key> <value>`): the value is read as the default's type (a comma list for a
  * list, a whole number, true or false); `<role>.<service>.<key>` with no `=` drops the override, back to the default.
  */
 export const applySetting = (catalog: HostRoles, current: Readonly<Record<string, Readonly<Record<string, SettingValue>>>>, expression: string): Record<string, Record<string, SettingValue>> => {
     const at = expression.indexOf("=")
     const path = at < 0 ? expression : expression.slice(0, at)
     const match = /^([a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)\.([a-z][a-zA-Z0-9]*)$/.exec(path)
-    if (match === null) throw new UsageError(`--setting takes <role>.<service>.<key>=<value> (e.g. ci.gh-runners.count=6); ${expression} is not`)
+    if (match === null) throw new UsageError(`a setting is <role>.<service>.<key> with its value (e.g. ci.gh-runners.count 6); ${expression} is not`)
     const [, id = "", key = ""] = match
     const defaults = roleService(catalog, id).settings ?? {}
     const fallback = defaults[key]

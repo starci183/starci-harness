@@ -6,7 +6,7 @@ import { pidAlive } from "../../shared/exec.js"
 import { imageDigest, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, stackKindOf, validateChoice } from "./host-roles.js"
 import type { HostRoles, Placement, ServedModel, Site } from "./host-roles.js"
 import { sharedStateBase } from "../../shared/state/ledger.js"
-import { allMachines, LOCAL, machineNamed, readMachines, siteOf } from "./machines.js"
+import { allMachines, LOCAL, machineNamed, readMachines, siteOf, machineSettingCall } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { locateFleetInfra } from "../infra/policy.js"
 import { shellQuote } from "../infra/ssh.js"
@@ -156,7 +156,7 @@ export const unsupported = (catalog: HostRoles, id: string, site: Site): Service
     id,
     summary: roleService(catalog, id).summary,
     state: "unsupported",
-    evidence: `infra/roles.yaml gives ${id} no on.${site} placement (HOST_SERVICE_UNSUPPORTED): turn it off on this machine with \`starci vps set <name> --roles -${id}\``,
+    evidence: `infra/roles.yaml gives ${id} no on.${site} placement (HOST_SERVICE_UNSUPPORTED): turn it off on this machine with \`${machineSettingCall("<name>", "roles", `-${id}`)}\``,
     kind: null,
     via: null,
     found: [],

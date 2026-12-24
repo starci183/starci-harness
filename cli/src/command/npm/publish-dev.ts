@@ -32,7 +32,7 @@ export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
  * release of the package, N one more than any dev build of it the registry lists or this machine counted. The publish copy (the tarball's manifest,
  * never a committed file) carries that version and pins each sibling of the dev line exactly, so `dev` stays free of dev pins and npm installs the
  * set as published. `devSync.local` of this machine's local settings then names exactly those versions (the `local` dist-tag moves with every publish),
- * and the dev sync after a landing installs them into the app's dev checkout. Nothing reaches npm; main and every release stay plain versions.
+ * and the lane pull after a landing installs them into the app's dev checkout. Nothing reaches npm; main and every release stay plain versions.
  */
 
 /** The trees the CLI's tarball carries beside cli/ (its prepack copies them), so a change there is the CLI's. */

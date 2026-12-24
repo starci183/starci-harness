@@ -15,7 +15,7 @@ const DEFAULT_REGISTRY = path.resolve(HERE, '../../../../../cli/dist/registry.js
 /** The options the program itself takes before any verb (cli/src/main.ts buildProgram), plus commander's --help. */
 interface RegistryFlag { kind: string; summary: string; positional?: boolean; required?: boolean }
 /** One verb of the starci CLI registry (cli/src/registry.ts ALL_VERBS). */
-export interface RegistryVerb { path: readonly [string, (string | undefined)?]; summary: string; flags: Record<string, RegistryFlag> }
+export interface RegistryVerb { path: readonly [string, ...string[]]; summary: string; flags: Record<string, RegistryFlag> }
 interface CatalogEntry { summary: string; flags: Array<Record<string, unknown>>; positional: Array<{ name: string; required: boolean; variadic: boolean }>; json: string }
 interface CatalogGroup { verbs: Record<string, CatalogEntry>; self?: CatalogEntry }
 
@@ -40,13 +40,14 @@ function entryOf(verb: RegistryVerb): CatalogEntry {
   };
 }
 
-/** The catalog of `verbs`: a two-word verb under its group, a one-word verb (`starci explain [term]`) as the group's `self`. */
+/** The catalog of `verbs`: a verb under its group by the words after it (`config set` under `host`), a one-word verb (`starci explain [term]`) as the group's `self`. */
 export function catalogOf(verbs: RegistryVerb[]) {
   const groups: Record<string, CatalogGroup> = {};
   for (const verb of verbs) {
-    const [group, name] = verb.path;
+    const [group, ...words] = verb.path;
+    const name = words.join(' ');
     groups[group] ??= { verbs: {} };
-    if (name === undefined) groups[group].self = entryOf(verb);
+    if (name === '') groups[group].self = entryOf(verb);
     else groups[group].verbs[name] = entryOf(verb);
   }
   return { schema: 'starci/cli-catalog', global: GLOBAL, groups };

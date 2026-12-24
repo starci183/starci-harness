@@ -4,7 +4,7 @@ import { parse } from "yaml"
 import { Refusal } from "../../shared/errors.js"
 import { canonicalService, loadHostRoles, machineServices } from "./host-roles.js"
 import type { HostRoles } from "./host-roles.js"
-import { allMachines, LOCAL, readMachines } from "./machines.js"
+import { allMachines, LOCAL, machineSettingCall, readMachines } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { inLevel, isUnitId } from "../../shared/stack-units.js"
 import { locateInfra } from "../config/infra.js"
@@ -106,7 +106,7 @@ export const judgeNeeds = (catalog: HostRoles, read: MachinesRead, needs: HostNe
     const machines: Readonly<Record<string, Machine>> = allMachines(read, catalog.local)
     const landing = machines[target]
     if (landing === undefined) return { env: needs.env, target, state: "refused", code: "HOST_MACHINE_UNKNOWN", served: {}, detail: `environments.${needs.env} lands on ${target}, which settings.yaml does not hold: starci vps add ${target} --host <addr> --user <user> --roles app-host,...` }
-    if (target !== LOCAL && !landing.roles.includes("app-host")) return { env: needs.env, target, state: "refused", code: "HOST_ROLE_MISSING", served: {}, detail: `environments.${needs.env} lands on ${target}, whose roles (${landing.roles.join(", ")}) do not include app-host: starci vps set ${target} --roles +app-host` }
+    if (target !== LOCAL && !landing.roles.includes("app-host")) return { env: needs.env, target, state: "refused", code: "HOST_ROLE_MISSING", served: {}, detail: `environments.${needs.env} lands on ${target}, whose roles (${landing.roles.join(", ")}) do not include app-host: ${machineSettingCall(target, "roles", "+app-host")}` }
     const served: Record<string, string | null> = {}
     const missing: string[] = []
     for (const [name, list] of Object.entries(needs.needs)) {
@@ -117,7 +117,7 @@ export const judgeNeeds = (catalog: HostRoles, read: MachinesRead, needs: HostNe
             return machine !== undefined && machineServices(catalog, machine).includes(id)
         })
         served[id] = by ?? null
-        if (by === undefined) missing.push(`${id} (none of ${candidates.join(", ")} hosts it: starci vps set ${candidates[0] ?? target} --roles +${id}, then starci vps up ${candidates[0] ?? target} --execute)`)
+        if (by === undefined) missing.push(`${id} (none of ${candidates.join(", ")} hosts it: ${machineSettingCall(candidates[0] ?? target, "roles", `+${id}`)}, then starci vps up ${candidates[0] ?? target} --execute)`)
     }
     if (missing.length > 0) return { env: needs.env, target, state: "refused", code: "HOST_SERVICE_MISSING", served, detail: `environments.${needs.env} on ${target} needs ${missing.join("; ")}` }
     return { env: needs.env, target, state: "ok", code: null, served, detail: Object.entries(served).map(([id, by]) => `${id} by ${String(by)}`).join(", ") }

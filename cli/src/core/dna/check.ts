@@ -14,7 +14,7 @@ import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /*
- * `starci dna check`: the measured laws of contexts/grammar/law/, judged on rendered pages in one headless browser. A
+ * `starci check dna`: the measured laws of contexts/grammar/law/, judged on rendered pages in one headless browser. A
  * built Storybook is opened story by story in each family and theme; a url or a folder is opened by its routes. The laws that need
  * a context of their own (a coarse pointer, forced colours) or an act on the page (hover, press, a key) are not run here: the render
  * proof of packages/grammar (Playwright over the stories) owns pixels, and the lint gates own `source` laws.
@@ -125,7 +125,7 @@ const pagesOf = async (cwd: string, flags: { target: string | undefined; storybo
     return { pages: start.map((route) => ({ label: route, url: `${site.url}/${route.replace(/^\/+/, "")}`, story: false })), site }
 }
 
-/** The data of a dna check. */
+/** The data of `check dna`. */
 export interface DnaCheckData {
     readonly contract: string
     readonly widths: readonly number[]
@@ -206,12 +206,12 @@ const planOf = (contract: ReturnType<typeof loadDnaContract>, rows: Map<string, 
     return plan
 }
 
-export const dnaCheckVerb = defineVerb({
-    path: ["dna", "check"],
+export const checkDnaVerb = defineVerb({
+    path: ["check", "dna"],
     summary: "measure rendered UI (a built Storybook, a url with --routes, a static folder or html file) against the static DNA laws of the Grammar contract in both families, light and dark, at 1920 and 390 and, for a law that names `context.widths` (the phone laws), at 320, 360 and 390; red per law id with element path and measured vs wanted",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/dna-check",
+    schema: "starci/check-dna",
     flags: {
         target: { kind: "string", positional: true, summary: "a url, a built Storybook folder, a static folder or one html file" },
         storybook: { kind: "string", summary: "a built Storybook folder: every story is opened" },

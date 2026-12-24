@@ -8,18 +8,12 @@ data:
   exceptions:
     - rule: contexts/harness/cli/group.yaml
       why: renamed to the group it belongs to, or removed, when cli/src/core moves to cli/src/command
-      commands:
-        [audit cycle, audit run, config init, config set, connect telegram, data standard, dev promote, dev sync, dev sync-runner, dna check, gallery shoot, hotfix abort, hotfix land, ops reap, shape review, uat run, worktree gc]
+      commands: [config init]
     - rule: contexts/harness/cli/tool-or-orchestrator.yaml
       why: one command that does the work of several; it becomes an orchestrator (app check first, the others after nivoos v0.0.47)
       commands: [app check, app release, lane batch, lane gate]
     - rule: contexts/harness/cli/reading.yaml
       why: only reads, but who still calls it decides whether it goes
       commands: [app artifact, app slot, lane into, release affected, vps scan]
-    - rule: contexts/harness/cli/app-code.yaml
-      why: >-
-        brings a dev checkout to origin/dev with git, installs and builds, and converts no code; becomes lane pull and lane pull-runner when it moves into lane. Without a local
-        overlay no tracked file changes; with one, the pins of package.json and the lockfiles do, uncommitted, until the next plain run
-      commands: [dev sync, dev sync-runner]
 held: [cli/src/command/check/registry.test.ts]
 see: [harness/cli/old-core]

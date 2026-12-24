@@ -1,4 +1,4 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
+// shape-cli.mts - `starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
 // (contexts/media/shape/review-commands.yaml, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
 // a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
@@ -10,7 +10,7 @@ import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-s
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import { isAnswerDue, isPictured, isPlanned, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>]';
+export const USAGE = 'usage: starci test ui-review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci test ui-review --all --out <folder> [--builder <model>] [--reviewer <model>]';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
 
@@ -93,7 +93,7 @@ function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, s
     fs.writeFileSync(brief, `${made.brief}\n`);
     ready += 1;
   }
-  stdout(`shape review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
+  stdout(`test ui-review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
   return waits === 0 && absent === 0 ? 0 : 1;
 }
 
@@ -115,7 +115,7 @@ function review(argv: readonly string[], io: Io): number {
   return 0;
 }
 
-/** `starci shape review`. */
+/** `starci test ui-review`. */
 export function shapeMain(argv: string[], io: Io): number {
   const [action, ...rest] = argv;
   try {

@@ -144,7 +144,7 @@ const mainScript = (): string => join(dirname(fileURLToPath(import.meta.url)), "
 
 /**
  * The script the detached watcher runs. It lives up to `ciWatch.minutes` (45), and a process running from `<app>/node_modules/starci-harness/dist/main.js` holds that
- * folder, so the dev sync that swaps the checkout's node_modules refused DEV_SYNC_SWAP (EPERM) for as long as the watcher lived. The watcher therefore runs the
+ * folder, so the lane pull that swaps the checkout's node_modules refused LANE_PULL_SWAP (EPERM) for as long as the watcher lived. The watcher therefore runs the
  * machine's own CLI copy, `<lanes>/_cli-current/cli/dist/main.js` (core/hotfix/cli-copy.ts), a folder no app's sync or lane removal ever moves; only a host that has
  * no such copy yet runs the script of the caller, and says so.
  */

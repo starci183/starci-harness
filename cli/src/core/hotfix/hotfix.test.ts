@@ -1,6 +1,6 @@
-// `starci hotfix land` (contexts/lane/hotfix/limits.yaml): the scope guard (the owner's two limits and the refusal "quá lớn cho hotfix (N file / M dòng), mở lane"), the
+// `starci lane hotfix` (contexts/lane/hotfix/limits.yaml): the scope guard (the owner's two limits and the refusal "quá lớn cho hotfix (N file / M dòng), mở lane"), the
 // one `Hotfix:` commit on dev, the pass that lets that one push through the pre-push gate, the restart (light, or the full sync steps), the refusals that put the edit back,
-// and `status` / `abort`. It runs real git against a bare origin in a scratch folder and fake restart, health and CI-watch seams. Built with the CLI, run by `npm test`.
+// It runs real git against a bare origin in a scratch folder and fake restart, health and CI-watch seams. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -12,7 +12,7 @@ import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../landing/lane-state.js"
 import { listPackages } from "../../shared/workspace.js"
 import { consumedPackages, devNodes } from "../../command/npm/publish-dev.js"
-import { hotfixAbort, hotfixLand, hotfixMessage } from "./land.js"
+import { hotfixLand, hotfixMessage } from "./land.js"
 import type { HotfixDeps } from "./land.js"
 import { passFile, passFor } from "./pass.js"
 import { loadHotfixRules } from "./rules.js"
@@ -190,12 +190,12 @@ void test("adding, deleting, a migration and a lockfile are all allowed inside t
     assert.equal(gitIn(world.origin, "show", "--stat", "--format=", "dev").includes("a.txt"), true, "the deletion landed")
 })
 
-void test("a dev sync that is running refuses the hotfix with nothing committed and the lock released", async (t) => {
+void test("a lane pull that is running refuses the hotfix with nothing committed and the lock released", async (t) => {
     const world = scratch(t)
     const before = gitIn(world.checkout, "rev-parse", "HEAD")
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     const seen = seenOf()
-    await assert.rejects(land(world, fakeDeps(seen, { busy: () => Promise.resolve("the dev sync runner (pid 1) is syncing") })), refusedWith("HOTFIX_SYNC_BUSY", "is syncing"))
+    await assert.rejects(land(world, fakeDeps(seen, { busy: () => Promise.resolve("the lane pull-runner (pid 1) is syncing") })), refusedWith("HOTFIX_SYNC_BUSY", "is syncing"))
     assert.equal(gitIn(world.checkout, "rev-parse", "HEAD"), before)
     assert.equal(readFileSync(join(world.checkout, "a.txt"), "utf8").replace(/\r/g, ""), "two\n")
     assert.deepEqual(seen.log, [])
@@ -254,7 +254,7 @@ void test("a restart or a health wait that fails does not undo the landing: it i
     const world = scratch(t)
     writeFileSync(join(world.checkout, "a.txt"), "two\n")
     const seen = seenOf()
-    const done = await land(world, fakeDeps(seen, { restart: (checkout) => Promise.resolve({ checkout, state: "failed", note: "DEV_SYNC_BUILD: boom" }), health: () => Promise.resolve("http://x answered 502 after 1 s") }), { healthUrl: "http://x" })
+    const done = await land(world, fakeDeps(seen, { restart: (checkout) => Promise.resolve({ checkout, state: "failed", note: "LANE_PULL_BUILD: boom" }), health: () => Promise.resolve("http://x answered 502 after 1 s") }), { healthUrl: "http://x" })
     assert.equal(done.restarts[0]?.state, "failed")
     assert.match(done.health, /^FAILED: http:\/\/x answered 502/u)
     assert.deepEqual(seen.log, ["push", "watch hotfix sha"])
@@ -289,7 +289,7 @@ void test("a harness hotfix rebuilds the CLI copy, publishes the dev line and sy
     assert.equal(existsSync(landPaths(world.dir, "harness").devLock), false, "the harness lock scope is released")
 })
 
-void test("dev sync's local overlay (the manifests and lockfiles install-local.json records) is neither the hotfix nor foreign: it is left as it is and never committed", async (t) => {
+void test("lane pull's local overlay (the manifests and lockfiles install-local.json records) is neither the hotfix nor foreign: it is left as it is and never committed", async (t) => {
     const world = scratch(t)
     const cache = mkdtempSync(join(tmpdir(), "starci-hotfix-cache-"))
     const before = process.env.STARCI_CACHE_HOME
@@ -308,7 +308,7 @@ void test("dev sync's local overlay (the manifests and lockfiles install-local.j
     gitIn(world.checkout, "add", ".")
     gitIn(world.checkout, "commit", "-q", "-m", "manifests")
     gitIn(world.checkout, "push", "-q", "origin", "dev")
-    // What `dev sync --local` leaves: dev pins in three manifests and their two lockfiles, and the record of the pins it replaced.
+    // What `lane pull --local` leaves: dev pins in three manifests and their two lockfiles, and the record of the pins it replaced.
     const overlaid = ["fe/apps/web/package.json", "gallery/package-lock.json", "gallery/package.json", "package-lock.json", "package.json"]
     for (const file of overlaid) writeFileSync(join(world.checkout, file), file.endsWith("lock.json") ? "{ \"lockfileVersion\": 3, \"dev\": true }\n" : manifest("6.17.10-dev.13"))
     writeInstallRecord(world.checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/hfs", version: "6.17.10-dev.13", pins: ["package.json", "gallery/package.json", "fe/apps/web/package.json"].map((file) => ({ file, field: "dependencies", spec: "6.17.9" })) }] })
@@ -496,19 +496,6 @@ void test("--dry-run prints the size and the plan and takes no lock; the check-c
     assert.deepEqual(done.scope, { files: 1, lines: 2, ok: true })
     assert.match(lines.join("\n"), /restart: light/u)
     assert.equal(existsSync(landPaths(world.dir).devLock), false)
-})
-
-void test("abort restores tracked files from HEAD and deletes new ones, dry until --execute", async (t) => {
-    const world = scratch(t)
-    writeFileSync(join(world.checkout, "a.txt"), "two\n")
-    writeFileSync(join(world.checkout, "new.txt"), "new\n")
-    const dry = await hotfixAbort({ root: world.checkout, execute: false, only: ["a.txt", "new.txt"] })
-    assert.deepEqual(dry, { restore: ["a.txt"], remove: ["new.txt"] })
-    assert.equal(existsSync(join(world.checkout, "new.txt")), true, "a dry run changes nothing")
-    await hotfixAbort({ root: world.checkout, execute: true, only: ["a.txt", "new.txt"] })
-    assert.equal(existsSync(join(world.checkout, "new.txt")), false)
-    assert.equal(readFileSync(join(world.checkout, "a.txt"), "utf8").replace(/\r/g, ""), "one\n")
-    assert.deepEqual((await readChanges(world.checkout)).changes, [])
 })
 
 void test("the pass covers one push of one commit to dev while its process lives, and nothing else", async (t) => {

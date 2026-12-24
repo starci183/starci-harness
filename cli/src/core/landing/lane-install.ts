@@ -11,7 +11,7 @@ import { healWorktreeHooks } from "../worktree/worktree.js"
 /**
  * The install of a worktree of an app before it is checked or pushed (contexts/lane/worktree/install.yaml): under the
  * lock of its folder, its node_modules by hard links from the repository's install cache when its lockfiles equal a reference install, else `npm ci` under the heavy
- * governor, whose result fills the cache for the next worktree when the lockfiles follow `ref`. `lane gate` and `dev promote` install through it.
+ * governor, whose result fills the cache for the next worktree when the lockfiles follow `ref`. `lane gate` and `lane promote` install through it.
  */
 
 /** Where a worktree's node_modules came from. */
@@ -29,14 +29,14 @@ export interface InstallWorktree {
     readonly force: boolean
     /** False: no lifecycle script runs. Such an install neither comes from the cache nor fills it, since the cache holds what the scripts made too. */
     readonly scripts?: boolean | undefined
-    /** The app's dev sync checkout, a fill source of the cache (never a link source). */
+    /** The app's lane pull checkout, a fill source of the cache (never a link source). */
     readonly devSyncCheckout: string | undefined
     readonly say: (line: string) => void
     /** Runs one npm command of the install in `root` (default: under the heavy governor); `starci npm ci` hands its own, whose output and exit code reach the caller. */
     readonly npm?: ((args: readonly string[], label: string, spawned: (pid: number) => void) => Promise<ToolRun>) | undefined
 }
 
-/** The dev checkout this machine's local settings name for the repository of `root` (the dev sync's), when they name one. */
+/** The dev checkout this machine's local settings name for the repository of `root` (the lane pull's), when they name one. */
 export const devSyncCheckoutOf = (root: string): string | undefined => {
     try {
         const main = captureGitSync(["worktree", "list", "--porcelain"], root).stdout.split(/\r?\n/).find((line) => line.startsWith("worktree "))?.slice("worktree ".length).trim()

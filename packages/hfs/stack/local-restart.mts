@@ -6,7 +6,7 @@
 // on a new backend port, the edge switches to it once its page passed, and only then is the old copy ended, so the tunnel never gets the
 // updating page for a rebuild; any other process is ended (only when it is the one this environment started) just before its start. Each is then
 // waited for, its --timeout counted from its own start (a build queued for a heavy-command slot uses none of it): its health probe on the loopback, and, when the dev tunnel routes its port, the same path over the tunnel's public hostname, which
-// is advisory (a WARN, never a failure). `starci dev sync` runs it after a dev checkout moved.
+// is advisory (a WARN, never a failure). `starci lane pull` runs it after a dev checkout moved.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { StackContext } from './context.mjs';
@@ -30,7 +30,7 @@ const TUNNEL_WAIT_MS = 30_000;
 /**
  * Whether a restart probe goes over a tunnel hostname. Such a probe is advisory: its failure is reported as WARN and the restart stays green, since the
  * loopback probe before it proved the process, and a route whose DNS record does not exist yet (a new tunnel route) answers 404 however often the stack
- * is brought up again; the dev sync runner retried `stack up` on it in a loop and stayed in "syncing". Pure.
+ * is brought up again; the lane pull-runner retried `stack up` on it in a loop and stayed in "syncing". Pure.
  */
 export const isTunnelProbe = (name: string): boolean => name.endsWith(TUNNEL_SUFFIX);
 

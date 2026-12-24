@@ -15,6 +15,7 @@ import { headline } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { deploy, NO_EXTRAS, rollbackUpdate, withMachineLock } from "./apply.js"
+import { machineSettingCall } from "../../core/services/machines.js"
 
 /**
  * `starci vps restart <id> --service <name>`. First its pure half, which reaches no server: which one service of a machine it names, whether that
@@ -28,7 +29,7 @@ import { deploy, NO_EXTRAS, rollbackUpdate, withMachineLock } from "./apply.js"
 export const restartTarget = (scope: MachineScope, name: string): string => {
     const id = canonicalService(scope.catalog, name)
     if (!scope.services.includes(id)) {
-        throw new Refusal("HOST_RESTART_NOT_ENABLED", `${id} is not turned on for ${scope.name} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with starci vps set ${scope.name} --roles +${id}`)
+        throw new Refusal("HOST_RESTART_NOT_ENABLED", `${id} is not turned on for ${scope.name} (its roles turn on ${scope.services.join(", ")}); nothing was changed. Turn it on with ${machineSettingCall(scope.name, "roles", `+${id}`)}`)
     }
     return id
 }

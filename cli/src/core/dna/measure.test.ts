@@ -7,7 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { defaultKnowledge } from "../quality/dna.js"
 import { findBrowser } from "./browser.js"
-import { dnaCheckVerb } from "./check.js"
+import { checkDnaVerb } from "./check.js"
 import type { LawRow } from "./check.js"
 
 const browser = ((): string | undefined => {
@@ -32,7 +32,7 @@ const measured = async (laws: readonly LawFile[], page: string): Promise<readonl
     for (const [id, text] of laws) writeFileSync(join(folder, "grammar", "law", `${id}.yaml`), text)
     writeFileSync(join(folder, "index.html"), page)
     const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
-    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: folder, widths: "1280", routes: "index.html" })
+    const result = await checkDnaVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: folder, widths: "1280", routes: "index.html" })
     return result.data.laws
 }
 
@@ -53,7 +53,7 @@ const PAGE = [
     "</div></body></html>",
 ].join("\n")
 
-void test("dna check counts inside the root a scope stands in, names a dialog by its trigger's aria-label and reads the layout size", { skip: browser === undefined }, async () => {
+void test("check dna counts inside the root a scope stands in, names a dialog by its trigger's aria-label and reads the layout size", { skip: browser === undefined }, async () => {
     const laws = await measured(LAWS, PAGE)
     for (const row of laws) assert.equal(row.status, "green", `${row.id}: ${String(row.broken)} of ${String(row.evaluated)} broken`)
     assert.equal(laws.length, 3)

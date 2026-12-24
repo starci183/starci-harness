@@ -200,7 +200,7 @@ review: null
   assert.deepEqual(due(), [], 'an untouched record');
   fs.writeFileSync(path.join(root, 'fe/apps/web/src/components/blocks/OrderQr/index.tsx'), 'export const OrderQr = 1\n');
   assert.equal(due().length, 1);
-  assert.match(due()[0] ?? '', /blocks\/Order changed: not reviewed yet.*starci shape review blocks\/Order/u);
+  assert.match(due()[0] ?? '', /blocks\/Order changed: not reviewed yet.*starci test ui-review blocks\/Order/u);
   assert.deepEqual(lost(), []);
   fs.writeFileSync(path.join(root, FILE), V2.replace("  cancel: {title: Nút huỷ, actions: [Huỷ đơn]}\n", '').replace('has: [qr, cancel]', 'has: [qr]'));
   assert.equal(lost().length, 1);

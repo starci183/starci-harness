@@ -1,5 +1,5 @@
-// cli.mts - `starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci app uiaudit cycle <area>/<screen> --reason <why>`
-// (reached as `starci audit run|cycle`; contexts/media/screen-record/when-used.yaml). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
+// cli.mts - `starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]`, `starci test ui-audit-close <area>/<screen> --reason <why>`
+// (reached as `starci test ui-audit|ui-audit-close`; contexts/media/screen-record/when-used.yaml). The harness itself never calls a model: `run` prepares the round (the shot hashes taken now, the next round written as a
 // skeleton of ten open lenses in the screen's screen.yaml) and prints the brief an auditor agent, a different agent from the builder, reads and fills. The rounds are evidence
 // for later fixes, never a gate: no check judges what the auditor wrote. `cycle` closes a cycle into `considered` and opens the next, the lawful way back
 // after round 4.
@@ -10,7 +10,7 @@ import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { cropShots } from '../runtime/scripts/hfs/shot-crops.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, SCREEN_FILE, shotsOnDisk, stringifyYaml, type Audit } from '../runtime/scripts/hfs/screen-yaml.mjs';
 
-export const USAGE = 'usage: starci audit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci audit cycle <area>/<screen> --reason <why>';
+export const USAGE = 'usage: starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>] | starci test ui-audit-close <area>/<screen> --reason <why>';
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [

@@ -28,18 +28,18 @@ services:
     summary: Telegram release failure alerts using TELEGRAM_BOT_TOKEN
     platform: any
     check:
-      argv: ["{starci}", connect, telegram, bridge, status, --json]
+      argv: ["{starci}", host, telegram, bridge, status, --json]
       json:
         path: data.liveness
         equals: alive
     start:
-      argv: ["{starci}", connect, telegram, bridge, run]
+      argv: ["{starci}", host, telegram, bridge, run]
       detach: true
     install:
       kind: schedule
       name: StarCi Telegram Bridge
       everyMinutes: 1
-      argv: ["{starci}", connect, telegram, bridge, run]
+      argv: ["{starci}", host, telegram, bridge, run]
       env:
         STARCI_ROLE: owner
       log: "{state}/telegram-bridge.log"

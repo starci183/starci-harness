@@ -1,5 +1,5 @@
-// `starci dev promote`: dev takes the integration branch the lanes land into, under the dev lock: a fast-forward when dev is behind it, one merge commit
-// when dev holds commits it lacks, a conflict that pushes nothing, a dry run that only lists the lanes, and the dev sync marked once. Built with the CLI,
+// `starci lane promote`: dev takes the integration branch the lanes land into, under the dev lock: a fast-forward when dev is behind it, one merge commit
+// when dev holds commits it lacks, a conflict that pushes nothing, a dry run that only lists the lanes, and the lane pull marked once. Built with the CLI,
 // run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
@@ -88,7 +88,7 @@ void test("a dry run lists the lanes that would arrive on dev and pushes nothing
     assert.equal(gitIn(origin, "rev-parse", "dev"), dev)
 })
 
-void test("dev behind the integration branch is fast-forwarded to it, the dev sync marked once and the lock released", async (t) => {
+void test("dev behind the integration branch is fast-forwarded to it, the lane pull marked once and the lock released", async (t) => {
     const { app, origin, dir } = scratch(t)
     const log: string[] = []
     const done = await promote({ root: app, from: "dev2", execute: true, dir, say: () => undefined }, fakeDeps(log))
@@ -122,7 +122,7 @@ void test("dev holding a commit the branch lacks gets ONE merge commit of both; 
     gitIn(other, "push", "-q", "origin", "dev")
     const before = gitIn(otherOrigin, "rev-parse", "dev")
     const log: string[] = []
-    await assert.rejects(promote({ root: other, from: "dev2", execute: true, dir: otherDir, say: () => undefined }, fakeDeps(log)), (error: { code?: string; message?: string }) => error.code === "DEV_PROMOTE_CONFLICT" && (error.message ?? "").includes("alpha.txt"))
+    await assert.rejects(promote({ root: other, from: "dev2", execute: true, dir: otherDir, say: () => undefined }, fakeDeps(log)), (error: { code?: string; message?: string }) => error.code === "LANE_PROMOTE_CONFLICT" && (error.message ?? "").includes("alpha.txt"))
     assert.deepEqual(log, [])
     assert.equal(gitIn(otherOrigin, "rev-parse", "dev"), before)
     assert.equal(existsSync(landPaths(otherDir).devLock), false)

@@ -240,7 +240,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     let told = ""
     try {
         const ran = await runHeavy({
-            kind: "uat", label: "playwright (uat run)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
+            kind: "uat", label: "playwright (test uat)", cwd, argv: [dockerBin(), ...args], timeoutMs: spec.timeoutMs,
             onOutput: (chunk, stream) => { if (stream === "stderr") told += chunk.toString() },
             containerPeakMb: () => Promise.resolve(containerPeak(told)),
         })
@@ -255,7 +255,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     return { exitCode: run.exitCode, timedOut: run.timedOut, stdout: run.stdout, stderr: run.stderr, durationMs, removed }
 }
 
-/** The copy of its receipt `starci uat run` leaves in the run folder, so a settle that digests the folder cites the receipt. */
+/** The copy of its receipt `starci test uat` leaves in the run folder, so a settle that digests the folder cites the receipt. */
 export const RECEIPT_FILE = "starci-receipt.json"
 
 /** The sha256 of a file's bytes, hex. */
@@ -289,7 +289,7 @@ const receiptFileSchema = z.strictObject({
     written: z.boolean(),
 })
 
-/** The harness's own record of one `starci uat run`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
+/** The harness's own record of one `starci test uat`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
 export const uatReceiptSchema = z.strictObject({
     schema: z.literal("starci/uat-receipt"),
     folder: z.string().min(1),

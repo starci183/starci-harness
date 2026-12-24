@@ -173,7 +173,7 @@ void test("the check cache records the gate's push left uncommitted are committe
     assert.match(gitIn(lane, "log", "--format=%s", "-3"), /chore\(cache\): check records \(lane gate\)/u)
 })
 
-void test("a lane whose repository lands into an integration branch lands there under that branch's own lock, and marks no dev sync", async (t) => {
+void test("a lane whose repository lands into an integration branch lands there under that branch's own lock, and marks no lane pull", async (t) => {
     const { lane, pusher, dir, origin } = scratch(t)
     gitIn(pusher, "push", "-q", "origin", "dev:dev2")
     gitIn(lane, "fetch", "-q", "origin")
@@ -188,7 +188,7 @@ void test("a lane whose repository lands into an integration branch lands there 
             return captureTool("git", ["push", "origin", `${sha}:refs/heads/${into}`], root)
         },
     })
-    assert.deepEqual(log, ["push dev2", "watch feature sha"], "no dev sync is marked for a landing on the integration branch")
+    assert.deepEqual(log, ["push dev2", "watch feature sha"], "no lane pull is marked for a landing on the integration branch")
     assert.equal(done.into, "dev2")
     assert.deepEqual(done.syncs, [])
     assert.equal(gitIn(origin, "rev-parse", "dev2"), done.sha)
@@ -196,7 +196,7 @@ void test("a lane whose repository lands into an integration branch lands there 
     assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev2"), /land lane feature onto dev2[\s\S]*Landed-lane: feature [0-9a-f]{40}/u)
     const status = JSON.parse(readFileSync(join(landPaths(dir).status, "feature.json"), "utf8")) as { into?: string }
     assert.equal(status.into, "dev2")
-    assert.ok(said.some((line) => line.includes("dev promote")), "the landing names the promote that brings it to dev")
+    assert.ok(said.some((line) => line.includes("lane promote")), "the landing names the promote that brings it to dev")
     assert.equal(existsSync(landPaths(dir, "into-dev2").devLock), false, "the integration branch's lock is released")
 })
 

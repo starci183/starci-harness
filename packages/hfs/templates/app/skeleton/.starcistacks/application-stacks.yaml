@@ -113,7 +113,7 @@ environments:
         - {name: codegen, argv: [npm, run, codegen, --silent], heavy: build}
       processes:
         - name: api
-          # The watcher runs only with `stack up --watch` (live coding); a plain up, `stack restart` and `starci dev sync` build and serve the built api.
+          # The watcher runs only with `stack up --watch` (live coding); a plain up, `stack restart` and `starci lane pull` build and serve the built api.
           argv: [npx, ts-node-dev, --respawn, --transpile-only, --debounce, "1000", --watch, "src,apps", -r, tsconfig-paths/register, apps/api/src/main.ts]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/api/src/main.js]}

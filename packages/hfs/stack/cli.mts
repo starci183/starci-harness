@@ -8,7 +8,7 @@
 // A database login's password rotated on the server of a k3s environment, seen by no one: `rotate-login` (rotate-login.mts).
 // A declared one-shot command run in a k3s workload with a server-made password on stdin, returned only age-encrypted: `run-command` (run-command.mts).
 // A Postgres major upgrade (PROJECT-STACKS-19): `db-upgrade` (db-upgrade.mts; a docker-compose environment runs local-db-upgrade.mts).
-// (`starci app world <up|down|status>` is the test world's, dispatched by packages/hfs/src/main.mts; `stack status` below is the deploy's drift report.)
+// (`starci test world <up|down|status>` is the test world's, dispatched by packages/hfs/src/main.mts; `stack status` below is the deploy's drift report.)
 // Every action module exports one async function (ctx, config, options) -> { ok, lines, data }; a refusal throws StackError.
 import path from 'node:path';
 import { stackContext } from './context.mjs';

@@ -233,12 +233,12 @@ const results = await orchestrate(
 
 ### Harness runs and the orphan reaper
 
-A run the harness starts for a caller (`lane lock`, `lane gate`, an install, `gallery shoot`, `app look`, `app check`) records itself in
+A run the harness starts for a caller (`lane lock`, `lane gate`, an install, `test shoot`, `test look`, `app check`) records itself in
 `<lanes>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`core/state/runs.ts` `registerRun`). A run whose
-launcher is gone has nobody to report to: `starci ops reap --execute` stamps when it first saw that, and once the stamp
+launcher is gone has nobody to report to: `starci lane reap --execute` stamps when it first saw that, and once the stamp
 is `reap.graceMinutes` (.config.example/lanes.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<lanes>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
-`starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
+`starci lane reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
 
 ### Locks
 
@@ -262,7 +262,7 @@ command, or the holder of a lock) and drops the row, dry until `--execute`; it r
 start cannot be matched. Every take, release, reclaim and kill is a row of `slot_events` with who did it and the evidence. No command lists any of this: read the tables, as
 [contexts/lane/lock/read.yaml](../contexts/lane/lock/read.yaml) says, or the machine page of the Monitor.
 
-### Browser walks (`starci uat run`)
+### Browser walks (`starci test uat`)
 
 A walk is a plain `.mjs` that does its work at top level and ends; the verb runs it in the pinned Playwright image and keeps a receipt
 ([machine actions](../contexts/every-task/machine-actions.yaml)). The script stands in the run folder, outside the app's source; a relative path it
@@ -379,7 +379,7 @@ landing pushed is green (`afterGreen` of `core/integration/dev-ci-watch.ts`, `re
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
 the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `core/dev/promote.ts` (a detached worktree at dev's tip, installed
-and prepared as a lane is, under the gate lock of its name, removed after; `dev promote`'s push from a worktree runs in it too) runs the app's own CLI for
+and prepared as a lane is, under the gate lock of its name, removed after; `lane promote`'s push from a worktree runs in it too) runs the app's own CLI for
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
 `starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `core/integration/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
@@ -430,7 +430,7 @@ left alone); it never runs `compose down` and removes no container or volume, an
 one compose process, never argv, a file, output or evidence; an unset one is `HOST_SECRET_MISSING`, naming the key. These
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
-`starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
+`starci host exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
 counterpart to `starci vps exec` for host operations no CLI primitive covers (`contexts/machine/computer/no-command-fits.yaml`).
 A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
 `install-guard` (`core/dependencies/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
@@ -445,7 +445,7 @@ Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The p
 See `contexts/machine/vps/install-file.yaml` for the contract and scope.
 
 `starci vps up <name>` and `starci host doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
-written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
+written by `starci vps add` and `starci host config set`; `local` always there) and the union of the services its roles turn on
 ([infra/roles.yaml](../infra/roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`, `backup`; `cli/src/core/services/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `host doctor --host` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
@@ -492,4 +492,4 @@ under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, it
 The Telegram bridge uses [.config.example/telegram.yaml](../.config.example/telegram.yaml) for release failure alerts.
 It reads the bot token by name. Keep the value in the installation's secret store.
 The bridge checks the configured GitHub release workflows and local automatic release status.
-Use `starci connect telegram bridge status` to check liveness.
+Use `starci host telegram bridge status` to check liveness.

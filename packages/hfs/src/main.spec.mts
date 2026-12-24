@@ -124,7 +124,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   for (const [verb, spec] of Object.entries(db)) expect(`db ${verb}`, flagsOfSpec(spec));
   expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--fresh', '--staged']);
   // The canonical spellings are on the usage lines.
-  for (const line of ['starci app slot <path> [--json]', 'starci app world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
+  for (const line of ['starci app slot <path> [--json]', 'starci test world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
     'starci app check [--staged]']) assert.ok(out.includes(line), line);
   assert.match(out, /^starci app check .*\[--fix\] .*\[--side be\|fe\|packages\] \[--out <path>\]/m);
   assert.match(out, /^starci app scaffold <name> \[--registry-visibility public\|private\] \[--without <be\|fe\|packages>\[,\.\.\.\]\] \[--contract graphql\|rest\] \[--base-port <port>\]$/m);
@@ -154,6 +154,6 @@ test('the scaffold hint and the managed scripts name commands that exist', async
   for (const [, verb = '', rest = ''] of calls) {
     assert.ok(VERBS.includes(verb), `starci app ${verb}`);
     if (verb === 'stack') assert.ok((STACK_ACTIONS as readonly string[]).includes(rest.trim().split(' ')[0] as string), `starci app stack${rest} names no action`);
-    if (verb === 'world') assert.ok(['up', 'down', 'status'].includes(rest.trim().split(' ')[0] as string), `starci app world${rest} names no action`);
+    if (verb === 'world') assert.ok(['up', 'down', 'status'].includes(rest.trim().split(' ')[0] as string), `starci test world${rest} names no action`);
   }
 });

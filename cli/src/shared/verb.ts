@@ -12,7 +12,7 @@ export type Role = "owner" | "release" | "coordinator" | "lead" | "worker" | "ag
 
 /**
  * One flag of a verb: its spelling, kind and help line. A `rest` flag is the verb's last operands, typed after its positional
- * (`starci uat run <script> -- <args...>`), handed over as they were; a `list` flag may be given more than once and keeps every
+ * (`starci test uat <script> -- <args...>`), handed over as they were; a `list` flag may be given more than once and keeps every
  * value in order (`--changed a --changed b`).
  */
 export interface FlagSpec extends PositionalFlag {
@@ -64,7 +64,7 @@ export interface VerbResult<T> {
 
 /** The single definition of a verb: catalog metadata and handler in one object, so help, docs and json never drift. */
 export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>> {
-    readonly path: readonly [string] | readonly [string, string]
+    readonly path: readonly [string] | readonly [string, string] | readonly [string, string, string]
     readonly summary: string
     /** A verb of the harness runtime alone: an app tree never sees it. */
     readonly runtimeOnly?: true
