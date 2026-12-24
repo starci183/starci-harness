@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { readMachines } from "../services/machines.js"
-import { hostConfigSetVerb } from "../config/set.js"
+import { readMachines } from "../../core/services/machines.js"
+import { hostConfigSetVerb } from "../../core/config/set.js"
 import type { VerbContext } from "../../shared/verb.js"
-import { setMachineValue } from "./machines.js"
+import { setMachineValue } from "../../core/vps/machines.js"
 
 /** settings.yaml with one server, in a configuration folder of its own; `use` gets the file. */
 const withMachine = (use: (file: string, dir: string) => void): void => {

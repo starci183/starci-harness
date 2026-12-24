@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { anchorTable, checkAnchors } from "./anchors.js"
-import type { AnchorReport } from "./anchors.js"
-import { readCorpus } from "./corpus.js"
+import { anchorTable, checkAnchors } from "../../core/contexts/anchors.js"
+import type { AnchorReport } from "../../core/contexts/anchors.js"
+import { readCorpus } from "../../core/contexts/corpus.js"
 
 const judged = (files: Readonly<Record<string, string>>): AnchorReport => {
     const root = mkdtempSync(join(tmpdir(), "anchors-"))
