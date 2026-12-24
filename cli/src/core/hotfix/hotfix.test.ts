@@ -116,6 +116,7 @@ void test("scope: five files or 200 lines pass, one more of either is over; a bi
     assert.equal(scopeOf([{ path: "logo.png", added: 0, deleted: 0, binary: true }], RULES).ok, false)
     const over = scopeOf(["a", "b", "c", "d", "e", "f"].map((name) => text(name, 2)), RULES)
     assert.equal(tooBigMessage(over, RULES).split("\n")[0], "quá lớn cho hotfix (6 file / 12 dòng), mở lane")
+    assert.match(tooBigMessage(over, RULES), /contexts\/lane\/worktree\/move-edit\.yaml$/u, "the edit is kept before it leaves the checkout")
 })
 
 void test("what makes the restart full: a lockfile or manifest, a migration, a schema or a workspace package; code alone is light", () => {

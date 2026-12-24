@@ -127,7 +127,7 @@ export const readInstallRecord = (root: string): InstallRecord | undefined => {
         raw = undefined
     }
     const parsed = recordSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local record; delete it and restore the pins by hand (git checkout -- package.json package-lock.json)`)
+    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local record; delete it, read git diff of the package.json files and put back by hand only the pins that name a local version; any other edit there stays (contexts/lane/worktree/move-edit.yaml)`)
     return parsed.data
 }
 

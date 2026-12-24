@@ -103,7 +103,7 @@ void test("--restore without a record: uncommitted local pins go back with git; 
         check(error.message ?? "")
         return true
     }
-    await assert.rejects(restoreLocal(root), refused((message) => { assert.match(message, /and HEAD does not: put .* back with git checkout -- <file>, then starci npm ci$/u) }))
+    await assert.rejects(restoreLocal(root), refused((message) => { assert.match(message, /and HEAD does not\..*any other edit there stays/su); assert.doesNotMatch(message, /git checkout/u) }))
     git("commit", "-q", "-am", "local pins")
     await assert.rejects(restoreLocal(root), refused((message) => {
         assert.match(message, /and so does HEAD: git checkout gives the same lines back\. By hand:/u)

@@ -260,8 +260,8 @@ export const applyRestore = async (root: string, record: InstallRecord, npm: Uni
 }
 
 /**
- * What to do by hand where no record tells which pins an install changed: it stays in the cache of the checkout that installed, so another worktree has none. Pins that
- * were never committed go back with git; committed ones are what git would give back, so the pins themselves are edited.
+ * What to do by hand where no record tells which pins an install changed: it stays in the cache of the checkout that installed, so another worktree has none. The pins
+ * alone are edited: git would take every other uncommitted edit of the file with them, and gives a committed pin back as it is.
  */
 const withoutRecord = async (root: string, folders: readonly string[], stale: readonly string[]): Promise<string> => {
     const head = `no install-local record here (it stays in the checkout that installed), but ${stale.slice(0, 3).join(", ")} names a registry on this machine`
@@ -269,7 +269,14 @@ const withoutRecord = async (root: string, folders: readonly string[], stale: re
         const shown = await gitOutcome(root, ["show", `HEAD:${lockPath(folder)}`])
         return shown.ok ? localReferences(lockPath(folder), shown.out) : []
     })).flat()
-    if (committed.length === 0) return `${head}, and HEAD does not: put the package.json and package-lock.json files back with git checkout -- <file>, then starci npm ci`
+    if (committed.length === 0) {
+        return [
+            `${head}, and HEAD does not. By hand, for the pins this install wrote and nothing else:`,
+            "1. read git diff of the package.json files and set each pin that names a local version back to the one HEAD has; any other edit there stays (contexts/lane/worktree/move-edit.yaml)",
+            `2. delete from the lockfile every "node_modules/..." entry whose "resolved" names this machine: ${stale.join(", ")}`,
+            "3. run starci npm install in the lockfile's folder: npm resolves the entries that are gone",
+        ].join("\n")
+    }
     const local = (await workingPins(root)).filter((pin) => committed.some((one) => one.url.includes(`/${pin.name}/-/`)))
     const pins = local.map((pin) => `${pin.file} ${pin.field} ${pin.name} ${pin.spec}`)
     const named = pins.length === 0 ? "" : `: ${pins.join("; ")}`
