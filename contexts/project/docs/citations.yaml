@@ -1,4 +1,4 @@
-ask: What must a path, command or rule id cited on a documentation page be?
+ask: What must a path, command or rule id cited on a page of a documentation site be?
 answer: >-
   Existing: a site page is documentation to R270 (`HFS_DOC_PATH_MISSING`, `HFS_DOC_COMMAND_UNKNOWN`, `HFS_DOC_RULE_UNKNOWN`). So a page links
   another by its site route (`/en/...`, a leading slash) or, in Docusaurus, by its file path with the extension. That a page matches the code is

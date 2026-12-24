@@ -1,4 +1,4 @@
-ask: How does the public route of a dev store get made?
+ask: How does a public route of a dev unit get made?
 do:
   - "Bringing the dev unit up adds missing hosts to `~/.cloudflared/<tunnel>.yml` as text, before the catch-all; a host routed elsewhere is refused (`STACK_LOCAL_TUNNEL_CONFLICT`), and the declaration decides."
   - "It then routes the DNS name to the tunnel id over the machine's `cert.pem`, always with `cloudflared --config <ingress file>`."

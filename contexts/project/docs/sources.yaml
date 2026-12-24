@@ -1,4 +1,4 @@
-ask: From what is a documentation page written?
+ask: From what is a page of a documentation site written?
 answer: >-
   From what the code does now: the packages' code and READMEs, each command line's README and its own help, and the repository's
   `.starcistacks/concepts` for terms and rules; never from memory or another product's documentation. A change to a documented package, command
