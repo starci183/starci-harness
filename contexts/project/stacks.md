@@ -53,7 +53,7 @@ dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
 
 **An app still on the one-level layout** is edited by hand ([harness/rules.md](../harness/rules.md) rule 15): each folder `<old>/` moves to `<env>/<stack>/` with
 its sealed files byte for byte (nothing is decrypted), `application-stacks.yaml` gets its `stacks:` and the unit keys, and the `.sops.yaml` path rules and
-every reference to the old path follow. Each GitHub Environment takes its new name `<env>-<stack>` and is given its secrets again, by name.
+every reference to the old path follow. Each GitHub Environment takes its new name `<env>-<stack>` and is given its secrets again, by name. The new Environment also takes the old one's variables, its `v*` tag rule and its reviewers, and the old one is deleted. The deploy workflows take environment and stack as inputs. The decrypted copies under `%LOCALAPPDATA%/StarCi/secrets/<project>/<old>/` are deleted.
 
 Why: one root keeps one manifest, one custody and one runbook per unit; two roots drift, and nobody can say
 which one deployed. Two axes keep a safety level from being confused with a product: `prod` is the same promise for
