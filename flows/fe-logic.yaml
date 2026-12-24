@@ -15,10 +15,10 @@ steps:
   - do: an operation the server lacks is written first (`flows/be`), its contract with it
   - run: starci npm run codegen --kind build
   - do: "write the operation, then the hook that owns the read or the command, then the form or the route that uses it. A form that takes one field more and does not live in its form
-      hook yet moves there whole, in this change (`code/fe/form/form-hook`)"
+      hook yet moves there whole, in this change; a setting that is edited on another page already takes the form hook and the command that stand there (`code/fe/form/form-hook`)"
   - do: "it needs a new text, an error or a status too: the words and their catalogs are made by `flows/fe-ui`, so add that flow"
-  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is
-      edited in the same change, by `flows/docs`"
+  - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
+      plan says of them, stands in `project/concept/change`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
       then in `fe/` `starci npm exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for a file of `packages/` the last two in the root of
       the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it

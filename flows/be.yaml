@@ -37,8 +37,8 @@ steps:
       the report names what the next release takes away"
   - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
-  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is
-      edited in the same change, by `flows/docs`"
+  - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
+      plan says of them, stands in `project/concept/change`"
   - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`: `starci npm exec -- jest --selectProjects
       unit --findRelatedTests <files>`"
   - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm

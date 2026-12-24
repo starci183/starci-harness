@@ -6,14 +6,14 @@ do:
   - "`.starcistacks/application-stacks.yaml` whole: the gates it declares off and why, components, environments, ports, names of secrets, services."
   - "`hfs.json` in the root of the app: its sides, its apps with the `contract` of each api (none written means GraphQL), its databases, and the family of the Grammar it wears (`sides.fe.grammar`)."
   - "`.starcistacks/<env>/<stack>/README.md` of each unit the task touches."
-  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one. Search the concepts in English and in Vietnamese and open every hit: the bell may stand in the concept of the frame."
+  - "`.starcistacks/concepts/README.md`, the concept `conventions`, then the concept of every folder the task touches: its terms, data, names and business rules. In a task over several repositories, those of each one. Search the concepts in English and in Vietnamese and open every hit. What all pages share stands in the concept of the frame, whatever folder the task touches: a toast, the navigation, a dialog or another layer, the bell; the task touches one, so open it."
   - "`.starcistacks/brand/brand.md`, when a reader sees the result: the name, the voice, the colours by their token (`media/brand/sheet`)."
   - "The code as `origin/dev` has it after `git fetch`, since a checkout may lie behind: the page, the operation, the data, who calls it. In the harness: the file that owns the behaviour, its spec and its readers."
   - "It is clear when you can name the repository, the files and the business rules the change rests on, each with the place you read it. Something open sends you round again; when no place is left, ask the
     owner and say that the business is what is missing."
 never:
   - "work on against a declaration: a gate it has off, a port, component or service it does not declare. Stop and ask the owner with both statements"
-  - "a rule of the harness put over a concept: when both cannot hold, the concept stands until the owner answers"
+  - "a rule of the harness put over a concept: when both cannot hold, the concept stands until the owner answers; where the rule leaves a choice, what the concept says is the choice"
   - a business rule guessed from a name or from another app
 why: Whoever begins with the rules builds the right button for the wrong task.
 held: ["HFS_CONCEPT_CONVENTIONS_MISSING: every app has the concept `conventions`", review]

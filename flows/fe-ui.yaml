@@ -22,10 +22,11 @@ guideline:
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
   - do: "look for the drawing before you edit anything: `git log --oneline origin/<branch>.. -- .starcistacks/canvas` names its commit on this lane, or the canvas on `<branch>` shows
-      this very change. Neither, and `media/ui-change/applies-to` asks for one: back to `flows/design`, also for a small change and for a page never drawn. An element is called
-      new only after the search that truth asks for"
-  - do: "look at the screen as it runs today and at its frames; they leave open what leads, what folds or what a part is for: settle that in the drawing first. A distance looks wrong:
-      measure the running page before the mend and after it (`ui/structure/space/measure-page`)"
+      this very change. Neither, and `media/ui-change/applies-to` asks for one: back to `flows/design`, also for a small change and for a page never drawn. An element is called new only
+      after the search that truth asks for"
+  - do: "look at the screen as it runs today and at its frames, and for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`); they leave open what
+      leads, what folds or what a part is for: settle that in the drawing first. A distance looks wrong: measure the running page before the mend and after it
+      (`ui/structure/space/measure-page`)"
   - do: "a value the screen shows is computed, filtered, sorted or mapped, a form, a read or a route changes, or the copy of a page takes a new field: that code lies in a `.ts` file, so
       `flows/fe-logic` belongs to the stage too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
   - do: "write or change the record of each page, block, layout and overlay the change touches, and commit it before the code; a gallery that has only screens gets its record after it
@@ -34,8 +35,8 @@ steps:
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
   - do: code each drawn state with the components its note names, and put its words into the catalog of every locale
   - do: make the frames and the note of the canvas say what the code now draws, and set the page `built` in `design.json` in the same commit
-  - do: "a concept of the app (`.starcistacks/concepts/`) says otherwise once the change stands, as another price, limit, step or word, or carries a `TODO` the change settles: it is
-      edited in the same change, by `flows/docs`"
+  - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
+      plan says of them, stands in `project/concept/change`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
       then in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for
       a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the `tsconfig.json` they belong to. You edited
