@@ -5,8 +5,8 @@ A change a reader of the app can see adds these steps to [`/starci`](../SKILL.md
 
 1. **Read the brand** ([media/brand/read-first](../../../contexts/media/brand/read-first.yaml)).
 2. **Draw** or adjust the screen's canvas page with [`/design`](../../design/SKILL.md).
-3. **Think, then place every region** ([think.md](../../../contexts/ui/think.md), whose answers are the lines of the page's `shape.yaml`; [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest)).
-4. **Read** in the [reading order](../../../contexts/ui/README.md#reading-order), with the app's own grammar (`hfs.json` `sides.fe.grammar`).
+3. **Think, then place every region** ([contexts/ui/think](../../../contexts/ui/think/), whose answers are the lines of the page's `shape.yaml`; [LAYOUT-7](../../../contexts/ui/structure/fold/place-of-a-part.yaml)).
+4. **Read** in the [reading order](../../../contexts/constraints/screen.yaml), with the app's own grammar (`hfs.json` `sides.fe.grammar`).
 5. **Code** the drawn frames, record the page's status
    ([media/canvas/lifecycle](../../../contexts/media/canvas/lifecycle.yaml)),
    then continue with `/starci` steps 5 to 7: check, land, look on dev.

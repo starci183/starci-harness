@@ -51,9 +51,9 @@ without `id`, `data-pid` and `data-title`.
 At full size, every section, against PROJECT-GALLERY-6 items 2 and 3:
 
 - [ ] the gallery id follows the state names, both widths are there, the label has the format of [format.md](format.md);
-- [ ] one primary per view ([CTA-1](../../../contexts/ui/composition.md#cta-1-one-primary-per-view)), grounds and cards
-      ([LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)), badges ([chip](../../../contexts/ui/components/chip.md));
-- [ ] the 390 frame is reflowed, not shrunk, and the sample data reads as real ([CONTENT-4](../../../contexts/ui/content.md#content-4-a-drawing-carries-real-sample-data));
+- [ ] one primary per view ([CTA-1](../../../contexts/ui/structure/action/primary-count.yaml)), grounds and cards
+      ([LAYOUT-8](../../../contexts/ui/structure/surface/bare-or-surface.yaml)), badges ([chip](../../../contexts/ui/use/chip));
+- [ ] the 390 frame is reflowed, not shrunk, and the sample data reads as real ([CONTENT-4](../../../contexts/ui/words/sample-data.yaml));
 - [ ] the note is a whole `explain.md`.
 
 Fix by editing the fragment or the kit, rebuild, record each drawn screen's status in `design.json`, publish

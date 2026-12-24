@@ -201,7 +201,7 @@ prompts:
     parts: [{ need: a whole chat with an assistant, any: [AiChatThread] }, { need: suggested questions, any: [Button] }]
     never: [ChatFrame with MessageBubbles, TagGroup, Badge]
     why: one reader and one assistant is AiChatThread; a suggestion is a command, not a tag. Two traps.
-    from: "V Assistant, SetupChat; owner's settled rules: contexts/ui/components/ai-chat.md, quick replies"
+    from: "V Assistant, SetupChat; owner's settled rules: contexts/ui/use/ai-chat, quick replies"
     corrected: "2026-12-23, on the coordinator's word: it expected ChatFrame (what nivo still draws); the settled rule is AiChatThread for every assistant chat page. Corrected before any pick file was read and before the first scored run."
   # --- English (12)
   - id: en-01

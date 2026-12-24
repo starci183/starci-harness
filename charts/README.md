@@ -2,7 +2,7 @@
 
 Every chart more than one project uses lives here and only here: the backing components, the generic chart every coding service and
 job of an app is a release of, and the addons a host runs on Kubernetes. An app repository keeps only its own charts (an umbrella of a
-product), which depend on these by OCI ([contexts/project/production.md](../contexts/project/production.md) "Shared images and charts").
+product), which depend on these by OCI ([contexts/release/image/upstream-or-own.yaml](../contexts/release/image/upstream-or-own.yaml)).
 
 | chart | what it runs | image |
 |---|---|---|
