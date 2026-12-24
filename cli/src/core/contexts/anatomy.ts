@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
@@ -35,12 +36,12 @@ interface AnatomyData {
 export const knowledgeDir = (root: string = runtimeRoot()): string => join(root, "contexts")
 
 /**
- * The harness checkout a run works on: the nearest folder at or above `cwd` that holds `contexts/hfs/slots.yaml` and `ops/checks.yaml` (so `--cwd <dir>` and a
+ * The harness checkout a run works on: the nearest harness checkout at or above `cwd` that holds `contexts/hfs/slots.yaml` (so `--cwd <dir>` and a
  * lane worktree write into themselves, never into the checkout the CLI was built in), else the runtime root of the running CLI. Pure over the disk.
  */
 export const harnessRootOf = (cwd: string): string => {
     for (let at = resolve(cwd); ; at = dirname(at)) {
-        if (existsSync(join(at, "contexts", "hfs", "slots.yaml")) && existsSync(join(at, "ops", "checks.yaml"))) return at
+        if (isHarnessCheckout(at) && existsSync(join(at, "contexts", "hfs", "slots.yaml"))) return at
         if (dirname(at) === at) return runtimeRoot()
     }
 }

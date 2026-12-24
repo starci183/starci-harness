@@ -21,14 +21,19 @@ const put = (root: string, text: string): void => {
     writeFileSync(secretEnvIn(root), text)
 }
 
+/** Makes `root` a harness checkout: what isHarnessCheckout asks for. */
+const harnessAt = (root: string): void => {
+    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(root, dir), { recursive: true })
+    writeFileSync(join(root, "cli", "package.json"), "{}")
+    writeFileSync(join(root, "contexts", "README.md"), "# Contexts\n")
+}
+
 /** A host with a harness home at `<root>/.claude` and an app below it whose installed CLI points STARCI_POLICY_DIR at its own policy/. */
 const host = (t: { after: (fn: () => void) => void }): { readonly root: string; readonly home: string; readonly installed: string; readonly app: string } => {
     const policy = locatePolicy()
     const root = isolatedHostFixture("starci-age-home-")
     const home = join(root, ".claude")
-    mkdirSync(join(home, "cli"), { recursive: true })
-    mkdirSync(join(home, "ops"), { recursive: true })
-    writeFileSync(join(home, "ops", "checks.yaml"), "schema: fixture\n")
+    harnessAt(home)
     cpSync(policy, join(home, "policy"), { recursive: true })
     const app = join(root, "lanes", "app")
     const installed = join(app, "node_modules", "starci-harness")
@@ -82,9 +87,7 @@ void test("with no harness home and no secret.env the host reads nothing, and a 
     assert.equal(nothing.label, secretEnvIn(installed))
     // a CLI run from the harness checkout itself: its own secret.env is the home's
     process.env.STARCI_POLICY_DIR = join(installed, "policy")
-    mkdirSync(join(installed, "cli"), { recursive: true })
-    mkdirSync(join(installed, "ops"), { recursive: true })
-    writeFileSync(join(installed, "ops", "checks.yaml"), "schema: fixture\n")
+    harnessAt(installed)
     assert.deepEqual(secretEnvFiles(installed), [secretEnvIn(installed)])
 })
 
@@ -92,9 +95,7 @@ void test("a lane-built CLI in a linked worktree finds the owner's secret.env in
     const { root, home, installed } = host(t)
     rmSync(home, { recursive: true, force: true })
     const main = join(root, "main")
-    mkdirSync(join(main, "cli"), { recursive: true })
-    mkdirSync(join(main, "ops"), { recursive: true })
-    writeFileSync(join(main, "ops", "checks.yaml"), "schema: fixture\n")
+    harnessAt(main)
     cpSync(locatePolicy(), join(main, "policy"), { recursive: true })
     // the files git keeps for a linked worktree: <main>/.git/worktrees/lane/commondir and <lane>/.git
     const admin = join(main, ".git", "worktrees", "lane")
@@ -115,7 +116,7 @@ void test("a lane-built CLI in a linked worktree finds the owner's secret.env in
     assert.ok(identity.read() === FIXTURE_KEY, "the main checkout's SOPS_AGE_KEY is the identity")
     assert.equal(identity.label, secretEnvIn(main))
     // a worktree whose main checkout is not a harness checkout adds nothing
-    rmSync(join(main, "ops"), { recursive: true, force: true })
+    rmSync(join(main, "contexts"), { recursive: true, force: true })
     assert.deepEqual(secretEnvFiles(outside), [secretEnvIn(lane)])
 })
 

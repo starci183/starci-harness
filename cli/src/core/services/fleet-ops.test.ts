@@ -26,9 +26,9 @@ void test("the fleet's ops/ is STARCI_OPS_DIR, else the harness home of the work
     })
     delete process.env.STARCI_OPS_DIR
     const home = join(root, ".claude")
-    mkdirSync(join(home, "cli"), { recursive: true })
-    mkdirSync(join(home, "policy"), { recursive: true })
-    writeFileSync(join(home, "policy", "quality.yaml"), "schema: fixture\n")
+    for (const dir of ["cli", "contexts", "packages"]) mkdirSync(join(home, dir), { recursive: true })
+    writeFileSync(join(home, "cli", "package.json"), "{}")
+    writeFileSync(join(home, "contexts", "README.md"), "# Contexts\n")
     const homeOps = opsAt(home)
     const published = opsAt(join(root, "app", "node_modules", "starci-harness"))
     assert.equal(locateFleetOps(join(root, "app")), homeOps, "below a folder whose .claude is a checkout, its ops/")
