@@ -3,5 +3,5 @@ answer: >-
   What the picture was drawn from, written by `starci app draw`, the one way a project draws (`media/brand/one-road`).
   It is judged against `.starcistacks/brand/` (`media/brand/findings`) and never loaded into the store. A picture made smaller keeps its name and its
   prompt file: `customers.webp` in place of `customers.png`.
-held: [R436]
+held: [R437]
 paths: ['statics/**']
