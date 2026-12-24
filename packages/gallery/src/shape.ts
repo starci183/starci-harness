@@ -43,7 +43,7 @@ export interface ShapePart {
     readonly answer: string | null
 }
 
-/** One finding of a review (contexts/media/shape/review.yaml). */
+/** One finding of a review (contexts/media/shape/review-record.yaml). */
 export interface ShapeFinding {
     readonly shape: string
     /** The rule or the component it breaks. */

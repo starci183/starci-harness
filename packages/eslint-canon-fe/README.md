@@ -48,7 +48,7 @@ or space utility (`p-*`, `px-*`, `m*-*`, `gap-*`, `space-*`, arbitrary values an
 string, where a role prop names the relation instead (`Stack`/`Cluster` `gap`, `Grid` `kind`, `PaneSection`, `Page`;
 `FE_SPACING_UTILITY`). It runs at error alongside every other FE canon rule.
 
-The [button intent law](docs/button-intent.md) (`contexts/ui/structure/action/button-look.yaml`) requires every app Button and IconButton to
+The [button intent law](docs/button-intent.md) (`contexts/ui/structure/action/primary-count.yaml`) requires every app Button and IconButton to
 declare intent and leave variants to Grammar. It contains destructive confirms in their same-file
 dialog, counts mutually exclusive render paths separately and reserves commit for the view's
 decision rather than repeated collection items.

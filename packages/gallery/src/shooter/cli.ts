@@ -6,7 +6,7 @@ import { DEFAULT_WIDTHS, runGalleryShooter } from "./capture.ts"
 export const SHOOTER_CLI_HELP = `usage: starci test shoot [-- node <this program> [<area>/<screen> | <area> ...] [--screens <id,id>] [--local-web http://localhost:3560] [--member owner] [--base <origin>] [--widths 1440,390] [--scale 1] [--json <file>] [--help]]
        starci test shoot -- node <this program> --shapes [--skeletons] [<kind>s | <kind>s/<Name> | <kind>s/<Name>/<shape> ...] [the same flags]
   <this program> is node_modules/@starci/gallery/dist/shooter/cli.js of the app or of its gallery/. Reads gallery/shoot.json, gallery/fixtures/<name>.json, and gallery/screens/<area>/<screen>.state.json; shoots gallery/pages/<area>/<screen>/ at 1440 and 390.
-  --shapes reads gallery/shapes/<kind>s/<Name>/shape.yaml and shoots every shape (contexts/media/shape/what-is.yaml); --skeletons shoots the skeletons in their place, to check them: the gallery never shows one.`
+  --shapes reads gallery/shapes/<kind>s/<Name>/shape.yaml and shoots every shape (contexts/media/shape/shots.yaml); --skeletons shoots the skeletons in their place, to check them: the gallery never shows one.`
 
 export interface ParsedShooterArgs {
     readonly help: boolean

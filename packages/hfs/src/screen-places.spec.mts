@@ -47,7 +47,7 @@ test('place is required and one of the eight', () => {
 
 test('a setting and an accordion show their answer', () => {
   for (const place of ['setting', 'accordion']) {
-    refused([region('owner', place)], /answer is missing.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
+    refused([region('owner', place)], /answer is missing.*contexts\/ui\/structure\/fold\/closed-row\.yaml/u);
     refused([region('owner', place, { answer: ' ' })], /answer is missing/u);
     accepted([region('owner', place, { answer: 'Trần Minh' })]);
   }
@@ -83,7 +83,7 @@ test('an omitted region holds no action', () => {
 test('at most four regions are open, unless the page is a workspace; form is a reason', () => {
   const open = (count: number): Region[] => Array.from({ length: count }, (_, index) => region(`r${String(index)}`, 'open'));
   accepted([region('header', 'frame'), ...open(4)]);
-  refused(open(5), /has 5 sections with place: open \(r0, r1, r2, r3, r4\), at most 4.*contexts\/ui\/structure\/fold\/part-place\.yaml/u);
+  refused(open(5), /has 5 sections with place: open \(r0, r1, r2, r3, r4\), at most 4.*contexts\/ui\/structure\/fold\/open-regions\.yaml/u);
   accepted(open(5), { workspace: 'Trình soạn quy trình: các khung cùng làm việc' });
   refused(open(1), /workspace is not a text/u, { workspace: ' ' });
   refused(open(5), /at most 4/u, { form: 'Trang tạo khách' });

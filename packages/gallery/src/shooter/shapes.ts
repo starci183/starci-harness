@@ -1,4 +1,4 @@
-// The shapes as shots (contexts/media/shape/what-is.yaml): which pictures gallery/shapes asks for, and how a block, a layout or an overlay is cut out of the page it is seen on.
+// The shapes as shots (contexts/media/shape/shots.yaml): which pictures gallery/shapes asks for, and how a block, a layout or an overlay is cut out of the page it is seen on.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse as parseYaml } from "yaml"

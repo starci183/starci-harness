@@ -756,7 +756,7 @@ pins:
     version: 6.1.7
     group: framework
     side: be
-    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, R90, contexts/code/be/logging/port.yaml): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
+    why: 'the Loki push of platform/logging (loki-transport.adapter.ts, R90, contexts/code/be/logging/loki.yaml): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
   # --- identity (integrations/passport)
   '@nestjs/passport':
     version: 11.0.5

@@ -28,7 +28,7 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 - The top bar: counts ("127 màn · 0 khớp · 6 đã code chưa ghi duyệt · 121 chưa code", which add up), the width switch (1440, 390), the three views (Bản vẽ, Đối chiếu, Ảnh thật) and a legend of the dots. Đối chiếu compares the approved design frame and the real shot side by side, with a slider, as an onion skin or as a difference (a shape that differs lights up); a view that needs the missing side is disabled with its reason. A canvas page with no shot yet (drafted, or approved and not coded) shows read-only with its note. The flow map is a second view.
 - The tree: areas and screens, each with the dot of its status in `design.json`: matches green, built but differs amber, stale red (the shots are not the recorded
   sha256, or an approved screen still records shots), not built grey.
-- The states of a page: sibling screens named with the state suffixes of `contexts/media/canvas/purpose.yaml` (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
+- The states of a page: sibling screens named with the state suffixes of `contexts/media/canvas/states.yaml` (`-detail`, `-empty`, `-first-visit`, `-loading`, `-error`,
   `-no-match`, `-editing`) are chips over the viewer.
 - The explanation: the screen's `screen.yaml` (sections, the options considered and the UI audit table) (or the note of its canvas fragment when it has no folder yet), the overview as rows, each region with
   its `Vì sao`, `Luật` and `Grammar` lines, the flags `CHƯA RÕ` and `SAI`.

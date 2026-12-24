@@ -42,7 +42,7 @@ function viewTabs(): TabsProps["items"] {
     const flows = { id: "flows", label: labels.flows }
     const shapesTab = { id: "shapes", label: labels.shapesView }
     if (shapes.length === 0) return [screens, flows]
-    // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/review.yaml)
+    // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/from-screens.yaml)
     if (IS_ONLY_SHAPES) return [shapesTab, flows]
     return [screens, shapesTab, flows]
 }

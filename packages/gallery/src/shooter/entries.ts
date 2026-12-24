@@ -65,9 +65,9 @@ export interface DiscoveredScreen {
     readonly dir: string
     readonly route?: string
     readonly app?: string
-    /** Whether its screen.yaml records the place of every region (`schema: 2`): only then is a breach of contexts/ui/structure/fold/part-place.yaml a problem, else it is a note. */
+    /** Whether its screen.yaml records the place of every region (`schema: 2`): only then is a breach of contexts/ui/structure/fold/ a problem, else it is a note. */
     readonly placed?: boolean
-    /** Why the page is a working surface, or a form (contexts/ui/structure/fold/part-place.yaml's two exemptions, screen.yaml). */
+    /** Why the page is a working surface, or a form (contexts/media/screen-record/places.yaml's two exemptions, screen.yaml). */
     readonly workspace?: string
     readonly form?: string
 }

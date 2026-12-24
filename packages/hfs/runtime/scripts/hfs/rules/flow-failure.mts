@@ -72,7 +72,7 @@ export function flowFailureFindings({ repoRoot, files = [], all = files, repo, i
     if (flowFile && swallows(source))
       findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} catches a failure and neither rethrows nor parks it, so the flow ends without a retry, a dead letter or an item for a person; let it reach the runner, which retries a transient failure on its ladder and dead-letters the rest (R377, contexts/code/be/resilience/flow.yaml)`));
     if (deletesFailed(source))
-      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (R377, contexts/code/be/resilience/flow.yaml)`));
+      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (R377, contexts/code/be/resilience/broker-copy.yaml)`));
     return findings;
   });
 }

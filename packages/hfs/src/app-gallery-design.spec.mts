@@ -167,7 +167,7 @@ test('the design canvas folder is a slot of its own: its files are owned, no sta
   assert.deepEqual(stacksFindings({ repoRoot: root, files: canvas, resolver: opened }), []);
 });
 
-// The critique record (contexts/media/ui-change/applies-to.yaml): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
+// The critique record (contexts/media/ui-change/review.yaml): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
 test(`a matches page without the options section is an error from the release on, and info (not final yet) before it`, (t) => {
   const page = (extra: Record<string, unknown>) => ({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, ...extra } } });
   const critique = (root: string) => run(root).filter((finding) => finding.code === 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');

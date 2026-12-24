@@ -94,7 +94,7 @@ function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands, one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
   if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);
   if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (contexts/ui/structure/fold/part-place.yaml)`);
-  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/closed-row.yaml)`);
   if (value['urgent'] === true && isPlaced && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
   if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
   return problems;
@@ -128,7 +128,7 @@ function shapesProblems(shapes: Record<string, unknown>, parts: Record<string, u
       if (same !== undefined) problems.push(`${id} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
       else made.set(key, id);
       const open = has.filter((part) => plain(parts[part]) && (parts[part] as Record<string, unknown>)['place'] === 'open');
-      if (open.length > MAX_OPEN && !text(doc['workspace'])) problems.push(`${at} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/part-place.yaml)`);
+      if (open.length > MAX_OPEN && !text(doc['workspace'])) problems.push(`${at} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/open-regions.yaml)`);
     }
     if (value['covers'] !== undefined && !texts(value['covers'])) problems.push(`${at}.covers is not a list of the cases that share the shape`);
     if (value['loading'] !== undefined && typeof value['loading'] !== 'boolean') problems.push(`${at}.loading is not true or false`);

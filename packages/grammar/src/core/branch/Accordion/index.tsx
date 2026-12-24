@@ -30,7 +30,7 @@ export type AccordionProps = NoChildren & {
     readonly items: ReadonlyArray<AccordionItem>
     /**
      * `faq`: every title is the question a reader arrives with, so a closed row needs no `summary`. Every other accordion says its answer in each
-     * closed row (contexts/ui/structure/fold/part-place.yaml, lint `fold-shape`).
+     * closed row (contexts/ui/structure/fold/closed-row.yaml, lint `fold-shape`).
      */
     readonly kind?: "faq"
     /** Controlled open sections. Omit for uncontrolled use with `defaultExpandedIds`. */

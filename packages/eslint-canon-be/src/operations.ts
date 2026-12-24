@@ -594,7 +594,7 @@ export const restRouteDeclared: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        // A rest back end's (or rest-only app/feature's) controllers are its declared contract (contexts/code/be/transport/files.yaml): R396 judges them in the emitted document, not a table.
+        // A rest back end's (or rest-only app/feature's) controllers are its declared contract (contexts/code/be/transport/contract-kind.yaml): R396 judges them in the emitted document, not a table.
         if (!isTransportSlot(hfs.slotOf(context.filename)) || fileServedOnlyByRestApps(context)) return {}
         const declared = operationRouteEvidence(context)
         return {

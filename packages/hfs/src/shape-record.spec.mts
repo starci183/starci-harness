@@ -1,4 +1,4 @@
-// What a gallery record may say beside its parts and shapes (contexts/media/shape/what-is.yaml): the thinking written before the code, the pick of a part in any words, what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
+// What a gallery record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, the pick of a part in any words, what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

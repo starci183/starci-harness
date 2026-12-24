@@ -133,14 +133,14 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
   for (const top of tops) {
     const kind = SHAPE_KINDS.find((one) => `${one}s` === top);
     if (kind === undefined) {
-      findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', `${base}/${top}`, `${base}/${top} is none of ${SHAPE_KINDS.map((one) => `${one}s`).join(', ')}: a shape belongs to a block, a page, a layout or an overlay (contexts/media/shape/what-is.yaml)`));
+      findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', `${base}/${top}`, `${base}/${top} is none of ${SHAPE_KINDS.map((one) => `${one}s`).join(', ')}: a shape belongs to a block, a page, a layout or an overlay (contexts/media/shape/shelves.yaml)`));
       continue;
     }
     for (const name of folders(path.join(root, top))) {
       const file = `${base}/${top}/${name}/${SHAPE_FILE}`;
       const source = readText(repoRoot, file);
       const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world, isPictured(path.join(root, top, name)));
-      if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/what-is.yaml)`));
+      if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/gate.yaml)`));
       if (kind !== 'block' || source === null) continue;
       try {
         const doc = parseYaml(source) as { source?: unknown; with?: unknown } | null;
@@ -155,7 +155,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
     byApp.set(parent, [...(byApp.get(parent) ?? []), folder.slice(parent.length + 1)]);
   }
   for (const [parent, names] of byApp) {
-    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', parent, `${parent}/ has ${names.length} block${names.length === 1 ? '' : 's'} in no record of ${base}/blocks/: ${named(names)}. Write its shape.yaml, or name it under \`with\` of the block it is a part of; a warning in --env local, an error in --env prod (contexts/media/shape/what-is.yaml)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', parent, `${parent}/ has ${names.length} block${names.length === 1 ? '' : 's'} in no record of ${base}/blocks/: ${named(names)}. Write its shape.yaml, or name it under \`with\` of the block it is a part of; a warning in --env local, an error in --env prod (contexts/media/shape/gate.yaml)`, { local: true }));
   }
   return findings;
 }

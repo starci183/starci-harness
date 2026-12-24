@@ -1,4 +1,4 @@
-# Button variant: the one primary (`contexts/ui/structure/action/button-look.yaml`)
+# Button variant: the one primary (`contexts/ui/structure/action/primary-count.yaml`)
 
 Owner: contexts/ui/structure/action/primary-count.yaml
 

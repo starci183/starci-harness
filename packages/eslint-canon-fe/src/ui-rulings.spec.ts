@@ -82,7 +82,7 @@ test(`contexts/ui/structure/action/link-or-button.yaml: application selectors ca
     ));
   });
 
-test("contexts/ui/structure/action/button-look.yaml repeated commands are border and never primary", () => {
+test("contexts/ui/structure/action/primary-in-item.yaml repeated commands are border and never primary", () => {
   assert.doesNotThrow(() => slotTester().run(
     "no-commit-in-collection-item",
     buttonRules["no-commit-in-collection-item"],

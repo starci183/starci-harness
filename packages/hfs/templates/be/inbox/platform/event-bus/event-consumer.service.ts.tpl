@@ -47,7 +47,7 @@ const isDedupeKey = (value: unknown): value is string => typeof value === "strin
 /**
  * The consuming side of the event bus: each consumer reads its own pgmq queue with a visibility timeout, archives a message it
  * handled, leaves one that failed transiently to reappear, and moves to `<queue>__dead` one whose failure a retry cannot fix
- * (`classifyFailure` of @starci/nest-kit: input, code or config, contexts/code/be/resilience/flow.yaml), one past its maxDeliveries, or a malformed one. Delivery is at
+ * (`classifyFailure` of @starci/nest-kit: input, code or config, contexts/code/be/resilience/failure-class.yaml), one past its maxDeliveries, or a malformed one. Delivery is at
  * least once and unordered, so the command a consumer dispatches claims (consumer, dedupeKey) in the inbox first and reads current
  * state rather than trusting the order of events (contexts/code/be/event-bus/consumer.yaml).
  */

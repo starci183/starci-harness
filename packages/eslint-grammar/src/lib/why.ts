@@ -44,7 +44,7 @@ export const why: Record<string, WhyEntry> = {
   },
   "fold-shape": {
     code: "FE_FOLD_SHAPE",
-    en: "A fold in `<file>` breaks contexts/ui/structure/fold/part-place.yaml: an Accordion item with no `summary`, a third level, a danger or warning `Alert` folded away, or a trigger that only says \"more\" or \"details\".",
+    en: "A fold in `<file>` breaks contexts/ui/structure/fold/: an Accordion item with no `summary`, a third level, a danger or warning `Alert` folded away, or a trigger that only says \"more\" or \"details\".",
     fix: "State the answer in the item's `summary` (a FAQ says `kind=\"faq\"` and titles every item with a question); keep two levels (page, one accordion, dialog or drawer, one `Disclosure` inside) and give a third its own page; stand what is wrong open at the top with its one action; name the trigger after the thing it opens.",
   },
   "section-head-action": {

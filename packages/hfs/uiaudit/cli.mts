@@ -14,7 +14,7 @@ export const USAGE = 'usage: starci test ui-audit <area>/<screen> [--builder <ag
 
 /** The laws an auditor holds a screen to: where they live in the repository the harness serves. */
 const LAWS = [
-  'contexts/media/ui-change/applies-to.yaml (canvas first, the critique rounds) and contexts/media/screen-record/when-used.yaml (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/business-first.yaml (business-first: the audience, the never-render list, the words map)',
+  'contexts/media/ui-change/order.yaml (canvas first, the critique rounds) and contexts/media/screen-record/lenses.yaml (this audit, the seven core lenses and the three content lenses)', 'contexts/ui/words/business-first.yaml (business-first: the audience, the never-render list, the words map)',
   'contexts/ui/structure/fold/part-place.yaml (the place of each region: open, a setting row, an accordion, a dialog, a drawer, its own page, or not drawn)',
   'contexts/grammar/law/ (the DNA laws of every grammar, one file each, named by its id) and the Grammar of the app (hfs.json sides.fe.grammar)',
   'flows/fe-ui.yaml, the truths its guideline names (which Grammar component, rank, step and state; no component the Grammar lacks: say "cần Grammar")',
@@ -65,7 +65,7 @@ export function uiauditMain(argv: string[], { cwd, stdout, stderr }: Io): number
   const folder = `${params.pages}/${opts.screen}`;
   const file = path.join(cwd, ...folder.split('/'), SCREEN_FILE);
   const text = readText(file);
-  if (text === null) { stderr(`starci audit: ${folder}/${SCREEN_FILE} does not exist: write it (contexts/media/screen-record/when-used.yaml)\n`); return 2; }
+  if (text === null) { stderr(`starci audit: ${folder}/${SCREEN_FILE} does not exist: write it (contexts/media/screen-record/fields.yaml)\n`); return 2; }
   const parsed = parseScreen(text, opts.screen);
   if (parsed.value === null || parsed.parseError !== null || parsed.doc.length > 0) { stderr(`starci audit: ${folder}/${SCREEN_FILE} ${parsed.parseError ?? parsed.doc.slice(0, 6).join('; ')}\n`); return 1; }
   if (opts.action === 'cycle') {

@@ -145,7 +145,7 @@ export function deadLetterRepeats(file: string, now: number, windowMs: number = 
   }
   const findings = [...groups.values()].filter((group) => group.count > 1).sort((a, b) => b.count - a.count).map(({ delivery, count }) => ({
     code: DEAD_LETTER_REPEAT, level: 'error' as const,
-    message: `queue ${delivery.queue}${delivery.job === '' ? '' : `, job ${delivery.job}`} dead-lettered ${String(count)} times in the last 24 hours (last at ${new Date(delivery.at).toISOString()}); last error: ${delivery.message.slice(0, MESSAGE_LIMIT) || '(no message)'}. A job that dead-letters again and again is a defect nothing retries away: read the log, fix the cause, then resume or requeue it (contexts/code/be/resilience/flow.yaml)`,
+    message: `queue ${delivery.queue}${delivery.job === '' ? '' : `, job ${delivery.job}`} dead-lettered ${String(count)} times in the last 24 hours (last at ${new Date(delivery.at).toISOString()}); last error: ${delivery.message.slice(0, MESSAGE_LIMIT) || '(no message)'}. A job that dead-letters again and again is a defect nothing retries away: read the log, fix the cause, then resume or requeue it (contexts/code/be/jobs/hand-back.yaml)`,
   }));
   return { findings, read };
 }

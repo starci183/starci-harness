@@ -39,7 +39,7 @@ export interface MonitoringOptIn {
   network: string;
   logs: boolean;
   /**
-   * The services that push their own lines to Loki (the Winston adapter of platform/logging, contexts/code/be/logging/port.yaml): each gets LOKI_URL and its labels,
+   * The services that push their own lines to Loki (the Winston adapter of platform/logging, contexts/code/be/logging/loki.yaml): each gets LOKI_URL and its labels,
    * joins the network, and is left out of `logs`, so the collector never ships its stdout too. One way in per service, never both.
    */
   logPush: string[];

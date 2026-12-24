@@ -1,5 +1,5 @@
 /**
- * contexts/ui/structure/action/button-look.yaml: the one primary. A Grammar Button has three looks: `primary`, `border` (the default) and
+ * contexts/ui/structure/action/primary-count.yaml: the one primary. A Grammar Button has three looks: `primary`, `border` (the default) and
  * `danger`. A render shows at most one `primary`, and a collection item none; every other command is `border`, a destruction `danger`.
  * One item of a `.map` may hold the view's one primary when its guard provably picks ONE item (contexts/ui/structure/action/primary-in-item.yaml, the lead item): the callback's
  * index compared equal to a value that does not depend on the item (`index === 1`), or the item's React `key` compared equal to such a
@@ -226,7 +226,7 @@ const canCoexist = (left: RenderPath, right: RenderPath): boolean => {
 
 /** A component render exposes one primary, with exclusive branches counted separately. */
 const singleCommitPerRender = defineRule({
-  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/button-look.yaml: at most one variant=\"primary\" is visible in a component render." }, schema: [], messages: {
+  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-count.yaml: at most one variant=\"primary\" is visible in a component render." }, schema: [], messages: {
     FE_SINGLE_COMMIT_PER_RENDER: "FE_SINGLE_COMMIT_PER_RENDER: this render contains another variant=\"primary\" Button. Keep the one main action primary; every other command is border (the default), a destruction danger.",
   } },
   create(context) {
@@ -355,7 +355,7 @@ const leadOnly = (context: AnyContext, opening: TSESTree.JSXOpeningElement, call
 
 /** A repeated row's command is border; the enclosing view keeps the primary, which one lead item of a `.map` may hold (contexts/ui/structure/action/primary-in-item.yaml). */
 const noCommitInCollectionItem = defineRule({
-  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/button-look.yaml: collection item renders cannot expose a variant=\"primary\" Button." }, schema: [], messages: {
+  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-in-item.yaml: collection item renders cannot expose a variant=\"primary\" Button." }, schema: [], messages: {
     FE_NO_COMMIT_IN_COLLECTION_ITEM: "FE_NO_COMMIT_IN_COLLECTION_ITEM: collection items cannot use variant=\"primary\". An item's command is border (the default); the view keeps its one primary. One lead item of a .map may hold it when the guard picks one item: its key or the index equal to a value chosen outside the items (`path.number === lead`, `index === 1`).",
   } },
   create(context) {

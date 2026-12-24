@@ -365,7 +365,7 @@ const holdsForm = (context: Context, content: TSESTree.Node): boolean => {
 export const foldShape: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FOLD-SHAPE (contexts/ui/structure/fold/part-place.yaml): an Accordion item states its summary, folding stops at two levels, a danger or warning Alert is never folded and a trigger names the thing." },
+    docs: { description: "FOLD-SHAPE (contexts/ui/structure/fold/): an Accordion item states its summary, folding stops at two levels, a danger or warning Alert is never folded and a trigger names the thing." },
     schema: [],
     messages: {
       summary:

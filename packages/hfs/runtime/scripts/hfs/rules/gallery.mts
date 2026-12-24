@@ -6,12 +6,12 @@
 //   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
 //   HFS_APP_GALLERY_SCREEN_FILE        a screen folder holds a file or folder other than 1440.png, 390.png, explain.md and links.json (a state or an agent is its own folder);
 //   HFS_APP_GALLERY_LINKS              a links.json, the flows.json or the routes.json is malformed or names a screen folder or a route that does not exist;
-//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/when-used.yaml (schema 1, or schema 2 with the place of each region, contexts/ui/structure/fold/part-place.yaml);
+//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/fields.yaml (schema 1, or schema 2 with the place of each region, contexts/ui/structure/fold/part-place.yaml);
 //   HFS_APP_GALLERY_REGION_LOST        a changed schema 2 screen.yaml drops a region its base version had (rules/gallery-coupling.mts, which has the base);
 // and the coverage of the front end (contexts/media/gallery/route-coverage.yaml), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
 //                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
-// and the design pass drawn before code (contexts/media/canvas/purpose.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
+// and the design pass drawn before code (contexts/media/canvas/severity.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -32,7 +32,7 @@ import type { Parsed, Repo } from './rule-types.mjs';
 export const GALLERY_FILES = Object.freeze(['package.json', 'index.html', 'README.md', 'vite.config.js']);
 const posix = path.posix;
 
-/** The state shots (`empty-1440.png`) a screen.yaml lists under `shots`: the one extra a screen folder may hold (contexts/media/screen-record/when-used.yaml). */
+/** The state shots (`empty-1440.png`) a screen.yaml lists under `shots`: the one extra a screen folder may hold (contexts/media/screen-record/fields.yaml). */
 function stateShotNames(dir: string): Set<string> {
   try {
     const doc = parseYaml(fs.readFileSync(path.join(dir, SCREEN_FILE), 'utf8')) as { shots?: unknown } | null;
@@ -127,7 +127,7 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-coverage.yaml)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
-  // a page record of schema 2 covers the route its `at` names (contexts/media/shape/review.yaml)
+  // a page record of schema 2 covers the route its `at` names (contexts/media/shape/record.yaml)
   for (const { id, kind, file: record, doc } of shapeRecords(repoRoot, params)) {
     if (kind !== 'page' || doc === null || typeof doc['at'] !== 'string') continue;
     const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(typeof doc['app'] === 'string' ? { app: doc['app'] } : {}) });
@@ -168,15 +168,15 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
     }
     const source = screenSource(folder, (rel) => readText(repoRoot, rel));
     if (source === null) {
-      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); schema: ${SCREEN_SCHEMA}, each section with its place (contexts/media/screen-record/when-used.yaml, contexts/ui/structure/fold/part-place.yaml)`));
+      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); schema: ${SCREEN_SCHEMA}, each section with its place (contexts/media/screen-record/fields.yaml, contexts/ui/structure/fold/part-place.yaml)`));
       continue;
     }
     if (source.kind === 'yaml') {
-      if (readText(repoRoot, file) !== null) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${folder} holds both ${SCREEN_FILE} and explain.md: ${SCREEN_FILE} replaces explain.md, delete it (contexts/media/screen-record/when-used.yaml)`));
+      if (readText(repoRoot, file) !== null) findings.push(found('HFS_APP_GALLERY_SCREEN_FILE', file, `${folder} holds both ${SCREEN_FILE} and explain.md: ${SCREEN_FILE} replaces explain.md, delete it (contexts/media/screen-record/fields.yaml)`));
       const parsed = parseScreen(readText(repoRoot, source.file) ?? '', `${area}/${screen}`);
       // the one UI-audit requirement left: the screen.yaml is well formed, its audit block included; what the audit found is evidence, not a finding
       const invalid = parsed.parseError !== null ? [parsed.parseError] : [...parsed.doc, ...parsed.audit];
-      if (invalid.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_INVALID', source.file, `${source.file} ${invalid.slice(0, 6).join('; ')}${invalid.length > 6 ? `; and ${invalid.length - 6} more` : ''} (contexts/media/screen-record/when-used.yaml)`));
+      if (invalid.length > 0) findings.push(found('HFS_APP_GALLERY_SCREEN_INVALID', source.file, `${source.file} ${invalid.slice(0, 6).join('; ')}${invalid.length > 6 ? `; and ${invalid.length - 6} more` : ''} (contexts/media/screen-record/fields.yaml)`));
     }
     const explanation = source.explanation;
     const lacking = missingFrontMatter(explanation);

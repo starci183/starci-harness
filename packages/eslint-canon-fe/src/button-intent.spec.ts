@@ -1,4 +1,4 @@
-/** contexts/ui/structure/action/button-look.yaml fixtures prove the universal one-primary laws independently of a Grammar family. */
+/** contexts/ui/structure/action/primary-count.yaml fixtures prove the universal one-primary laws independently of a Grammar family. */
 // proves: FE_BUTTON_INTENT
 // proves: FE_BUTTON_INTENT
 // proves: FE_SINGLE_COMMIT_PER_RENDER
@@ -24,7 +24,7 @@ const grammar = 'import { Button, IconButton, AlertDialog, ConfirmDialog, ListRo
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 const fixture = (code: string, messageId: string, count = 1) => ({ code: grammar + code, errors: Array.from({ length: count }, () => ({ messageId })) })
 
-test("contexts/ui/structure/action/button-look.yaml laws are registered universally at error with their finding codes", () => {
+test("contexts/ui/structure/action/primary-count.yaml laws are registered universally at error with their finding codes", () => {
   const codes = ["FE_SINGLE_COMMIT_PER_RENDER", "FE_NO_COMMIT_IN_COLLECTION_ITEM"]
   Object.entries(rules).forEach(([name, rule], index) => {
     assert.equal(published[name], rule)
@@ -36,7 +36,7 @@ test("contexts/ui/structure/action/button-look.yaml laws are registered universa
 })
 
 for (const family of ["core", "offset-pop"]) {
-  test(`contexts/ui/structure/action/button-look.yaml ${family}: an aliased or namespaced Grammar Button counts its primary`, () => {
+  test(`contexts/ui/structure/action/primary-count.yaml ${family}: an aliased or namespaced Grammar Button counts its primary`, () => {
     assert.doesNotThrow(() => {
       tester().run("single-commit-per-render", rules["single-commit-per-render"], {
         valid: [`import {Button as Action} from "@starci/grammar/${family}"; const Page=()=> <><Action variant="primary" /><Action /></>`],
@@ -49,7 +49,7 @@ for (const family of ["core", "offset-pop"]) {
   })
 }
 
-test(`contexts/ui/structure/action/button-look.yaml: valid exclusive primary paths pass and concurrent primaries are rejected`, () => {
+test(`contexts/ui/structure/action/primary-count.yaml: valid exclusive primary paths pass and concurrent primaries are rejected`, () => {
 assert.doesNotThrow(() => {
   tester().run("single-commit-per-render", rules["single-commit-per-render"], {
     valid: [
@@ -80,7 +80,7 @@ assert.doesNotThrow(() => {
 })
 })
 
-test(`contexts/ui/structure/action/button-look.yaml: valid item border commands pass and collection primaries are rejected`, () => {
+test(`contexts/ui/structure/action/primary-in-item.yaml: valid item border commands pass and collection primaries are rejected`, () => {
 assert.doesNotThrow(() => {
   tester().run("no-commit-in-collection-item", rules["no-commit-in-collection-item"], {
     valid: [
@@ -126,7 +126,7 @@ assert.doesNotThrow(() => {
 })
 })
 
-test("contexts/ui/structure/action/button-look.yaml: typed literal and spread variants retain the laws", async () => {
+test("contexts/ui/structure/action/primary-count.yaml: typed literal and spread variants retain the laws", async () => {
   const root = mkdtempSync(join(tmpdir(), "starci-button-variant-"))
   try {
     writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { jsx: "preserve", strict: true, target: "ES2022", module: "ESNext", moduleResolution: "Bundler" }, include: ["*.tsx"] }))

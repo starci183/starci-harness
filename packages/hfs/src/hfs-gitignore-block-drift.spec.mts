@@ -79,7 +79,7 @@ test(`the managed ignore block ignores fe/apps/*/AGENTS.md and no other AGENTS.m
   assert.equal(ignored('be/apps/api/AGENTS.md'), false);
 });
 
-// The design canvas (contexts/media/canvas/purpose.yaml) is tracked under .starcistacks/canvas/; the rest of .starcistacks stays denied.
+// The design canvas (contexts/media/canvas/files.yaml) is tracked under .starcistacks/canvas/; the rest of .starcistacks stays denied.
 test(`the managed ignore block keeps .starcistacks/canvas tracked`, context => {
   const { root } = synced(context);
   execFileSync('git', ['init', '--quiet'], { cwd: root });

@@ -2513,7 +2513,7 @@ FE_NO_COMMIT_IN_COLLECTION_ITEM:
   meaning_vi: "Một phần tử collection hoặc callback map tại <file> hiển thị nút commit."
   causes_vi:
     - "Mỗi hàng giành vai trò hành động chính của toàn màn hình."
-  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình (contexts/ui/structure/action/button-look.yaml)."
+  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình (contexts/ui/structure/action/primary-in-item.yaml)."
   kind: check-finding
 
 FE_NO_TESTS:
@@ -2747,7 +2747,7 @@ FE_SINGLE_COMMIT_PER_RENDER:
   meaning_vi: "Một đường render của component tại <file> có nhiều nút commit cùng lúc."
   causes_vi:
     - "Nhiều lệnh cùng nhận thứ hạng hành động tiếp theo."
-  nextStep_vi: "Giữ một lệnh tiếp theo là commit và phân loại các lệnh còn lại theo hệ quả (contexts/ui/structure/action/button-look.yaml)."
+  nextStep_vi: "Giữ một lệnh tiếp theo là commit và phân loại các lệnh còn lại theo hệ quả (contexts/ui/structure/action/primary-count.yaml)."
   kind: check-finding
 
 FE_SIZE_AND_STATE_BUDGET:
@@ -3063,7 +3063,7 @@ HFS_APP_GALLERY_DESIGN_MANIFEST:
   title_vi: ".starcistacks/canvas/design.json không đọc được hoặc sai dạng"
   meaning_vi: ".starcistacks/canvas/design.json (sổ theo dõi bản vẽ thiết kế trước khi code) không phải JSON, hoặc không đúng dạng { \"areas\": [...], \"pages\": { \"<khu>/<màn hình>\": { status, approvedAt, board, shots } } }: mã màn hình sai, khu không có trong areas, status lạ, thiếu approvedAt khi đã duyệt, thiếu link board, hoặc sha ảnh không phải sha256."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/canvas/purpose.yaml): sổ thiết kế là nguồn duy nhất cho biết trang nào đã được chủ dự án duyệt, đã code và đã khớp; sổ hỏng thì không kiểm được gì."
+    - "Vi phạm R395 (contexts/media/canvas/manifest.yaml): sổ thiết kế là nguồn duy nhất cho biết trang nào đã được chủ dự án duyệt, đã code và đã khớp; sổ hỏng thì không kiểm được gì."
     - "Sửa tay sai cú pháp, đặt tên trang khác với thư mục gallery/pages, hoặc đặt approvedAt cho trang chưa được duyệt."
   nextStep_vi: "Sửa .starcistacks/canvas/design.json theo dạng trong contexts/media/canvas/manifest.yaml: mỗi trang có status (drafted, approved, built, matches), board (link https), approvedAt ISO từ approved trở đi, shots 1440 và 390 là sha256 từ built trở đi."
   kind: check-finding
@@ -3073,7 +3073,7 @@ HFS_APP_GALLERY_DESIGN_PAGE_MISSING:
   title_vi: "Trang thiết kế đã built nhưng gallery chưa có màn hình đó"
   meaning_vi: ".starcistacks/canvas/design.json ghi một trang ở trạng thái built hoặc matches mà gallery/pages/<khu>/<màn hình>/explain.md không tồn tại."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/canvas/purpose.yaml): trang đã code phải có màn hình trong gallery với explain.md là đúng ghi chú đã được duyệt."
+    - "Vi phạm R395 (contexts/media/canvas/severity.yaml): trang đã code phải có màn hình trong gallery với explain.md là đúng ghi chú đã được duyệt."
     - "Mã trang trong sổ khác tên thư mục, hoặc lane code đặt built mà chưa chép explain.md vào gallery."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Chép explain.md đã duyệt vào gallery/pages/<khu>/<màn hình>/ (và chụp ảnh), hoặc sửa mã trang trong .starcistacks/canvas/design.json cho đúng thư mục."
@@ -3086,7 +3086,7 @@ HFS_APP_GALLERY_DESIGN_SHOT_MISSING:
   title_vi: "Trang thiết kế đã built mà thiếu ảnh 1440 hoặc 390"
   meaning_vi: "Một trang built hoặc matches trong .starcistacks/canvas/design.json không ghi sha256 của ảnh 1440 hoặc 390, hoặc thư mục màn hình trong cây làm việc có ảnh nhưng thiếu 1440.png hoặc 390.png."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/canvas/purpose.yaml): ảnh 1440 và 390 của trang đã code là bằng chứng để so với khung đã duyệt; ảnh không được commit nên sha trong sổ là bằng chứng mà CI đọc được."
+    - "Vi phạm R395 (contexts/media/canvas/order-proof.yaml): ảnh 1440 và 390 của trang đã code là bằng chứng để so với khung đã duyệt; ảnh không được commit nên sha trong sổ là bằng chứng mà CI đọc được."
     - "Lane code đặt built mà chưa chụp hoặc chưa ghi sha."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Chụp gallery/pages/<khu>/<màn hình>/1440.png và 390.png từ bản đã code, rồi ghi sha256 của chúng vào `shots` của trang trong .starcistacks/canvas/design.json."
@@ -3099,7 +3099,7 @@ HFS_APP_GALLERY_DESIGN_SHOT_STALE:
   title_vi: "Ảnh của trang thiết kế cũ hơn lần duyệt hoặc không phải ảnh đã ghi"
   meaning_vi: "Một trang drafted hoặc approved trong .starcistacks/canvas/design.json vẫn ghi `shots` (ảnh chụp trước lần duyệt), hoặc ảnh 1440.png hay 390.png trong cây làm việc có sha256 khác sha đã ghi cho trang built hoặc matches."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/canvas/purpose.yaml): ảnh không được commit và thời gian sửa tệp vô nghĩa trên CI, nên thứ tự được giữ trong sổ: duyệt (hoặc vẽ lại) xoá `shots`, lane code ghi lại sha sau khi chụp."
+    - "Vi phạm R395 (contexts/media/canvas/order-proof.yaml): ảnh không được commit và thời gian sửa tệp vô nghĩa trên CI, nên thứ tự được giữ trong sổ: duyệt (hoặc vẽ lại) xoá `shots`, lane code ghi lại sha sau khi chụp."
     - "Màn hình được chụp lại sau khi sổ ghi sha (giao diện đã đổi) mà chưa so lại với khung đã duyệt."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Trang mới duyệt hoặc vẽ lại: xoá `shots`. Ảnh đã chụp lại: so ảnh mới với khung đã duyệt trên board, rồi ghi sha mới (built, hoặc matches sau khi người duyệt xác nhận)."
@@ -3136,7 +3136,7 @@ HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING:
   title_vi: "Màn hình đã khớp (matches) nhưng explain.md thiếu mục Phương án đã cân nhắc"
   meaning_vi: "Trang của màn hình trong .starcistacks/canvas/design.json ở trạng thái matches nhưng gallery/pages/<khu>/<màn>/explain.md không có mục `## Phương án đã cân nhắc` (mỗi phương án, vì sao chọn hoặc loại). Với trang có matchedAt từ 2026-11-18 trở đi đây là lỗi; trang matches cũ hơn (matchedAt trước mốc đó hoặc không có) chỉ được liệt kê ở mức info là chưa phải bản cuối."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/ui-change/applies-to.yaml mục 3, contexts/media/canvas/purpose.yaml mục 5): bản cuối cần một tác tử khác với người dựng phản biện hai vòng (desktop so với sản phẩm cùng loại; 390 và các trạng thái), sửa sau mỗi vòng rồi đồng bộ canvas, và ghi lại các phương án đã cân nhắc."
+    - "Vi phạm R395 (contexts/media/ui-change/review.yaml, contexts/media/canvas/severity.yaml): bản cuối cần một tác tử khác với người dựng phản biện hai vòng (desktop so với sản phẩm cùng loại; 390 và các trạng thái), sửa sau mỗi vòng rồi đồng bộ canvas, và ghi lại các phương án đã cân nhắc."
     - "Trang matches cũ chưa có mục này: chủ dự án sửa dần, không chặn."
   nextStep_vi: "Chạy phản biện cuối bằng một tác tử khác, viết mục `## Phương án đã cân nhắc` vào explain.md và ghi chú trang canvas, rồi đặt lại matchedAt."
   kind: check-finding
@@ -3146,7 +3146,7 @@ HFS_APP_GALLERY_DESIGN_PENDING:
   title_vi: "Màn hình đánh dấu pending (đã duyệt nhưng chưa dựng được) được liệt kê kèm lý do, và nhắc bỏ dấu khi đã có ảnh thật"
   meaning_vi: "Trang của màn hình trong .starcistacks/canvas/design.json có `pending: { reason }`: đã duyệt nhưng chưa dựng được vì chờ dữ liệu hoặc API, nằm trên một trạng thái query của route mà code đã đổi. UI Audit bỏ qua nó. Mức info, không bao giờ chặn: mỗi lần chạy liệt kê mọi màn hình pending với lý do, và nhắc bỏ `pending` khi màn hình đã có ảnh thật trong cây làm việc."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/canvas/purpose.yaml mục 9): pending không phải đường tắt im lặng; nó phải có lý do khác rỗng, và chỉ dùng cho màn hình chưa dựng được."
+    - "Vi phạm R395 (contexts/media/canvas/pending.yaml): pending không phải đường tắt im lặng; nó phải có lý do khác rỗng, và chỉ dùng cho màn hình chưa dựng được."
     - "Màn hình đã được dựng và chụp nhưng design.json vẫn còn pending: cổng đổi giao diện đang bỏ qua một màn hình thật."
   nextStep_vi: "Khi màn hình đã dựng, bỏ `pending` khỏi mục của nó trong design.json (cùng commit ghi built); nếu chưa dựng được, giữ lý do và nói rõ nó chờ gì."
   kind: check-finding
@@ -3158,7 +3158,7 @@ HFS_APP_GALLERY_SHAPE_INVALID:
   causes_vi:
     - "Vi phạm R395 (contexts/media/shape/what-is.yaml): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
     - "source, with hoặc screen trỏ tới thư mục hay màn hình đã đổi tên hoặc đã xóa."
-  nextStep_vi: "Sửa shape.yaml theo contexts/media/shape/what-is.yaml: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
+  nextStep_vi: "Sửa shape.yaml theo contexts/media/shape/record.yaml: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
   kind: check-finding
 
 HFS_APP_GALLERY_SHAPE_MISSING:
@@ -3166,19 +3166,19 @@ HFS_APP_GALLERY_SHAPE_MISSING:
   title_vi: "Block chưa có trong tệp shape.yaml nào"
   meaning_vi: "App đã có gallery/shapes nhưng một thư mục của fe/apps/<app>/src/components/blocks không được tệp gallery/shapes/blocks/<Tên>/shape.yaml nào nêu ở source hoặc with."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/shape/what-is.yaml): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
+    - "Vi phạm R395 (contexts/media/shape/gate.yaml): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
     - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng `starci test shoot`."
   kind: check-finding
   localOnly: true
 
 HFS_APP_GALLERY_SCREEN_INVALID:
-  title: "A screen.yaml is not the schema of contexts/media/screen-record/when-used.yaml"
+  title: "A screen.yaml is not the schema of contexts/media/screen-record/fields.yaml"
   title_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)"
   meaning_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
-    - "Bản schema 2 sai chỗ đứng của vùng (contexts/ui/structure/fold/part-place.yaml): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
+    - "Vi phạm contexts/media/screen-record/fields.yaml: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
+    - "Bản schema 2 sai chỗ đứng của vùng (contexts/media/screen-record/places.yaml): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
     - "Khối audit sai khuôn: mỗi vòng đủ mười lens (bảy lens lõi order, layout, actionable, live, words, states, truth và ba lens nội dung business, hand-composed, tech-leak; vòng ghi trước khi có lens nội dung chỉ cần bảy lens lõi), verdict pass, fixed hoặc open, fixed/open có notes, n liên tiếp, at là ISO có múi giờ, baseline (nếu có) là { at, rounds }."
   nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci test ui-audit <màn>` ghi lại khung chuẩn, `starci test ui-audit-close <màn> --reason <lý do>` mở chu kỳ mới."
   kind: check-finding
@@ -3188,7 +3188,7 @@ HFS_APP_GALLERY_REGION_LOST:
   title_vi: "screen.yaml bỏ mất một vùng của trang mà không nói vùng đó đi đâu"
   meaning_vi: "screen.yaml (schema 2) đã đổi so với nhánh gốc và không còn nhắc tới một vùng mà bản gốc có: không section nào mang id đó, cũng không section nào ghi id đó trong was."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml và contexts/ui/structure/fold/part-place.yaml: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
+    - "Vi phạm contexts/media/screen-record/region-lost.yaml và contexts/ui/structure/fold/placing-order.yaml: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
   nextStep_vi: "Giữ id với place mới, ghi id cũ vào was của section thay nó, hoặc giữ section với place: omitted và why; thao tác của vùng cũ ghi vào section đang giữ nó."
   kind: check-finding
 
@@ -3197,7 +3197,7 @@ UI_AUDIT_MISSING:
   title_vi: "màn hình có mã đổi nhưng chưa có audit"
   meaning_vi: "màn hình có mã đổi nhưng chưa có audit."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: màn hình đổi mã (hoặc đang sửa audit) so với nhánh gốc mà screen.yaml có audit: null hoặc chưa có."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: màn hình đổi mã (hoặc đang sửa audit) so với nhánh gốc mà screen.yaml có audit: null hoặc chưa có."
   nextStep_vi: "Chạy `starci test ui-audit <màn>`, giao brief cho một auditor khác người dựng, sửa theo vòng, chụp lại."
   kind: check-finding
   localOnly: true
@@ -3208,7 +3208,7 @@ UI_AUDIT_STALE:
   title_vi: "audit không còn khớp màn hình (ảnh khác sha, hoặc mã đổi mà screen.yaml không đổi)"
   meaning_vi: "audit không còn khớp màn hình (ảnh khác sha, hoặc mã đổi mà screen.yaml không đổi) trong khi chu kỳ audit đầu tiên chưa pass. Màn đã pass một lần (baseline) thì không còn bị xét."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: sha256 ảnh trong screen.yaml khác ảnh hiện có, chưa ghi sha, hoặc mã màn hình đổi sau lần audit."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: sha256 ảnh trong screen.yaml khác ảnh hiện có, chưa ghi sha, hoặc mã màn hình đổi sau lần audit."
   nextStep_vi: "Chụp lại 1440 và 390, chạy `starci test ui-audit <màn>` để ghi sha mới và mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
@@ -3219,7 +3219,7 @@ UI_AUDIT_SELF_REVIEW:
   title_vi: "auditor trùng với người dựng"
   meaning_vi: "auditor trùng với người dựng."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: người dựng không tự audit; auditor phải là agent khác."
+    - "Vi phạm contexts/media/screen-record/run.yaml: người dựng không tự audit; auditor phải là agent khác."
   nextStep_vi: "Giao vòng audit cho một agent khác và ghi audit.auditor.agent."
   kind: check-finding
   localOnly: true
@@ -3230,7 +3230,7 @@ UI_AUDIT_ROUNDS_FEW:
   title_vi: "audit chưa đủ 2 vòng"
   meaning_vi: "audit chưa đủ 2 vòng."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: ít nhất 2 vòng: vòng 1 tìm lỗi, sửa, vòng 2 kiểm lại."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: ít nhất 2 vòng: vòng 1 tìm lỗi, sửa, vòng 2 kiểm lại."
   nextStep_vi: "Chạy `starci test ui-audit <màn>` để mở vòng kế tiếp."
   kind: check-finding
   localOnly: true
@@ -3241,7 +3241,7 @@ UI_AUDIT_OPEN:
   title_vi: "vòng audit cuối còn lens open"
   meaning_vi: "vòng audit cuối còn lens open."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: chu kỳ audit đầu tiên phải pass: vòng cuối không còn lens nào open. Sau khi pass một lần (baseline), các vòng và chu kỳ sau là bằng chứng, không bị xét."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: chu kỳ audit đầu tiên phải pass: vòng cuối không còn lens nào open. Sau khi pass một lần (baseline), các vòng và chu kỳ sau là bằng chứng, không bị xét."
   nextStep_vi: "Sửa màn hình, chụp lại, chạy `starci test ui-audit <màn>` cho vòng kế tiếp."
   kind: check-finding
   localOnly: true
@@ -3252,7 +3252,7 @@ UI_AUDIT_NEEDS_OWNER:
   title_vi: "còn lens open sau vòng 4, cần chủ sản phẩm quyết"
   meaning_vi: "còn lens open sau vòng 4, cần chủ sản phẩm quyết."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: sau 4 vòng vẫn open thì không tự qua; cổng giữ đỏ."
+    - "Vi phạm contexts/media/screen-record/rounds.yaml: sau 4 vòng vẫn open thì không tự qua; cổng giữ đỏ."
   nextStep_vi: "Ghi audit.escalate với lý do và báo chủ sản phẩm; chỉ lời của chủ sản phẩm mới đóng được."
   kind: check-finding
   localOnly: true
@@ -3263,7 +3263,7 @@ UI_AUDIT_CONSIDERED_EMPTY:
   title_vi: "màn hình chưa ghi phương án đã cân nhắc"
   meaning_vi: "màn hình chưa ghi phương án đã cân nhắc."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/when-used.yaml: considered phải liệt kê từng phương án đã cân nhắc, được chọn hay bị loại và vì sao."
+    - "Vi phạm contexts/media/screen-record/todo-list.yaml: considered phải liệt kê từng phương án đã cân nhắc, được chọn hay bị loại và vì sao."
   nextStep_vi: "Điền considered trong screen.yaml."
   kind: check-finding
   localOnly: true
@@ -3274,7 +3274,7 @@ UI_PLACE_MISSING:
   title_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng"
   meaning_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng."
   causes_vi:
-    - "contexts/media/screen-record/when-used.yaml và contexts/ui/structure/fold/part-place.yaml: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
+    - "contexts/media/screen-record/places.yaml và contexts/ui/structure/fold/placing-order.yaml: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
   nextStep_vi: "Đặt schema: 2 và ghi place cho từng section (frame, open, setting, accordion, dialog, drawer, page, omitted), why nói vì sao ở chỗ đó."
   kind: check-finding
   localOnly: true
@@ -4719,7 +4719,7 @@ STACK_DEAD_LETTER_REPEAT:
   causes_vi:
     - "Job định kỳ (tick) ghi một dòng vi phạm ràng buộc, ví dụ khóa dedupe sai định dạng, nên lần chạy nào cũng chết."
     - "Migration chưa áp dụng làm một câu lệnh của job luôn lỗi (xem STACK_PENDING_MIGRATIONS)."
-  nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (contexts/code/be/resilience/flow.yaml). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
+  nextStep_vi: "Đọc thông điệp lỗi trong finding, sửa nguyên nhân (mã hoặc migration), rồi resume hoặc requeue job (contexts/code/be/jobs/hand-back.yaml). Kiểm tra lại bằng starci app check sau khi log không còn dòng dead-letter mới."
   kind: check-finding
 
 HFS_STARCIWORK_FORBIDDEN:

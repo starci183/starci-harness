@@ -2460,7 +2460,7 @@
     /* The copy takes the line beside the action and shrinks there, so a long value wraps next to its button and never runs under it. */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
 
-    /* The second line of a settings row is its value: it wraps and is never cut (contexts/ui/structure/fold/part-place.yaml: the closed row says the answer). */
+    /* The second line of a settings row is its value: it wraps and is never cut (contexts/ui/structure/fold/closed-row.yaml: the closed row says the answer). */
     /* @grammar-owner: ListRow */
     .grammar-common-root .starci-core-list-row[data-grammar-in-list="settings"] .starci-core-list-row-description {
         overflow: visible !important;

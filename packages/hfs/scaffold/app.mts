@@ -298,7 +298,7 @@ export function starterDeclaration(name: string, manifest = loadSlotManifest(), 
 const FE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@starci/eslint-canon-fe', '@starci/stylelint-canon', '@tailwindcss/postcss', '@types/react', '@types/react-dom', 'eslint-plugin-react-hooks', 'postcss-value-parser', 'stylelint', 'tailwindcss']));
 /** The root dependencies only a back end needs: its runtime and its test and build tools, left out of a project without be. */
 const BE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@nestjs/testing', '@starci/eslint-canon-be', '@starci/test-world', '@types/express', 'ts-node-dev', 'tsc-alias', 'tsconfig-paths']));
-/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be/transport/files.yaml, R278). */
+/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be/transport/contract-kind.yaml, R278). */
 const GRAPHQL_SERVER = Object.freeze(new Set(['@apollo/server', '@nestjs/apollo', '@nestjs/graphql', 'graphql']));
 
 /** The starter dependency sections for the declared sides and contract: the be runtime only with be, the fe tools only with fe, swagger in place of the GraphQL server for rest. */

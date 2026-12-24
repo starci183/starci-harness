@@ -96,7 +96,7 @@ export function collectFirstView(): FirstViewFacts {
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(", ")
 
-/** The breaches of contexts/ui/structure/fold/part-place.yaml a drawn first view shows; empty when it stands. */
+/** The breaches of contexts/ui/structure/fold/ a drawn first view shows; empty when it stands. */
 export function judgeFirstView(facts: FirstViewFacts, exemptions: FirstViewExemptions = {}): readonly string[] {
     const problems: string[] = []
     if (exemptions.workspace === undefined && facts.regions.length > MAX_OPEN_REGIONS) {
@@ -106,10 +106,10 @@ export function judgeFirstView(facts: FirstViewFacts, exemptions: FirstViewExemp
         problems.push(`${String(facts.primaries.length)} primary commands in the first view, at most ${String(MAX_PRIMARIES)}: ${quoted(facts.primaries)}. Keep the one that is the page's next step (contexts/ui/structure/action/primary-count.yaml)`)
     }
     if (exemptions.form === undefined && facts.fields.length > MAX_LOOSE_FIELDS) {
-        problems.push(`${String(facts.fields.length)} fields stand open on a page that is no form: ${quoted(facts.fields)}. Show each as a settings row with its value and open the editor from it (contexts/ui/structure/fold/part-place.yaml), or record \`form: <reason>\` in screen.yaml`)
+        problems.push(`${String(facts.fields.length)} fields stand open on a page that is no form: ${quoted(facts.fields)}. Show each as a settings row with its value and open the editor from it (contexts/ui/structure/fold/open-fields.yaml), or record \`form: <reason>\` in screen.yaml`)
     }
     if (facts.silentRows.length > 0) {
-        problems.push(`closed rows that do not say their answer: ${quoted(facts.silentRows)}. Give each accordion item a \`summary\` (contexts/ui/structure/fold/part-place.yaml)`)
+        problems.push(`closed rows that do not say their answer: ${quoted(facts.silentRows)}. Give each accordion item a \`summary\` (contexts/ui/structure/fold/closed-row.yaml)`)
     }
     const slabs = facts.blanks.filter((blank) => blank.px > MAX_BLANK)
     if (exemptions.workspace === undefined && slabs.length > 0) {

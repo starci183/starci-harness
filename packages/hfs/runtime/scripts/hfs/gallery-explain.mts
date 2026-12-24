@@ -16,7 +16,7 @@ export const FRONT_MATTER_KEYS = ['title', 'route', 'area'] as const;
 /** A value that starts with one of the owner's two verdict words says the region cannot be explained (`CHƯA RÕ`, not yet clear) or is wrong (`SAI`): a bug, never an explanation. */
 export const UNCLEAR_VALUE = /^(?:CHƯA RÕ|SAI)(?![\p{L}\p{N}])/u;
 
-/** The heading of the final critique's record (contexts/media/ui-change/applies-to.yaml): the options the critic weighed. It is not a region of the screen, so the readers skip it. */
+/** The heading of the final critique's record (contexts/media/ui-change/review.yaml): the options the critic weighed. It is not a region of the screen, so the readers skip it. */
 export const OPTIONS_HEADING = /^Phương án đã cân nhắc$/iu;
 
 /** True when `markdown` holds the section `## Phương án đã cân nhắc` with at least one non-empty line under it. */

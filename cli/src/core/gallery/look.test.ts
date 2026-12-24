@@ -1,4 +1,4 @@
-// starci test look (contexts/media/ui-change/applies-to.yaml): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
+// starci test look (contexts/media/ui-change/look-on-dev.yaml): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
 import assert from "node:assert/strict"
 import test from "node:test"
 import { testLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
