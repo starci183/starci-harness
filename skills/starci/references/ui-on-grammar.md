@@ -50,7 +50,7 @@ An auditor reads [proof.md](../../../contexts/ui/proof.md) and its thresholds in
 
 ## Lint proves it
 
-The app's ESLint config carries `@starci/eslint-canon-fe` and the grammar's `@starci/eslint-grammar-<id>`;
+The app's ESLint config carries `@starci/eslint-canon-fe` and `@starci/eslint-grammar`;
 the knowledge cites their rule ids (`starci-fe/*`, `starci-grammar/*`). Run the scoped check; a finding is
 fixed in the code, never suppressed or excepted:
 

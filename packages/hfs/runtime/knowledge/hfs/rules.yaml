@@ -29,7 +29,7 @@ gates:
 enforcerKinds:
   eslint-be: a rule of the plugin @starci/eslint-canon-be (id without the plugin prefix)
   eslint-fe: a universal rule of @starci/eslint-canon-fe (id without the plugin prefix)
-  eslint-grammar-core: a selected Grammar family rule sharing the common component API, resolved through the family canon binding (id without the plugin prefix; FE-RULE-OWNERSHIP)
+  eslint-grammar: a selected Grammar family rule sharing the common component API, resolved through the family canon binding (id without the plugin prefix; FE-RULE-OWNERSHIP)
   stylelint: a rule of the @starci/stylelint-canon package
   machine: a check of the architecture machine (scripts/hfs/architecture), which reads the import graph
   hfs: a check of the hfs CLI that reads the repository tree, configuration, contracts or catalogs
@@ -1125,9 +1125,9 @@ rules:
       - {kind: stylelint, id: breakpoint-scale}
       - {kind: stylelint, id: source-resolves}
       - {kind: eslint-fe, id: no-raw-brand-value}
-      - {kind: eslint-grammar-core, id: no-fractional-step}
+      - {kind: eslint-grammar, id: no-fractional-step}
       - {kind: eslint-fe, id: no-arbitrary-value}
-      - {kind: eslint-grammar-core, id: no-unresolved-token-class}
+      - {kind: eslint-grammar, id: no-unresolved-token-class}
     proves:
       - {path: packages/stylelint/source-resolves.spec.mjs, codes: [FE_STYLE_SOURCE_UNRESOLVED]}
       - {path: packages/eslint/fe/brand-values.spec.mjs, codes: [FE_STYLE_TOKEN_ONLY]}
@@ -1169,7 +1169,7 @@ rules:
     failureCodes: ["FE_NATIVE_FORM_CONTROL", "FE_NATIVE_IMAGE"]
     enforcers:
       - {kind: eslint-fe, id: no-native-form-control}
-      - {kind: eslint-grammar-core, id: no-raw-structural-element}
+      - {kind: eslint-grammar, id: no-raw-structural-element}
       - {kind: eslint-fe, id: image-has-size}
 
   - id: R63
@@ -1664,7 +1664,7 @@ rules:
       - {kind: eslint-fe, id: base-props-atom}
       - {kind: eslint-fe, id: base-import-pair}
       - {kind: eslint-fe, id: no-data-status-shape}
-      - {kind: eslint-grammar-core, id: slot-status-through-slotview}
+      - {kind: eslint-grammar, id: slot-status-through-slotview}
       - {kind: eslint-fe, id: presentational-purity}
       - {kind: eslint-fe, id: connected-block-has-presentational-twin}
       - {kind: eslint-fe, id: no-resting-twin-component}
@@ -1699,11 +1699,11 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_VENDOR_BOUNDARY", "ARCH_GRAMMAR_CONTRACT_INVALID", "ARCH_GRAMMAR_EXPORT_BYPASS"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-vendor-icon-outside-icon-leaf}
-      - {kind: eslint-grammar-core, id: heroicons-is-the-glyph-vendor}
-      - {kind: eslint-grammar-core, id: no-icon-size-class}
-      - {kind: eslint-grammar-core, id: destructive-menu-entry-needs-danger-tone}
-      - {kind: eslint-grammar-core, id: vendor-primitive-has-named-owner}
+      - {kind: eslint-grammar, id: no-vendor-icon-outside-icon-leaf}
+      - {kind: eslint-grammar, id: heroicons-is-the-glyph-vendor}
+      - {kind: eslint-grammar, id: no-icon-size-class}
+      - {kind: eslint-grammar, id: destructive-menu-entry-needs-danger-tone}
+      - {kind: eslint-grammar, id: vendor-primitive-has-named-owner}
       - {kind: eslint-fe, id: grammar-entry}
       - {kind: machine, id: grammar, at: scripts/hfs/architecture/frontend-grammar.mjs}
     docs: ["docs/code-pattern-enforcement.md#r93-vendor-and-grammar-ownership", knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP]
@@ -3683,7 +3683,7 @@ rules:
     enforcers:
       - {kind: eslint-fe, id: no-copy-in-call}
       - {kind: eslint-fe, id: no-alert}
-      - {kind: eslint-grammar-core, id: no-inline-svg-outside-brand-mark-leaf}
+      - {kind: eslint-grammar, id: no-inline-svg-outside-brand-mark-leaf}
     docs: [docs/quality-bar.md#r286, knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP]
     exemplifiedBy:
       - {path: packages/eslint/fe/translation.spec.mjs, codes: [FE_COPY_IN_CALL, FE_NO_ALERT]}
@@ -4099,7 +4099,7 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_NAVBAR_CONTROL_SIZE"]
     enforcers:
-      - {kind: eslint-grammar-core, id: navbar-control-size}
+      - {kind: eslint-grammar, id: navbar-control-size}
     docs:
       - knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP
       - knowledge/ui/composition/app-shell.yaml
@@ -4265,15 +4265,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PAGE_TABS_OUTSIDE_HEADER"]
     enforcers:
-      - {kind: eslint-grammar-core, id: page-tabs-in-header}
+      - {kind: eslint-grammar, id: page-tabs-in-header}
     docs: [knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP]
     templateNa: "A template states no page; the pages are the app's."
     proves:
-      - packages/eslint-grammar-core/src/page.spec.ts
+      - packages/eslint-grammar/src/page.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/page.spec.ts, codes: [FE_PAGE_TABS_OUTSIDE_HEADER]}
+      - {path: packages/eslint-grammar/src/page.spec.ts, codes: [FE_PAGE_TABS_OUTSIDE_HEADER]}
     witness:
-      - {path: packages/eslint-grammar-core/src/page.spec.ts, codes: [FE_PAGE_TABS_OUTSIDE_HEADER]}
+      - {path: packages/eslint-grammar/src/page.spec.ts, codes: [FE_PAGE_TABS_OUTSIDE_HEADER]}
 
   - id: R325
     code: "FE_ROUTE_PAGE_OUTSIDE_PAGE"
@@ -4282,15 +4282,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_ROUTE_PAGE_OUTSIDE_PAGE"]
     enforcers:
-      - {kind: eslint-grammar-core, id: route-page-is-one-page}
+      - {kind: eslint-grammar, id: route-page-is-one-page}
     docs: [knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP]
     templateNa: "A template states no page; the pages are the app's."
     proves:
-      - packages/eslint-grammar-core/src/page.spec.ts
+      - packages/eslint-grammar/src/page.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/page.spec.ts, codes: [FE_ROUTE_PAGE_OUTSIDE_PAGE]}
+      - {path: packages/eslint-grammar/src/page.spec.ts, codes: [FE_ROUTE_PAGE_OUTSIDE_PAGE]}
     witness:
-      - {path: packages/eslint-grammar-core/src/page.spec.ts, codes: [FE_ROUTE_PAGE_OUTSIDE_PAGE]}
+      - {path: packages/eslint-grammar/src/page.spec.ts, codes: [FE_ROUTE_PAGE_OUTSIDE_PAGE]}
 
   - id: R326
     code: "BE_AI_KEY_CUSTODY"
@@ -4472,11 +4472,11 @@ rules:
     docs: [knowledge/patterns/fe/ui.yaml#FE-UI]
     templateNa: "A template draws no generated art; the art is the app's."
     proves:
-      - packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts
+      - packages/eslint-grammar/src/illustration-asset-slot.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts, codes: [FE_GENERATED_ART_OUTSIDE_FRAME]}
+      - {path: packages/eslint-grammar/src/illustration-asset-slot.spec.ts, codes: [FE_GENERATED_ART_OUTSIDE_FRAME]}
     witness:
-      - {path: packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts, codes: [FE_GENERATED_ART_OUTSIDE_FRAME]}
+      - {path: packages/eslint-grammar/src/illustration-asset-slot.spec.ts, codes: [FE_GENERATED_ART_OUTSIDE_FRAME]}
 
   - id: R339
     code: "FE_ILLUSTRATION_ASSET_SLOT_MISSING"
@@ -4485,15 +4485,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_ILLUSTRATION_ASSET_SLOT_MISSING"]
     enforcers:
-      - {kind: eslint-grammar-core, id: illustration-asset-slot-required}
+      - {kind: eslint-grammar, id: illustration-asset-slot-required}
     docs: [knowledge/patterns/fe/ui.yaml#FE-UI]
     templateNa: "A template draws no illustration; the art is the app's."
     proves:
-      - packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts
+      - packages/eslint-grammar/src/illustration-asset-slot.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts, codes: [FE_ILLUSTRATION_ASSET_SLOT_MISSING]}
+      - {path: packages/eslint-grammar/src/illustration-asset-slot.spec.ts, codes: [FE_ILLUSTRATION_ASSET_SLOT_MISSING]}
     witness:
-      - {path: packages/eslint-grammar-common/src/illustration-asset-slot.spec.ts, codes: [FE_ILLUSTRATION_ASSET_SLOT_MISSING]}
+      - {path: packages/eslint-grammar/src/illustration-asset-slot.spec.ts, codes: [FE_ILLUSTRATION_ASSET_SLOT_MISSING]}
 
   - id: R340
     code: "FE_RAISED_SURFACE_IN_SURFACE"
@@ -4502,15 +4502,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_RAISED_SURFACE_IN_SURFACE"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-raised-surface-in-surface}
+      - {kind: eslint-grammar, id: no-raised-surface-in-surface}
     docs: [knowledge/patterns/fe/ui.yaml#FE-UI]
     templateNa: "A template forces no surface depth; the app composes its surfaces."
     proves:
-      - packages/eslint-grammar-core/src/surface-depth.spec.ts
+      - packages/eslint-grammar/src/surface-depth.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/surface-depth.spec.ts, codes: [FE_RAISED_SURFACE_IN_SURFACE]}
+      - {path: packages/eslint-grammar/src/surface-depth.spec.ts, codes: [FE_RAISED_SURFACE_IN_SURFACE]}
     witness:
-      - {path: packages/eslint-grammar-core/src/surface-depth.spec.ts, codes: [FE_RAISED_SURFACE_IN_SURFACE]}
+      - {path: packages/eslint-grammar/src/surface-depth.spec.ts, codes: [FE_RAISED_SURFACE_IN_SURFACE]}
 
   - id: R342
     code: "BE_ENTITY_EXTENDS_BASE"
@@ -4576,15 +4576,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_GRID_CHILD_NOT_PANE"]
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-grid-children}
+      - {kind: eslint-grammar, id: pane-grid-children}
     docs: [contexts/ui/components/pane-grid.md]
     templateNa: "A template draws no pane grid; an app adds one with its multi-pane screens."
     proves:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
     witness:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_CHILD_NOT_PANE]}
 
   - id: R346
     code: "FE_PANE_CHILD_NOT_SECTION"
@@ -4593,15 +4593,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_CHILD_NOT_SECTION"]
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-children}
+      - {kind: eslint-grammar, id: pane-children}
     docs: [contexts/ui/components/pane-grid.md]
     templateNa: "A template draws no pane grid; an app adds one with its multi-pane screens."
     proves:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
     witness:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_CHILD_NOT_SECTION]}
 
   - id: R347
     code: "FE_PANE_SECTION_PADDING"
@@ -4610,15 +4610,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_SECTION_PADDING"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-pane-section-padding}
+      - {kind: eslint-grammar, id: no-pane-section-padding}
     docs: [contexts/ui/components/pane-grid.md]
     templateNa: "A template draws no pane grid; an app adds one with its multi-pane screens."
     proves:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
     witness:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_SECTION_PADDING]}
 
   - id: R348
     code: "FE_PANE_GRID_FRAME"
@@ -4627,15 +4627,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_GRID_FRAME"]
     enforcers:
-      - {kind: eslint-grammar-core, id: pane-grid-page}
+      - {kind: eslint-grammar, id: pane-grid-page}
     docs: [contexts/ui/components/pane-grid.md]
     templateNa: "A template draws no pane grid; an app adds one with its multi-pane screens."
     proves:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
     witness:
-      - {path: packages/eslint-grammar-core/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
+      - {path: packages/eslint-grammar/src/pane.spec.ts, codes: [FE_PANE_GRID_FRAME]}
 
   - id: R349
     code: "FE_HAND_BUILT_PANES"
@@ -4746,13 +4746,13 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_SURFACE_CARD_KIND"]
     enforcers:
-      - {kind: eslint-grammar-core, id: surface-card-kind}
+      - {kind: eslint-grammar, id: surface-card-kind}
     proves:
-      - packages/eslint-grammar-core/src/surface-card.spec.ts
+      - packages/eslint-grammar/src/surface-card.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/surface-card.spec.ts, codes: [FE_SURFACE_CARD_KIND]}
+      - {path: packages/eslint-grammar/src/surface-card.spec.ts, codes: [FE_SURFACE_CARD_KIND]}
     witness:
-      - {path: packages/eslint-grammar-core/src/surface-card.spec.ts, codes: [FE_SURFACE_CARD_KIND]}
+      - {path: packages/eslint-grammar/src/surface-card.spec.ts, codes: [FE_SURFACE_CARD_KIND]}
   - id: R356
     code: "FE_SURFACE_NESTING"
     law: "Across files, a card is not drawn inside a card, a Pane surface or an overlay, a DataTable is not drawn inside a card, a PaneGrid stands only in Page chrome=\"panes\" or a Pane, a Section or Heading holds more than one card, and a labelled card is not repeated in the peer-card layout Grid kind=\"cards\": the render graph replaces every component by what it draws and every children by what its caller handed it."
@@ -4777,15 +4777,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_TEXT_BLOCK"]
     enforcers:
-      - {kind: eslint-grammar-core, id: text-inline-only}
+      - {kind: eslint-grammar, id: text-inline-only}
     docs: [contexts/ui/components/text.md]
     templateNa: "A template writes no Text with a block inside."
     proves:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
     witness:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_BLOCK]}
 
   - id: R358
     code: "FE_TEXT_HEADING"
@@ -4794,15 +4794,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_TEXT_HEADING"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-text-heading}
+      - {kind: eslint-grammar, id: no-text-heading}
     docs: [contexts/ui/components/text.md]
     templateNa: "A template writes no heading by hand."
     proves:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
     witness:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_TEXT_HEADING]}
 
   - id: R359
     code: "FE_ONE_HIGHLIGHT"
@@ -4811,15 +4811,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_ONE_HIGHLIGHT"]
     enforcers:
-      - {kind: eslint-grammar-core, id: one-highlight-per-render}
+      - {kind: eslint-grammar, id: one-highlight-per-render}
     docs: [contexts/ui/components/card.md]
     templateNa: "A template highlights nothing."
     proves:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
     witness:
-      - {path: packages/eslint-grammar-core/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
+      - {path: packages/eslint-grammar/src/text-rules.spec.ts, codes: [FE_ONE_HIGHLIGHT]}
 
   - id: R361
     code: "FE_RENDER_PROP_ACROSS_SERVER"
@@ -4862,13 +4862,13 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_LABEL_IN_GRID"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-label-in-grid}
+      - {kind: eslint-grammar, id: no-label-in-grid}
     proves:
-      - packages/eslint-grammar-core/src/surface-card.spec.ts
+      - packages/eslint-grammar/src/surface-card.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/surface-card.spec.ts, codes: [FE_LABEL_IN_GRID]}
+      - {path: packages/eslint-grammar/src/surface-card.spec.ts, codes: [FE_LABEL_IN_GRID]}
     witness:
-      - {path: packages/eslint-grammar-core/src/surface-card.spec.ts, codes: [FE_LABEL_IN_GRID]}
+      - {path: packages/eslint-grammar/src/surface-card.spec.ts, codes: [FE_LABEL_IN_GRID]}
   - id: R367
     code: "FE_SWR_DEFAULT_ARRAY"
     law: "A loading state is drawn from the page's own reads: a hook folds a read to [] only while it also returns that read's isLoading, a slot takes its loading and error from the reads it draws and never from another slot, a key change reloads only the region keyed by it, a background refresh (isValidating) keeps the content and never drives a loading flag or a status, a placeholder is not the ready data with its lists emptied, and an app draws no skeleton by hand (`no-hand-skeleton`): the Grammar components draw their loading structure from `isLoading`; a value printed by a Text or Heading in a loading region takes that `isLoading` (`no-placeholder-as-data`)."
@@ -5022,8 +5022,8 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_GROUPED_CHOICE_CONTROL"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-button-view-switch}
-      - {kind: eslint-grammar-core, id: no-primary-tabs-misuse}
+      - {kind: eslint-grammar, id: no-button-view-switch}
+      - {kind: eslint-grammar, id: no-primary-tabs-misuse}
     docs: [knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHIP]
     templateNa: "A template draws no choice control."
     proves:
@@ -5614,15 +5614,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_RAW_MEDIA_ELEMENT"]
     enforcers:
-      - {kind: eslint-grammar-core, id: no-raw-media}
+      - {kind: eslint-grammar, id: no-raw-media}
     docs: [knowledge/patterns/fe/ui.yaml#FE-UI]
     templateNa: "A template draws no picture or video of its own; media is the app's."
     proves:
-      - packages/eslint-grammar-core/src/media.spec.ts
+      - packages/eslint-grammar/src/media.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/media.spec.ts, codes: [FE_RAW_MEDIA_ELEMENT]}
+      - {path: packages/eslint-grammar/src/media.spec.ts, codes: [FE_RAW_MEDIA_ELEMENT]}
     witness:
-      - {path: packages/eslint-grammar-core/src/media.spec.ts, codes: [FE_RAW_MEDIA_ELEMENT]}
+      - {path: packages/eslint-grammar/src/media.spec.ts, codes: [FE_RAW_MEDIA_ELEMENT]}
 
   - id: R445
     code: "FE_BRAND_NOT_ONE"
@@ -5895,15 +5895,15 @@ rules:
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_FOLD_SHAPE"]
     enforcers:
-      - {kind: eslint-grammar-core, id: fold-shape}
+      - {kind: eslint-grammar, id: fold-shape}
     docs: [contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest]
     templateNa: "A template folds nothing; the app decides what its page shows."
     proves:
-      - packages/eslint-grammar-common/src/fold-shape.spec.ts
+      - packages/eslint-grammar/src/fold-shape.spec.ts
     exemplifiedBy:
-      - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
+      - {path: packages/eslint-grammar/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
     witness:
-      - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
+      - {path: packages/eslint-grammar/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
 
   - id: R464
     code: "FE_FONT_LOAD"

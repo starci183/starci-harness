@@ -39,7 +39,7 @@ export function lintApp(t: TestContext, files: Readonly<Record<string, string>>)
   install('jose', { 'package.json': JSON.stringify({ name: 'jose', version: '1.0.0', types: 'index.d.ts' }), 'index.d.ts': 'export declare function jwtVerify(token: string, key: unknown, options: unknown): Promise<unknown>;\n' });
   install('eslint', { 'package.json': JSON.stringify({ name: 'eslint', version: '9.0.0', bin: { eslint: 'bin.js' } }), 'bin.js': '' });
   for (const [side, factory, rule] of SIDES) install(`@starci/eslint-canon-${side}`, { 'package.json': JSON.stringify({ name: `@starci/eslint-canon-${side}`, type: 'module', exports: './index.mjs' }), 'index.mjs': canon(side, factory, rule) });
-  install('@starci/eslint-grammar-core', { 'package.json': JSON.stringify({ name: '@starci/eslint-grammar-core', type: 'module', exports: './index.mjs' }), 'index.mjs': "export const coreGrammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n" });
+  install('@starci/eslint-grammar', { 'package.json': JSON.stringify({ name: '@starci/eslint-grammar', type: 'module', exports: './index.mjs' }), 'index.mjs': "export const grammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n" });
   return root;
 }
 

@@ -22,7 +22,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-import grammarCore, { recommended as grammarRecommended } from '../../eslint-grammar-core/dist/index.js';
+import grammarCore, { recommended as grammarRecommended } from '../../eslint-grammar/dist/index.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGES = path.join(HERE, '..', '..');

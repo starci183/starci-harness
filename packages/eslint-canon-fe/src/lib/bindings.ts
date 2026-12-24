@@ -1,10 +1,10 @@
 /** Canon value checks share the Grammar's scope and pattern readers. */
 import type { TSESTree } from "@typescript-eslint/utils"
-import { unwrap, variableOf } from "@starci/eslint-grammar-common/lib/bindings.mjs"
+import { unwrap, variableOf } from "@starci/eslint-grammar/lib/bindings.mjs"
 import { walk } from "./ast.ts"
 import type { AnyContext, Node } from "./rule.ts"
 
-export * from "@starci/eslint-grammar-common/lib/bindings.mjs"
+export * from "@starci/eslint-grammar/lib/bindings.mjs"
 
 /** An immutable local alias, excluding destructuring which selects only part of the initializer. */
 export const initializer = (context: AnyContext, node: TSESTree.Identifier): Node | null => {

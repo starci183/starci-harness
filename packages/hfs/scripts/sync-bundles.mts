@@ -15,9 +15,7 @@ import { fileURLToPath } from "node:url"
 export const bundlePackages = [
   "eslint-canon-be",
   "eslint-canon-fe",
-  "eslint-grammar-common",
-  "eslint-grammar-core",
-  "eslint-grammar-offset-pop",
+  "eslint-grammar",
 ] as const
 
 export const manifestName = "bundle.json"

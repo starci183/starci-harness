@@ -18,7 +18,7 @@ import { eslintPlugin } from "./eslint-boundary.ts"
 import { isHfsView } from "./hfs.ts"
 import { feParserOptions } from "./parser-options.ts"
 import type { Rules } from "./rule.ts"
-import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar-common/lib/config-scope.mjs"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar/lib/config-scope.mjs"
 
 export { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages }
 

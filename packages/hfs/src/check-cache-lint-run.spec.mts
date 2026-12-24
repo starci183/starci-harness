@@ -52,7 +52,7 @@ function fixture(context: TestContext, canon: { crossFileInputs: boolean } = { c
       `import { loadHfs, ${factory} } from '@starci/eslint-canon-${side}';`, 'const hfs = loadHfs(import.meta.url);', `export default [...${factory}({ hfs })];`,
     ].join('\n'));
   }
-  installedPackage(root, '@starci/eslint-grammar-core', "export const coreGrammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n");
+  installedPackage(root, '@starci/eslint-grammar', "export const grammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n");
   return { root, files };
 }
 

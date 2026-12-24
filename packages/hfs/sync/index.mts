@@ -657,7 +657,7 @@ function bootCheckModules(be: { apps?: readonly { name: string; boot?: unknown }
  * The root `eslint.config.mjs` of an app that has root workspace packages (packages/<name>): no side config
  * reaches `packages/`, so this managed file lints their source. The front-end canon and the selected Grammar family judge every `.tsx` file and the
  * slots the project declares `lint: "fe"` (ext/manifest.json packages), the back-end canon every other file, each over the package view of
- * the app root. An app without a root package has no such file; the family factory for packages is the family's `<name>GrammarPackagesConfig`.
+ * the app root. An app without a root package has no such file; the family factory for packages is the lint's `grammarPackagesConfig`.
  * It is laid out as the canon Prettier config prints it (`canonList`, `canonImport`), so the app's format check passes it as rendered.
  */
 function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefined): RenderedTarget[] {

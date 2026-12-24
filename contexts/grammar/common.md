@@ -131,12 +131,12 @@ holds paint, and a restyle edits one file. A class-name constant of the same fil
 
 ### Who judges what
 
-All of it is Common's lint, `@starci/eslint-grammar-common`, so it holds in every grammar: `starci-grammar/fragment-has-reason` (the `reason` is a non-empty string literal),
+All of it is the Grammar lint, `@starci/eslint-grammar`, so it holds in every grammar: `starci-grammar/fragment-has-reason` (the `reason` is a non-empty string literal),
 `starci-grammar/fragment-only-library` (motion and graph libraries are imported only for use inside a region), `starci-grammar/fragment-css-import`, the exemption (no other rule reports inside
 a region, nor an import whose every use is there) and the inventory of every use (`fragmentInventory`, a report and never a finding). The region detection those share (`isGrammarFragment`, the
-same-file helper and constant exemption, `fragmentContext`) is Common's too (`@starci/eslint-grammar-common/lib/fragment.mjs`); `@starci/eslint-canon-fe` imports it for its own laws that
+same-file helper and constant exemption, `fragmentContext`) is Common's too (`@starci/eslint-grammar/lib/fragment.mjs`); `@starci/eslint-canon-fe` imports it for its own laws that
 leave a region alone, because Common is the base and the canon its consumer. Which modules are the Grammar and which names it owns (the family registry:
-`@starci/eslint-grammar-common/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
+`@starci/eslint-grammar/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
 [ui/components/fragment](../ui/components/fragment.md).
 
 ## Idioms
@@ -214,9 +214,8 @@ A grammar file lists only the shapes it composes differently.
 
 ## Lint
 
-Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them; only the 16 hooks published in `src/common/theme-hooks.json` are optional app theme hooks (`npm run check:hooks`).
+Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them; the Grammar publishes no private theme hook.
 
-`@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
-grammar boundaries. They judge what Common owns, so they hold in every grammar and no grammar can turn one off or weaken it.
-`@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend it by selecting their family, and add a rule only for a decision that is that grammar's own paint
-(none does today: [core](core/README.md#lint), [offset-pop](offset-pop/README.md#lint)).
+`@starci/eslint-grammar` (`grammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
+grammar boundaries. It judges what Common owns, so it holds in every grammar, the family is the one `hfs.json` selects, and no grammar can turn a check off
+or weaken it.

@@ -58,7 +58,7 @@ law names the parameter instead of its value.
 ## Rules
 
 A rule is a law that a machine can decide; one that needs judgement is a pattern rule reviewed by an agent. Each
-entry names its enforcers by kind (`eslint-be`, `eslint-fe`, `eslint-grammar-core` (the kind of every `starci-grammar/` rule, whose package is `eslint-grammar-common`), `stylelint`, `machine`,
+entry names its enforcers by kind (`eslint-be`, `eslint-fe`, `eslint-grammar` (the kind of every `starci-grammar/` rule), `stylelint`, `machine`,
 `hfs`, `sonar`). A rule may name no enforcer: it is then held by review, and an enforcer marked `status: planned` is a note, not a debt. Every rule is an error: no baseline, allowlist or suppression exists for a product. The rules of the
 StarCi runtime repository itself are harness policy, not app knowledge, and are not in this catalog.
 

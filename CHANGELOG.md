@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Changed: the three Grammar lint packages are one, `@starci/eslint-grammar` (factories `grammarConfig` and `grammarPackagesConfig`; the family comes from the hfs view). No alias. App follow-up: the lines named in `packages/eslint-grammar/CHANGELOG.md` 0.64.18; the managed templates print the new ones.
+
 - Changed: `contexts/grammars/` and the vendor reference of `contexts/vendor/` are one folder, `contexts/grammar/`; the search scopes `grammars` and `vendor` are one scope, `grammar`. App follow-up: an app page that links `contexts/grammars/` or `contexts/vendor/` links `contexts/grammar/` when it takes this version.
 
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.

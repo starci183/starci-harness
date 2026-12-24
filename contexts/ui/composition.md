@@ -251,7 +251,7 @@ overlay. The object's own facts, copy and controls are its body, and its command
 section of content, a page's facts or a form with a page around it is no object and is never a card. Comparing a fact across
 peers is rows, a `Section kind="list"` or a table; recognising and opening a peer is a tile (`kind="tile"`), several of which
 stand in a `Grid kind="cards"`. Equal labelled cards that each repeat a heading are neither. A surface never stands inside
-another surface. Measure: lint `card-is-object` in `@starci/eslint-grammar-common` refuses a `body` card whose only content,
+another surface. Measure: lint `card-is-object` in `@starci/eslint-grammar` refuses a `body` card whose only content,
 through layout wrappers, is a collection, a form or a placeholder (a `DataTable`, a `Section kind="list"`, a `DescriptionList`,
 an `Accordion`, a `Form`, a `Fieldset` or fields, an `EmptyNotice`, a chart), and passes `measure="formCompact"` and, on the
 public site only, the request form that sends (a contact, sign-up or quote request: a `Form` holding a `Button type="submit"`), which

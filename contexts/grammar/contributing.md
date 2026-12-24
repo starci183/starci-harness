@@ -158,7 +158,7 @@ on the render. A one-file lint alone is not enough when the usual caller is a wr
 | Context it reads | beside the parent that provides it, exported from the same tier |
 | Stories | `packages/grammar/src/stories/<Name>.stories.tsx`, every state, both families, light and dark |
 | Role and laws | `contexts/grammar/contract.yaml` and `contract.md`; laws measure the component on its own stories and on the stories where it sits inside another component |
-| Lint for what a type cannot stop | `packages/eslint-grammar-common` (spec, `why`, doc page, R-number in `hfs/rules.yaml`) |
+| Lint for what a type cannot stop | `packages/eslint-grammar` (spec, `why`, doc page, R-number in `hfs/rules.yaml`) |
 | Choose row, only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 
 Example: the Stepper marker, done right.
@@ -219,7 +219,7 @@ All of it, in one change.
 |---|---|
 | Stories: every shape, loading, empty, error, long text | `packages/grammar/src/stories` |
 | Contract role: tier, slots, variants, states, laws with measures | `contexts/grammar/contract.yaml`, `contract.md` |
-| Lint for each way it can go wrong that a type cannot stop | `eslint-grammar-common` (a rule that holds in every grammar) or `eslint-canon-fe`, with a spec, a `why`, a doc page, an R-number in `hfs/rules.yaml` |
+| Lint for each way it can go wrong that a type cannot stop | `eslint-grammar` (a rule that holds in every grammar) or `eslint-canon-fe`, with a spec, a `why`, a doc page, an R-number in `hfs/rules.yaml` |
 | Vendor entry if it wraps HeroUI | `contexts/grammar/wrappers.yaml`, with the rule it applies or a reason for any override |
 | A Choose row only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 | Version and changelog | `packages/grammar`, CONTRIB-20 |
@@ -238,7 +238,7 @@ it. A minor moves the range, and with it the whole family. Which one a change is
   id removed or renamed, a `deprecated` or `forbidden` entry of [contract.yaml](contract.yaml) changed, and a Grammar fact
   `eslint-canon-fe` needs. A minor raises the canon pins' range in `@starci/hfs` (`knowledge/hfs/canon-pins.yaml` and
   [stack/pins.yaml](../stack/pins.yaml)), which releases hfs, the canons and the CLI with it.
-- **An hfs minor:** `eslint-grammar-common` peers `@starci/hfs` by a same-minor range, so every hfs minor cuts the family as a patch
+- **An hfs minor:** `eslint-grammar` peers `@starci/hfs` by a same-minor range, so every hfs minor cuts the family as a patch
   whose peer range names the new hfs line, in the commit that raises hfs ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). A
   Grammar change cut on a branch of an older hfs minor serves that line only; the newer line takes its own patch with the change merged
   (`starci npm publish-local` warns `PUBLISH_LOCAL_PEER_LINE` on the first and refuses `PUBLISH_LOCAL_PEER_ORPHAN` on an hfs no Grammar

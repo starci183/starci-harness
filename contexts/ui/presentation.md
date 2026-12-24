@@ -277,10 +277,10 @@ with no change to its JSX structure. Size text with `role`, not `Text size`.
 Vietnamese diacritics want a line height of at least 1.33 times the size. Every role meets it except `title.page`: 28 / 22 is
 1.27. The owner's numbers stand, and this is the one recorded conflict. The 12 / 16 roles sit exactly at 1.33.
 
-App source states no type size of its own. `starci-grammar/no-raw-type-size` (`@starci/eslint-grammar-common`, finding
+App source states no type size of its own. `starci-grammar/no-raw-type-size` (`@starci/eslint-grammar`, finding
 `FE_RAW_TYPE_SIZE`) reports a Tailwind text-size utility (`text-xs` through `text-2xl` and larger, and arbitrary lengths such
 as `text-[13px]`), a `fontSize` and a CSS `font-size` in a string. It is a warning for now, in the family's counting cohort.
-**To make it blocking** after both apps migrate, delete its entry from `COUNTING` in `packages/eslint-grammar-common/src/index.ts`
+**To make it blocking** after both apps migrate, delete its entry from `COUNTING` in `packages/eslint-grammar/src/index.ts`
 (a Grammar family minor). App stylesheets already refuse a `font-size` that is not a token (`starci/token-only`), and they
 refuse the Grammar's private type tokens (`starci/no-grammar-private-token`). Measure: `check:type`, and the laws
 `DNA-COMMON-SECTION-TITLE-SIZE`, `DNA-COMMON-TYPE-ROW-TITLE`, `DNA-COMMON-TYPE-FIELD-LABEL` and `DNA-COMMON-TYPE-STAT`.

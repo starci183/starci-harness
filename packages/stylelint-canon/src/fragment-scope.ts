@@ -16,13 +16,13 @@
  * - no `@layer` at-rule in any app stylesheet (`*.fragment.css`, `globals.css`, etc.) may name a Grammar-owned cascade layer (`starci-*` or `grammar-*`).
  */
 import type { Rule } from "postcss"
-import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES } from "@starci/eslint-grammar-common/families"
+import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES } from "@starci/eslint-grammar/families"
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf, regionNameOf } from "./lib/scope.ts"
 
 /** A kebab word: lowercase letters and digits joined by single hyphens. */
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
-/** The Grammar's stamps (the registry of `@starci/eslint-grammar-common/families`) and the document-wide selectors a region never targets. */
+/** The Grammar's stamps (the registry of `@starci/eslint-grammar/families`) and the document-wide selectors a region never targets. */
 const STAMP = new RegExp(String.raw`\[\s*(?:${GRAMMAR_STAMP_ATTRIBUTES.join("|")})\b`, "i")
 const DOCUMENT = /(?::root\b|(?<![\w\\.#-])(?:html|body)(?![\w-]))/i
 /** A class the Grammar owns (`starci-core-*`, `starci-step-*`, `grammar-*`, `offset-pop-*`): a region never selects one, so it cannot restyle a Grammar component. No exception is listed here. */

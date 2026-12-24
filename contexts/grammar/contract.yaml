@@ -44,7 +44,7 @@ tokens:
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
   motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size, --grammar-loop-bento-track, --grammar-bento-track-view]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
-  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); theme hooks such as --starci-core-quote-edge and --starci-core-surface-label-padding also tune geometry, and --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
+  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
            --grammar-radius-overlay, --grammar-radius-chip]   # the six corner roles of Common's ramps.css; every component corner is one of them
   elevation: [shadow-surface]
@@ -99,9 +99,8 @@ sizes:
 
 lint:
   required: true                                  # a grammar with no factory fails closed
-  package: "@starci/eslint-grammar-<id>"
-  factory: "<id>GrammarConfig"
-  extends: "@starci/eslint-grammar-common"        # Common API checks every grammar inherits
+  package: "@starci/eslint-grammar"
+  factory: "grammarConfig"                        # one factory; the family is the one hfs.json selects
 
 doc: contexts/grammar/<id>.md                   # how the grammar fills each role below
 
@@ -794,7 +793,7 @@ roles:
   - id: page
     ui: ui/components/page-header.md
     renderers: [Page]
-    slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2: compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted; subTabs a deprecated alias of tabs[1]), toolbar: a ReactNode on the same tier when there is no row 2); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
+    slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2: compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted), toolbar: a ReactNode on the same tier when there is no row 2); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
     variants:
       fill: { values: [viewport, container], default: viewport, chosenBy: "app: viewport for a route page; container for a page standing in a bounded frame (a demo window, a framed preview), which fills its parent, sets the compact page inset (--grammar-inset-open, 1.5rem), and never reads the window", applies: "Page chrome bleed and panes" }
       chrome: { values: [standard, bleed, panes, document], chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes; document for a long scrolling site page) }

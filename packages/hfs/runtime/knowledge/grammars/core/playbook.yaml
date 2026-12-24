@@ -268,7 +268,7 @@ shapes:
           by presentation.groupIdentity.
     notes: |
       FE-RULE-OWNERSHIP in knowledge/patterns/fe/index.yaml separates universal app-shell semantics
-      from these family APIs, values, shapes and effects. @starci/eslint-grammar-common owns their
+      from these family APIs, values, shapes and effects. @starci/eslint-grammar owns their
       code checks. Inspect installed Grammar exports and the running shell when proving the recipe.
 
 readingSteps:

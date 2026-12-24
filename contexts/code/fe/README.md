@@ -20,7 +20,7 @@ Every requirement and its check is placed by four questions, asked in order:
 2. Is it one grammar's visual choice (a value, token, shape, effect)? That grammar owns it in code, explained in
    [grammars](../../grammar/README.md).
 3. Is it about calling the grammar's components (names, props, variants, sizes)? The grammar lint package owns the
-   check: `@starci/eslint-grammar-common` for what holds in every grammar, `@starci/eslint-grammar-<family>` for a family's own.
+   check: `@starci/eslint-grammar` for the Grammar API of every family.
 4. Is it checkable on any code whatever the grammar? The universal canon `@starci/eslint-canon-fe` owns the check;
    it names no grammar component, prop, variant or size.
 

@@ -240,10 +240,10 @@ concerns:
     why: the canon configuration; a missing rule is added to the canon, never locally.
   - id: grammar-lint
     tier: core
-    packages: ['@starci/eslint-grammar-common', '@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop']
+    packages: ['@starci/eslint-grammar']
     home: [fe.tool-config]
     forbids: []
-    why: the selected grammar's API lint beside the universal canon (grammar/contract.yaml names the package per grammar).
+    why: the selected grammar's API lint beside the universal canon (grammar/contract.yaml names the package).
   - id: framework-support
     tier: opt
     packages: [server-only, rxjs]

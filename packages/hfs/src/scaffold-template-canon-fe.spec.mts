@@ -34,8 +34,8 @@ const TYPE_GRAPH_RULES = new Set(['@typescript-eslint/no-unsafe-assignment', '@t
  * this package's typecheck, against this package's own vendor types.
  */
 type GrammarFactory = (input: { readonly hfs: unknown }) => Linter.Config[];
-const coreGrammarConfig = async (): Promise<GrammarFactory> =>
-  ((await import(pathToFileURL(path.resolve(import.meta.dirname, '..', '..', 'eslint-grammar-core', 'src', 'index.ts')).href)) as { coreGrammarConfig: GrammarFactory }).coreGrammarConfig;
+const grammarConfig = async (): Promise<GrammarFactory> =>
+  ((await import(pathToFileURL(path.resolve(import.meta.dirname, '..', '..', 'eslint-grammar', 'src', 'index.ts')).href)) as { grammarConfig: GrammarFactory }).grammarConfig;
 
 /** The canon's flat config as the rendered fe/eslint.config.mjs builds it, all of it but TYPE_GRAPH_RULES. */
 const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((block) => (block.rules === undefined ? block : {
@@ -50,7 +50,7 @@ test(`every fe file the scaffold writes passes the starci-fe canon`, { timeout: 
   // The rendered fe/eslint.config.mjs composes the canon AND the selected family's Grammar lint (the starter selects core): a template the
   // family refuses (a Page header with no breadcrumbs, a Form inside a Section) is as red in a new app as a canon finding.
   assert.equal(hfs.grammar, 'core');
-  const config = shippedCanon([...starciFeConfig({ hfs }), ...(await coreGrammarConfig())({ hfs })]);
+  const config = shippedCanon([...starciFeConfig({ hfs }), ...(await grammarConfig())({ hfs })]);
   assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-grammar/page-breadcrumbs')), 'the Grammar family rules are on');
   assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-fe/base-props-atom')), 'the canon rules are on');
   assert.ok(config.some((block) => Object.keys(block.rules ?? {}).some((id) => id.startsWith('@typescript-eslint/'))), 'the borrowed rules are on');
