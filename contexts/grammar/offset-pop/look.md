@@ -342,7 +342,7 @@ With a `tone` or `isHighlight` on `body` or `spotlight`, its outline stays ink a
 
 | When | Then |
 | --- | --- |
-| broken, `danger` | torn |
+| broken, `danger`; `isHighlight` with any `tone` but `warning` | torn |
 | waiting for the reader, `warning` | striped |
 | a remark, another `tone` | plain, in its tone |
 
