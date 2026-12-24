@@ -105,9 +105,9 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
-            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
-            master-plan.ts, push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
+            add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts,
+            desktop.ts, emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, input-bounds.ts,
+            push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
             skew.ts, slot.ts, stack.ts, stacks.ts, ui-audit.ts, world.ts
           ]
       - path: cli/src/core/check/
@@ -127,7 +127,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            defaults.ts, get.ts, host-settings.ts, init.ts, list.ts, ops.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
+            defaults.ts, host-settings.ts, init.ts, ops.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
             secret-env.ts, set.ts, settings.test.ts, settings.ts
           ]
       - path: cli/src/core/connect/
@@ -232,8 +232,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, load.ts, machine.ts, runners.ts, status.ts, uninstall.ts,
-            up.ts
+            backup.ts, catalog.ts, config.ts, doctor.ts, down.ts, guard.ts, install.ts, machine.ts, runners.ts, uninstall.ts, up.ts
           ]
       - path: cli/src/core/hotfix/
         until: "2027-01-31"
@@ -287,7 +286,7 @@ slots:
         files:
           [
             batch-plan.test.ts, batch-plan.ts, batch.test.ts, batch.ts, ci-watch.ts, gate-merge.test.ts, gate.ts, hooks.ts, into.ts,
-            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, status.ts, version-gate.test.ts,
+            land-direct.test.ts, land-direct.ts, prune-installs.ts, raise-pins.test.ts, raise-pins.ts, remove.ts, version-gate.test.ts,
             version-gate.ts
           ]
       - path: cli/src/core/ops/
@@ -312,7 +311,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            a08-enforcement.test.ts, dna.test.ts, dna.ts, master-plan.ts, rule-book.ts
+            a08-enforcement.test.ts, dna.test.ts, dna.ts, rule-book.ts
           ]
       - path: cli/src/core/release/
         until: "2027-01-31"
@@ -341,8 +340,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
-            host-holders.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
+            backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts,
+            host-drift.test.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
             host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/slot/
@@ -351,7 +350,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            holder.ts, kill.ts, list.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
+            holder.ts, kill.ts, prune.ts, release.ts, run.test.ts, run.ts, take.ts
           ]
       - path: cli/src/core/state/
         until: "2027-01-31"

@@ -6,7 +6,7 @@ import { waited } from "../output.js"
 /**
  * The booking of a server that runs under a heavy slot (`slot run shoot -- npx next dev`): a server does not end, so the estimate it was admitted with
  * would be held for as long as it runs, however little it takes. Once it is up it books what its process tree takes now, with a margin, read again and
- * again: less when it is idle, more when it grows. The same reading says when it last did any work, so `host load` can name a server nobody uses.
+ * again: less when it is idle, more when it grows. The same reading says when it last did any work, so a server nobody uses can be named.
  */
 
 /** How a server is followed (`server` of .config/heavy.yaml). */
@@ -17,7 +17,7 @@ export interface ServerRules {
     readonly measureSeconds: number
     /** The margin over the measured tree. */
     readonly margin: number
-    /** How long without work before `host load` calls it idle. */
+    /** How long without work before it is called idle. */
     readonly idleMinutes: number
     /** Under this CPU use, in percent of one core over one measurement, it did no work: file watchers and timers never stop. */
     readonly idleCpuPercent: number

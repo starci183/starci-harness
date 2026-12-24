@@ -62,7 +62,7 @@ an acknowledged plan still prints `FINDING (reindex acknowledged)`: every app th
 
 ### Capacity
 
-`service up` measures the box before it changes anything, from the same sources `vps list` reads: `/proc/meminfo` (MemTotal, MemAvailable),
+`service up` measures the box before it changes anything, from these sources: `/proc/meminfo` (MemTotal, MemAvailable),
 the CPUs Docker sees, and the free disk of Docker's root (on the local swarm, the Docker VM, read through a throwaway container of the
 gate's image with no network). It adds the limits and CPU reservations of the other shared stacks that run (every other catalog service
 whose stack exists, and the monitoring stack with its components), and refuses `VPS_SERVICE_CAPACITY`, naming every number, when:

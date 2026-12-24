@@ -255,7 +255,7 @@ const findingsOf = (services: readonly ServiceState[]): string[] =>
         ...(service.drift.length === 0 ? [] : [`${service.id}: image drift${service.state === "adopted" ? " (adopted: reported only)" : ""}: ${service.drift.join("; ")}`]),
     ])
 
-/** What `host status --host` reports. */
+/** What `machineStatus` reports of one machine. */
 export interface MachineStatus {
     readonly machine: string
     readonly site: "local" | "remote"

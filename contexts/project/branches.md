@@ -65,7 +65,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    and runs the verb again. A red re-check refuses `LANE_LAND_RED`, both landing nothing. A push dev refused because it moved meanwhile (a push that
    holds no dev lock of this machine, such as CI's back-merge of the harness) goes round again: the newest `origin/dev` merged, re-checked, squashed
    and pushed, `LAND_PUSH_TRIES` (3) pushes at most; a push refused while dev did not move, or after the last try, refuses `LANE_LAND_PUSH` and lands nothing.
-5. The lane's status (`<lanes>/_land-status/<lane>.json`, `starci lane status`) reads `landed` with `sha`, the dev commit, and `migrations`, the
+5. The lane's status (`<lanes>/_land-status/<lane>.json`, read it) says `landed` with `sha`, the dev commit, and `migrations`, the
    files under `db/migrations/` it added, applied by the dev sync. The landing then marks the app's dev checkout (`devSync.repos` of
    `.config/settings.yaml`) for its debounced sync ([cicd.md](cicd.md) "The debounced dev sync"); a repository with sync turned off
    says so in the verb's output.
@@ -96,7 +96,7 @@ The owner's words are quoted in [authority/lanes.md](../authority/lanes.md) "Lan
    fast-forwards `dev` to `origin/<branch>`, or, when `dev` holds commits the branch lacks (a hotfix, a back-merge), makes ONE merge commit of the two
    (`git merge-tree`, no checkout moved; a conflict refuses `DEV_PROMOTE_CONFLICT` with its files and pushes nothing); never forced. An app's push is
    `app push` from a worktree at the pushed commit (installed and prepared as a lane is, removed after), so the hook judges the tree `dev` receives. Then the
-   dev sync is marked once. Without `--execute` it prints the lanes (`Landed-lane:` trailers) that would arrive on `dev`, as `starci lane status` lists the
+   dev sync is marked once. Without `--execute` it prints the lanes (`Landed-lane:` trailers) that would arrive on `dev`, as `git log origin/dev..origin/<into>` lists the
    lanes on the branch that are not on `dev` yet.
 
 **Enforced by** `starci lane gate --land` with `--into` or `landInto` (`cli/src/core/lane/land-direct.ts`, proven by `land-direct.test.ts`: the landing on

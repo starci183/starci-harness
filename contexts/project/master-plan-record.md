@@ -36,7 +36,7 @@ The app check judges the file (R449): a file that is not this shape, repeats a r
 installed catalog does not hold is `HFS_MASTER_PLAN_INVALID`, an error; an app that tracks none yet is the warning
 `HFS_MASTER_PLAN_MISSING`, never blocking. The check reads the shape and the ids, never whether a decision is right, which is
 held by review. Known gap: a check preset named in `enforcedBy` is not resolved by the app check, which has no harness checkout;
-`starci app master-plan` (PROJECT-MASTER-PLAN-3) resolves it.
+review resolves it (PROJECT-MASTER-PLAN-3).
 
 Why: a decision kept only in chat or in a person's head is rebuilt differently by every agent; nine fixed layers make the same
 questions answered in the same place, and a rule as data can be handed to the task it binds and matched to the gate that holds it.
@@ -48,9 +48,9 @@ business and domains for documentation, and all nine layers for review.
 If a change contradicts the plan, stop and ask the owner. Name the rule or decision, explain the conflict and propose the
 plan change. The owner changes the plan first. Reviewers check compliance.
 
-## PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds
+## PROJECT-MASTER-PLAN-3 What enforces each rule is read from the plan and the rule catalog
 
-`starci app master-plan` (`--json` for machines) lists every rule of the plan with its status:
+The names in a rule's `enforcedBy`, read against the rule catalog of the app's installed @starci/hfs, give its status:
 
 | status | means |
 |---|---|
@@ -59,7 +59,7 @@ plan change. The owner changes the plan first. Reviewers check compliance.
 | `planned` | it names an hfs rule whose enforcers are all still owed (`status: planned`) |
 | `review` | only a reviewer holds it |
 | `unenforced` | it names nothing |
-| `unknown` | a name resolves to no hfs rule and no check preset; the verb exits 1 |
+| `unknown` | a name resolves to no hfs rule and no check preset |
 
 A rule is mapped to an hfs rule only where that rule truly judges it, or a named part of it, and a part no machine reads is
 written as `review` beside it (`partial`), so `enforced` never reads as more than the gate holds. A rule that stays `review` or `unenforced`

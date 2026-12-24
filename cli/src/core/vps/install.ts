@@ -5,8 +5,6 @@ import { loadBuildkit } from "../infra/buildkit.js"
 import { componentCommands, componentOf, readScanFacts, scanScript } from "../infra/install.js"
 import type { ComponentCommand, ScanFacts } from "../infra/install.js"
 import { edgeAddressOf } from "../infra/policy.js"
-import { readPlacement } from "../infra/placement-files.js"
-import { resolveVpsAddons } from "../infra/spec.js"
 import { ownerStore } from "../infra/sealed.js"
 import { loadHostRoles } from "../services/host-roles.js"
 import { readMachines } from "../services/machines.js"
@@ -77,46 +75,6 @@ export const vpsInstallVerb = defineVerb({
         }
         if (!flags.execute && waits) lines.push("  the dry runs after the settings.yaml change print once it is written (--execute)")
         return { data: { component, commands, outcomes, execute: flags.execute }, message: lines.join("\n") }
-    },
-})
-
-/** One verify probe: the URL's answer after redirects, 200 or the reason it is not. */
-interface VerifyOutcome {
-    readonly url: string
-    readonly status: number | null
-    readonly ok: boolean
-    readonly detail: string
-}
-
-const verifyUrl = async (url: string): Promise<VerifyOutcome> => {
-    try {
-        const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000) })
-        await response.body?.cancel()
-        return { url, status: response.status, ok: response.status === 200, detail: response.url === new URL(url).href ? "" : `via ${response.url}` }
-    } catch (error: unknown) {
-        return { url, status: null, ok: false, detail: error instanceof Error ? error.message : String(error) }
-    }
-}
-
-export const vpsVerifyVerb = defineVerb({
-    path: ["vps", "verify"],
-    summary: "validate .config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
-    effect: "read",
-    judges: true,
-    roles: READERS,
-    schema: "starci/vps-verify",
-    flags: { id: SERVER_ID },
-    run: async (_context, flags): Promise<VerbResult<VpsData>> => {
-        const local = readPlacement(flags.id)
-        const { stacks } = resolveVpsAddons(local)
-        const verify = await Promise.all(local.verify.map(verifyUrl))
-        const red = verify.some((outcome) => !outcome.ok)
-        const lines = [
-            `vps verify ${flags.id}: .config/vps/${flags.id}.yaml valid, ${String(stacks.length)} enabled addons`,
-            ...verify.map((outcome) => `  ${outcome.ok ? "ok" : "FAIL"} ${outcome.url} ${String(outcome.status ?? "no answer")}`),
-            verify.length === 0 ? "  no URL probes declared; configuration only" : "  HTTPS probes only; deployment state not checked",
-        ]
-        return { data: { server: flags.id, stacks, verify }, message: lines.join("\n"), exitCode: red ? 1 : 0 }
     },
 })
 

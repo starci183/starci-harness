@@ -4,9 +4,8 @@ import { loadPolicy } from "../config/policy.js"
 import type { CiGatedAction } from "../config/policy.js"
 import { asRefusal, Refusal } from "../../shared/errors.js"
 import { runTool } from "../../shared/exec.js"
-import { gitCommonDir, resolveSha } from "../../shared/git.js"
+import { gitCommonDir } from "../../shared/git.js"
 import { formatTable } from "../../shared/output.js"
-import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { findCiRun, ghReader, requireCiRun, requiredJobsAt } from "./ci-evidence.js"
 import type { CiRunEvidence, GithubReader, RequiredJobs } from "./ci-evidence.js"
@@ -183,27 +182,3 @@ export const requireCiRunGreen = async (root: string, sha: string, ciRun: string
  */
 export const findCiRunGreen = async (root: string, sha: string, deps: CiRunDeps = {}): Promise<CiRunEvidence> =>
     findCiRun(deps.read ?? ghReader(root), sha, deps.standard ?? (await requiredJobsAt(root, sha)))
-
-/**
- * `starci check ci`: the GitHub Actions verdict of one pushed commit (green, red, pending, cancelled, none or unreadable) with its
- * runs (the `ci` runs and the `publish` runs that publish it), the critic after a light push; it exits 0 only when that verdict is
- * green, so a contract waits on it for CI (preset ci-green).
- */
-export const checkCiVerb = defineVerb({
-    path: ["check", "ci"],
-    summary: "read the GitHub Actions verdict of a commit (green, red, pending, cancelled, none or unreadable) and its runs, publish runs included; exit 0 only on green",
-    effect: "read",
-    judges: true,
-    roles: EVERYONE,
-    schema: "starci/check-ci",
-    flags: {
-        sha: { kind: "string", summary: "the commit to judge (default: the commit of --ref)" },
-        ref: { kind: "string", summary: "the ref whose commit is judged when no --sha is given (default HEAD)" },
-    },
-    run: async (context, flags) => {
-        const sha = flags.sha ?? (await resolveSha(context.cwd, flags.ref ?? "HEAD"))
-        const reading = await readCi(context.cwd, sha)
-        const message = reading.verdict === "unreadable" ? `${sha.slice(0, 9)}: unreadable\n${reading.detail}` : reading.detail
-        return { data: reading, message, exitCode: reading.verdict === "green" ? 0 : 1 }
-    },
-})

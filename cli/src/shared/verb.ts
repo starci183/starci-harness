@@ -110,5 +110,5 @@ export const EVERYONE: readonly Role[] = ["owner", "release", "coordinator", "le
 /** The roles that may run a local-write verb open to all: everyone but debug. */
 export const WRITERS: readonly Role[] = EVERYONE.filter((role) => role !== "debug")
 
-/** The command spelling of a verb, e.g. `check ci`. */
+/** The command spelling of a verb, e.g. `check secrets`. */
 export const spellingOf = (verb: AnyVerb): string => verb.path.join(" ")

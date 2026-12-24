@@ -137,7 +137,7 @@ export const readCandidates = async (main: string, dir: string, into: string): P
     return found
 }
 
-/** The message of a lane's merge commit on a batch branch: the lane, the batch, its branch and sha, and its Landed-lane trailer (lane status and the CI watch read it). Pure. */
+/** The message of a lane's merge commit on a batch branch: the lane, the batch, its branch and sha, and its Landed-lane trailer (the CI watch reads it). Pure. */
 export const batchMergeMessage = (stamp: string, batch: string, lane: { readonly lane: string; readonly branch: string; readonly sha: string }, into: string): string =>
     [`land lane ${lane.lane} onto ${into} in ${batch} (${stamp})`, "", `- ${lane.lane} (${lane.branch} ${lane.sha})`, "", `${LANDED_TRAILER}: ${lane.lane} ${lane.sha}`].join("\n")
 

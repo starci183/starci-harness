@@ -43,7 +43,6 @@ const LIGHT: Readonly<Record<string, string>> = {
     "shared/process-start.ts shell": "asks the OS when a process started",
     "shared/process-table.ts shell": "asks the OS for the process table",
     "shared/heavy/host.ts commitShell()": "asks the OS for the free commit; the pool itself waits for it",
-    "core/host/load.ts typeperf": "reads one performance counter",
     "core/worktree/reap.ts taskkill": "ends processes",
     "core/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
     "core/vps/monitor.ts bash": "a shell of the machine it watches, over ssh",

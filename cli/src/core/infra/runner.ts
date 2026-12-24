@@ -572,7 +572,7 @@ export interface RunnerObservation {
     readonly runners: readonly ObservedRunner[]
 }
 
-/** The read-only lines `host status|up|doctor` add to a server's observation: the user's rootless Docker and each runner folder with its unit's state. */
+/** The read-only lines `host up|doctor` add to a server's observation: the user's rootless Docker and each runner folder with its unit's state. */
 export const runnerObserveScript = (policy: VpsPolicy): string =>
     `if id -u ${shellQuote(policy.runner.user)} >/dev/null 2>&1; then
 ${userPrelude(policy.runner).trim()}

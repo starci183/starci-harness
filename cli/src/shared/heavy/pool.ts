@@ -559,7 +559,7 @@ export const release = (id: string): void => {
     withPool((db) => db.prepare("DELETE FROM heavy_slots WHERE id = ?").run(id))
 }
 
-/** Records the command itself on the row, so `slot list` shows it and `slot kill` reaches it. */
+/** Records the command itself on the row, so `slot kill` reaches it. */
 export const recordChild = (id: string, pid: number): void => {
     withPool((db) => db.prepare("UPDATE heavy_slots SET child_pid = ?, child_start = ? WHERE id = ?").run(pid, now(), id))
 }
@@ -636,7 +636,7 @@ export const killHeavySlot = (
         const found = db.prepare("SELECT * FROM heavy_slots WHERE id = ?").get(id)
         return found === undefined ? undefined : slotOf(rules, found, 0, 1)
     })
-    if (row === undefined) throw new Refusal("HEAVY_SLOT_UNKNOWN", `no heavy slot ${id} in the host store (starci slot list heavy)`)
+    if (row === undefined) throw new Refusal("HEAVY_SLOT_UNKNOWN", `no heavy slot ${id} in the host store`)
     const childPid = row.childPid
     const child = childPid !== null && alive(childPid)
     const target = child ? childPid : row.pid

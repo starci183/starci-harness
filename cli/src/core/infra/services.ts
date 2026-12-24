@@ -409,7 +409,7 @@ export interface Measured {
 }
 
 /**
- * The read-only capacity probe: the memory, CPUs and free disk the box has, the same sources `vps list` reads (/proc/meminfo, nproc, df), and the
+ * The read-only capacity probe: the memory, CPUs and free disk the box has, the same sources the health probe reads (/proc/meminfo, nproc, df), and the
  * stacks and volumes that exist. On a server it reads the host; on the local swarm (Docker Desktop) the host is the Docker VM, read through a
  * throwaway container of `image` with no network.
  */

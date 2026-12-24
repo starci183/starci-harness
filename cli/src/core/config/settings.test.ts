@@ -5,7 +5,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
-import { getSetting, listSettings, setSetting } from "./settings.js"
+import { setSetting } from "./settings.js"
 import { readHeavyRules } from "./runtime-config.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { locateOps } from "./ops.js"
@@ -24,20 +24,14 @@ void test("config reads shipped settings, writes sparse private overrides and re
         assert.equal(initial.workload.eslint?.perFileMb, 0.75)
         assert.equal(loadSlotRules().kinds.gate?.count, 3)
         assert.ok(!existsSync(join(root, ".config")))
-        assert.equal(getSetting("heavy.pageLimitMb", ops).value, 0)
-        assert.equal(getSetting("heavy.pageLimitMb", ops).source, "core")
         const written = setSetting("heavy.pageLimitMb", 2, ops)
         assert.ok(written.file.startsWith(root))
         assert.equal(readFileSync(written.file, "utf8").trim(), "pageLimitMb: 2")
         assert.throws(() => setSetting("heavy.pageLimitMb", -1, ops), /refused/u)
         assert.equal(readHeavyRules().pageLimitMb, 2)
-        assert.equal(getSetting("heavy.pageLimitMb", ops).value, 2)
-        assert.equal(getSetting("heavy.pageLimitMb", ops).source, "override")
-        assert.equal(getSetting("heavy.commitFloorMb", ops).source, "core")
         setSetting("heavy.smoke.maxSeconds", 60, ops)
         assert.deepEqual(readHeavyRules().smoke, { ...initial.smoke, maxSeconds: 60 }, "a private field keeps the rest of its block")
         assert.throws(() => setSetting("heavy.smoke.kinds", ["install"], ops), /refused/u, "a stopped install leaves work behind")
-        assert.ok(listSettings(["slots", "heavy"], ops).some((row) => row.key === "heavy.workload.tsc.perFileMb"))
         // The word the first heavy.yaml is most likely to be written with by hand: the old name of the limit.
         writeFileSync(written.file, "memoryLimitMb: 2")
         assert.throws(() => readHeavyRules(), /heavy\.yaml/u)

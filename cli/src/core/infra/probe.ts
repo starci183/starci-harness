@@ -3,7 +3,7 @@ import type { ManagedServer, VpsPins, VpsPolicy } from "./policy.js"
 import { cleanScript, edgeBindScript, edgeListScript, openPorts, traefikServes } from "./plan.js"
 
 /**
- * The read-only probes of `vps list` (health) and `vps doctor` (settings): one script each that prints `key=value` lines, and the
+ * The read-only probes of a server's health and of `vps doctor` (settings): one script each that prints `key=value` lines, and the
  * pure readers that judge them. A probe changes nothing on the server and prints no secret.
  */
 
@@ -41,7 +41,7 @@ if [ "$S" = active ]; then
   echo "swarm.services=$(docker service ls -q 2>/dev/null | wc -l)"
 fi`.trim()
 
-/** One server's health, as `vps list` and the UI show it. */
+/** One server's health, as the UI shows it. */
 export interface VpsHealth {
     readonly reachable: boolean
     readonly error: string | null

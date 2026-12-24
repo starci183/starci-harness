@@ -10,10 +10,7 @@ exceptions:
     commands:
       - audit cycle
       - audit run
-      - audit status
-      - config get
       - config init
-      - config list
       - config set
       - connect telegram
       - data standard
@@ -24,12 +21,9 @@ exceptions:
       - gallery shoot
       - hotfix abort
       - hotfix land
-      - hotfix status
       - ops reap
       - shape review
-      - shape status
       - slot kill
-      - slot list
       - slot prune
       - slot release
       - slot run
@@ -42,23 +36,10 @@ exceptions:
   - rule: HARNESS-CLI-6
     why: only reads; removed when cli/src/core moves, its answer read from the file, git, gh, docker or the state database
     commands:
-      - app info
-      - app master-plan
-      - audit status
-      - config get
-      - config list
-      - host load
       - host plan
-      - host status
-      - hotfix status
-      - lane status
-      - shape status
-      - slot list
-      - vps list
-      - vps show
   - rule: HARNESS-CLI-6
     why: only reads, but who still calls it decides whether it goes
-    commands: [app artifact, app slot, lane into, release affected, vps scan, vps schema]
+    commands: [app artifact, app slot, lane into, release affected, vps scan]
   - rule: HARNESS-CLI-10
     why: >-
       brings a dev checkout to origin/dev with git, installs and builds, and converts no code; becomes lane pull and lane pull-runner when it moves into lane. Without a local

@@ -71,7 +71,7 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
     const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }
     const judgedSuffix = judged === undefined ? "" : `
 ${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
-    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: starci check ci --sha ${head}${judgedSuffix}` }
+    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: gh run list --commit ${head}${judgedSuffix}` }
 }
 
 /** `starci release push`: the light gate before main is pushed (CONTRIB-18): on the branch, clean, fast-forward, no secret; then git push with hooks. */

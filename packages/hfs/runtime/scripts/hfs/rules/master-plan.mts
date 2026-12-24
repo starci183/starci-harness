@@ -5,7 +5,7 @@
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
 //   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule id
 //                            (`R<n>`) the rule catalog does not hold. A check preset name or `review` is not resolved here: the presets
-//                            are the harness's (ops/checks.yaml), and `starci app master-plan` reports each rule's enforcement against them.
+//                            are the harness's (ops/checks.yaml).
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';

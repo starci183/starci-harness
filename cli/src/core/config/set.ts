@@ -12,7 +12,7 @@ export const configSetVerb = defineVerb({
     roles: ["owner", "debug"],
     schema: "starci/config-set",
     flags: {
-        key: { kind: "string", summary: "the dotted key, as config list prints it", required: true, positional: true },
+        key: { kind: "string", summary: "the dotted key: the settings file of ops/, then the path in it", required: true, positional: true },
         value: { kind: "string", summary: "the new value: JSON when it parses (6, true, null, [\"a\"], \"6\" for a string), else the text", required: true, positional: true },
     },
     run: (_context, flags) => {

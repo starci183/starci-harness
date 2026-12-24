@@ -13,7 +13,7 @@ runtime:
   # packages/grammar keeps the ESLint and Stylelint configs that refuse a literal, and its
   # `npm test` runs them in CI (contexts/authority/packages.md "Grammar edits are content only").
   compilerLint: []
-# Actions that refuse CI_NOT_GREEN unless `starci check ci` of their commit is green, or, when the caller passes --urgent,
+# Actions that refuse CI_NOT_GREEN unless the CI of their commit is green, or, when the caller passes --urgent,
 # unless the commit carries the pushed URGENT record of `starci app release push --urgent` (an urgent deploy needs no CI;
 # its full gate runs later as `app check --release --backfill <tag>`, and
 # the deploy's safety floor is never skipped). release.publish is not listed: on the harness CI's own publish jobs run it once each

@@ -3,7 +3,7 @@
 The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its
 health, opens its doors under the owner's domain and hands each project the narrow deploy access it needs. The policy is
 [ops/vps.yaml](../../ops/vps.yaml); the verbs are `starci vps` (`cli/src/core/infra/`, `cli/src/core/vps/`); the harness app's
-"Máy chủ VPS" page (`#/vps`) reads the same rows as `starci vps list --json`.
+"Máy chủ VPS" page (`#/vps`) reads the same fleet rows.
 
 ## Machines and roles
 
@@ -16,7 +16,7 @@ starci vps add box-2 --host <addr> --user <user> --ssh-key <path> --roles app-ho
 starci vps set sv-hk-1 --roles +ci                                   # one more role: the CI stack
 starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
 starci vps set sv-hk-1 --setting ci.gh-runners.repos=<owner>/<name>  # a service's own setting (ops/host-roles.yaml `settings`)
-starci host status --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
+starci host doctor --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
 starci host up --host sv-hk-1 --execute  # deploys only what is missing, each with its rollback; adopts traefik and portainer
 starci host doctor --host sv-hk-1        # one real call per service, the embed parity across machines
 ```
@@ -97,7 +97,7 @@ addons:
   manager: {on: ops, use: rancher, limits: {cpus: 2, memoryGiB: 3}}
 ```
 
-`starci vps schema` prints the structural schema. `starci vps import <id> --from <config-directory>` previews importing
+`starci vps import <id> --from <config-directory>` previews importing
 `vps/<id>.yaml`; `--execute` writes the validated declaration once. Missing or invalid declarations are errors. Initialize the private directory with `starci config init --execute`.
 
 Use `starci vps plan <id> --app <checkout> --app <checkout>` offline before installation. The planner validates addon targets,
@@ -113,7 +113,7 @@ labels or counts. Validate each application deployment against its declared clus
 **The harness reads context and calls the CLI** (owner 2026-12-12: "bản chất là harness đọc context call cli thôi"). The CLI holds
 primitives only, each idempotent, a dry run with its rollbacks until `--execute`; the decisions are the skill's text, never a CLI engine:
 
-1. `starci vps verify <id>` validates the file and checks its HTTPS probes. With no probes it reports only configuration validity.
+1. `starci vps plan <id>` validates the file. Request each URL of its `verify` list: each answers 200.
 2. `starci vps scan <id>` prints the box's facts, read-only: OS, control panel, the non-Docker listeners on 80/443, the firewall and its
    open TCP ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's
    keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against ops/vps.yaml).
@@ -122,7 +122,7 @@ primitives only, each idempotent, a dry run with its rollbacks until `--execute`
    `--repo --count --label`; k3s is declared, not built), `vps swarm init`, `host up --host <id>`. Each component is a thin mapping onto
    the verbs that already deploy it (`cli/src/core/infra/install.ts` `componentCommands`). Each runs as a dry run, then with `--execute`
    on the owner's yes, in order, stopping at the first failure.
-4. `vps verify <id>` again: green.
+4. Request the `verify` URLs again: each answers 200.
 
 **`starci vps` is the only way to run anything on a server** (owner 2026-12-12). A primitive when one exists; otherwise the step is a
 script file run by `starci vps exec <id> --script <file> [--timeout <s>]`: a dry run prints it with its sha256, `--execute` runs it as root
@@ -193,12 +193,10 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 | verb | does |
 |---|---|
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
-| `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on, its settings and, for this host with the role `backup`, the date of each app's last good copy, forgets it (the server untouched) |
-| `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
+| `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, forgets it (the server untouched) |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `.config/vps/servers/<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `.config/vps/servers/<id>.enc.yaml` to the owner key |
 | `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
 | `vps plan <id> [--app <root>]...` | offline shared and per-project resource plan, no SSH |
-| `vps verify <id>` | validate the shared file and check each declared HTTPS URL |
 | `vps exec <id> --script <file> [--timeout <s>]` | the escape hatch: a local script as root over the sealed login, output streamed and redacted, logged in `<runtime>/vps-exec.log` |
 | `vps scan <id>` | the box's facts, read-only, judged by nothing: what the skill `/install-vps` reads ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
@@ -287,12 +285,12 @@ pins, hash-named configs and secrets, health wait and config drift under `host u
 
 The service `ci.gh-runners` of the role `ci` (beside `ci.jenkins`, on by default) runs the GitHub Actions runners an app's CI takes when its
 `ci.runner` names its own runner ([project/cicd.md](../project/cicd.md) "The runner"). A machine carries it with whatever other roles it has;
-`host up` deploys it, `host status` judges it and `host doctor` asks GitHub whether every runner is online with its labels:
+`host up` deploys it, `host doctor` judges it and asks GitHub whether every runner is online with its labels:
 
 ```
 starci vps set <name> --roles +ci                                        # the role (ci.jenkins and ci.gh-runners on; -ci.jenkins keeps the runners alone)
 starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>       # the repositories; count (runners per repository, 6) and labels ([starci]) have defaults
-starci host status --host <name>                                         # what the deploy would do; nothing deploys while no repository is set
+starci host doctor --host <name>                                         # what the deploy would do; nothing deploys while no repository is set
 starci host up --host <name> --execute                                   # deploys, tops up, repairs and retires the runners
 starci host doctor --host <name>                                         # GitHub lists each <name>-<n> online with self-hosted, linux, x64 and the labels
 ```
@@ -370,7 +368,7 @@ The settings, `machines.local.settings` in settings.yaml (defaults in [ops/host-
   Linux it is a systemd user timer (`loginctl enable-linger` runs it without a login).
 - **What it removes.** Copies beyond `keep`, and only after a verified pull of the same app. A pull that failed or was not verified removes nothing.
 - **What it says.** Each run that tries a pull writes one line to `<to>/pull.log`. Once no pull has succeeded for ten days, or the newest dump is ten
-  days old, a desktop notification appears once a day and `<to>/BACKUP IS OLD.txt` stands until a good copy; `vps show local`, `host backup` and
+  days old, a desktop notification appears once a day and `<to>/BACKUP IS OLD.txt` stands until a good copy; `host backup` and
   `host doctor --host local` say the same.
 - **The password** is sealed per app to the owner key in `.config/vps/servers/local.enc.yaml` (`BACKUP_PULL_<APP>`) and opened in memory by the run; it is in no
   setting, launcher, task argument or log.
@@ -448,5 +446,5 @@ lives as a swarm secret the Traefik container reads as CF_DNS_API_TOKEN_FILE.
 
 ## Who may run what
 
-The acting verbs require `roles: owner`. The read-only `vps list` and `vps doctor`
+The acting verbs require `roles: owner`. The read-only `vps doctor`
 both open the sealed logins with the owner key, so they work only where SOPS_AGE_KEY is.

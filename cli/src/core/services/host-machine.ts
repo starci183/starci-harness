@@ -305,7 +305,7 @@ export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], ho
     return done
 }
 
-/** One endpoint of a served model, as the apps' router reads it from `host status --json`. */
+/** One endpoint of a served model, as the apps' router reads it. */
 export interface ModelEndpoint {
     readonly machine: string
     readonly url: string

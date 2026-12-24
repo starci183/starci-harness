@@ -7,16 +7,14 @@ import { checkVerb, releaseGateVerb } from "./core/release/gate.js"
 import { releaseBackMergeVerb } from "./core/release/back-merge.js"
 import { releasePromoteVerb } from "./core/release/promote.js"
 import { versionVerb } from "./core/version.js"
-import { appInfoVerb } from "./core/app/info.js"
-import { appMasterPlanVerb } from "./core/app/master-plan.js"
 import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appArtifactVerb } from "./core/app/artifact.js"
 import { appCiVerb } from "./core/app/ci.js"
 import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
-import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
-import { shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
+import { auditCycleVerb, auditRunVerb } from "./core/app/ui-audit.js"
+import { shapeReviewVerb } from "./core/app/shape.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
 import { appDataVerb } from "./core/app/data.js"
 import { dataStandardVerb } from "./core/data/standard.js"
@@ -39,7 +37,6 @@ import { checkPinsVerb } from "./core/check/pins.js"
 import { checkPublishShapeVerb } from "./core/check/publish-shape.js"
 import { checkEsmDistVerb } from "./core/check/esm-dist.js"
 import { checkHeavySitesVerb } from "./core/check/heavy-sites.js"
-import { checkCiVerb } from "./core/check/ci.js"
 import { worktreeGcVerb } from "./core/worktree/gc.js"
 import { uatRunVerb } from "./core/uat/run.js"
 import { testLiveVerb } from "./core/test/live.js"
@@ -49,32 +46,28 @@ import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
 import { hostBackupVerb } from "./core/host/backup.js"
-import { hostStatusVerb } from "./core/host/status.js"
 import { hostApplyVerb, hostPlanVerb } from "./core/host/config.js"
 import { hostCatalogVerb } from "./core/host/catalog.js"
 import { hostGuardVerb } from "./core/host/guard.js"
-import { hostLoadVerb } from "./core/host/load.js"
 import { hostUpVerb } from "./core/host/up.js"
 import { hostDownVerb } from "./core/host/down.js"
 import { hostInstallVerb } from "./core/host/install.js"
 import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { osExecVerb } from "./core/os/exec.js"
-import { vpsDoctorVerb, vpsListVerb } from "./core/vps/read.js"
-import { vpsInstallVerb, vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
-import { vpsImportVerb, vpsPlanVerb, vpsSchemaVerb } from "./core/vps/placement.js"
+import { vpsDoctorVerb } from "./core/vps/read.js"
+import { vpsInstallVerb, vpsScanVerb } from "./core/vps/install.js"
+import { vpsImportVerb, vpsPlanVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
 import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
-import { vpsRemoveVerb, vpsSetVerb, vpsShowVerb } from "./core/vps/machines.js"
+import { vpsRemoveVerb, vpsSetVerb } from "./core/vps/machines.js"
 import { vpsCloudflareVerb, vpsDomainVerb, vpsEdgeVerb } from "./core/vps/domain.js"
 import { vpsCiVerb } from "./core/vps/ci.js"
 import { vpsMonitorVerb } from "./core/vps/monitor.js"
 import { vpsServiceVerb } from "./core/vps/service.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
-import { configListVerb } from "./core/config/list.js"
-import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
 import { configInitVerb } from "./core/config/init.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
@@ -96,13 +89,11 @@ import { laneIntoVerb } from "./core/lane/into.js"
 import { laneRemoveVerb } from "./core/lane/remove.js"
 import { lanePruneInstallsVerb } from "./core/lane/prune-installs.js"
 import { opsReapVerb } from "./core/ops/reap.js"
-import { laneStatusVerb } from "./core/lane/status.js"
 import { laneCiWatchVerb } from "./core/lane/ci-watch.js"
 import { laneGateVerb } from "./core/lane/gate.js"
 import { laneBatchVerb } from "./core/lane/batch.js"
-import { hotfixAbortVerb, hotfixLandVerb, hotfixStatusVerb } from "./core/hotfix/hotfix.js"
+import { hotfixAbortVerb, hotfixLandVerb } from "./core/hotfix/hotfix.js"
 import { slotPruneVerb } from "./core/slot/prune.js"
-import { slotListVerb } from "./core/slot/list.js"
 import { slotReleaseVerb } from "./core/slot/release.js"
 import { slotKillVerb } from "./core/slot/kill.js"
 import { slotRunVerb } from "./core/slot/run.js"
@@ -126,8 +117,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releaseGateVerb,
     releaseBackMergeVerb,
     releasePromoteVerb,
-    appInfoVerb,
-    appMasterPlanVerb,
     appAddVerb,
     appCheckVerb,
     appArtifactVerb,
@@ -137,9 +126,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appAuditVerb,
     auditRunVerb,
     auditCycleVerb,
-    auditStatusVerb,
     shapeReviewVerb,
-    shapeStatusVerb,
     appDataVerb,
     dataStandardVerb,
     appDbVerb,
@@ -161,7 +148,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkPublishShapeVerb,
     checkEsmDistVerb,
     checkHeavySitesVerb,
-    checkCiVerb,
     worktreeGcVerb,
     uatRunVerb,
     testLiveVerb,
@@ -172,12 +158,10 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     contextsAnchorVerb,
     contextsSearchVerb,
     connectTelegramVerb,
-    hostStatusVerb,
     hostPlanVerb,
     hostApplyVerb,
     hostCatalogVerb,
     hostGuardVerb,
-    hostLoadVerb,
     hostUpVerb,
     hostDownVerb,
     hostInstallVerb,
@@ -185,19 +169,15 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     hostUninstallVerb,
     hostBackupVerb,
     osExecVerb,
-    vpsListVerb,
     vpsDoctorVerb,
     vpsAddVerb,
-    vpsShowVerb,
     vpsSetVerb,
     vpsRemoveVerb,
     vpsBootstrapVerb,
     vpsInstallVerb,
     vpsImportVerb,
     vpsPlanVerb,
-    vpsSchemaVerb,
     vpsScanVerb,
-    vpsVerifyVerb,
     vpsExecVerb,
     vpsSwarmVerb,
     vpsUiVerb,
@@ -212,8 +192,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsDeployKeyVerb,
     vpsDomainVerb,
     vpsCloudflareVerb,
-    configListVerb,
-    configGetVerb,
     configSetVerb,
     configInitVerb,
     dnaCheckVerb,
@@ -227,7 +205,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     dockerBuildVerb,
     dockerUpVerb,
     dockerDownVerb,
-    laneStatusVerb,
     laneHooksVerb,
     laneIntoVerb,
     laneCiWatchVerb,
@@ -237,11 +214,9 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     laneGateVerb,
     laneBatchVerb,
     hotfixLandVerb,
-    hotfixStatusVerb,
     hotfixAbortVerb,
     slotTakeVerb,
     slotReleaseVerb,
-    slotListVerb,
     slotPruneVerb,
     slotKillVerb,
     slotRunVerb,

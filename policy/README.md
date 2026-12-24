@@ -17,8 +17,8 @@ live in the canon packages ([packages/](../packages/README.md)). The CLI validat
 - **Runtime tier**: the gates of a profile that judge a change before it is pushed. They are run one by one on what changed: the
   package's own typecheck and lint, `starci check secrets` and `starci check loosening`.
 - **CI tier**: CI runs it on main after the push. Nobody waits for it, except the actions `requireCi` lists, which
-  refuse `CI_NOT_GREEN` unless `starci check ci` of their commit is green. A deliver contract that ships main
-  waits for CI with the `ci-green` check preset ([ops/checks.yaml](../ops/checks.yaml)).
+  refuse `CI_NOT_GREEN` unless the CI of their commit is green. A deliver contract that ships main
+  waits for CI (`gh run watch`).
 
 A gate name the CLI does not implement is refused when the file is read.
 
