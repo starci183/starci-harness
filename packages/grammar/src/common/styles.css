@@ -10076,16 +10076,16 @@
         color: var(--muted) !important;
     }
 
-    .starci-core-text[data-tone="info"]{ color: var(--info) !important;
+    .starci-core-text[data-tone="info"]{ color: var(--starci-core-soft-ink, var(--info)) !important;
     }
 
-    .starci-core-text[data-tone="success"]{ color: var(--success) !important;
+    .starci-core-text[data-tone="success"]{ color: var(--starci-core-soft-ink, var(--success)) !important;
     }
 
-    .starci-core-text[data-tone="warning"]{ color: var(--warning) !important;
+    .starci-core-text[data-tone="warning"]{ color: var(--starci-core-soft-ink, var(--warning)) !important;
     }
 
-    .starci-core-text[data-tone="danger"]{ color: var(--danger) !important;
+    .starci-core-text[data-tone="danger"]{ color: var(--starci-core-soft-ink, var(--danger)) !important;
     }
 
     [data-component="Text"][data-grammar-on-accent]{ color: inherit !important;

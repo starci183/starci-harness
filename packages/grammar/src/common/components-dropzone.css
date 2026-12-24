@@ -104,6 +104,7 @@
         color: var(--info-soft-foreground) !important;
     }
     .starci-core-dropzone-zone[data-grammar-dropzone-state="rejected"] {
+        --starci-core-soft-ink: var(--danger-soft-foreground);
         border-color: var(--danger-border) !important;
         background: var(--danger-soft) !important;
         color: var(--danger-soft-foreground) !important;
