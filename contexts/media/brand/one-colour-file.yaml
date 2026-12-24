@@ -1,0 +1,7 @@
+ask: Where do the brand colours of an app's site, console and canvas come from?
+answer: >-
+  From ONE brand token file, `modules/brand/brand.css` of the front end (FE-CSS-3), imported by every web app through its one global stylesheet
+  (FE-CSS-4); their 404, 500 and offline pages are the same shared components (FE-STATE-PAGES). The canvas follows the same file.
+held: [FE_BRAND_NOT_ONE]
+code: PROJECT-BRAND-4
+paths: ["<app>/fe/**/brand/**"]

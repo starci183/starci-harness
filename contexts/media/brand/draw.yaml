@@ -1,0 +1,8 @@
+ask: How is a picture drawn?
+do:
+  - "Write `shots/<name>.yaml`, then `starci app draw <name>`: it draws nothing and prints the prompt. Ask whether two painters could paint two different pictures from it where it matters."
+  - "`starci app draw <name> --execute` sends prompt and references to the signed-in Codex CLI of this machine; the harness reads no key or sign-in file. No Codex, or no picture, means nothing is written and there is no second road."
+  - "Look (`media/brand/look`), since the negative list is only words to the model."
+  - "When one item fails, change the shot or the brand, never only the luck; `--redraw` replaces a draft."
+  - "A person writes their name in `approvedBy`. An approved picture is never drawn over: a new one takes a new `place.key` (`…-v2`) and both are seen before the old one goes."
+paths: ["<app>/statics/**", "<app>/.starcistacks/brand/**"]

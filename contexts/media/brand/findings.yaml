@@ -1,0 +1,8 @@
+ask: What does the app check find in brand sheets and prompt files?
+answer: >-
+  Rule R437 (`runtime/scripts/hfs/rules/brand.mts`) judges the sheets and the `statics/**/*.prompt.yaml` files; an app with no prompt file has no
+  finding. No check reads a shot, or whether anybody looked at the picture: review holds that.
+rows:
+  - { when: "`illustration.yaml` or `media.yaml` is not YAML or a base has neither form, or a name in `bases` is not lowercase kebab-case or is `illustration`", then: "`HFS_BRAND_INVALID`, an error" }
+  - { when: "a prompt file exists with no sheet, is not YAML, has no `subject`, names an unknown base, records no or an old `basePrompt.version`, or its `prompt` does not start with the base's current block", then: "`HFS_BRAND_PROMPT_INVALID`: a warning in `--env local`, an error in `--env prod`" }
+held: [R437, review]

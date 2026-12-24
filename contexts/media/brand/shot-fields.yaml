@@ -1,0 +1,14 @@
+ask: What does the shot of a picture say?
+answer: >-
+  `shots/<name>.yaml`. Only `subject` is required; what is left out is the model's to choose, so leave out what does not matter and say what does.
+rows:
+  - { when: "`subject`", then: "who or what, doing what, in one sentence; a character it does not name stays out" }
+  - { when: "`story`", then: "what happened a second ago or is about to: what makes a picture more than a pose" }
+  - { when: "`composition`, `camera`", then: "what stands where, what is big, where the eye ends; how high and how close" }
+  - { when: "`pose`, `expression`, `setting`, `light`", then: "a text or one per character; where it is and how little is seen; what light this adds to the brand's" }
+  - { when: "`empty_space`", then: "the part kept calm for words the page lays over it" }
+  - { when: "`negative`", then: "what this subject invites and must not have" }
+  - { when: "`ratio`", then: "`\"3:2\"`; the `ratio` of `illustration.yaml` when left out" }
+  - { when: "`place`", then: "`key` (staticsKey without extension, default `illustrations/<name>`), `at`, `sizes`; where a picture may stand: `contexts/ui/pick/recognise/illustration.place.yaml`" }
+  - { when: "`base`", then: "a base of `media.yaml`; `illustration` when left out" }
+paths: ["<app>/.starcistacks/brand/shots/*.yaml"]

@@ -1,0 +1,7 @@
+ask: How is the token file of the design canvas made?
+answer: >-
+  `.starcistacks/canvas/tokens.css` is generated from the brand file by
+  `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` (`--check` writes nothing and exits 1 when stale): a stamp line with the
+  brand file's path and sha256, then the brand layer byte for byte. Run it after every brand change and commit the result.
+held: [FE_BRAND_CANVAS_TOKENS_STALE]
+paths: ["<app>/.starcistacks/canvas/**", "<app>/fe/**/brand/**"]

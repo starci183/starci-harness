@@ -1,0 +1,15 @@
+ask: What does the basePrompt of a brand say?
+answer: >-
+  `basePrompt` of `illustration.yaml`, and each base of `media.yaml`, as a craftsman would name things ("hand-inked comic printed on an old offset
+  press", not "modern illustration"). It is the one sheet that holds colour values, since a model reads no token; a retheme changes it and
+  `brand.md` and raises the version.
+rows:
+  - { when: "`version`", then: "raised with every change of a field; every picture of an older version is drawn again" }
+  - { when: "`medium` (required beside `version`)", then: "what it is made with" }
+  - { when: "`line`, `texture`, `light`", then: "weight, colour and where the line breaks; the surface and where it may be; where light comes from and what a shadow is made of" }
+  - { when: "`colour`", then: "every colour in words and as a value, and the one accent" }
+  - { when: "`shape`, `characters`", then: "proportions and silhouette; by name, mark by mark, and what each is like" }
+  - { when: "`references`", then: "`{ file, use, keep }`: the picture, what to take, `strict` (copy exactly) or `loose` (the feeling)" }
+  - { when: "`negative`", then: "what no picture of the app ever shows" }
+held: [HFS_BRAND_INVALID]
+paths: ["<app>/.starcistacks/brand/*.yaml"]

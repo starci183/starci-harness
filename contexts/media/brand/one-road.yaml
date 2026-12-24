@@ -1,0 +1,7 @@
+ask: With what tool is a picture of a project drawn?
+answer: >-
+  `starci app draw` alone: a brand, a shot, this command. No other image tool, design connector, website, API key or chat prompt, since nobody
+  could draw it again and no two would look alike. A product feature that makes pictures for customers is product code. A moving clip has no
+  command yet; its prompt file names its base all the same.
+held: [review]
+code: PROJECT-BRAND-6

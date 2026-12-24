@@ -1,0 +1,17 @@
+ask: What does a good shot file look like?
+answer: >-
+  A shot says the page's feeling with no word in it and leaves ink, dots and cream to the brand; its negative list names what this subject
+  invites (the other character, titles on spines, the question mark everybody draws).
+example:
+  lang: yaml
+  code: |
+    subject: the fox alone, on a stack of books at an empty shelf, reaching for a book that is not there
+    story: she was sure it stood here; the gap in the row is exactly one book wide
+    composition: the fox left of the middle, leaning far into the gap on the right; the gap is where the eye ends
+    pose: { fox: "on tiptoe, one paw in the gap, tail up for balance" }
+    expression: { fox: "puzzled and a little cross, one ear down" }
+    setting: one shelf with a few plain book spines, nothing behind it
+    empty_space: a calm margin on every side
+    negative: [the bear, titles on the book spines, question marks, tears]
+    place: { key: illustrations/not-found, at: the 404 page, sizes: { "1440": 160, "390": 120 } }
+paths: ["<app>/.starcistacks/brand/shots/*.yaml"]

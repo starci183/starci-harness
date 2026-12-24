@@ -1,0 +1,16 @@
+ask: Where does an app keep how it looks, sounds and draws?
+answer: >-
+  In `.starcistacks/brand/` at the app root (slot `app.starcistacks.brand`; reserved, never an environment), tracked: the folder every design or
+  picture starts from. It restates no token value and no grammar rule. `index.yaml` beside it is the Work record of the owner's decision; the
+  other files point at it instead of copying it.
+rows:
+  - { when: "`brand.md`", then: "the product's name, the brand colour tokens by NAME (never a value, so a retheme leaves it true), voice and tone" }
+  - { when: "`illustration.yaml`", then: "`basePrompt`, the art direction of every picture and its version" }
+  - { when: "`illustration.md`", then: "what a field cannot say: why pictures look so, who the characters are, what is right about each reference; it copies no field" }
+  - { when: "`media.yaml`, `media.md` (optional)", then: "named bases for other media; the starter has `social-image`, `video-broll`, `presenter`" }
+  - { when: "`references/`", then: "one to three owner-approved pictures (PNG or WebP); a base names each with what it is there for" }
+  - { when: "`shots/`", then: "one YAML per picture: what it shows and where it stands" }
+  - { when: "`index.yaml`, `assets/`", then: "the Work record of the brand direction and its drawings, where the app keeps one" }
+held: [R437]
+code: PROJECT-BRAND-1
+paths: ["<app>/.starcistacks/brand/**"]
