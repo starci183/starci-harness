@@ -1,7 +1,7 @@
 ask: What is the .prompt.yaml beside a picture?
 answer: >-
-  What the picture was drawn from, written by `starci app draw`, the one way a project draws (PROJECT-BRAND-6 in `contexts/project/brand.md`).
-  It is judged against `.starcistacks/brand/` (PROJECT-BRAND-2) and never loaded into the store. A picture made smaller keeps its name and its
+  What the picture was drawn from, written by `starci app draw`, the one way a project draws (`media/brand/one-road`).
+  It is judged against `.starcistacks/brand/` (`media/brand/findings`) and never loaded into the store. A picture made smaller keeps its name and its
   prompt file: `customers.webp` in place of `customers.png`.
 held: [R436]
 paths: ['statics/**']

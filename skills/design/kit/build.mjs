@@ -1,4 +1,4 @@
-// build.mjs - the assembler of the design canvas (skills/design, contexts/project/gallery.md PROJECT-GALLERY-6). Run it from the app's
+// build.mjs - the assembler of the design canvas (skills/design, contexts/media/canvas/). Run it from the app's
 // .starcistacks/canvas/: it joins tokens.css, canvas.css and every pages/<NN>-<slug>.html in NN order into <app>-design.html, with an index of the
 // screens. It refuses a fragment that holds a <script> or a section without id, data-pid and data-title (exit 1, naming the file).
 // usage: node <harness>/skills/design/kit/build.mjs <app> "<Title>"

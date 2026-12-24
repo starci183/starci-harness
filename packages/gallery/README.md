@@ -1,6 +1,6 @@
 # `@starci/gallery`
 
-The screenshot gallery of a StarCi app ([contexts/project/gallery.md](../../contexts/project/gallery.md)) as one Vite config. The app's `gallery/`
+The screenshot gallery of a StarCi app ([contexts/media/gallery/](../../contexts/media/gallery)) as one Vite config. The app's `gallery/`
 folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, `links.json`), `flows.json` and `routes.json`; this package reads them with the
 design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages/`) and shows each screen.
 
@@ -35,8 +35,8 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 
 ## The gallery by shape
 
-An app that keeps `gallery/shapes/` ([PROJECT-GALLERY-11](../../contexts/project/gallery.md)) gets the view "Shape" (`#/shapes`): its blocks, pages, layouts and overlays, one record
-`gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of, then what its review found ([PROJECT-GALLERY-12](../../contexts/project/gallery.md)) and what was weighed. Loading is no shape, so no skeleton is shown.
+An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/shape/record.yaml)) gets the view "Shape" (`#/shapes`): its blocks, pages, layouts and overlays, one record
+`gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of, then what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and what was weighed. Loading is no shape, so no skeleton is shown.
 `gallery-shooter --shapes [<kind>s/<Name>[/<shape>] ...]` takes the pictures from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
 build keeps the names) or by `select`, a layout is the window with its `main` masked, an overlay is the dialog, menu or list its `actions` open, a page is the whole page.
 `--skeletons` shoots the skeletons instead, to compare each with the shape it borrows.

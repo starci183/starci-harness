@@ -10,13 +10,13 @@ description: >-
 
 The app's canvas, `.starcistacks/canvas/`, is the one drawing surface. Where it lives, the screen ids and states, the note,
 `design.json` and who sets each status are
-[PROJECT-GALLERY-6](../../contexts/project/gallery.md#project-gallery-6-an-area-can-be-drawn-before-code-the-design-canvas-mirrors-the-gallery-and-records-each-screens-design-status);
+[media/canvas/purpose](../../contexts/media/canvas/purpose.yaml);
 when a change is drawn is
-[PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once).
+[media/ui-change/order](../../contexts/media/ui-change/order.yaml).
 
 ## Read
 
-1. The app's brand ([PROJECT-BRAND-3](../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)).
+1. The app's brand ([media/brand/read-first](../../contexts/media/brand/read-first.yaml)).
 2. The business, from the code: the page's backend operations in `be/`, the fields, the states of a record, who may do what,
    and the app's concepts ([rule 10](../../contexts/harness/rules.md#hard-rules)).
 3. The Grammar, in the [reading order](../../contexts/ui/README.md#reading-order), with the app's own family (`hfs.json`

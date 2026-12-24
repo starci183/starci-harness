@@ -1,4 +1,4 @@
-# The art direction of every picture of the app (contexts/project/brand.md PROJECT-BRAND-2): `starci app draw <shot>` joins it with shots/<shot>.yaml.
+# The art direction of every picture of the app (contexts/media/brand/base-fields.yaml): `starci app draw <shot>` joins it with shots/<shot>.yaml.
 # Change a word of basePrompt, raise its version, draw the pictures again. A value that holds a colour stands in quotes: ` #` starts a comment in YAML.
 basePrompt:
   version: 1

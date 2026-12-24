@@ -6,7 +6,7 @@ PROJECT-GALLERY-6's) and committed on the lane's branch.
 ## The kit (the lead)
 
 - `canvas.css`: copied unchanged from [kit/canvas.css](../kit/canvas.css), the board, frame, label, status and note classes.
-- `tokens.css`: the app's Grammar look (the brand token names are the ones `.starcistacks/brand/brand.md` lists, [PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)). Custom properties taken from the app's brand.css and the Grammar's theme hooks
+- `tokens.css`: the app's Grammar look (the brand token names are the ones `.starcistacks/brand/brand.md` lists, [media/brand/read-first](../../../contexts/media/brand/read-first.yaml)). Custom properties taken from the app's brand.css and the Grammar's theme hooks
   (`--bg`, `--fg`, `--fg2`, `--muted`, `--faint`, `--border`, `--sep`, `--hover`, `--fill`, `--selected`, `--accent`,
   `--accent-soft`, `--accent-text`, the `--ok`, `--warn`, `--err` and `--info` pairs, `--r`, `--r-card`, `--shadow-pop`), and one
   class per Grammar role a lane draws, named after the role in `contexts/ui/components/` (`.btn.primary`, `.btn.secondary`,
@@ -61,6 +61,4 @@ Fix by editing the fragment or the kit, rebuild, record each drawn screen's stat
 
 ## After the drawing
 
-The statuses of a screen, who sets each and what each records are [PROJECT-GALLERY-6](../../../contexts/project/gallery.md#project-gallery-6-an-area-can-be-drawn-before-code-the-design-canvas-mirrors-the-gallery-and-records-each-screens-design-status)
-item 5. The review of the built screen is [PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once)
-item 4; its steps are [a visible change](../../starci/references/screen.md).
+The statuses of a screen, who sets each and what each records are [media/canvas/lifecycle](../../../contexts/media/canvas/lifecycle.yaml). The review of the built screen is [media/ui-change/review](../../../contexts/media/ui-change/review.yaml); its steps are [a visible change](../../starci/references/screen.md).

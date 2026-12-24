@@ -1,4 +1,4 @@
-# The named bases of the app's other generated media (contexts/project/brand.md PROJECT-BRAND-2), beside illustration.yaml, whose basePrompt is read as the base named `illustration`.
+# The named bases of the app's other generated media (contexts/media/brand/base-fields.yaml), beside illustration.yaml, whose basePrompt is read as the base named `illustration`.
 # A shot names its base (`base: social-image`), and `starci app draw` joins the two. A base is a `text`, or the fields of illustration.yaml. Change a base, raise its version, make the media again.
 # No base asks for text, letters or numbers in the pixels: words are laid over the media afterwards, never drawn by the model.
 bases:

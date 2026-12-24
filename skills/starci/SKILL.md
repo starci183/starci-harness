@@ -26,6 +26,6 @@ One code change, from an open lane to a removed worktree. What may be edited, la
 5. **Check while working:** `starci app check` in an app, the package's typecheck, lint and touched specs in the harness. Commit.
 6. **Land:** `starci lane gate --push --land` ([gate and land](../../contexts/authority/lanes.md#gate-and-land)).
 7. **Look on dev** when the change is visible, after the app's dev sync:
-   `starci app look --env dev --paths <route,...>` ([PROJECT-GALLERY-7](../../contexts/project/gallery.md#project-gallery-7-a-ui-change-is-drawn-coded-shot-then-reviewed-once) item 2b).
+   `starci app look --env dev --paths <route,...>` ([media/ui-change/look-on-dev](../../contexts/media/ui-change/look-on-dev.yaml)).
 8. **Close.** The landing removes the worktree; when it prints `kept`, leave the folder and run
    `starci lane remove <worktree> --execute`. Report the dev sha and the worktree.

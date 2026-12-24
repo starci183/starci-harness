@@ -1,6 +1,6 @@
 # {{project}} illustration
 
-How the pictures of {{project}} look and why (contexts/project/brand.md PROJECT-BRAND-2). What the drawing tool reads is [illustration.yaml](illustration.yaml); this page
+How the pictures of {{project}} look and why (contexts/media/brand/base-or-shot.yaml). What the drawing tool reads is [illustration.yaml](illustration.yaml); this page
 says what a field cannot, and copies none of them.
 
 ## Why it looks like this

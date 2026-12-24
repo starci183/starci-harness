@@ -21,7 +21,7 @@ shut until `open/` was failed and the fault mended; a set that was used to mend 
    Write no code. Do not open `evals/` or the gallery of any app. Do not ask back; write down what you assume."
 2. **New way**: the harness as it is on the branch under test, starting where its `AGENTS.md` sends an agent that begins a screen.
    **Old way**: the same request in a worktree of the commit before the change, starting where that one's `AGENTS.md` sends it. Same model, same effort, same words.
-3. It writes one file, `shape.yaml`, in the form of [PROJECT-GALLERY-11](../../contexts/project/gallery.md), into a folder outside the repository:
+3. It writes one file, `shape.yaml`, in the form of [media/shape/record](../../contexts/media/shape/record.yaml), into a folder outside the repository:
    `parts` in the order the reader meets them, and `considered`. `source`, `at` and `data` may name files that do not exist: nothing is built.
 4. **Every part names its component**: `component` holds the name as the Grammar exports it (`component: RadioGroup`), a list when two draw one part
    (`component: [Section, RadioGroup]`). The agents of both ways are told so, in the same words. A part that names none is wrong.

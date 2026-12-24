@@ -42,7 +42,7 @@ file comment; the same code in an undeclared package is judged by the whole cano
 - `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc`, `job-shape` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
   interfaces type its members; a member is a field of the SDK interface; `.step.ts` is a workflow step, not a job step; an SDK node fails by a thrown coded `Error`).
 
-[contexts/project/business-repo.md](../../contexts/project/business-repo.md) owns the page.
+[contexts/project/business-repo/](../../contexts/project/business-repo) holds it.
 
 ## What it actually catches
 
