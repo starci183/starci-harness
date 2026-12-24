@@ -132,3 +132,4 @@ A border, a blurred shadow, a gradient, a second accent, a palette for one scree
 | the paint of the components | `src/offset-pop/components-*.css` and, over them, `toon-*.css` |
 | the movements | `src/offset-pop/motion.css` |
 | the root | `OffsetPopGrammarRoot` |
+| an extension: graph, charts, long documents, files, an assistant | none of its own; `@starci/grammar/core/ext/*` |
