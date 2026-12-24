@@ -17,7 +17,7 @@ const rules = (css: string) => {
     return found
 }
 const deafTones = (css: string) => rules(css)
-    .filter((rule) => /\.starci-core-inline-status\[data-tone="[a-z]+"\]$/.test(rule.selector.trim()))
+    .filter((rule) => /\.starci-core-(inline-status|text)\[data-tone="(accent|info|success|warning|danger|pink|neutral)"\]$/.test(rule.selector.trim()))
     .filter((rule) => rule.declarations.some(([prop, value]) => prop === "color" && !value.startsWith("var(--starci-core-soft-ink,")))
     .map((rule) => rule.selector.trim())
 const silentGrounds = (css: string) => rules(css)
@@ -29,7 +29,7 @@ const silentGrounds = (css: string) => rules(css)
 const read = (file: string) => readFileSync(new URL(`../../src/common/${file}`, import.meta.url), "utf8")
 const styles = read("styles.css")
 
-test("every InlineStatus tone reads the ink of the ground first", () => {
+test("every InlineStatus and Text tone reads the ink of the ground first", () => {
     assert.deepEqual(deafTones(styles), [])
 })
 
