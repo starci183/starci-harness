@@ -1,4 +1,7 @@
 ask: When may code use a mechanism that needs a pattern?
-answer: "Only when `sides.be.patterns` of `hfs.json` declares the pattern. No task writes that file: the harness declares it for the slots the paths
-  of a workflow task lie in."
-held: [ "proof-lane: R155", review ]
+answer: When `sides.be.patterns` of `hfs.json` names the pattern. An app that does not name it yet may still have it; it only is the first to need it.
+rows:
+  - when: the pattern is not named yet
+    then: "the change that needs it names it and lays its platform folder down, in the same lane; it takes no lesser mechanism instead"
+  - { when: a trigger kind is used for the first time, then: "the same, in `sides.be.kinds`: `code/be/folder/feature`" }
+held: [ "slot-undeclared: R01", "kind-declaration: R179", "proof-lane: R155" ]

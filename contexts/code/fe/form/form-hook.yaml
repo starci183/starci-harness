@@ -6,6 +6,8 @@ answer: >-
   error message.
 rows:
   - { when: input bounds, then: "through the API owner entry from the generated `INPUT_BOUNDS` and `inputBoundsIssues` in `superRefine`, never a copied number" }
+  - { when: the bound is a setting of the server and not of the contract, then: "the server answers it with the data the form edits, and the caller hands it to the hook as an argument" }
+  - { when: the app has no `INPUT_BOUNDS` yet, then: "they come from the bounds of the input classes (`code/be/api-auth/input`): emit the contract and run codegen, then use them" }
 data: |
   const schema = useMemo(
       () => z.object({ name: z.string().trim() }).superRefine((value, ctx) => {

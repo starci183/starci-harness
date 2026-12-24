@@ -5,4 +5,5 @@ answer: >-
 rows:
   - { when: a front end of one app, then: "`SlotView` is its `components/composites/SlotView`; `DataSlot` and `SlotLabels` are declared in `modules/types`" }
   - { when: two or more apps with `fe/packages/<project>-ui`, then: "`SlotView` is that package's composite, `DataSlot` and `SlotLabels` are declared beside it, each app's `modules/types` re-exports them" }
+  - { when: "an app still has a `slotOfSwr` or `DataSlot` of its own in another place", then: "the change that needs what it lacks (the reason of a failure) puts this one in its place for every caller; never a second beside it" }
 held: ["monorepo-tier-belongs-to-its-side: R91"]

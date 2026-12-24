@@ -2,5 +2,8 @@ ask: What stands in the folder of a back-end feature?
 answer: The folder is `<kind>/<name>/`, of a kind that `sides.be.kinds` of `hfs.json` declares (`cli/` has no name level). It holds its module files,
   `application/` for CQRS only, and one `transport/<protocol>/` with its `<feature>-<protocol>.module.ts` for each protocol the slot of the kind
   allows; at most `ruleParams.common.featureFiles` files.
+rows:
+  - when: it is the first feature of its kind (the first realtime channel, webhook, job)
+    then: the same change adds the kind to `sides.be.kinds`, with the patterns `kindPatterns` of `ruleParams.be` asks for it
 why: The trigger decides which app composes the code, so an import across kinds shows in the path alone.
 held: [ "feature-layout: R29", "kind-declaration: R179", "kind-empty: R180", "feature-files: R292" ]
