@@ -4,4 +4,4 @@ data:
   path: "contexts/grammar/*/pages/*.webp"
   presence: optional
   holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
-  rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
+  rule: contexts/ui/judge/grammar-no-tests.yaml GRAMMAR-NO-TESTS

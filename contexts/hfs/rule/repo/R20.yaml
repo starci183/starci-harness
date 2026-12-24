@@ -7,5 +7,4 @@ data:
     - {kind: eslint-be, id: file-size-growth}
     - {kind: eslint-fe, id: file-size-growth}
     - {kind: sonar, id: cognitive-complexity, at: knowledge/sonar-gate.yaml}
-    - {kind: runtime, id: runtime-size, at: scripts/hfs/runtime-rules/size.mjs}
   covers: code+quality/hfs-size-growth

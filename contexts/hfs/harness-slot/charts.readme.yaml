@@ -6,4 +6,4 @@ data:
   path: charts/README.md
   presence: optional
   holds: which shared charts exist, the rules every chart holds (Bitnami common, one replica, existing secrets only), how they are tested and published
-  rule: charts/README.md; contexts/project/production.md
+  rule: charts/README.md; contexts/release/image/charts.yaml

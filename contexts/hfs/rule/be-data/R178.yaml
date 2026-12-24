@@ -1,5 +1,5 @@
 ask: What does BE_CONTEXT_PLATFORM_TABLES require?
-answer: A `perConnection` platform capability (`event-bus`, `inbox`, `jobs` and `http-security` (its rate-limit windows), per-service infrastructure state each service keeps in its own domain database with no cross-database connection; the list is the harness's alone and no hfs.json key extends it) registers its entities and migrations on every connection it serves.
+answer: A `perConnection` platform capability (`hfs/rule/be-data/R35`) registers its entities on every connection it serves.
 data:
   code: "BE_CONTEXT_PLATFORM_TABLES"
   failureCodes: ["BE_CONTEXT_PLATFORM_TABLES"]

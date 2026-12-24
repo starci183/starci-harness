@@ -5,3 +5,4 @@ data:
   failureCodes: ["RIGHTS_PUSH_NOT_RELEASE"]
   enforcers:
     - {kind: runtime, id: release-push-gate, at: scripts/guards/release-push-gate.mjs}
+  covers: repo/rights-push-not-release

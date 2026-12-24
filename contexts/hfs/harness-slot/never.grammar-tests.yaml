@@ -11,4 +11,4 @@ data:
   presence: forbidden
   holds: >-
     a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. A Grammar change is proven by its code, its stories, its contract row and its family context, read in review
-  rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
+  rule: contexts/ui/judge/grammar-no-tests.yaml GRAMMAR-NO-TESTS
