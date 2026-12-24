@@ -104,7 +104,7 @@ slots:
         files:
           [
             add.ts, alerts.test.ts, alerts.ts, artifact.ts, audit.ts, check.ts, ci.ts, coverage.ts, data.ts, db-job.test.ts, db.ts, desktop.ts,
-            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, info.ts, input-bounds.ts,
+            emit.ts, fast-check.test.ts, fast-check.ts, hfs-command-runner.test.ts, hfs-modules.d.ts, hfs.ts, input-bounds.ts,
             push.test.ts, push.ts, release-auto.test.ts, release-auto.ts, release.ts, scaffold.ts, secret.ts, shape.ts, skew.test.ts,
             skew.ts, slot.ts, stack.ts, ui-audit.ts, world.ts
           ]
@@ -125,7 +125,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            defaults.ts, get.ts, host-settings.ts, infra.ts, init.ts, list.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
+            defaults.ts, host-settings.ts, infra.ts, init.ts, policy-gate.test.ts, policy.ts, runtime-config.ts, secret-env.test.ts,
             secret-env.ts, set.ts, settings.test.ts, settings.ts
           ]
       - path: cli/src/core/connect/
@@ -301,8 +301,8 @@ slots:
         files:
           [
             affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
-            check-cache.ts, check-rename.test.ts, cut-from.test.ts, cut.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
-            package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
+            check-cache.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
+            peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
             promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
             publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
           ]

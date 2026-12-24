@@ -1,13 +1,9 @@
-/**
- * Positive and negative specs for `starci-grammar/component-owns-look`.
- *
- *   node --test scripts/lint/component-owns-look.spec.mts
- */
+/** Positive and negative cases of `starci-grammar/component-owns-look`, the Grammar's own lint rule. They stand here because the Grammar package holds no spec (GRAMMAR-NO-TESTS). */
 import assert from "node:assert/strict"
 import { resolve } from "node:path"
 import test from "node:test"
 import stylelint from "stylelint"
-import componentOwnsLook from "./component-owns-look.mts"
+import componentOwnsLook from "../../grammar/scripts/lint/component-owns-look.mts"
 
 const COMMON = "packages/grammar/src/common/styles.css"
 const NAV = "packages/grammar/src/common/components-navigation.css"

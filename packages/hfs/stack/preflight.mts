@@ -11,6 +11,7 @@
 //            is asked for key NAMES only, by a go-template that prints each Secret's name and the names of its keys: no value leaves the server;
 //   seed     with deploy.k3s.seed, the CronJob and the StatefulSet the seed step runs in are rendered by the chart or on the cluster;
 //   probes   each probe of deploy.k3s.preflight runs `wget` (url) or `nc -z` (tcp) in a short pod of the declared digest-pinned image, inside the cluster.
+import { randomBytes } from 'node:crypto';
 import type { DeployConfig, K3sProbe } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { failure } from './errors.mjs';
@@ -178,7 +179,7 @@ export function probeRun(k3s: K3sDeploy['k3s'], probe: K3sProbe, image: string, 
 }
 
 /** A short random suffix for a probe pod name. */
-const suffixOf = (): string => Math.random().toString(36).slice(2, 7).padEnd(5, '0');
+const suffixOf = (): string => randomBytes(3).toString('hex').slice(0, 5);
 
 /** The keys a sealed member lacks for the Secrets the deploy makes (the values are read into memory and dropped; only names are reported). */
 function sealedChecks(ctx: StackContext, config: K3sDeploy): PreflightCheck[] {
