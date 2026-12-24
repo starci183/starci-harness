@@ -460,13 +460,13 @@
      * only: its vendor ring stands off the box by HeroUI's ring offset. `!important`: the vendor sets these variables in its focus rules and the
      * sheets load in either order.
      */
-    :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot):not([data-invalid="true"], [aria-invalid="true"]) {
+    :is(.input, .input-group, .textarea, .number-field__group, .search-field__group, .date-input-group, .input-otp__slot):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         --tw-ring-color: var(--starci-core-field-ring, var(--focus)) !important;
         --tw-ring-offset-color: var(--starci-core-field-ring, var(--focus)) !important;
         --tw-ring-offset-width: calc(var(--starci-core-field-ring-width, var(--grammar-ring-width)) - var(--grammar-ring-width)) !important;
     }
 
-    .select:not([data-invalid="true"], [aria-invalid="true"]) .select__trigger {
+    .select:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) .select__trigger {
         --tw-ring-color: var(--starci-core-field-ring, var(--focus)) !important;
     }
 
@@ -623,6 +623,15 @@
         inline-size: 100%;
     }
 
+    /* A mark in error has one ring, the danger one: the vendor's outline goes, or two rings are drawn. Keyboard focus adds a danger ring around it. */
+    :is([data-invalid="true"], [data-grammar-invalid="true"]) [data-grammar-choice-control] {
+        --grammar-choice-ring: var(--danger);
+        outline: none !important;
+    }
+    :is([data-invalid="true"], [data-grammar-invalid="true"]) [data-focus-visible="true"] [data-grammar-choice-control] {
+        outline: var(--grammar-ring-width) solid var(--danger) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
     [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
         box-sizing: border-box;
         inline-size: 100%;
@@ -1104,6 +1113,29 @@
     }
 }
 @layer starci-grammar-lock {
+    /*
+     * A FIELD IN ERROR HAS ONE EDGE (owner 2026-12-24): the danger outline alone, no neutral ring or drop shadow beside it, and focused it is the
+     * same line at the ring's width, never red with the accent. The doubled root weighs more than every frame's own focus rule.
+     */
+    /* @grammar-owner: Field */
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.input, .textarea, .input-group, .select__trigger, .combo-box__input-group, .number-field__group, .search-field__group, .date-input-group, .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea)),
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) .input-otp__slot[data-invalid="true"] {
+        outline: var(--grammar-hairline) solid var(--danger) !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.input, .textarea, .input-group, .select__trigger, .combo-box__input-group, .number-field__group, .search-field__group, .date-input-group, .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea)):is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) .input-otp__slot[data-invalid="true"][data-active="true"] {
+        outline: var(--grammar-ring-width) solid var(--danger) !important;
+        outline-offset: 0 !important;
+        box-shadow: none !important;
+    }
+    /* A frame that is a group draws the line itself; the input inside it draws none. */
+    .grammar-common-root:not([data-grammar-family="offset-pop"]):not(#_) :is([data-invalid="true"], [data-grammar-invalid="true"]) .combo-box__input-group > .input {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
     .starci-core-field-label {
         color: var(--foreground) !important;
         font-size: var(--grammar-type-body-size) !important;
@@ -1232,7 +1264,7 @@
         box-shadow: none !important;
     }
     /* @grammar-owner: Input, ComboBox, Textarea */
-    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"]) {
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *) {
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
     }
@@ -1415,6 +1447,11 @@
     }
     .starci-core-file-dropzone[data-grammar-invalid="true"] .starci-core-file-dropzone-target {
         border-color: var(--danger) !important;
+    }
+    /* Focused in error: the ring is the danger colour, against the red edge, so one colour is seen. */
+    .starci-core-file-dropzone[data-grammar-invalid="true"] .starci-core-file-dropzone-target:has(.starci-core-file-dropzone-input:focus-visible) {
+        outline: 2px solid var(--danger) !important;
+        outline-offset: 0 !important;
     }
     .starci-core-file-dropzone[data-grammar-disabled="true"] .starci-core-file-dropzone-target {
         opacity: var(--disabled-opacity) !important;

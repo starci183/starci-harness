@@ -70,8 +70,8 @@
     /* Common locks these fills, which flattened HeroUI's hover. */
     @media (hover: hover) {
         /* @grammar-owner: SearchField */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:hover:not(:focus-within, [data-invalid="true"]),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:hover:not(:focus-within, [data-invalid="true"]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:hover:not(:focus-within, [data-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *),
         .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
             background-color: var(--field-hover) !important;
         }
@@ -81,16 +81,9 @@
         }
     }
 
-    /* A native control in `Field`: HeroUI's ring sits on the box, and the invalid line is an outline since the field has no border. */
+    /* A native control in `Field`: HeroUI's ring sits on the box. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):focus-visible {
         outline-offset: 0 !important;
-    }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
-        outline: var(--grammar-hairline) solid var(--danger) !important;
-        outline-offset: 0 !important;
-    }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):focus-visible {
-        outline-width: var(--grammar-ring-width) !important;
     }
     /* HeroUI's phone size for typed text (16), which also stops the zoom on focus. */
     @media (max-width: 39.9375rem) {
@@ -100,27 +93,21 @@
     }
 
     /* @grammar-owner: SearchField */
-    /* The field corner, and the focus ring and invalid line that Common's lock on shadow and outline removes. */
+    /* The field corner, and the focus ring that Common's lock on shadow removes. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group {
         border-radius: var(--grammar-radius-field) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:focus-within {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-search-field:not([data-invalid="true"]) .starci-core-search-field-group:not([data-invalid="true"]):focus-within {
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--focus), var(--field-shadow) !important;
-    }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-search-field[data-invalid="true"] .starci-core-search-field-group, .starci-core-search-field-group[data-invalid="true"]) {
-        outline: var(--grammar-hairline) solid var(--danger) !important;
-    }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-search-field[data-invalid="true"] .starci-core-search-field-group, .starci-core-search-field-group[data-invalid="true"]):focus-within {
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--danger), var(--field-shadow) !important;
     }
 
     /* @grammar-owner: Select */
     /* A pill or compact filter trigger is the same field frame as the rest; its offset focus ring is restated because the shadow is locked. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger {
         background: var(--starci-core-plate, var(--field-background)) !important;
         box-shadow: var(--field-shadow) !important;
     }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-select:not([data-invalid="true"], [data-grammar-invalid="true"]):is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--focus) !important;
     }
 

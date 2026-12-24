@@ -3790,6 +3790,12 @@
         width: 100%;
     }
 
+    /* In an overlay the row words stand on the title's line, the row's ground one inline step outside them. */
+    .starci-core-sidebar[data-presentation="drawer"] .starci-core-sidebar-list {
+        margin-inline: var(--_overlay-list-shift) !important;
+        padding-inline: var(--_overlay-list-pad) !important;
+    }
+
     .starci-core-sidebar[data-presentation="rail"] {
         width: var(--starci-core-sidebar-width);
         height: 100%;
@@ -9883,14 +9889,14 @@
         box-shadow: none !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
         outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
         outline-offset: 0 !important;
     }
 
-    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"]){
+    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"], [data-invalid="true"] *, [data-grammar-invalid="true"] *){
         outline: none !important;
     }
     /* @grammar-owner: Heading */

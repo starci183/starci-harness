@@ -4,6 +4,10 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- Fixed: a field or mark in error has one edge in every state, the danger one (Core and Common; Offset Pop keeps its torn ink edge on text fields and gets one red edge on select, date and code boxes). No neutral ring or drop shadow beside it, no vendor outline around a checkbox or radio ring, and focused it is red, never red with the accent. A password, copy, search, number or date frame no longer takes the accent edge when the invalid mark sits on a parent.
+- Fixed: a `Sidebar presentation="drawer"` in an overlay (the `BottomNav` "more" sheet) puts its row words on the title's line (24), the row ground one inline step outside them.
+- Changed: `Form` moves the focus to the first field in error after a submit also when the app validates (`errorMessage`, `isInvalid`, `validationErrors`), once per submit and never while the reader types. No prop.
+  App follow-up: in starci-next remove `focusFirstWrong` (`fe/apps/app/src/hooks/auth/auth.shared.ts`) and its calls in the three auth forms.
 - A field or a `CopyField` inside a notice or an accordion card on the page has the grey fill, never white on white.
   App follow-up: none.
 - A `Section` filter keeps its filter tabs and a compact `Select` on one row in a reading-width column; the tabs take their own line only on a phone.

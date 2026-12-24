@@ -38,6 +38,9 @@
         --grammar-leading-none: 1;
         --grammar-leading-display: 0.96;
         --grammar-leading-tight: 1.25;
+        /* A drawer sidebar's list where no overlay body stands around it: flush, at the list's own 12. An overlay body sets both. */
+        --_overlay-list-shift: 0px;
+        --_overlay-list-pad: 0.75rem;
         --grammar-leading-snug: 1.4;
         --grammar-leading-normal: 1.5;
         --grammar-leading-relaxed: 1.65;
