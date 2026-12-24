@@ -4,5 +4,7 @@ answer: >-
   `vietnamese` is in the subsets whenever the app has Vietnamese (an unlisted subset is not preloaded); a page with a Content-Security-Policy says
   exactly `font-src 'self'`. Proof is the served page: the computed `font-family` is the brand's and the console has no policy error.
 why: A page with `default-src 'none'` and no `font-src` was drawn in Arial while the code was right; no build or gallery picture showed it.
+rows:
+  - { when: "`FE_FONT_LOAD` (a Google Fonts URL, a `next/font/google` call without `vietnamese` where the app has Vietnamese, a page policy refusing its own fonts)", then: "an error in `--env local` and `--env prod`, at `--level dev` too" }
 held: [R464]
 paths: ["<app>/fe/**"]
