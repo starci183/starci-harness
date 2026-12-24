@@ -12,7 +12,6 @@ see:
 - grammar/rule/go/pane-grid.inset
 - grammar/rule/go/pane-grid.narrow
 - ui/structure/space/padding-stamps
-- ui/structure/space/padding-stamps
 - ui/structure/surface/line
 - ui/structure/space/space.choose.gap
 - ui/structure/width/overflow
