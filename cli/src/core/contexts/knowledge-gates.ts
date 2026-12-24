@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { parse } from "yaml"
-import { parseHeading, slug } from "./anchors-parse.js"
 import { pickFaults } from "../../command/contexts/pick-files.js"
+import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
 export interface KnowledgeFinding {
-    readonly kind: "rule-no-doc" | "ui-names-family" | "family-look-headings" | "pick-file" | "dna-id-unknown"
+    readonly kind: "rule-no-doc" | "ui-names-family" | "pick-file" | "dna-id-unknown"
     readonly subject: string
     readonly detail: string
 }
@@ -29,8 +29,11 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
 /** Whether a page is generated: an index of choices or a section index. The anatomy slices name rules where their slots lie, so they count. */
 const isGenerated = (name: string): boolean => name === "pick.md" || name.endsWith("-sections.md")
 
-/** The knowledge that states what is true now: every page but the generated ones. */
-const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !isGenerated(name))
+/** The knowledge that states what is true now: every page but the generated ones, the views of the truths included. */
+const livingKnowledge = (knowledge: string): string[] => {
+    const views = new Set(readTruthTree(knowledge).pages.map((page) => join(knowledge, page.file)))
+    return walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !isGenerated(name)).filter((path) => !views.has(path))
+}
 
 /**
  * R-doc: every rule of hfs/rules.yaml has a doc, a page of the living knowledge that names it by id. A rule nobody explains is a
@@ -56,12 +59,6 @@ const FENCE = /^ *(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ *\1/gm
 const CODE_SPAN = /`[^`\n]+`/g
 /** A raw paint word; "white space" is mere emptiness. */
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
-
-/** The families of contexts/grammar/contract.yaml. */
-const familiesOf = (knowledge: string): string[] => {
-    const file = join(knowledge, "grammar", "contract.yaml")
-    return existsSync(file) ? list(object(parse(read(file))).grammars).map(text).filter((id) => id !== "") : []
-}
 
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
@@ -120,92 +117,26 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
     const pages = uiPages(knowledge, "ui")
     if (pages.length === 0) return []
     const kind = "ui-names-family" as const
-    const families = familiesOf(knowledge)
-    if (families.length === 0) return [{ kind, subject: "contexts/grammar/contract.yaml", detail: "contexts/grammar/contract.yaml lists no `grammars`, so nothing can say which names contexts/ui must not hold: list the families there" }]
+    const families = grammarFamilies(join(knowledge, "grammar"))
+    if (families.length === 0) return [{ kind, subject: "contexts/grammar/index.yaml", detail: "contexts/grammar/index.yaml lists no `grammars`, so nothing can say which names contexts/ui must not hold: list the families there" }]
     return pages.flatMap((page) =>
         [...familyWords(page, families)].sort(([left], [right]) => left - right).map(([line, row]) => {
             const subject = `contexts/${page.path}:${String(line)}`
-            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look.md`).join(" and ")
+            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look/`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
-            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in layout.md, a law of the family in README.md); keep the law here in neutral words (ground, surface, soft fill, raised) and link there` }
+            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in page/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and link there` }
         }),
     )
-}
-
-interface Heading {
-    readonly text: string
-    readonly line: number
-}
-
-const lookHeadings = (body: string): Heading[] =>
-    body
-        .replace(FENCE, blank)
-        .split("\n")
-        .flatMap((line, index) => (line.startsWith("## ") ? [{ text: parseHeading(line.slice(3).trim()).text, line: index + 1 }] : []))
-
-/** How the headings of one look page differ from those of the first family's. */
-const headingDrift = (own: { path: string; headings: Heading[] }, first: { path: string; headings: Heading[] }): KnowledgeFinding[] => {
-    const lacks = (left: typeof own, right: typeof own): KnowledgeFinding[] =>
-        right.headings
-            .filter((heading) => !left.headings.some((mine) => mine.text === heading.text))
-            .map((heading) => ({ kind: "family-look-headings" as const, subject: left.path, detail: `${left.path} has no "## ${heading.text}", which ${right.path}:${String(heading.line)} has: every family answers the same headings, so write it in ${left.path} in the same place (one line when nothing is special)` }))
-    const missing = [...lacks(own, first), ...lacks(first, own)]
-    if (missing.length > 0) return missing
-    const at = Array.from({ length: Math.max(own.headings.length, first.headings.length) }, (_, index) => index).find((index) => own.headings[index]?.text !== first.headings[index]?.text)
-    if (at === undefined) return []
-    const [mine, theirs] = [own.headings[at], first.headings[at]]
-    const subject = `${own.path}:${String(mine?.line ?? own.headings.at(-1)?.line ?? 1)}`
-    return [{ kind: "family-look-headings", subject, detail: `${subject} has ${mine === undefined ? "no further heading" : `"## ${mine.text}"`} where ${first.path} has ${theirs === undefined ? "none" : `"## ${theirs.text}"`}: every family keeps the same headings once each, in the same order` }]
-}
-
-/** The look pages of the families answer the same `##` headings, and a component page that links to one of them links to a heading it has. */
-export const judgeFamilyLooks = (knowledge: string): KnowledgeFinding[] => {
-    const pages = uiPages(knowledge, "ui")
-    if (pages.length === 0) return []
-    const kind = "family-look-headings" as const
-    const looks = familiesOf(knowledge).map((id) => {
-        const path = `grammar/${id}/look.md`
-        const file = join(knowledge, path)
-        return { path: `contexts/${path}`, headings: existsSync(file) ? lookHeadings(read(file)) : undefined }
-    })
-    const absent = looks.filter((look) => look.headings === undefined).map((look) => ({ kind, subject: look.path, detail: `${look.path} does not exist: each family of contexts/grammar/contract.yaml says there how it draws each kind of thing` }))
-    const present = looks.flatMap((look) => (look.headings === undefined ? [] : [{ path: look.path, headings: look.headings }]))
-    const [first, ...others] = present
-    const drift = first === undefined ? [] : others.flatMap((own) => headingDrift(own, first))
-    const broken = pages.filter((page) => page.path.startsWith("ui/components/")).flatMap((page) =>
-        [...page.body.matchAll(LINK)].flatMap((match) => {
-            const target = match[2] ?? ""
-            const heading = target.split("#")[1]
-            const look = present.find((one) => one.path === `contexts/${linked(page.path, target)}`)
-            if (heading === undefined || look === undefined || look.headings.some((one) => slug(one.text) === heading)) return []
-            const subject = `contexts/${page.path}:${String(lineAt(page.body, match.index))}`
-            return [{ kind, subject, detail: `${subject} links to ${look.path}#${heading}, a heading that page does not have: link to the one that holds this look (${look.headings.map((one) => `#${slug(one.text)}`).join(", ")})` }]
-        }),
-    )
-    return [...absent, ...drift, ...broken]
 }
 
 const DNA_ID = /\bDNA(?:-[A-Z0-9]+)+(?:-\*)?/g
 
-/** Every id the contract declares (`id: DNA-...`), at any depth. */
-const declaredDna = (value: unknown, into = new Set<string>()): Set<string> => {
-    if (Array.isArray(value)) for (const item of value) declaredDna(item, into)
-    else
-        for (const [key, item] of Object.entries(object(value))) {
-            if (key === "id" && text(item).startsWith("DNA-")) into.add(text(item))
-            else declaredDna(item, into)
-        }
-    return into
-}
-
 /**
- * A `DNA-*` id is evidence only while contexts/grammar/contract.yaml declares it: a page that cites another one names a check nobody runs.
+ * A `DNA-*` id is evidence only while contexts/grammar/law/ holds it: a page that cites another one names a check nobody runs.
  * A family of ids is written `DNA-CORE-*`, and needs one id under that name.
  */
 export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
-    const file = join(knowledge, "grammar", "contract.yaml")
-    if (!existsSync(file)) return []
-    const ids = declaredDna(parse(read(file)))
+    const ids = new Set(readTruthTree(knowledge).truths.filter((truth) => truth.kind === "law").map((truth) => truth.id))
     if (ids.size === 0) return []
     const known = (cited: string): boolean => (cited.endsWith("-*") ? [...ids].some((id) => id.startsWith(cited.slice(0, -1))) : ids.has(cited))
     const places = new Map<string, Set<string>>()
@@ -215,7 +146,7 @@ export const judgeDnaIds = (knowledge: string): KnowledgeFinding[] => {
             const named = places.get(match[0]) ?? new Set()
             places.set(match[0], named.add(`contexts/${relative(knowledge, path).replaceAll("\\", "/")}`))
         }
-    return [...places].map(([id, files]) => ({ kind: "dna-id-unknown" as const, subject: id, detail: `${id} is cited by ${[...files].join(", ")} and contexts/grammar/contract.yaml declares no such id: take the citation out and keep the fact` }))
+    return [...places].map(([id, files]) => ({ kind: "dna-id-unknown" as const, subject: id, detail: `${id} is cited by ${[...files].join(", ")} and contexts/grammar/law/ has no such file: take the citation out and keep the fact` }))
 }
 
 /** What is wrong with the pick files, each on its file. */

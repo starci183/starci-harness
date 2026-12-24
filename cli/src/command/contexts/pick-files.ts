@@ -3,6 +3,7 @@ import { join, relative } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { choiceIds, isDottedId } from "../../core/contexts/anchors-parse.js"
+import { grammarFamilies } from "../../shared/truth-tree.js"
 
 /**
  * The pick files, which lead a request for a screen to the component that answers it: `contexts/ui/pick/<job>/<name>.yaml` owns one choice
@@ -106,12 +107,6 @@ const filesUnder = (dir: string, name: RegExp): string[] =>
 /** The place of a choice under a pick folder: `select.choose.role` of the job `choose` is `choose/select.role.yaml`. */
 export const choicePath = (job: string, id: string): string => `${job}/${id.replace(".choose", "")}.yaml`
 
-const familiesOf = (knowledge: string): string[] => {
-    const file = join(knowledge, "grammar", "contract.yaml")
-    if (!existsSync(file)) return []
-    return z.object({ grammars: z.array(z.string()) }).parse(parse(read(file))).grammars
-}
-
 const issues = (error: z.ZodError): string => error.issues.map((issue) => `${issue.path.map(String).join(".") || "the file"}: ${issue.message}`).join("; ")
 
 /** What reading the pick files fills, and the jobs their folders are named after. */
@@ -184,7 +179,7 @@ const takeFile = (sink: PickSink, file: PickFile, doc: unknown): void => {
 
 /** Reads every pick file under `knowledge` (the contexts folder). A file that is not its form is a fault and is left out; the rest still answers. */
 export const readPicks = (knowledge: string): PickTree => {
-    const families = familiesOf(knowledge)
+    const families = grammarFamilies(join(knowledge, "grammar"))
     const indexFile = join(knowledge, "ui", "pick", "index.yaml")
     const jobs = existsSync(indexFile) ? jobsSchema.parse(parse(read(indexFile))).jobs : []
     const sink: PickSink = { jobs, faults: [], choices: [], answers: new Map(families.map((family) => [family, new Map<string, { file: string; row: OwnRow }>()])) }

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { defaultContractFile, entriesFor, judgePart, loadDnaContract } from "../quality/dna.js"
+import { defaultKnowledge, entriesFor, judgePart, loadDnaContract } from "../quality/dna.js"
 import type { DnaBreak, DnaEntry, DnaVariant } from "../quality/dna.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
@@ -14,7 +14,7 @@ import { trimEndChars } from "../../shared/trim.js"
 import { inOrder } from "../../shared/sequential.js"
 
 /*
- * `starci dna check`: the measured laws of contexts/grammar/contract.yaml, judged on rendered pages in one headless browser. A
+ * `starci dna check`: the measured laws of contexts/grammar/law/, judged on rendered pages in one headless browser. A
  * built Storybook is opened story by story in each family and theme; a url or a folder is opened by its routes. The laws that need
  * a context of their own (a coarse pointer, forced colours) or an act on the page (hover, press, a key) are not run here: the render
  * proof of packages/grammar (Playwright over the stories) owns pixels, and the lint gates own `source` laws.
@@ -215,15 +215,15 @@ export const dnaCheckVerb = defineVerb({
         routes: { kind: "string", summary: "comma-separated routes under the url or folder (default /)" },
         stories: { kind: "string", summary: "only the Storybook stories whose id contains this text" },
         shard: { kind: "string", summary: "i/n: only every n-th Storybook story from the i-th, so a long run splits over several browsers (the --out reports of the shards add up)" },
-        contract: { kind: "string", summary: "the grammar contract (default contexts/grammar/contract.yaml of the harness)" },
+        contract: { kind: "string", summary: "the contexts folder whose grammar/law/ is measured (default the harness's own)" },
         widths: { kind: "string", summary: `comma-separated widths in px (default ${DEFAULT_WIDTHS.join(",")})` },
         browser: { kind: "string", summary: "the Chromium binary (default STARCI_BROWSER, else the installed Chrome, Edge or Chromium)" },
         timeout: { kind: "string", summary: "seconds a page may take to render its Grammar root (default 8)" },
         out: { kind: "string", summary: "a file to write the whole report to as json" },
     },
     run: async (context, flags) => {
-        const contract = loadDnaContract(flags.contract === undefined ? defaultContractFile() : resolve(context.cwd, flags.contract))
-        if (contract.entries.length === 0) throw new Refusal("DNA_NO_LAWS", `${contract.file} declares no measured mustKeep entry`)
+        const contract = loadDnaContract(flags.contract === undefined ? defaultKnowledge() : resolve(context.cwd, flags.contract))
+        if (contract.entries.length === 0) throw new Refusal("DNA_NO_LAWS", `${contract.file} holds no measured law`)
         const waitMs = Math.round(Number(flags.timeout ?? "8") * 1000)
         if (!Number.isFinite(waitMs) || waitMs < 0) throw new UsageError(`--timeout takes seconds, not ${flags.timeout ?? ""}`)
         const widths = numbersOf(flags.widths)

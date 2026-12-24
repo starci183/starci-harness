@@ -1,6 +1,22 @@
 # What stands once for every grammar: the families, their package, and the kinds of truth with the folder of each.
 schema: starci/grammar
 grammars: [core, offset-pop]          # the implementations; each fills its own folder
+
+# The folders of truths and what each holds: one file answers one question, and the file name is its id.
+kinds:
+  rule: one rule true in every grammar that no machine measures, or that rows decide
+  role: "what every grammar provides for one role: renderers, slots, the props an app or a context chooses, states, what a grammar may change"
+  law: one measured law, with the measurement a DNA gate performs on a render
+  token: the public theme tokens of one group and who may set them
+  vendor: "one HeroUI component: what it ships, what every grammar keeps, and each departure of its wrapper with the reason"
+  <family>/why: "why the family looks as it does: material, departures, what exists only here"
+  <family>/look: how one thing looks in the family; every family has the same files
+  <family>/page: "one model page to copy, and the rules of frame, ground and width"
+  <family>/part: how one part only this family has is drawn and used
+
+# The generated pages: a page is written only once it stands here, `{ page, title, intro }`, page relative to this folder.
+views: []
+
 base: common                          # shared renderers, anatomy, spacing and mechanics under every grammar
 
 package:

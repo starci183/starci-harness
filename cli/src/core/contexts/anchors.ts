@@ -129,7 +129,7 @@ const evalRefs = (file: string, label: string): DanglingAnchor[] => {
 
 /**
  * The anchors check: red when an id names more than one chunk (a citation of it would be ambiguous), when a Markdown link's
- * fragment into a corpus file names nothing there, or when the search eval expects an id the tree does not declare.
+ * fragment into a corpus file names nothing there or its file under contexts/ is not there, or when the search eval expects an id the tree does not declare.
  */
 export const checkAnchors = (table: AnchorTable, evalFile?: { readonly file: string; readonly label: string }): AnchorReport => {
     const duplicates = [...table.ids.entries()]
@@ -140,5 +140,6 @@ export const checkAnchors = (table: AnchorTable, evalFile?: { readonly file: str
         .filter((link) => files.has(link.target) && !linkResolves(table, link.target, link.fragment))
         .map((link) => ({ code: "ANCHOR_DANGLING" as const, ref: `${link.target}#${link.fragment}`, from: link.from, line: link.line }))
     const expected = evalFile === undefined ? [] : evalRefs(evalFile.file, evalFile.label).filter((item) => !table.ids.has(item.ref))
-    return { anchors: table.corpus.chunks.length, ids: table.ids.size, duplicates, dangling: [...links, ...expected] }
+    const gone = table.corpus.missing.map((link) => ({ code: "ANCHOR_DANGLING" as const, ref: link.target, from: link.from, line: link.line }))
+    return { anchors: table.corpus.chunks.length, ids: table.ids.size, duplicates, dangling: [...links, ...gone, ...expected] }
 }

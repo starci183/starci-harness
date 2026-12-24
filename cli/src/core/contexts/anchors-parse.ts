@@ -13,7 +13,8 @@ import { isRuleId } from "../../shared/rule-paths.js"
  *   `button-group`) is a record key;
  * - else the fallback: the file and the GitHub slug of the heading (`contexts/ui/components/tabs.md#choose`), or the file and
  *   the yaml key, with the record key of an entry (`contexts/checks/quality.yaml#profiles.app`,
- *   `contexts/grammar/contract.yaml#roles.button-group`).
+ *   `contexts/stack/fe.yaml#concerns.data`);
+ * - a truth of contexts/grammar or contexts/update (shared/truth-tree.ts): the id its place gives it, `role.card`, `core.look.button`.
  */
 
 // The suffix starts at its `{#`; the blanks before it are trimmed with the heading text.
@@ -125,19 +126,28 @@ const normalise = (from: string, link: string): string => {
     return parts.join("/")
 }
 
-/** The link fragments of a Markdown file (outside code fences), each resolved against the file's folder. */
-export const linkFragments = (path: string, lines: readonly string[]): LinkFragment[] => {
+const FILE_LINK = /\]\(([^()\s#]+\.(?:md|ya?ml))(?:#[^()\s]*)?\)/g
+
+/** The lines of a Markdown file outside its code fences, each with its number. */
+const proseLines = (lines: readonly string[]): { readonly text: string; readonly line: number }[] => {
     let fenced = false
-    const links: LinkFragment[] = []
-    for (const [index, line] of lines.entries()) {
-        if (/^\s{0,3}(```|~~~)/.test(line)) fenced = !fenced
-        if (fenced) continue
-        for (const match of line.matchAll(LINK)) {
+    return lines.flatMap((text, index) => {
+        if (/^\s{0,3}(```|~~~)/.test(text)) fenced = !fenced
+        return fenced ? [] : [{ text, line: index + 1 }]
+    })
+}
+
+/** The Markdown and yaml files a Markdown file links to (outside code fences), each resolved against the file's folder. */
+export const fileLinks = (path: string, lines: readonly string[]): { readonly target: string; readonly line: number }[] =>
+    proseLines(lines).flatMap(({ text, line }) => [...text.matchAll(FILE_LINK)].flatMap((match) => (/^[a-z]+:/i.test(match[1] ?? "") ? [] : [{ target: normalise(path, match[1] ?? ""), line }])))
+
+/** The link fragments of a Markdown file (outside code fences), each resolved against the file's folder. */
+export const linkFragments = (path: string, lines: readonly string[]): LinkFragment[] =>
+    proseLines(lines).flatMap(({ text, line }) =>
+        [...text.matchAll(LINK)].flatMap((match) => {
             const file = match[1] ?? ""
             const fragment = match[2]
-            if (fragment === undefined || /^[a-z]+:/i.test(file)) continue
-            links.push({ target: file === "" ? path : normalise(path, file), fragment, line: index + 1 })
-        }
-    }
-    return links
-}
+            if (fragment === undefined || /^[a-z]+:/i.test(file)) return []
+            return [{ target: file === "" ? path : normalise(path, file), fragment, line }]
+        }),
+    )

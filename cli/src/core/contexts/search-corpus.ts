@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
-import { choiceIds, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
+import { choiceIds, fileLinks, headingAnchors, isAnchorId, linkFragments, parseHeading, slug } from "./anchors-parse.js"
 import type { LinkFragment } from "./anchors-parse.js"
 import { isRepeating } from "./sectioned-docs.js"
+import { readTruthTree, truthIdOf } from "../../shared/truth-tree.js"
 
 /** The scopes a search can be narrowed to: a folder of contexts/, or `harness` for the harness's own documents and data. */
 export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project", "harness"] as const
@@ -11,7 +12,7 @@ export const SEARCH_SCOPES = ["ui", "grammar", "code", "hfs", "stack", "project"
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
 /** Bumped whenever chunking changes, so an index built by another chunker reads as stale. */
-export const CHUNKER_VERSION = 7
+export const CHUNKER_VERSION = 8
 
 /** One searchable piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
@@ -27,11 +28,20 @@ export interface Chunk {
     /** The headings (or yaml keys) above the chunk and its own, joined by " › ". */
     readonly title: string
     readonly text: string
+    /** True for a section of a generated view: an anchor resolves and a link lands there, and a search ranks the truth it repeats instead. */
+    readonly view?: true
 }
 
 /** A link fragment of one corpus file. */
 export interface CorpusLink extends LinkFragment {
     readonly from: string
+}
+
+/** A link to a file that is not there. */
+export interface MissingFile {
+    readonly from: string
+    readonly line: number
+    readonly target: string
 }
 
 /** The corpus: every searched file with its content hash, the chunks, the link fragments and one hash over all of it. */
@@ -43,6 +53,8 @@ export interface Corpus {
     readonly chunks: readonly Chunk[]
     /** Every Markdown link with a fragment into a corpus file, for the dangling-anchor check. */
     readonly links: readonly CorpusLink[]
+    /** Every Markdown link to a Markdown or yaml file under contexts/ that is not there. */
+    readonly missing: readonly MissingFile[]
     /** Every heading slug GitHub would render, `<path>#<slug>`, so a link GitHub resolves is never called dangling. */
     readonly renderedSlugs: ReadonlySet<string>
 }
@@ -280,6 +292,9 @@ const pickChunks = (path: string, lines: readonly string[]): Chunk[] => {
     ]
 }
 
+/** The chunk of one truth: the whole file, named by its id. */
+const truthChunk = (path: string, id: string, text: string): Chunk => ({ anchor: id, aliases: [`${path}#top`], path, line: 1, scope: scopeOf(path), title: `${path} › ${id}`, text: text.trim() })
+
 /** One file read: its chunks, its link fragments and the slugs GitHub renders for it. */
 interface FileRead {
     readonly chunks: Chunk[]
@@ -290,6 +305,8 @@ interface FileRead {
 const readFile = (path: string, text: string): FileRead => {
     const lines = text.replaceAll("\r\n", "\n").split("\n")
     if (PICK_FILE.test(path)) return { chunks: pickChunks(path, lines), links: [], slugs: [] }
+    const truth = truthIdOf(path.replace(/^contexts\//, ""))
+    if (truth !== undefined) return { chunks: [truthChunk(path, truth, lines.join("\n"))], links: [], slugs: [] }
     if (!path.endsWith(".md")) return { chunks: yamlChunks(path, lines), links: [], slugs: [] }
     const sections = markdownSections(lines)
     return { chunks: markdownChunks(path, sections), links: linkFragments(path, lines).map((link) => ({ ...link, from: path })), slugs: renderedSlugsOf(path, sections) }
@@ -306,14 +323,17 @@ export const readCorpus = (root: string): Corpus => {
     const chunks: Chunk[] = []
     const links: CorpusLink[] = []
     const renderedSlugs = new Set<string>()
+    const missing: MissingFile[] = []
+    const views = new Set(readTruthTree(join(root, "contexts")).pages.map((page) => `contexts/${page.file}`))
     for (const path of files) {
         const text = readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n")
         hash.update(`${path}\u0000${text}\u0000`)
         fileHashes[path] = createHash("sha256").update(text).digest("hex")
         const read = readFile(path, text)
-        chunks.push(...read.chunks)
+        chunks.push(...(views.has(path) ? read.chunks.map((chunk) => ({ ...chunk, view: true as const })) : read.chunks))
+        if (path.endsWith(".md")) missing.push(...fileLinks(path, text.split("\n")).filter((link) => link.target.startsWith("contexts/") && !existsSync(join(root, link.target))).map((link) => ({ ...link, from: path })))
         links.push(...read.links)
         for (const item of read.slugs) renderedSlugs.add(item)
     }
-    return { hash: hash.digest("hex"), files, fileHashes, chunks, links, renderedSlugs }
+    return { hash: hash.digest("hex"), files, fileHashes, chunks, links, missing, renderedSlugs }
 }

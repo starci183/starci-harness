@@ -42,12 +42,12 @@ const TITLE_SEPARATOR = " › "
 
 /**
  * The section index of one document, or undefined where the tree lacks it (a fixture of contexts/ alone has no cli/README.md):
- * one line per heading with its anchor, size and opening sentence, nested by level.
+ * read from `written` when the document is itself generated in this run: one line per heading with its anchor, size and opening sentence, nested by level.
  */
-export const renderSections = (knowledge: string, doc: SectionedDoc): string | undefined => {
+export const renderSections = (knowledge: string, doc: SectionedDoc, written?: string): string | undefined => {
     const file = join(knowledge, "..", doc.source)
-    if (!existsSync(file)) return undefined
-    const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n")
+    if (written === undefined && !existsSync(file)) return undefined
+    const text = written ?? readFileSync(file, "utf8").replaceAll("\r\n", "\n")
     const entries = chunksOf(doc.source, text).flatMap((chunk) => {
         const level = chunk.title.split(TITLE_SEPARATOR).length - 1
         if (level < 1) return []

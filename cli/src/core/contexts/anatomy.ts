@@ -11,6 +11,11 @@ import { pickIndexes } from "../../command/contexts/pick-index.js"
 import { SLICE_SIDES, renderSlice, sliceFile, slotRuleGaps } from "./anatomy-render.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 import { renderSections } from "./sections-render.js"
+import { anchorTable } from "./anchors.js"
+import { readCorpus } from "./search-corpus.js"
+import { truthViews } from "../../command/contexts/truth-views.js"
+import type { Locate } from "../../command/contexts/truth-views.js"
+import { readTruthTree } from "../../shared/truth-tree.js"
 
 /** One generated file and how it compares with the generator. */
 interface GeneratedFile {
@@ -64,13 +69,26 @@ const firstDifference = (actual: string, expected: string): number | null => {
     return (index < 0 ? left.length : index) + 1
 }
 
-/** The files the generator writes, each whole: one slice per side, the index of choices of each Grammar family and the section index of each SECTIONED_DOCS source the tree holds. */
+/** Where an anchor of the corpus stands, as `<path>#<slug>` or the file of a yaml entry; the corpus is read at the first question. */
+const locateIn = (root: string): Locate => {
+    let table: ReturnType<typeof anchorTable> | undefined
+    return (anchor) => {
+        table ??= anchorTable(readCorpus(root))
+        const chunk = table.ids.get(anchor)?.[0]
+        if (chunk === undefined) return undefined
+        return chunk.path.endsWith(".md") ? ([chunk.anchor, ...chunk.aliases].find((one) => one.startsWith(`${chunk.path}#`)) ?? chunk.path) : chunk.path
+    }
+}
+
+/** The files the generator writes, each whole: one slice per side, the views of the truths, the index of choices of each Grammar family and the section index of each SECTIONED_DOCS source the tree holds. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => {
+    const views = truthViews(readTruthTree(knowledge), locateIn(join(knowledge, ".."))).map(({ file, text }) => ({ file: join(knowledge, file), text }))
     return [
+        ...views,
         ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
         ...pickIndexes(knowledge).map(({ file, text }) => ({ file: join(knowledge, file), text })),
         ...SECTIONED_DOCS.flatMap((doc) => {
-            const text = renderSections(knowledge, doc)
+            const text = renderSections(knowledge, doc, views.find((view) => view.file === join(knowledge, "..", doc.source))?.text)
             return text === undefined ? [] : [{ file: join(knowledge, doc.index), text }]
         }),
     ]
@@ -96,13 +114,13 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, dangli
         const lines = drifted.map((item) => `drift: ${item.file} differs from the generator at line ${String(item.firstDifference)}`)
         return { data: data("drift"), message: `${lines.join("\n")}\nrun \`starci contexts anatomy --execute\`${note}`, exitCode: 1 }
     }
-    const matched = `the ${String(files.length)} generated file(s) (the slices, the indexes of choices, the section indexes) match the generator`
+    const matched = `the ${String(files.length)} generated file(s) (the slices, the views of the truths, the indexes of choices, the section indexes) match the generator`
     if (gate.red.length > 0) return { data: data("gap"), message: `red: ${matched}; ${String(gate.red.length)} completeness gap(s)${note}`, exitCode: 1 }
     return { data: data("green"), message: `green: ${matched}${note}`, exitCode: 0 }
 }
 
 /**
- * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, the
+ * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, the views of the truths, the
  * indexes of choices, the section indexes) and leaves the others untouched, so a lane's gate commits only real changes: what `--execute` does. Returns the changed files, relative to
  * the harness root with forward slashes.
  */
@@ -119,7 +137,7 @@ export const regenerateContexts = (knowledge: string): string[] => {
 
 /**
  * `starci contexts anatomy`: renders the slices of the anatomy (`project/anatomy-<side>.md`, the app root and one side) from
- * hfs/slots.yaml, rules.yaml and the pattern front matter, the index of choices of each Grammar family
+ * hfs/slots.yaml, rules.yaml and the pattern front matter, the pages of contexts/grammar and contexts/update from their truths (truth-views.ts), the index of choices of each Grammar family
  * (`grammar/<family>/pick.md`, pick-index.ts) and the section indexes of SECTIONED_DOCS. Its dry run (the
  * default) exits 1 when any of them differs from the generator, or when a slot names a rule code no rule carries or a rule
  * names an enforcer of an undeclared kind (anatomy-gate.ts), and lists the rules judged only by planned enforcers
@@ -128,12 +146,12 @@ export const regenerateContexts = (knowledge: string): string[] => {
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
     runtimeOnly: true,
-    summary: "judge the knowledge tree and its generated files (the anatomy slices per side, the index of choices of each Grammar family, the section indexes) against hfs/slots.yaml and rules.yaml (drift or a gap exits 1); --execute regenerates them, --slice prints one slice",
+    summary: "judge the knowledge tree and its generated files (the anatomy slices per side, the pages of contexts/grammar and contexts/update, the index of choices of each Grammar family, the section indexes) against hfs/slots.yaml and rules.yaml (drift or a gap exits 1); --execute regenerates them, --slice prints one slice",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "rewrite the slices, the indexes of choices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
+        execute: { kind: "boolean", summary: "rewrite the slices, the pages of contexts/grammar and contexts/update, the indexes of choices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
         slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },
         side: { kind: "string", summary: "the side of --slice: be or fe" },
     },

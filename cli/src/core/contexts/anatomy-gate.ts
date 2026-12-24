@@ -5,8 +5,14 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeDnaIds, judgeFamilyLooks, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgePicks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
+import { judgeTruths } from "../../command/contexts/truth-gate.js"
+import { isPickIndex } from "../../command/contexts/pick-index.js"
+import { readTruthTree } from "../../shared/truth-tree.js"
+import { anchorTable } from "./anchors.js"
+import { readCorpus } from "./search-corpus.js"
+import { SECTIONED_DOCS } from "./sectioned-docs.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {
@@ -15,7 +21,12 @@ export const GAP_CODES = {
     "law-path-unresolved": "ANATOMY_LAW_PATH_UNRESOLVED",
     "rule-no-doc": "ANATOMY_RULE_NO_DOC",
     "ui-names-family": "ANATOMY_UI_NAMES_FAMILY",
-    "family-look-headings": "ANATOMY_FAMILY_LOOK_HEADINGS",
+    "truth-form": "ANATOMY_TRUTH_FORM",
+    "truth-twice": "ANATOMY_TRUTH_TWICE",
+    "truth-long": "ANATOMY_TRUTH_LONG",
+    "truth-see": "ANATOMY_TRUTH_SEE",
+    "page-by-hand": "ANATOMY_PAGE_BY_HAND",
+    "look-pair": "ANATOMY_LOOK_PAIR",
     "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
     "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
@@ -209,6 +220,14 @@ const unresolvedPath = (knowledge: string, cited: string): string | undefined =>
     return headings.some((heading) => slug(heading) === anchor) ? undefined : `has no heading #${anchor}`
 }
 
+/** The gaps of the truths (command/contexts/truth-gate.ts), its generated pages told apart from the ones a hand wrote. */
+const truthGaps = (knowledge: string): Gap[] => {
+    const tree = readTruthTree(knowledge)
+    const generated = new Set([...tree.pages.map((page) => page.file), ...tree.families.map((family) => `grammar/${family}/pick.md`).filter(isPickIndex), ...SECTIONED_DOCS.map((doc) => doc.index)])
+    const table = anchorTable(readCorpus(join(knowledge, "..")))
+    return judgeTruths(knowledge, tree, generated, (anchor) => table.ids.has(anchor) || table.corpus.renderedSlugs.has(anchor) || table.corpus.files.includes(anchor)).map((found) => gap(found.kind, `contexts/${found.file}`, `contexts/${found.file} ${found.detail}`))
+}
+
 /**
  * The completeness gate of `contexts anatomy` (its dry run): every slot rule code resolves to a rule, every enforcer a rule names is of
  * a declared kind and every path its law cites resolves, and every rule is named by a page of the living knowledge. A rule may name no
@@ -237,7 +256,8 @@ export const judgeAnatomy = (knowledge: string): GateVerdict => {
     const runtimeFile = join(knowledge, "..", RUNTIME_CATALOG)
     if (existsSync(runtimeFile)) red.push(...catalogDrift(catalog, readParsed(runtimeFile, runtimeCatalogSchema)))
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgeFamilyLooks(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
+    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgePicks(knowledge), ...judgeDnaIds(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
+    red.push(...truthGaps(knowledge))
     return { red, planned }
 }
