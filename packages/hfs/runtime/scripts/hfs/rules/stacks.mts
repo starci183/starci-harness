@@ -8,7 +8,7 @@
 // The overlay admits Swarm compute and its own db service. Runtime rules are shared with the stack gates.
 // The declaration's quality/delivery services contract (custody, CI wiring, project keys) stays check-starcistacks's.
 // HFS_BRANCH_PROFILE_INVALID (R378): the `branches` block of the declaration (readBranchProfiles of the stack-declaration reader) lowers only a polish gate
-// (lint, sonar, codecov) on a branch policy/loosening.yaml branchProfiles allows, never on the default branch.
+// (lint, sonar, codecov) on a branch contexts/checks/loosening.yaml branchProfiles allows, never on the default branch.
 // HFS_GATE_DECLARATION_INVALID (R430): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs, secrets and db for the whole app, each with a reason;
 // an id that is no gate, a gate that is never switchable (hfs, secrets, db), a gate whose reader stays on and a missing reason are findings, and a refused block switches nothing off.
 import { braceVariants, globExpression } from '../../lib/glob.mjs';

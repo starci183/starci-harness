@@ -23,7 +23,7 @@ import type { Change, Changes, Scope } from "./scope.js"
 
 /**
  * `starci hotfix land` (contexts/authority/lanes.md "Hotfix"): the coordinator edited the dev checkout in place, and
- * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (ops/hotfix.yaml), else it
+ * this lands that edit on dev and restarts dev at once. It judges NOTHING but the size: at most `maxFiles` files and `maxLines` changed lines (contexts/authority/hotfix.yaml), else it
  * refuses "quá lớn cho hotfix (N file / M dòng), mở lane". No typecheck, no hfs rule sweep, no secret scan, no spec; the push passes the pre-push gate by the pass
  * of core/hotfix/pass.ts, the one sanctioned way past it, and the CI watch (the same one every landing starts) judges the commit after the fact.
  *

@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../config/ops.js"
+import { locateContexts } from "../config/policy.js"
 
 export const HOTFIX_SCHEMA = "starci/hotfix"
 
@@ -14,11 +14,11 @@ const hotfixSchema = z.strictObject({
     healthWaitSeconds: z.number().int().positive(),
 })
 
-/** The limits of a hotfix (ops/hotfix.yaml). */
+/** The limits of a hotfix (contexts/authority/hotfix.yaml). */
 export type HotfixRules = z.infer<typeof hotfixSchema>
 
-/** Loads and validates ops/hotfix.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadHotfixRules = (dir: string = locateOps()): HotfixRules => {
+/** Loads and validates contexts/authority/hotfix.yaml from `dir`. */
+export const loadHotfixRules = (dir: string = join(locateContexts(), "authority")): HotfixRules => {
     const file = join(dir, "hotfix.yaml")
     let raw: unknown
     try {

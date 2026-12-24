@@ -327,7 +327,7 @@ image, so any digest-pinned supported reverse proxy serves.
   environment's `.gitignore` still ignores everything under `secrets/` except its sealed members, so a mistaken decrypt cannot be
   committed.
 - **Never printed.** No agent opens, decrypts, echoes or logs a secret; a member is judged by its name
-  ([contexts/harness/rules.md](../harness/rules.md) hard rule 1, `neverRead` in [policy/security.yaml](../../policy/security.yaml)).
+  ([contexts/harness/rules.md](../harness/rules.md) hard rule 1, `neverRead` in [contexts/checks/security.yaml](../checks/security.yaml)).
   Logs keep tokens, prompts and decrypted values out.
 - **Dev values are created once, by the owner's yes.** `starci app secret init --env <dev env> [--execute]` creates the dev-only values the
   environment's `local.custody` declares (hex, base64, password, uuid, RSA or EC key pairs), seals them like any member, declares their keys and
@@ -346,7 +346,7 @@ image, so any digest-pinned supported reverse proxy serves.
 Every environment's runbook declares the same seven operations, one row each, with the project's command and its
 acceptance gate. They are run by the owner, a `deliver` worker or CI; deploying a green release is routine and needs no one's yes
 ([contexts/harness/rules.md](../harness/rules.md) hard rule 5), and `deploy.prod` waits for green CI (`requireCi` in
-[policy/quality.yaml](../../policy/quality.yaml)).
+[contexts/checks/quality.yaml](../checks/quality.yaml)).
 
 **The dev kind is a verb set.** For a docker-compose environment the seven operations are `starci app stack prepare|doctor|up|status|logs|down|verify
 --env <env>`, driven by the environment's `local` block of `application-stacks.yaml` (R372: ports, compose services, the environment's own database
@@ -469,7 +469,7 @@ called. Static analysis and coverage are required: a missing token, an unreachab
 job, never a skip, and the analysis row passes only on the server's quality gate for that analysis, never on the
 scanner's exit code. A shared analysis server the host runs for every project is declared host-owned, and a project
 never copies its Compose files. The app's CI follows the one CI standard, delivered only by the managed templates (R299, R301);
-its thresholds are `sonar-new-code` in [policy/quality.yaml](../../policy/quality.yaml).
+its thresholds are `sonar-new-code` in [contexts/checks/quality.yaml](../checks/quality.yaml).
 
 The connection profile lives in this product's manifest: provider, mode, project keys and public local/hosted URLs.
 A private URL is `host.fromCredential`, referencing a sealed URL key; username and password each have a credential

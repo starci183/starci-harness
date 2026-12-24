@@ -10,6 +10,7 @@ import { Refusal, asRefusal } from "../../shared/errors.js"
 import { retentionLimits } from "../resources/retention.js"
 import { loadHost } from "../services/host.js"
 import { loadOps, locateOps } from "./ops.js"
+import { locateChecks, locateContexts } from "./policy.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { loadTelegram } from "../integration/telegram.js"
 import { loadUat } from "../testing/uat.js"
@@ -31,6 +32,14 @@ const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
     slots: () => loadSlotRules(),
     hotfix: (dir) => loadHotfixRules(dir),
 }
+
+/** The files that do not lie in ops/, each with the folder that holds it. */
+const HOMES: Readonly<Record<string, () => string>> = {
+    uat: () => locateChecks(),
+    hotfix: () => join(locateContexts(), "authority"),
+}
+
+const homeOf = (dir: string, file: string): string => HOMES[file]?.() ?? dir
 
 /** The names of the settings files, `<name>.yaml` or its private override. */
 export const SETTINGS_FILES: readonly string[] = Object.keys(SETTINGS)
@@ -88,7 +97,7 @@ const privateFiles = new Map(["slots", "retention", "heavy"].map((file) => [file
 
 const pathOf = (dir: string, file: string): string => {
     const name = privateFiles.get(file)
-    return name ? join(configDir(), name) : join(dir, file + ".yaml")
+    return name ? join(configDir(), name) : join(homeOf(dir, file), file + ".yaml")
 }
 
 const effective = (dir: string, file: string): Document => {
@@ -119,7 +128,7 @@ const jsonOf = (node: unknown): unknown => (typeof node === "object" && node !==
 export const listSettings = (files: readonly string[] = SETTINGS_FILES, dir: string = locateOps()): Setting[] =>
     files.flatMap((file) => {
         const path = pathOf(dir, file)
-        const view = SETTINGS[file]?.(dir)
+        const view = SETTINGS[file]?.(homeOf(dir, file))
         return leavesOf(effective(dir, file).contents, [])
             .filter((leaf) => leaf.path[0] !== "schema" && resolve(view, leaf.path) !== undefined)
             .map((leaf) => ({ key: keyOf(file, leaf.path), value: jsonOf(leaf.node), file: path }))
@@ -130,7 +139,7 @@ export const getSetting = (key: string, dir: string = locateOps()): Setting => {
     const { file, path } = parseKey(key)
     const filePath = pathOf(dir, file)
     const node = effective(dir, file).getIn(path, true)
-    if (node === undefined || resolve(SETTINGS[file]?.(dir), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
+    if (node === undefined || resolve(SETTINGS[file]?.(homeOf(dir, file)), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
     const setting = { key: keyOf(file, path), value: jsonOf(node), file: filePath }
     if (!privateFiles.has(file)) return setting
     const overridden = existsSync(filePath) && documentOf(filePath, readFileSync(filePath, "utf8")).hasIn(path)
@@ -172,13 +181,13 @@ export const setSetting = (key: string, value: unknown, dir: string = locateOps(
     if (name) {
         const data = doc.toJS() as Record<string, unknown>
         try {
-            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(dir))
+            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(homeOf(dir, file)))
             if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
         } catch (error) {
             throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
         }
         mkdirSync(dirname(filePath), { recursive: true })
-    } else validatePolicy(dir, file, key, value, path, next)
+    } else validatePolicy(homeOf(dir, file), file, key, value, path, next)
     const staged = filePath + "." + randomUUID() + ".tmp"
     writeFileSync(staged, next, { flag: "wx" })
     renameSync(staged, filePath)
@@ -186,11 +195,11 @@ export const setSetting = (key: string, value: unknown, dir: string = locateOps(
 }
 
 const validatePolicy = (dir: string, file: string, key: string, value: unknown, path: readonly Segment[], next: string): void => {
-    const filePath = pathOf(dir, file)
+    const filePath = join(dir, file + ".yaml")
     const scratch = mkdtempSync(join(tmpdir(), "starci-config-"))
     try {
         cpSync(dir, scratch, { recursive: true })
-        writeFileSync(pathOf(scratch, file), next)
+        writeFileSync(join(scratch, file + ".yaml"), next)
         let view: unknown
         try {
             view = SETTINGS[file]?.(scratch)

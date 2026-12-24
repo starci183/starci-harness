@@ -19,7 +19,7 @@
 #
 # No secret is stored here (contexts/harness/rules.md rule 1): ${EMBEDDINGS_API_KEY} (the bearer token apps send) and
 # ${HOST_SERVICES_TUNNEL_TOKEN} (the run token of the tunnel) are filled in the one process `host up` starts, from the CLI's secret
-# loader (policy/security.yaml secretKeys), and `host up` refuses HOST_SECRET_MISSING naming the key when one is unset. Caddy reads
+# loader (contexts/checks/security.yaml secretKeys), and `host up` refuses HOST_SECRET_MISSING naming the key when one is unset. Caddy reads
 # the token from its environment when it loads the Caddyfile; it is never written to a file. The images are pinned by digest.
 name: ${STARCI_HOST_PROJECT:-starci}
 

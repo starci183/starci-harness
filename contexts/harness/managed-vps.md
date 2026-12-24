@@ -153,7 +153,7 @@ The harness repository is public. A server's address, port and login are a map f
 file in a public repository can be decrypted by whoever ever holds the owner key, for all of its history. So nothing of a real
 server is tracked, sealed or not: `.gitignore` keeps `.config/` (`.config/vps/servers/*.yaml`, `.config/vps/servers/*.enc.yaml`,
 and `.config/vps/cloudflare.enc.yaml`) out while `ops/vps/server.example.yaml` stays tracked as the template, the npm package leaves `.config/` out (`cli/package.json` `files`), and the secret scan refuses private inventory
-if one is added by force (policy/security.yaml `refusedPaths`, `vps-inventory`). The owner backs the inventory up himself, as he
+if one is added by force (contexts/checks/security.yaml `refusedPaths`, `vps-inventory`). The owner backs the inventory up himself, as he
 backs up SOPS_AGE_KEY.
 
 ## The server and backup recipients are public and tracked
@@ -174,7 +174,7 @@ What an app runs on a VPS (platforms, addons, the generated edge) is its host fi
 A server is reached by key only. `vps add` takes the login's private key at a masked prompt (or redirected stdin), or with
 `--generate-key` makes one on the owner machine and prints only its public half; it never asks for, stores or sends a password.
 The secret scan refuses any key named like VPS_PASSWORD, ROOT_PASSWORD or SSH_PASSWORD anywhere, a sealed envelope included
-(policy/security.yaml `refusedKeys`).
+(contexts/checks/security.yaml `refusedKeys`).
 
 **A server that allows password login only** gets a key before the harness can touch it: run `starci vps add <id> --host <ip>
 --os <os> --provider <name> --generate-key --execute`, then paste the printed public key into root's `~/.ssh/authorized_keys` through the

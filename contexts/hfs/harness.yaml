@@ -25,7 +25,7 @@ slots:
       - "**/{.env,*.env}.example"
     presence: forbidden
     holds: an env or secret file; secrets stay on the machine, read only by the CLI's secret loader for the keys secretKeys lists
-    rule: policy/security.yaml neverRead; .gitignore
+    rule: contexts/checks/security.yaml neverRead; .gitignore
   - id: never.examples
     path: "**/examples/"
     presence: forbidden
@@ -516,12 +516,12 @@ slots:
       - .config.example/heavy.yaml
       - .config.example/retention.yaml
     holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default limits of heavy work, of the lane slots and of the kept history
-    rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
+    rule: contexts/checks/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
     presence: optional
     holds: the Sonar scope of the repository
-    rule: policy/quality.yaml ci.sonar-new-code
+    rule: contexts/checks/quality.yaml ci.sonar-new-code
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
@@ -602,16 +602,24 @@ slots:
     rule: CONTRIB-10 general checks only
   - id: contexts.knowledge
     path: "contexts/**/*.{md,yaml,html}"
-    presence: optional
-    holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammars, vendor, stack, project), product-agnostic
-    rule: CONTRIB-4
+    presence: required
+    requires:
+      - contexts/checks/README.md
+      - contexts/checks/canon.yaml
+      - contexts/checks/loosening.yaml
+      - contexts/checks/quality.yaml
+      - contexts/checks/security.yaml
+      - contexts/checks/uat.yaml
+      - contexts/authority/hotfix.yaml
+    holds: every piece of knowledge an agent loads (harness, authority, checks, hfs, code, ui, grammars, vendor, stack, project), product-agnostic, and the data the CLI validates beside it (gate tiers, profiles, banned markers, the secret scan, the canon packages per stack, the UAT and hotfix bounds)
+    rule: CONTRIB-4; CONTRIB-9; CONTRIB-11
   - id: misc.know-how
     path: "misc/*.md"
     presence: optional
     holds: know-how for work that is neither code nor the harness (filming a product demo and the like), indexed by misc/README.md and read on demand from AGENTS.md "Misc work"
     rule: AGENTS.md "Misc work"
 
-  # --- machine rules: ops/ and policy/
+  # --- machine rules: ops/ and the data of contexts/
   - id: ops.map
     path: ops/README.md
     presence: required
@@ -623,9 +631,8 @@ slots:
     requires:
       - ops/checks.yaml
       - ops/host.yaml
-      - ops/uat.yaml
       - ops/telegram.yaml
-    holds: check presets, routes, lanes, the host, the uat image and the Telegram channel, as data the CLI validates
+    holds: check presets, routes, lanes, the host and the Telegram channel, as data the CLI validates
     rule: CONTRIB-9 data is data
   - id: ops.host-services
     path: "ops/host/**"
@@ -669,18 +676,11 @@ slots:
     presence: required
     holds: the operations policy index
     rule: CONTRIB-9
-  - id: policy.rules
-    path: "policy/{README.md,*.yaml}"
+  - id: policy.cli-exceptions
+    path: "policy/cli.yaml"
     presence: required
-    requires:
-      - policy/README.md
-      - policy/canon.yaml
-      - policy/cli.yaml
-      - policy/loosening.yaml
-      - policy/quality.yaml
-      - policy/security.yaml
-    holds: gate tiers, profiles, overlays, banned markers, the secret scan, the canon packages per stack and the business identifiers the tree never holds
-    rule: CONTRIB-9; CONTRIB-11
+    holds: the commands that break the CLI's structure today, by rule, until a date
+    rule: contexts/harness/cli.md
 
   # --- the one CLI: cli/
   - id: cli.package

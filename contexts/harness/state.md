@@ -51,7 +51,7 @@ of its own. `projectOf` in `cli/src/core/state/work.ts` is the one rule, read fr
 `locateWorkRoot` so every checkout resolves to the same project. The app carries no copy of the harness or ledger.
 
 The nearest `hfs.json` (searched up to the repository root) says what the tree is: `kind` (`runtime` or an app), and the
-`policy` profile its gates run under (`policy/quality.yaml` owns the profiles and the default
+`policy` profile its gates run under (`contexts/checks/quality.yaml` owns the profiles and the default
 of each kind). This repository's own [hfs.json](../../hfs.json) declares the runtime.
 
 An app driven by the harness points its agents here from its own `AGENTS.md` or `CLAUDE.md`, with the absolute path of

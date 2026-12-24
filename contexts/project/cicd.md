@@ -603,7 +603,7 @@ default (`refused` only when listed). A failing webhook is a line of the result,
 **The brake is a step.** An environment variable is not readable in a job's `if` before the job is bound to its environment, so
 `STARCI_DEPLOY_PAUSED` is read by the first step of the bound deploy job; the later steps wait for it and the job ends green with a
 notice in the run summary.
-A red run is a red CI for the harness, which opens the fix (authority/ci.md).
+A red run is a red CI for the harness, which opens the fix ([checks/README.md](../checks/README.md#tier-3-ci)).
 
 **Strategy.** Rolling, health-gated, `start-first` for stateless services and `stop-first` for a service that mounts a
 single-host volume, exactly as the stacks declare today. Blue/green is not adopted: Swarm has no native traffic switch,
@@ -799,5 +799,5 @@ and a manual `docker service update` is invisible. The fix:
 ## Read with
 
 [check-cache.md](check-cache.md) (which run is diff-only and which full, and the trusted base), [stacks.md](stacks.md)
-(environments, custody, the operations and their safety rules), [authority/ci.md](../authority/ci.md), the `app stack`
-and `app release` usage of `@starci/hfs`, and [policy/quality.yaml](../../policy/quality.yaml) (`requireCi`).
+(environments, custody, the operations and their safety rules), [checks/README.md](../checks/README.md#tier-3-ci), the `app stack`
+and `app release` usage of `@starci/hfs`, and [contexts/checks/quality.yaml](../checks/quality.yaml) (`requireCi`).

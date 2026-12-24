@@ -48,7 +48,7 @@ are two tasks.
 | edition | `edition`: an app has one edition, and any value is ignored with the warning HFS_EDITION_DEPRECATED (R212) | nothing, [edition.md](edition.md) |
 | grammar | `sides.fe.grammar` | which grammar package and grammar lint the front end composes ([grammars](../grammars/README.md)) |
 | docs sites | `docs.sites`, each `{ name, stack, locales, defaultLocale }` | the developer documentation sites at `docs/<site>/`, built with Nextra or Docusaurus in Vietnamese and English ([docs.md](docs.md), R452) |
-| policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [policy/quality.yaml](../../policy/quality.yaml)) |
+| policy profile | `policy` | which canon stacks and gates run ([lint.md](lint.md); profiles and defaults are [contexts/checks/quality.yaml](../checks/quality.yaml)) |
 
 A profile left undeclared takes the default of its kind, so a side repository that is only `be` or only `fe`
 declares `"policy": "be"` or `"policy": "fe"`; the key is `policy`, and any other spelling is not read.
@@ -108,7 +108,7 @@ rule 10).
 | run, stand up or deploy an environment | [stacks.md](stacks.md) → the edition file ([edition.md](edition.md)) |
 | keep an image, a video or a prompt of the app; run its own MinIO | [statics.md](statics.md) |
 | write or change an app's docs site | [docs.md](docs.md) → the sources each page documents (the packages, the command lines, `.starciwork/concepts`) |
-| add a gate or a rule | [lint.md](lint.md) PROJECT-LINT-1 → [packages/README.md](../../packages/README.md) or [policy/](../../policy/) |
+| add a gate or a rule | [lint.md](lint.md) PROJECT-LINT-1 → [packages/README.md](../../packages/README.md) or [contexts/checks/](../checks/README.md) |
 
 ## Files
 

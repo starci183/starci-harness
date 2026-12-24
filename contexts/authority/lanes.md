@@ -15,7 +15,7 @@ slot or landing script; every step that coordinates with other lanes is a verb.
 - **The CLI** is the worktree's own, `node_modules/.bin/starci` after its install, so the judge is the harness the app pins. A
   global or another checkout's CLI reports false pin drift. `HFS_CLI_HFS_SKEW` means reinstall, never `STARCI_ALLOW_CLI_SKEW`. A harness
   lane is gated by the CLI build the coordinator names (a `_cli-<sha>` worktree of the harness); `lane gate` warns at its start when that build
-  lacks commits of dev that change cli/, ops/ or policy/, since it would judge by rules dev no longer holds.
+  lacks commits of dev that change cli/, ops/ or contexts/checks/, since it would judge by rules dev no longer holds.
 - **The hooks** of a new worktree are missing: `git worktree add` leaves out what git ignores, and the folder `core.hooksPath` names (husky's `.husky/_`) is
   generated. Git then skips every hook without a word, so a commit goes in unjudged. Run `starci lane hooks` right after `git worktree add`; it needs no
   install. `npm run`, `npm exec`, `slot run`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
@@ -232,7 +232,7 @@ once. It is coordinator-only (`owner`, `coordinator`): a subagent never runs `st
 | lands | one `Hotfix:` commit pushed to dev at once | `lane gate --push --land` |
 | dev | restarts right away | the debounced sync |
 
-**Scope.** The limits are `ops/hotfix.yaml` (`maxFiles`, `maxLines`), the owner's. Adding, editing and deleting files, a migration, a lockfile and a schema are all
+**Scope.** The limits are `contexts/authority/hotfix.yaml` (`maxFiles`, `maxLines`), the owner's. Adding, editing and deleting files, a migration, a lockfile and a schema are all
 allowed inside them. A change over either limit is refused `HOTFIX_SCOPE` with "quá lớn cho hotfix (N file / M dòng), mở lane" and goes through a lane. Typical
 hotfixes: a copy or i18n string, a CSS value, a one-line logic bug, a seed typo, a config value. A hotfix is the wrong tool when the fix needs thought: open a lane.
 
@@ -269,10 +269,10 @@ does not undo the landing: it is reported and the exit is red.
 *App repo.* The restart is `dev sync` told where the checkout was before the hotfix (`since`): light, or the full sync steps when a lockfile or manifest, a migration, a
 schema or a workspace package changed, the output saying which.
 
-*Harness.* (1) When the hotfix touches `cli/`, `ops/`, `policy/`, `contexts/` or `skills/`, a new `<lanes>/_cli-<sha9>` worktree of the pushed commit is made (`git worktree
+*Harness.* (1) When the hotfix touches `cli/`, `ops/`, `contexts/` or `skills/`, a new `<lanes>/_cli-<sha9>` worktree of the pushed commit is made (`git worktree
 add --detach`, `npm ci` and `npm run build` in its `cli/`, under the heavy governor) and the junction `<lanes>/_cli-current` is repointed to it by renaming a new junction
 into place, so the next command of the machine runs the hotfix; a failed build leaves the junction where it was and the exit is red, and old copies stay for the janitor.
-(2) When the hotfix's own files change a package the apps consume (a package folder, `cli/`, `ops/` or `policy/`; never `contexts/`, `skills/` or Markdown, which
+(2) When the hotfix's own files change a package the apps consume (a package folder, `cli/` or `ops/`; never `contexts/`, `skills/` or Markdown, which
 no app runs), the dev line is published (`starci npm publish-dev`: `X.Y.Z-dev.N` of each changed package and of every package that pins one, never a committed pin); a docs
 or contexts hotfix publishes nothing and restarts and syncs no app, and says so. A package whose dev build fails is printed with its cause and the exit is red, while
 the packages published beside it still reach the apps. (3) After a

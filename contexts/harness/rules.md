@@ -2,13 +2,13 @@
 
 These hold for every role and every task. A rule with a gate names it; the others are held by review.
 
-1. **No secret is read, printed or committed.** Never open a file that `policy/security.yaml` `neverRead` lists
+1. **No secret is read, printed or committed.** Never open a file that `contexts/checks/security.yaml` `neverRead` lists
    (`.env`, `secret.env`, keys, credentials); judge it by name.
    A verb that needs a credential gets it from the CLI's secret loader, which alone reads the keys
    `secretKeys` lists (`cli/src/core/config/secret-env.ts`). Never echo a token. `starci check secrets` and
    `release push` scan for leaks; this repository is public and tracks no secret envelope.
 2. **No loosening.** No inline disable, `ts-ignore`, `NOSONAR`, skipped or focused test, `|| true`, `--no-verify` or
-   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `policy/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
+   widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `contexts/checks/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,
    and so does the one exception that lowers a gate: its `branchProfiles`, the polish gates (lint, sonar, codecov) an app's
    branch profile may report or turn off on the branches it names, never main and never a safety gate
    ([contexts/project/lint.md](../project/lint.md) PROJECT-LINT-2).
@@ -49,8 +49,8 @@ These hold for every role and every task. A rule with a gate names it; the other
    rule up"); `starci contexts search --eval` measures that every recorded miss is found.
 8. **Machine actions are the harness's.** An agent never installs Playwright or browsers, or runs Docker by hand: a
    tester walking a screen writes a short Playwright script and calls `starci uat run`, which runs it in the image pinned in
-   [ops/uat.yaml](../../ops/uat.yaml) and keeps the playwright package inside that image, never in the product.
-9. **The harness holds no app's business.** No source of this repository (`cli/`, `ops/`, `policy/`, `contexts/`,
+   [contexts/checks/uat.yaml](../checks/uat.yaml) and keeps the playwright package inside that image, never in the product.
+9. **The harness holds no app's business.** No source of this repository (`cli/`, `ops/`, `contexts/`,
    `packages/`, `skills/`, `app/`, `images/`, the templates and the root documents) names or encodes one app: no product
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,
    generator, fixture or example whose only reason is one app. The harness holds the mechanism every app shares; what one

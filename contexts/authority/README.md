@@ -1,17 +1,7 @@
 # Authority
 
-This folder defines edit, commit, merge, push and publication authority. The check tiers apply to every role.
-
-## Three tiers of checks
-
-| tier | file | when | runs |
-|---|---|---|---|
-| 1, branch | [branch.md](branch.md) | every edit on any branch or worktree, by any role | at most a fast typecheck or lint of exactly the touched files |
-| 2, wave | [wave.md](wave.md) | once a batch lands on one tree, before it moves to main | one scoped round on the merged tree, its scope written first |
-| 3, CI | [ci.md](ci.md) | after the push | the full suite; on the harness, after a green dev, the train to main, then the npm publish of new package versions and the back-merge |
-
-Package and Grammar edits follow [packages.md](packages.md). Heavy work runs once, as late as it can and on the most
-merged tree there is: a check a later tier runs anyway is not run earlier, and running everything by default is a defect.
+This folder defines edit, commit, merge, push and publication authority. What each tier of checks runs, for every role, is
+[checks/README.md](../checks/README.md). Package and Grammar edits follow [packages.md](packages.md).
 
 ## Roles
 
@@ -41,17 +31,3 @@ would leave that lane without an install. That lane unlinks the link itself and 
 The CLI runs `git worktree add`, `remove` and `prune` one at a time per repository (`cli/src/core/worktree/worktree-turn.ts`), because git fails on a worktree
 folder another git is still writing or deleting. The lock lies in the git common dir and is held only while the git command runs; the lock of a process that is
 gone is taken over, and a wait past 10 minutes fails with `WORKTREE_TURN_BUSY` and the holder's pid. A git typed by hand takes no lock.
-
-## Not enforced yet
-
-The CLI holds part of this folder. Until the code below lands, the rest is held by review:
-
-- A wave's typecheck runs one `tsc` per tsconfig the changed files reach and its lint the changed files, not their reverse
-  imports; its scope decision names the diff, the changed files and the commands, not the reach
-  (`cli/src/core/check/scope.ts`).
-- A package under `policy/quality.yaml` `runtime.compilerLint` (none today: `packages/grammar` keeps the config that refuses a
-  literal, [packages.md](packages.md)) is linted by the compiler, `tsc --noEmit --noUnusedLocals --noUnusedParameters` over every
-  `tsconfig*.json` it holds; a package with source and neither an ESLint config nor that entry is red `LINT_CONFIG_MISSING`,
-  and one whose TypeScript sits under no tsconfig is red `TYPECHECK_CONFIG_MISSING` (`cli/src/core/check/scope.ts`).
-- The checks before a push and `release push` run `starci check run`, which reuses every green row whose inputs did not change
-  (`cli/src/core/testing/check-reuse.ts`).

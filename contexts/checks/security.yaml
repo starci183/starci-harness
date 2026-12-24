@@ -1,8 +1,8 @@
 # Configuration of the secret scan (cli/src/shared/secrets.ts holds its rules): no secret in the repository.
 # The runtime gate `secrets` scans the changed files (the whole tree with --all); `task verify` scans a task's changed files on its clean candidate; `release push` scans the pushed range.
-# A project's policy/security.yaml may add neverRead globs and declare exceptions. An exception names one file, one rule,
+# The exceptions name this repository's own files: a run over any other repository has none. An exception names one file, one rule,
 # its kind, the exact text of each line it covers (`match`, the line trimmed; a list for several lines) and the reason;
-# its kinds, the stale rule and the refusal are those of policy/loosening.yaml. A line of this file that declares a
+# its kinds, the stale rule and the refusal are those of contexts/checks/loosening.yaml. A line of this file that declares a
 # `match` is that declaration, not a finding.
 schema: starci/security-policy
 # A sops envelope (a .enc or .enc.yaml file carrying sops metadata and ENC[...] values) is ciphertext, not a secret, unless the
@@ -44,7 +44,7 @@ secretKeys:
   - EMBEDDINGS_API_KEY
   - HOST_SERVICES_TUNNEL_TOKEN
   # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it through
-  # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY` (owner 2026-12-01).
+  # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY`.
   - ELEVENLABS_API_KEY
 # Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: private `.config/` files and
 # managed-VPS inventory/sealed files never enter this public repository, sealed or not; .gitignore keeps `.config/` out, and this

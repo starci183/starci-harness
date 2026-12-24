@@ -174,16 +174,7 @@ const looseningSchema = z.object({
     exceptions: z.array(looseningException),
 })
 
-// A project's overlay may narrow the branch profiles (fewer branches, fewer gates), never widen them.
-const looseningOverlay = z.object({
-    schema: z.literal("starci/loosening-policy"),
-    banned: z.array(z.enum(LOOSENING_MARKERS)).optional(),
-    branchProfiles: z.object({ branches: z.array(branchName).optional(), gates: z.array(z.enum(POLISH_GATES)).optional() }).optional(),
-    optionalGates: z.object({ gates: z.array(z.enum(OPTIONAL_GATES)).optional() }).optional(),
-    exceptions: z.array(looseningException).optional(),
-})
-
-/** loosening.yaml after the project's overlay: what is banned, how the scan is bounded, the declared exceptions. */
+/** loosening.yaml: what is banned, how the scan is bounded, the declared exceptions. */
 export type LooseningPolicy = z.infer<typeof looseningSchema>
 
 const securityException = z.object({ ...exceptionFields, rule: z.string().min(1) })
@@ -205,13 +196,7 @@ const securitySchema = z.object({
     exceptions: z.array(securityException),
 })
 
-const securityOverlay = z.object({
-    schema: z.literal("starci/security-policy"),
-    neverRead: z.array(z.string().min(1)).optional(),
-    exceptions: z.array(securityException).optional(),
-})
-
-/** security.yaml after the project's overlay. */
+/** security.yaml, validated. */
 export type SecurityPolicy = z.infer<typeof securitySchema>
 
 const STRING_LITERAL = /(["'`]).+?\1/
@@ -275,10 +260,9 @@ const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: Op
     if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule id of contexts/ or CONTRIBUTING.md`)
 }
 
-/** The runtime's policy files with a project's overlay applied. */
+/** The policy files of contexts/checks/, validated. */
 export interface Policy {
     readonly dir: string
-    readonly overlay: string | undefined
     readonly quality: QualityPolicy
     readonly canon: CanonPolicy
     readonly loosening: LooseningPolicy
@@ -292,14 +276,20 @@ export interface ProfileChoice {
     readonly source: string
 }
 
-/** The policy/ folder: STARCI_POLICY_DIR, else policy/ beside the CLI package (published copy), else the repository's policy/ above it. */
-export const locatePolicy = (): string => {
+/**
+ * The contexts/ folder the CLI reads its data from: the one beside the CLI package (a published copy), else the repository's
+ * contexts/ above it. It is found by the policy it holds, so an installed package needs no checkout around it.
+ */
+export const locateContexts = (): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
-    const candidates = [process.env.STARCI_POLICY_DIR, join(packageRoot, "policy"), join(packageRoot, "..", "policy")].filter((path): path is string => path !== undefined && path !== "")
-    const found = candidates.find((path) => existsSync(join(path, "quality.yaml")))
-    if (found === undefined) throw new Refusal("POLICY_NOT_FOUND", `no policy/ folder with quality.yaml (looked in ${candidates.join(", ")})`)
+    const candidates = [join(packageRoot, "contexts"), join(packageRoot, "..", "contexts")]
+    const found = candidates.find((path) => existsSync(join(path, "checks", "quality.yaml")))
+    if (found === undefined) throw new Refusal("POLICY_NOT_FOUND", `no contexts/ folder with checks/quality.yaml (looked in ${candidates.join(", ")})`)
     return found
 }
+
+/** The contexts/checks/ folder: quality.yaml, canon.yaml, loosening.yaml and security.yaml. */
+export const locateChecks = (): string => join(locateContexts(), "checks")
 
 const readYaml = <T>(file: string, schema: z.ZodType<T>): T => {
     let raw: unknown
@@ -333,25 +323,15 @@ const worktreeRepository = (root: string): string | undefined => {
 
 /**
  * Whether `repositoryRoot` is a checkout, any linked worktree included, of the git repository whose worktree root holds the
- * runtime policy `dir`. Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
- * the policy folder must sit at the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
+ * runtime's checks folder `dir` (`<root>/contexts/checks`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
+ * the root above `contexts/checks/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
  */
 const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
-    if (sameDir(join(repositoryRoot, "policy"), dir)) return true
-    const runtime = worktreeRepository(dirname(dir))
+    if (sameDir(join(repositoryRoot, "contexts", "checks"), dir)) return true
+    const runtime = worktreeRepository(dirname(dirname(dir)))
     if (runtime === undefined) return false
     const project = worktreeRepository(repositoryRoot)
     return project !== undefined && sameDir(runtime, project)
-}
-
-const POLICY_FILES = ["quality.yaml", "canon.yaml", "loosening.yaml", "security.yaml"]
-
-/** The project's own policy/ folder at its repository root, when that repository is not the runtime's own (any worktree of it). */
-const overlayDir = (dir: string, repositoryRoot: string | undefined): string | undefined => {
-    if (repositoryRoot === undefined) return undefined
-    const candidate = join(repositoryRoot, "policy")
-    if (!existsSync(candidate) || isRuntimeRepository(repositoryRoot, dir)) return undefined
-    return POLICY_FILES.some((file) => existsSync(join(candidate, file))) ? candidate : undefined
 }
 
 const profileProblems = (name: string, profile: QualityPolicy["profiles"][string], canon: CanonPolicy): string[] => {
@@ -370,11 +350,10 @@ const checkCrossReferences = (dir: string, quality: QualityPolicy, canon: CanonP
 }
 
 /**
- * Loads and validates the runtime's policy/, then applies the project's own policy/ at `repositoryRoot` when there is one.
- * An overlay only tightens: loosening.yaml may ban more and declare its exceptions, security.yaml may add neverRead globs and
- * exceptions; a project picks its profile in hfs.json, so it never carries quality.yaml or canon.yaml.
+ * Loads and validates the policy of contexts/checks/. The declared exceptions name the runtime repository's own files, so any
+ * other `repositoryRoot` starts with none; a project picks its profile in hfs.json and carries no policy file of its own.
  */
-export const loadPolicy = (repositoryRoot?: string, dir: string = locatePolicy()): Policy => {
+export const loadPolicy = (repositoryRoot?: string, dir: string = locateChecks()): Policy => {
     const quality = readYaml(join(dir, "quality.yaml"), qualitySchema)
     const canon = readYaml(join(dir, "canon.yaml"), canonSchema)
     let loosening = readYaml(join(dir, "loosening.yaml"), looseningSchema)
@@ -388,37 +367,7 @@ export const loadPolicy = (repositoryRoot?: string, dir: string = locatePolicy()
         loosening = { ...loosening, exceptions: [] }
         security = { ...security, exceptions: [] }
     }
-    const overlay = overlayDir(dir, repositoryRoot)
-    if (overlay !== undefined) ({ loosening, security } = applyOverlay(overlay, loosening, security))
-    return { dir, overlay, quality, canon, loosening, security }
-}
-
-/** Tightens the runtime's loosening and security policy with the project's own overlay files. */
-const applyOverlay = (overlay: string, loosening: LooseningPolicy, security: SecurityPolicy): { loosening: LooseningPolicy; security: SecurityPolicy } => {
-    const refused = ["quality.yaml", "canon.yaml"].filter((file) => existsSync(join(overlay, file)))
-    if (refused.length > 0) throw new Refusal("POLICY_OVERLAY_REFUSED", `${overlay} carries ${refused.join(" and ")}; a project picks its profile in hfs.json ("policy": "<profile>") and never redefines tiers or canon`)
-    let tightened = loosening
-    let guarded = security
-    const looseningFile = join(overlay, "loosening.yaml")
-    if (existsSync(looseningFile)) {
-        const extra = readYaml(looseningFile, looseningOverlay)
-        refuseUnqualified(looseningFile, extra.exceptions)
-        const narrowed = extra.branchProfiles
-        const profiles = narrowed === undefined ? loosening.branchProfiles : {
-            ...loosening.branchProfiles,
-            branches: loosening.branchProfiles.branches.filter((branch) => narrowed.branches?.includes(branch) ?? true),
-            gates: loosening.branchProfiles.gates.filter((gate) => narrowed.gates?.includes(gate) ?? true),
-        }
-        const optional = extra.optionalGates === undefined ? loosening.optionalGates : { ...loosening.optionalGates, gates: loosening.optionalGates.gates.filter((gate) => extra.optionalGates?.gates?.includes(gate) ?? true) }
-        tightened = { ...loosening, banned: [...new Set([...loosening.banned, ...(extra.banned ?? [])])], branchProfiles: profiles, optionalGates: optional, exceptions: extra.exceptions ?? [] }
-    }
-    const securityFile = join(overlay, "security.yaml")
-    if (existsSync(securityFile)) {
-        const extra = readYaml(securityFile, securityOverlay)
-        refuseUnqualified(securityFile, extra.exceptions)
-        guarded = { ...security, neverRead: [...new Set([...security.neverRead, ...(extra.neverRead ?? [])])], exceptions: extra.exceptions ?? [] }
-    }
-    return { loosening: tightened, security: guarded }
+    return { dir, quality, canon, loosening, security }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null

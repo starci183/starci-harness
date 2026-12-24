@@ -6,18 +6,25 @@ Every file of `contexts/` with its size, the first sentence it opens with, its s
 reads this index instead of the whole tree, then opens only the files its tasks need and names them in each contract.
 
 - [README.md](../README.md) · 21 KB — Read this file first, in this repository or in any app the harness drives.
-  - sections: Load order · Two layers of context · Harness · Authority · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
-- [authority/README.md](../authority/README.md) · 6 KB — This folder defines edit, commit, merge, push and publication authority.
-  - sections: Three tiers of checks · Roles · Worktrees · Not enforced yet
-- [authority/branch.md](../authority/branch.md) · 2 KB — Every edit on any branch or worktree, by any role, is code, then at most one fast check of what it touched, then a commit and a hand-off.
-  - sections: What a branch runs · What a branch never runs
-- [authority/ci.md](../authority/ci.md) · 2 KB — CI is the critic.
+  - sections: Load order · Two layers of context · Harness · Authority · Checks · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
+- [authority/README.md](../authority/README.md) · 4 KB — This folder defines edit, commit, merge, push and publication authority.
+  - sections: Roles · Worktrees
+- [authority/hotfix.yaml](../authority/hotfix.yaml) · 1 KB — The scope of a coordinator hotfix (`starci hotfix land`, contexts/authority/lanes.md "Hotfix"): a small change made in the app's dev checkout from the coordinator chat, landed on ...
 - [authority/lanes.md](../authority/lanes.md) · 37 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
   - sections: The lane's name and its folder · Slots · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
-- [authority/packages.md](../authority/packages.md) · 11 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
+- [authority/packages.md](../authority/packages.md) · 12 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
   - sections: The local registry: an urgent package change is used at once · Grammar edits are content only
-- [authority/wave.md](../authority/wave.md) · 1 KB — A wave is one scoped round on the merged tree before a push.
-  - sections: The scope decision comes first · Reuse and repair
+- [checks/README.md](../checks/README.md) · 14 KB — What is checked, when, how strictly and what is excepted.
+  - sections: Tier 1: a branch · Tier 2: a wave · Tier 3: CI · Where a gate runs · Packages and gates · A browser walk · Not enforced yet
+- [checks/canon.yaml](../checks/canon.yaml) · 1 KB — Which canon package each stack's tools extend, by npm name.
+- [checks/loosening.yaml](../checks/loosening.yaml) · 5 KB — What makes a check pass without satisfying it.
+  - ids: PROJECT-LINT-4, application-stacks.yaml
+- [checks/quality.yaml](../checks/quality.yaml) · 4 KB — The gate tiers and the profiles a project picks from.
+  - ids: CONTRIB-20, R12, ci-standard.yaml, e2e
+- [checks/security.yaml](../checks/security.yaml) · 7 KB — Configuration of the secret scan (cli/src/shared/secrets.ts holds its rules): no secret in the repository.
+  - ids: assigned-secret, built-in, demo-video, embeddings-gate, embeddings-tunnel, host-config, managed-VPS, managed-vps.md, platform-media, secret-env.ts, sonar-bootstrap, sonar-postgres, sonar-tunnel
+- [checks/uat.yaml](../checks/uat.yaml) · 1 KB — How `starci uat run` runs a Playwright script: the image and the bounds of one run.
+  - ids: one-time
 - [code/README.md](../code/README.md) · 6 KB — How app code is written: shared holds the rules both sides follow, be (NestJS) and fe (Next.js) the rules of one side.
   - sections: Read for a coding task · Review obligations
   - ids: CODE-REVIEW-1, CODE-REVIEW-2, CODE-REVIEW-3, CODE-REVIEW-4, CODE-REVIEW-5, CODE-REVIEW-6, CODE-REVIEW-7
@@ -231,8 +238,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/gallery.md](../project/gallery.md) · 64 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
   - sections: PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it · PROJECT-GALLERY-2 Every screen is explained, region by region; a region that cannot be explained is a bug · PROJECT-GALLERY-3 Screens link into flows · PROJECT-GALLERY-4 Every route of the front end has a screen · PROJECT-GALLERY-5 A screen's explanation changes with its source · PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status · PROJECT-GALLERY-7 A UI change goes board first, then code, then the gallery, then one review · PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes · PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar · PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK · PROJECT-GALLERY-11 A block, a page, a layout and an overlay are each kept by shape · PROJECT-GALLERY-12 Every shape is reviewed on its picture, by someone who did not build it
   - ids: customers/import, customers/list
-- [project/lint.md](../project/lint.md) · 42 KB — Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
-  - sections: Where a check runs · Packages and gates · Facts no machine checks yet · PROJECT-LINT-1 A fact a machine can decide moves to the machine · PROJECT-LINT-2 A branch profile lowers only the polish gates · PROJECT-LINT-4 An app may switch every gate off but the hfs ones · PROJECT-LINT-3 A project extends the law through its ext folder · PROJECT-LINT-5 A production audit exception is time-boxed and the owner's · PROJECT-LINT-6 Lint has zero errors; a rule that catches a bug is an error, a style rule a warning · PROJECT-LINT-7 One condition has one check, and one capability has one owner · PROJECT-LINT-8 Front-end checks and back-end tests · Read with
+- [project/lint.md](../project/lint.md) · 37 KB — What an app may adjust in its gates, how a fact moves to a machine, and which standard facts no machine judges yet.
+  - sections: Facts no machine checks yet · PROJECT-LINT-1 A fact a machine can decide moves to the machine · PROJECT-LINT-2 A branch profile lowers only the polish gates · PROJECT-LINT-4 An app may switch every gate off but the hfs ones · PROJECT-LINT-3 A project extends the law through its ext folder · PROJECT-LINT-5 A production audit exception is time-boxed and the owner's · PROJECT-LINT-6 Lint has zero errors; a rule that catches a bug is an error, a style rule a warning · PROJECT-LINT-7 One condition has one check, and one capability has one owner · PROJECT-LINT-8 Front-end checks and back-end tests · Read with
 - [project/master-plan-record.md](../project/master-plan-record.md) · 5 KB — A project's Master Plan is the one record of what it decided, why, and the rules every task holds, kept as data in `.starciwork/master-plan.yaml` at the app root.
   - sections: PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data · PROJECT-MASTER-PLAN-2 Read the relevant layers and stop on a contradiction · PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds · Read with
 - [project/monitoring.md](../project/monitoring.md) · 30 KB — A managed VPS runs one harness-owned monitoring stack, `starci-monitor`, beside the app stacks, the way it runs the Swarm UI and the edge proxy (harness/managed-vps.md).
@@ -252,7 +259,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [stack/README.md](../stack/README.md) · 1 KB — The libraries and versions every app uses.
 - [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond ...
   - ids: R244, R288, ai-chat, auth, avatar-illustration, charts, code, codegen, data, dates, device-id, diagrams, event-stream, fe-stack-import, flow, forms, framework, framework-support, front-end, grammar-lint, graphql, graphql-subscriptions, i18n, icons and 18 more
-- [stack/pins.yaml](../stack/pins.yaml) · 49 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
+- [stack/pins.yaml](../stack/pins.yaml) · 50 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
   - ids: CONTRIB-20, R190, install-local, same-minor, starci-harness
 - [ui/README.md](../ui/README.md) · 7 KB — How an agent decides a user interface on any grammar, so that every app built from the same grammar and the same knowledge comes out the same.
   - sections: The system in one page · Who owns what · True in every grammar · Reading order · How the rules work

@@ -4,7 +4,7 @@ Read this file first, in this repository or in any app the harness drives. It na
 every fact lives in one file of this tree (or in the code that owns it), and this file points at it.
 
 The harness is one TypeScript CLI (`cli/`, the `starci` command) plus the data it reads: `ops/` (host services and check
-presets), `.config.example/` (host and resource defaults), `policy/` (gates and profiles), `contexts/` (this tree: the harness's own rules and how app code is
+presets), `.config.example/` (host and resource defaults), `contexts/` (this tree: the harness's own rules and how app code is
 written), `packages/` (the canon packages apps install) and `skills/starci/` (the agent entry for operating the
 harness). [README.md](../README.md) is the overview and says how it works.
 
@@ -21,12 +21,12 @@ task that contradicts a declaration stops and asks ([harness/rules.md](harness/r
 | task | read |
 |---|---|
 | operate the harness, check a change or land a lane | [StarCi](../skills/starci/SKILL.md), then `starci explain <group>` for the verbs you call |
-| edit the harness itself (`cli/`, `ops/`, `policy/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [policy/README.md](../policy/README.md), and the header of the `ops/` file you change |
+| edit the harness itself (`cli/`, `ops/`, these documents) | [CONTRIBUTING.md](../CONTRIBUTING.md), then the owner of your surface: for `cli/` [harness/cli.md](harness/cli.md), where a command goes and what it may do, and [cli/README.md](../cli/README.md) through [harness/cli-sections.md](harness/cli-sections.md) (generated: its sections with anchor, size and first sentence; open a section with `starci contexts anchor <anchor>`, never the whole file), [checks/README.md](checks/README.md), and the header of the `ops/` file you change |
 | draw an app's design board (every screen and state at 1440 and 390, from the real operations, in Grammar code) | [project/gallery.md](project/gallery.md) PROJECT-GALLERY-9 and PROJECT-GALLERY-7, the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | draw an app's canvas before code, in an app without a board (every page and state at 1440 and 390, each note its explain.md, from the real operations and the Grammar) | `skills/claude-design/SKILL.md` (`/claude-design`), then the app's `.starcistacks/brand/` ([project/brand.md](project/brand.md) PROJECT-BRAND-3), then [project/gallery.md](project/gallery.md) PROJECT-GALLERY-6, the skill's references and the UI reading order of `skills/starci/references/ui-on-grammar.md` |
 | author app code or UI | "Reading order by task" below and the files it routes you to (and [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22 before introducing any new general runtime capability); a change a user can see starts with its approved board section, or canvas page in an app without a board ([project/gallery.md](project/gallery.md) PROJECT-GALLERY-7); the app's own `hfs.json` and `.starciwork/`, its `concepts/` before any design ([project/work.md](project/work.md) PROJECT-WORK-7) |
 | install or repair a VPS (the harness stacks on a server, beside whatever else runs there) | `skills/install-vps/SKILL.md` (`/install-vps <id>`), then [harness/managed-vps.md](harness/managed-vps.md) "Install from one file" |
-| change a gate, a profile, a banned marker or the secret scan | [policy/README.md](../policy/README.md) and the file it names; the code of the gate is under `cli/src/core/check/` |
+| change a gate, a profile, a banned marker or the secret scan | [checks/README.md](checks/README.md) and the file it names; the code of the gate is under `cli/src/core/check/` |
 | write or change an app's docs site (`docs/<site>/`, Nextra or Docusaurus, Vietnamese and English) | [project/docs.md](project/docs.md) PROJECT-DOCS-1..6, then the sources each page documents (the app's packages and their READMEs, each command line's README and `--help`, `.starciwork/concepts`) |
 | birth a new `@starci/*` package or change an existing canon/runtime package | [CONTRIBUTING.md](../CONTRIBUTING.md) CONTRIB-22, [authority/packages.md](authority/packages.md), [packages/README.md](../packages/README.md), then the package's own README |
 
@@ -89,19 +89,22 @@ Before you send a brief, a plan or an answer, check it:
 
 | file | holds |
 |---|---|
-| [authority/README.md](authority/README.md) | role permissions, check tiers and worktree safety |
-| [authority/branch.md](authority/branch.md) | tier 1: what any branch or worktree runs, and never runs |
-| [authority/wave.md](authority/wave.md) | tier 2: one scoped round on a merged tree, the scope decision first, reuse and repair |
-| [authority/ci.md](authority/ci.md) | tier 3: CI's full suite, the npm publish of new versions, a red CI |
+| [authority/README.md](authority/README.md) | role permissions and worktree safety |
 | [authority/packages.md](authority/packages.md) | package edits by apps, and Grammar edits as content only |
 | [authority/lanes.md](authority/lanes.md) | a lane of many on one host: its name, the machine-wide slots and their evidence-only reclaim, the shared stack, gate and land, shots, processes; the verbs a lane brief names |
+
+## Checks
+
+| file | holds |
+|---|---|
+| [checks/README.md](checks/README.md) | the three tiers (branch, wave, CI), where each gate runs and what it judges, profiles and `requireCi`; beside it the data the gates read |
 
 ## The boundary model: four owners, one app
 
 How app code is written: what an agent needs to decide how an app is built, and the data the gates and generators read
 to hold it. It is product-agnostic and English only; a product's own records (requirements, brand direction, screen
 records, worked examples) live in that product's `.starciwork`. Policy (which gates run, loosening, secrets, coverage)
-is `policy/`, not this tree.
+is [checks/](checks/README.md).
 
 ```
 grammar package     a package that implements the grammar contract (grammars/contract.*): components, props,

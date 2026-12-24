@@ -48,7 +48,7 @@ npx starci-harness explain        # run it once, nothing installed
 npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
-The npm package `starci-harness` carries the built CLI with its `ops/`, `policy/`, `contexts/` and the search index.
+The npm package `starci-harness` carries the built CLI with its `ops/`, `contexts/` and the search index.
 Harness state goes to the package's own `.runtime/` unless `STARCI_LOCAL_ROOT` names a state base
 ([contexts/harness/state.md](contexts/harness/state.md)); under `npx`, whose package folder is a cache, set it.
 
@@ -74,7 +74,7 @@ The [release procedure](skills/release/SKILL.md) covers promotion to main and pu
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
 | [ops/](ops/README.md) | check presets, host services, release alerts and UAT |
 | [.config.example/](.config.example/) | host settings and resource defaults with private overrides in `.config/` |
-| [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
+| [contexts/checks/](contexts/checks/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm: the canon (ESLint fe and be, stylelint, tsconfig, prettier, jest), the Grammar and its lint families, `hfs`, the shared libraries (heroicons, event-stream, test-world) and the AI pool router |
 | [images/](images/README.md) | canonical Dockerfiles for service images built from pinned fork source, with their build contexts and published provenance |

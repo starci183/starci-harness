@@ -116,7 +116,7 @@ export const redactSecrets = (text: string): string =>
     )
 
 /**
- * The refusals policy/security.yaml adds to the built-in rules: paths refused whatever they hold (`refusedPaths`: a glob and the
+ * The refusals contexts/checks/security.yaml adds to the built-in rules: paths refused whatever they hold (`refusedPaths`: a glob and the
  * tracked files it does not cover) and key names refused anywhere (`refusedKeys`), a sealed envelope included, since its keys are
  * plaintext: a password key such as VPS_PASSWORD names a credential the harness never keeps.
  */

@@ -30,7 +30,7 @@
    a reactor owns every consumer of another context's events. Keep the api allowance, or move every consumer into a
    reactor?
 20. **Front-end tests in CI.** R97 says the front end has no tests, while the `fe` profile of
-   [policy/quality.yaml](../../policy/quality.yaml) runs `unit` in CI. Drop `unit` from the `fe` profile, or admit front-end
+   [contexts/checks/quality.yaml](../checks/quality.yaml) runs `unit` in CI. Drop `unit` from the `fe` profile, or admit front-end
    tests in R97?
 21. **Finding codes with no rule.** The back-end and stack patterns name codes no rule of
    [hfs/rules.yaml](../hfs/rules.yaml) lists among its failure codes (`BE_APP_MODULE_LIST_INLINE`, `BE_REST_ROUTE_UNDECLARED`,
