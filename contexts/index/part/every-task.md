@@ -10,6 +10,7 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - Which command of the harness may I use? `contexts/every-task/commands.yaml`
 - What do I never do in a checkout that holds somebody's uncommitted work? `contexts/every-task/dirty-tree.yaml`
 - Which rules hold for the code file I am about to write? `contexts/every-task/file-rules.yaml`
+- Which flow does a file of my plan belong to? `contexts/every-task/flow-of-file.yaml`
 - How do I take on improving something that already runs? `contexts/every-task/improve.yaml`
 - What do I do when a check stands in my way? `contexts/every-task/loosening.yaml`
 - May I install a browser or run Docker by hand? `contexts/every-task/machine-actions.yaml`
