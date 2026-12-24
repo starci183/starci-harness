@@ -12,6 +12,8 @@ When you delegate or change directory, pass this checkout's path and the project
 
 - Before adding anything to the harness, or removing or replacing something in it: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-21
   (challenge the addition first; a removal migrates NIVO and Next and leaves nothing behind).
+- Before adding, moving or splitting a `starci` command: [contexts/harness/cli.md](contexts/harness/cli.md) (HARNESS-CLI-1..9: its folder, tool or orchestrator,
+  no command that only reads; the structure changes only on the owner's word).
 - Whenever a new general, product-agnostic runtime concept arises (a transport/protocol adapter, NestJS runtime capability, or shared FE/BE primitive usable across apps): birth it directly in `packages/<name>` as `@starci/<name>`, never duplicated inside an app: [CONTRIBUTING.md](CONTRIBUTING.md) CONTRIB-22 and [contexts/authority/packages.md](contexts/authority/packages.md).
 - Look a rule up before you act, in English and in several phrasings, and after every context compaction:
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 7, as [contexts/README.md](contexts/README.md) "Looking a rule up" says.

@@ -1,9 +1,9 @@
 import { Command, CommanderError } from "commander"
-import { UsageError } from "./shared/errors.js"
-import { spellingOf } from "./shared/verb.js"
-import type { AnyVerb, FlagSpec, RawFlagValues } from "./shared/verb.js"
+import { UsageError } from "./errors.js"
+import { spellingOf } from "./verb.js"
+import type { AnyVerb, FlagSpec, RawFlagValues } from "./verb.js"
 
-/** How a command line becomes a verb and its flag values: the one reader of the command a person types (main.ts) and of a step an orchestrator names (call.ts). */
+/** How a command line becomes a verb and its flag values: the one reader of the command a person types (main.ts) and of a step an orchestrator names (orchestrate/call.ts). */
 
 /** The CLI's own options. */
 export interface GlobalOptions {

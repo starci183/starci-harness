@@ -3,7 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { npmWorkload, restartableArgv, slotRunVerb } from "./run.js"
+import { captureTool } from "../../shared/exec.js"
+import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
+import { directWorkload, npmWorkload, restartableArgv, runArgv, slotRunVerb } from "./run.js"
 
 void test("the npm slot reserves the named tool's memory even when its default is an install", () => {
     assert.equal(npmWorkload(["npx", "--no-install", "eslint", "--max-warnings=0", "--", "screen.tsx"], "install"), "eslint")
@@ -54,4 +56,22 @@ void test("a command that rewrites sources, or a test run that may start a test 
     } finally {
         rmSync(dir, { recursive: true, force: true })
     }
+})
+
+void test("a heavy program under a launch slot books its own figure in the pool; git and another process of the CLI are only held by the slot", async () => {
+    const asked: RunRequest[] = []
+    const door = (request: RunRequest): Promise<RunResult> => {
+        asked.push(request)
+        return Promise.resolve({ id: "1", state: "passed", exitCode: 0, stdout: "", stderr: "", peakMb: null, queuedAt: "", startedAt: "", endedAt: "" })
+    }
+    const under = (argv: readonly string[]): Promise<unknown> => runArgv(argv, process.cwd(), "slot run gate", undefined, undefined, door)
+    for (const argv of [["node", "--test", "a.test.js"], [process.execPath, "--test"], ["node", "node_modules/jest/bin/jest.js", "-i"], ["eslint", "--fix", "."], ["docker", "compose", "up", "-d"], ["terraform", "apply"]]) await under(argv)
+    assert.deepEqual(asked.map((request) => [request.kind, request.restartable, request.workers]), [
+        ["test", true, undefined], ["test", true, undefined], ["test", true, 1], ["eslint", false, undefined], ["appBuild", false, undefined], ["appBuild", false, undefined],
+    ])
+    assert.equal(directWorkload(["git", "push"]), undefined)
+    assert.equal(directWorkload(["node", "D:/starci/cli/dist/main.js", "lane", "gate"]), undefined)
+    assert.equal(directWorkload(["docker", "ps"]), undefined)
+    const plain = await runArgv(["node", "-e", "console.log(1)"], process.cwd(), "slot run gate", undefined, undefined, door)
+    assert.deepEqual([plain.stdout, asked.length], [(await captureTool(process.execPath, ["-e", "console.log(1)"], process.cwd())).stdout, 6])
 })

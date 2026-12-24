@@ -8,6 +8,7 @@ export const checkLooseningVerb = defineVerb({
     path: ["check", "loosening"],
     summary: "scan the tree as it stands for banned loosening markers (policy/loosening.yaml); red with file:line for each",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-loosening",
     flags: {},

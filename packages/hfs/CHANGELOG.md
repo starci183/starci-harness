@@ -25,6 +25,12 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a workbench of a nivoos package counts as installed when npm's record of the install holds what its lockfile names, not when the record is newer than the lockfile. A workbench with no `package-lock.json` is a finding; it was installed at whatever versions the registry gave.
 - Removed: the CPU lanes of a check. They bounded one check only; the pool of the host books cores beside memory for all of them.
 
+## 6.18.78 - 2026-12-24
+
+- Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
+- Changed: `JobsModule` and `QueueModule` take `schema`; the migrations, the worker and the cli are written with the schema hfs.json declares. `starci app add queue|cli` also writes what its files import.
+- Fixed: a back-end cli command that fails exits non-zero. nest-commander swallowed the failure and the process exited 0, so a failed migration or seed read as done; the template logs it once and sets exit code 1, and the check refuses an entry that does not (`BE_CLI_FAILURE_EXIT`).
+
 ## 6.18.77 - 2026-12-23
 
 - Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.

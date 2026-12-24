@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { LiveContext } from "../dependencies/install-janitor.js"
-import { cleanupLanded, clearMarkersOf, readMarkers, realCleanupDeps, sweepCleanupMarkers, transientCode } from "./land-cleanup.js"
+import { cleanupLanded, clearMarkersOf, describeSweep, readMarkers, realCleanupDeps, sweepCleanupMarkers, sweepEarlierLandings, transientCode } from "./land-cleanup.js"
 import type { CleanupDeps } from "./land-cleanup.js"
 import type { SlotRules } from "../resources/slots.js"
 import { removeWorktree } from "../worktree/worktree-remove.js"
@@ -223,4 +223,62 @@ void test("the codes of a busy host are read from the error or its message", () 
     assert.equal(transientCode(Object.assign(new Error("x"), { code: "ENOTEMPTY" })), "ENOTEMPTY")
     assert.equal(transientCode(new Error("git worktree remove: EPERM unlink")), "EPERM")
     assert.equal(transientCode(new Error("link remains")), undefined)
+})
+
+/** Leaves the marker of lane x: its landing found a shell standing in the worktree. */
+const markX = async (w: World): Promise<void> => {
+    const shell = [{ pid: 4242, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
+    await cleanupLanded(landed(w), deps(w.root, { live: () => quiet(w.root, shell) }))
+    assert.deepEqual(readMarkers(w.root).map((marker) => marker.lane), ["x"])
+}
+
+void test("the next landing removes a marked worktree that is idle now, and clears the marker of one that is gone", async (t) => {
+    const w = world(t)
+    await markX(w)
+    writeFileSync(join(w.root, "_land-cleanup", "gone.json"), JSON.stringify({ lane: "gone", worktree: join(w.root, "app-gone"), laneSha: w.sha, at: "2026-01-01T00:00:00.000Z" }))
+    const swept = await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, deps(w.root))
+    assert.deepEqual(swept.map((one) => [one.lane, one.state]), [["gone", "gone"], ["x", "removed"]])
+    assert.equal(existsSync(w.tree), false)
+    assert.deepEqual(readMarkers(w.root), [])
+    assert.equal(git(w.main, "branch", "--list", "lane/x").replace(/^[*+ ]+/, ""), "lane/x")
+    assert.deepEqual(describeSweep(swept), ["earlier landings: cleared x, gone"])
+})
+
+void test("the next landing keeps a marked worktree with commits after its landing, with uncommitted work, or with no landed sha to judge by", async (t) => {
+    const w = world(t)
+    await markX(w)
+    const sweep = async (): Promise<string> => describeSweep(await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, deps(w.root))).join("\n")
+    writeFileSync(join(w.tree, "b.txt"), "two\n")
+    assert.match(await sweep(), /^earlier landings: x kept \(uncommitted work \(b\.txt\)\)/)
+    git(w.tree, "add", "-A")
+    git(w.tree, "commit", "-q", "-m", "follow-up")
+    assert.match(await sweep(), /^earlier landings: x kept \(its branch has 1 commit\(s\) after the landed sha/)
+    for (const laneSha of ["", "0123456789012345678901234567890123456789"]) {
+        writeFileSync(join(w.root, "_land-cleanup", "x.json"), JSON.stringify({ lane: "x", worktree: w.tree, laneSha }))
+        assert.match(await sweep(), /^earlier landings: x kept \((?:its marker names no landed sha|the landed sha 0123456789 is not in its repository)\)/)
+    }
+    assert.ok(existsSync(join(w.tree, "b.txt")))
+    assert.equal(readMarkers(w.root).length, 1)
+})
+
+void test("a shell of the caller standing in another lane's worktree keeps it, though it is an ancestor the caller's own cleanup spares", async (t) => {
+    const w = world(t)
+    await markX(w)
+    const shell = [{ pid: 77, ppid: 1, name: "bash.exe", workingSetMb: 0, cpuMs: 0, startedMs: 0, cwd: w.tree, commandLine: "bash" }]
+    const spared = deps(w.root, { live: async () => ({ ...(await quiet(w.root, shell)), spared: new Set([process.pid, 77]) }) })
+    assert.match(String((await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, spared))[0]?.reason), /^pid 77 bash\.exe works there/)
+    assert.ok(existsSync(w.tree))
+})
+
+void test("the sweep of a landing passes over its own worktree, stops when its time is up, and a failure in it is no failure of the landing", async (t) => {
+    const w = world(t)
+    await markX(w)
+    assert.deepEqual(await sweepEarlierLandings({ root: w.tree, dir: w.root }, deps(w.root)), [])
+    const late = await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, deps(w.root), 0)
+    assert.deepEqual(late.map((one) => one.state), ["later"])
+    assert.deepEqual(describeSweep(late), ["earlier landings: 1 not judged, the time was up; the next landing goes on"])
+    const broken = await sweepEarlierLandings({ root: join(w.root, "app-y"), dir: w.root }, deps(w.root, { live: () => Promise.reject(new Error("no process table")) }))
+    assert.deepEqual(broken.map((one) => [one.state, one.reason]), [["kept", "no process table"]])
+    assert.ok(existsSync(w.tree))
+    assert.equal(readMarkers(w.root).length, 1)
 })

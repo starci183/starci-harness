@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { readManifest } from "../../core/deps/packages.js"
 import type { Manifest } from "../../core/deps/packages.js"
 import { Refusal, UsageError, EXIT_USAGE } from "../../shared/errors.js"
@@ -10,14 +10,24 @@ import type { Kind } from "../../shared/heavy/index.js"
 const SCRIPTS: Readonly<Record<string, Kind>> = { build: "build", test: "test", lint: "eslint", typecheck: "tsc" }
 
 /** The programs whose name says what they do. */
-const TOOLS: Readonly<Record<string, Kind>> = { tsc: "tsc", eslint: "eslint", stylelint: "eslint", jest: "test", vitest: "test" }
+const TOOLS: Readonly<Record<string, Kind>> = { tsc: "tsc", eslint: "eslint", stylelint: "eslint", jest: "test", vitest: "test", "node --test": "test" }
 
 /** The kind an npm script's name states, or undefined when it is not certain. */
 export const scriptKind = (script: string): Kind | undefined => (Object.hasOwn(SCRIPTS, script) ? SCRIPTS[script] : undefined)
 
-/** The kind a command states by its program (`eslint .`, `next build`), never by a later word of its arguments; undefined when it is not certain. */
+/** The words of a command from the program it names: `node --test`, and the program of an install that node is told to start by its file. */
+const programWords = (command: readonly string[]): readonly string[] => {
+    const [tool = "", ...rest] = command.map((word, at) => (at === 0 ? basename(word).replace(/\.(?:exe|cmd)$/iu, "") : word))
+    if (tool !== "node") return [tool, ...rest]
+    const file = rest.findIndex((word) => !word.startsWith("-"))
+    if ((file === -1 ? rest : rest.slice(0, file)).includes("--test")) return ["node --test"]
+    const named = file === 0 ? /(?:^|[\\/])node_modules[\\/].*[\\/]([\w-]+)(?:\.[cm]?js)?$/u.exec(rest[0] ?? "")?.[1] : undefined
+    return named === undefined ? ["node"] : [named, ...rest.slice(1)]
+}
+
+/** The kind a command states by its program (`eslint .`, `next build`, `node --test`), never by a later word of its arguments; undefined when it is not certain. */
 export const toolKind = (command: readonly string[]): Kind | undefined => {
-    const [tool, first] = command
+    const [tool, first] = programWords(command)
     if (tool === undefined) return undefined
     if ((tool === "next" || tool === "vite") && first === "build") return "appBuild"
     return Object.hasOwn(TOOLS, tool) ? TOOLS[tool] : undefined

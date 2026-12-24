@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
+import { captureGitSync, isCacheRecordPath, mainCheckout, samePath } from "../../shared/git.js"
 import { isGeneratedContextsFile, laneTrees, liveContext, liveReasons } from "../dependencies/install-janitor.js"
 import type { LaneTree, LiveContext } from "../dependencies/install-janitor.js"
 import { loadSlotRules, releaseLaneSlots } from "../resources/slots.js"
@@ -21,8 +21,9 @@ import type { RemovePlan, Removed } from "../worktree/worktree-remove.js"
  * The command runs inside the worktree, and Windows cannot delete a folder a live process stands in. So the process leaves it first (`process.chdir`
  * to the repository's main checkout) and removes in-process, which lets the one line the command prints be true. A node_modules delete can still hit
  * EBUSY, EPERM or ENOTEMPTY while an antivirus scans (or a shell of the caller stands in the folder): the removal is retried with backoff, and when
- * it still fails a marker is left in `<lanes>/_land-cleanup/<lane>.json` for the next `starci lane remove` (which clears it) or the next
- * `starci lane prune-installs --execute` (the janitor, `sweepCleanupMarkers`), never failing the landing. This module never throws.
+ * it still fails a marker is left in `<lanes>/_land-cleanup/<lane>.json` for the next `starci lane remove` (which clears it), the next landing
+ * (`sweepEarlierLandings`) or the next `starci lane prune-installs --execute` (the janitor, `sweepCleanupMarkers`), never failing the landing. This module
+ * never throws.
  */
 
 /** What the cleanup did: the one line printed, and the data of it. */
@@ -214,27 +215,80 @@ export const cleanupLanded = async (given: { readonly root: string; readonly lan
 export interface SweptMarker {
     readonly lane: string
     readonly worktree: string
-    /** `gone` (nothing there any more), `removed`, or `kept` with why. */
-    readonly state: "gone" | "removed" | "kept"
+    /** `gone` (nothing there any more), `removed`, `kept` with why, or `later` (the time of the sweep was up before it was judged). */
+    readonly state: "gone" | "removed" | "kept" | "later"
     readonly reason?: string
 }
 
+/** The bounds of one sweep. */
+export interface SweepLimits {
+    /** The worktree the caller deals with itself: its marker is passed over. */
+    readonly except?: string
+    /** No marker is judged after this many milliseconds; a removal under way ends. */
+    readonly budgetMs?: number
+}
+
+/** Why a marker proves too little to remove its worktree, or undefined: without the landed sha nobody can say that no commit came after it. */
+const unproven = (marker: CleanupMarker): string | undefined => {
+    if (marker.laneSha === "") return "its marker names no landed sha"
+    return captureGitSync(["cat-file", "-e", `${marker.laneSha}^{commit}`], marker.worktree).exitCode === 0 ? undefined : `the landed sha ${marker.laneSha.slice(0, 10)} is not in its repository`
+}
+
 /**
- * The janitor's side of a marker (`starci lane prune-installs --execute`): each marked worktree is judged and removed as the cleanup did, from `main`; one that
- * is gone only loses its marker, one still busy or live keeps it for the next sweep. Never throws.
+ * The janitor's side of a marker (`starci lane prune-installs --execute`, and each landing for the ones before it): each marked worktree, the oldest
+ * first, is judged and removed as the cleanup did, from `main`; one that is gone only loses its marker, one still busy or live keeps it for the next
+ * sweep. The process table is read once for all, and again for a worktree about to be removed. Only this process is spared: a worktree the caller's own
+ * shell stands in is another lane's, and it is in use. Never throws.
  */
-export const sweepCleanupMarkers = async (dir: string, main: string, rules: SlotRules, deps: CleanupDeps = realCleanupDeps): Promise<SweptMarker[]> => {
+export const sweepCleanupMarkers = async (dir: string, main: string, rules: SlotRules, deps: CleanupDeps = realCleanupDeps, limits: SweepLimits = {}): Promise<SweptMarker[]> => {
+    const strict: CleanupDeps = { ...deps, live: async (folder, given) => ({ ...(await deps.live(folder, given)), spared: new Set([process.pid]) }) }
+    const markers = readMarkers(dir)
+        .filter((marker) => limits.except === undefined || !samePath(marker.worktree, limits.except))
+        .sort((left, right) => left.at.localeCompare(right.at))
+    const until = limits.budgetMs === undefined ? Infinity : Date.now() + limits.budgetMs
+    let live: Promise<LiveContext> | undefined
+    const sweepOne = async (marker: CleanupMarker): Promise<Pick<SweptMarker, "state" | "reason">> => {
+        if (!existsSync(marker.worktree)) return { state: "gone" }
+        if (Date.now() >= until) return { state: "later" }
+        const tree = treeAt(dir, marker.worktree)
+        if (tree === undefined) return { state: "kept", reason: "the folder is no lane worktree of the lanes folder any more" }
+        const reason = unproven(marker) ?? liveReasons(tree, await (live ??= strict.live(dir, rules)), marker.laneSha, Date.now(), true).join("; ")
+        if (reason !== "") return { state: "kept", reason }
+        const done = await attempt(tree, { dir, main, laneSha: marker.laneSha, rules }, strict)
+        return done.state === "removed" ? { state: "removed" } : { state: "kept", reason: done.reason }
+    }
     const swept: SweptMarker[] = []
-    for (const marker of readMarkers(dir)) {
-        const tree = existsSync(marker.worktree) ? treeAt(dir, marker.worktree) : undefined
-        if (tree === undefined) {
-            clearMarker(dir, marker.lane)
-            swept.push({ lane: marker.lane, worktree: marker.worktree, state: "gone" })
-            continue
-        }
-        const done = await attempt(tree, { dir, main, laneSha: marker.laneSha, rules }, deps)
-        if (done.state === "removed") clearMarker(dir, marker.lane)
-        swept.push({ lane: marker.lane, worktree: marker.worktree, state: done.state === "removed" ? "removed" : "kept", ...(done.state === "removed" ? {} : { reason: done.reason }) })
+    for (const marker of markers) {
+        const done = await sweepOne(marker).catch((error: unknown) => ({ state: "kept" as const, reason: firstLine(error) }))
+        if (done.state === "gone" || done.state === "removed") clearMarker(dir, marker.lane)
+        swept.push({ lane: marker.lane, worktree: marker.worktree, ...done })
     }
     return swept
+}
+
+/** How long a landing goes on judging the worktrees of earlier ones. */
+const LANDING_SWEEP_MS = 60_000
+
+/**
+ * A landing finishes what earlier ones left: their marked worktrees, `root` (its own) aside. A busy one is tried twice, not six times, since the next
+ * landing asks again. Never throws: the landing stands whatever happens here.
+ */
+export const sweepEarlierLandings = async (given: { readonly root: string; readonly dir: string }, deps: CleanupDeps = { ...realCleanupDeps, attempts: 2 }, budgetMs: number = LANDING_SWEEP_MS): Promise<SweptMarker[]> => {
+    try {
+        return await sweepCleanupMarkers(given.dir, process.cwd(), loadSlotRules(), deps, { except: given.root, budgetMs })
+    } catch {
+        return []
+    }
+}
+
+/** The lines a landing prints of its sweep: what went, and what stays with why. None when no marker was left. */
+export const describeSweep = (swept: readonly SweptMarker[]): string[] => {
+    const named = (state: SweptMarker["state"]): SweptMarker[] => swept.filter((one) => one.state === state)
+    const gone = [...named("removed"), ...named("gone")]
+    const later = named("later").length
+    return [
+        ...(gone.length === 0 ? [] : [`earlier landings: cleared ${gone.map((one) => one.lane).join(", ")}`]),
+        ...named("kept").map((one) => `earlier landings: ${one.lane} kept (${one.reason ?? ""}): ${one.worktree}`),
+        ...(later === 0 ? [] : [`earlier landings: ${String(later)} not judged, the time was up; the next landing goes on`]),
+    ]
 }

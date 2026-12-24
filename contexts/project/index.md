@@ -12,7 +12,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [authority/branch.md](../authority/branch.md) · 2 KB — Every edit on any branch or worktree, by any role, is code, then at most one fast check of what it touched, then a commit and a hand-off.
   - sections: What a branch runs · What a branch never runs
 - [authority/ci.md](../authority/ci.md) · 2 KB — CI is the critic.
-- [authority/lanes.md](../authority/lanes.md) · 36 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
+- [authority/lanes.md](../authority/lanes.md) · 37 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
   - sections: The lane's name and its folder · Slots · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
 - [authority/packages.md](../authority/packages.md) · 11 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
   - sections: The local registry: an urgent package change is used at once · Grammar edits are content only
@@ -183,6 +183,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: CONTRIB-10, PROJECT-LINT-7, app-lint, app-typecheck, check-cache-folder, git-merge-or-abort, git-outcome, git-worktree-remove, local-registry-publish, npm-ci
 - [harness/check-cache.md](../harness/check-cache.md) · 10 KB — The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in `.starcistacks/cache/` ...
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
+- [harness/cli.md](../harness/cli.md) · 9 KB — Where a file of `cli/src` lies, what a command may do and which command calls which.
+  - sections: HARNESS-CLI-1 cli/src holds four things · HARNESS-CLI-2 A folder of command/ is a command group · HARNESS-CLI-3 Imports go down, never sideways · HARNESS-CLI-4 A command is a tool or an orchestrator · HARNESS-CLI-5 A heavy child starts only through shared/heavy · HARNESS-CLI-6 No command that only reads · HARNESS-CLI-7 One command, one name · HARNESS-CLI-8 The tool protects, the contexts decide · HARNESS-CLI-9 Adding a command, changing the structure · Until cli/src/core is empty
 - [harness/host-config.md](../harness/host-config.md) · 18 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
 - [harness/host.md](../harness/host.md) · 31 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.

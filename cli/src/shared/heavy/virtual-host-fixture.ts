@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { setTimeout as sleepReal } from "node:timers/promises"
 import { parentKey } from "../allocation.js"
 import { captureCommand } from "../exec.js"
+import { peakProbe } from "../peak-rss.js"
 import { ledgerHost, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
 import type { DoorHost } from "./index.js"
@@ -16,12 +17,13 @@ import type { HeavyRules } from "./rules.js"
 /** The shipped rules with some of them replaced. */
 export const rulesOf = (over: Partial<HeavyRules> = {}): HeavyRules => ({ ...parseHeavyRules(heavyDefaults), ...over })
 
-/** A host store of the spec's own in a temporary folder, and no trace of the run or the CI job the spec itself may be under. */
+/** A host store of the spec's own in a temporary folder, and no trace of the run, its heap flags or the CI job the spec itself may be under. */
 export const ownStore = (prefix: string): { readonly dir: string; readonly remove: () => void } => {
     const dir = mkdtempSync(join(tmpdir(), prefix))
     process.env.STARCI_LOCAL_ROOT = dir
     Reflect.deleteProperty(process.env, parentKey)
     delete process.env.CI
+    delete process.env.NODE_OPTIONS
     return { dir, remove: () => { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } }
 }
 
@@ -113,8 +115,14 @@ export const steadyMachine = (rules: Partial<HeavyRules> = {}, over: Partial<Mac
     return machine
 }
 
+/** A sampler that has read each child as it says, one reading after another and the last for all that follow: what a loaded host would measure is no question of the spec. */
+export const readAs = (...readings: readonly { readonly peak: number; readonly samples: number }[]): DoorHost["probe"] => {
+    let at = 0
+    return () => ({ start: () => undefined, finish: () => ({ processes: 1, ...(readings[Math.min(at++, readings.length - 1)] ?? { peak: undefined, samples: 0 }) }) })
+}
+
 /** The door on `machine` and the spec's own store. */
-export const doorOn = (machine: Machine, capture: DoorHost["capture"] = captureCommand): DoorHost => {
+export const doorOn = (machine: Machine, capture: DoorHost["capture"] = captureCommand, probe: DoorHost["probe"] = peakProbe): DoorHost => {
     const host = ledgerHost()
-    return { machine, ledger: ledgerOn(host), log: (id, kind) => runLogOn({ runtimeDir: host.runtimeDir, silent: true }, id, kind), capture, tidy: () => Promise.resolve() }
+    return { machine, ledger: ledgerOn(host), log: (id, kind) => runLogOn({ runtimeDir: host.runtimeDir, silent: true }, id, kind), capture, probe, tidy: () => Promise.resolve() }
 }

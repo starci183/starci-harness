@@ -5,7 +5,7 @@ import test from "node:test"
 import { withCore } from "../state/store.js"
 import { cgroupMemory, commitFloorHeld, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
-import { acquire, admission, deadlocked, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, release, waitLine } from "./pool.js"
+import { acquire, admission, deadlocked, headTurn, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, release, waitLine } from "./pool.js"
 import type { Readings } from "./pool.js"
 import type { HeavyRules } from "./rules.js"
 import { ownStore, rulesOf, virtualHost } from "./virtual-host-fixture.js"
@@ -458,4 +458,9 @@ void test("a container's own root is read, and no limit or an unreadable hierarc
     assert.equal(cgroupMemory(() => "1:memory:/v1"), null)
     assert.equal(cgroupMemory(() => "0::/../outside"), null)
     assert.equal(cgroupMemory((path) => (path.endsWith("current") ? "" : pod(path))), null)
+})
+
+void test("the status names what holds the head, never a start that does not come", () => {
+    assert.equal(headTurn({ admits: false, reason: "0 of 65536 MiB in use; big needs 24576 MiB" }), "0 of 65536 MiB in use; big needs 24576 MiB")
+    assert.equal(headTurn({ admits: true, reason: "" }), "admitted at its next poll")
 })

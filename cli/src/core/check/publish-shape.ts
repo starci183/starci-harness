@@ -11,6 +11,7 @@ export const checkPublishShapeVerb = defineVerb({
     path: ["check", "publish-shape"],
     summary: "judge the shape every publishable package ships in: no file:/link:/workspace: specifier in dependencies or peerDependencies (a link belongs in devDependencies beside a real range) and no requirement on a private sibling; red names each package",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-publish-shape",
     flags: {},

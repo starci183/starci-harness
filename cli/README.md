@@ -23,6 +23,8 @@ refuses the writes (`sync --execute`, `check --fix`) with exit 2 unless `STARCI_
 
 ## Source layout
 
+Where a file belongs is [contexts/harness/cli.md](../contexts/harness/cli.md); `core/` is the old place, being emptied.
+
 ```text
 src/
   main.ts                 builds the commander program for the tree of the working directory; prints the envelope
@@ -38,6 +40,8 @@ src/
 ```
 
 ## The verb standard
+
+What a command may do and call is [contexts/harness/cli.md](../contexts/harness/cli.md); this section is how it is written.
 
 - **One definition.** A verb is one `defineVerb({...})` in its own file, listed in `registry.ts`: path, summary,
   effect (`read`, `local-write`, `host`, `remote`, `publish`), roles, json schema, typed flags and the
@@ -173,7 +177,7 @@ A CI job has a pool too, of the job's own size: its processes share it, an unmea
 next, ties by arrival, so a check with thirty children takes no more than the single command beside it. `priority` orders the rows of one root and never crosses to
 another. Every row that fits beside those ahead of it starts in the same pass. One that does not fit is passed, until its root has waited `backfillSeconds`: then nothing new starts
 until it does, provided that what runs in the pool would make room for it. One that waits for memory outside the pool holds nobody, except that nothing new starts for
-`outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out. There is no limit to the wait. Only a proven deadlock is
+`outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out; while no command is at work there is nothing to drain, and they pass. There is no limit to the wait. Only a proven deadlock is
 refused, `HEAVY_DEFERRED`: every running command waits for one in the queue and none of those fits; the youngest gives way.
 
 **A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure
@@ -205,7 +209,7 @@ const results = await orchestrate(
 )
 ```
 
-- **A step is a CLI command** as a person would type it. It is called through the registry in the same process (`cli/src/call.ts`), so it costs no second start of the CLI; the
+- **A step is a CLI command** as a person would type it. It is called through the registry in the same process (`cli/src/shared/orchestrate/call.ts`), so it costs no second start of the CLI; the
   heavy child it starts is a process of its own, through `run`. What the command line does not say (`STEP_FACTS`: the label its figure is kept under, `env`, `timeoutMs`, `workers` and so on) reaches the
   command as `context.step`, and a command that is one heavy child hands it on and answers with `run` beside its data.
 - **`after` waits, `needs` demands.** `after` holds a step until those steps ended, whatever they came to, so a red lint does not hide what the build finds. `needs` holds it until they
@@ -215,7 +219,7 @@ const results = await orchestrate(
   makes it that, whatever it answers.
 - **The results** come in the order the steps were named, and a step that failed is a result, not an error. A plan with an unknown command, a wrong argument, an unknown id or a cycle is refused
   before anything starts, `ORCHESTRATE_PLAN_WRONG`, with everything wrong in it named; a wrong plan given to `more` fails its judge.
-- **One row of `runs`**, a coordinator, is the parent of all it starts. So a verb that orchestrates is not in `profileOf` (`cli/src/call.ts`), or it has two.
+- **One row of `runs`**, a coordinator, is the parent of all it starts. So a verb that orchestrates is not in `profileOf` (`cli/src/shared/orchestrate/call.ts`), or it has two.
 - **Ctrl+C** ends the tree of every child, takes what waits out of the queue, ends each row as `stopped` with the reason `interrupted`, and refuses `RUN_INTERRUPTED`, exit 130. A
   second one exits at once.
 

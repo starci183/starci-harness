@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import { callerOf, ownsCwd, profileOf } from "./call.js"
-import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./command-line.js"
-import type { CommandLine } from "./command-line.js"
+import { callerOf, ownsCwd, profileOf } from "./shared/orchestrate/call.js"
+import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./shared/command-line.js"
+import type { CommandLine } from "./shared/command-line.js"
 import { coordinate } from "./shared/heavy/index.js"
 import { syncBudgets } from "./shared/heavy/figure.js"
-import { heavyRules } from "./shared/heavy/host.js"
-import { connectHeavyWork } from "./core/resources/heavy-config.js"
+import { connectHeavy, heavyRules } from "./shared/heavy/host.js"
+import type { Kind } from "./shared/heavy/types.js"
+import { readHeavyRules } from "./core/config/runtime-config.js"
+import { assertNotRemoving } from "./core/worktree/remove-lock.js"
 import { prepareAppCheck } from "./core/app/hfs.js"
 import { resolve } from "node:path"
 import { CommanderError } from "commander"
@@ -32,6 +34,18 @@ const coordinatorLabel = (key: string, args: readonly string[]): string => {
 const editableCheck = (args: readonly string[]): boolean => !args.some((arg, i) => ["--staged", "--release", "--push-refs", "--explain", "--dry-run"].includes(arg.split("=")[0] ?? "") || (arg === "--env" && args[i + 1] !== "local") || (arg.startsWith("--env=") && arg !== "--env=local"))
 
 const modeOf = (options: CommandLine["options"]): OutputMode => (options.json === true ? "json" : "human")
+
+/** The kinds that write node_modules, its links or a build into the worktree they run in. */
+const WRITES: ReadonlySet<Kind> = new Set<Kind>(["install", "build", "appBuild"])
+
+/** Hands the one door for heavy work what shared/ may not import: this host's rules, and the guard of a worktree `lane remove` is unlinking (core/worktree/remove-lock.ts). */
+const connectHeavyWork = (silent: boolean): void => {
+    connectHeavy({
+        rules: () => readHeavyRules(),
+        guard: (kind, cwd) => { if (WRITES.has(kind)) assertNotRemoving(cwd) },
+        silent: () => silent,
+    })
+}
 
 /** Runs one verb with its flag values: builds its context, calls the handler, prints the envelope and sets the exit code. */
 const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVerb[]): Promise<void> => {

@@ -209,7 +209,7 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
 }
 
 /**
- * Records the figure of a smoke stopped part way (smoke.ts): its peak so far with the smoke's margin, `mb`. Marked partial, it is the
+ * Records the figure of a smoke stopped part way (smoke.ts), or of a run read too seldom: its peak so far with the smoke's margin, `mb`. Marked partial, it is the
  * command's first estimate only: no sample of the average (its window stays empty, so the first complete run replaces it, `recordDemand`), no evidence for
  * another command (`coldJudgement`) and never published as a budget (`syncBudgets`). Over a row that exists it may raise the estimate, never lower it.
  * Called inside the same immediate transaction as the memory sample; returns the estimate the row holds now.
@@ -363,6 +363,10 @@ export const recordSample = (db: DatabaseSync, rules: HeavyRules, demand: Demand
         // A command that ends before three samples has no true peak. Unrecorded it would keep its cold weight for good, so it is recorded as the most a run that short is given.
         const command = sample.scope === "command"
         const short = command && !observed.outside && sample.samples < 3 && sample.elapsedMs <= rules.shortRun.maxMs
+        // A loaded host answers slowly, so a run of several seconds may be read once or twice. Its peak is then a lower bound, as a stopped smoke's is: with the
+        // same margin it is the command's first figure until a run is read well, or the command would be smoked again every time.
+        const sparse = command && !observed.outside && !short && observed.success && sample.peakMb !== null && sample.samples < 3
+        if (sparse) return demand.source === "history" ? undefined : recordPartial(db, demand, Math.ceil(sample.peakMb * rules.smoke.margin))
         const success = observed.success && (observed.outside || short || sample.samples >= 3) && sample.scope !== "shared"
         const peakMb = short ? Math.max(sample.peakMb ?? 0, Math.min(rules.shortRun.mb, sample.estimateMb)) : sample.peakMb
         return recordDemand(db, demand, { success, oom: sample.oom, peakMb, heapMb: observed.heapMb }, rules.safetyFactor, rules.historySize)

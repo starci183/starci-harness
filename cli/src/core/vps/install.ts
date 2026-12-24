@@ -102,6 +102,7 @@ export const vpsVerifyVerb = defineVerb({
     path: ["vps", "verify"],
     summary: "validate .config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
     effect: "read",
+    judges: true,
     roles: READERS,
     schema: "starci/vps-verify",
     flags: { id: SERVER_ID },

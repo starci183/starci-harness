@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { heavyRules } from "../../shared/heavy/host.js"
+import { connectHeavy, heavyRules } from "../../shared/heavy/host.js"
 import { heavyDefaults } from "../../shared/heavy/rules.js"
-import { connectHeavyWork, readHeavyRules } from "./heavy-config.js"
+import { readHeavyRules } from "../../core/config/runtime-config.js"
 
 const root = mkdtempSync(join(tmpdir(), "heavy-config-"))
 const config = join(root, ".config")
@@ -39,7 +39,7 @@ void test("heavy.yaml overrides the defaults by key, the machine's disk marks st
 })
 
 void test("a command that waits keeps the last good rules while the file is broken, and takes the new ones once it is whole", () => {
-    connectHeavyWork(true)
+    connectHeavy({ rules: () => readHeavyRules() })
     writeFileSync(join(config, "heavy.yaml"), "ramLimitMb: 1000\n")
     assert.equal(heavyRules().ramLimitMb, 1000)
     writeFileSync(join(config, "heavy.yaml"), "ramLimitMb: [")

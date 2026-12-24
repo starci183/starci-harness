@@ -41,6 +41,14 @@ void test("a kind is read from a script's exact name or the program, never from 
     assert.equal(toolKind(["next", "build"]), "appBuild")
     assert.equal(toolKind(["next", "dev"]), undefined)
     assert.equal(toolKind(["other", "eslint", "tsc"]), undefined)
+    assert.equal(toolKind(["node", "--test", "dist/a.test.js"]), "test")
+    assert.equal(toolKind(["node", "--import", "--test"]), "test")
+    assert.equal(toolKind(["node", "run.js", "--test"]), undefined, "a word of the script's own")
+    assert.equal(toolKind(["C:/node/node.exe", "D:/app/node_modules/jest/bin/jest.js", "--ci"]), "test")
+    assert.equal(toolKind(["node", "node_modules/typescript/bin/tsc", "--noEmit"]), "tsc")
+    assert.equal(toolKind(["node", "node_modules/next/dist/bin/next", "build"]), "appBuild")
+    assert.equal(toolKind(["node", "scripts/jest.js"]), undefined, "a script of the app's own")
+    assert.equal(toolKind([]), undefined)
 })
 
 void test("a command that does not say its kind is refused with every kind listed; a --kind that contradicts it is refused", () => {

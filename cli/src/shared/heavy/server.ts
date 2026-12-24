@@ -1,6 +1,7 @@
 import { treeSample } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
 import type { HostProcess } from "../process-table.js"
+import { waited } from "../output.js"
 
 /**
  * The booking of a server that runs under a heavy slot (`slot run shoot -- npx next dev`): a server does not end, so the estimate it was admitted with
@@ -107,4 +108,12 @@ export const followServer = (pid: number, rules: ServerRules, seen: (reading: Se
         stopped = true
         clearTimeout(timer)
     }
+}
+
+/** The line that names a server under a slot nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
+export const idleServer = (row: { readonly workedAt: string | null; readonly label: string; readonly pid: number; readonly weight: number; readonly cwd: string }, idleMinutes: number | undefined, nowMs: number): string | undefined => {
+    if (row.workedAt === null || idleMinutes === undefined) return undefined
+    const seconds = Math.round((nowMs - Date.parse(row.workedAt)) / 1000)
+    if (seconds < idleMinutes * 60) return undefined
+    return `idle server: ${row.label} (pid ${String(row.pid)}, ${row.cwd}) served nothing for ${waited(seconds)} and holds ${String(row.weight)} MiB and its slot; its lane can stop it`
 }

@@ -7,8 +7,8 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
-import { heavySlots } from "../../shared/heavy/pool.js"
-import { withCore } from "../../shared/state/store.js"
+import { heavySlots } from "./pool.js"
+import { withCore } from "../state/store.js"
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 

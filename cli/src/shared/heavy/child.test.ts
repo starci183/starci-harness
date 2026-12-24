@@ -24,6 +24,9 @@ void test("a jest argv gets the same flags without --, and an unrelated argv is 
     assert.deepEqual(script(["node", "jest", "--coverage"]), ["node", "jest", "--coverage", ...flags])
     assert.deepEqual(script(["docker", "compose", "up"]), ["docker", "compose", "up"])
     assert.deepEqual(testWorkerArgs(["node", "vitest", "run"], sizing), ["node", "vitest", "run", flags[0]])
+    assert.deepEqual(testWorkerArgs(["npx", "node", "--test", "a.test.js"], sizing), ["npx", "node", "--test", `--test-concurrency=${String(sizing.workers)}`, "a.test.js"])
+    assert.deepEqual(testWorkerArgs(["node", "--test", "--test-concurrency=1"], sizing), ["node", "--test", "--test-concurrency=1"])
+    assert.deepEqual(testWorkerArgs(["npm", "run", "x", "--", "--test"], sizing), ["npm", "run", "x", "--", "--test"])
 })
 
 void test("a script is left alone unless its caller says the flags reach the runner, and a run in one process has none", () => {

@@ -1,6 +1,7 @@
 import js from "@eslint/js"
 import { defineConfig } from "eslint/config"
 import tseslint from "typescript-eslint"
+import { structureLint } from "./src/command/check/structure-lint.js"
 
 /** The CLI source is linted at the strictest typed level; nothing is disabled inline. */
 export default defineConfig(
@@ -26,6 +27,21 @@ export default defineConfig(
             "no-console": "error",
             // Sonar's reliability gate (S2871) refuses a sort without a compare function; catch it here, before CI.
             "@typescript-eslint/require-array-sort-compare": ["error", { ignoreStringArrays: false }],
+        },
+    },
+    {
+        // The structure of the CLI: contexts/harness/cli.md.
+        files: ["src/**/*.ts"],
+        plugins: { structure: structureLint },
+        rules: {
+            "structure/imports": "error",
+            "structure/orchestrator": "error",
+        },
+    },
+    {
+        files: ["src/main.ts"],
+        rules: {
+            "no-restricted-syntax": ["error", { selector: "CallExpression[callee.property.name=/^alias(?:es)?$/]", message: "HARNESS-CLI-7: a command has one name. Rename it everywhere in the same change; the old name is gone" }],
         },
     },
 )

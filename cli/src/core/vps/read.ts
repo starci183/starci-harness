@@ -79,6 +79,7 @@ export const vpsDoctorVerb = defineVerb({
     path: ["vps", "doctor"],
     summary: "judge one managed server against ops/vps.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
     effect: "read",
+    judges: true,
     roles: READERS,
     schema: "starci/vps-doctor",
     flags: { id: SERVER_ID },

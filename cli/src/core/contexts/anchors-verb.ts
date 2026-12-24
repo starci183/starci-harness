@@ -33,6 +33,7 @@ export const contextsAnchorVerb = defineVerb({
     path: ["contexts", "anchor"],
     summary: "resolve an anchor id (tabs.choose, R12, DNA-..., <file>#<heading slug>) to its text and file; with no id, judge the anchors (exit 1 on a duplicate or dangling one)",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/contexts-anchor",
     flags: {

@@ -25,8 +25,8 @@ import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheR
 import { findingLines } from "../release/gate.js"
 import { noticesOf } from "../release/grammar-proof.js"
 import { assertLaneFastForward } from "../landing/lane-fast-forward.js"
-import { cleanupLanded } from "../landing/land-cleanup.js"
-import type { LandCleanup } from "../landing/land-cleanup.js"
+import { cleanupLanded, describeSweep, sweepEarlierLandings } from "../landing/land-cleanup.js"
+import type { LandCleanup, SweptMarker } from "../landing/land-cleanup.js"
 
 /** The root of the starci-harness package this process runs (dist/core/lane/ is three levels below it). */
 const runningCliRoot = (): string => fileURLToPath(new URL("../../..", import.meta.url))
@@ -63,7 +63,7 @@ export interface LaneGate {
     /** --land: the dev commit the lane landed as, the re-check, the dev publish and the dev checkouts marked for their sync. */
     readonly landed: LaneLanded | null
     /** --land: what became of the lane's worktree after the landing (core/landing/land-cleanup.ts); null when nothing landed. */
-    readonly cleanup: LandCleanup | null
+    readonly cleanup: (LandCleanup & { readonly earlier: readonly SweptMarker[] }) | null
 }
 
 
@@ -119,7 +119,7 @@ const gateLines = (data: LaneGate): string[] => [
     `${data.lane}: ${data.mode} ${data.verdict}${data.profile === "app" && data.mode === "check" && data.verdict === "green" ? " (the cache records it wrote are left in the tree; --push commits them)" : ""}`,
     ...data.findings.slice(0, 20).flatMap((finding) => findingLines(finding)),
     ...(data.landed === null ? [] : [`landed on ${data.landed.into} as ${data.landed.sha.slice(0, 10)}${data.landed.rechecked ? ` (re-checked: ${data.landed.into} had moved)` : ""}${data.landed.publishNote === undefined ? "" : `; ${data.landed.publishNote}`}; dev sync ${data.landed.syncs.length === 0 ? "not requested" : `marked for ${data.landed.syncs.join(", ")}`}`]),
-    ...(data.cleanup === null ? [] : [data.cleanup.line]),
+    ...(data.cleanup === null ? [] : [data.cleanup.line, ...describeSweep(data.cleanup.earlier)]),
     ...(data.timings.length === 0 ? [] : [`timings: ${data.timings.map((each) => `${each.phase} ${String(each.seconds)}s`).join(", ")}${data.installSource === "none" ? "" : ` (node_modules: ${data.installSource})`}`]),
 ]
 
@@ -252,7 +252,13 @@ export const laneGateVerb = defineVerb({
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
         const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? coordinate({ kind: "land", label: "lane land " + lane, cwd: root }, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
         // After a landing the worktree is removed (core/landing/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
-        const tidy = async (landed: LaneLanded | null): Promise<LandCleanup | null> => (landed === null ? null : cleanupLanded({ root, lane, branch, laneSha: landed.laneSha, dir: lanesDir(flags.dir), keep: flags.keep }))
+        // Then the worktrees earlier landings could not remove are swept, the same guard before each.
+        const tidy = async (landed: LaneLanded | null): Promise<LaneGate["cleanup"]> => {
+            if (landed === null) return null
+            const dir = lanesDir(flags.dir)
+            const own = await cleanupLanded({ root, lane, branch, laneSha: landed.laneSha, dir, keep: flags.keep })
+            return { ...own, earlier: await sweepEarlierLandings({ root, dir }) }
+        }
         if (profileName === "harness") {
             const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, rules, wait, say })
                 const landed = await land(harness.pushed)

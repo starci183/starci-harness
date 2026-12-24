@@ -1,13 +1,14 @@
 import { resolve } from "node:path"
-import { readCommandLine } from "./command-line.js"
-import { UsageError } from "./shared/errors.js"
-import { coordinate } from "./shared/heavy/index.js"
-import type { CoordinatorKind } from "./shared/heavy/index.js"
-import { STEP_FACTS } from "./shared/orchestrate/index.js"
-import type { CallCommand, Called, CommandStep, StepFacts } from "./shared/orchestrate/index.js"
-import { locateTree } from "./shared/tree.js"
-import { spellingOf } from "./shared/verb.js"
-import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "./shared/verb.js"
+import { readCommandLine } from "../command-line.js"
+import { UsageError } from "../errors.js"
+import { coordinate } from "../heavy/index.js"
+import type { CoordinatorKind } from "../heavy/index.js"
+import { heavyRules } from "../heavy/host.js"
+import { STEP_FACTS } from "./index.js"
+import type { CallCommand, Called, CommandStep, StepFacts } from "./index.js"
+import { locateTree } from "../tree.js"
+import { spellingOf } from "../verb.js"
+import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "../verb.js"
 
 /** Whether a verb declares the CLI's `--cwd` as its own flag, and so runs in the caller's directory. */
 export const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
@@ -60,7 +61,9 @@ export const callerOf = (from: { readonly cwd: string; readonly verbs: readonly 
             }
             const perform = (): Promise<VerbResult<unknown>> => verb.run(context, flags)
             const profile = profileOf(verb, flags)
-            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd }, perform)))
+            // What `app check` judges runs in children, which book themselves; its own process is booked here as it is when typed (main.ts).
+            const ownMb = step.command === "app check" ? heavyRules().checkMb : undefined
+            return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd, ownMb }, perform)))
         }
     }
     return call

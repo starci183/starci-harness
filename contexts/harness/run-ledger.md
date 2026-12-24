@@ -109,7 +109,7 @@ JSON object per line, appended as it happens; a reader that finds a last line wi
 {"at":"2026-12-24T03:15:40.377Z","type":"output","stream":"stdout","text":"src/a.ts(1,1): error TS2322"}
 ```
 
-- `level` is `info`, `warn` or `error`. The console prints the events, not the output, to stderr; under `--json` nothing.
+- `level` is `info`, `warn` or `error`. The console prints the events, not the output, to stderr, each with the time of the host's own zone; under `--json` nothing.
 - Blank lines and terminal control sequences are left out. A line longer than 8192 characters is cut and says so.
 - A secret the harness's redactor knows reads `[redacted:<rule>]`. The redactor judges whole lines, so the last line of a command appears once the next one or the end comes
   when it could be the start of a secret.
