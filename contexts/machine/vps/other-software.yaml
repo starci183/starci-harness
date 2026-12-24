@@ -1,5 +1,5 @@
 ask: May a box that runs other software be managed?
 answer: >-
-  Yes: a panel, a web server, its own firewall or Docker is never a reason to refuse it; the harness coexists and cares only about the stacks it
+  Yes: a panel, a web server, its own firewall or Docker is never a reason to refuse it (the one exception: the runners, `machine/runners/refused`); the harness coexists and cares only about the stacks it
   installs. `vps doctor` reports them as facts, never red, and `vps bootstrap` observes each step and adapts (`bootstrap.coexist` of the policy).
 held: [infra/vps/policy.yaml]
