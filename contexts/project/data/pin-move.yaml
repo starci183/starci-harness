@@ -1,0 +1,11 @@
+ask: How does new content of a pinned standard reach an app?
+do:
+  - "First a stage in the standard's repository: change it there (with an adapter, `raw/`, and the adapter too when it does not carry a new field yet; then `node adapter/main.ts` from its root, and what it writes is committed with it) and land it (`project/data/seed-copies`)."
+  - "Then a stage in the app: set the `commit` of the set under `data.sets` in `application-stacks.yaml` to the landed commit, together with the code that reads something new."
+  - "An environment that was seeded already does not take it by itself (`project/data/standard-once`)."
+never:
+  - "Edit by hand what the adapter writes."
+  - "Show the content from the app's own copy of it."
+held: [R434, R435, review]
+paths: ["<app>/.starcistacks/application-stacks.yaml"]
+see: [project/data/seed-copies, project/data/standard-once]

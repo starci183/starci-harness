@@ -8,3 +8,5 @@ never:
   - "Write a migration after the squash by hand."
   - "Squash a chain whose hosted data must be restored."
 held: [review]
+why: "The chain stays, archived. When the owner rules that the history itself goes, it is `project/data/reset-baseline` instead."
+see: [project/data/reset-baseline]

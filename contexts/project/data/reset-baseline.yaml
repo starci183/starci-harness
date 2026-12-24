@@ -10,3 +10,5 @@ do:
 never:
   - "Build the baseline from a schema dump."
 held: [R213, R257]
+why: "No archive stays. When only production starts empty and the chain is kept, archived, it is `project/data/squash-empty-production` instead."
+see: [project/data/squash-empty-production]
