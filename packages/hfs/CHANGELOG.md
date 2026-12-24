@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.80 - 2026-12-24
+
+- Pins Grammar 0.64.126 and `@starci/gallery` 0.1.72.
+
 ## 6.18.79 - 2026-12-24
 
 - Changed: the k3s preflight names its probe pod with a suffix from node:crypto (Sonar S2245), not Math.random.
