@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
-import { copiesStale, fileCopies, installStale, isManifest, npmFailure, tail } from "./packages.js"
+import { copiesStale, fileCopies, installStale, isManifest, npmFailure, siblingsAhead, tail } from "./packages.js"
 
 void test("the root and workspace package.json files are manifests", () => {
     assert.equal(isManifest("package.json"), true)
@@ -111,4 +111,27 @@ void test("a failed npm run's text never carries a secret its output printed", (
     const text = npmFailure("dev sync: npm ci", "D:/app", { exitCode: 1, stdout: "", stderr: `npm error 401 Unauthorized: token ${token} rejected`, timedOut: false })
     assert.equal(text.includes(token), false, text)
     assert.match(text, /\[redacted:github-token\]/u)
+})
+
+void test("the CLI of a checkout is installed on the packages the tree holds at another version than its lockfile names, and no other folder is", () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-siblings-ahead-"))
+    try {
+        const put = (file: string, value: unknown): void => {
+            mkdirSync(join(root, file, ".."), { recursive: true })
+            writeFileSync(join(root, file), JSON.stringify(value))
+        }
+        put("contexts/README.md", "")
+        put("cli/package.json", { name: "starci-harness", version: "1.0.29" })
+        put("packages/hfs/package.json", { name: "@starci/hfs", version: "6.18.80", scripts: { build: "tsc" } })
+        put("packages/common/package.json", { name: "@starci/common", version: "1.0.4" })
+        const lock = { lockfileVersion: 3, packages: { "": {}, "node_modules/@starci/hfs": { version: "6.18.79" }, "node_modules/@starci/common": { version: "1.0.4" }, "node_modules/@starci/gone": { version: "1.0.0" }, "node_modules/zod": { version: "4.0.0" } } }
+        put("cli/package-lock.json", lock)
+        put("packages/gallery/package-lock.json", lock)
+        assert.deepEqual(siblingsAhead(join(root, "cli")), [{ name: "@starci/hfs", folder: join(root, "packages", "hfs"), version: "6.18.80", builds: true }])
+        assert.deepEqual(siblingsAhead(join(root, "packages", "gallery")), [])
+        put("packages/hfs/package.json", { name: "@starci/hfs", version: "6.18.79" })
+        assert.deepEqual(siblingsAhead(join(root, "cli")), [], "once the lockfile names what the tree holds, npm serves it")
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
 })

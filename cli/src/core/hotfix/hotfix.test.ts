@@ -437,15 +437,19 @@ void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is bu
     repoint(cliCurrent(dir), old)
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(old))
     const calls: string[] = []
-    const ports = (fail?: "npm" | "build"): CliCopyPorts => ({
+    const ports = (fail?: "install" | "build"): CliCopyPorts => ({
         git: (_cwd, args) => {
             calls.push(`git ${args.slice(0, 3).join(" ")}`)
             mkdirSync(String(args[3]), { recursive: true })
             return Promise.resolve({ exitCode: 0, stdout: "", stderr: "", timedOut: false })
         },
-        npm: (args, _cwd, _label, kind) => {
-            calls.push(`npm ${args[0] ?? ""}`)
-            return Promise.resolve({ exitCode: (fail === "npm" && kind === "install") || (fail === "build" && kind === "build") ? 1 : 0, stdout: "", stderr: "boom", timedOut: false })
+        install: () => {
+            calls.push("install")
+            return fail === "install" ? Promise.reject(new Error("npm ci failed: boom")) : Promise.resolve()
+        },
+        build: () => {
+            calls.push("build")
+            return Promise.resolve({ exitCode: fail === "build" ? 1 : 0, stdout: "", stderr: "boom", timedOut: false })
         },
         built: () => false,
         exists: (path) => existsSync(path),
@@ -457,10 +461,12 @@ void test("the CLI copy: rebuilt only when the hotfix touches what the CLI is bu
     const failed = await rebuildCliCopy({ root: base, dir, sha, files: ["cli/a.ts"], say: () => undefined }, ports("build"))
     assert.equal(failed.state, "failed")
     assert.match(failed.note, /npm run build exited 1.*_cli-current is unchanged/u)
+    const uninstalled = await rebuildCliCopy({ root: base, dir, sha, files: ["cli/a.ts"], say: () => undefined }, ports("install"))
+    assert.match(uninstalled.note, /npm ci failed: boom; _cli-current is unchanged/u)
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(old), "the machine's CLI is not moved by a failed build")
     const built = await rebuildCliCopy({ root: base, dir, sha: "b".repeat(40), files: ["cli/a.ts"], say: () => undefined }, ports())
     assert.equal(built.state, "built")
-    assert.deepEqual(calls.slice(-3), ["git worktree add --detach", "npm ci", "npm run"])
+    assert.deepEqual(calls.slice(-3), ["git worktree add --detach", "install", "build"])
     assert.equal(realpathSync(cliCurrent(dir)), realpathSync(join(dir, "_cli-bbbbbbbbb")))
     assert.ok(linkTarget(cliCurrent(dir)) !== undefined)
     assert.equal(existsSync(old), true, "the old copy stays; only the link moved")

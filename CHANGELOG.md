@@ -56,6 +56,7 @@ Earlier history is in git.
 
 - Changed: the CLI's build deletes compiled files whose source is gone. A deleted spec went on running from `dist`.
 
+- Fixed: the CLI of a checkout is installed on that checkout's own packages wherever it is built (`npm publish-local`, the release gate, the CLI copy of a hotfix), as CI does: a package the lockfile of `cli/` names at an older version is built and packed here and laid over the copy from npm. A CLI that needs something new of `@starci/hfs` could not be built locally before npm served it.
 - Known limit: containers that go on after `docker up` hold no booking; the pool sees them only in the free memory it reads.
 
 - App follow-up: raise `starci-harness` and `@starci/hfs` together. `starci deps <verb>` is `starci npm <verb>`.
