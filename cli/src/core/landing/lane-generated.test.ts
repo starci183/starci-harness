@@ -4,8 +4,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
+import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { GENERATED_COMMIT_MESSAGE, assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "./lane-generated.js"
+import type { StepRunner } from "../release/gate.js"
+
+/** The CLI these specs run in: its generator is the "running" one. */
+const RUNNING_CLI = fileURLToPath(new URL("../../main.js", import.meta.url))
+
+/** The build of a lane whose generator is the running one: its dist hands over to it. */
+const sameCli: StepRunner = (root, step) => {
+    if (step.kind === "build") put(root, "cli/dist/main.js", `import { spawnSync } from "node:child_process"\nconst run = spawnSync(process.execPath, [${JSON.stringify(RUNNING_CLI)}, ...process.argv.slice(2)], { stdio: "inherit" })\nprocess.exit(run.status ?? 1)\n`)
+    return Promise.resolve({ ok: true, output: "" })
+}
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -17,7 +28,8 @@ const git = (root: string, ...args: string[]): string => execFileSync("git", ["-
 /** A harness worktree with a stale slice, committed. */
 const lane = (): string => {
     const root = mkdtempSync(join(tmpdir(), "lane-generated-"))
-    put(root, "cli/package.json", "{}")
+    put(root, "cli/package.json", '{"type":"module"}')
+    put(root, ".gitignore", "cli/dist/\n")
     put(root, "contexts/README.md", "# Contexts\n")
     put(root, "packages/.gitkeep", "")
     put(root, "contexts/hfs/slots.yaml", "slots: []\n")
@@ -42,7 +54,7 @@ void test("a lane's gate regenerates the stale generated files and commits only 
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "lane: a docs change")
         put(root, "notes.txt", "not generated, not committed")
-        const done = await commitGenerated(root)
+        const done = await commitGenerated(root, undefined, sameCli)
         assert.ok(done.files.includes("contexts/project/anatomy-be.md"), "the stale slice is regenerated")
         assert.ok(done.files.includes("contexts/project/anatomy-fe.md"), "the missing slice is written")
         assert.ok(!done.files.includes("notes.txt"))
@@ -60,10 +72,47 @@ void test("a lane's gate regenerates the stale generated files and commits only 
 void test("a lane whose generated files are current commits nothing", async () => {
     const root = lane()
     try {
-        await commitGenerated(root)
+        await commitGenerated(root, undefined, sameCli)
         const head = git(root, "rev-parse", "HEAD")
-        const again = await commitGenerated(root)
+        const again = await commitGenerated(root, undefined, sameCli)
         assert.deepEqual(again, { files: [] })
+        assert.equal(git(root, "rev-parse", "HEAD"), head)
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("a lane that changes the generator is written by its own CLI, the one that judges it, never by the CLI that runs the gate", async () => {
+    const root = lane()
+    try {
+        const built: string[] = []
+        const ownCli: StepRunner = (tree, step) => {
+            built.push(`${step.kind} ${step.dir}`)
+            if (step.kind === "build") {
+                put(tree, "cli/dist/main.js", `import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+const file = join(process.cwd(), "contexts/project/anatomy-be.md")
+writeFileSync(file, "the lane's generator\\n")
+console.log(JSON.stringify({ data: { files: [{ file }] } }))
+`)
+            }
+            return Promise.resolve({ ok: true, output: "" })
+        }
+        const done = await commitGenerated(root, undefined, ownCli)
+        assert.deepEqual(built, ["install cli", "build cli"], "the lane's CLI is built from its tree first")
+        assert.deepEqual(done.files, ["contexts/project/anatomy-be.md"])
+        assert.equal(git(root, "show", "HEAD:contexts/project/anatomy-be.md"), "the lane's generator")
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("a lane whose own CLI does not build is refused with the build's output, and nothing is committed", async () => {
+    const root = lane()
+    try {
+        const head = git(root, "rev-parse", "HEAD")
+        const broken: StepRunner = (_tree, step) => Promise.resolve(step.kind === "build" ? { ok: false, output: "src/main.ts(1,1): error TS1005" } : { ok: true, output: "" })
+        await assert.rejects(commitGenerated(root, undefined, broken), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_GENERATED" && error.message.includes("TS1005"))
         assert.equal(git(root, "rev-parse", "HEAD"), head)
     } finally {
         rmSync(root, { recursive: true, force: true })
@@ -83,7 +132,7 @@ void test("a tree that is no harness is left alone", async () => {
 const cached = (): string => {
     const root = lane()
     put(root, ".gitattributes", ".cache/** merge=union\n")
-    put(root, ".gitignore", "ignored/\n")
+    put(root, ".gitignore", "ignored/\ncli/dist/\n")
     put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n')
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "records")

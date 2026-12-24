@@ -4,6 +4,7 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Fixed: `starci lane gate` of a harness lane lets the lane's own CLI write the generated contexts files. The running CLI wrote them and the lane's CLI judged them, so a lane that changed the generator could never pass. App follow-up: none.
 - Changed: `starci check` without a flag is the FAST level and `starci check --release` the full one. Removed: `--level`. App follow-up: none, an app checks with `starci app check`.
 - Changed: `starci app alerts --env <env>` has one job, declaring an environment's alert bot; there is no `setup` word. Removed: `app alerts discover-chat` and the sealed `ALERTS_TELEGRAM_CHAT_ID`. The monitor bot alone posts the alerts and learns the owner's chat; Alertmanager holds no token. App follow-up: none, no app declares `monitoring.alerts` on dev.
 - Fixed: a landing no longer says that dev CI is watched when no run exists. It looks for the run of the landed commit and prints its id, starts `ci.yml` itself where a push of the branch starts none and the workflow has `workflow_dispatch`, and otherwise says there is none; the watcher then ends red after three minutes instead of waiting. A commit a newer push replaced is `superseded` at once.

@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs"
-import { join } from "node:path"
-import { knowledgeDir, regenerateContexts } from "../contexts/anatomy.js"
+import { join, relative } from "node:path"
+import { z } from "zod"
+import { runStep } from "../release/gate.js"
+import type { StepRunner } from "../release/gate.js"
 import { Refusal } from "../../shared/errors.js"
+import { captureTool } from "../../shared/exec.js"
 import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit, isCacheRecordPath, trackedChanges } from "../../shared/git.js"
 import type { LandProfileName } from "./land-profile.js"
 
@@ -10,6 +13,7 @@ import type { LandProfileName } from "./land-profile.js"
  * indexes and the `pick.md` of each grammar repeat the slot catalog, a document's headings and the pick files, so a lane that edits one of those makes them stale, and the full release
  * gate (`contexts anatomy`) goes red on the first stale line after forty minutes. `lane gate` of a harness lane therefore regenerates
  * them in its own worktree before it gates and commits what changed as part of the lane. A lane that changed nothing generated commits nothing.
+ * The writer is the lane's own CLI, built from its tree, since that is the CLI whose `contexts anatomy` then judges them: a lane may change the generator itself.
  */
 
 /** What the regeneration did. */
@@ -23,13 +27,28 @@ export interface GeneratedCommit {
 /** The message of the commit: names the verb that wrote it, so a reader of the lane's history knows no person edited those files. */
 export const GENERATED_COMMIT_MESSAGE = "regenerate the generated contexts files (lane gate)"
 
+/** What `contexts anatomy --execute --json` answers of the files it wrote. */
+const writtenSchema = z.looseObject({ data: z.looseObject({ files: z.array(z.looseObject({ file: z.string().min(1) })) }) })
+
+/** Builds the CLI of the worktree `root` (`run`: the gate's own install and build steps) and lets it write the generated files. Returns those it changed, relative to `root`. */
+const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<string[]> => {
+    for (const kind of ["install", "build"] as const) {
+        const step = await run(root, { dir: "cli", kind })
+        if (!step.ok) throw new Refusal("LANE_GATE_GENERATED", `the ${kind} of the lane's own CLI failed, and that CLI writes the generated contexts files: ${step.output}`)
+    }
+    const written = await captureTool(process.execPath, [join(root, "cli", "dist", "main.js"), "contexts", "anatomy", "--execute", "--json"], root)
+    if (written.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `contexts anatomy --execute of the lane's own CLI failed: ${`${written.stdout}\n${written.stderr}`.trim().split("\n").slice(-3).join(" ")}`)
+    return writtenSchema.parse(JSON.parse(written.stdout)).data.files.map((each) => relative(root, each.file).replaceAll("\\", "/"))
+}
+
 /**
- * Regenerates the generated contexts files of the harness worktree `root` and commits those that changed (only them: nothing else in the tree is staged).
- * A tree that is no harness (no contexts/hfs/slots.yaml) is left alone. Refuses LANE_GATE_GENERATED when the commit fails.
+ * Regenerates the generated contexts files of the harness worktree `root` with its own CLI and commits those that changed (only them: nothing else in the tree is staged).
+ * A tree that is no harness (no contexts/hfs/slots.yaml) is left alone. Refuses LANE_GATE_GENERATED when that CLI
+ * does not build or write, or the commit fails.
  */
-export const commitGenerated = async (root: string, say: (line: string) => void = () => undefined): Promise<GeneratedCommit> => {
+export const commitGenerated = async (root: string, say: (line: string) => void = () => undefined, run: StepRunner = runStep): Promise<GeneratedCommit> => {
     if (!existsSync(join(root, "contexts", "hfs", "slots.yaml"))) return { files: [] }
-    const files = regenerateContexts(knowledgeDir(root))
+    const files = await regenerateWithOwnCli(root, run)
     if (files.length === 0) return { files }
     const added = await captureGit(["add", "--", ...files], root)
     if (added.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `git add of the regenerated files failed: ${added.stderr.trim()}`)

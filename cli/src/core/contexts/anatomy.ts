@@ -103,7 +103,7 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, dangli
 
 /**
  * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (the slices, the
- * indexes of choices, the section indexes) and leaves the others untouched, so a lane's gate commits only real changes. Returns the changed files, relative to
+ * indexes of choices, the section indexes) and leaves the others untouched, so a lane's gate commits only real changes: what `--execute` does. Returns the changed files, relative to
  * the harness root with forward slashes.
  */
 export const regenerateContexts = (knowledge: string): string[] => {
@@ -151,10 +151,10 @@ export const contextsAnatomyVerb = defineVerb({
         const dangling = [...slotRuleGaps(knowledge).keys()]
         const gate = judgeAnatomy(knowledge)
         if (flags.execute) {
-            const files = wholeFiles(knowledge).map((target) => settleWhole(target, true))
+            const files = regenerateContexts(knowledge).map((path): GeneratedFile => ({ file: join(knowledge, "..", path), verdict: "written", firstDifference: null }))
             return Promise.resolve({
                 data: { file, mode: "write", verdict: "written", dangling, files, gaps: gate.red, planned: gate.planned } satisfies AnatomyData,
-                message: `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}${gateNote(gate)}`,
+                message: `${files.length === 0 ? "every generated file already matches the generator" : `wrote ${String(files.length)} generated file(s): ${files.map((item) => item.file).join(", ")}`}${gateNote(gate)}`,
             })
         }
         return Promise.resolve(checkAnatomy(file, wholeFiles(knowledge), dangling, gate))
