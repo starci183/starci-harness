@@ -1,10 +1,10 @@
 import { Refusal } from "../../shared/errors.js"
-import { canonicalService, placementOf } from "./host-roles.js"
-import type { Placement } from "./host-roles.js"
-import { planUp } from "./host-machine.js"
-import type { MachineScope, ServiceState, UpStep } from "./host-machine.js"
-import { megabytes } from "../infra/services.js"
-import { shellQuote } from "../infra/ssh.js"
+import { canonicalService, placementOf } from "../../core/services/host-roles.js"
+import type { Placement } from "../../core/services/host-roles.js"
+import { planUp } from "../../core/services/host-machine.js"
+import type { MachineScope, ServiceState, UpStep } from "../../core/services/host-machine.js"
+import { megabytes } from "../../core/infra/services.js"
+import { shellQuote } from "../../core/infra/ssh.js"
 
 /**
  * The pure half of `starci vps service restart <id> --service <name>` (core/host/machine.ts machineRestart): which one service of a machine

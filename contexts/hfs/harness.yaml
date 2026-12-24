@@ -350,7 +350,7 @@ slots:
         files:
           [
             backup-pull.test.ts, backup-pull.ts, docker-janitor.test.ts, docker-janitor.ts, fleet-ops.test.ts, host-compose.ts, host-drift.test.ts,
-            host-holders.ts, host-machine.ts, host-needs.ts, host-restart.test.ts, host-restart.ts, host-roles.test.ts, host-roles.ts,
+            host-holders.ts, host-machine.ts, host-needs.ts, host-roles.test.ts, host-roles.ts,
             host-schedule.ts, host.test.ts, host.ts, machines.ts, os-exec.test.ts, os-exec.ts, wsl-config.test.ts, wsl-config.ts
           ]
       - path: cli/src/core/slot/
@@ -399,8 +399,8 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            access.ts, act.ts, build-key.ts, ci.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, monitor.ts, placement.ts, read.ts,
-            seal.test.ts, seal.ts, service.ts, shared.ts
+            access.ts, act.ts, build-key.ts, domain.ts, exec.test.ts, exec.ts, install.ts, machines.ts, placement.ts, read.ts,
+            seal.test.ts, seal.ts, shared.ts
           ]
       - path: cli/src/core/worktree/
         until: "2027-01-31"

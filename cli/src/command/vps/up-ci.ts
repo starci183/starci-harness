@@ -1,10 +1,10 @@
-import { locateFleetInfra } from "../infra/policy.js"
+import { locateFleetInfra } from "../../core/infra/policy.js"
 import { UsageError } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { monitorRunFor, stackUp } from "./monitor.js"
-import { EXECUTE, OWNER, requireAction } from "./shared.js"
-import type { VpsData } from "./shared.js"
+import { monitorRunFor, stackUp } from "./up-monitor.js"
+import { EXECUTE, OWNER, requireAction } from "../../core/vps/shared.js"
+import type { VpsData } from "../../core/vps/shared.js"
 
 /**
  * `starci vps ci up <id> [--execute]`, or `up --local`: the CI stack of a server that hosts the role `ci` (infra/roles.yaml), or of this

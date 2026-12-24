@@ -2,17 +2,17 @@ import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { stateBase } from "../../shared/state/ledger.js"
-import { configDir } from "../services/machines.js"
-import { lookupSecret, secretHome } from "../config/secret-env.js"
-import { runSteps, sessionFor } from "../infra/fleet.js"
-import type { StepOutcome } from "../infra/fleet.js"
-import type { DesiredFile } from "../infra/drift.js"
-import { withPrivateDir } from "../infra/local.js"
-import { loadMonitorComponents, selectComponents } from "../infra/monitor.js"
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../infra/policy.js"
-import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
-import { ownerStore, requireKey } from "../infra/sealed.js"
-import type { SealedStore } from "../infra/sealed.js"
+import { configDir } from "../../core/services/machines.js"
+import { lookupSecret, secretHome } from "../../core/config/secret-env.js"
+import { runSteps, sessionFor } from "../../core/infra/fleet.js"
+import type { StepOutcome } from "../../core/infra/fleet.js"
+import type { DesiredFile } from "../../core/infra/drift.js"
+import { withPrivateDir } from "../../core/infra/local.js"
+import { loadMonitorComponents, selectComponents } from "../../core/infra/monitor.js"
+import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../../core/infra/policy.js"
+import type { ManagedServer, VpsPolicy } from "../../core/infra/policy.js"
+import { ownerStore, requireKey } from "../../core/infra/sealed.js"
+import type { SealedStore } from "../../core/infra/sealed.js"
 import {
     capacityScript,
     chooseModel,
@@ -30,18 +30,18 @@ import {
     serviceStatusScript,
     serviceUpPlan,
     SERVICE_KEY,
-} from "../infra/services.js"
-import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../infra/services.js"
-import type { SshSession } from "../infra/ssh.js"
+} from "../../core/infra/services.js"
+import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../../core/infra/services.js"
+import type { SshSession } from "../../core/infra/ssh.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
-import type { MachineRestart } from "../host/machine.js"
-import { runHfs } from "../app/hfs.js"
-import { localSession } from "./monitor.js"
-import { EXECUTE, OWNER, planResult, requireAction } from "./shared.js"
-import type { VpsData } from "./shared.js"
+import type { MachineRestart } from "../../core/host/machine.js"
+import { runHfs } from "../../core/app/hfs.js"
+import { localSession } from "./up-monitor.js"
+import { EXECUTE, OWNER, planResult, requireAction } from "../../core/vps/shared.js"
+import type { VpsData } from "../../core/vps/shared.js"
 
 /** The sealed file of the local swarm's shared-service keys: `.config/vps/services/local.enc.yaml`, never tracked. */
 const localSealedFile = (): string => join(configDir(), "vps", "services", "local.enc.yaml")
@@ -243,7 +243,7 @@ const restartLines = (done: MachineRestart): string[] => {
 /** `service restart <id> --service <name>`: one service of a machine, through machineRestart (core/host/machine.ts). */
 const restart = async (flags: { readonly id?: string | undefined; readonly service: string; readonly local: boolean; readonly execute: boolean }, context: VerbContext): Promise<VerbResult<VpsData>> => {
     if (flags.local || flags.id === undefined) throw new UsageError("starci vps service restart takes a server id: restart <id> --service <name>")
-    const { machineRestart } = await import("../host/machine.js")
+    const { machineRestart } = await import("../../core/host/machine.js")
     const done = await machineRestart(flags.id, flags.service, context, { execute: flags.execute })
     const failed = done.outcome !== null && done.outcome.outcome !== "updated"
     return { data: { ...done }, message: restartLines(done).join("\n"), ...(failed ? { exitCode: 1 } : {}) }

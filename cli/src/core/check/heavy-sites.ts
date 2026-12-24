@@ -46,7 +46,7 @@ const LIGHT: Readonly<Record<string, string>> = {
     "core/host/load.ts typeperf": "reads one performance counter",
     "core/worktree/reap.ts taskkill": "ends processes",
     "core/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
-    "core/vps/monitor.ts bash": "a shell of the machine it watches, over ssh",
+    "command/vps/up-monitor.ts bash": "a shell of the machine it watches, over ssh",
     "core/testing/coverage-scope.ts process.execPath": "jest prints its configuration and runs no test",
     "core/services/docker-janitor.ts \"docker\"": "lists and removes what docker left behind; it frees memory and must run on a full host",
     "core/services/host.ts tool": "a service of infra/host/services.yaml, asked, started or stopped: the host's own upkeep must run on a full host",
