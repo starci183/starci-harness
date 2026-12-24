@@ -24,6 +24,7 @@ import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';
 import { STREAM_BATCH, lintFamilyReport, lintSide, loadAppTypeScript, type CanonDeclarations, type EslintResult, type GraphSnapshot, type LintJournal, type LintSideStats, type LinterOutcome, type StylelintResult } from '../cache/lint-family.mjs';
 import { lintChunkOf, planInForce } from '../runtime/scripts/api/node/memory-plan.mjs';
+import { generatedFiles } from '../cache/codegen.mjs';
 import type { CheckSession } from '../cache/types.mjs';
 
 // reason: linter json output (eslint, stylelint), package.json and the installed canon config are parsed or imported from the app's own install; each reader checks the fields it uses
@@ -664,6 +665,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session }:
   const decision = session.decide('lint');
   const full = decision.mode === 'full' ? decision.reason : null;
   const gitToken = gitBaseToken(repoRoot);
+  const generated = generatedFiles(repoRoot);
   const nativeLint = new Map<string, ReadonlySet<string>>();
   const packagesLint: string[] = [];
   interface SideAnswer { side: string; styled: boolean; native?: Set<string>; error?: string; outcome?: Awaited<ReturnType<typeof lintSide>> }
@@ -678,7 +680,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session }:
     try {
       const outcome = await lintSide({
         session, side, sideRoot: cwd, scope, stylesheets,
-        canons, styleCanon: styled ? await styleDeclaration({ repoRoot, cwd }) : null, typescript: () => loadAppTypeScript(cwd), extraKey: '', gitToken, full, write: true,
+        canons, styleCanon: styled ? await styleDeclaration({ repoRoot, cwd }) : null, typescript: () => loadAppTypeScript(cwd), generated, gitToken, full, write: true,
         relativize: appRelativeMessages(side, cwd),
         eslint: (files, journal) => chunkedEslint({ repoRoot, app, side, scope, files, journal, run }),
         stylelint: styled ? async (files): Promise<LinterOutcome<StylelintResult>> => {

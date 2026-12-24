@@ -140,8 +140,6 @@ import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
 import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFindings, sessionLintCounts, stagedTouched } from '../lint/ratchet.mjs';
-import { TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
-import { TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fastLevelLine, runLaneLint, runLaneTests, type CheckLevel } from '../cache/fast-level.mjs';
 import { STEP_COST } from '../cache/gate-cost.mjs';
@@ -155,10 +153,10 @@ import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-gu
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
 import { DEFAULT_FAMILIES, mergeAppPass, runAnalysesStep, runDbStep, runFormatStep, runStructureStep, runWiringStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
-import { CHECK_GRAPH, formatStepRows, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
+import { CHECK_GRAPH, READS_PREPARED, formatStepRows, runPlan, stepRow, type StepBody, type StepId, type StepVerdict } from '../cache/schedule.mjs';
 import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
-import { asOneStep, orchestratorOf } from '../cache/steps.mjs';
-import { prepareInputs, type Prepared } from '../cache/prepare.mjs';
+import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
+import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
 import type { StructureAnalyses } from '../cache/hfs-family.mjs';
 import { runParityFamilies } from '../cache/parity-family.mjs';
 import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
@@ -603,6 +601,12 @@ async function fixLint({ repoRoot, side, run }: { repoRoot: string; side: string
   if (side === undefined || side === 'fe') await (run ?? nativeLinter)({ cwd: path.join(repoRoot, 'fe'), pkg: 'stylelint', bin: 'stylelint', args: [STYLE_GLOB, '--formatter', 'json', '--fix'] });
 }
 
+/** The `prepare` step for a lint that is no step of the check's plan: it reads the generated code and the built packages as that one does. */
+async function prepareAlone(io: AppIo, use: CacheUse, run: CommandRun): Promise<Prepared> {
+  const tracked = trackedFiles(io.cwd);
+  return prepareInputs({ session: openSession({ repoRoot: io.cwd, tracked, io, use, planned: tracked.length }), repoRoot: io.cwd, tracked, env: io.env, run });
+}
+
 /** The linter transport of a step: the seam a spec gives, else the app's own linters through the step's governed node runner. */
 const linterOf = (io: AppIo, execute: HeavyNodeRun | undefined): LinterRunner => io.runLinter ?? ((spec) => nativeLinter(spec, execute));
 
@@ -625,7 +629,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const profiled = profile.profile !== null && (modes.lint === 'report' || modes.sonar === 'report');
   const since = profiled ? newCodeSince(repoRoot) : undefined;
   const branchName = profile.branch ?? profile.profile ?? 'this branch';
-  if (fix) await asOneStep(io.orchestrate, 'lint --fix', (execute) => fixLint({ repoRoot, side, run: linterOf(io, execute) }));
+  if (fix) await asOneStep(io.orchestrate, 'lint --fix', async (execute, run) => {
+    // Nothing is rewritten without what the typed rules read; the check then reports what could not be made.
+    if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, use, run)) !== undefined) return;
+    await fixLint({ repoRoot, side, run: linterOf(io, execute) });
+  });
   const tracked = io.checkApp === undefined ? trackedFiles(repoRoot) : [];
   // The check judges the index, what a commit carries (and CI judges); a file git neither tracks nor ignores is counted and named as unjudged,
   // never read: a verdict that read the work tree would differ from the one of the commit. The run's own cache output is no such file.
@@ -649,6 +657,16 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // What a step found that turns the run red: an error of a family this branch's profile does not only report.
   const red = (findings: readonly Dynamic[] | undefined): StepVerdict => ({ findings: (findings ?? []).filter((finding) => finding.level === 'error' && modes[familyOf(finding)] !== 'report') });
   let prepared: Prepared | undefined;
+  /** What was not judged because `prepare` could not make what it reads. */
+  const notJudged: string[] = [];
+  /** The body of a step that reads what `prepare` makes. Without it the step judges nothing: its findings would only say that the files are missing, and the check is red already. */
+  const reader = (id: StepId, body: StepBody): void => {
+    bodies.set(id, async (step) => {
+      step.require('prepare');
+      if (unmadeOf(prepared) !== undefined) { notJudged.push(id); return { findings: [] }; }
+      return body(step);
+    });
+  };
   let analyses: StructureAnalyses | undefined;
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
@@ -657,10 +675,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       return red(seamResult?.findings);
     });
   } else if (session !== undefined) {
-    // What could not be generated or built is a finding of the types step; here it only marks the step red.
-    if (selected.has('hfs') || selected.has('types')) bodies.set('prepare', async (step) => {
+    if ([...selected].some((family) => READS_PREPARED.has(family as StepId))) bodies.set('prepare', async (step) => {
       prepared = await prepareInputs({ session, repoRoot, tracked, env: io.env, run: step.run });
-      return { findings: [...(prepared.generated.state === 'failed' ? [prepared.generated] : []), ...(prepared.builds?.failed ?? []).map(({ pkg, message }) => ({ path: pkg.dir, message }))] };
+      const failed = prepareFindings(prepared);
+      found.set('prepare', withWhy(failed, readWhy(skillRoot, [...new Set(failed.map((finding) => finding.code))])));
+      return { findings: failed };
     });
     if (selected.has('hfs') || selected.has('secrets')) {
       bodies.set('analyses', async (step) => {
@@ -677,10 +696,10 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     }
     if (selected.has('format')) bodies.set('format', async (step) => { await runFormatStep(appInput(session, step.execute), parts); return red(parts.format); });
     if (selected.has('db')) bodies.set('db', async (step) => { await runDbStep(appInput(session, step.execute), parts); return red(parts.db); });
-    if (selected.has('wiring')) bodies.set('wiring', async (step) => { await runWiringStep(appInput(session, step.execute), parts); return red(parts.wiring?.findings); });
+    if (selected.has('wiring')) reader('wiring', async (step) => { await runWiringStep(appInput(session, step.execute), parts); return red(parts.wiring?.findings); });
     // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
     // step. They run commands, so they are a heavy step (gate-cost.mts STEP_COST) and the fast level leaves them to the main cut.
-    if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) bodies.set('checks', async (step) => {
+    if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) reader('checks', async (step) => {
       const children = childrenInTurn();
       const checked = await children.of(() => runProjectChecks({ repoRoot, run: step.run, env: io.env, session, packagesLint }));
       // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
@@ -714,7 +733,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     ...(modes.lint === 'report' ? [] : stylelintFindings(style.results, repoRoot).filter((finding) => finding.level === 'error')),
   ];
   if (selected.has('lint')) {
-    bodies.set('lint', async (step) => {
+    reader('lint', async (step) => {
       const run = linterOf(io, step.execute);
       if (level === 'dev' && session !== undefined) {
         const lane = await runLaneLint({ repoRoot, tracked, changed: laneChanged, base: laneBase, run });
@@ -738,22 +757,21 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   if (session !== undefined && selected.has('types')) bodies.set('types', async (step) => {
     step.require('prepare');
-    const typed = (await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, prepared })).findings;
-    // A package build that failed carries its catalog explanation; the `tsc` diagnostics are the compiler's own text.
-    const ownCodes: readonly string[] = [TYPES_PACKAGE_BUILD_FAILED, TYPES_CODEGEN_FAILED];
-    const failedBuilds = typed.filter((finding) => ownCodes.includes(String(finding.code)));
-    found.set('types', [...withWhy(failedBuilds, readWhy(skillRoot, [...new Set(failedBuilds.map((finding) => String(finding.code)))])), ...typed.filter((finding) => !ownCodes.includes(String(finding.code)))]);
+    // A program that reads nothing `prepare` could not make is judged all the same.
+    const typed = await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, prepared });
+    notJudged.push(...typed.unread.map((program) => `types ${program}`));
+    found.set('types', typed.findings);
     return red(found.get('types'));
   });
   if (session !== undefined && selected.has('test') && level === 'dev') {
-    bodies.set('test', async (step) => {
+    reader('test', async (step) => {
       const lane = await runLaneTests({ repoRoot, tracked, changed: laneChanged, execute: step.execute });
       found.set('test', lane.findings);
       said.set('test', lane.lines);
       return red(lane.findings);
     });
   } else if (session !== undefined && selected.has('test')) {
-    bodies.set('test', async (step) => {
+    reader('test', async (step) => {
       tests = await runTestForApp(session, { repoRoot, tracked, execute: step.execute });
       found.set('test', tests.findings);
       return red(tests.findings);
@@ -781,12 +799,13 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   for (const family of ['audit', 'build'] as const) {
     if (session === undefined || !selected.has(family)) continue;
-    bodies.set(family, async (step) => {
+    const judge: StepBody = async (step) => {
       const parity = await runParityFamilies(session, { repoRoot, families: new Set([family]), env: io.env, run: step.run });
       // every code the parity steps reported (a failed step, a database step skipped on a host without Docker), never one assumed
       found.set(family, withWhy(parity.findings, readWhy(skillRoot, [...new Set(parity.findings.map((finding) => String(finding.code)))])));
       return red(found.get(family));
-    });
+    };
+    if (family === 'build') reader(family, judge); else bodies.set(family, judge);
   }
   if (session !== undefined && selected.has('sonar')) {
     bodies.set('sonar', async () => {
@@ -821,7 +840,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   // The lint ratchet of a branch whose profile reports lint: the commits since the base never add lint findings to a file they touch (blocking).
   if (selected.has('lint') && modes.lint === 'report' && profile.profile !== null) {
-    bodies.set('ratchet', async (step) => {
+    reader('ratchet', async (step) => {
       const { base, source: baseSource } = ratchetBase(repoRoot, io.env, profile.branch);
       // The committed cache at the base and this run's lint records settle every touched file whose findings rose by no rule (warm-cache-push trusts
       // them as every family does); only the rest is linted, in bounded chunks.
@@ -841,7 +860,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
   // The fast level names the heavy hfs parts it left to the main cut (their side changed since their committed record), so a green fast run never reads as their verdict.
-  if (level === 'dev' && session !== undefined && selected.has('hfs')) {
+  const unmade = unmadeOf(prepared);
+  if (unmade !== undefined) {
+    const unread = [...notJudged, ...(parts.pass?.heavySkipped ?? [])];
+    if (unread.length > 0) lines.push(`  not judged: ${unread.sort().join(', ')}; the ${unmade} they read could not be made`);
+  } else if (level === 'dev' && session !== undefined && selected.has('hfs')) {
     const skippedParts = parts.pass?.heavySkipped ?? [];
     lines.push(skippedParts.length === 0 ? '  hfs heavy parts: every committed record held, nothing left to the main cut' : `  hfs heavy parts: ${skippedParts.join(', ')} left to the main cut (their side changed since the committed record)`);
   }
@@ -894,7 +917,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const linterFindings = newCode.length === 0 ? lintedFindings : lintedFindings.filter((finding) => !newCode.includes(finding));
   if (newCode.length > 0) extra.push(...withWhy(newCode.map((finding) => newCodeLintFinding(finding as typeof finding & { path: string }, branchName)) as Dynamic[], readWhy(skillRoot, [LINT_NEW_CODE])));
   // A finding of a family the profile reports is marked `report`: listed and recorded, never part of the verdict.
-  const branchJudged = [...checked.findings, ...extra, ...verdicts, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' ? { ...finding, report: true } : finding));
+  const branchJudged = [...checked.findings, ...extra, ...verdicts, ...linterFindings].map((finding) => (modes[familyOf(finding)] === 'report' && !(found.get('prepare') ?? []).includes(finding) ? { ...finding, report: true } : finding));
   // `--env local` lists the findings only a local-registry loop causes as report-only (check-env.mts); `--env prod` judges them as every other finding.
   const localCodes = localOnlyCodes();
   // A pending cutover reports, for its environment alone, the findings of the codes the catalog marks cutoverTolerant (check-cutover.mts); every other finding still blocks.
@@ -970,7 +993,11 @@ async function stagedRatchet(io: AppIo): Promise<number> {
     io.stdout(`lint is ${profile.modes.lint} on ${profile.branch === null ? 'this checkout' : `branch ${profile.branch}`}: the lint ratchet applies only where a branch profile reports lint\n`);
     return 0;
   }
-  const ratchet = await asOneStep(io.orchestrate, 'lint ratchet', (execute) => ratchetFindings({ repoRoot: io.cwd, touched: stagedTouched(io.cwd), branch: profile.branch ?? String(profile.profile), run: linterOf(io, execute) }));
+  const ratchet = await asOneStep(io.orchestrate, 'lint ratchet', async (execute, run) => {
+    const failed = prepareFindings(await prepareAlone(io, 'normal', run));
+    if (failed.length > 0) return { findings: [], errors: failed.map((finding) => `${finding.code}: ${String(finding.message)}`), compared: 0 };
+    return ratchetFindings({ repoRoot: io.cwd, touched: stagedTouched(io.cwd), branch: profile.branch ?? String(profile.profile), run: linterOf(io, execute) });
+  });
   for (const error of ratchet.errors) io.stdout(`lint ratchet tool error: ${error}\n`);
   for (const finding of ratchet.findings) io.stdout(`[ERROR] LINT_RATCHET_RAISED ${finding.message}\n`);
   io.stdout(`lint ratchet on branch ${profile.branch ?? profile.profile} (${profileLabel(profile)}): ${String(ratchet.compared)} staged file(s) compared with HEAD, ${String(ratchet.findings.length)} raised\n`);

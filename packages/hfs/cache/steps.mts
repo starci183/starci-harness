@@ -90,10 +90,10 @@ export const commandRunOf = (more: More): CommandRun => (request) => oneOf(more,
 export const orchestratorOf = (given: Orchestrate | undefined): Orchestrate => given ?? (() => Promise.reject(Object.assign(new Error('HFS_NODE_GOVERNOR_MISSING: run this check through starci-harness'), { code: 'HFS_NODE_GOVERNOR_MISSING' })));
 
 /** Runs `work` as the one judge of a plan, for a verb whose children need no order among them, and gives back its answer or its error. */
-export async function asOneStep<T>(orchestrate: Orchestrate | undefined, id: string, work: (execute: HeavyNodeRun) => Promise<T>): Promise<T> {
+export async function asOneStep<T>(orchestrate: Orchestrate | undefined, id: string, work: (execute: HeavyNodeRun, run: CommandRun) => Promise<T>): Promise<T> {
   let answer: { readonly value: T } | { readonly error: unknown } | undefined;
   const [result] = await orchestratorOf(orchestrate)([{ id, judge: async (more) => {
-    try { answer = { value: await work(nodeRunOf(more)) }; } catch (error) { answer = { error }; throw error; }
+    try { answer = { value: await work(nodeRunOf(more), commandRunOf(more)) }; } catch (error) { answer = { error }; throw error; }
     return undefined;
   } }]);
   if (answer === undefined) throw new Error(`${id} did not run: ${result?.reason ?? 'the orchestrator answered nothing'}`);

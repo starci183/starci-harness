@@ -55,6 +55,9 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'wiring', 'analyses', 'hfs', 'format', 'db', 'checks', 'uiaudit', 'audit', 'coverage', 'sonar', 'build'], priority: 10, cache: 'tool cache sonar-scan' },
 ];
 
+/** The steps that read what `prepare` makes: it runs wherever one of them does. */
+export const READS_PREPARED: ReadonlySet<StepId> = new Set(CHECK_GRAPH.filter((spec) => spec.after.includes('prepare') && spec.id !== 'sonar-scan').map((spec) => spec.id));
+
 /** The time a run reads: real, or a spec's. */
 export interface Clock {
   now(): number;

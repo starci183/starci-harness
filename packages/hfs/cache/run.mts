@@ -11,7 +11,7 @@ import type { Prettier } from '../sync/format.mjs';
 import { runDbFamily } from './db-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
 import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
-import { isUnbuilt, type Prepared } from './prepare.mjs';
+import { unmadeOf, type Prepared } from './prepare.mjs';
 import { judgeStructureApart } from './structure-judge.mjs';
 import { runWiringFamily } from './wiring-family.mjs';
 import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
@@ -60,13 +60,13 @@ const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
 
 const passInput = (input: AppRunInput): PassInput => ({
   repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: input.selected.has('hfs'), secrets: input.selected.has('secrets'),
-  execute: input.execute, heavy: input.heavy, unbuilt: isUnbuilt(input.prepared),
+  execute: input.execute, heavy: input.heavy, unmade: unmadeOf(input.prepared),
 });
 
 /**
  * The analyses of the structure step, in children of their own. They run after `prepare`: the architecture machine resolves the types of what it judges, and against a missing or
- * stale `dist` or `__generated__` it proves fewer contracts, so its record would not be a function of the tracked tree. What `prepare` could not make is the finding of `types`,
- * and the whole-program steps then write no record (`unbuilt`).
+ * stale `dist` or `__generated__` it proves fewer contracts, so its record would not be a function of the tracked tree. When `prepare` could not make
+ * one, no analysis is computed (`unmade`).
  */
 export const runAnalysesStep = (input: AppRunInput): Promise<StructureAnalyses> => analyseStructure(input.session, passInput(input));
 

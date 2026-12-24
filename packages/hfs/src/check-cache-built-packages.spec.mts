@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { runTypesForApp } from '../cache/app-families.mjs';
-import { prepareInputs } from '../cache/prepare.mjs';
+import { prepareFindings, prepareInputs } from '../cache/prepare.mjs';
 import { buildPackages, builtPackagesOf, programsWithBuiltReads, TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
 import { generatedInputs, TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
@@ -96,9 +96,11 @@ test('buildPackages builds dependencies first, skips an unchanged package whose 
   assert.deepEqual((await run(edit)).built, ['@app/ui'], 'a missing output rebuilds its package alone');
 });
 
-/** The types step after the `prepare` step, as the plan of the check runs them. */
-const typesAfterPrepare = async (session: CheckSession, { run, ...input }: Omit<Parameters<typeof runTypesForApp>[1], 'prepared'> & { readonly run: CommandRun }): ReturnType<typeof runTypesForApp> =>
-  runTypesForApp(session, { ...input, prepared: await prepareInputs({ session, repoRoot: input.repoRoot, tracked: input.tracked, env: input.env, run }) });
+/** The types step after the `prepare` step, as the plan of the check runs them, and what each of the two found. */
+const typesAfterPrepare = async (session: CheckSession, { run, ...input }: Omit<Parameters<typeof runTypesForApp>[1], 'prepared'> & { readonly run: CommandRun }): Promise<Awaited<ReturnType<typeof runTypesForApp>> & { readonly failed: ReturnType<typeof prepareFindings> }> => {
+  const prepared = await prepareInputs({ session, repoRoot: input.repoRoot, tracked: input.tracked, env: input.env, run });
+  return { ...await runTypesForApp(session, { ...input, prepared }), failed: prepareFindings(prepared) };
+};
 
 test('a failed package build is one coded failure, its dependents are not built and the programs that read it do not run', async () => {
   const { root, files, tracked } = app();
@@ -109,10 +111,10 @@ test('a failed package build is one coded failure, its dependents are not built 
     tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
   });
   assert.deepEqual(order, ['fe/packages/i18n'], 'ui depends on the failed i18n and is not built');
-  assert.deepEqual(outcome.findings.map((found) => [found.code, found.path]), [[TYPES_PACKAGE_BUILD_FAILED, 'fe/packages/i18n/package.json']]);
-  assert.match(outcome.findings[0]?.message ?? '', /boom in fe\/packages\/i18n/u);
+  assert.deepEqual(outcome.failed.map((found) => [found.code, found.path]), [[TYPES_PACKAGE_BUILD_FAILED, 'fe/packages/i18n/package.json']]);
+  assert.match(outcome.failed[0]?.message ?? '', /boom in fe\/packages\/i18n/u);
   assert.deepEqual(ran.sort(), ['be', 'fe/packages/i18n'], 'ui and web read the failed package through its dist and do not run; the failed package own program and be do');
-  assert.deepEqual([...outcome.result.incomplete].sort(), ['fe/apps/web', 'fe/packages/ui']);
+  assert.deepEqual([...outcome.unread].sort(), ['fe/apps/web', 'fe/packages/ui'], 'they are named, not passed');
 });
 
 test('the prepare step builds the packages before the first tsc, so a program that imports a dist finds it', async () => {
@@ -178,8 +180,9 @@ test('a failed codegen is one coded failure and no program runs', async () => {
     repoRoot: root, tracked: Object.keys(files).sort(), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: generator(root, calls, true),
     tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
   });
-  assert.deepEqual(outcome.findings.map((found) => found.code), [TYPES_CODEGEN_FAILED]);
-  assert.match(outcome.findings[0]?.message ?? '', /Unable to find any GraphQL/u);
+  assert.deepEqual(outcome.failed.map((found) => found.code), [TYPES_CODEGEN_FAILED]);
+  assert.deepEqual(outcome.findings, []);
+  assert.match(outcome.failed[0]?.message ?? '', /Unable to find any GraphQL/u);
   assert.deepEqual(ran, []);
   assert.deepEqual(calls, ['codegen'], 'the package builds are not started either');
 });

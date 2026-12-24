@@ -16,8 +16,8 @@ import { git as runGitText } from './git.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import { untrackedProgramInputs } from './side-key.mjs';
 import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
-import { builtPackagesOf, programsDependingOn, programsWithBuiltReads, TYPES_PACKAGE_BUILD_FAILED } from './built-packages.mjs';
-import { generatedInputs, TYPES_CODEGEN_FAILED } from './codegen.mjs';
+import { builtPackagesOf, programsDependingOn, programsWithBuiltReads } from './built-packages.mjs';
+import { generatedInputs } from './codegen.mjs';
 import type { Prepared } from './prepare.mjs';
 import { createTscRunner, runTypesFamily, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
 import { changedLinesFromDiff, gitRunner, lineCoverageOf, recordsAtCommit, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
@@ -65,8 +65,8 @@ export function typecheckTsconfigs(dir: string, packageJson: string | undefined)
   return [...new Set(files.filter((file) => file.startsWith(`${dir}/`)))];
 }
 
-/** `--types`: `tsc --noEmit` per workspace program through the app's TypeScript, reused by program key. What could not be generated or built (`prepared`) is this step's finding, and blocks the programs that read it. */
-export async function runTypesForApp(session: CheckSession, { repoRoot, tracked, env, execute, prepared, tsc }: { repoRoot: string; tracked: readonly string[]; env: NodeJS.ProcessEnv; execute?: HeavyNodeRun | undefined; prepared?: Prepared | undefined; tsc?: Parameters<typeof runTypesFamily>[0]['run'] | undefined }): Promise<{ result: TypesFamilyResult; findings: CheckFinding[] }> {
+/** `--types`: `tsc --noEmit` per workspace program through the app's TypeScript, reused by program key. A program that reads what could not be generated or built (`prepared`) does not run and is named in `unread`. */
+export async function runTypesForApp(session: CheckSession, { repoRoot, tracked, env, execute, prepared, tsc }: { repoRoot: string; tracked: readonly string[]; env: NodeJS.ProcessEnv; execute?: HeavyNodeRun | undefined; prepared?: Prepared | undefined; tsc?: Parameters<typeof runTypesFamily>[0]['run'] | undefined }): Promise<{ result: TypesFamilyResult; findings: CheckFinding[]; unread: readonly string[] }> {
   const built = builtPackagesOf(repoRoot, tracked);
   const readApp = (file: string): string | undefined => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return undefined; } };
   const programs = programsWithBuiltReads(programsOf(tracked, readApp), built, repoRoot);
@@ -85,9 +85,7 @@ export async function runTypesForApp(session: CheckSession, { repoRoot, tracked,
       return { staged, untracked: [...new Set([...untrackedProgramInputs(repoRoot, side, trackedSet, rootPackage ? path.posix.basename(program.tsconfig) : undefined).filter((file) => file.startsWith(prefix)), ...generatedInputs(repoRoot, prefix)])].sort() };
     },
   });
-  const codegenFindings: CheckFinding[] = generated?.state === 'failed' ? [{ code: TYPES_CODEGEN_FAILED, level: 'error', engine: 'tsc', path: 'package.json', message: generated.message ?? 'npm run codegen failed' }] : [];
-  const buildFindings: CheckFinding[] = failedBuilds.map(({ pkg, message }) => ({ code: TYPES_PACKAGE_BUILD_FAILED, level: 'error', engine: 'tsc', path: `${pkg.dir}/package.json`, message }));
-  return { result, findings: [...codegenFindings, ...buildFindings, ...result.findings.map((found) => asFinding(found, 'TS_DIAGNOSTIC', 'error', 'tsc'))] };
+  return { result, findings: result.findings.map((found) => asFinding(found, 'TS_DIAGNOSTIC', 'error', 'tsc')), unread: [...blocked] };
 }
 
 /** `--test`: the unit specs of the back end through the app's own Jest, reused by closure key; the merged total is judged by `@starci/hfs` (the coverage proof). */

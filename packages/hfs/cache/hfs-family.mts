@@ -4,6 +4,8 @@
 // costly whole-program parts are scoped steps keyed on the side: the architecture machine per side, the contract emit on the back-end side.
 import path from 'node:path';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { WIRE_GENERATED } from '../runtime/scripts/hfs/rules/frontend-tree.mjs';
+import type { Unmade } from './prepare.mjs';
 import { checkRepo, checkRepository, trackedFiles, type CheckFinding, type MachineFn, type MachineReport, type RepositoryResult } from '../runtime/scripts/hfs/check.mjs';
 import { withoutBootProof } from '../runtime/scripts/hfs/rules/boot-proof.mjs';
 import { withUnusedSymbolMemo, type UnusedSymbolMemo } from '../runtime/scripts/hfs/rules/unused-symbol.mjs';
@@ -55,16 +57,19 @@ export interface PassInput {
    */
   readonly heavy?: boolean | undefined;
   /**
-   * A workspace package the sides read through its build output failed to build this run: the whole-program steps then judge an incomplete program, so they
-   * write no record (the next run with the package built writes the true one) and a held record is still served.
+   * What the sides read and this run could not make (prepare.mts). The whole-program parts would judge an incomplete program, so each serves its record if that still holds and is
+   * otherwise not judged, as at the fast level; and that generated code is absent or stale is the finding of the generation alone.
    */
-  readonly unbuilt?: boolean | undefined;
+  readonly unmade?: Unmade | undefined;
 }
 
 /** What the judge half of the pass reads beside the analyses. `nativeLint` names what the blocking lint of this run reports itself. */
 export type JudgeInput = PassInput & { readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined };
 
-/** The empty report of a machine the fast level skipped (its side changed since its record, so only the main cut computes it). */
+/** Whether the pass computes a whole-program part that no record holds. */
+const computesWhole = (input: PassInput): boolean => input.heavy !== false && input.unmade === undefined;
+
+/** The empty report of a machine that was not judged: at the fast level, or on a side that reads what could not be made. */
 const SKIPPED_MACHINE: MachineReport = { ok: true, files: 0, kinds: [], violations: [], errors: [] };
 
 const compact = (finding: CheckFinding): Finding => ({
@@ -119,13 +124,13 @@ export async function analyseStructure(session: CheckSession, input: PassInput):
   let contracts: PassResult['contracts'] = null;
   const sides = declaredSides(repoRoot);
   const be = sides.get('be') ?? null;
-  const heavy = input.heavy !== false;
-  // The heavy parts the fast level left to the main cut, by name: printed in the family's line and asserted by the specs.
+  const heavy = computesWhole(input);
+  // The heavy parts that were not judged, by name: printed in the family's line and asserted by the specs.
   const skipped: string[] = [];
   if (input.hfs && be !== null && !heavy) {
     const key = keys.get('be');
     const held = reuse && key !== undefined ? records.matching('be', 'contract-emit', key.key) : undefined;
-    if (held?.data === undefined) { skipped.push('contract-emit'); contracts = { status: 'skipped', reason: 'a heavy part: the fast level leaves it to the main cut' }; } else {
+    if (held?.data === undefined) { skipped.push('contract-emit'); contracts = { status: 'skipped', reason: input.unmade === undefined ? 'a heavy part: the fast level leaves it to the main cut' : `the ${input.unmade} could not be made` }; } else {
       reused += 1;
       const value = held.data as { findings: CheckFinding[]; apps: unknown[] };
       contractFindings.push(...value.findings.map((finding) => ({ ...finding, side: 'be', path: `be/${finding.path}` })));
@@ -142,7 +147,6 @@ export async function analyseStructure(session: CheckSession, input: PassInput):
         return JSON.parse(JSON.stringify({ findings: emitted.findings, apps: emitted.apps })) as JsonValue;
       },
       compact: (value) => ((value as { findings: CheckFinding[] }).findings).map(compact),
-      store: () => input.unbuilt !== true,
     });
     if (emit.reused) reused += 1; else checked += 1;
     const value = emit.value as { findings: CheckFinding[]; apps: unknown[] };
@@ -168,7 +172,7 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   const tracked = [...analyses.tracked];
   const decision = session.decide(input.hfs ? 'hfs' : 'secrets');
   const reuse = decision.mode === 'diff';
-  const heavy = input.heavy !== false;
+  const heavy = computesWhole(input);
   let { checked, reused } = analyses;
   const skipped = [...analyses.skipped];
   // The per-file and cross-file content rules are shared by both families: a record is read only when every selected family runs diff.
@@ -185,7 +189,7 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
     if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
     const report = input.machine === undefined ? answers.of('machine', side) as MachineReport : input.machine(call);
     checked += 1;
-    if (key !== undefined && input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
+    if (key !== undefined && session.unchanged(key.inputs, key.hashes)) {
       records.put({ path: side, step: 'machine', hash: key.key, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
     }
     return withoutDelegated(report, delegated);
@@ -203,7 +207,7 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
       if (!heavy) { skipped.push(`unused-symbol (${side})`); return [] as ReturnType<typeof compute>; }
       const found = answers.of('unused-symbol', side) as ReturnType<typeof compute>;
       checked += 1;
-      if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
+      if (session.unchanged(key.inputs, key.hashes)) {
         const list = found as unknown as CheckFinding[];
         records.put({ path: side, step: 'unused-symbol', hash: key.key, findings: list.map(compact), data: portableData(JSON.parse(JSON.stringify(found)) as JsonValue, session.root) });
       }
@@ -229,6 +233,11 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   step.end();
   if (contracts) result.contracts = contracts;
   if (skipped.length > 0) result.heavySkipped = skipped;
+  if (input.unmade === 'generated code') {
+    result.findings = result.findings.filter((finding) => finding.code !== WIRE_GENERATED);
+    result.counts = summarize(result.findings);
+    result.ok = result.counts.error === 0;
+  }
   if (!input.hfs) {
     result.findings = result.findings.filter((finding) => SECRET_CODES.has(finding.code));
     result.counts = summarize(result.findings);

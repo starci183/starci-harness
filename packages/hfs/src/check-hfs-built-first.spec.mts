@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
-import { isUnbuilt, prepareInputs } from '../cache/prepare.mjs';
+import { unmadeOf, prepareInputs } from '../cache/prepare.mjs';
 import type { AppPassParts } from '../cache/run.mjs';
 import { sideKey } from '../cache/side-key.mjs';
 import type { CommandRun } from '../cache/steps.mjs';
@@ -53,7 +53,7 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     return { status: 0, stdout: '', stderr: '' };
   };
   const prepared = await prepareInputs({ session, repoRoot: root, tracked, env: { STARCI_CACHE_HOME: home }, run: command });
-  parts.pass = await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), unbuilt: isUnbuilt(prepared), machine: diskMachine(root, seen) });
+  parts.pass = await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), unmade: unmadeOf(prepared), machine: diskMachine(root, seen) });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   return { calls, seen, parts };
@@ -136,11 +136,12 @@ test('a built package\'s tracked source is part of the key of the side that read
   assert.notEqual(keyOf(), before, 'an edit of the package source re-keys the back end');
 });
 
-test('a failed build writes no whole-program record; the pass still runs and the types step reports the failure', async (t) => {
+test('a failed build leaves the whole-program parts unjudged, by name and without a record; the other rules still run', async (t) => {
   const { root, home } = lib(t);
   const run = await step(root, home, { fail: true });
   assert.ok(run.parts.pass !== undefined, 'the structure pass ran');
-  assert.deepEqual(run.seen, [false]);
+  assert.deepEqual(run.seen, [], 'the machine is not asked about a program that is not whole');
+  assert.deepEqual([...run.parts.pass?.heavySkipped ?? []].sort(), ['contract-emit', 'machine (be)', 'machine (fe)', 'unused-symbol (be)', 'unused-symbol (fe)']);
   assert.equal(machineRecord(root), undefined, 'the machine of an incomplete program is not recorded');
   await step(root, home);
   assert.ok(machineRecord(root)?.includes('"details":[]'), 'the next run with the package built writes the true record');

@@ -17,7 +17,7 @@ import { found, readJson, readText } from './read.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
-const WIRE_GENERATED = 'FE_WIRE_GENERATED';
+export const WIRE_GENERATED = 'FE_WIRE_GENERATED';
 const I18N_PLACEMENT = 'FE_I18N_PLACEMENT';
 const I18N_CATALOG = 'FE_I18N_CATALOG';
 export const DEFAULT_LOCALE = 'vi';

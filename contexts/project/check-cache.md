@@ -426,14 +426,17 @@ into `.starcistacks/cache/`; a run whose committed folder still holds one an old
 `packages/hfs/src/check-cache-determinism.spec.mts`: a checkout of the cache-warm commit with a framework build's artifacts and other
 `origin/dev` and `origin/main` refs writes nothing into the committed cache.
 
-Before any program runs, the `types` step runs the app's code generation when the root `package.json` declares a `codegen` script (the command the dev and build scripts and the CI build
+Before any program runs, the `prepare` step runs the app's code generation when the root `package.json` declares a `codegen` script (the command the dev and build scripts and the CI build
 steps already run: `npm run codegen`), because the code it generates sits in untracked `__generated__` folders a fresh tree does not have. It is skipped while its stamp (the tracked
 `package.json` and lockfile files, `*.graphql` and `*.gql` files, anything under a folder named `graphql`, `contracts`, `scripts` or `codegen`, and `codegen*` files) is unchanged and every
-generated file it produced is present; the stamp is host state in the tool cache. A failed generation is the finding `TYPES_CODEGEN_FAILED` and no program runs. The generated files under a
+generated file it produced is present; the stamp is host state in the tool cache. It runs wherever a selected gate reads that code, so `--gate lint` in a fresh worktree generates it first, and `--fix` and the
+lint ratchet of the commit hook do too. A failed generation is the finding `TYPES_CODEGEN_FAILED`, which no branch profile turns into a report, and what reads the code is not judged: its findings would only
+say that the files are missing. The run names those parts in one line (`not judged: lint, machine (be), types fe/apps/web, ...`); the rules that read tracked files alone, the secret scan among them, are
+judged as ever, and a whole-program part whose record still holds serves it. A package build that failed does the same to what reads the package. The generated files under a
 program's folder are untracked inputs of its key, hashed by content, so a change of the generation's inputs that changes its output re-keys the programs that read it. The CI build steps
 (`build`, later in the run) still run the codegen their own commands carry; that is CI's command, run as CI runs it.
 
-The `types` step then builds the workspace packages the programs resolve through a build output. A *built package* is a workspace
+The `prepare` step then builds the workspace packages the programs resolve through a build output. A *built package* is a workspace
 package (a folder the root `package.json` `workspaces` names) whose `exports`, `main`, `module` or `types` points into a folder git does not track (`dist`);
 in a fresh tree that folder is absent and `tsc` would report every import of the package as a diagnostic that is no defect of the code. Each built package is
 built by its own `build` script (`npm run build --workspace <folder>` from the app root, one child through the CLI's runner), the built packages it depends on first.
@@ -513,7 +516,9 @@ that key.
    TypeScript older than 5.5 without `transpileDeclaration`, has no digest and counts as changed and inferred. Imports are
    resolved again for every file when a path of the side was added or removed, since a new file can change where an
    unchanged import resolves. A changed file that declares globals (a `.d.ts` with no import or export, `declare global`, a module
-   augmentation) dirties its whole side, and so does a change to the side's untracked program inputs.
+   augmentation) dirties its whole side. The generated code of the side that git does not track is part of the graph as a tracked file is: a file
+   that changes, appears or goes dirties what imports it, so a lint of a tree without it is never served to one that has it. A workspace package counts by
+   its own sources and those of the workspace packages it depends on: the lockfile holds it as a link, which never changes.
 2. **The project-graph rules** (duplicate code, unused exports and files, tier direction and the other `LINT_ENFORCERS`
    of `@starci/hfs` architecture/surface.mjs) report on a file what the whole-program machine found, so an edit to one
    file can add or remove a finding on any other. When a side key changed, the cache runs the installed canon's own
@@ -679,7 +684,7 @@ Before its families run, `app check` measures the cache records and the indexed 
 ([defaults](../../.config.example/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
 (`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower. Only the process running the check requests its own memory once. The planned heap supplies the cold reservation.
 
-The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. Source terms cover the in-process architecture scan even with an empty cache. The coefficients are estimates.
+The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. The coefficients are estimates: what judges runs in children, which the plan does not size.
 
 The governor stores peak samples per project and job in core.sqlite. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
 The hook invocations with `--profile`, `--staged` and `--ratchet` have separate memory histories. They leave the app declaration untouched. A profile query still enters the queue and skips the source scan and heap sizing.

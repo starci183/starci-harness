@@ -1,4 +1,4 @@
-// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/project/check-cache.md, "Which step reuses what", the `types` step).
+// built-packages.mts - the workspace packages a type program resolves through a build output (contexts/project/check-cache.md, "Which step reuses what", the `prepare` step).
 // A package that exports what it built (`exports`, `main`, `module` or `types` pointing into a folder git does not track, `dist/`) has no declarations in a fresh tree, so a
 // program that imports it reports hundreds of unresolved imports that are no code defect. The `prepare` step (prepare.mts) therefore builds these packages first, each by the app's own `build`
 // script of the package, dependencies first. A build is skipped while its stamp (the tracked sources of the package, those of the built packages it depends on and the
@@ -134,7 +134,7 @@ export function programsDependingOn(programs: readonly TypesProgram[], built: re
   return programs.filter((program) => reachedBy(root, path.posix.dirname(program.tsconfig), built).some((pkg) => names.has(pkg.name))).map((program) => program.name);
 }
 
-/** What the builds of one types step came to. */
+/** What the builds of one prepare step came to. */
 export interface PackageBuildResult {
   readonly built: readonly string[];
   readonly skipped: readonly string[];

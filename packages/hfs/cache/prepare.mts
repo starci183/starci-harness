@@ -1,8 +1,9 @@
 // prepare.mts - what must stand on disk before a program of the app is read: its generated code (codegen.mts) and the workspace packages it resolves through a build output
 // (built-packages.mts). Both write into the work tree, so they are one step of the check, before every step that reads those files (schedule.mts); each is skipped while its
-// stamp holds. A failure is a finding of the `types` step, and the whole-program steps of the run then write no record.
-import { buildPackages, builtPackagesOf, type BuiltPackage, type PackageBuildResult } from './built-packages.mjs';
-import { runCodegen, type CodegenResult } from './codegen.mjs';
+// stamp holds. What it could not make is its own finding, and every part of the check that reads it is then named as not judged: what it found would only say that the files are missing.
+import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
+import { buildPackages, builtPackagesOf, TYPES_PACKAGE_BUILD_FAILED, type BuiltPackage, type PackageBuildResult } from './built-packages.mjs';
+import { runCodegen, TYPES_CODEGEN_FAILED, type CodegenResult } from './codegen.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckSession } from './types.mjs';
@@ -14,8 +15,18 @@ export interface Prepared {
   readonly builds: PackageBuildResult | undefined;
 }
 
-/** Whether something the programs read could not be made. */
-export const isUnbuilt = (prepared: Prepared | undefined): boolean => prepared !== undefined && (prepared.generated.state === 'failed' || (prepared.builds?.failed.length ?? 0) > 0);
+/** What the programs of the app read and this run could not make. */
+export type Unmade = 'generated code' | 'built packages';
+
+export const unmadeOf = (prepared: Prepared | undefined): Unmade | undefined =>
+  prepared?.generated.state === 'failed' ? 'generated code' : (prepared?.builds?.failed.length ?? 0) > 0 ? 'built packages' : undefined;
+
+/** The findings of the step: a failed generation, else each package whose build failed. */
+export function prepareFindings({ generated, builds }: Prepared): CheckFinding[] {
+  const finding = (code: string, path: string, message: string): CheckFinding => ({ code, level: 'error', engine: 'tsc', path, message });
+  if (generated.state === 'failed') return [finding(TYPES_CODEGEN_FAILED, 'package.json', generated.message ?? 'npm run codegen failed')];
+  return (builds?.failed ?? []).map(({ pkg, message }) => finding(TYPES_PACKAGE_BUILD_FAILED, `${pkg.dir}/package.json`, message));
+}
 
 /** Generates the app's code, then builds its built packages, dependencies first. */
 export async function prepareInputs({ session, repoRoot, tracked, env, run }: { readonly session: CheckSession; readonly repoRoot: string; readonly tracked: readonly string[]; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<Prepared> {

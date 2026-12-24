@@ -189,7 +189,7 @@ export function nivoosPackageKey(session: CheckSession, repoRoot: string, entry:
 
 /**
  * Builds the workspace packages the nivoos CLI of the declared packages runs from (the CLI and the SDK it loads: `dist/` is untracked and stale after a source change), by the same
- * stamped build the types step uses (built-packages.mts): a package whose tracked sources are unchanged is not built again. The failures, one message per package that could not be built.
+ * stamped build the prepare step uses (built-packages.mts): a package whose tracked sources are unchanged is not built again. The failures, one message per package that could not be built.
  */
 export async function buildNivoosTools({ session, repoRoot, run, env, packages }: { session: CheckSession; repoRoot: string; run: CommandRun; env: NodeJS.ProcessEnv; packages: readonly NivoosPackage[] }): Promise<{ pkg: string; message: string }[]> {
   const closure = new Set(packages.flatMap((entry) => workspaceClosure(repoRoot, `packages/${entry.name}`, NIVOOS_CLI_PACKAGES)));

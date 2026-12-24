@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { analyseStructure, judgeStructure, HFS_FOLDER, SECRETS_FOLDER, type JudgeInput, type PassResult } from '../cache/hfs-family.mjs';
-import { sideAnswers } from '../cache/side-analysis.mjs';
+import { sideAnswers, type SideAnswerEntry } from '../cache/side-analysis.mjs';
 import { judgeStructureApart } from '../cache/structure-judge.mjs';
 import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
@@ -52,16 +52,23 @@ test('the rules judged apart answer, report and record what they do in this proc
   }
 });
 
+/** `judge` with the analyses answering `answers`. */
+const answering = (judge: Judge, answers: readonly SideAnswerEntry[]): Judge => (session, input, analyses) => judge(session, input, { ...analyses, answers: sideAnswers(answers) });
+
 test('what lint reports itself is left out of the answer of the child too, and stays in the record', async (t) => {
-  const root = appRepo(t, FAULTY);
-  const all = await passWith(root, judgeStructureApart);
-  const pinned = (pass: PassResult): number => pass.result.findings.filter((finding) => finding.code === 'FE_SERVER_ACTION_FORBIDDEN' && finding.path === 'fe/src/action.ts').length;
-  assert.equal(pinned(all.pass), 1, 'the machine has a finding lint reports too');
-  const nativeLint = new Map([['fe', new Set(['src/action.ts'])]]);
-  const [apart, here] = [await passWith(root, judgeStructureApart, { nativeLint }), await passWith(root, judgeStructure, { nativeLint })];
-  assert.deepEqual(plain(apart.pass.result.findings), plain(here.pass.result.findings));
-  assert.equal(pinned(apart.pass), 0, 'lint reports it');
-  assert.deepEqual(plain(apart.records[HFS_FOLDER]?.filter((record) => record.step === 'machine')), plain(all.records[HFS_FOLDER]?.filter((record) => record.step === 'machine')));
+  const root = appRepo(t);
+  const clean = { ok: true, files: 1, kinds: [], violations: [], errors: [] };
+  const violations = ['BE_JWT_ALG_PINNED', 'BE_ERROR_HOME'].map((ruleId) => ({ ruleId, path: 'src/notes.ts', message: ruleId }));
+  const judge = answering(judgeStructureApart, [['machine be', { value: { ...clean, ok: false, violations } }], ['machine fe', { value: clean }], ['unused-symbol be', { value: [] }], ['unused-symbol fe', { value: [] }]]);
+  const found = async (nativeLint?: JudgeInput['nativeLint']): Promise<string[]> => {
+    const { pass, records } = await passWith(root, judge, { nativeLint });
+    const record = records[HFS_FOLDER]?.find((one) => one.step === 'machine' && one.path === 'be');
+    assert.deepEqual(record?.findings.map((finding) => finding.rule).sort(), ['BE_ERROR_HOME', 'BE_JWT_ALG_PINNED'], 'the record holds every violation');
+    return pass.result.findings.map((finding) => finding.code).filter((code) => violations.some((violation) => violation.ruleId === code)).sort();
+  };
+  assert.deepEqual(await found(new Map([['be', new Set(['src/notes.ts'])]])), ['BE_ERROR_HOME'], 'lint judged the file and reports the rule it owns');
+  assert.deepEqual(await found(new Map([['be', new Set(['src/other.ts'])]])), ['BE_ERROR_HOME', 'BE_JWT_ALG_PINNED'], 'lint did not judge the file');
+  assert.deepEqual(await found(), ['BE_ERROR_HOME', 'BE_JWT_ALG_PINNED'], 'no lint judged anything');
 });
 
 test('the child is one tsc of the pool that reads its job from disk; one that did not end leaves no verdict and no record', async (t) => {
@@ -80,8 +87,7 @@ test('the child is one tsc of the pool that reads its job from disk; one that di
 
 test('an error the rules throw in the child is the error of the step', async (t) => {
   const root = appRepo(t);
-  const analysed = (judge: Judge): Judge => (session, input, analyses) => judge(session, input, { ...analyses, answers: sideAnswers([['machine be', { error: 'the machine broke' }]]) });
-  const thrown = async (judge: Judge): Promise<string> => passWith(root, analysed(judge)).then(() => 'none', (error: Error) => error.message);
+  const thrown = async (judge: Judge): Promise<string> => passWith(root, answering(judge, [['machine be', { error: 'the machine broke' }]])).then(() => 'none', (error: Error) => error.message);
   const here = await thrown(judgeStructure);
   assert.notEqual(here, 'none');
   assert.equal(await thrown(judgeStructureApart), here);

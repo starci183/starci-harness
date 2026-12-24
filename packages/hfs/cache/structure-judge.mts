@@ -18,7 +18,7 @@ import type { CacheRecord, CheckSession, FamilyDecision, FamilyReport } from './
 export interface StructureJob {
   readonly answer: string;
   readonly root: string;
-  readonly input: Pick<JudgeInput, 'repoRoot' | 'harness' | 'presets' | 'hfs' | 'secrets' | 'heavy' | 'unbuilt'>;
+  readonly input: Pick<JudgeInput, 'repoRoot' | 'harness' | 'presets' | 'hfs' | 'secrets' | 'heavy' | 'unmade'>;
   readonly nativeLint: readonly (readonly [string, readonly string[]])[] | null;
   readonly analyses: Pick<StructureAnalyses, 'tracked' | 'previous' | 'contracts' | 'contractFindings' | 'checked' | 'reused' | 'skipped'> & {
     readonly records: readonly CacheRecord[];
@@ -73,9 +73,9 @@ export async function judgeStructureApart(session: CheckSession, input: Omit<Jud
   try {
     const answer = path.join(folder, 'answer.json');
     const file = path.join(folder, 'job.json');
-    const { repoRoot, harness, presets, hfs, secrets, heavy, unbuilt, nativeLint } = input;
+    const { repoRoot, harness, presets, hfs, secrets, heavy, unmade, nativeLint } = input;
     fs.writeFileSync(file, JSON.stringify({
-      answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, heavy, unbuilt }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
+      answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, heavy, unmade }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
       analyses: { ...analyses, records: analyses.records.toArray(), keys: [...analyses.keys], sides: [...analyses.sides], answers: analyses.answers.entries },
       index: session.index.paths.map((one) => [one, session.index.hashOf(one) ?? null] as const), decisions: { hfs: session.decide('hfs'), secrets: session.decide('secrets') }, secretRecords: secrets ? session.records(SECRETS_FOLDER) : [],
     } satisfies StructureJob));
