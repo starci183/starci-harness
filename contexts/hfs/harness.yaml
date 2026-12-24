@@ -249,7 +249,7 @@ slots:
         why: moves to its place after nivoos v0.0.47, in one lane
         files:
           [
-            dev-ci-watch.test.ts, dev-ci-watch.ts, release-notices.test.ts, release-notices.ts, telegram-bridge.ts, telegram.ts
+            dev-ci-run.ts, dev-ci-watch.test.ts, dev-ci-watch.ts, release-notices.test.ts, release-notices.ts, telegram-bridge.ts, telegram.ts
           ]
       - path: cli/src/core/landing/
         until: "2027-01-31"

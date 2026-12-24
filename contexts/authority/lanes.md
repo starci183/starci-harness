@@ -119,10 +119,11 @@ One verb gates and lands (PROJECT-BRANCH-2):
    marked for its debounced sync (`starci dev sync-runner`, [project/cicd.md](../project/cicd.md) "The debounced dev sync"). A lane never runs
    the sync of the shared checkout itself.
 4. A landing whose lockfile names a registry of this machine says `[skip ci]` ([packages.md](packages.md) "The local registry"): its verdict is `skipped` and nothing is watched.
-   Any other landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
-   cli/src/core/integration/dev-ci-watch.ts). The watcher reads the push runs of the sha
+   Any other landing looks for the run of the pushed commit and prints its id. Where a push of that branch starts none, the landing starts `ci.yml` itself if the workflow
+   has `workflow_dispatch`; without a run it says so. Then it starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
+   cli/src/core/integration/dev-ci-watch.ts). The watcher reads the push runs of the sha and the `ci` run a landing started
    (`gh run list --commit`) until they settle or `ciWatch.minutes` (45) of `.config/settings.yaml` passes, and writes the verdict (`green`, `red`,
-   `superseded` when a newer push cancelled the run, `pending` past the limit, `none`, `unreadable`) into `<lanes>/_land-status/_dev-ci/<sha>.json`
+   `superseded` when a newer push cancelled the run, `pending` past the limit, `unreadable`; a commit with no run after three minutes is `red`) into `<lanes>/_land-status/_dev-ci/<sha>.json`
    and the `ci` of each landed lane's status. A red verdict is printed loudly in its log (`_dev-ci/<sha>.log`) and sent to the coordinator
    session `ciWatch.notifySession` names (`claude -p --resume <session>`) when one is set. A green verdict of an app then runs its automatic release
    (`starci app auto-release`, [project/branches.md](../project/branches.md) PROJECT-BRANCH-1 item 6), whose outcome the same log says. It never reverts or
