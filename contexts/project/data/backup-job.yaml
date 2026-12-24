@@ -1,7 +1,9 @@
 ask: How is a backup taken?
 answer: >-
-  A worker `QueueSchedulerDefinition` enqueues one job per due set and slot (`code/be/queues/schedule`) that exports the stores once, skips when the
-  manifest digest equals the newest copy's, and writes the export to every destination. A cap refusal dead-letters for a person; a failed
-  destination leaves the others and raises one item (`code/be/jobs/dead-letter`). A verify job restores the newest into a scratch store and compares digests.
-held: [R427]
+  By a container job of the cluster that calls the ops `cli`, never a worker scheduler (`code/be/queues/schedule`). One run exports the stores once,
+  skips when the manifest digest equals the newest copy's, and writes the export to every destination; a cap refusal or a failed destination fails the
+  run for a person, and a failed destination leaves the others. A verify run restores the newest into a scratch store and compares digests.
+  None of this can be run yet: the ops `cli` has no backup command and `@starci/seed` has no object store adapter. Asked for a backup, build them, or
+  stop and say they are missing; never report data as backed up by them.
+held: [review]
 see: [project/stacks/one-off-commands]
