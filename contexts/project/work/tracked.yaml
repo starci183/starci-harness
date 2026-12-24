@@ -1,8 +1,7 @@
 ask: "Which files of the Work does git keep?"
 answer: >-
   What the managed block of the root `.gitignore` admits: `.starcistacks/master-plan.yaml`, `concepts/**/*.md`, `concepts/**/index.yaml` and
-  `writing/**/*.md`, beside `brand/` and `canvas/`. A file git ignores reads as missing: the finding says it is not tracked, not that it is
-  ignored.
+  `writing/**/*.md`, beside `brand/` and `canvas/`.
 held: [HFS_GITIGNORE_BLOCK_DRIFT]
 paths: [<app>/.gitignore]
 see: [project/work/tree]

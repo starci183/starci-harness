@@ -9,6 +9,7 @@
 //                                            `--env local`, blocking in `--env prod` (the code is localOnly). Judged only once the catalog is tracked
 //                                            (its absence is HFS_CONCEPT_CONVENTIONS_MISSING), and the conventions row is that code's.
 import { byCodeUnit } from '../../lib/list.mjs';
+import { ignoredMessage } from './ignored.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding } from './rule-types.mjs';
 
@@ -26,9 +27,9 @@ const ROW_LINK = /^\|\s*\[[^\]]+\]\((?:\.\/)?([^)\s/#]+\.md)(?:#[^)]*)?\)\s*\|/g
 export function conceptConventionsFindings({ repoRoot, files }: { repoRoot: string; files: readonly string[] }): Finding[] {
   const tracked = new Set(files);
   const findings: Finding[] = [];
-  if (!tracked.has(CONCEPT)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CONCEPT, `${CONCEPT} is not tracked; every app keeps a conventions concept (its naming, keys, foreign key names, error classes and proof), read before its code: write it under the concept headings of PROJECT-WORK-7`));
+  if (!tracked.has(CONCEPT)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CONCEPT, ignoredMessage(repoRoot, CONCEPT) ?? `${CONCEPT} is not tracked; every app keeps a conventions concept (its naming, keys, foreign key names, error classes and proof), read before its code: write it under the concept headings of PROJECT-WORK-7`));
   const catalog = tracked.has(CATALOG) ? readText(repoRoot, CATALOG) : null;
-  if (catalog === null || !ROW.test(catalog)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CATALOG, `${CATALOG} has no catalog row linking conventions.md; add \`| [conventions](conventions.md) | <the folders it governs> | <one line> |\` so every reader opens it first`));
+  if (catalog === null || !ROW.test(catalog)) findings.push(found(HFS_CONCEPT_CONVENTIONS_MISSING, CATALOG, (tracked.has(CATALOG) ? null : ignoredMessage(repoRoot, CATALOG)) ?? `${CATALOG} has no catalog row linking conventions.md; add \`| [conventions](conventions.md) | <the folders it governs> | <one line> |\` so every reader opens it first`));
   findings.push(...conceptCatalogFindings(tracked, catalog));
   return findings;
 }
