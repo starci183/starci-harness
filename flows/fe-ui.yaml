@@ -16,7 +16,7 @@ guideline:
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
   - { know: "how a screen and its parts are recorded in the gallery before the code", where: media/shape, missing: stop }
   - { know: "what the drawing of the screen says, and what its status means", where: media/canvas, missing: leave }
-  - { know: "what is looked for on the screen once it runs on dev", where: media/ui-change, missing: stop, cli: "starci app look --env <dev unit> --paths <route,...>" }
+  - { know: "what is looked for on the screen once it runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
   - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, make it first (`flows/design`)
   - do: write or change the record of each page, block, layout and overlay the change touches, before the code

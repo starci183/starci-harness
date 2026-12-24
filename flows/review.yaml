@@ -1,20 +1,21 @@
 when: you shoot and judge screens that run, and mend nothing
 guideline:
   - { know: "the order of looking, what counts as a fault, how one is written, and where it is mended", where: ui/judge, missing: stop }
-  - { know: "how the app's family draws what stands there", where: grammar, missing: stop, cli: "starci dna check --url <url> --routes <route,...>" }
-  - { know: "what is looked for on a screen that runs on dev", where: media/ui-change, missing: stop, cli: "starci app look --env <dev unit> --paths <route,...>" }
+  - { know: "how the app's family draws what stands there", where: grammar, missing: stop, cli: "starci check dna --url <url> --routes <route,...>" }
+  - { know: "what is looked for on a screen that runs on dev", where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
   - { know: "how the shapes of a gallery are reviewed, whose turn it is, and what the record holds", where: media/shape, missing: stop,
-      cli: "starci shape review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>" }
+      cli: "starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>" }
   - { know: "how the screens of a gallery without shapes are reviewed, and what their record holds", where: media/screen-record, missing: leave,
-      cli: "starci audit run <area>/<screen> --builder <agent> --auditor <agent> --out <brief.md>" }
+      cli: "starci test ui-audit <area>/<screen> --builder <agent> --auditor <agent> --out <brief.md>" }
 steps:
   - do: list the routes and states to look at, and read nothing yet of why they look as they do
   - do: take their pictures on the running dev stack
   - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
-  - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci gallery shoot --port <web port> --shapes
-      <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci gallery shoot --port <web port> --screens <area>/<screen>`"
+  - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci test shoot --port <web port> --shapes
+      <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci test shoot --port <web port> --screens <area>/<screen>`"
   - do: "open the round, and hand its brief to an agent that did not build the screen, and nothing else.
-      After the fourth round of a screen, `starci audit cycle <area>/<screen> --reason <why>` comes first"
-  - do: "a journey only a walk proves: `starci uat run <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
+      After the fourth round of a screen, `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
+  - do: "a journey only a walk proves: `starci test uat <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
   - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
+  - do: "the canvas follows the mend, never the finding: `flows/fe-ui` changes the code, then the frames and the note, and the next round compares its pictures with those"
   - do: say which records the round changed; they are files of the repository, and land with the change that mends the findings or by themselves
