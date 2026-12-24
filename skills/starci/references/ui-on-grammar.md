@@ -10,12 +10,16 @@ Before a `draw` contract, an `audit` contract or any `code` contract changes wha
 (`design.json` page `drafted`; no owner approval is awaited, owner decision 2026-11-25), by `/claude-design`. Code follows the drawn frames, then the gallery is shot
 and the page moves `built` to `matches`. [PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns the order. A contract with no page to draw from stops and asks for the drawing; it never codes first.
 
-## Step 1: place every region, then write
+## Step 1: think, lay out, choose, then write
 
-Before any code of a page, follow the procedure of [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest): list every region and action the page has,
-give each its place with the reason in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
-the layout page of the app's grammar ([core](../../../contexts/grammars/core/layout.md), [offset-pop](../../../contexts/grammars/offset-pop/layout.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,
-and what is wrong or waiting on the reader stands open at the top. Then its ground ([LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)): words on the page, a surface only round what is pressed or is an object. A brief for a page names its `screen.yaml`; a builder with no placed list writes it first.
+1. [contexts/ui/think.md](../../../contexts/ui/think.md): who comes, their questions, the parts. Each answer is a line of the page's
+   `gallery/shapes/pages/<Name>/shape.yaml`, written before any code; everything the old page could do is a part or is recorded as left out.
+2. The layout page of the app's own grammar ([core](../../../contexts/grammars/core/layout.md), [offset-pop](../../../contexts/grammars/offset-pop/layout.md)): its top, then only the
+   one model page nearest the job. Copy its frame, never its questions.
+3. The choices of that grammar, read whole ([core](../../../contexts/grammars/core/pick.md), [offset-pop](../../../contexts/grammars/offset-pop/pick.md)), then one choice file per part.
+   A row suggests; another component needs only its reason.
+
+Where a part stands is [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest), and what it stands on [LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason).
 
 ## Resolve the grammar
 
@@ -25,19 +29,16 @@ capability the package lacks is a gap to record (`COMMON_CAPABILITY_MISSING`), n
 
 ## Read in this order
 
-0. The app's `.starcistacks/brand/` first, before any design or image brief ([PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)).
-1. `contexts/README.md` at the runtime root, when it exists, for the map of the knowledge tree.
-2. `contexts/ui` for what and why, true in every grammar: [README.md](../../../contexts/ui/README.md) and
-   [composition.md](../../../contexts/ui/composition.md) before any DOM, [components/](../../../contexts/ui/components/README.md)`<role>.md`
-   for each role the page uses, [scale.md](../../../contexts/ui/scale.md) for every size step and
-   [presentation.md](../../../contexts/ui/presentation.md) for gaps, type rank and room on app boundaries.
-3. Then ONLY your app's own `contexts/grammars/<family>/` for how it is drawn, never the other family's: README, look, layout
-   ([core](../../../contexts/grammars/core/README.md) or [offset-pop](../../../contexts/grammars/offset-pop/README.md)).
-4. [contract.md](../../../contexts/grammars/contract.md) and [common.md](../../../contexts/grammars/common.md) when a role or a shared
-   mechanic is still unclear.
+0. The app's `.starcistacks/brand/` first, before any design ([PROJECT-BRAND-3](../../../contexts/project/brand.md#project-brand-3-a-design-or-image-brief-reads-the-brand-folder-first)). A picture the screen needs is a shot there, drawn by `starci brand draw` and by nothing else ([PROJECT-BRAND-6](../../../contexts/project/brand.md#project-brand-6-every-picture-of-a-project-is-drawn-by-starci-brand-draw)).
+1. The three steps above.
+2. The README and look page of the app's own grammar ([core](../../../contexts/grammars/core/README.md) or [offset-pop](../../../contexts/grammars/offset-pop/README.md)), never the other family's.
+3. When a row or a question names it, and only that section: [composition.md](../../../contexts/ui/composition.md),
+   [components/](../../../contexts/ui/components/README.md)`<role>.md`, [scale.md](../../../contexts/ui/scale.md),
+   [presentation.md](../../../contexts/ui/presentation.md) for gaps, type rank and room on app boundaries,
+   [contract.md](../../../contexts/grammars/contract.md) and [common.md](../../../contexts/grammars/common.md).
 
-An auditor reads [proof.md](../../../contexts/ui/proof.md) and its thresholds instead. Product records
-(brand direction, accepted archetypes, acceptance assertions) live in the app's `.starciwork/`.
+An auditor starts at [audit.md](../../../contexts/ui/audit.md) instead. Product records
+(brand direction, accepted archetypes, acceptance assertions) live in the app's `.starcistacks/` (`brand/`, `concepts/`).
 
 ## The app writes layout only
 
@@ -64,4 +65,4 @@ and UX are the owner's review after the checks, never a contract check.
 
 ## The end of a UI lane
 
-shoot every shape (`gallery-shooter --shapes`, 1440 and 390) → `starci shape review <kind>s/<Name> --builder <model> --reviewer <model>` → a reviewer subagent (not the builder) reads the brief, opens every picture and fills `findings`, each naming the law or the component it breaks → the builder settles each (`fixed`, or `kept` with why) and shoots again → the next round, until none is open (at most four). Every shape is reviewed ([PROJECT-GALLERY-12](../../../contexts/project/gallery.md#project-gallery-12-every-shape-is-reviewed-on-its-picture-by-someone-who-did-not-build-it)); it reminds and never blocks. A gallery that still has screens: shoot (1440 and 390) → `starci audit run <area>/<screen> --builder <agent>` → an auditor subagent (not the builder) fills the round of seven lenses in `screen.yaml` → fix → shoot → `starci audit run` again until round 2 or later has no open lens (at most 4 rounds, then the owner) → sync the canvas → land. The screen is described by `screen.yaml` alone.
+shoot every shape (`gallery-shooter --shapes`, 1440 and 390) → `starci shape review <kind>s/<Name> --builder <model> --reviewer <model>` → a reviewer subagent (not the builder) follows [audit.md](../../../contexts/ui/audit.md): it opens every picture first, then fills the record → the builder settles each (`fixed`, or `kept` with why) and shoots again → the next round, until none is open (at most four). Every shape is reviewed ([PROJECT-GALLERY-12](../../../contexts/project/gallery.md#project-gallery-12-every-shape-is-reviewed-on-its-picture-by-someone-who-did-not-build-it)); it reminds and never blocks. A gallery that still has screens: shoot (1440 and 390) → `starci audit run <area>/<screen> --builder <agent>` → an auditor subagent (not the builder) fills the round of seven lenses in `screen.yaml` → fix → shoot → `starci audit run` again until round 2 or later has no open lens (at most 4 rounds, then the owner) → sync the canvas → land. The screen is described by `screen.yaml` alone.

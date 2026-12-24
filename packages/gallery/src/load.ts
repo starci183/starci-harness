@@ -228,7 +228,7 @@ export function loadShapes(root: string): LoadedShapes[] {
             if (doc === null) continue
             const wanted = doc.shapes.flatMap((shape) => shape.widths.flatMap((width) => shapeShot(shape.id, width, false)))
             const shots = wanted.filter((file) => fs.existsSync(path.join(dir, file)))
-            const status = shapeStatus(doc.review, doc.review === null ? {} : Object.fromEntries(shots.map((file) => [file.replace(/\.png$/u, ""), sha256(path.join(dir, file))])))
+            const status = shapeStatus(doc.review, doc.review === null ? {} : Object.fromEntries(shots.map((file) => [file.replace(/\.png$/u, ""), sha256(path.join(dir, file))])), wanted.map((file) => file.replace(/\.png$/u, "")))
             found.push({ ...doc, shots, status })
         }
     }

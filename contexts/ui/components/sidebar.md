@@ -7,13 +7,15 @@ List the places of the app in groups, each with an optional count, as the wide w
 
 ## Choose
 
+Which component: [pick/go/sidebar.places](../pick/go/sidebar.places.yaml) `sidebar.choose.places` (a wide screen), `bottom-nav.choose.compact` (a phone).
+
 Choice `sidebar.choose.count-tone`: what a count on an item says. The first row that applies wins.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| work | the count is work waiting for this person (an approval, an overdue duty) and they must act | `badgeTone: "danger"` (or `"warning"` when it is due, not late) | `DNA-COMMON-NAV-BADGE-TONE` |
-| news | the count is an outcome or new material that is good news or just new (a finished report, new input) | `badgeTone: "success"` or `"accent"` | `DNA-COMMON-NAV-BADGE-TONE` |
-| info | the count is only to know (updates, total items) | nothing: `neutral` is the default | `DNA-COMMON-NAV-BADGE-TONE` |
+| work | the count is work waiting for this person (an approval, an overdue duty) and they must act | `badgeTone: "danger"` (or `"warning"` when it is due, not late) | judgement |
+| news | the count is an outcome or new material that is good news or just new (a finished report, new input) | `badgeTone: "success"` or `"accent"` | judgement |
+| info | the count is only to know (updates, total items) | nothing: `neutral` is the default | judgement |
 
 One tone means one rule of the app: the same fact takes the same tone on every item and in every bar. A page does not paint counts in the danger tone for emphasis; a danger count is work for the person (ACCENT-5, HIERARCHY-6).
 
@@ -53,7 +55,7 @@ Expanded, collapsed (icon rail with tooltip names), drawer; an item is current (
 FE-APP-SHELL-1, FE-APP-SHELL-4, FE-APP-SHELL-6, ACCENT-5, HIERARCHY-6, A11Y-2. Stories: `Navigation/Sidebar count tone (0.46.0)`, `Compositions/App shell`.
 
 ## The shell header starts on the sidebar's edge
-In a `WorkspaceShell` with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons (`--grammar-sidebar-icon-inset`), whatever the page gutter, so the mark and the icons under it stand on one vertical line, flush left with the sidebar; over a collapsed icon rail it starts on the rail's item column. The shell does this itself: an app passes no `startInset` and no offset for it, and never indents the brand (`DNA-COMMON-TOPBAR-START-SIDEBAR`; story `Compositions/App shell workspace`). Below 48rem the sidebar leaves and the bar keeps the page inset.
+In a `WorkspaceShell` with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons (`--grammar-sidebar-icon-inset`), whatever the page gutter, so the mark and the icons under it stand on one vertical line, flush left with the sidebar; over a collapsed icon rail it starts on the rail's item column. The shell does this itself: an app passes no `startInset` and no offset for it, and never indents the brand (story `Compositions/App shell workspace`). Below 48rem the sidebar leaves and the bar keeps the page inset.
 
 ## TopBar start inset and the search slot
-`TopBar startInset="sidebar"` starts the brand on the column of the sidebar's item icons from 48rem (`--grammar-sidebar-icon-inset`: the list's 12 plus the item's 8), so the brand mark and the icons under it stand on one line; below 48rem the sidebar leaves and the bar keeps the page inset (`DNA-COMMON-TOPBAR-START-SIDEBAR`, contextual at 1280). `TopBar search={{ wide, compact }}` is the bar's search: `wide` (a `SearchField`, or a `Button` with a `Kbd` that opens the `CommandPalette`) shows from 48rem, `compact` (an `IconButton`) below it; both render and the stylesheet picks, so the server and the client agree and an app writes no media class (`DNA-COMMON-TOPBAR-SEARCH-BY-WIDTH` at 320, 360 and 390). Story `Navigation & Data/Phone fixes (0.48.0)` (TopBarStartInsetAndSearch).
+`TopBar startInset="sidebar"` starts the brand on the column of the sidebar's item icons from 48rem (`--grammar-sidebar-icon-inset`: the list's 12 plus the item's 8), so the brand mark and the icons under it stand on one line; below 48rem the sidebar leaves and the bar keeps the page inset. `TopBar search={{ wide, compact }}` is the bar's search: `wide` (a `SearchField`, or a `Button` with a `Kbd` that opens the `CommandPalette`) shows from 48rem, `compact` (an `IconButton`) below it; both render and the stylesheet picks, so the server and the client agree and an app writes no media class. Story `Navigation & Data/Phone fixes (0.48.0)` (TopBarStartInsetAndSearch).

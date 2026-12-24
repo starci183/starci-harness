@@ -1,0 +1,20 @@
+id: o08
+grammar: core
+size: page
+reader: The owner of a small shop, once at the start and then a few times a year.
+leads: The days and hours as they are now.
+parts:
+  - { id: days, must: "Which of seven weekdays are open, several at once, all seven in sight", use: [CheckboxGroup, Switch, Checkbox] }
+  - { id: hours, must: "A start and an end time", use: [TimeField] }
+  - { id: reply-on, must: "Turn the automatic answer on or off", use: [Switch, Checkbox] }
+  - { id: reply-text, must: "The words customers get outside hours", use: [Textarea] }
+  - { id: save, must: "Keep the change, with one save for the texts and times", use: [Button, Form, PinnedActionBar] }
+wrong:
+  - Calendar, DatePicker or DateRangePicker; a weekday is not a date (fails days)
+  - Select with multiple weekdays hidden in it (fails days)
+  - ScheduleGrid; there are no entries to place (fails days)
+  - The auto reply's text shown as active while it is off, with nothing said (fails reply-text)
+decide:
+  - Are the seven days visible with no press?
+  - Can the end of the day be set without typing free text?
+  - Is there one save, or a stated rule that each change holds at once, and not both?

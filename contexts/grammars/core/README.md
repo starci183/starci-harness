@@ -4,6 +4,9 @@
 HeroUI's paint and arrangement (`parity: strict`) and expresses itself almost entirely through the token roles,
 so it is the closest grammar to the vendor and the reference the contract is checked against.
 
+**Way in.** A screen: [think](../../ui/think.md), then the top of [layout.md](layout.md) and its one page nearest the job, then [pick.md](pick.md) (every choice, one line each) and one choice file per part.
+An audit: [audit](../../ui/audit.md). The rest of this file is for whoever asks why.
+
 Owners: values `@starci/grammar src/core/dna.ts` (`STARCI_CORE_DNA`, the family's default palette and geometry),
 the default palette as HeroUI tokens `src/core/theme.css` (optional: an app sets its own), the corner steps
 `src/core/styles.css`, the paint `src/core/look-*.css`, root `CoreGrammarRoot` (`src/core/index.ts`). The laws

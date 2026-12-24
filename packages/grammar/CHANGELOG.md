@@ -2,6 +2,21 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.126 - 2026-12-23
+
+- Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.
+- Tabs fill a phone's width below 48rem. The names shrink into the room there is, and an Offset Pop strip that folds no longer draws a second line under itself.
+- Logos come from one closed registry (`LogoName`), and `RadioGroup` and `Select` options take a `logo`. A page carries only the logos it names: six are known by name, every other is its own constant (`redisLogo`). A page with one `Button` weighs 2.5 KB gzipped, where it was 27 KB.
+- `Avatar` writes its initials image itself. `@dicebear/core` and `@dicebear/styles` are no longer dependencies, about 33 KB less; the `seed` prop is unchanged.
+- `AvatarData` takes the `mark` that `Avatar` takes: a list row, a tile and a described fact show a provider's logo instead of initials while the picture is missing.
+- A server `Page` with tabs renders, and every public helper and constant can be read on the server.
+- A `bleed` or `panes` page without a header starts at the top: the 32px strip above it stays on `standard` pages only. An app that made up for the strip removes it: a negative top margin, offset or translate, its own zero top padding, a height that adds or takes 32px (`100dvh + 32px`), a sticky or fixed part placed at 32px, and tests or pictures that count it.
+- In a settings row, a pill of choices goes under the words when they would keep less than 10rem beside it, at any screen width. A row that also has a menu keeps its layout.
+- The warning mark carries its glyph, a list row's button loads in its own box, and a step's chips have the height the layout counts.
+- Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
+- An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
+- New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
+
 ## 0.64.125 - 2026-12-23
 
 - New: `ShareTargets`, the row of services a link is sent to: each mark (a `logo` or a `source` glyph) on one pale round tile with its name below, a link (`href`) or a command (`onPress`), the whole cell the press target.

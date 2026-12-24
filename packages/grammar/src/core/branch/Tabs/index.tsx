@@ -194,6 +194,12 @@ const inlineEdges = (box: Element): number => {
     return [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0)
 }
 
+/** A tab's own width, its words and its padding: on a phone the tabs share the strip, so the drawn box may be wider than what the tab needs. */
+const tabWidth = (tab: Element): number => {
+    const words = tab.querySelector("[data-grammar-tab-id]")
+    return Math.ceil(words === null ? tab.getBoundingClientRect().width : words.getBoundingClientRect().width + inlineEdges(tab))
+}
+
 /** A path without its trailing slash, the root kept as `/`. */
 const trimPath = (path: string): string => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path)
 
@@ -509,7 +515,7 @@ const TabsInner = (props: TabsProps) => {
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", ...(isPillLook ? { "data-grammar-tabs-names": String(items.length) } : {}), "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -530,7 +536,7 @@ const TabsInner = (props: TabsProps) => {
         // The tabs on the line tell their true width: one read before the web font arrived is the fallback font's.
         const drawn = Array.from(frame.querySelectorAll<HTMLElement>("[role='tab']"))
         const drawnAt = items.flatMap((item, index) => hiddenIds.has(item.id) ? [] : [index])
-        if (drawn.length === drawnAt.length) widths.current = widths.current.map((width, index) => drawnAt.includes(index) ? Math.ceil(drawn[drawnAt.indexOf(index)]?.getBoundingClientRect().width ?? width) : width)
+        if (drawn.length === drawnAt.length) widths.current = widths.current.map((width, index) => drawnAt.includes(index) ? (drawn[drawnAt.indexOf(index)] === undefined ? width : tabWidth(drawn[drawnAt.indexOf(index)] as HTMLElement)) : width)
         const trigger = frame.querySelector(".starci-core-tabs-more")
         if (trigger !== null) moreWidth.current = Math.max(moreWidth.current, Math.ceil(trigger.getBoundingClientRect().width))
         const room = Math.floor(frame.getBoundingClientRect().width - edges.current - (endRef.current?.getBoundingClientRect().width ?? 0))
@@ -551,7 +557,7 @@ const TabsInner = (props: TabsProps) => {
         // The tabs' own gap (the list's computed column gap) is what separates two of them: measure it, never assume one.
         const list = tabs[0]?.parentElement
         gap.current = list == null ? 0 : Number.parseFloat(getComputedStyle(list).columnGap) || 0
-        widths.current = tabs.map((tab) => Math.ceil(tab.getBoundingClientRect().width))
+        widths.current = tabs.map(tabWidth)
         // The frame's and the list's own padding and border take room the tabs cannot have.
         edges.current = Math.ceil([frame, list].reduce((sum, box) => sum + (box == null ? 0 : inlineEdges(box)), 0))
         setFittedFor(fitSignature)

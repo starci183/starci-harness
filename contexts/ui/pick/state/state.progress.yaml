@@ -1,0 +1,56 @@
+id: state.choose.progress
+ask: How far along is it, or which steps does it have?
+vi: "thanh phần trăm tải lên, đang ở bước nào, các giai đoạn xử lý, đã dùng bao nhiêu hạn mức, dung lượng còn lại, các bước thực hiện từ 1 đến 4"
+look: [whether anyone stands at a step now, whether its pieces can be counted at a glance, whether a share is known, whether it is work or a limit]
+rows:
+  - row: process
+    when: named stages of one process, and the reader follows which one it is at (read, index, extract, review)
+    use: by-grammar
+    see: wizard.choose.role
+  - row: count
+    when: a few pieces, counted at a glance, and some are done (3 of 5 papers handed in); which ones is not the question
+    use: Progress
+    how: "`steps={{ total, completed }}` draws one place for each piece, so what is left is seen, not worked out; the count in words beside it"
+    not: { StepSequence: "it names every stage where only how many is asked" }
+    story: leaves--progress-steps
+    check: "type: `label` is required"
+  - row: share
+    when: a known part of a whole nobody counts piece by piece (a percent, 56 of 120), with no named stages
+    use: Progress
+    how: "`value` 0 to 100, `valueText` for the spoken reading; `tone` from what it measures (paused `warning`, failed `danger`)"
+    not: { Meter: "a level that goes up and down; it never says finished" }
+    story: leaves--progress
+    check: "type: `label` is required"
+  - row: unknown
+    when: the work lasts, and neither its share nor its stages are known
+    use: Progress
+    how: "`isIndeterminate`, with the words of what runs beside it"
+    not: { Skeleton: "it promises content about to stand there" }
+    story: leaves--progress-indeterminate
+  - row: one-word
+    when: only the present state matters, not the way there
+    see: chip.choose.repeat:progress
+  - row: goal
+    when: one amount against its limit or its goal, which may go up and down (a quota used, storage left)
+    use: Meter
+    how: "`label`, `value`, `maxValue`, `valueLabel`; `tone=\"foreground\"` beside a main button. A whole of several parts: data-views.choose.view"
+    not: { Progress: "it promises an end, a quota has none", DonutChart: "a ring for one figure, with no parts to weigh" }
+    story: leaves--meter
+    see: data-views.choose.view
+    check: "type: `label` and `value` are required"
+  - row: step-sequence
+    when: numbered stages in order that are only read, and nobody stands at any of them (how it works, a repeating cycle)
+    use: StepSequence
+    how: "`relation`: `ordered`, `chained` or `cycle`; `orientation=\"vertical\"` for sentences; never a \"1.\" typed into a title"
+    not: { CheckList: "right when the points have no order" }
+    story: composites-step-sequence--ordered-sequence
+    see: list-table.choose.role
+    check: "type: `steps` as data, no children"
+  - row: step
+    when: one number leads one line, card or head that another component draws
+    use: IconTile
+    how: "`step={3}`; `progress` only when the reader stands somewhere in the steps"
+    not: { StepSequence: "it draws the whole list, not one mark" }
+    story: composites-step-sequence--icon-tile-step-ramp
+    see: identity-mark.choose.role
+    check: lint no-hand-built-lookalike

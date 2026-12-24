@@ -667,7 +667,7 @@ several databases, and the owner confirms it holds no data to keep; the next dep
 ## Secrets and access
 
 - **Server key.** Each unit's server identity is the `SOPS_AGE_KEY` of its GitHub Environment `<env>-<stack>` (PROJECT-STACKS-5);
-  only jobs bound to that Environment read it. A GitHub Environment is named by the slug of its unit, and renaming one drops its secrets: they are set again by name (`starci app stacks migrate` lists them). The images and check jobs read no secret beyond the Sonar token.
+  only jobs bound to that Environment read it. A GitHub Environment is named by the slug of its unit, and renaming one drops its secrets: they are set again by name. The images and check jobs read no secret beyond the Sonar token.
 - **Transport.** The CI transport lives in one place, the sealed member of the unit
   `.starcistacks/<env>/<stack>/secrets/vps-ci.enc.yaml` (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`), opened with the server
   key the job already holds; GitHub keeps only `SOPS_AGE_KEY`, and the pinned host keys are reviewed in git. It is a key of its

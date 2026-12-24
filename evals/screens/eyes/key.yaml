@@ -1,0 +1,121 @@
+# The key of the eye test. Never shown to an auditor under test.
+# Written from the pictures alone, before any record or review of them was opened.
+# `clean`: nothing here must be found; what stands under `allowed` may be said and is not counted as invented.
+# `faults`: each is one thing to find. `found when` is what a finding must name to count, in any words.
+- id: "01"
+  from: nivo-heroui overlays/LeadListMove/booking.1440
+  clean: true
+  allowed: [The button is live while the hour is still empty]
+- id: "02"
+  from: next-heroui pages/PathsChoose/cards.1440
+  faults:
+    - { id: same-line, says: "\"Essentials · Dự án · Hồ sơ & CV\" stands on all five cards and tells none apart", found when: "a line equal on every card is named as useless" }
+    - { id: five-buttons, says: "The same button \"Xem lộ trình\" five times; the card itself could be the way in", found when: "the repeated button is named" }
+    - { id: hard-to-compare, says: "The goals are small paragraphs in dense terms, so five paths cannot be compared", found when: "the text of the goals is named as too long or too hard for a choice" }
+- id: "03"
+  from: next-heroui pages/AppNotFoundPage/missing-address.1440
+  clean: true
+  allowed: [The sentence under the title says the same as the button]
+- id: "04"
+  from: next-heroui overlays/LearnHubGoal/choose.1440
+  faults:
+    - { id: hidden-days, says: "At most seven short numbers hide in a Select, in a dialog that asks nothing else", found when: "the hidden choices are named, with a choice in sight as the cure" }
+- id: "05"
+  from: nivo-heroui pages/Login/card.1440
+  faults:
+    - { id: no-logo, says: "\"Tiếp tục với Google\" has no Google logo", found when: "the missing logo is named" }
+- id: "06"
+  from: nivo-heroui pages/ProviderSetupPage/step.1440
+  faults:
+    - { id: nothing-to-choose, says: "The step says to choose a voice and shows none, nor why; the reader must first press \"Tải danh sách\"", found when: "the empty step or the needless press is named" }
+    - { id: said-twice, says: "\"Chọn giọng đọc agent được dùng\" is the step's name and again the heading right under it", found when: "the repeated words are named" }
+    - { id: no-logo, says: "ElevenLabs is drawn as the initials EL, not its logo", found when: "the initials in place of a logo are named" }
+- id: "07"
+  from: nivo-heroui overlays/AgentProfilePause/open.1440
+  clean: true
+  allowed: [A strong red button for something that can be undone]
+- id: "08"
+  from: nivo-heroui pages/Leads/board.390
+  faults:
+    - { id: stage-twice, says: "\"Mới · cần gọi 6\" is the chosen tab and again the head of the column under it", found when: "the stage or its count said twice is named" }
+    - { id: late-lead, says: "Three figures, two of them zero, and three rows of controls stand before the first lead", found when: "what pushes the leads down is named" }
+    - { id: narrow-column, says: "The column stops short of the right edge that everything else keeps", found when: "the broken right edge or lost width is named" }
+- id: "09"
+  from: next-heroui overlays/ReviewQueueAssign/form.1440
+  faults:
+    - { id: hidden-people, says: "Who can take it is the only question, and the people hide in a Select", found when: "the hidden choices are named" }
+    - { id: which-item, says: "\"mục này\": the dialog does not say which item is handed over", found when: "the missing name of the item is named" }
+- id: "10"
+  from: nivo-heroui pages/Contacts/customers.1440
+  faults:
+    - { id: today-yesterday, says: "The view \"Hôm nay 3\" holds three rows that all say \"Hôm qua 09:00\"", found when: "the clash of today and yesterday is named" }
+    - { id: no-logo, says: "Zalo and Messenger stand as words with no logo", found when: "the missing channel marks are named" }
+- id: "11"
+  from: next-heroui pages/ReviewSession/card.1440
+  faults:
+    - { id: question-small, says: "The question is as small as the field's label; the page title and the button are seen first", found when: "the question not leading is named" }
+    - { id: bar-of-one, says: "A progress bar for one card of one, empty, beside \"Thẻ 1/1\"", found when: "the bar or the count is named as useless" }
+- id: "12"
+  from: nivo-heroui overlays/LeadListMove/lost.1440
+  clean: true
+  allowed: [The button is live before a reason is chosen]
+- id: "13"
+  from: nivo-heroui pages/WorkflowTestRunPage/runs.1440
+  faults:
+    - { id: waiting-many, says: "That it waits for approval is said by the chip, the heading, the framed card and the coloured last row", found when: "the same state said three times or more is named" }
+    - { id: answer-quiet, says: "The answer to approve is one grey line under a longer grey explanation of the test", found when: "the answer to approve not leading is named" }
+    - { id: send-twice, says: "\"Gửi sự kiện thử\" and \"Gửi thêm một tin\" offer nearly the same act in two places", found when: "the two like buttons are named" }
+    - { id: row-sticks-out, says: "The coloured last row sticks out of the column on both sides", found when: "the broken edge is named" }
+- id: "14"
+  from: nivo-heroui overlays/WorkspaceLobbyLeave/confirm.1440
+  clean: true
+  allowed: [The name to type stands in the field as a grey sample and looks filled in]
+- id: "15"
+  from: next-heroui pages/PlansPage/plans.390
+  clean: true
+  allowed: [The sum stands in the option and the total and the button, SePay has no logo]
+- id: "16"
+  from: nivo-heroui pages/CheckoutConfigurePage/configure.1440
+  faults:
+    - { id: nameless-steps, says: "Steps 2, 3 and 4 have no names, so nobody knows what comes", found when: "the missing names of the steps are named" }
+    - { id: sum-quiet, says: "14.660.400 ₫, what is to be paid, is small and grey and does not say it is for 12 months", found when: "the sum is named as too quiet, or its period as missing" }
+- id: "17"
+  from: nivo-heroui overlays/ConsoleHeaderSearch/commands.1440
+  clean: true
+  allowed: [The second lines say nearly the same as the first]
+- id: "18"
+  from: nivo-heroui pages/Decisions/empty.1440
+  faults:
+    - { id: idle-controls, says: "Four tabs with a zero each and two filters stand over a page with nothing to filter", found when: "controls with nothing to act on are named" }
+    - { id: nothing-many, says: "That there is nothing is said by the subtitle, four zeros and the notice", found when: "the repeated nothing is named" }
+    - { id: three-or-none, says: "The side menu counts 3 on this page and the subtitle says nothing waits", found when: "the clash of 3 and none is named" }
+- id: "19"
+  from: nivo-heroui overlays/TeamMembersInviteDialog/form.1440
+  faults:
+    - { id: hidden-roles, says: "The roles hide in a Select, and only the chosen one says what it may do, so roles cannot be compared", found when: "the hidden roles or the missing comparison is named" }
+- id: "20"
+  from: nivo-heroui pages/BrainReviewPage/page.1440
+  faults:
+    - { id: claim-many, says: "\"Đặt từ 2 người giảm 10%\" stands in the source, as the card's title and as the first row of the list", found when: "the repeated sentence is named" }
+    - { id: keys-and-buttons, says: "A row of five keys with words stands right over buttons with the same words", found when: "the keys saying the buttons again are named" }
+    - { id: empty-box, says: "The source box holds one line and a big empty white area", found when: "the empty box is named" }
+    - { id: progress-many, says: "How far it is: 0/3 in the title, three bars, \"Đề xuất 1/3\", \"3 đề xuất\"", found when: "the progress said several times is named" }
+- id: "21"
+  from: nivo-heroui overlays/SettingsBrandEdit/colour.1440
+  clean: true
+  allowed: [The colours have no names in sight, The switch in the preview stands alone]
+- id: "22"
+  from: next-heroui pages/SignInPage/sign-in.1440
+  clean: true
+  allowed: [The greeting says little]
+- id: "23"
+  from: nivo-heroui overlays/BillingOverviewPlan/choose.1440
+  faults:
+    - { id: no-facts, says: "Four plans show a name and a price and nothing on what one gets, so there is nothing to choose by", found when: "the missing facts of the plans are named" }
+    - { id: dead-button, says: "The main button is off, and nothing says that another plan must be chosen first", found when: "the unexplained dead button is named" }
+- id: "24"
+  from: next-heroui pages/Progress/column.1440
+  faults:
+    - { id: facts-twice, says: "3 days in a row and 3 accepted tasks stand in the figures and again in the rows", found when: "a fact said in both places is named" }
+    - { id: no-lead, says: "Four equal figures and five equal rows; nothing says what to do next", found when: "the missing lead or next step is named" }
+    - { id: mixed-words, says: "\"Bài Accepted\" mixes two languages in a page of Vietnamese", found when: "the English word is named" }

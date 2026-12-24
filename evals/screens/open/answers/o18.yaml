@@ -1,0 +1,20 @@
+id: o18
+grammar: offset-pop
+size: page
+trap: chat
+reader: A learner who practises talking and is afraid of being wrong.
+leads: Mia's newest line, which waits for an answer.
+parts:
+  - { id: frame, must: "Head, thread that scrolls, foot that stays", use: [ChatFrame] }
+  - { id: lines, must: "Short lines of both sides", use: [SpeechBubble] }
+  - { id: who, must: "That it is Mia who speaks, once per run of lines", use: [SpeakerTag] }
+  - { id: correction, must: "What was wrong and the right sentence, more than a bubble holds", use: [Narration, SpeechBubble] }
+  - { id: answer, must: "Answer with ready lines or in own words, at the foot", use: [ReplyTray] }
+wrong:
+  - MessageBubble or CardKeyboard, which this Grammar does not have (fails lines, answer)
+  - A bare Textarea at the foot with no ready lines for a shy beginner and no reason given (fails answer)
+  - The correction in a red Alert or a Dialog (fails correction)
+  - Mia's face on every bubble (fails who)
+decide:
+  - Are all the names exported by `offset-pop`?
+  - After a mistake, can the reader see their own line and the right one together?

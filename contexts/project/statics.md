@@ -14,8 +14,8 @@ that carries it into the store and of the checks that hold both. The brand the i
   kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), the extension is lowercase, and the first segment is an area folder (`illustrations`, `brand`, `video`).
   The path under `statics/` is the **staticsKey**: `illustrations/empty/customers-v2.png`. Code and data hold the key and nothing else; the URL is
   `${base}/${staticsKey}` (PROJECT-STATICS-4).
-- **`<name>.prompt.yaml`**, beside an AI-made image of that name: the `prompt` that made it (a non-empty string). Its `subject` and the `basePrompt` version
-  it was prompted with are judged against `.starcistacks/brand/` ([brand.md](brand.md) PROJECT-BRAND-2). A prompt file is never loaded into the store.
+- **`<name>.prompt.yaml`**, beside a drawn picture of that name: what it was drawn from, written by `starci brand draw`, the one way a project draws ([brand.md](brand.md) PROJECT-BRAND-6). It
+  is judged against `.starcistacks/brand/` (PROJECT-BRAND-2) and never loaded into the store. A picture made smaller keeps its name and its prompt file: `customers.webp` in place of the `customers.png` Codex gave.
 - **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app scaffold` writes it so `storage-init` can mount the folder from the first commit.
 - **Cache: change the key when the art changes.** Keys are not content-hashed and no `Cache-Control` is set. A redrawn image gets a new key
   (`customers-v2.png`), and the code that shows it changes with it. There is no hash mechanism.

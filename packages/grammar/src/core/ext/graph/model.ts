@@ -2,7 +2,7 @@ import { FLOW_NODE_HEIGHT, NODE_WIDTH, type Insets, type LayoutPort, type LinkEn
 import { STYLE_RANK } from "./shared/overlap.js"
 import { edgeStyleOf, normalizeKind, normalizeStatus, type EdgeStyle } from "./shared/status.js"
 import type { FlowNode, FlowPort, FlowShape, FlowStatus, GraphDirection, GraphEdge, GraphEdgeKind } from "./types.js"
-import { stepCardHeight } from "./StepCard.js"
+import { stepCardHeight } from "./stepCardSize.js"
 
 /**
  * How a `FlowGraph` is laid out. `spine` (default): the longest run of plain and "yes" steps is one straight centred column, side roads stand in columns to

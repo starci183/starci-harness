@@ -57,7 +57,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    app needs beyond it lives in that app's repository: its own rules and checks in its `ext/` folder, which the harness
    runs according to the selected gates, check level and scope ([contexts/project/lint.md](../project/lint.md)
    PROJECT-LINT-3; R381, R382, R402), and its own words, data model, naming and business rules in its
-   `.starciwork/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
+   `.starcistacks/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
    inside a package: a project rule reaches a package by naming its paths. To apply it: before adding anything here, ask
    whether a second, unrelated app would use it unchanged; when it would, write it with neutral names (`an app`, `item`,
    `gateway`) — and when it is a general runtime capability, birth it directly as a reusable `@starci/<name>` package under
@@ -69,7 +69,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 10. **Read the repository's declarations, then its concepts, before its code.** Before any change in a repository, read
    that repository's `.starcistacks/application-stacks.yaml` whole (the gates it declares off and their reasons, its components,
    environments, ports, tunnel, secret members and backing services) and the `.starcistacks/<env>/<stack>/README.md` of every unit the
-   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starciwork/concepts`: `concepts/README.md` first, the
+   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starcistacks/concepts`: `concepts/README.md` first, the
    `conventions` concept, then the concept of every folder the task touches, and only then the code
    ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). A task that contradicts a declaration (it needs a gate the app
    declares off, a port, a component or a service the stack does not declare) stops and asks the owner with both statements. They hold the persistent shared context of
@@ -104,3 +104,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 14. **The CLI changes or runs; reading is yours, and so is the order.** Read with the native tools, and take the command and the order from the contexts:
    [cli.md](cli.md) HARNESS-CLI-6 and HARNESS-CLI-8. An install, a build, a test, a lint and a container go through `starci npm` and `starci docker`
    ([cli/README.md](../../cli/README.md) "npm and docker"), never through npm or docker directly. Held by review.
+15. **An app follows a new form by editing its code; no command converts it.** The harness has no command that turns an app into a new form
+   and none that brings its files in line with a template. When a rule or a form changes, the check says what is wrong and what is expected, and
+   the agent edits the app's code itself. Never offer such a command as the way out, in a message, a document or a plan. Database
+   migrations are not meant: they change data, not code. Held by review.

@@ -519,6 +519,9 @@
         transform: translate(-50%, 50%);
     }
 
+    /* The chips on a step's edge are the height the layout counts (`STEP_PILL.height`), so the wire starts at the chip's edge and not inside it. */
+    :is(.starci-step-triggers, .starci-step-state) > [data-component="Badge"][data-grammar-on-edge="true"] { block-size: 1.125rem; }
+
     button.starci-step-triggers {
         gap: 0.25rem;
         box-sizing: border-box;

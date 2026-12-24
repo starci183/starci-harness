@@ -282,8 +282,8 @@ slot or rule is the authority, not this page.
 
 ## Work and custody
 
-- `.starciwork/` admits only `.gitignore`, an optional `workspace.yaml`, brand records and the product's concepts, and no
-  per-feature documents ([work.md](work.md) PROJECT-WORK-7). Owners: R212; slot `app.starciwork`.
+- The Work in `.starcistacks/` is the product's concepts, its Master Plan, its brand and, in an app that writes content, its writing rules, and no
+  per-feature documents ([work.md](work.md) PROJECT-WORK-7). Owners: R212; slots `app.starcistacks`, `app.starcistacks.concepts`, `app.starcistacks.brand` and `app.starcistacks.writing`.
 - No secret material outside the sealed members. Owner: R220; custody itself is [stacks.md](stacks.md).
 
 ## Squashing a chain on an empty production database

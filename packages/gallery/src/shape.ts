@@ -58,21 +58,29 @@ export interface ShapeReview {
     readonly builder: string
     readonly reviewer: string
     readonly rounds: number
-    /** Whether the last round still waits for its reviewer. */
+    /** Whether the last round still waits for its reviewer: it is half written, or its findings are answered and nobody looked again. */
     readonly isWaiting: boolean
+    /** Whether the reviewer asks the owner, or a finding is open after the last round there may be. */
+    readonly isForOwner: boolean
+    /** Whether the last round is from before a reviewer wrote what it saw: such a review is made again. */
+    readonly isOld: boolean
     readonly findings: readonly ShapeFinding[]
+    /** The findings of the last round nobody settled. */
+    readonly open: readonly ShapeFinding[]
     /** The sha256 of each picture the last round saw, by `<shape>.<width>`. */
     readonly shots: Readonly<Record<string, string>>
 }
 
-/** Where a thing stands: never reviewed, a round waiting for its reviewer, a finding still open, a picture changed since the last round, or reviewed. */
-export type ShapeStatus = "none" | "waiting" | "open" | "stale" | "reviewed"
+/** Where a thing stands: never reviewed, a round waiting for its reviewer, a question for the owner, a finding still open, to be looked at again, or reviewed. */
+export type ShapeStatus = "none" | "waiting" | "owner" | "open" | "stale" | "reviewed"
 
-/** The status of a thing from its review and the sha256 of the pictures on the disk; the worst answer wins. */
-export function shapeStatus(review: ShapeReview | null, shas: Readonly<Record<string, string>>): ShapeStatus {
+/** The status of a thing from its review, the sha256 of the pictures on the disk and the pictures its shapes ask for; the same answer as `starci shape status` (hfs `reviewState`). */
+export function shapeStatus(review: ShapeReview | null, shas: Readonly<Record<string, string>>, wanted: readonly string[]): ShapeStatus {
     if (review === null) return "none"
     if (review.isWaiting) return "waiting"
-    if (review.findings.some((finding) => finding.verdict === "open")) return "open"
+    if (review.isForOwner) return "owner"
+    if (review.open.length > 0) return "open"
+    if (review.isOld || wanted.some((shot) => review.shots[shot] === undefined)) return "stale"
     return Object.entries(shas).every(([shot, sha]) => review.shots[shot] === sha) ? "reviewed" : "stale"
 }
 
@@ -113,21 +121,37 @@ export const shapeShot = (shape: string, width: Width, isLoading: boolean): stri
 
 const VERDICTS = ["open", "fixed", "kept"] as const
 
+/** What a reviewer writes of the pictures before anything else, and its last word on a round. */
+const THINK_LINES = ["saw", "job", "beauty", "better"] as const
+const ROUND_VERDICTS: readonly unknown[] = ["pass", "fix", "owner"]
+const MAX_ROUNDS = 4
+
+function readFindings(round: Readonly<Record<string, unknown>>): ShapeFinding[] {
+    return (Array.isArray(round.findings) ? (round.findings as unknown[]).filter(isRecord) : []).flatMap((finding) => {
+        const verdict = VERDICTS.find((one) => one === finding.verdict)
+        const says = text(finding.says)
+        return verdict === undefined || says === null ? [] : [{ shape: text(finding.shape) ?? "", law: text(finding.law), says, verdict, why: text(finding.why) }]
+    })
+}
+
 function readReview(value: unknown): ShapeReview | null {
     if (!isRecord(value) || !Array.isArray(value.rounds) || value.rounds.length === 0) return null
     const rounds = (value.rounds as unknown[]).filter(isRecord)
-    const findings = [...rounds].reverse().flatMap((round) => (Array.isArray(round.findings) ? (round.findings as unknown[]).filter(isRecord) : []))
+    const last = rounds.at(-1) ?? {}
+    const think = isRecord(last.think) ? last.think : {}
+    const isOld = last.think === undefined
+    const isWritten = Array.isArray(last.findings) && (isOld || (THINK_LINES.every((line) => text(think[line]) !== null) && ROUND_VERDICTS.includes(last.verdict)))
+    const open = isWritten ? readFindings(last).filter((finding) => finding.verdict === "open") : []
     return {
         builder: text(value.builder) ?? "",
         reviewer: text(value.reviewer) ?? "",
         rounds: rounds.length,
-        isWaiting: rounds.at(-1)?.findings === null,
-        shots: Object.fromEntries(Object.entries(isRecord(rounds.at(-1)?.shots) ? (rounds.at(-1)?.shots as Record<string, unknown>) : {}).flatMap(([shot, sha]) => (typeof sha === "string" ? [[shot, sha]] : []))),
-        findings: findings.flatMap((finding) => {
-            const verdict = VERDICTS.find((one) => one === finding.verdict)
-            const says = text(finding.says)
-            return verdict === undefined || says === null ? [] : [{ shape: text(finding.shape) ?? "", law: text(finding.law), says, verdict, why: text(finding.why) }]
-        }),
+        isWaiting: !isWritten || (last.verdict === "fix" && !isOld && open.length === 0),
+        isForOwner: isWritten && ((last.verdict === "owner" && !isOld) || (open.length > 0 && rounds.length >= MAX_ROUNDS)),
+        isOld,
+        shots: Object.fromEntries(Object.entries(isRecord(last.shots) ? last.shots : {}).flatMap(([shot, sha]) => (typeof sha === "string" ? [[shot, sha]] : []))),
+        findings: [...rounds].reverse().flatMap(readFindings),
+        open,
     }
 }
 

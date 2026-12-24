@@ -1,6 +1,7 @@
 # Graph: the core's graph ext
 
-`@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model (`SchemaMap`, `ErdMap`) or a knowledge map (`KnowledgeMap`, `KnowledgeLanes`). Everything else is core: a list, `Timeline`, `Stepper`, cards ([situations](../situations.md)). The ext imports the core and its tokens; the core entry never imports the ext, so an app that draws no graph installs none of its libraries (`@xyflow/react`, `elkjs`, `d3-force` are optional peers of `@starci/grammar`). An app never imports those libraries itself.
+`@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters.
+Which component: [pick/measure/graph.map](../pick/measure/graph.map.yaml) `graph.choose.map`; a diagram or a list at all, `diagram.choose.renderer`. The ext imports the core and its tokens; the core entry never imports the ext, so an app that draws no graph installs none of its libraries (`@xyflow/react`, `elkjs`, `d3-force` are optional peers of `@starci/grammar`). An app never imports those libraries itself.
 
 The node graphs of a StarCi front end, over xyflow and in the look of the Grammar: `FlowGraph` draws one workflow run (cards, decision diamonds, loops and groups, with a status on each node and the way the run went on each edge) and `SchemaMap` draws the object types of an app with their fields and the relations between them. A flow is laid out on its spine (the spine layout, below) and a schema map by ELK (layered, left to right or top to bottom), so nobody places a node by hand unless the app turns on `editable`; they pan and zoom, open fitted (the whole graph, centred, at 100% or less), lay out top-down on a phone, select a node on click, Enter or Space, can show an overview map, and are a skeleton while loading.
 
@@ -464,6 +465,12 @@ target off that column, so its drop takes one bend.
 
 `stepCardFrame` spreads the frame of a step on the element the canvas gives the node. The frame fills that node's box, the box the layout measured and routed the wires to, so every wire ends on the drawn border; it carries its own surface ground and corner, and a caller sets no size, ground or corner on it.
 
+## PlacedGraph
+
+`PlacedGraph` owns the canvas and the camera; the app owns where each node stands and what is drawn in it, with no import of xyflow. `nodes` take `id`, `position`, `width`, `height`,
+`kind` (`step`, `shape`, `jump`, `custom`) and `render`; `edges` take their two ends, `render` and `renderLabel`; `onCamera` hands over `center(id)` and `fit()`; `height` is a
+`GraphHeight` fact. A step card's frame takes `stepCardFrame` and its commands `StepCard actions`; the hidden list is `reader` ("Reader list" above).
+
 ## SchemaMap
 
 `SchemaMap` takes `entities` (`{ id, label, description?, count?, icon?, fields?: { id, label, type? }[] }`), `relations` (`{ id?, source, target, label? }`, the `source` entity holds the field that points at the `target`), `moreLabel(n)` for the "+N" row of an entity with more than six fields, and the `GraphCanvasProps`. Its edges never flow.
@@ -537,7 +544,7 @@ Enforcer: story `Navigation & Data/Group colours`.
 
 ## KnowledgeLanes
 
-A learning roadmap of many concepts as a grid, for a course too large for `KnowledgeMap` to read: one ROW per cluster (in the order given), one COLUMN per learning step, every item a chip in its cell. Choose it over `KnowledgeMap` when the reader must see the order of learning (what comes before what) across dozens of items; `KnowledgeMap` stays for a knowledge base and a small course. Owner: `@starci/grammar src/core/ext/graph/knowledge/KnowledgeLanes.ts` (the model in `lanes.ts`, the look in `lanes.css`).
+A learning roadmap of many concepts as a grid, for a course too large for `KnowledgeMap` to read: one ROW per cluster (in the order given), one COLUMN per learning step, every item a chip in its cell. Owner: `@starci/grammar src/core/ext/graph/knowledge/KnowledgeLanes.ts` (the model in `lanes.ts`, the look in `lanes.css`).
 
 ```tsx
 import { KnowledgeLanes } from "@starci/grammar/core/ext/graph"

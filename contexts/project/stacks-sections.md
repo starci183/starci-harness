@@ -8,7 +8,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
 `starci contexts search "<question>" --scope project` ranks them.
 
 - Stacks: how an app runs · `contexts/project/stacks.md#stacks-how-an-app-runs` · 2 KB — `.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments, what each one starts, how traffic enters, where its secrets ...
-  - PROJECT-STACKS-1 One root per app, laid out as environment then stack · `PROJECT-STACKS-1` · 3 KB — `.starcistacks/` lives only at the app root, the repository that owns `.starciwork`, and covers every side the app declares (README.md PROJECT-1).
+  - PROJECT-STACKS-1 One root per app, laid out as environment then stack · `PROJECT-STACKS-1` · 3 KB — `.starcistacks/` lives only at the app root, the repository that owns the product's Work (work.md), and covers every side the app declares (README.md PROJECT-1).
   - PROJECT-STACKS-2 The manifest declares everything the app runs and reads · `PROJECT-STACKS-2` · 3 KB — `application-stacks.yaml` (schema `starci/application-stacks`) is the declaration everything else is checked against:
   - PROJECT-STACKS-3 Two kinds of unit, each with its runbook · `PROJECT-STACKS-3` · 5 KB — Two kinds, by where the unit runs:
   - PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must · `PROJECT-STACKS-4` · 4 KB — One declared ingress component per unit is the only thing that publishes a port (R266, R275); every other service sits on internal networks.

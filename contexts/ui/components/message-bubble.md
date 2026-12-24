@@ -3,14 +3,13 @@
 Contract: [MessageBubble](../../grammars/contract.md#messagebubble).
 
 ## Job
-Show one message of a conversation. Every conversation is `MessageBubble` messages in a thread the app keeps; no screen draws its own bubble.
+Show one message of a conversation. Every conversation between people is `MessageBubble` messages in a thread the app keeps; no screen draws its own bubble. One reader alone with one assistant is [AI chat](ai-chat.md).
 
 A grammar without `MessageBubble` says in its README what it speaks through instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
 
 ## The chat surfaces
 
-Every chat (team chat, an agent's chat, an inbox customer thread, the assistant) draws the same three faces (`DNA-COMMON-CHAT-SURFACES`,
-`DNA-COMMON-CHAT-INCOMING-FLAT`, `DNA-COMMON-CHAT-OUTGOING-ACCENT`):
+Every chat of `MessageBubble`s (a team room, an inbox customer thread, an agent answering among people) draws the same three faces:
 
 - **the thread** stands on the page ground of its host ([presentation](../presentation.md) "The ground is the family's"): the `ChatFrame` thread paints it and meets the header above and the
   footer below edge to edge;
@@ -40,17 +39,18 @@ Story `Navigation & Data/Chat surfaces`.
 
 ## The chat frame
 
-`ChatFrame` is the ONE chat on any host (`DNA-COMMON-CHAT-FRAME`): the header zone (who the reader talks to), the
+`ChatFrame` is the ONE chat on any host: the header zone (who the reader talks to), the
 thread, the footer zone. The three stand on one ground whatever surface the host stands on; the composer field parts from it as every field does.
 How the zones part from each other is the family's, by a line or by a fade ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)); nothing else in the frame draws a divider. The rest of the page keeps
 its own rule (a room list, the page header band).
 
 - **Header**: a `PaneHeader` (`mark` an Avatar, `title` the name, `status`, `description` the context line); for a customer chat the owner row
   stands beneath it in the same zone, with no inner divider.
-- **Thread**: `MessageBubble`s and day `Divider`s, oldest first. It is the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`): it opens at the newest
+- **Thread**: `MessageBubble`s and day `Divider`s, oldest first. It is the only scroller: it opens at the newest
   message and follows new ones while the reader is at the foot; `scrollRef` is the element that scrolls, for jump-to-message. `label` names it.
+- **Spacing**: the parts of one sender's message stand at identity 4, a change of sender at row 12, a day `Divider` at section 24.
 - **Footer**: the composer, or the decision actions of a draft (approve and send, edit, ask the agent to edit, do not send).
-- **Empty**: `empty` (an `EmptyNotice`) is what a thread with no message shows. It stands in the MIDDLE of the message area on both axes (`DNA-COMMON-CHAT-EMPTY-CENTRED`), never at the foot with the messages' gravity; a thread with messages never draws it, and a first read is `isLoading`, never `empty`.
+- **Empty**: `empty` (an `EmptyNotice`) is what a thread with no message shows. It stands in the MIDDLE of the message area on both axes, never at the foot with the messages' gravity; a thread with messages never draws it, and a first read is `isLoading`, never `empty`.
 
 | Host | Write |
 | --- | --- |
@@ -64,6 +64,7 @@ Story `Navigation & Data/Chat frame`: `InPane`, `InDrawer`, `Inline`, `WithoutFo
 
 A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message: owner 2026-11-26, "thông báo cũng làm card đẹp chứ không chat suông") is ONE `MessageBubble content="card"`, composing `Text` / `Badge` / `StatusDot` / `DescriptionList` in `body` and actions in `keyboard` / `replyKeyboard`. When a structured payload is absent or unknown, render a plain or Markdown `MessageBubble` (`format="markdown"`).
 
+- **Inside the card**: the meta line is 12, muted; one sender's parts stand at identity 4, its actions at inline 8.
 - **Markdown in a bubble**: `MessageBubble format="markdown"` draws a string body through `MessageMarkdown`: bold, italic, strikethrough, inline code, links, line breaks, paragraphs and lists (bulleted, numbered), and nothing else. The text is parsed to a syntax tree and mapped to Grammar's parts, so no HTML string is built; raw HTML, a heading, an image, a table, a fence or a quote keeps its words as plain text, and a link off http(s), mailto, tel or a relative path is shown as its words. An outgoing bubble keeps its foreground on the accent fill.
 
 ## The card keyboard
@@ -73,9 +74,9 @@ A message card ends in at most ONE bottom area, the card keyboard (`CardKeyboard
 An app never draws a keyboard from `Button width="fill"`, a `Grid kind="pair"` or `kind="cards"` and never places `CardKeyboard` itself; a text bubble refuses
 both props (types).
 
-- **Rows** (`kind: "rows"`): rows of 1 to 3 keys, each key its equal share of the row; a longer row is drawn as rows of three (`DNA-COMMON-CARD-KEYBOARD-ROW-MAX`).
-  The keyboard runs edge to edge of the card (`DNA-COMMON-CARD-KEYBOARD-BLEED`): a full-bleed seam above it, one between rows and one between the keys of a
-  row (`DNA-COMMON-CARD-KEYBOARD-SEAMS`), every key at least the touch size, 44 (`DNA-COMMON-CARD-KEYBOARD-TOUCH`). A key's `kind` states its weight: `primary`
+- **Rows** (`kind: "rows"`): rows of 1 to 3 keys, each key its equal share of the row; a longer row is drawn as rows of three.
+  The keyboard runs edge to edge of the card: a full-bleed seam above it, one between rows and one between the keys of a
+  row, every key at least the touch size, 44. A key's `kind` states its weight: `primary`
   the card's one main answer (filled; at most one), `danger` an answer that loses something, `plain` (default) any other answer or a link; `opens` ends a key
   that leads to a page in the arrow.
 - **Pick list** (`kind: "list"`): one key per row, its label at the start and its `meta` (a price, the seats left) at the end; the card asks the reader to pick one.
@@ -83,45 +84,49 @@ both props (types).
   what is asked) and the primary send key on one row at the card's inset, under the same full-bleed seam.
 - **Settled** (`kind: "settled"`): the card was answered; the keyboard folds to its one muted line ("Approved by An · 10:32"), the card itself stays whole.
 - **Reply keyboard** (`replyKeyboard`): quick replies that answer the card from under it, attached: no gap, the face's bottom corners square and the
-  keyboard's rounded, one shared edge (`DNA-COMMON-CARD-REPLY-ATTACHED`). It may stand with an inline `keyboard`.
+  keyboard's rounded, one shared edge. It may stand with an inline `keyboard`.
 - **None**: a card that only informs has no bottom area.
 
 The head of the card (one line of title, then its muted line or a status chip) and the body are the card's own `body`; the keyboard is always last in the face.
 
 Story `Navigation & Data/Card keyboard`: `KeyboardRows`, `PickList`, `InputRow`, `ReplyKeyboard`, `PlainSettledPending`, `StructuredCardActions`, `Narrow`.
 
-Choice `message-bubble.choose.keyboard`: what a card's bottom area is. The first row that applies wins.
+Choice `message-bubble.choose.keyboard`: what a card's bottom area is. The first row that applies wins. A card that is only a question with its answers is a `ChoiceCard` and has no keyboard.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| answered | someone already answered the card | `keyboard={{ kind: "settled", line }}`; keys that only open a page may stay as `rows` instead | `DNA-COMMON-CARD-KEYBOARD-ROW-MAX` |
+| answered | someone already answered the card | `keyboard={{ kind: "settled", line }}`; keys that only open a page may stay as `rows` instead | judgement |
 | value | the card asks for words, a number or a date | `keyboard={{ kind: "input", field, send }}` | judgement |
-| pick | the card asks the reader to pick one of several options, each with its own fact | `keyboard={{ kind: "list", label, keys }}` | judgement |
-| answers | the card offers answers or links | `keyboard={{ kind: "rows", label, rows }}` | `DNA-COMMON-CARD-KEYBOARD-TOUCH`, `DNA-COMMON-CARD-KEYBOARD-BLEED` |
-| quick replies | replies that answer from under the card, as a reply keyboard does | `replyKeyboard={{ kind: "rows", label, rows }}` | `DNA-COMMON-CARD-REPLY-ATTACHED` |
+| pick | the card states something and asks the reader to pick one of several options, each with its own fact (a price, the seats left) | `keyboard={{ kind: "list", label, keys }}` | judgement |
+| answers | the card offers answers or links | `keyboard={{ kind: "rows", label, rows }}` | judgement |
+| quick replies | replies that answer from under the card, as a reply keyboard does | `replyKeyboard={{ kind: "rows", label, rows }}` | judgement |
 | informs | nothing to answer | no `keyboard` | judgement |
 
+## Suggested replies in a card
+
+An agent's card that explains something (a stop card) and offers whole sentences to send back lists them in its `body`: ONE flat
+`Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing
+else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width
+(390 included), vertically centred, the text wrapping beside it; rows at row 12, inset 16. It is flat in the card (BOUNDARY-7), never a nested card, a filled box or a row of
+pills. Stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390`. Offers above the composer are [button](button.md) pills.
+
 ## Choose
+
+Which component: [pick/talk/message-bubble.thread](../pick/talk/message-bubble.thread.yaml) `message-bubble.choose.thread` (what holds the conversation), `message-bubble.choose.part` (what a piece of it is),
+`message-bubble.choose.suggestions` (how the reader answers in one press).
 
 Choice `message-bubble.choose.side`: whose message it is. The first row that applies wins.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`, at the end side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
-| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default), at the start side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-INCOMING-FLAT` |
+| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`, at the end side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | judgement |
+| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default), at the start side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | judgement |
 
-Choice `message-bubble.choose.sender`: the sender line above the body of the first message of a run. `author` names the sender; for an AI agent add `isAgent`: the bubble draws the AI Chip right after the name, which [identity-mark](identity-mark.md) "The AI Chip" owns.
+Choice `message-bubble.choose.sender`: the sender line above the body of the first message of a run. `author` names the sender; for an AI agent add `isAgent`: the word "AI" (`agentLabel`) follows the name as quiet muted text, no Chip (0.64.119: a trait repeated down a thread); where a Chip follows a name is [identity-mark](identity-mark.md)'s.
 
 Choice `message-bubble.choose.inline`: what a message may hold. Plain words, a link, a mention (`Text isStrong`), code and a muted line
 all inherit the bubble's foreground, so they read on either face; a link keeps its underline. Anything that is not the message's own
 words (an attachment, an approval card, a reaction row) goes in `footer`, outside the bubble face.
-
-Choice `message-bubble.choose.suggestions`: how a message offers replies the reader can send in one press. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| in a card | a `MessageBubble content="card"` (an agent's stop card, a question) offers replies to its own question | ONE flat list in the card `body`: `Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width (390 included), vertically centred, the text wrapping beside it; flat in the card (BOUNDARY-7), never a nested card, a filled box or a row of pills | `DNA-COMMON-CARD-SUGGESTIONS`; stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390` |
-| by the composer | the thread offers things to ask next, above the composer | a `Cluster gap="inline"` of border `Button` pills ([button](button.md) `button.choose.role:suggest`) |
 
 Choice `message-status.choose.fact`: which authority-owned message fact the footer reports.
 
@@ -174,7 +179,7 @@ It takes no step; the words use the body step (14) and the author line and meta 
 
 ## States
 `isHighlight` draws the focus ring round the bubble (a link jumped here); a render highlights one thing (lint `one-highlight-per-render`, R359). Loading draws the face with two skeleton lines
-(`isLoading`, STATE-8): each side in its soft face, never the solid fill a real message may wear (`DNA-COMMON-CHAT-SKELETON-SOFT`, story `Chat surfaces / Loading thread`); a whole loading thread is the thread's own bubbles with `isLoading`. While a party writes its answer, its bubble (its avatar, name and meta line) holds `TypingDots` as its body, and the answer replaces that body in place. Actions show on hover and focus as the grammar's floating toolbar beside the bubble: icon commands named by tooltips that never overlap its text.
+(`isLoading`, STATE-8): each side in its soft face, never the solid fill a real message may wear (story `Chat surfaces / Loading thread`); a whole loading thread is the thread's own bubbles with `isLoading`. While a party writes its answer, its bubble (its avatar, name and meta line) holds `TypingDots` as its body, and the answer replaces that body in place. Actions show on hover and focus as the grammar's floating toolbar beside the bubble: icon commands named by tooltips that never overlap its text.
 
 ## Owner split
 - **Grammar owns:** the chat frame and its thread ground, the two faces and their shape, the inline colours on each face, the actions toolbar, the skeleton, the card's suggestion list.

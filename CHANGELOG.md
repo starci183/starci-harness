@@ -41,6 +41,17 @@ Earlier history is in git.
 - Fixed: a head of the queue too large for the memory the host has no longer holds the commands that fit behind it while nothing works: the outside drain holds the queue only while a command is at work (2026-12-24 05:08, 13 commands waited 21 minutes).
 - Changed: helm, kubeconform and shellcheck start at 1024 MiB as terraform does (`heavy.tools`), not at the 12288 of an app build.
 - Changed: a RAM reserve of 0 (`ramReserveMb`) is documented and held by specs; the shipped default stays 16384.
+- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` is edited by hand: `contexts/project/work.md` lists it file by file.
+
+- Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
+
+- Added: `starci brand draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
+
+## 1.0.27 - 2026-12-23
+
+- Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.
+
+- Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
 
 ## 1.0.26 - 2026-12-23
 

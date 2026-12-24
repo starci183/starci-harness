@@ -1,5 +1,3 @@
-"use client"
-
 import {
     COMMON_GRAMMAR_COMPONENTS,
     COMMON_UI_RULE_IDS,

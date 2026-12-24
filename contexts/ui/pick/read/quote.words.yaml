@@ -1,0 +1,37 @@
+id: quote.choose.words
+ask: Words that come from somewhere else, or lines set apart. What shows them?
+vi: "trích lời khách hàng, hiện ghi chú gốc, hai nguồn nói khác nhau, khung nhỏ gom vài dòng trong thẻ, trích tin nhắn trong chat"
+look: [who said them, one source or two, whether they stand in a chat]
+rows:
+  - row: outcome
+    when: the words report what came of the reader's own act (saved, sent, failed)
+    see: toast-alert.choose.owner
+  - row: chat
+    when: a message of a conversation, or the line a message replies to
+    see: message-bubble.choose.part
+  - row: contradiction
+    when: two sources say different things about one fact and the reader must settle it
+    use: Quote
+    how: "a `Section` titled with the question, the two `Quote`s side by side in a `Cluster`, each with its `source`, the answers as Buttons below"
+    not: { Alert: "it warns, but the two versions cannot be weighed" }
+    story: surfaces--contradiction
+    see: action-group.choose.kind
+  - row: source
+    when: words taken from one source the reader can name (a note, a chat line, a template)
+    use: Quote
+    how: "`source` is one short word, `byline` the where and when"
+    not: { Inset: "nobody can tell that somebody said this" }
+    story: catalog-quote--core-light
+  - row: group
+    when: rows or a small block, not words, set apart inside a card or drawer (who approves, a short summary)
+    use: Inset
+    how: "optional `label`"
+    not: { SurfaceCard: "a card inside a card: which one is the object?" }
+    story: catalog-inset--core-light
+    check: lint surface-in-surface
+  - row: plain
+    when: the page's own words
+    use: Text
+    not: { Quote: "its ground claims a source the words do not have" }
+    story: catalog-text--core-light
+    see: text.choose.role

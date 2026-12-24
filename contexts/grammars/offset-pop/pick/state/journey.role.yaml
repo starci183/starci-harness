@@ -1,0 +1,25 @@
+id: journey.choose.role
+ask: How is a flow of stops drawn?
+vi: "lộ trình học của tôi, đơn hàng đang tới đâu, thanh bước nhỏ trên form, các chặng trong một thẻ, lịch sử học tập"
+look: [is the flow what the screen is about, has it already happened, are the stops named]
+rows:
+  - row: road
+    when: "the flow is what the screen or section is about: an order, a sign-up, an assistant's steps, a learning path"
+    use: Journey
+    how: "`kind=\"road\"`, the default; `tone=\"plain\"` on a view about money"
+    not: { StepSequence: "nobody stands on it: it does not say what to do now" }
+    story: offset-pop-journey--road
+    check: "type: `steps` are `StepperStep`s"
+  - row: strip
+    when: the flow sits in a card, above a form or beside other content
+    use: Journey
+    how: "`kind=\"strip\"`; `tone=\"plain\"` on a view about money"
+    not: { Progress: "a bar has no names: which stop comes next is lost" }
+    story: offset-pop-journey--strip
+    check: "type: `steps` are `StepperStep`s"
+  - row: history
+    when: entries that already happened, not a flow to walk
+    see: list-table.choose.role:timeline
+  - row: measure
+    when: how much is done, with no named stops
+    see: [state.choose.progress:count, state.choose.progress:share]

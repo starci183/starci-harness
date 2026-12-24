@@ -46,7 +46,7 @@ export const CATALOG = {
     "doctor": {
       "verbs": {},
       "self": {
-        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starcistacks Work",
         "flags": [],
         "positional": [],
         "json": "flag"
@@ -406,7 +406,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "master-plan": {
-          "summary": "list each rule of the project's Master Plan (.starciwork/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
+          "summary": "list each rule of the project's Master Plan (.starcistacks/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -449,18 +449,6 @@ export const CATALOG = {
         },
         "ci": {
           "summary": "set declared GitHub CI secrets and variables, verify their custody, or run the managed CI locally",
-          "flags": [],
-          "positional": [
-            {
-              "name": "args",
-              "required": false,
-              "variadic": true
-            }
-          ],
-          "json": "flag"
-        },
-        "stacks": {
-          "summary": "migrate .starcistacks to <env>/<stack> units (migrate [--map old=<env>/<stack>] [--execute]): git mv, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
           "flags": [],
           "positional": [
             {
@@ -689,7 +677,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -720,7 +708,7 @@ export const CATALOG = {
             {
               "name": "out",
               "type": "string",
-              "summary": "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>-<stack>)"
+              "summary": "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)"
             },
             {
               "name": "settle",
@@ -804,6 +792,22 @@ export const CATALOG = {
         },
         "status": {
           "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "brand": {
+      "verbs": {
+        "draw": {
+          "summary": "the one way a project draws a picture (PROJECT-BRAND-6): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
           "flags": [],
           "positional": [
             {
@@ -1007,12 +1011,12 @@ export const CATALOG = {
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
+          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index, the index of choices of each Grammar family and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
           "flags": [
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
+              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index, the indexes of choices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
             },
             {
               "name": "slice",
@@ -1035,6 +1039,29 @@ export const CATALOG = {
               "name": "cwd",
               "type": "string",
               "summary": "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "id",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "pick": {
+          "summary": "the index of every choice between components in the app's Grammar family: its id, its question and what it can lead to; with an id, that one choice: when each answer is right and what not to take in its place",
+          "flags": [
+            {
+              "name": "grammar",
+              "type": "string",
+              "summary": "the Grammar family to answer for (default: hfs.json sides.fe.grammar of the app you stand in, else core)"
+            },
+            {
+              "name": "cwd",
+              "type": "string",
+              "summary": "the harness tree to read the pick files of instead of the CLI's own"
             }
           ],
           "positional": [

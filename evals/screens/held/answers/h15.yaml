@@ -1,0 +1,17 @@
+id: h15
+grammar: offset-pop
+size: part
+trap: slider
+reader: A learner who picks a pace they can keep.
+leads: The amount in use now.
+parts:
+  - { id: minutes, must: "One of four amounts, big enough for a thumb", use: [RadioGroup, NumberField] }
+  - { id: unit, must: "That these are minutes a day", use: [RadioGroup, NumberField, Text, Fieldset] }
+wrong:
+  - Slider, which this Grammar does not have (fails minutes)
+  - PickRow standing alone, which hides four short amounts behind a press (fails minutes)
+  - NumberField that lets 7 or 45 through, when four amounts were given (fails minutes)
+  - Input (fails minutes)
+decide:
+  - Can only 5, 10, 15 and 20 be chosen?
+  - Is the unit said once?

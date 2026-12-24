@@ -6,13 +6,13 @@ import { mainCheckout, repositoryRoot, samePath } from "../../shared/git.js"
 import { locateTree } from "../../shared/tree.js"
 import { ensureLedgerId, findLedgerId } from "../../shared/state/ledger.js"
 
-/** The folder of a repository that holds its product Work; the repository that has it is a Work root. */
-export const WORK_DIR = ".starciwork"
+/** The folder of a repository that holds its product Work beside its stacks (concepts/, master-plan.yaml, brand/, writing/: contexts/project/work.md); the repository that has it is a Work root. */
+export const WORK_DIR = ".starcistacks"
 
 /** The part of an app's hfs.json this module reads: where the project's Work root is, relative to that hfs.json. */
 const hfsWorkSchema = z.object({ work: z.object({ root: z.string().min(1) }).optional() })
 
-/** Where a project's Work lives: the repository root that owns `.starciwork`, and how it was found. */
+/** Where a project's Work lives: the repository root that owns `.starcistacks`, and how it was found. */
 export interface WorkRoot {
     readonly root: string
     readonly from: "self" | "hfs.json"
@@ -33,7 +33,7 @@ const readHfsWork = (file: string): string | undefined => {
 
 /**
  * The Work root of the project `cwd` belongs to: the repository its hfs.json names in `work.root` (relative to that hfs.json),
- * else its own repository when that one holds `.starciwork`. A repository holding `.starciwork` while its hfs.json names
+ * else its own repository when that one holds `.starcistacks`. A repository holding `.starcistacks` while its hfs.json names
  * another root is ambiguous and refused, so Work is never written in two places.
  */
 export const locateWorkRoot = async (cwd: string): Promise<WorkRoot> => {
@@ -96,7 +96,7 @@ const WORK_SEGMENT = /^[a-z0-9][a-z0-9-]*$/
 
 /**
  * The file that holds the Work record `id`, repository-relative, or undefined for no Work id: `brand` is
- * `.starciwork/brand/index.yaml`, `master-plan` is `.starciwork/master-plan.yaml` and `environment.<name>` its resource.yaml (the
+ * `.starcistacks/brand/index.yaml`, `master-plan` is `.starcistacks/master-plan.yaml` and `environment.<name>` its resource.yaml (the
  * inverse of lanes.ts recordOfPath).
  */
 export const recordFileOfId = (id: string): string | undefined => {

@@ -39,7 +39,7 @@ type Report = (ruleId: string, target: string, slotId: string, root: string, ext
  *                                platform instances, a required platform instance such as config or logging, packages, fe modules,
  *                                i18n, api ...), and a minimum (no api app, no feature, no next app) which is reported once at hfs.json
  *
- * Slots of tier none (README, root config, .starciwork, .starcistacks) belong to the slot check; fe.app.next is the one
+ * Slots of tier none (README, root config, .starcistacks) belong to the slot check; fe.app.next is the one
  * tier-none slot judged here. The tree is the tracked one (`git ls-files` from the repository root, minus files deleted
  * on disk), else the filesystem without node_modules, .git, dist and .next.
  */

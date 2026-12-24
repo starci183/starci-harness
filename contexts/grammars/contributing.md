@@ -2,7 +2,7 @@
 
 How a component enters `@starci/grammar`, or a prop enters a component. Read by anyone proposing one. The tiers are
 the ladder below, the card's shape is the `kind` union of [contract](contract.md#card), and the situation each component
-answers is a row of [situations](../ui/situations.md); a component that has no row has no job yet.
+answers is a row of [pick](../ui/pick/index.yaml); a component that has no row has no job yet.
 
 The default answer is no. Every component is a choice each later author has to make, and a wrong choice is what the owner corrects.
 
@@ -12,7 +12,7 @@ Eight laws decide every addition; each names what holds it.
 
 | Law | Says | Held by |
 |---|---|---|
-| 1 One job, one component | if two components could carry a job, one goes, in the same change | the question below; `situations.md` has one component per row |
+| 1 One job, one component | if two components could carry a job, one goes, in the same change | the question below; a [pick](../ui/pick/index.yaml) row has one component |
 | 2 A fact in, a look out | a prop states a fact, no prop chooses a look, and a default needs no prop | the prop rules below; types |
 | 3 Data before slots, slots before children | a typed field first, then a named slot, `children` only on a frame | tier table; `NoChildren` and `LabelChild` |
 | 4 Wrong composition fails in order | it does not compile, then does not lint, then does not render | types, the R-numbered rules, a development throw, DNA laws |
@@ -56,7 +56,7 @@ looked like Core with outlines because its law forbade any other arrangement (`l
 Before writing anything, answer these in order. Stop at the first that settles it.
 
 1. **Does a component already do this job?** Search the folders of `src/core/<tier>` (the set is what they hold), the
-   [situations](../ui/situations.md) and the Choose tables. If yes, use it.
+   [pick](../ui/pick/index.yaml) files and the Choose tables. If yes, use it.
 2. **Does an existing `kind`, slot or field cover it?** Add a field, not a component.
 3. **Is it a capability or a feature?** Name three unrelated products that would use it, chat, billing and a game say. If you cannot, it
    belongs in the app. A feature that looks generic is still a feature: a pricing tick, a leaderboard medal, a conversation list.
@@ -204,7 +204,7 @@ announces, and when.
 
 ## Server safety
 
-A server component imports Grammar components from `@starci/grammar/common`, so a module that calls a React hook, `createContext` or a region wrapper (`withRegionLoading`, `withRegionInert`, `withRegionGeometry`) begins with `"use client"`. Without it the import fails at render with "Attempted to call withRegionLoading() from the server". `npm run check:client` in `packages/grammar` (part of `npm test`) walks `src/core`, `src/common` and `src/offset-pop` and fails on a module that needs the directive and lacks it as its first statement; a frame that only calls `createElement` stays server-safe.
+A server component imports Grammar components from `@starci/grammar/common`, so a module that calls a React hook, `createContext` or a region wrapper (`withRegionLoading`, `withRegionInert`, `withRegionGeometry`) begins with `"use client"`. Without it the import fails at render with "Attempted to call withRegionLoading() from the server". `npm run check:client` in `packages/grammar` (part of `npm test`) walks `src/core`, `src/common` and `src/offset-pop` and fails on a module that needs the directive and lacks it as its first statement; a frame that only calls `createElement` stays server-safe. The check also reads the other direction: on the server every export of a `"use client"` module is a reference, so a module without the directive that a public entry reaches renders it, holds it or compares it, and never calls it or reads a property of it ("Attempted to call isTabTuple() from the server", at request time, with a green build). A helper or a constant both sides need stands in its own module without the directive (`PageHeader/tabTuple.ts`, `stepCardSize.ts`). An app's server components have the same need, so a public value (not a component, a context or a hook) that reaches `/common`, `/core`, `/offset-pop` or a `/core/ext` entry through a `"use client"` module fails the check too, and an entry file itself carries no directive. The few that only work on the open page (`toastQueue`, `createToastQueue`, `schemeOf`, `resolveOverlayContainer`, `startScheduleDrag`) are named with their reason in the check's `NEEDS_BROWSER`.
 
 ## Skeleton parity
 

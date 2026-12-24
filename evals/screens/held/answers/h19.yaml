@@ -1,0 +1,18 @@
+id: h19
+grammar: offset-pop
+size: part
+trap: card
+reader: A learner who booked and is a little nervous.
+leads: Tomorrow at 8pm.
+parts:
+  - { id: booking, must: "The lesson as a thing to enter, with one way in", use: [Ticket] }
+  - { id: when, must: "Day and hour in words", use: [Ticket, Text] }
+  - { id: teacher, must: "With whom, by name", use: [Ticket, SpeakerTag, Avatar, Text] }
+wrong:
+  - SurfaceCard, which is for something only read (fails booking)
+  - Alert, which reports a state (fails booking)
+  - '"Free" on a chip, in the title and in the line under it (fails booking)'
+  - A join button today that leads nowhere, with no word on when it opens (fails booking)
+decide:
+  - Is there one way in, and is it said when it works?
+  - Is the hour there once?

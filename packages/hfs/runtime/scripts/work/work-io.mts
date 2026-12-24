@@ -6,7 +6,8 @@ import { list } from '../lib/list.mjs';
 import { renameOver } from '../api/fs/rename-over.mjs';
 import { underWorktrees } from '../lib/worktree-exclude.mjs';
 import { valueAfter } from '../lib/cli-arg.mjs';
-import { isAppWorkRoot, workPathAllowed } from '../lib/app-work.mjs';
+import { workPathAllowed } from '../lib/app-work.mjs';
+import { WORK_DIR_NAME } from '../lib/roots.mjs';
 export { slash } from '../lib/path-key.mjs';
 
 // reason: YAML parsed from disk; every reader checks the fields it uses
@@ -55,16 +56,12 @@ export function parseUiRef(ref: unknown): { id: string; path: string } | null {
   return m ? { id: m[1] ?? '', path: m[2] ?? '' } : null;
 }
 
-/** The Work root enclosing `dir`: the nearest workspace or `.starciwork`; an enclosing `.starciwork` owns its whole tree. */
+/** The Work root enclosing `dir`: the nearest `.starcistacks`, which owns its whole tree; null outside one. */
 export function workRootOf(dir: string): string | null {
-  let workspaceRoot: string | null = null;
   for (let at = path.resolve(dir), prev: string | null = null; ; prev = at, at = path.dirname(at)) {
-    // A product worktree lives at <repo>/.starciwork/worktrees/<wf>/<op> (DESIGN §16.7): the `.starciwork` holding the
-    // worktrees container is never the Work root of a path inside one of them.
-    if (path.basename(at) === '.starciwork' && prev && path.basename(prev) === 'worktrees') return workspaceRoot;
-    if (path.basename(at) === '.starciwork') return isAppWorkRoot(at) ? at : workspaceRoot ?? at;
-    if (!workspaceRoot && fs.existsSync(path.join(at, 'workspace.yaml'))) workspaceRoot = at;
-    if (path.dirname(at) === at) return workspaceRoot;
+    // The folder holding a worktrees container is never the Work root of a path inside one of them.
+    if (path.basename(at) === WORK_DIR_NAME) return prev && path.basename(prev) === 'worktrees' ? null : at;
+    if (path.dirname(at) === at) return null;
   }
 }
 

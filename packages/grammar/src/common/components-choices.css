@@ -59,13 +59,48 @@
         gap: var(--grammar-row-gap);
     }
 
+    /*
+     * Logo tiles: a plain logo beside its name. Two or three stand side by side as equal columns at every width, a tile never wider than 14rem; four or more
+     * fill rows. Three on a phone have no room beside the logo, so there each name stands under it.
+     */
+    [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options,
+    .starci-core-field-skeleton-control[data-shape="logos"] {
+        display: grid;
+        grid-auto-columns: minmax(0, 14rem);
+        grid-auto-flow: column;
+        align-self: stretch;
+        inline-size: 100%;
+        gap: var(--grammar-row-gap);
+    }
+    [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(4)),
+    .starci-core-field-skeleton-control[data-shape="logos"]:has(> :nth-child(4)) {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+        grid-auto-flow: row;
+    }
+    .starci-core-choice-logo { display: inline-flex; flex: none; }
+    .starci-core-choice-logo > .starci-core-brand-mark { inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
+    .starci-core-choice-row[data-disabled="true"] .starci-core-choice-logo { opacity: var(--disabled-opacity); }
+    [data-grammar-radio-appearance="logos"] .starci-core-choice-row > .starci-core-choice {
+        inline-size: 100%;
+        min-inline-size: 0;
+        flex: 1 1 auto;
+    }
+    [data-grammar-radio-appearance="logos"] .starci-core-choice-content { inline-size: 100%; flex: 1 1 auto; }
+    @media (max-width: 30rem) {
+        [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content {
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+    }
+
     [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
         display: flex;
         flex-flow: row wrap;
         gap: var(--grammar-row-gap);
     }
 
-    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"]) .starci-core-choice-row {
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
         position: relative;
         display: flex;
         min-inline-size: 0;
@@ -142,12 +177,13 @@
         gap: var(--grammar-row-gap);
     }
 
-    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"]) > .starci-core-field-skeleton-choice > [data-part="check"] {
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"], [data-shape="logos"]) > .starci-core-field-skeleton-choice > [data-part="check"] {
         display: none;
     }
 
     [data-shape="tiles"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 8.75rem; }
     [data-shape="amounts"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 4.5rem; }
+    [data-shape="logos"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 100%; block-size: 3rem; }
     [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; border-radius: var(--grammar-radius-round); }
 
     /* @grammar-owner: FileDropzone */

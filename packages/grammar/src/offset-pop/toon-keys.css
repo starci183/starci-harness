@@ -614,6 +614,10 @@
         flex-direction: column !important;
         align-items: stretch !important;
     }
+    /* Keys with a logo stand side by side, equal; the letter stays the mark of the chosen one. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options {
+        display: grid !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
@@ -652,6 +656,20 @@
         align-items: center !important;
         gap: 0.75rem !important;
         padding: 0.5rem 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] .starci-core-choice-row .starci-core-choice-content {
+        gap: 0.5rem !important;
+        padding-inline: 0.5rem !important;
+    }
+    /* Three on a phone: the letter and the logo on one line, the name under them. */
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content {
+            flex-flow: row wrap !important;
+            align-content: center !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(3)):not(:has(> :nth-child(4))) .starci-core-choice-content [data-grammar-field-label] {
+            flex-basis: 100% !important;
+        }
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content [data-grammar-field-label] {
         flex: 1 1 auto !important;
@@ -1116,7 +1134,7 @@
         background: var(--surface) !important;
         color: var(--foreground) !important;
         box-shadow: 0 calc(var(--offset-pop-wall-small) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall-small) 0 0 var(--foreground) !important;
-        font-family: var(--font-mono) !important;
+        font-family: inherit !important;
         font-weight: var(--grammar-weight-black) !important;
         overflow-wrap: anywhere !important;
         cursor: pointer !important;
@@ -1235,8 +1253,26 @@
         font-size: var(--grammar-text-xl) !important;
         font-weight: var(--grammar-weight-black) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] [data-component="Button"] {
-        --_wall: var(--success);
+    /*
+     * At the foot of a job (EntryFrame) the button stands on the answers' two edges: a foot is as wide as the form, and a CheckBar grows by its own
+     * inset on both sides and down to the edge of the screen.
+     */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer > .starci-core-stack {
+        max-inline-size: var(--grammar-entry-form-measure) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+        margin-inline: -0.75rem !important;
+        margin-block-end: calc(-1 * var(--grammar-section-gap)) !important;
+    }
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-row-gap)) !important;
+        }
+    }
+    @media (min-width: 64rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-region-gap)) !important;
+        }
     }
 
     @media (forced-colors: active) {

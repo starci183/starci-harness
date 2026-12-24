@@ -1,0 +1,14 @@
+# The choices between components, one file each. An agent comes here from contexts/ui/think.md through its family's index, contexts/grammars/<family>/pick.md.
+# The folder is what the reader does there; `<thing>.<what>.yaml` holds the choice `<thing>.choose.<what>`. The first row whose `when` is true answers it; a row with only `see` is answered there.
+# A file owns the choice between components; the component's types and its page own how to use it. The list of files is the folder, never written here.
+version: 1
+jobs:
+  - { job: choose, reader: "picks a value or gives one: an option, a switch, words, a date, a file" }
+  - { job: go, reader: "moves to another view, page or step" }
+  - { job: act, reader: "makes something happen, confirms it, or works in a layer over the page" }
+  - { job: scan, reader: "looks through many things and opens one" }
+  - { job: read, reader: "reads one thing: a page's head, facts, sections, an article, a lesson" }
+  - { job: state, reader: "learns how things stand: progress, a result, waiting, empty, failed" }
+  - { job: recognise, reader: "tells who or what it is: a person, a product, a kind, a picture" }
+  - { job: measure, reader: "compares amounts, times and places, or sees how parts connect" }
+  - { job: talk, reader: "writes with people or an assistant, or is told a story on a marketing page" }

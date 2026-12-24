@@ -7,19 +7,16 @@ Present structured long-form document units — numbered clauses, captioned non-
 
 ## Choose
 
-Choice `editorial.choose.role`: which editorial primitive carries the document unit. The first row that applies wins.
+Which component: [pick/read/editorial.role](../pick/read/editorial.role.yaml) `editorial.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| clause | a numbered legal clause, policy rule, or narrative article paragraph | `Clause` (`number`, `body`, optional `heading`, `id`, `kind`, `isLoading`) | type: `number` and `body` required (`NoChildren`); lint `no-raw-structural-element` |
-| figure | a captioned figure pairing any Grammar frame, product window, diagram, table, or media with a `<figcaption>` without cropping (bitmaps sized or cropped to an aspect ratio/measure stay `Image`) | `FigureFrame` (`children`, `caption`, optional `label`, `source`, `id`) | type: `caption` required; lint `no-raw-structural-element` |
-| changelog | a dated release-note or changelog record with version, category, summary, and change items | `ChangelogEntry` (`date`, `dateTime`, `title`, optional `headingLevel`, `summary`, `category`, `version`, `items`, `isLoading`) | type: `date`, `dateTime`, and `title` required (`NoChildren`) |
+A bitmap sized or cropped to an aspect ratio or a measure stays `Image`, whose own `caption` makes the figure.
 
 ## Variants
 Each component states document facts (`kind` on `Clause`, `category` and `version` on `ChangelogEntry`, `label` and `source` on `FigureFrame`); none takes look props.
 
 ## Size
 Follows the Common reading measure and type scale (`--grammar-text-md`, `--grammar-text-xs`) with responsive stacking on narrow viewports.
+A clause's number stands inline 8 from its body, clauses row 12 apart; a figure's caption row 12 under its content; a changelog date section 24 from its body, its items inline 8 apart.
 
 ## States
 Ready and `isLoading` skeleton parity (`Clause`, `ChangelogEntry`).

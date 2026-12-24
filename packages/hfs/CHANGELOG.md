@@ -38,6 +38,23 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
 - Changed: `JobsModule` and `QueueModule` take `schema`; the migrations, the worker and the cli are written with the schema hfs.json declares. `starci app add queue|cli` also writes what its files import.
 - Fixed: a back-end cli command that fails exits non-zero. nest-commander swallowed the failure and the process exited 0, so a failed migration or seed read as done; the template logs it once and sets exit code 1, and the check refuses an entry that does not (`BE_CLI_FAILURE_EXIT`).
+- Changed: the Work of an app lives in `.starcistacks/`. `concepts/`, `brand/` and `master-plan.yaml` keep their names, and `prompts/` is `writing/`, which only an app that writes content has. `concepts` and `writing` are reserved names: no environment can take them.
+- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. The message says where each part goes, and the app is edited by hand.
+- Breaking: `starci app stacks migrate` is gone. No command converts an app; its files are edited.
+- `workspace.yaml` is gone: `hfs.json` names the project and its sides.
+- Added: a base of `illustration.yaml` or `media.yaml` may be an art direction, field by field, in place of one `text`. Only `version` and `medium` are a must, and a base with a `text` gives the prompt it gave before. R437 judges a prompt file against the block the fields render to.
+- `starci app brand draw` keeps the brand's margin: `margin: 10` on a base (or on one shot) is measured in the picture after Codex drew it, because a model does not hold one it is told. It writes a `.webp` under 2 MiB beside the original, with the app's own `sharp`.
+- The scaffold no longer writes `brand/index.yaml`: the brand is `brand.md` and the sheets beside it.
+- Added: `starci app brand draw <shot>` joins the brand with `.starcistacks/brand/shots/<shot>.yaml` and prints the prompt. `--execute` has the Codex CLI of this machine draw it, on the sign-in Codex already has, and writes the picture and its `.prompt.yaml` under `statics/` as a draft. It never draws over an approved picture. An app that wants it writes one shot a picture; nothing refuses an app that does not.
+- The brand a new app starts with is an art direction for flat editorial drawing, with a first shot for the 404 page. An app that has a brand keeps it.
+
+## 6.18.78 - 2026-12-23
+
+- `shape.yaml` holds the thinking that comes before the code: `purpose` (what the page is for), per part `component`, `pick` (the choice it was made by) and `not` (what was passed over, and why), and per shape `leads` (what the eye meets first). People read these fields. None is required, and only `pick` is checked: a text or a list of texts.
+- A record may be written before its code: it is `planned` until a file or a picture of it exists. `starci app shape status` says `planned`, `none`, `waiting`, `open`, `needs-owner`, `stale` or `ok`, and `--proposals` lists what reviewers put to the owner.
+- A review compares pictures: the brief hands the reviewer those of the record and of the other records at the same address. It no longer lists the components the code draws with. A round from before a reviewer wrote what it saw counts as `stale` and starts again.
+- The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
+- Pins Grammar 0.64.126 and gallery 0.1.72; the `@dicebear` pins are gone, because Grammar no longer ships it.
 
 ## 6.18.77 - 2026-12-23
 

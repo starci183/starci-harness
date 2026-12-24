@@ -43,6 +43,7 @@ const TornEdge = () => (
 /** The paper both `Ticket` and `FinishScreen` draw: a face and a stub, joined by a perforation or torn apart. Not exported from the family entry. */
 export const TicketPaper = ({ facts, stub, isUsed, isLoading = false, usedLabel }: {
     readonly facts: TicketFacts
+    /** What stands on the stub; `null` draws no stub (it was torn off and kept). */
     readonly stub: ReactNode
     readonly isUsed: boolean
     readonly isLoading?: boolean
@@ -69,10 +70,12 @@ export const TicketPaper = ({ facts, stub, isUsed, isLoading = false, usedLabel 
             )}
             {isUsed && !isLoading ? <TornEdge /> : null}
         </div>
-        <div className="starci-offset-pop-ticket-stub" {...(stub === null ? { "aria-hidden": true } : {})}>
-            {isUsed && !isLoading ? <TornEdge /> : null}
-            {stub}
-        </div>
+        {stub === null ? null : (
+            <div className="starci-offset-pop-ticket-stub">
+                {isUsed && !isLoading ? <TornEdge /> : null}
+                {stub}
+            </div>
+        )}
     </article>
 )
 

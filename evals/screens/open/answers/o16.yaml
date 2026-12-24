@@ -1,0 +1,21 @@
+id: o16
+grammar: offset-pop
+size: page
+reader: A learner in the middle of a lesson, one hand on the phone.
+leads: The sound to listen to, then the four meanings.
+parts:
+  - { id: listen, must: "Play the sentence, again as often as wanted", use: [IconButton, Button] }
+  - { id: meanings, must: "Four answers in sight, one chosen, still changeable before the check", use: [RadioGroup] }
+  - { id: check, must: "Check, then the verdict and the reason, at one place under the thumb", use: [CheckBar] }
+  - { id: how-far, must: "How much of the lesson is left", use: [Progress, Journey, Text] }
+  - { id: leave, must: "A way out", use: [IconButton, TextAction, Button] }
+wrong:
+  - GradedChoice, which judges on the press and leaves nothing to check (fails meanings)
+  - The verdict in a Dialog or a Toast (fails check)
+  - The English sentence written out before the check, so nobody needs to listen (fails listen)
+  - BottomNav on a screen with one job (extra part)
+  - The verdict in the bar, on the answer and in a line of text, with the same words (fails check)
+decide:
+  - Is there one main button on the screen at every moment?
+  - Can a choice be changed before the check?
+  - Is right from wrong told without colour?

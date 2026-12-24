@@ -188,6 +188,8 @@
         --grammar-brand-google-green: #34a853;
         --grammar-brand-google-yellow: #fbbc05;
         --grammar-brand-google-red: #ea4335;
+        /* Claude's own colour (a `logo` named "claude"), the same in light and dark. */
+        --grammar-brand-claude: #d97757;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
         /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them (0.64.55). */
@@ -420,7 +422,7 @@
          * colour and background); four roles, never pixels in an app (Icon `usage`):
          *   control  16: the ONE leading icon beside words, always 14px words (body, label.item, label.field, a button label, a menu or
          *            list entry) one inline step (8) away; every labelled button glyph (sm, md, lg), a field's or chip's, a navigation
-         *            entry's (14px label); an icon-only button is 20 at 40 (--grammar-icon-alone), 16 at 32; every meaning-icon beside 14px words.          --grammar-icon-control
+         *            entry's (14px label); an icon-only button is 20 (--grammar-icon-alone); every meaning-icon beside 14px words.          --grammar-icon-control
          *   row      20 in the 40 round tile (--grammar-radius-round) that leads a list row (IconTile size row).    --grammar-icon-row, --grammar-tile-row-*
          *   head     24 in the 48 round tile (--grammar-radius-round) beside a page title or in an empty state (IconTile size head). A heading (18 to 28)
          *            never carries a leading icon: it takes this tile.                       --grammar-icon-head, --grammar-tile-head-*
@@ -432,7 +434,7 @@
          */
         --grammar-icon-text: 1em;
         --grammar-icon-control: 1rem;
-        /* The glyph of an icon-only 40 button (IconButton md): 20, the one control glyph with no words beside it; a 32 one (sm) is 16. */
+        /* The glyph of an icon-only 40 button (IconButton md): 20, the one control glyph with no words beside it; the deprecated `sm` draws as `md`. */
         --grammar-icon-alone: 1.25rem;
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;

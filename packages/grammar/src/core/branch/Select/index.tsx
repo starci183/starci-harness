@@ -22,6 +22,7 @@ import {
     type FieldControlProps,
     type FieldSizeProps,
 } from "../../leaf/Field/index.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import type { NoChildren } from "../../tier.js"
@@ -36,8 +37,17 @@ export type ListOption = {
     readonly isDisabled?: boolean
 }
 
+/** One choice of a `Select`: a `ListOption` that may carry a logo. */
+export type SelectOption = ListOption & {
+    /**
+     * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
+     * Decorative: the label says the name.
+     */
+    readonly logo?: LogoSource
+}
+
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
-    readonly options: ReadonlyArray<ListOption>
+    readonly options: ReadonlyArray<SelectOption>
     /** The words in the trigger while nothing is chosen, in the app's language. Omitted: the trigger shows no words (never the vendor's English "Select an item"). */
     readonly placeholder?: string
     /**
@@ -72,7 +82,7 @@ const toValue = (key: Key | null): string | null => (key === null ? null : Strin
  * Renders the options as HeroUI list-box items: a `Label`, a `Description` under it when the option has one (both in one column,
  * the only Grammar element, which lays out and paints nothing), then the vendor item indicator.
  */
-export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListOption> }) => {
+export const ListOptions = ({ options }: { readonly options: ReadonlyArray<SelectOption> }) => {
     const presentation = useCollectionItemPresentation()
     return (
     <>
@@ -86,6 +96,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListO
                 className="starci-core-list-option"
                 data-grammar-option="true"
             >
+                {option.logo === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
                 {option.description == null ? <HeroLabel>{option.label}</HeroLabel> : (
                     <div data-grammar-option-copy="true">
                         <HeroLabel>{option.label}</HeroLabel>

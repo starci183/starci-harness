@@ -1,0 +1,19 @@
+id: o20
+grammar: offset-pop
+size: page
+reader: A learner who has just finished and may stop for the day.
+leads: What was finished.
+parts:
+  - { id: done, must: "Say which lesson is finished, once", use: [FinishScreen] }
+  - { id: reward, must: "One small reward tied to the lesson", use: [FinishScreen, StickerAlbum] }
+  - { id: go-on, must: "The way on, pressable at once", use: [FinishScreen, Button] }
+  - { id: stop, must: "The way out for today, quieter", use: [FinishScreen, Button, TextAction] }
+wrong:
+  - Dialog or Toast over the lesson (fails done)
+  - A grid of figures (time, accuracy, points) nobody asked for (extra part)
+  - Praise in the title, under it and on the sticker (fails done)
+  - Buttons that wait for the animation to end (fails go-on)
+  - BottomNav (extra part)
+decide:
+  - Is there one sentence of praise?
+  - Is one of the two ways clearly the main one?

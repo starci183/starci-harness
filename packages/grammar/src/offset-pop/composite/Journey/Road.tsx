@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef } from "react"
-import { stepStateFor, type StepperStep, type StepperStepState } from "../../../core/composite/Stepper/index.js"
+import { type StepperStep, type StepperStepState } from "../../../core/composite/Stepper/index.js"
+import { stepStateFor } from "../../../core/composite/Stepper/stepState.js"
 import { Skeleton } from "../../../core/leaf/Skeleton/index.js"
 import { VisuallyHidden } from "../../../core/leaf/VisuallyHidden/index.js"
 import { moveFocusBetweenPeers } from "../../../core/navigationKeys.js"

@@ -9,13 +9,13 @@ import {
   StepPort,
   StepWire,
   WireLegend,
-  stepCardFrame,
   stepCardHeight,
   type GraphCamera,
   type GraphHeight,
   type PlacedGraphEdge,
   type PlacedGraphNode,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { stepCardFrame } from "../core/ext/graph/stepCardLook.js"
 import '../core/ext/graph/styles.css';
 import { TablerPencil, TablerTrash } from '../core/leaf/Icon/tabler.js';
 

@@ -10,7 +10,7 @@
    closed set), or another pattern?
 10. **Final colours.** Are the grammar's colours final, so no package change, lane or law moves a colour on its own, and a
    law that only a colour change can satisfy is exempt from the run until it is retired or the colour to move is named? Or may a law move a colour?
-11. **Soft-treatment text contrast.** `DNA-COMMON-TREATMENT-TEXT-CONTRAST` fails on colour alone (a text on a soft card
+11. **Soft-treatment text contrast.** The soft treatment fails on colour alone (a text on a soft card
    in core at 4.43:1 against 4.5:1, a text in offset-pop at 1:1) and runs as a known gap. Retire the law, or name the
    colours of the soft treatment to move?
 13. **Branch protection on the app check.** Should an app's `main` branch protection require the CI check run, or do

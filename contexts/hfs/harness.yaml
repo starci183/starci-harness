@@ -605,6 +605,11 @@ slots:
     presence: optional
     holds: every piece of knowledge an agent loads (harness, hfs, code, ui, grammars, vendor, stack, project), product-agnostic
     rule: CONTRIB-4
+  - id: contexts.model-page-pictures
+    path: "contexts/grammars/*/pages/*.webp"
+    presence: optional
+    holds: the pictures of a family's whole model pages, linked from its layout page; teaching material, never proof of a Grammar change
+    rule: contexts/ui/proof.md GRAMMAR-NO-TESTS
   - id: misc.know-how
     path: "misc/*.md"
     presence: optional
@@ -681,6 +686,19 @@ slots:
       - policy/security.yaml
     holds: gate tiers, profiles, overlays, banned markers, the secret scan, the canon packages per stack and the business identifiers the tree never holds
     rule: CONTRIB-9; CONTRIB-11
+
+  # --- the exams of the harness: evals/
+  - id: evals.sets
+    path:
+      - "evals/pick/{README.md,*.yaml}"
+      - "evals/screens/README.md"
+      - "evals/screens/{open,held}/questions.yaml"
+      - "evals/screens/{open,held}/answers/*.yaml"
+      - "evals/screens/eyes/*.yaml"
+      - "evals/screens/eyes/pictures/*.png"
+    presence: optional
+    holds: requests, accepted answers and pictures that measure whether an agent who reads contexts/ picks the right shape; no package ships them and no rule quotes them
+    rule: evals/screens/README.md
 
   # --- the one CLI: cli/
   - id: cli.package

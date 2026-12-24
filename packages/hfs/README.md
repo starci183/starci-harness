@@ -1,6 +1,6 @@
 # @starci/hfs
 
-The HFS command line of a StarCi app: the one repository of a product, `<app>/` with its root (the `app.*` slots: the one `package.json`, lockfile and `node_modules`, the `hfs.json` declaration of kind `app`, CI, hooks, the `app.starciwork` work area) and its two sides `be/` and `fe/` (slot `app.sides`). It is installed from the npm registry as the exact dependency of the CLI that runs it in-process, `starci-harness` (see [`packages/README.md`](../README.md)), which passes `main` its own version as `harness`,
+The HFS command line of a StarCi app: the one repository of a product, `<app>/` with its root (the `app.*` slots: the one `package.json`, lockfile and `node_modules`, the `hfs.json` declaration of kind `app`, CI, hooks, the `.starcistacks/` stacks and Work) and its two sides `be/` and `fe/` (slot `app.sides`). It is installed from the npm registry as the exact dependency of the CLI that runs it in-process, `starci-harness` (see [`packages/README.md`](../README.md)), which passes `main` its own version as `harness`,
 and it is self-contained: `runtime/` carries the slot manifest, the canon pins, the Vietnamese why
 catalog slice, the loader and the architecture machine with every file it imports, so it runs where there is no runtime
 checkout. The machine loads `typescript` from the app it checks (never its own copy), so run `npm ci` first.
@@ -25,6 +25,7 @@ starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [-
 starci app desktop init --name <product> --identifier <reverse.dns> --origin https://<host> [--app <fe app>] [--scheme <s>]... [--allowed-origin <origin>]... [--target <os>]... [--repo <owner/name> --updater-pubkey <key>] [--cwd <dir>]
 starci app desktop doctor [--json] | build [--target <os>] [--debug] [--bundles <a,b>] | dev | keygen --out <file outside the repo>
 starci app slot <path> [--cwd <dir>] [--json]
+starci app brand draw <shot> [--execute] [--redraw] [--json] [--cwd <dir>]
 starci app emit [--cwd <dir>]
 starci app db drift [--db-url-env <NAME>] [--json] [--cwd <dir>]
 starci app data status --env <env> [--set <id>] [--json]
@@ -103,13 +104,12 @@ the `db` service of its stack), its Passport identity and its S3 storage; a fail
 partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` drives that database (default `DATABASE_URL`).
 `starci app db size` prints the bytes of every declared database as json; `db dump --passphrase-env <NAME>` writes one encrypted file that passphrase opens, and `db restore <file> --passphrase-env <NAME> [--replace] [--execute]` puts it back into the same databases, one transaction each (all three run from the migrate image: contexts/project/edition.md "An installer backs up, measures and restores through the migrate image").
 
-The `app.starciwork` slot is optional when the app has no brand records and no concepts. When present, it holds only `.gitignore`,
-optional `workspace.yaml` metadata, the Master Plan `master-plan.yaml` (R449), `brand/**` (the existing brand record, drawing records, references and assets) and the concepts:
-`concepts/README.md` and `concepts/<topic>.md`, and the records `concepts/index.yaml` and `concepts/<name>/index.yaml` of an app that still keeps them (R212).
-Workspace metadata supplies the project id and repo roles for app-root detection and front-end role mapping. Readers
-read workspace metadata normally and skip the shell. The scaffold writes `.gitignore` and `workspace.yaml` and retains
-`brand/` only when present. `app.starciwork` admits no per-feature Work documents (`features/`) and no feature
-catalog (a root `index.yaml`).
+The product's Work lives in `.starcistacks/`, beside the stacks: the Master Plan `master-plan.yaml` (R449), `brand/**` (slot `app.starcistacks.brand`),
+`concepts/` (slot `app.starcistacks.concepts`: `README.md`, `<topic>.md`, and the records `index.yaml` and `<name>/index.yaml` of an app that still keeps
+them) and, in an app that writes content, `writing/**/*.md` (slot `app.starcistacks.writing`). The three folder names are reserved, so no environment takes
+one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
+An app that still has the retired Work folder beside `.starcistacks/` gets one error that says where each part goes; the app is edited by hand, and no
+command converts it.
 
 The verbs are deliberately narrow:
 
@@ -220,7 +220,7 @@ A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-wo
 readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
 be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs.
 
-The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
+The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. A base is `{ version, text }`, or an art direction field by field (`version`, `medium`, `line`, `colour`, `texture`, `light`, `shape`, `characters`, `references`, `negative`). `starci brand draw <shot>` (the `brand` verb here) joins a base with `shots/<shot>.yaml` and prints the prompt; `--execute` has the Codex CLI of the machine draw it and writes the picture and its prompt file under `statics/` (`contexts/project/brand.md` PROJECT-BRAND-6). R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its block; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 
 ## Creating a service
 
@@ -242,7 +242,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_SLOT_AMBIGUOUS` | error | two slots own the path equally (a manifest gap) |
 | `HFS_TRACKED_MUST_BE_IGNORED` | error | a tracked path in an `ignored` slot (build output, generated) |
 | `HFS_FORBIDDEN_PRESENT` | error | a tracked path in a forbidden / `external` slot |
-| `HFS_STARCIWORK_FORBIDDEN` | error | content outside the `app.starciwork` boundary: ".starciwork holds only workspace.yaml, brand/ and the concept records concepts/index.yaml and concepts/<name>/index.yaml (plus .gitignore)" (R212) |
+| `HFS_STARCIWORK_FORBIDDEN` | error | the retired Work folder is still in the repository, tracked or on disk: one finding, which says where each part goes (R212, `path-findings`) |
 | `HFS_SLOT_REQUIRED_MISSING` | error | a file or directory a required slot, app or instance must contain |
 | `HFS_MIN_INSTANCES` | error | fewer instances of a slot than `minInstances` |
 | `HFS_CANON_PIN_DRIFT` | error | a dependency not at the exact version of `knowledge/hfs/canon-pins.yaml`, or `starci-harness` not at the version of the CLI that runs the check (`runtime/scripts/hfs/canon-pins.mts`) |
@@ -254,8 +254,8 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_GHOST_TREE` | error | an empty directory beside a sibling whose name is within two edits of its own (`business` / `bussiness`) |
 | `HFS_UNTRACKED_ROOT_ENTRY` | error | an entry git neither tracks nor ignores (`git ls-files -o --exclude-standard`), outside an `ignored` slot |
 | `HFS_PLAINTEXT_SECRET` | error | a tracked plaintext secret: an env, key or credentials file, a value the push scan refuses (never printed), or an `.enc` that is no sops envelope (R06) |
-| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; the one-level layout: `STACKS_LEGACY_LAYOUT`, which names `starci app stacks migrate`), a local Sonar not owned by the host, a service still rooted at `.stacks` (R10) |
-| `STACKS_LEGACY_LAYOUT` | error | the one-level layout: a folder directly under `.starcistacks/<env>/` that holds `infra`, `runtime`, `secrets`, `seeds`, `README.md` or `environment.json`, or an `environments` key that is no unit id `<env>/<stack>`; nothing reads it, and the message names `starci app stacks migrate` (PROJECT-STACKS-1) |
+| `HFS_STACKS_SHAPE` | error | a `.starcistacks` path outside the standard shape `<env>/<stack>/...` (a sealed file outside `<env>/<stack>/secrets/`, `runtime/files/`, root `DESIGN.md` or `k8s/`; a folder directly under an environment that is no stack; the one-level layout: `STACKS_LEGACY_LAYOUT`), a local Sonar not owned by the host, a service still rooted at `.stacks` (R10) |
+| `STACKS_LEGACY_LAYOUT` | error | the one-level layout: a folder directly under `.starcistacks/<env>/` that holds `infra`, `runtime`, `secrets`, `seeds`, `README.md` or `environment.json`, or an `environments` key that is no unit id `<env>/<stack>`; nothing reads it, and the message says where the folder belongs (PROJECT-STACKS-1) |
 | `HFS_CI_MISSING_CANON` | error | `ci.yml` without a `run:` step of `starci app check --gate lint` (`npm run lint`, or `npx --no-install starci app check --gate lint`, the app's pinned copy) (R13) |
 | `HFS_DEP_VERSION_SKEW` | error | a dependency at two specs across the root and workspace `package.json` files, a dependency declared at another version than the root `overrides` pin, or a nested copy of a declared dependency in `package-lock.json` (R14) |
 | `HFS_CONTRACT_SNAPSHOT_DRIFT` | error | a back-end api app serving GraphQL without `be/contracts/<app>/schema.graphql` (R23); the front end reads that snapshot in place, so there is no copy to drift |
@@ -272,9 +272,9 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `BE_BOOT_ENTRY_UNJUDGED` | warning | the declared boot entry failed before its wiring was judged (an import that throws, a config parser the stub `boot.env` does not satisfy): it says nothing of the wiring, and names the cause (R448) |
 | `HFS_PROJECT_CHECK_FAILED` | error | a project check ext/manifest.json `checks` declares exited other than 0, or its file is missing; the `checks` step of `starci app check` names its exit and last lines (R402) |
 | `HFS_LINT_SUPPRESSION_FILE` | error | an `eslint.suppressions*` file, a `lint:suppressions` script, an eslint suppress flag or a suppressions config (R104) |
-| `HFS_CONCEPT_UNCATALOGUED` | error (report-only in `--env local`) | a tracked `.starciwork/concepts/<topic>.md` no row of the catalog `.starciwork/concepts/README.md` links, or a catalog row linking a concept that is not tracked (R433, PROJECT-WORK-7, `rules/concepts-conventions`) |
-| `HFS_MASTER_PLAN_INVALID` | error | `.starciwork/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (R449, PROJECT-MASTER-PLAN-1, `rules/master-plan`) |
-| `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starciwork/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (R449) |
+| `HFS_CONCEPT_UNCATALOGUED` | error (report-only in `--env local`) | a tracked `.starcistacks/concepts/<topic>.md` no row of the catalog `.starcistacks/concepts/README.md` links, or a catalog row linking a concept that is not tracked (R433, PROJECT-WORK-7, `rules/concepts-conventions`) |
+| `HFS_MASTER_PLAN_INVALID` | error | `.starcistacks/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (R449, PROJECT-MASTER-PLAN-1, `rules/master-plan`) |
+| `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starcistacks/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (R449) |
 | `HFS_CUTOVER_DECLARATION_INVALID` | error | an `environments.<env>/<stack>.cutover` block of `.starcistacks/application-stacks.yaml` that is not `{ state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> or <member>/<KEY>] }`; an unsound block tolerates nothing and still refuses every deploy (R450, PROJECT-STACKS-20, `check-cutover`) |
 | `HFS_CUTOVER_EXPIRED` | error | a pending cutover whose `until` has passed; judged on every run outside the cache, and an expired declaration tolerates nothing (R450) |
 | `STACKS_SEALED_MEMBER_MISSING` | error (report-only for a unit pending its cutover) | a sealed member the declaration names (`secrets[].where`, a `deploy.secrets` member) that the unit has not sealed, or a declared key its member does not hold yet (R450, PROJECT-STACKS-20) |
@@ -309,8 +309,8 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_APP_GALLERY_SHAPE_INVALID` | error | a `gallery/shapes/<kind>s/<Name>/shape.yaml` is not YAML or not its form, two of its shapes have the same `parts`, a shape is a loading or a failed read, or its `source`, `with` or `screen` does not exist (R395, PROJECT-GALLERY-11) |
 | `HFS_APP_GALLERY_SHAPE_MISSING` | error (a warning in `--env local`) | an app with `gallery/shapes/` has a folder of `components/blocks` that no block record names in `source` or `with` (R395, PROJECT-GALLERY-11) |
 | `UI_REVIEW_DUE` | info (only in `--env local`, never failing) | a changed block, page, layout or overlay (its `source`, a `with` or its `shape.yaml`) whose review is missing, waiting, open, or judged another picture (PROJECT-GALLERY-12; `starci shape review`) |
-| `HFS_BRAND_INVALID` | error | `.starcistacks/brand/illustration.yaml` (the brand sheet the AI images are prompted from) is not YAML or its `basePrompt` is not `{ version: <integer from 1>, text: <non-empty> }`, or `.starcistacks/brand/media.yaml` is not `bases: { <kebab-case name>: { version, text } }` (R437, PROJECT-BRAND-2) |
-| `HFS_BRAND_PROMPT_INVALID` | error (a warning in `--env local`) | a `statics/**/*.prompt.yaml` exists and the app has neither `.starcistacks/brand/illustration.yaml` nor `media.yaml` to prompt from (`starci app scaffold` writes the starter folder once); records no `basePrompt.version`, or one other than the current version of the base it names (the image is prompted and generated again); is not YAML, has no `subject`, or its `prompt` does not start with the current text of the base it names; or names a `basePrompt.name` (default `illustration`) that neither `illustration.yaml` nor `.starcistacks/brand/media.yaml` defines; the message says which (R437, PROJECT-BRAND-1, PROJECT-BRAND-2) |
+| `HFS_BRAND_INVALID` | error | `.starcistacks/brand/illustration.yaml` (the brand sheet the AI images are prompted from) is not YAML or its `basePrompt` is neither `{ version: <integer from 1>, text: <non-empty> }` nor an art direction (`version`, `medium` and the fields beside it), or `.starcistacks/brand/media.yaml` is not `bases: { <kebab-case name>: <such a base> }` (R437, PROJECT-BRAND-2) |
+| `HFS_BRAND_PROMPT_INVALID` | error (a warning in `--env local`) | a `statics/**/*.prompt.yaml` exists and the app has neither `.starcistacks/brand/illustration.yaml` nor `media.yaml` to prompt from (`starci app scaffold` writes the starter folder once); records no `basePrompt.version`, or one other than the current version of the base it names (the picture is drawn again); is not YAML, has no `subject`, or its `prompt` does not start with the current text of the base it names; or names a `basePrompt.name` (default `illustration`) that neither `illustration.yaml` nor `.starcistacks/brand/media.yaml` defines; the message says which (R437, PROJECT-BRAND-1, PROJECT-BRAND-2) |
 | `FE_FONT_LOAD` | error | the front end's source names Google Fonts' servers; a `next/font/google` call leaves `vietnamese` out of its literal `subsets` in an app that has Vietnamese; or a page's Content-Security-Policy allows no font of its own origin while the app uses `next/font` (R464, PROJECT-BRAND-5) |
 | `FE_WIRE_GENERATED` | error | a contract copy with no `codegen` script wired before `build` and `typecheck`, or generated types older than the copy (R52) |
 | `FE_I18N_PLACEMENT` | error | no `next-intl`, no `src/proxy.ts`, a `middleware.ts`, a route file outside `[locale]`, no `vi.json` catalog (R59) |
@@ -378,8 +378,6 @@ A project adds its own laws in its `ext/` folder at the app root (the harness's 
 Exit codes: 0 clean, 1 an error finding, 2 a tool could not run or a refusal (not a Git work tree, bad flag). `starci app check` writes only `.starcistacks/cache/` (and `--out`'s file; `--fix` lets ESLint and stylelint fix in place).
 
 ## Secrets
-
-`starci app stacks migrate` moves an app from the one-level layout to `.starcistacks/<env>/<stack>/` (environment dev, staging or prod; PROJECT-STACKS-1). It is a dry run until `--execute`: `--map <old>=<env>/<stack>` (repeatable) says where each old environment goes, `--placeholder <stack>` makes `.gitkeep` placeholders for stacks not built yet. `--execute` moves with `git mv`, rewrites `application-stacks.yaml` (`stacks:` and the unit keys), the `.sops.yaml` path rules and every reference to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub Environment secrets each renamed environment must get again (a GitHub Environment is `<env>-<stack>`, and renaming one drops its secrets).
 
 `starci app secret` keeps an app's sealed members (the standard is the harness's PROJECT-STACKS-5): one per provider,
 `.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml`, sops YAML whose values keep every byte (`runtime/scripts/lib/sealed-member.mts` names it). `set --env <env>/<stack> <provider> <KEY> [KEY ...]`

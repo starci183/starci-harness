@@ -1,0 +1,31 @@
+answers: message-bubble.choose.part
+rows:
+  - row: writing
+    use: SpeechBubble
+    how: "`voice=\"think\"` with `typingLabel`; it holds no words"
+    why: the shape of the bubble says who speaks and how
+    story: offset-pop-speechbubble--voices
+    check: "type: `think` takes `typingLabel` and no `text`"
+  - row: delivery
+    use: SpeechBubble
+    how: "its `status`, the data of a `MessageStatus`: `kind` receipt or transport, `state`, `label`"
+    not: { Text: "a muted line looks the same for sent and for failed" }
+    story: offset-pop-speechbubble--run-and-reactions
+    check: "type: each `kind` takes its own states"
+  - row: commands
+    use: SpeechBubble
+    how: "`reactions` and `onReact` draw one sticker on the corner; an answer to it opens with a `ReplyStrip`. It has no menu of copy, pin and recall"
+    not: { Button: "keys under every message drown the talk" }
+    story: offset-pop-speechbubble--run-and-reactions
+  - row: card
+    use: Narration
+    how: "the first sentence in a `SpeechBubble`, the facts under its `SpeakerTag`"
+    not: { SurfaceCard: "nobody in the chat has said it" }
+    story: offset-pop-narration--long-answer
+    check: "type: `MessageBubble` is `NotInOffsetPop`"
+  - row: words
+    use: SpeechBubble
+    how: "a `SpeakerTag` under each run; a long or structured answer goes on as `Narration` (speech.choose.form)"
+    not: { Narration: "a short line without its bubble has no voice" }
+    story: offset-pop-replytray--chat
+    check: "type: `MessageBubble` is `NotInOffsetPop`"

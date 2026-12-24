@@ -1,0 +1,20 @@
+id: h01
+grammar: core
+size: page
+reader: An agent who works in this one screen all day.
+leads: The open conversation and the place to answer.
+parts:
+  - { id: frame, must: "Three panes side by side, each scrolls alone; one at a time on a phone", use: [PaneGrid, ResizableSplitPane] }
+  - { id: list, must: "Conversations, the open one marked, those waiting told apart", use: [Section, ListBox] }
+  - { id: thread, must: "The messages, newest at the foot", use: [ChatFrame, MessageBubble] }
+  - { id: compose, must: "Write and send, always in reach", use: [Textarea] }
+  - { id: facts, must: "Who the customer is, as pairs", use: [DescriptionList] }
+  - { id: channel, must: "The channel by its logo", use: [BrandMark, Avatar] }
+wrong:
+  - Three cards with gaps in place of panes (fails frame)
+  - The customer's name in the list, the head of the thread and the facts, each time with phone and channel (fails facts)
+  - Three panes squeezed onto 390 (fails frame)
+  - Facts in a DataTable (fails facts)
+decide:
+  - Does the record say what a phone shows first and how the reader goes back?
+  - Does the field to write in stay when the thread scrolls?

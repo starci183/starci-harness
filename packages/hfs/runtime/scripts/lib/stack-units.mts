@@ -4,7 +4,7 @@
 // below .starcistacks/ (`.starcistacks/<env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}`). Every reader that names "an
 // environment" of the declaration names a unit id; the names that cannot carry a slash (a GitHub Environment, a CI job, a Docker stack, a
 // variable suffix) use its slug `<env>-<stack>`. The one-level layout of before (`.starcistacks/<env>/`, `environments.<env>` with any name) is
-// refused everywhere with STACKS_LEGACY_LAYOUT, which names the migration verb; nothing reads it.
+// refused everywhere with STACKS_LEGACY_LAYOUT, which says how the app is edited; nothing reads it.
 // This file imports nothing of the kernel, so the published @starci/hfs bundle carries it.
 
 /** The environments, in promotion order: what a unit's first segment may be. */
@@ -22,8 +22,6 @@ export const UNIT_ENTRIES: ReadonlySet<string> = Object.freeze(new Set(['infra',
 export const UNIT_SOURCE = String.raw`(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)(?:/|$))[a-z][a-z0-9-]*`;
 /** A unit id, anchored: `<env>/<stack>`. */
 export const UNIT_ID = new RegExp(`^${UNIT_SOURCE}$`, 'u');
-/** The verb that moves an app from the one-level layout to `<env>/<stack>`. */
-export const MIGRATE_VERB = 'starci app stacks migrate';
 /** The refusal code of the one-level layout. */
 export const LEGACY_LAYOUT = 'STACKS_LEGACY_LAYOUT';
 
@@ -46,10 +44,10 @@ export const levelOf = (id: unknown): EnvironmentLevel | null => parseUnit(id)?.
 /** The slug of a unit for names that carry no slash: `<env>-<stack>` (its GitHub Environment, its CI job suffix, its Docker stack suffix). */
 export const unitSlug = (id: string): string => id.replace('/', '-');
 
-/** The message of the one-level layout, naming what was found and the verb that moves it. */
+/** The message of the one-level layout, naming what was found and where it belongs. */
 export const legacyLayoutMessage = (what: string): string =>
   `${what} is the one-level layout (.starcistacks/<env>/); an app's stacks live at .starcistacks/<env>/<stack>/ with <env> one of ${ENVIRONMENT_LEVELS.join(', ')}, `
-  + `declared as environments.<env>/<stack>: run \`${MIGRATE_VERB}\` (dry run first, then --execute)`;
+  + `declared as environments.<env>/<stack>: move the folder, correct its key and every reference by hand (contexts/project/stacks.md PROJECT-STACKS-1)`;
 
 /** A refusal of the one-level layout: an Error with `code` STACKS_LEGACY_LAYOUT. */
 export const legacyLayoutError = (what: string): Error & { code: string } => Object.assign(new Error(`${LEGACY_LAYOUT}: ${legacyLayoutMessage(what)}`), { code: LEGACY_LAYOUT });

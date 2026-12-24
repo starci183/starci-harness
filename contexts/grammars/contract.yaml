@@ -44,7 +44,7 @@ tokens:
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
   motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size, --grammar-loop-bento-track, --grammar-bento-track-view]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
-  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); theme hooks such as --starci-core-quote-edge and --starci-core-surface-label-padding also tune geometry, and --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
+  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); an app has no other geometry hook
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
            --grammar-radius-overlay, --grammar-radius-chip]   # the six corner roles of Common's ramps.css; every component corner is one of them
   elevation: [shadow-surface]
@@ -57,7 +57,7 @@ tokens:
               --grammar-control-padding-inline-sm, --grammar-control-padding-inline-md, --grammar-control-padding-inline-lg,
               --grammar-control-padding-glyph-sm, --grammar-control-padding-glyph-md, --grammar-control-padding-glyph-lg]
     controlHeight: [--grammar-control-height-sm, --grammar-control-height-md, --grammar-control-height-lg]
-    target: [--grammar-target-coarse, --grammar-target-fine]
+    target: [--starci-core-control-min-size, --grammar-touch-size]   # 40 and 44, the room of a part drawn smaller
 
 dna:
   required:
@@ -81,13 +81,13 @@ buttonVariant:
   variants: [primary, border, danger, link]
   default: border
   vendor: { primary: primary, border: outline, danger: danger, link: ghost }   # ../vendor/parity.yaml roles.button
-  tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a fourth look
+  tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a look of its own
   hostContext: "GroundContext (A10-02): Toast, Alert, CardKeyboard and header bars (TopBar, EntryFrame, SiteHeader) provide GroundContext; Button and IconButton stamp their own data-grammar-host-ground / data-grammar-in-key attributes and own all look rules in their own CSS section (0 cross-component overrides, no look props)"
 
 sizes:
   owner: common
   steps:
-    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (DNA-COMMON-ONE-CONTROL-SIZE, owner 2026-12-02)
+    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size, owner 2026-12-02)
     lg: a landing hero call to action only
   increments: equal                               # reference 40 / 48 px, held at every breakpoint; no step below 40
   control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
@@ -95,7 +95,7 @@ sizes:
   labels: badges, status dots and glyphs keep their own smaller scales
   target:                                         # drawn height and hit area are separate facts
     floors: [coarse, fine]                        # values: ../ui/proof/thresholds.yaml target.coarse, target.fine
-    rule: every pressable part extends its hit area to the floor without redrawing its box
+    rule: a control is pressed where it is drawn, at 40; only a part drawn smaller takes a minimum size or an invisible area (tokens.ownedByCommon.target), never a taller look
 
 lint:
   required: true                                  # a grammar with no factory fails closed
@@ -103,7 +103,7 @@ lint:
   factory: "<id>GrammarConfig"
   extends: "@starci/eslint-grammar-common"        # Common API checks every grammar inherits
 
-doc: contexts/grammars/<id>.md                   # how the grammar fills each role below
+doc: contexts/grammars/<id>/README.md                # how the grammar fills each role below
 
 roles:
   - id: card
@@ -155,11 +155,11 @@ roles:
     slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "ShareTargets: label, targets (id, label, logo or source, href or onPress; equal cells, the mark on the neutral round tile over its name, the whole cell the press target)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
       variant: { values: [primary, border, danger], default: border, chosenBy: app from button.choose.variant }
-      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }
+      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead) }
       width: { values: [content, fill], chosenBy: app }
       kind: { values: [command (onPress), destination (href)], chosenBy: app }
     buttonVariant: buttonVariant
-    sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md }, bar: control }
+    sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md } }
     states: [rest, hover, pressed, focus-visible, disabled, pending, skeleton]
     grammarMayChange: [paint per variant through tokens, press motion]
     dna: [DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-OFFSET-POP-INK-ON-PINK]
@@ -182,9 +182,9 @@ roles:
     ui: ui/components/select.md
     renderers: [RadioGroup]
     vendorParity: [radio-group]
-    slots: ["options: value, label, description, detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
+    slots: ["options: value, label, description, logo (a core logo by name, any other of the registry by its constant, decorative beside the label), detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
     variants:
-      shape: { values: [plain, rows, segments, tiles, swatches, amounts], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, two or three short labels); appearance plain or rows may force a text shape" }
+      shape: { values: [plain, rows, segments, tiles, swatches, amounts, logos], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, a logo, two or three short labels); appearance plain or rows may force a text shape" }
     sizes: none
     states: [rest, chosen, focus-visible, disabled, locked with reason, invalid, isLoading]
     grammarMayChange: [card, tile, swatch and segment paint]
@@ -214,7 +214,7 @@ roles:
     dna: []
 
   - id: specimen-card
-    ui: ui/components/specimen-card.md
+    ui: ui/components/color-swatch.md
     renderers: [SpecimenCard]
     vendorParity: []
     slots: ["kind='artwork': artwork (named ReactNode slot), label, artworkInk ('dark' | 'light' | 'accent'), caption", "kind='type': glyph, sample, marks, label"]
@@ -227,7 +227,7 @@ roles:
     dna: []
 
   - id: placeholder-slot
-    ui: ui/components/placeholder-slot.md
+    ui: ui/components/color-swatch.md
     renderers: [PlaceholderSlot]
     vendorParity: []
     slots: ["kind='mark': label, optional tag", "kind='card': required tag, eyebrow, meta, headline, summary, footnote"]
@@ -257,6 +257,7 @@ roles:
     variants:
       kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
+      width: { values: [content, fill], chosenBy: "Grammar: a tab track fills its row under 48rem, its tabs in equal shares never narrower than their words; it hugs its labels on a wide screen, beside an `end`, and in the TopBar subnavigation" }
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
     grammarMayChange: [track, indicator and label paint; current label reads accent text]
@@ -310,7 +311,7 @@ roles:
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
       reorder: { values: [none, TagGroup onReorder], chosenBy: app }
       add: { values: [none, "TagGroup onAdd + addLabel"], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed trailing pill with the plus and command at the end of TagGroup" }
-    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm }, tagGroupAdd: { steps: [md], default: md } }
+    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md, lg], default: md }, tagGroupAdd: { steps: [md], default: md } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
     dna: [DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-TONE-CUSTOM-COMPLETE]
@@ -345,7 +346,7 @@ roles:
     ui: ui/components/select.md
     renderers: [Select, ComboBox, DatePicker, DateRangePicker]
     vendorParity: [select, combo-box, list-box, date-picker, date-range-picker]
-    slots: [label, description, errorMessage, "options: label, description, leading", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
+    slots: [label, description, errorMessage, "options: label, description, leading", "Select options: logo (a core logo by name, any other of the registry by its constant, decorative, drawn before the label in the list and in the trigger)", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
     variants:
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }
@@ -553,7 +554,7 @@ roles:
       kind: { values: [person, agent], chosenBy: app from the fact, meaning: "names the avatar for assistive technology; the avatar draws no badge, the AI Chip follows the NAME (AgentName)" }
       item: { values: [person, mark], chosenBy: app from what the item is (a member, a provider or a channel) }
       groupLayout: { values: [row, grid], chosenBy: app }
-    sizes: { steps: [sm, md, lg], default: md, bar: control }
+    sizes: { steps: [sm, md, lg], default: md }
     states: [image, initials fallback, mark, "ringed (tone danger)", "channel badge", "group cluster", "group photo", skeleton]
     grammarMayChange: [ring, fallback paint]
     dna: [DNA-COMMON-AVATAR-ROW-GROUP]
@@ -569,10 +570,10 @@ roles:
       scroll: [true, false]
       collapse: [drawer]
       inset: { values: [content, flush], chosenBy: app from pane-grid.choose.page }
-      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat, DNA-COMMON-CHAT-FRAME; the pane takes no footer, head, surface or inset)" }
+      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat; the pane takes no footer, head, surface or inset)" }
       section: { values: [grow, scroll, align, bleed, gap, as], chosenBy: app from pane-grid.choose.band }
       headingLevel: { values: [1, 2], chosenBy: app from the fact that the pane holds the page's subject }
-      track: [auto, fill, fill-2, fill-3, compact, standard, wide]
+      track: [auto, fill, fill-2, fill-3, compact, standard, wide, list]
       breakpoint: [base, medium, wide]
     sizes: { fills: "its host's block and inline size" }
     states: [drawer-open, head-loading]
@@ -761,7 +762,7 @@ roles:
     dna: [DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS]
 
   - id: editor-menus
-    ui: ui/components/editor-menus.md
+    ui: ui/components/menu.md
     renderers: [CaretMenu, SelectionToolbar]
     vendorParity: []                              # no HeroUI part: floating editor overlays composing ListBox, IconButton and Input
     slots: ["CaretMenu: label, isOpen, items (CaretMenuItem), activeId, onSelect, onDismiss, anchor (EditorAnchorRect), isLoading, emptyContent", "SelectionToolbar: label, isOpen, actions (SelectionToolbarAction), inlinePrompt (SelectionToolbarPrompt), anchor (EditorAnchorRect), onDismiss"]
@@ -929,7 +930,7 @@ roles:
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: checklist
-    ui: ui/situations.md
+    ui: ui/components/list-table.md
     renderers: [CheckList]
     vendorParity: [skeleton]
     slots: ["label (aria-label), items ({ id, label, description?, kind?, tone?, icon? }: icon, on an included item only, is the point's own glyph drawn on the toned disc in place of the check, the icon bullet list of A21), tone, isLoading"]
@@ -942,7 +943,7 @@ roles:
     dna: [DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC]
 
   - id: resizable-split-pane
-    ui: ui/components/layout.md
+    ui: ui/components/pane-grid.md
     renderers: [ResizableSplitPane]
     vendorParity: []
     slots: ["children: primary flexible pane", "leading: optional start resizable pane config", "trailing: optional end resizable pane config", "onDraggingChange, label"]
@@ -954,7 +955,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: sticky-aside-and-anchor-nav
-    ui: ui/components/layout.md
+    ui: ui/components/lesson.md
     renderers: [PrimaryRailLayout, TableOfContents]
     vendorParity: []
     slots: ["PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer"]
@@ -968,7 +969,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: clause
-    ui: ui/components/clause.md
+    ui: ui/components/editorial.md
     renderers: [Clause]
     vendorParity: [skeleton]
     slots: ["number (tabular clause identifier)", "body (prose or inline links/code)", "heading (optional short clause name)", "id (optional anchor)"]
@@ -981,7 +982,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: figure-frame
-    ui: ui/components/figure-frame.md
+    ui: ui/components/editorial.md
     renderers: [FigureFrame]
     vendorParity: []
     slots: ["children (subject frame: ProductFrame, SurfaceCard, Image, Video, DataTable or CodeBlock)", "caption (required <figcaption>)", "label (optional reference prefix such as Figure 1)", "source (optional attribution)", "id (optional anchor)"]
@@ -993,7 +994,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: changelog-entry
-    ui: ui/components/changelog-entry.md
+    ui: ui/components/editorial.md
     renderers: [ChangelogEntry]
     vendorParity: [skeleton]
     slots: ["date (visible release date)", "dateTime (ISO 8601 <time>)", "title", "headingLevel (2, 3 or 4)", "summary (optional muted prose)", "category (optional Badge label and tone)", "version (optional monospace release tag)", "items (optional change bullet list)", "id (optional anchor)"]
@@ -1005,7 +1006,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: bento-grid
-    ui: ui/components/layout.md
+    ui: ui/components/data-views.md
     renderers: [BentoGrid, BentoCell]
     vendorParity: []
     slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (every cell publishes BentoContext; SurfaceCard owns its featured edge, CheckList and Meter their tile motion)"]
@@ -1019,7 +1020,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: tier-scale
-    ui: ui/components/layout.md
+    ui: ui/components/data-views.md
     renderers: [TierScale]
     vendorParity: []
     slots: ["label, items ({ id, marker, title, description, state? })"]
@@ -1033,7 +1034,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: media-row
-    ui: ui/components/layout.md
+    ui: ui/components/image.md
     renderers: [MediaRow]
     vendorParity: []
     slots: ["media, children, mediaPosition (start | end)"]
@@ -1046,7 +1047,7 @@ roles:
     lint: [starci-grammar/tier-props]
 
   - id: expandable
-    ui: ui/components/disclosure.md
+    ui: grammars/common.md
     renderers: [Expandable]
     vendorParity: []
     slots: ["content (clamped prose)", "lines (1-12, default 3)", "moreLabel", "lessLabel", "isExpanded", "defaultExpanded", "onExpandedChange"]
@@ -1285,7 +1286,7 @@ mustKeep:
     # --- phone fixes
     - id: DNA-COMMON-RETRY-ONE-LOOK
       role: [empty-state, alert]
-      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint, DNA-COMMON-ALERT-ACTION-IN-TONE), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
+      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
       measure:
         kind: attr
         metric: data-grammar-variant
@@ -1668,7 +1669,7 @@ mustKeep:
         kind: style
         select: '[data-component="ResizableSplitPane"] [role="separator"]'
         checks: [{ metric: cursor, op: "=", value: col-resize }]
-      owner: ui/components/layout.md
+      owner: ui/components/pane-grid.md
     - id: DNA-COMMON-PRIMARY-RAIL-STICKY
       role: sticky-aside-and-anchor-nav
       law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
@@ -1677,7 +1678,7 @@ mustKeep:
         context: { widths: [1920] }
         select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: sticky }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
       role: sticky-aside-and-anchor-nav
       law: "A sticky PrimaryRailLayout rail region flows normally (not pinned) when the layout is stacked in one column on a phone, unless it holds a responsive outline, which is the contents bar (DNA-COMMON-TOC-COLLAPSED-BAR)."
@@ -1686,7 +1687,7 @@ mustKeep:
         context: { widths: [390] }
         select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: static }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-ACTIVE-LOCATION
       role: sticky-aside-and-anchor-nav
       law: "TableOfContents marks the active section link with aria-current=\"location\" across both flat items and grouped anchor lists."
@@ -1694,7 +1695,7 @@ mustKeep:
         kind: style
         select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
         checks: [{ metric: text-decoration-line, op: "=", value: none }]
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-COLLAPSED-BAR
       role: sticky-aside-and-anchor-nav
       law: "On a phone a rail TableOfContents in a collapsed main-rail layout is the contents bar: its rail region sticks for the layout's whole length, the bar is drawn, the rail title is not and the closed list stays folded."
@@ -1707,7 +1708,7 @@ mustKeep:
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: flex }
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-title', metric: display, value: none }
           - { select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold', metric: display, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-TOC-WIDE-RAIL
       role: sticky-aside-and-anchor-nav
       law: "Beside the column (the main-rail layout side by side) the same responsive TableOfContents is the rail: no bar, its list open."
@@ -1718,7 +1719,7 @@ mustKeep:
         cases:
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
           - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
-      owner: ui/components/layout.md
+      owner: ui/components/lesson.md
     - id: DNA-COMMON-SPOTLIGHT-CARD-INSET
       role: card
       law: "A spotlight SurfaceCard (kind='spotlight') owns its open inset (--grammar-inset-open) and overlay corner radius (--grammar-radius-overlay) without any look prop."
@@ -1738,7 +1739,7 @@ mustKeep:
         metric: data-grammar-in-bento-featured
         op: "="
         value: "true"
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-BENTO-CHECKLIST-TRACK
       role: bento-grid
       law: "In a BentoCell a CheckList of more than three rows shows the bento track view (--grammar-bento-track-view) and slides through the rest; three rows or fewer stand still."
@@ -1749,7 +1750,7 @@ mustKeep:
           - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: { token: --grammar-bento-track-view } }
           - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: starci-core-checklist-track }
           - { select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])', metric: animation-name, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-BENTO-MOTION-REDUCED-STATIC
       role: bento-grid
       law: "Under reduced motion the moving parts of a bento tile stand still and complete: a long CheckList shows every row unclipped and a Meter fill runs no rise."
@@ -1761,7 +1762,7 @@ mustKeep:
           - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: none }
           - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: none }
           - { select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill', metric: animation-name, value: none }
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-TIER-SCALE-ORDERED
       role: tier-scale
       law: "TierScale renders an ordered list whose current rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
@@ -1769,7 +1770,7 @@ mustKeep:
         kind: style
         select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
         checks: [{ metric: border-top-style, op: "=", value: dashed }]
-      owner: ui/components/layout.md
+      owner: ui/components/data-views.md
     - id: DNA-COMMON-MARKDOWN-EXT-CODEBLOCK
       role: page
       law: "Fenced code and diff blocks rendered by @starci/grammar/core/ext/markdown compose Grammar's core CodeBlock ([data-component='CodeBlock']) with no duplicated .starci-md-pre or .starci-md-line code grid."
@@ -1778,7 +1779,7 @@ mustKeep:
   core:
     - id: DNA-CORE-ACCENT-TEXT
       role: root
-      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
+      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground."
       measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
       owner: grammars/core/README.md; owner overrule of P2 (links)
       followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"

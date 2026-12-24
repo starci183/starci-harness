@@ -4,8 +4,8 @@ Proof exists only after render. It observes what actually rendered (the computed
 holding focus, the measured rectangle, the composed colour, the frame where motion stopped, the claim the page
 makes) and never what the source intended. Each criterion names the observation that would falsify it, so a pass
 always names something that was looked at. Every number is in [proof/thresholds.yaml](proof/thresholds.yaml);
-gates and briefs read the numbers there, never from this prose. Evidence is stored in the selected `.starciwork`
-node's evidence bundle.
+gates and briefs read the numbers there, never from this prose. Evidence is stored in the lane's
+evidence bundle, never in the product's Work.
 
 Composition commits the intent; proof measures the outcome. Where a criterion tests a composition rule it cites
 that rule and the shared threshold key instead of restating it.
@@ -17,7 +17,7 @@ A claim names its enforcer (CONTRIB-8). Two things check a look by machine, and 
 | Proof | Holds | Runs | Never |
 | --- | --- | --- | --- |
 | Type and lint | a wrong composition: illegal children and props, the R-numbered rules of [hfs/rules.yaml](../hfs/rules.yaml) | on every check of an app and of the package | judges how a legal tree looks |
-| `starci dna check --storybook` | the static laws of [contract.yaml](../grammars/contract.yaml) `mustKeep` (`DNA-*`): a box, a style, a relation, a count measured on the rendered DOM of a built Storybook | on demand against `packages/grammar/storybook-static`; CI does not run it yet. It opens every story with `grammarPalette:family` (the family's own `theme.css`, the palette the family's own laws are about; the stories otherwise keep the neutral HeroUI tokens), a page that freezes the browser is a `red` problem of its own and the run goes on, and `--shard i/n` splits a long run over several browsers (add up the `--out` reports); a static law that names `context.widths` (the phone laws, `DNA-COMMON-CONTROLS-PHONE-40` and the header laws) is also judged at those widths, 320, 360 and 390, whatever `--widths` says | judges taste or an app's colours |
+| `starci dna check --storybook` | the static laws of [contract.yaml](../grammars/contract.yaml) `mustKeep` (`DNA-*`): a box, a style, a relation, a count measured on the rendered DOM of a built Storybook | on demand against `packages/grammar/storybook-static`; CI does not run it yet. It opens every story with `grammarPalette:family` (the family's own `theme.css`, the palette the family's own laws are about; the stories otherwise keep the neutral HeroUI tokens), a page that freezes the browser is a `red` problem of its own and the run goes on, and `--shard i/n` splits a long run over several browsers (add up the `--out` reports); a static law that names `context.widths` (the phone laws and the header laws) is also judged at those widths, 320, 360 and 390, whatever `--widths` says | judges taste or an app's colours |
 | Review of a Grammar change | the component's code, its stories, its row in [contract.yaml](../grammars/contract.yaml) and its section in the family's context, read as written (GRAMMAR-NO-TESTS) | at review of every Grammar lane | takes a picture of the Grammar |
 | The owner's eye | the UI audit of the app screens and the scored lenses TASTE and UX below | at review | is replaced by a green check |
 
@@ -41,6 +41,10 @@ render proof, play runner or shot judges the Grammar. Its `npm test` is typechec
 `check:client`, `check:tones`, `check:type`, `check:hooks`, `check:libraries`), lint and build; CI and `starci check` call that one
 command. The UI audit and gallery shots of an app's screens are the app's proof ([project/gallery.md](../project/gallery.md)) and
 are not touched by this rule.
+
+One thing outside the package is not covered: the pictures of whole model pages under `contexts/grammars/*/pages/`. They are teaching
+material, linked from the family's layout page and read before a page is built, never proof of a Grammar change. `packages/grammar`
+itself still has no tests and no pictures, and links none.
 
 Enforcer: the harness shape's gate slots `never.grammar-tests` and `never.grammar-shots` ([contexts/hfs/harness.yaml](../hfs/harness.yaml))
 refuse such a file `SHAPE_FORBIDDEN` in CI's `check shape` row, with no exception and no dated waiver; the spec of the first is in the
@@ -179,7 +183,7 @@ Gate set: `verdict.gates.taste`. Each criterion's numbers are under its threshol
 | TASTE-7 | shape: one family of corner roles; equal peers equal elevation; inner corners nest; hairlines per card | `budgets.hairlinesPerCard` |
 | TASTE-8 | imagery earns its place: decorative images per view; one signature moment (DISCIPLINE-3); an image is never the band's only justification nor the focal point unless it is the job | `budgets.decorativeImages`, `budgets.signatureMoments` |
 | TASTE-9 | density fits the surface class, measured against representative volume, reproducible by a second reader; achieved by grouping, never by shrinking targets | `density.<class>`, `density.reproducibility` |
-| TASTE-10 | designed states: loading keeps the anatomy, empty carries title, line and action, error fails in place, nothing jumps when content arrives; each state is decided by the loading table of [situations.md](loading.md) | — |
+| TASTE-10 | designed states: loading keeps the anatomy, empty carries title, line and action, error fails in place, nothing jumps when content arrives; each state is decided by the loading table of [loading.md](loading.md) | — |
 | TASTE-11 | touch and feedback: targets per A11Y-4; hover, focus and rest visibly distinct with no layout shift; pending visible on the initiator | `target.*` |
 | TASTE-12 | reference match: the direction names reference standards by class, and a reader would sort the surface into that class; `n/a` when the delivery composed nothing | — |
 
@@ -214,5 +218,5 @@ A direction's regions trace to reality: `direction = real render (anatomy) + bra
 | ANATOMY-4 | each direction asset records the reference renders and brand revision that produced it; a grammar release marks dependent directions stale |
 | ANATOMY-5 | a direction prompt spells containment literally, names the part models get wrong, and grants freedom as two explicit lists (may, may not) |
 | BRAND-1 | the commit's fill and the danger colour match the brand record's tokens in that theme; the brand's primary appears; no record means unproven |
-| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, as a new generation in the masters' style, never the masters' bytes |
+| BRAND-2 | the mascot appears only in a declared artwork slot on a surface the brand allows, drawn anew by `starci brand draw` with the masters as its references, never the masters' bytes |
 | BRAND-3 | every material saturated colour is a HeroUI token the app set or the family's default, never a literal (`starci-fe/no-raw-brand-value`, stylelint `raw-brand-value`); the colours themselves are the app's and are judged by no gate |

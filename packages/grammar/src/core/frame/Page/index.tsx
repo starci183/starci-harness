@@ -6,7 +6,8 @@ import { PageContainerPart, type PageContainerProps } from "../PageContainer/ind
 import { PaneGrid, type PaneGridProps } from "../PaneGrid/index.js"
 import { FillBox } from "./FillBox.js"
 import { PageChromeHost, type PageChrome } from "../../pageChromeContext.js"
-import { isTabTuple, PageHeader, type PageHeaderBreadcrumbs, type PageHeaderProps } from "../PageHeader/index.js"
+import { PageHeader, type PageHeaderBreadcrumbs, type PageHeaderProps } from "../PageHeader/index.js"
+import { isTabTuple } from "../PageHeader/tabTuple.js"
 
 /** The page header Page draws: every `PageHeader` prop except the two Page owns, `measure` and `isLoading`. */
 export type PageHeaderContent = PageHeaderProps extends infer Props ? Props extends unknown ? Omit<Props, "measure" | "isLoading" | "panelId"> : never : never

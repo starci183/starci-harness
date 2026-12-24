@@ -5,12 +5,12 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * The Master Plan of a project (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1): `.starciwork/master-plan.yaml` at its Work
+ * The Master Plan of a project (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1): `.starcistacks/master-plan.yaml` at its Work
  * root, nine layers in a fixed order, each with its decisions, its reason, its always/never rules and an optional roadmap. A brief
  * carries the layers its op names (`masterPlan` of the op front matter); `starci app master-plan` reports what enforces each rule.
  * The app check judges the same shape (R449, `@starci/hfs` rules/master-plan.mts); this reader refuses what that check refuses.
  */
-export const MASTER_PLAN_FILE = ".starciwork/master-plan.yaml"
+export const MASTER_PLAN_FILE = ".starcistacks/master-plan.yaml"
 
 /** The schema tag of a Master Plan. */
 export const MASTER_PLAN_SCHEMA = "starci/master-plan"

@@ -10,7 +10,6 @@ import {
   WireLegend,
   findOverlaps,
   layoutLayered,
-  stepCardFrame,
   stepCardHeight,
   type FlowLayout,
   type FlowNode,
@@ -23,7 +22,8 @@ import {
   type StepCardRow,
   type StepCardRowTone,
   type StepCardText,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { stepCardFrame } from "../core/ext/graph/stepCardLook.js"
 import '../core/ext/graph/styles.css';
 
 /**

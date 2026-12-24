@@ -1,0 +1,8 @@
+answers: state.choose.progress
+rows:
+  - row: process
+    use: Stepper
+    how: "`steps` with a `state` each and `currentStepId`; what the reader must do stands in that step's `action`, on a vertical one"
+    not: { StepSequence: "nobody stands anywhere in it, so \"where is mine?\" stays open", Timeline: "it holds what happened; what is still to come is missing", Progress: "a bar beside the stages counts again what they already show" }
+    story: navigation-data--stepper
+    check: "type: `steps` and `currentStepId` required"

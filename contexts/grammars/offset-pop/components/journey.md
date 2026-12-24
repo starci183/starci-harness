@@ -7,15 +7,8 @@ Say where the reader is in a flow of stops.
 
 ## Choose
 
-Choice `journey.choose.role`: how Offset Pop draws a flow. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| road | the flow is what the screen or section is about: an order, a sign-up, an assistant's steps, a learning path | `Journey` (`kind="road"`, the default) | type: `steps` are `StepperStep`s |
-| strip | the flow sits in a card, above a form or beside other content | `Journey kind="strip"` | type |
-| money | either kind, on a view about money | add `tone="plain"`: the pawn only stands | review |
-| history | entries that already happened, not a flow to walk | `Timeline` | type |
-| measure | how much of one thing is done, no named stops | `Progress` | type |
+Which component: [pick/state/journey.role](../pick/state/journey.role.yaml) `journey.choose.role`. On a view about money either kind takes `tone="plain"`: the pawn only stands.
+The stops stand 12 apart.
 
 ## API
 

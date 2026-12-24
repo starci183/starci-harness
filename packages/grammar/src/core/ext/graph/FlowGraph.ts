@@ -18,9 +18,11 @@ import type { FlowLayout, LinkEnds, SizedNode } from "./layout.js"
 import type { LayoutSettings } from "./layout.js"
 import { STEP_CHIP_RISE } from "./steps/straighten.js"
 import { StepEdge } from "./shared/StepEdge.js"
-import { STEP_CARD_GLYPHS, StepCard } from "./StepCard.js"
+import { StepCard } from "./StepCard.js"
+import { STEP_CARD_GLYPHS } from "./stepCardLook.js"
 import { badgeTone, findConcurrentRunning, markState, nodeClassName, statusTone } from "./shared/status.js"
 import type { FlowChip, FlowKindTones, FlowLegendItem, FlowNode, FlowStatus, FlowStatusLabels, GraphCanvasProps, GraphEdge, GraphLinkComponent } from "./types.js"
+import { FLOW_READABLE_ZOOM } from "./readableZoom.js"
 
 export interface FlowGraphProps extends GraphCanvasProps {
     readonly nodes: readonly FlowNode[]
@@ -52,12 +54,6 @@ export interface FlowGraphProps extends GraphCanvasProps {
      */
     readonly collapse?: FlowCollapse
 }
-
-/**
- * The least zoom a flow opens and fits at: a card of the spine layout stays at least 210px wide and its words readable; a longer or wider flow is panned,
- * never shrunk past it. The first view fits the frame's width, and a tall flow runs on below its focus.
- */
-export const FLOW_READABLE_ZOOM = 0.75
 
 /** The room the card body leaves for its ports, from the layout's own sizes plus the 8px gap: the column down the end side (LR) or the row along the bottom (TB). */
 const PORTS_GAP = 8

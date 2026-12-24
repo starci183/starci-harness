@@ -509,6 +509,33 @@ export const NarrowRowsAndPinkChip: Story = {
 };
 
 /**
+ * A list of verdicts (0.64.126): good, warning and bad each carry a glyph on their soft plate, so the warning never reads as a box nobody ticked. What has no verdict
+ * yet keeps the empty ring.
+ */
+export const VerdictMarks: Story = {
+  render: () => (
+    <G.Stack gap="row">
+      {([['done', 'Cài đặt · Dễ'], ['waiting', 'Kiến trúc · Vấp'], ['error', 'Happy path · Mất dấu'], ['notRun', 'Tổng kết · Chưa đọc']] as const).map(([state, words]) => (
+        <G.Cluster key={state} gap="inline" wrap={false}><G.IconTile state={state} size="item" /><G.Text isStrong>{words}</G.Text></G.Cluster>
+      ))}
+    </G.Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const mark = (state: string): HTMLElement => {
+      const tile = canvasElement.querySelector<HTMLElement>(`[data-grammar-mark-state="${state}"]`);
+      if (tile === null) throw new Error(`no mark for ${state}`);
+      return tile;
+    };
+    const sizes = ['done', 'waiting', 'error'].map((state) => mark(state).querySelector('svg')?.getBoundingClientRect().width);
+    await expect(sizes[1]).toBeGreaterThan(0);
+    await expect(new Set(sizes).size).toBe(1);
+    for (const state of ['done', 'waiting', 'error']) await expect(getComputedStyle(mark(state)).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(getComputedStyle(mark('waiting')).boxShadow).toBe(getComputedStyle(mark('error')).boxShadow);
+    await expect(mark('notRun').querySelector('svg')).toBeNull();
+  },
+};
+
+/**
  * IconTile + MarkerContext (A10-01, Law 7): Stepper and Timeline provide MarkerContext so IconTile stamps
  * `data-grammar-in-marker` and owns its marker look (no `plate` prop, no `shape` prop). EmptyNotice passes
  * `size="head"` directly on its IconTile.

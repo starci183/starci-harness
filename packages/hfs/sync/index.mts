@@ -2,14 +2,13 @@
 // (managed.mts) and the agent edits; only `starci app scaffold` and `starci app add` write from here, the files that are not there yet.
 //
 // An app is one repository: its root holds the one package.json (all dependencies, all scripts), the lockfile, the hfs.json of
-// kind app, CI, the hooks, the formatter and Sonar configuration and .starciwork; its sides be/ and fe/ hold each side's tool
+// kind app, CI, the hooks, the formatter and Sonar configuration and .starcistacks; its sides be/ and fe/ hold each side's tool
 // configuration. The managed set is read from the slot manifest (knowledge/hfs/slots.yaml): every slot that names `managedBy`
 // lists, in its `path`, the whole files rendered here, and `managedBy` names the template directory they are rendered from:
 // templates/<scope or common>/<managedBy>/<file path with each leading dot dropped>, with dotted skeleton paths tried when no
 // undotted template exists. The scope is app for a root slot and the
 // side (be, fe) for a side slot, whose files land under that side's folder. Two targets are not whole files of a managedBy slot
-// and are listed in this module: the marked blocks of the root .gitignore and README.md, and .starciwork/.gitignore, which lives inside the
-// .starciwork directory slot. Every file is rendered with the app's hfs.json (both sides and their apps) and, for the Sonar
+// and are listed in this module: the marked blocks of the root .gitignore and README.md. Every file is rendered with the app's hfs.json (both sides and their apps) and, for the Sonar
 // exclusions, the jest preset the app installs for its be side and the one coverage scope derived from the slot manifest
 // (scripts/hfs/coverage-scope.mts: the be/jest.config.js scope, sonar.coverage.exclusions and the codecov.yml paths, components and exclusions). `.gitignore` and README.md are shared files: only the marked
 // block is managed and the app's own lines around it are left alone. The root package.json is managed by its `scripts` block
@@ -105,7 +104,7 @@ export interface Presets { sonarExclusions: string }
 type ParseYaml = (text: string) => any;
 /** The app's source facts the templates are rendered from (appSource). */
 export interface AppSourceFacts {
-  runtimeExample: boolean; files: string[]; read: (file: string) => string; workPresent: boolean; hasImage: (file: string) => boolean;
+  runtimeExample: boolean; files: string[]; read: (file: string) => string; hasImage: (file: string) => boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
   hasContracts: boolean; // the back end holds be/contracts/ (a back end that emits no contract has none)
   /** True when the repository holds a root `db/` folder (migrations and bootstrap SQL). */
@@ -145,10 +144,9 @@ const MODE_OF_GROUP: Readonly<Record<string, string>> = Object.freeze({ 'package
 const GLOB_CHARACTERS = new Set('*?<>{}[]');
 const literalFile = (file: string): boolean => file.length >= 2 && !file.endsWith('/') && ![...file].some(character => GLOB_CHARACTERS.has(character));
 
-/** The targets no managedBy slot lists as a whole file (see the header of this module); both belong to the app root. */
+/** The targets no managedBy slot lists as a whole file (see the header of this module); it belongs to the app root. */
 const UNLISTED_TARGETS: readonly Readonly<Target>[] = Object.freeze([
   { path: '.gitignore', template: 'app/gitignore', mode: 'block' },
-  { path: '.starciwork/.gitignore', template: 'app/starciwork.gitignore', mode: 'file' },
 ].map((target) => Object.freeze(target)));
 
 const templateName = (scope: string, group: string, file: string): string => `${scope}/${group}/${file.split('/').map(segment => segment.replace(/^\./, '')).join('/')}`;
@@ -340,8 +338,7 @@ const SOURCE_SKIPPED = new Set(['node_modules', 'dist', 'coverage']);
 
 /**
  * The be source of the app at `root` the coverage components read: { files, read }, `files` be-relative posix paths of every `*.ts` file under
- * be/apps and be/src (build output and dependencies skipped) and `read` their text. `workPresent` records whether the optional
- * brand tree exists, so sync can preserve its absence. `hasImage` identifies authored optional Dockerfiles without reading
+ * be/apps and be/src (build output and dependencies skipped) and `read` their text. `hasImage` identifies authored optional Dockerfiles without reading
  * their content. An app with no be folder has no source files.
  */
 /**
@@ -459,7 +456,7 @@ export function appSource(root: string, { parseYaml }: { parseYaml?: ParseYaml |
       const scope = declaredPackageScopes((file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } })(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    workPresent: fs.existsSync(path.join(root, '.starciwork')), hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasDb: fs.existsSync(path.join(root, 'db')), hasStackManifest: isFile(path.join(root, '.starcistacks', 'application-stacks.yaml'), { followLinks: false }), cliSeedPaths: cliSeedPathsOf(root), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
+    hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasDb: fs.existsSync(path.join(root, 'db')), hasStackManifest: isFile(path.join(root, '.starcistacks', 'application-stacks.yaml'), { followLinks: false }), cliSeedPaths: cliSeedPathsOf(root), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml }),
     defaultLocale: appDefaultLocale(root),
@@ -835,7 +832,6 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
     const declaredTargets = targetsOf(scope, { manifest, hasTemplate, enabled: slot => declaredSlotEnabled(slot, repo), declares: side => (side === DESKTOP_SIDE ? app.desktop !== undefined : sideDeclared(app, side as ProjectSide)), needs: fact => factHolds(fact, source), feApps: app.sides.fe?.apps ?? [] });
     if (scope === APP_SCOPE && source?.badges) declaredTargets.push({ path: 'README.md', mode: 'block', markdown: true, template: 'app/readme-badges/README.md' });
     const targets = declaredTargets
-      .filter(target => !(source?.workPresent === false && target.path === '.starciwork/.gitignore'))
       // The gallery serves on the base port + ruleParams.gallery.portOffset (R395): an app that declares no local.basePort has no port to render, and the rule asks for one.
       .filter(target => target.group !== 'gallery' || galleryPort(source?.stack?.basePort, galleryParams(manifest)) !== null);
     return [...(scope === APP_SCOPE ? packagesLintTargets(app, source) : []), ...targets.map((target): RenderedTarget => {

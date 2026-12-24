@@ -1,7 +1,7 @@
 # HFS slot manifest.
 # The one place that says what may exist in a StarCi product repository and where. A product is ONE app repository
 # (hfs 4, manifest major 3): the app root holds the one package.json, lockfile and node_modules, the hfs.json of kind app,
-# the CI, the hooks and .starciwork (slots of profile `app`); `be/` and `fe/` are its two sides, each laid out as a
+# the CI, the hooks and .starcistacks (slots of profile `app`); `be/` and `fe/` are its two sides, each laid out as a
 # standalone repository root (slots of profile be or fe, paths relative to the side folder). Every tracked path of every
 # repository must match exactly one slot. Checks, lint factories, the architecture machine, templates and the why
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
@@ -1117,32 +1117,13 @@ slots:
     exemplifiedBy:
       - packages/hfs/src/project-ext.spec.mjs
       - packages/hfs/src/project-checks.spec.mjs
-  - id: app.starciwork
-    since: 3.1.0
-    profiles: [app]
-    exemplifiedBy:
-      - packages/hfs/templates/app/skeleton/.starciwork/
-    path: ".starciwork/"
-    presence: optional
-    tracked: tracked
-    tier: none
-    tests: none
-    forbids: [evidence/, logs/, reports/, captures/, runs/, "kernel-*/", "*.sqlite*"]
-    # R212: an app keeps workspace.yaml for project identity and repo roles, brand drawing records,
-    # references and assets, and the product's concepts (PROJECT-WORK-7). No brand and no concept means no Work
-    # tree is needed; workspace.yaml is legal but optional.
-    requires: [.gitignore]
-    # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (R449).
-    # prompts/**/*.md (contexts/project/work.md "The tree"): the app's own authoring prompts, Markdown an agent reads only when its brief names them; no
-    # harness reader loads them (the Work readers' boundary, starciwork-boundary.mts, leaves them out).
-    allows: [workspace.yaml, master-plan.yaml, "brand/**", concepts/README.md, "concepts/<topic>.md", concepts/index.yaml, "concepts/<name>/index.yaml", "prompts/**/*.md"]
-    rules: [HFS_AGENT_DATA_TRACKED, HFS_IDENTITY_CUSTODY, HFS_MASTER_PLAN_INVALID, HFS_MASTER_PLAN_MISSING]
   - id: app.starcistacks
     since: 3.1.0
     profiles: [app]
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/.starcistacks/
-    # The stack declarations and the sealed custody of the app, at the app root beside be/, fe/ and .starciwork (never under a side).
+    # The stack declarations and the sealed custody of the app, at the app root beside be/ and fe/ (never under a side), and the product's Work beside them: the Master Plan
+    # here, the brand, the concepts and the writing rules each in a slot of its own (contexts/project/work.md).
     path: ".starcistacks/"
     presence: required
     tracked: tracked
@@ -1152,12 +1133,13 @@ slots:
     # The db service supplies the database; schedules are BullMQ job schedulers of platform/queue; production has no Compose or host cron.
     requires: [application-stacks.yaml]
     # Two axes (contexts/project/stacks.md PROJECT-STACKS-1): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
-    allows: [application-stacks.yaml, "images/<name>/**", "hosts/<name>.yaml", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json",
+    # master-plan.yaml (3.42.0): the project's Master Plan, nine layers of decisions, reasons and rules (R449).
+    allows: [application-stacks.yaml, master-plan.yaml, "images/<name>/**", "hosts/<name>.yaml", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json",
              "<env>/<stack>/infra/{compose,swarm,k3s}/**", "<env>/<stack>/infra/metadata.json", "<env>/<stack>/runtime/{config,env}/**", "<env>/<stack>/runtime/env/KEYS.md",
              "<env>/<stack>/secrets/<slug>.{enc.yaml,enc}", "<env>/<stack>/secrets/.gitkeep",
            "seeds/seeds.yaml", "seeds/{sql,data,files}/**", "<env>/<stack>/seeds/seeds.yaml", "<env>/<stack>/seeds/{sql,data,files}/**"]
-    forbids: ["<env>/<stack>/runtime/files/**", "**/*.enc outside <env>/<stack>/secrets/", "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout: starci app stacks migrate)", DESIGN.md, deployment.json, "k8s/ at root"]
-    rules: [HFS_STACKS_SHAPE, HFS_STACKS_IN_SIDE, HFS_PLAINTEXT_SECRET, HFS_IDENTITY_CUSTODY, HFS_SEEDS_SHAPE, HFS_SEED_PII]
+    forbids: ["<env>/<stack>/runtime/files/**", "**/*.enc outside <env>/<stack>/secrets/", "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout)", DESIGN.md, deployment.json, "k8s/ at root", evidence/, logs/, reports/, captures/, runs/, "kernel-*/", "*.sqlite*"]
+    rules: [HFS_STACKS_SHAPE, HFS_STACKS_IN_SIDE, HFS_PLAINTEXT_SECRET, HFS_IDENTITY_CUSTODY, HFS_SEEDS_SHAPE, HFS_SEED_PII, HFS_AGENT_DATA_TRACKED, HFS_MASTER_PLAN_INVALID, HFS_MASTER_PLAN_MISSING]
   - id: app.sops
     since: 3.1.0
     profiles: [app]
@@ -1197,7 +1179,7 @@ slots:
   - id: app.worktrees
     since: 3.1.0
     profiles: [app]
-    path: "{.worktrees/,worktrees/,.starciwork/worktrees/}"
+    path: "{.worktrees/,worktrees/,.starcistacks/worktrees/}"
     presence: forbidden
     tracked: external
     tier: none
@@ -1307,16 +1289,43 @@ slots:
   - id: app.starcistacks.brand
     profiles: [app]
     # The brand sheet of the app (contexts/project/brand.md PROJECT-BRAND-1): brand.md (name, the brand colour tokens by NAME, voice), illustration.md (the concept of the AI images) and illustration.yaml (its
-    # machine-readable half: the versioned basePrompt every image prompt starts with), plus references/ (the approved reference images). App-owned: `starci app scaffold` writes the starter once
+    # machine-readable half: the versioned basePrompt every image prompt starts with), plus references/ (the approved reference images) and shots/ (one sheet per picture, drawn by `starci brand draw`). App-owned: `starci app scaffold` writes the starter once
     # (templates/app/skeleton*/.starcistacks/brand/) and the app edits it; sync never renders or overwrites it. Read first by /claude-design and by every image or design brief.
+    # index.yaml and assets/ are the brand record (`work/brand`: the owner's direction, its drawings) of an app that keeps one (contexts/project/work.md).
     path: ".starcistacks/brand/"
     presence: optional
     tracked: tracked
     tier: none
     tests: none
     since: 6.13.37
-    allows: ["brand.md", "illustration.md", "illustration.yaml", "media.md", "media.yaml", "references/**"]
+    allows: ["brand.md", "illustration.md", "illustration.yaml", "media.md", "media.yaml", "references/**", "shots/*.yaml", "index.yaml", "assets/**"]
     rules: [HFS_BRAND_INVALID, HFS_BRAND_PROMPT_INVALID]
+  - id: app.starcistacks.concepts
+    profiles: [app]
+    # What the owner ruled and why (contexts/project/work.md PROJECT-WORK-7): the catalog README.md, one Markdown file a topic, and the older `work/concept`
+    # records an app may still keep. Read before the code it governs; nothing an agent produces lives here.
+    path: ".starcistacks/concepts/"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    since: 6.18.79
+    exemplifiedBy:
+      - packages/hfs/templates/app/skeleton/.starcistacks/concepts/
+    allows: ["README.md", "<topic>.md", "index.yaml", "<name>/index.yaml"]
+    rules: [HFS_STACKS_SHAPE, HFS_CONCEPT_CONVENTIONS_MISSING, HFS_CONCEPT_UNCATALOGUED]
+  - id: app.starcistacks.writing
+    profiles: [app]
+    # How the app's agents write its content (contexts/project/work.md "The tree"): the parts of an item, its words, diagrams and sources, as Markdown an agent
+    # reads only when its brief names it. Only an app that writes content has it. How the app looks and sounds is brand/, which writing/ links to.
+    path: ".starcistacks/writing/"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    since: 6.18.79
+    allows: ["**/*.md"]
+    rules: [HFS_STACKS_SHAPE]
   - id: app.starcistacks.canvas
     profiles: [app]
     # The design canvas of the app (contexts/project/gallery.md PROJECT-GALLERY-6): the gallery drawn before code, one fragment per page, the shared kit, the
@@ -1363,12 +1372,12 @@ slots:
   - id: repo.side-root-forbidden
     since: 3.1.0
     profiles: [be, fe]
-    path: "{package.json,package-lock.json,hfs.json,README.md,.gitignore,.gitattributes,.husky/,.github/,.starciwork/,.starcistacks/,db/,.sops.yaml,sonar-project.properties,codecov.yml,.prettierrc,.prettierignore,scripts/,statics/}"
+    path: "{package.json,package-lock.json,hfs.json,README.md,.gitignore,.gitattributes,.husky/,.github/,.starcistacks/,db/,.sops.yaml,sonar-project.properties,codecov.yml,.prettierrc,.prettierignore,scripts/,statics/}"
     presence: forbidden
     tracked: external
     tier: none
     tests: none
-    goesTo: "the app root: one package.json, lockfile, hfs.json, README, git and CI files, hooks, formatter, Sonar and Codecov configuration, scripts/, .starciwork, .starcistacks, statics/ and .sops.yaml per app"
+    goesTo: "the app root: one package.json, lockfile, hfs.json, README, git and CI files, hooks, formatter, Sonar and Codecov configuration, scripts/, .starcistacks, statics/ and .sops.yaml per app"
   - id: be.tool-config
     since: 3.1.0
     profiles: [be]
@@ -1555,7 +1564,7 @@ slots:
   - id: repo.worktrees
     since: 3.1.0
     profiles: [be, fe]
-    path: "{.worktrees/,worktrees/,.starciwork/worktrees/}"
+    path: "{.worktrees/,worktrees/,.starcistacks/worktrees/}"
     presence: forbidden
     tracked: external
     tier: none

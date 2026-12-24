@@ -1,0 +1,17 @@
+id: o15
+grammar: offset-pop
+size: part
+trap: dropdown
+reader: A learner who may not read the language the app is showing now.
+leads: The language in use now.
+parts:
+  - { id: language, must: "One of six, easy to hit with a thumb, the current one shown", use: [PickRow, RadioGroup] }
+  - { id: own-name, must: "Each language written in itself (Tiếng Việt, English, 日本語)", use: [PickRow, RadioGroup] }
+wrong:
+  - Select or ComboBox, which this Grammar does not have (fails language)
+  - DropdownMenu, a small list of commands and not a held value (fails language)
+  - Flags in place of names; a flag is a country (fails own-name)
+  - All six names in the language of the app only (fails own-name)
+decide:
+  - Is the component exported by `offset-pop`, not one of the names it refuses?
+  - Are the six labels given, and each in its own language?

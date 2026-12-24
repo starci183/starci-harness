@@ -22,10 +22,12 @@ const STACKS_SHAPE = 'HFS_STACKS_SHAPE';
 export const BRANCH_PROFILE_INVALID = 'HFS_BRANCH_PROFILE_INVALID';
 export const GATE_DECLARATION_INVALID = 'HFS_GATE_DECLARATION_INVALID';
 const STACKS_SLOT = 'app.starcistacks';
+/** The Work folders whose own slot lists what they hold: a file outside it is agent data or a retired record. */
+const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starcistacks.concepts'], ['writing', 'app.starcistacks.writing']]);
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level'], ['hosts', 'the host files of the VPSes the app runs on (starci host plan)']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['concepts', 'the concepts the owner ruled (PROJECT-WORK-7)'], ['writing', "how the app's agents write its content (PROJECT-WORK)"], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level'], ['hosts', 'the host files of the VPSes the app runs on (starci host plan)']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 /** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */
@@ -40,15 +42,26 @@ function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
   // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, PROJECT-GALLERY-6), written by the /claude-design lanes; .starcistacks/brand/ is the brand
   // sheet the images are prompted from (slot app.starcistacks.brand, PROJECT-BRAND-1), scaffolded once and edited by the app.
-  for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`))) {
+  for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`) && ![...WORK_SLOTS.keys()].some((folder) => f.startsWith(`${prefix}${folder}/`)))) {
     const rel = file.slice(prefix.length);
     const old = legacyPathOf(file, RESERVED_STACK_FOLDERS);
     if (old !== null) { legacy.add(old); continue; }
     if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/<stack>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/<stack>/secrets/`));
-    else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
+    else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, master-plan.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
   }
   for (const old of legacy) findings.push(shapeFinding(old, legacyLayoutMessage(old)));
   return findings;
+}
+
+/** A file of concepts/ or writing/ its slot does not list: they hold Markdown an agent reads (and an older concept record), never evidence, logs, data or a secret. */
+function workFolderFindings(files: string[], resolver: Resolver, prefix: string) {
+  return [...WORK_SLOTS].flatMap(([folder, id]) => {
+    const slot = resolver.slot(id), root = `${prefix}${folder}/`;
+    if (!slot) return [];
+    const allowed = allowedExpressions(slot.allows ?? []);
+    return files.filter((file) => file.startsWith(root) && !allowed.some((expression: Parsed) => expression.test(file.slice(root.length))))
+      .map((file) => shapeFinding(file, `${file} is not what ${root} holds (${(slot.allows ?? []).join(', ')}); move it to the folder that owns it or delete it`));
+  });
 }
 
 function declarationFindings(files: string[], prefix: string, declaration: Parsed) {
@@ -90,6 +103,7 @@ export function stacksFindings({ repoRoot, files, resolver }: { repoRoot: string
   const declaration = findStackDeclaration(repoRoot);
   return [
     ...treeFindings(files, allowedExpressions(slot.allows ?? []), prefix),
+    ...workFolderFindings(files, resolver, prefix),
     ...declarationFindings(files, prefix, declaration),
     ...hostCrontabFindings({ repoRoot, files }),
     ...(declaration.doc ? stacksRuntimeFindings({ repoRoot, files, doc: declaration.doc }) : []),

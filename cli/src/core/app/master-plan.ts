@@ -87,7 +87,7 @@ const statusOf = (resolved: RuleRow["resolved"]): RuleEnforcement => {
 export const appMasterPlanVerb = defineVerb({
     path: ["app", "master-plan"],
     summary:
-        "list each rule of the project's Master Plan (.starciwork/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
+        "list each rule of the project's Master Plan (.starcistacks/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/app-master-plan",
@@ -96,7 +96,7 @@ export const appMasterPlanVerb = defineVerb({
         const appRoot = context.treeRoot ?? context.cwd
         const workRoot = (await locateWorkRoot(context.cwd)).root
         const found = readMasterPlan(workRoot)
-        if (found === undefined) throw new Refusal("MASTER_PLAN_MISSING", `${join(workRoot, MASTER_PLAN_FILE)} does not exist: write the project's Master Plan (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1; the app scaffold writes the skeleton)`)
+        if (found === undefined) throw new Refusal("MASTER_PLAN_MISSING", `${join(workRoot, MASTER_PLAN_FILE)} does not exist: write the project's Master Plan (contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1; the app scaffold writes the skeleton); an app whose Work is not in .starcistacks/ yet is edited by hand, contexts/project/work.md "The retired Work folder"`)
         const file = catalogFile(appRoot)
         const catalog = readCatalog(file)
         const presets = loadOps().presets

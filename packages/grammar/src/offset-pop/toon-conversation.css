@@ -347,6 +347,11 @@
         scrollbar-width: thin;
     }
 
+    /* A short talk begins under the head and grows down, like the page it is; a long one still opens at its newest message. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-chat-frame-thread-content:not([data-grammar-chat-empty="true"]) {
+        justify-content: flex-start;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-typing-dot {
             animation-name: starci-core-typing-still;

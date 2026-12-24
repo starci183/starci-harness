@@ -16,10 +16,10 @@ import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appArtifactVerb } from "./core/app/artifact.js"
 import { appCiVerb } from "./core/app/ci.js"
-import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
 import { shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
+import { brandDrawVerb } from "./core/app/brand.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
 import { appDataVerb } from "./core/app/data.js"
 import { dataStandardVerb } from "./core/data/standard.js"
@@ -49,6 +49,7 @@ import { testLiveVerb } from "./core/test/live.js"
 import { testContractVerb, testE2eVerb, testIntegrationVerb } from "./core/test/world.js"
 import { contextsAnatomyVerb } from "./core/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
+import { contextsPickVerb } from "./core/contexts/pick-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
 import { hostBackupVerb } from "./core/host/backup.js"
@@ -141,7 +142,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCheckVerb,
     appArtifactVerb,
     appCiVerb,
-    appStacksVerb,
     appCoverageVerb,
     appAuditVerb,
     auditRunVerb,
@@ -149,6 +149,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     auditStatusVerb,
     shapeReviewVerb,
     shapeStatusVerb,
+    brandDrawVerb,
     appDataVerb,
     dataStandardVerb,
     appDbVerb,
@@ -179,6 +180,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     testContractVerb,
     contextsAnatomyVerb,
     contextsAnchorVerb,
+    contextsPickVerb,
     contextsSearchVerb,
     connectTelegramVerb,
     hostStatusVerb,

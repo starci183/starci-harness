@@ -1,0 +1,21 @@
+id: o06
+grammar: core
+size: page
+trap: dashboard
+reader: A team lead who looks for ten seconds, several times a day, to decide whom to help.
+leads: Who is overloaded now, because that is the only answer that asks for an act.
+parts:
+  - { id: people, must: "Each agent with open work against what they can carry, the worst first", use: [Section, DataTable, SegmentBar] }
+  - { id: act, must: "Move work away from an overloaded person, from where they are shown", use: [Button, DropdownMenu, Section, DataTable] }
+  - { id: total, must: "Messages today, as one figure with something to compare it with", use: [Section, Text] }
+  - { id: channels, must: "Channels side by side by time to answer, the slow one apart", use: [Section, DataTable, SegmentBar, IntervalChart] }
+  - { id: marks, must: "Each channel with its logo", use: [BrandMark, Avatar] }
+wrong:
+  - A grid of equal cards, one per number, where nothing leads (fails the lead)
+  - A line chart of messages over time that answers none of the three questions (extra part)
+  - A pie or a ProportionBar for speed, which is not a share of a whole (fails channels)
+  - People in alphabetical order (fails people)
+decide:
+  - Does each of the three questions have exactly one place that answers it?
+  - Is "overloaded" a stated comparison (12 of 8), not only a colour?
+  - What stands first in the record, and is it the people?

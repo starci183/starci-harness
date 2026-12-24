@@ -79,7 +79,7 @@ MDX component, a Docusaurus broken link) is found by the site's own `npm run bui
 ## PROJECT-DOCS-5 A site is written from the app's own sources and changes with them
 
 A page states what the code does now, read from the sources it documents: the packages' code and READMEs, each command line's README
-and `--help`, the `starci explain` of a verb, and the repository's `.starciwork/concepts` for its terms and rules; never from memory
+and `--help`, the `starci explain` of a verb, and the repository's `.starcistacks/concepts` for its terms and rules; never from memory
 or from another product's documentation. A change to a documented package, command or concept changes its page, in both locales, in
 the same commit. A page names a secret by its key or its custody (`.starcistacks/<env>/<stack>/secrets/<slug>.enc`), never by its value; the
 plaintext-secret rule (R06) and the push scan read every tracked file of a site as they read the rest of the tree. Site pages are

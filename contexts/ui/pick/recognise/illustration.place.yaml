@@ -1,0 +1,39 @@
+id: illustration.choose.place
+ask: May drawn art stand here, and in which component?
+vi: "hình minh hoạ đặt ở đâu: trang 404, lỗi 500, nhân vật chào khi đăng nhập, hình đầu trang giới thiệu, dải hình ngang, trang làm việc"
+look: [which page it is, does the art have a place of its own]
+rows:
+  - row: page-state
+    when: the whole page is a 404 or a 500
+    use: EmptyNotice
+    how: "`scope=\"page\"` and `media={{ systemPage, illustration }}`; every other empty or failed state takes an icon"
+    not: { Illustration: "placed by hand it misses the state's words and way back" }
+    see: empty-state.choose.cause
+    story: media-empty-state--not-found-page
+    check: "type: `illustration` only with `systemPage`"
+  - row: character
+    when: the product's own character greets the reader in a first-run wizard or beside a sign-in
+    use: Illustration
+    how: "`fit=\"contain\"` and an `assetSlot`; beside a sign-in, in the `artwork` of an `EntryFrame`"
+    not: { Image: "a screen reader would announce art that says nothing the words do not" }
+    story: leaves--illustration-character
+    check: lint `starci-grammar/illustration-asset-slot-required`
+  - row: hero
+    when: a landing hero or a split screen gives the art its own half
+    use: Illustration
+    how: "beside the headline, or in an `EntryFrame`'s `artwork` with `ratio=\"fill\"`; a real screen of the product is an `Image`"
+    not: { Image: "it carries a fact and names it, art has none" }
+    story: media-image-video-and-illustration--illustration-hero
+    check: lint `starci-grammar/no-raw-media`
+  - row: banner
+    when: an art strip across a marketing page
+    use: Illustration
+    how: "`ratio=\"21:9\"` and a `compact` crop for the phone, where the wide one shrinks to a line"
+    not: { Image: "it carries a fact and names it, art has none" }
+    story: media-image-video-and-illustration--illustration-states
+    check: lint `starci-grammar/no-raw-media`
+  - row: else
+    when: anywhere inside a working page (a section, a list, a panel)
+    use: none
+    how: a working page carries no art; a picture that states a fact is an Image
+    not: { Illustration: "it pushes the work down and says nothing (DISCIPLINE-3)" }

@@ -1,5 +1,5 @@
 /**
- * The colour a built-in tech logo is drawn in (pure). A logo fills with its brand's own hex (simple-icons' `hex`, `TECH_ICON_HEX`) when that hex stands
+ * The colour a built-in tech logo is drawn in (pure). A logo fills with its brand's own hex (simple-icons' `hex`, `TECH_LOGOS`) when that hex stands
  * out from the chip it sits on, in the theme in force: a WCAG 2 contrast of at least `LOGO_CONTRAST` (3:1, the non-text contrast of a graphic). Under it
  * (Express and Next.js black on a dark chip, React and JavaScript pale on a light one) the logo falls back to the node's ink, `currentColor`, so a mark is
  * never lost on its own background. The chip's colour is read from the page (`getComputedStyle` of a probe chip), so every theme and family is judged

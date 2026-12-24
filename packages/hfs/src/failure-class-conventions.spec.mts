@@ -62,13 +62,13 @@ test(`BE_FAILURE_CLASS_BY_TEXT@ accepts an explicit failureClass, a comment, a s
 });
 
 test(`HFS_CONCEPT_CONVENTIONS_MISSING@ refuses an app without the conventions concept or its catalog row`, (t) => {
-  const { root, files } = tree(t, { '.starciwork/concepts/README.md': '| Concept | Read when you touch (folders) | One line |\n| --- | --- | --- |\n| [orders](orders.md) | `be/src/` | Orders. |\n', '.starciwork/concepts/orders.md': '# Orders\n' });
-  assert.deepEqual(conceptConventionsFindings({ repoRoot: root, files }).map(({ path: file }) => file), ['.starciwork/concepts/conventions.md', '.starciwork/concepts/README.md']);
+  const { root, files } = tree(t, { '.starcistacks/concepts/README.md': '| Concept | Read when you touch (folders) | One line |\n| --- | --- | --- |\n| [orders](orders.md) | `be/src/` | Orders. |\n', '.starcistacks/concepts/orders.md': '# Orders\n' });
+  assert.deepEqual(conceptConventionsFindings({ repoRoot: root, files }).map(({ path: file }) => file), ['.starcistacks/concepts/conventions.md', '.starcistacks/concepts/README.md']);
 });
 
 test(`HFS_CONCEPT_CONVENTIONS_MISSING@ accepts the concept the scaffold renders`, (t) => {
-  const skeleton = path.join(TEMPLATES, 'skeleton', '.starciwork', 'concepts');
-  const { root, files } = tree(t, Object.fromEntries(fs.readdirSync(skeleton).map((name) => [`.starciwork/concepts/${name}`, fs.readFileSync(path.join(skeleton, name), 'utf8')])));
+  const skeleton = path.join(TEMPLATES, 'skeleton', '.starcistacks', 'concepts');
+  const { root, files } = tree(t, Object.fromEntries(fs.readdirSync(skeleton).map((name) => [`.starcistacks/concepts/${name}`, fs.readFileSync(path.join(skeleton, name), 'utf8')])));
   assert.deepEqual(conceptConventionsFindings({ repoRoot: root, files }), []);
 });
 
@@ -76,15 +76,15 @@ const CATALOG = (rows: string) => `| Concept | Read when you touch (folders) | O
 
 test(`HFS_CONCEPT_UNCATALOGUED@ refuses a concept no catalog row links and a row whose concept is not tracked, report-only in --env local`, (t) => {
   const { root, files } = tree(t, {
-    '.starciwork/concepts/README.md': CATALOG('| [orders](orders.md) | `be/src/modules/domain/orders/` | Orders. |\n| [billing](./billing.md) | `be/src/modules/domain/billing/` | Billing. |\n'),
-    '.starciwork/concepts/conventions.md': '# Conventions\n',
-    '.starciwork/concepts/orders.md': '# Orders\n',
-    '.starciwork/concepts/payments.md': '# Payments\n',
+    '.starcistacks/concepts/README.md': CATALOG('| [orders](orders.md) | `be/src/modules/domain/orders/` | Orders. |\n| [billing](./billing.md) | `be/src/modules/domain/billing/` | Billing. |\n'),
+    '.starcistacks/concepts/conventions.md': '# Conventions\n',
+    '.starcistacks/concepts/orders.md': '# Orders\n',
+    '.starcistacks/concepts/payments.md': '# Payments\n',
   });
   const findings = conceptConventionsFindings({ repoRoot: root, files });
   assert.deepEqual(findings.map(({ code, path: file, local }) => [code, file, local]), [
-    ['HFS_CONCEPT_UNCATALOGUED', '.starciwork/concepts/payments.md', true],
-    ['HFS_CONCEPT_UNCATALOGUED', '.starciwork/concepts/README.md', true],
+    ['HFS_CONCEPT_UNCATALOGUED', '.starcistacks/concepts/payments.md', true],
+    ['HFS_CONCEPT_UNCATALOGUED', '.starcistacks/concepts/README.md', true],
   ]);
   assert.match(String(findings[0]?.message), /\| \[payments\]\(payments\.md\) \|/u);
   assert.match(String(findings[1]?.message), /linking billing\.md/u);
@@ -92,12 +92,12 @@ test(`HFS_CONCEPT_UNCATALOGUED@ refuses a concept no catalog row links and a row
 
 test(`HFS_CONCEPT_UNCATALOGUED@ accepts one row per concept and a legacy concept record, and leaves a missing catalog to R433`, (t) => {
   const passing = tree(t, {
-    '.starciwork/concepts/README.md': CATALOG('| [orders](./orders.md) | `be/src/modules/domain/orders/` | Orders. |\n'),
-    '.starciwork/concepts/conventions.md': '# Conventions\n',
-    '.starciwork/concepts/orders.md': '# Orders\n',
-    '.starciwork/concepts/legacy/index.yaml': 'schema: work/concept\n',
+    '.starcistacks/concepts/README.md': CATALOG('| [orders](./orders.md) | `be/src/modules/domain/orders/` | Orders. |\n'),
+    '.starcistacks/concepts/conventions.md': '# Conventions\n',
+    '.starcistacks/concepts/orders.md': '# Orders\n',
+    '.starcistacks/concepts/legacy/index.yaml': 'schema: work/concept\n',
   });
   assert.deepEqual(conceptConventionsFindings({ repoRoot: passing.root, files: passing.files }), []);
-  const bare = tree(t, { '.starciwork/concepts/conventions.md': '# Conventions\n', '.starciwork/concepts/orders.md': '# Orders\n' });
+  const bare = tree(t, { '.starcistacks/concepts/conventions.md': '# Conventions\n', '.starcistacks/concepts/orders.md': '# Orders\n' });
   assert.deepEqual(conceptConventionsFindings({ repoRoot: bare.root, files: bare.files }).map(({ code }) => code), ['HFS_CONCEPT_CONVENTIONS_MISSING']);
 });
