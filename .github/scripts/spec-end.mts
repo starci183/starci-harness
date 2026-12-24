@@ -1,14 +1,15 @@
 // spec-end.mts - loaded by spec-temp.mts into each spec process of a run (node loads no preload into the run itself): a file that did not come to its end is red.
-// Node takes a spec process that ended with code 0 for a passed file, whatever became of its tests. Three things are lost that way without a word:
+// Node takes a spec process that ended with code 0 for a passed file, whatever became of its tests. Four things are lost that way without a word:
 //   - the results still waiting in the output pipe when a process is ended by process.exit(), which `--test-force-exit` calls: on Linux a pipe is written in the
 //     background. So the pipe is written at once here, as node does on Windows by itself;
 //   - a test registered after an `await` at the top of its file, under `--test-force-exit`: the process ends before it is known (SPEC_ENDED_EARLY);
+//   - a file without a test, which node passes (SPEC_ENDED_EARLY);
 //   - every test after a call that ended the process with code 0, in a test or in the code it runs (SPEC_ENDED_EARLY).
 // A runner that is a process of its own (packages/hfs/scripts/node-test.mts) names a file in STARCI_SPEC_ENDS: each spec process writes the path of its spec to
 // it at its end, and the runner compares them with the files it was given.
 import { appendFileSync, realpathSync, writeSync } from "node:fs"
 import { registerHooks } from "node:module"
-import { after } from "node:test"
+import { after, beforeEach } from "node:test"
 import { pathToFileURL } from "node:url"
 import { isMainThread } from "node:worker_threads"
 
@@ -52,7 +53,17 @@ const judgeSpec = (file: string): void => {
         },
     })
     // Node's own exit comes after its root hooks; a call of process.exit() inside a test comes before them.
-    after(() => { finished = true })
+    // With no test in the file the hooks come after node's first `beforeExit` instead, and under `--test-force-exit` node then turns in a circle until its heap is full.
+    let begun = false
+    let idle = false
+    beforeEach(() => { begun = true })
+    process.once("beforeExit", () => { idle = true })
+    after(() => {
+        finished = true
+        if (!idle || begun) return
+        say(file, "it holds no test, so it proves nothing: write one, or delete the file")
+        process.exit(1)
+    })
     // The way out that tells nobody: with no `exit` event the judgement below would never run.
     const leave = Reflect.get(process, "reallyExit") as (code?: number) => never
     let told = false

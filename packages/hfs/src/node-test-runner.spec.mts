@@ -67,6 +67,21 @@ test('a file the run has no word of is red and named, whatever node says of it',
   assert.match(result.stderr, /SPEC_NOT_ENDED .*end-no-word\.mts/u);
 });
 
+test('a file without a test is red and named; a file whose tests are all skipped is not', { timeout: 90_000 }, () => {
+  const empty = run('end-no-test.mts');
+  assert.equal(empty.status, 1, empty.stdout);
+  assert.match(empty.stdout + empty.stderr, /SPEC_ENDED_EARLY .*end-no-test\.mts: it holds no test/u);
+  const skipped = run('end-all-skipped.mts');
+  assert.equal(skipped.status, 0, skipped.stdout + skipped.stderr);
+});
+
+test('a test that never settles is named by node, not taken for a file without one', { timeout: 90_000 }, () => {
+  const result = run('end-never-settles.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout, /never settles/u);
+  assert.doesNotMatch(result.stdout + result.stderr, /it holds no test/u);
+});
+
 test('a pattern that matches no file is red', { timeout: 90_000 }, () => {
   const result = run('end-of-nothing-*.mts');
   assert.notEqual(result.status, 0);
