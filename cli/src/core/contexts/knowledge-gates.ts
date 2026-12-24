@@ -26,10 +26,10 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
 }
 
 /** The generated pages: the section indexes. The anatomy slices name rules where their slots lie, so they count. */
-const GENERATED_PAGE = /-sections\.md$/
+const GENERATED_SUFFIX = "-sections.md"
 
 /** The knowledge that states what is true now: every page but the generated ones. */
-const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !GENERATED_PAGE.test(name))
+const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => /\.(?:md|yaml)$/.test(name) && !name.endsWith(GENERATED_SUFFIX))
 
 /**
  * R-doc: every rule of hfs/rules.yaml has a doc, a page of the living knowledge that names it by id. A rule nobody explains is a
@@ -65,7 +65,7 @@ const familiesOf = (knowledge: string): string[] => {
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
     if (!existsSync(dir)) return []
-    return walk(dir, (name) => name.endsWith(".md") && !GENERATED_PAGE.test(name))
+    return walk(dir, (name) => name.endsWith(".md") && !name.endsWith(GENERATED_SUFFIX))
         .map((file) => ({ path: relative(knowledge, file).replaceAll("\\", "/"), body: read(file) }))
         .sort((left, right) => left.path.localeCompare(right.path))
 }
