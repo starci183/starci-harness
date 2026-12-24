@@ -8,8 +8,8 @@ rows:
   - { when: "a truth says so in `free`", then: "free: name that file, and choose within its bounds, asking nobody" }
   - { when: "the change neither adds nor alters what the line asks about, and the task shows it", then: "not touched: the result is that fact, and lines with the same fact share one row. Good: `space, width, type,
       state: one sentence of a help text changes, no gap, width, colour or state`. Bad: `state: the button does that itself`" }
-  - { when: "none, after every place of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` asks before any work; `missing: leave` does the rest, leaves that piece out and names it in the
-      report with the question that would close it" }
+  - { when: "none, after every place of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` asks before any work; `missing: leave` does the rest, leaves that one answer out and names it in the
+      report with the question that would close it; no flow, step or drawing is ever left out by it" }
   - { when: "only the result of one flow shows that another is needed", then: "the lines of that other flow are added when it does, and settled before it begins" }
   - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name its file and what it says in the report" }
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }

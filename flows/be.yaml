@@ -32,7 +32,8 @@ steps:
       commit hook and the gate do; what is red only for that, they judge"
   - do: "it has to be seen before it lands: `starci lane lock stack -- <the command that starts the api>`, and only as long as you look"
   - run: starci app emit
-  - do: "the contract files it wrote belong to the change; a caller of a changed operation is mended in the same worktree, by its own flow"
+  - do: "the contract files it wrote belong to the change. Only that command writes them, as `code/shared/scripts/generated-code` says: it cannot run here, they stay as they are, and the
+      report says the contract is not emitted; a caller of a changed operation is mended in the same worktree, by its own flow"
   - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci
       test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up` (`starci
       test world status` says whether it stands), and take it down after the last, before the end hook: `starci test world down`. It refuses while another run holds it: leave it up then,

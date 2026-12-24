@@ -5,6 +5,8 @@ do:
   - "Its side, `code/be` or `code/fe`: the folder of each thing the file does, as reading data, a form, an error."
   - "For each `R<n>` a truth names, what the rule demands (`hfs/rule`) and the page of its lint, in `packages/eslint-canon-fe/docs/`, the head of the rule in `packages/eslint-canon-be/`, or
     `packages/eslint-grammar/docs/`."
+  - "The file, or the one beside it, already breaks a rule: your lines keep the rule all the same, and what they cannot be written beside is mended with them. A neighbour is no permission (`every-task/where-to-look`)."
+  - "The file is generated: change its source and run its command (`code/shared/scripts/generated-code`); it is never edited by hand, also not when the command cannot run here."
   - "Name the truths you applied in your report."
 why: The edit hook names those with a path that fits; it does not know the ones that depend on what the file does.
 held: [review]

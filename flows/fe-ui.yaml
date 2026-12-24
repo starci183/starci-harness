@@ -2,12 +2,12 @@ when: "you build or change what a reader sees: a screen, its layout, its states,
 paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/gallery/**"]
 after: [review, design, image, package, fe-logic]
 guideline:
-  - { know: "what the drawing of the screen says, and what its status means", where: media/canvas, missing: leave }
+  - { know: "what the drawing of this change says, and what its status means; there is none: whether one is owed (`media/ui-change/applies-to`)", where: media/canvas, missing: stop }
   - { know: "which component does a job the drawing leaves open", where: ui/pick, missing: stop }
   - { know: "how the parts stand: the gap between two, the width, the overflow and what a phone changes, the type role, tone and colour of a line; where the drawing leaves it open, also what leads, what folds and what stands in a surface",
       where: ui/structure, missing: stop }
   - { know: "what each component of the screen is given, and how it is used", where: ui/use/<component>, missing: stop }
-  - { know: "how each component of the screen looks in the app's family (`look`); for a new page or its frame, the page it is closest to, with its ground, frame and width (`page`)",
+  - { know: "how each component of the screen looks in the app's family, `sides.fe.grammar` in `hfs.json` (`look`); for a new page or its frame, the page it is closest to, with its ground, frame and width (`page`)",
       where: grammar/<family>, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
@@ -21,10 +21,12 @@ guideline:
   - { know: "what follows the code, and in which order: the look on dev, the owner's OK, the pictures, and the review by another agent, a stage your plan names now",
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
-  - do: look at the screen as it runs today and at its drawing on the canvas; where no drawing shows the change, or it leaves open what leads, what folds or what a part is for, settle that in the drawing first (`flows/design`)
+  - do: "look for the drawing before you edit anything: `git log --oneline origin/<branch>.. -- .starcistacks/canvas` names its commit on this lane, or the canvas on `<branch>` shows
+      this very change. Neither, and `media/ui-change/applies-to` asks for one: back to `flows/design`, also for a small change and for a page never drawn"
+  - do: "look at the screen as it runs today and at its frames; they leave open what leads, what folds or what a part is for: settle that in the drawing first"
   - do: "a value the screen shows is computed, filtered, sorted or mapped, or a form, a read or a route changes: that code lies in a `.ts` file, so `flows/fe-logic` belongs to the stage
       too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
-  - do: "write or change the record of each page, block, layout and overlay the change touches, before the code; a gallery that has only screens gets its record after it
+  - do: "write or change the record of each page, block, layout and overlay the change touches, and commit it before the code; a gallery that has only screens gets its record after it
       (`media/shape/when-written`)"
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"

@@ -1,0 +1,17 @@
+ask: "What do I put for a name in `<…>` of a flow or a hook?"
+answer: "What the place below holds. A name that stands in no row is said in its own line, or is yours to give, as `<lane>` and `<name>`. It is never guessed: a value from another app leads to the wrong rules in silence."
+rows:
+  - { when: "`<family>`, the family of the Grammar the app wears", then: "`sides.fe.grammar` in `hfs.json`: `core` or `offset-pop`" }
+  - { when: "`<component>`, in `ui/use/<component>`", then: "the folder of `contexts/ui/use/` the row of `ui/pick` leads to" }
+  - { when: "`<app>` before a path, or after `--dir`", then: "the root of the app's repository" }
+  - { when: "`<app>` in `apps/<app>`", then: "the front-end app the file lies in, one of `sides.fe` in `hfs.json`" }
+  - { when: "`<app>` elsewhere, as in the build of the canvas", then: "`project` in `hfs.json`" }
+  - { when: "`<unit>`, `<env>/<stack>`, `<dev unit>`", then: "a unit under `environments` of `.starcistacks/application-stacks.yaml`; the dev one is of the environment `dev`" }
+  - { when: "`<member>`, `<KEY>`", then: "`member` and one of `keys` under the `secrets` of that unit" }
+  - { when: "`<branch>`", then: "the branch the work lands into, by the second step of `hooks/start/worktree`" }
+  - { when: "`<lanes>`", then: "`lane/worktree/lanes-folder`" }
+  - { when: "`<harness>`, `<build>`", then: "the checkout of the harness; the one its CLI runs from, by the first step of `hooks/end/worktree`" }
+  - { when: "`<dev checkout>`, `<checkout>`", then: "the folder the running dev stack is built from (`release/dev-sync/settings`)" }
+  - { when: "`<image>@sha256:<digest>`, `<tag>`, `<sha>`", then: "what the release or `git` printed for this very commit" }
+held: [review]
+see: [every-task/base-context, hfs/declaration]

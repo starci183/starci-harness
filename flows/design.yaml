@@ -1,27 +1,27 @@
-when: you draw a screen, or a change of one, on the app's canvas before it is coded
+when: "you draw a screen, or a change of one, on the app's canvas before it is coded"
 paths: ["<app>/.starcistacks/canvas/**"]
 after: [review]
 guideline:
+  - { know: "whether the change is drawn at all (`media/ui-change/applies-to`), and what a drawing holds: its states, its files, its brief and note, what is marked as missing, and who draws which page", where: media/canvas, missing: stop }
   - { know: "how the brand sheet is read: colours, typeface, mark, and what a picture never shows", where: media/brand, missing: stop }
-  - { know: "how to think a screen through before it is drawn", where: ui/think, missing: stop }
-  - { know: "the structure of the page: what leads, what folds, what leaves", where: ui/structure, missing: stop }
+  - { know: "the structure of the page: what leads, what folds, what leaves; a new page, or one redrawn as a whole, is first thought through by `ui/think`", where: ui/structure, missing: stop }
   - { know: "which component does each job", where: ui/pick, missing: stop }
-  - { know: "how each component you picked looks in the app's family", where: grammar/<family>/look, missing: stop }
-  - { know: "the page of the app's family this screen is closest to, and the ground, frame and width it takes", where: grammar/<family>/page, missing: stop }
-  - { know: "which token a colour of words, glyphs or edges takes", where: grammar/rule/paint, missing: stop }
+  - { know: "how each component you picked looks in the app's family, `sides.fe.grammar` in `hfs.json` (`look`), and which token a colour of words, glyphs or edges takes (`grammar/rule/paint`); for a new page or its frame, the page it is closest to, with its ground, frame and width (`page`)", where: grammar/<family>, missing: stop }
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
-  - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
-  - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
-  - { know: "what a drawing holds: its states, its files, its brief and note, what is marked as missing, and who draws which page", where: media/canvas, missing: stop }
+  - { know: "the words, in the language of the reader, and which names, numbers and claims may stand there (`ui/judge/truth`)", where: ui/words, missing: leave }
 steps:
   - do: read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read what is drawn already
-  - do: write the parts of the page, each with its place and its reason, before any frame
-  - do: "make the kit of the canvas: `canvas.css` from `<harness>/skills/design/kit/`, and the brand as tokens with `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs`"
-  - do: write the brief of each page, then its fragment, each state `media/canvas/states` asks for at 1440 and at 390 with its note
-  - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`"
-  - do: open the assembled canvas, read every frame at full size, mend it and assemble again
-  - do: "publish the assembled canvas as a private Artifact, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link.
-      You have no tool for an Artifact: report the path of the assembled file, and that the link is missing"
-  - do: "hand over what `fe-ui` builds from: the frame of each of these states at both widths, the note that names the component of each region and, on its `Luật:` line, the row of `ui/pick`
-      it came from (`ui/think/cite-choice`), the operations the code lacks (`flows/be`), the
-      components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"
+  - do: "a change of a page that stands: draw only the frames of the states it touches (`media/canvas/states`), in the fragment the page has, or in a new one with just these, and add to
+      brief and note what is new"
+  - do: "a new page, or one redrawn as a whole: write its parts, each with its place and its reason, before any frame; then its brief, then its fragment, each state `media/canvas/states`
+      asks for at 1440 and at 390 with its note"
+  - do: "the canvas has no kit yet, or the brand changed: `canvas.css` from `<harness>/skills/design/kit/`, and the brand as tokens with `node
+      node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs`"
+  - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`; it needs no install. It refuses the fragment of another
+      page: mend the attribute it names there, and nothing else of that page"
+  - do: open the assembled canvas, read every frame you drew at full size, mend it and assemble again
+  - do: "publish the assembled canvas as a private Artifact, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link. You have no tool for an
+      Artifact: report the path of the assembled file, and that the link is missing"
+  - do: "hand over in the note what `fe-ui` builds from: the component of each region and, on its `Luật:` line, the row of `ui/pick` it came from (`ui/think/cite-choice`), the operations
+      the code lacks (`flows/be`), the components the Grammar lacks (`flows/grammar`), the states left out with the reason, and the questions for the owner"
+  - do: "commit the drawing by itself, before the first edit of the code of its screen: only files of `.starcistacks/canvas/`, the page named in the message. `flows/fe-ui` looks for this commit"
