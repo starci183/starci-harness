@@ -7,7 +7,7 @@ data:
   # their JWKS, rotating refresh sessions): the one importer of the package (ruleParams.be.infraOwners), which owns the identity
   # libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, @nestjs/jwt, jose, bcryptjs) that no app imports.
   # It parses the typed options, builds the verifier and names the injectors; domain/identity verifies a token through the kit and
-  # builds the principal (contexts/code/be/api-auth.md).
+  # builds the principal (`code/be/api-auth/`).
   path: "src/modules/integrations/passport/"
   presence: required
   tracked: tracked
