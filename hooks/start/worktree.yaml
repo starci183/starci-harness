@@ -1,6 +1,7 @@
 when: "the stage changes files of a repository, and `hooks/start/small` does not hold"
 steps:
-  - run: starci lane into                     # prints <branch>, the one the work lands into
+  - do: "`<branch>` is the one the work lands into: `dev`, unless `devSync.repos.<repo>.landInto` in `.config/settings.yaml` of the harness checkout names another
+      (`contexts/lane/branch/integration-branch.yaml`)"
   - do: "`git fetch origin` in the repository, so that the worktree starts from the newest state"
   - run: git worktree add <lanes>/<lane> -b lane/<lane> origin/<branch>      # <lanes>: contexts/lane/worktree/lanes-folder.yaml; <lane> says the change
   - run: starci lane hooks                    # in the worktree, as everything from here on
