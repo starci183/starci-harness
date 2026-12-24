@@ -51,8 +51,7 @@ write only cache records, the check refuses `RELEASE_TREE_DIRTY` naming them and
 The release reuses the cache by default. Its `app-check` row is `app check --env prod`, diff-only against the warm committed cache, trusted only while the newest
 cache verify of the default branch or of the release's own sha is green, or none has run yet ([The nightly verify](#the-nightly-verify)). A red or unreadable
 verify never refuses the release: the row runs as `app check --env prod --fresh` (every family recomputed, the records rewritten) and the plan line names the verify
-(`HFS_CHECK_CACHE_VERIFY_LOCKED`). Fresh runs only then, with an explicit `--fresh`, and in the nightly verify; `--full` is accepted, changes nothing and says so (it
-no longer means fresh). The L4 record keeps which it was (`cache: { use: diff|fresh, because, verify }`). With the cache trusted and the committed cache matching the tree, the `app-check` row does
+(`HFS_CHECK_CACHE_VERIFY_LOCKED`). Fresh runs only then, with an explicit `--fresh`, and in the nightly verify. The L4 record keeps which it was (`cache: { use: diff|fresh, because, verify }`). With the cache trusted and the committed cache matching the tree, the `app-check` row does
 almost no work: it reads the records and runs only what differs. The check judges the work once, in that row:
 
 - **Reused rows.** When the app declares the build gate off, the release runs its build rows, typecheck script and database drift check directly. The app check has no build verdict to reuse for those rows. A row `app check` already judges runs no command when the `app-check` row of the same run is green: `audit`, `format-check`, `typecheck`, `build-be`, `build-fe`, `lint`,

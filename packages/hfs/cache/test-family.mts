@@ -501,7 +501,7 @@ export function installedSpecMerge(appRoot: string, from?: string): MergeSpecRec
 }
 
 /**
- * The sharded full run of CI (`--test --full --shard i/n`): the shard's Jest run in the shape the shard merge reads, `coverage-final.json` of the files it loads,
+ * The sharded full run of CI (`--gate test --shard i/n`): the shard's Jest run in the shape the shard merge reads, `coverage-final.json` of the files it loads,
  * and nothing recorded. The merge job joins the shards (`starci app coverage merge`) and judges the merged report with `--coverage-from`.
  */
 export function shardArgs(index: number, total: number): { args: string[]; env: Record<string, string> } {

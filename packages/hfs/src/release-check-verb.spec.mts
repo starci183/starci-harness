@@ -26,12 +26,11 @@ test('app release takes push alone', async (t) => {
   assert.match((await app(t, ['release', 'gate'])).err, /takes push \(the release check is starci app check --release\)/u);
 });
 
-test('app check --release refuses a check flag that is no release flag, and accepts --full without printing it in the usage', async (t) => {
+test('app check --release refuses a check flag that is no release flag', async (t) => {
   const refused = await app(t, ['check', '--release', '--gate', 'lint']);
   assert.match(refused.err, /unknown flag --gate/u);
   const full = await app(t, ['check', '--release', '--full']);
-  assert.match(full.err, /package\.json is not readable JSON/u, '--full still parses');
+  assert.match(full.err, /unknown flag --full/u, 'the release check always runs every row');
   const line = USAGE.split('\n').find((text) => text.startsWith('starci app check --release '));
   assert.ok(line?.includes('[--fresh]'), line);
-  assert.ok(!line?.includes('[--full]'), line);
 });

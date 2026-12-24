@@ -142,7 +142,7 @@ const identity = (finding: Finding): string => `${finding.path}\0${finding.rule}
 
 /**
  * Runs the type check of every program against the cache. A program whose key is unchanged takes its recorded diagnostics; a changed one runs in full (all of them
- * under `--full`). A run that produced no diagnostics and failed (tsc itself could not complete) stores nothing, and so does a program whose files changed while it ran.
+ * under `--fresh`). A run that produced no diagnostics and failed (tsc itself could not complete) stores nothing, and so does a program whose files changed while it ran.
  */
 export async function runTypesFamily(options: TypesFamilyOptions): Promise<TypesFamilyResult> {
   const { session, programs, run, toolCacheDir } = options;

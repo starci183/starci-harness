@@ -113,7 +113,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    contexts/README.md and packages/, the marker `release push` reads) or by `--profile harness`:
    - before the gate, seconds in, a public package the lane changed under a number already taken is refused `RELEASE_VERSION_NOT_BUMPED`
      ([authority/lanes.md](../authority/lanes.md) "A harness lane that changes a published package");
-   - the gate is the harness FAST gate, `starci check --level dev --base <dev commit>`: the install, build and typecheck of the packages the
+   - the gate is the harness FAST gate, `starci check --base <dev commit>`: the install, build and typecheck of the packages the
      batch changed and of every package that needs one of them (`release affected`, CI's plan), the CLI when affected, and the
      cheap checks a publish needs (built declarations name `.js` only), then the **package tests**: the
      `npm test` of each of those packages that declares one, the same packages and the same command as CI's `package (...)` jobs on the push to
@@ -146,7 +146,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    - a `main` holding commits `dev` lacks (a release record or cli-follow commit not back yet) is brought back into `dev` first (`release back-merge`),
      and the green `ci` of that `dev` starts the next train;
    - a `dev` holding nothing `main` lacks beyond check records releases nothing;
-   - else `starci check --release` (the same as `--level full`) on the dev tip (every package and the CLI with lint and their test suites, then CI's light
+   - else `starci check --release` on the dev tip (every package and the CLI with lint and their test suites, then CI's light
      gates; each step with a committed green record under its key is reused while the nightly `cache-verify.yml` is green,
      [harness/check-cache.md](../harness/check-cache.md)); a red check refuses `RELEASE_PROMOTE_RED` and pushes nothing. The records it wrote are committed
      as the release record (`check: release record for <sha>`), and `release push`'s judgements (a clean tree, a fast-forward, no secret, the publish

@@ -400,27 +400,24 @@ const defaultBase = async (root: string): Promise<string | undefined> => {
 }
 
 /**
- * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). `--level dev` (the default) is the FAST level
- * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`, the same
- * as `--level full`, is the check of the train's dev -> main merge, tests included.
+ * `starci check [--release]`: the harness's own check (contexts/project/branches.md PROJECT-BRANCH-3). Without a flag it is the FAST level
+ * `lane gate` runs when the harness lands on dev (the affected packages' own `npm test`, as CI's package jobs; not the CLI's suite); `--release`
+ * is the check of the train's dev -> main merge, tests included.
  */
 export const checkVerb = defineVerb({
     path: ["check"],
-    summary: "the harness's own check: --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+    summary: "the harness's own check: --release (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; without it (the FAST level of a landing on dev) it installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/release-gate",
     flags: {
-        release: { kind: "boolean", summary: "the release check of the train: the same as --level full" },
-        level: { kind: "string", summary: "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)" },
-        base: { kind: "string", summary: "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it" },
+        release: { kind: "boolean", summary: "the release check of the train: every package and the CLI, with lint, tests and CI's light gates" },
+        base: { kind: "string", summary: "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); --release ignores it" },
         verdict: { kind: "string", summary: "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify" },
-        fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)" },
+        fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)" },
     },
     run: async (context, flags) => {
-        if (flags.release && flags.level !== undefined && flags.level !== "full") throw new Refusal("CLI_USAGE", `--release is the full level; it takes no --level ${flags.level}`)
-        const level = flags.release ? "full" : (flags.level ?? "dev")
-        if (level !== "dev" && level !== "full") throw new Refusal("CLI_USAGE", `--level is dev or full, not "${level}"`)
+        const level = flags.release ? "full" : "dev"
         assertPosixSh("check")
         const root = await repositoryRoot(context.cwd)
         if (!isHarnessCheckout(root)) throw new Refusal("RELEASE_GATE_NOT_HARNESS", `${root} is not the harness checkout (cli/, contexts/README.md, packages/); an app checks with starci app check [--level dev|full] [--release]`)

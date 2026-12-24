@@ -53,7 +53,7 @@ itself still has no tests and no pictures, and links none.
 Enforcer: the harness shape's gate slots `never.grammar-tests` and `never.grammar-shots` ([contexts/hfs/harness.yaml](../hfs/harness.yaml))
 refuse such a file `SHAPE_FORBIDDEN` in CI's `check shape` row, with no exception and no dated waiver; the spec of the first is in the
 harness CLI's own suite (`cli/src/core/check/shape-grammar-tests.test.ts`), never in the Grammar. The harness FAST gate
-(`starci check --level dev`) prints a `grammar-proof` notice for each Grammar component a lane changes without a story that names it or
+(`starci check`) prints a `grammar-proof` notice for each Grammar component a lane changes without a story that names it or
 without a change to `contract.yaml` or its family's context (cli/src/core/release/grammar-proof.ts); the notice never fails the gate,
 and the review reads it. A rule that asks a package for specs or shots does not reach the Grammar: it is exempt by this rule, for the
 owner's reasons above. This rule is the Grammar's only; every other package keeps its specs.

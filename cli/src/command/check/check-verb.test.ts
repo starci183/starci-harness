@@ -8,25 +8,25 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { checkVerb } from "../../core/release/gate.js"
+import { captureGitSync } from "../../shared/git.js"
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 
-void test("--release is the full level: with another --level it is a usage refusal", async () => {
-    await assert.rejects(
-        checkVerb.run({ cwd: tmpdir(), tree: "runtime", treeRoot: tmpdir(), verbs: [], json: true, progress: () => undefined } as never, { release: true, level: "dev", base: undefined, verdict: undefined, fresh: false }),
-        /--release is the full level/,
-    )
+void test("no flag is the fast level and --release the full one: there is no third", () => {
+    assert.deepEqual(Object.keys(checkVerb.flags), ["release", "base", "verdict", "fresh"])
 })
 
 void test("the command line routes starci check and its subcommands, each to its own flags", () => {
     const outside = mkdtempSync(join(tmpdir(), "starci-check-verb-"))
     try {
+        // A repository that is no harness: only the check itself refuses it for that.
+        assert.equal(captureGitSync(["init", "-q"], outside).exitCode, 0)
         const run = (args: readonly string[]) => spawnSync(process.execPath, [MAIN, "--json", ...args], { cwd: outside, encoding: "utf8" })
-        const both = run(["check", "--release", "--level", "dev"])
-        assert.match(both.stdout, /--release is the full level/, both.stdout + both.stderr)
+        const own = run(["check", "--release"])
+        assert.match(own.stdout, /RELEASE_GATE_NOT_HARNESS/, own.stdout + own.stderr)
         // A subcommand's --base is its own: the check group never takes it, so the subcommand parses (and does not report an unknown option).
         const lint = run(["check", "secrets", "--base", "HEAD"])
-        assert.doesNotMatch(lint.stdout + lint.stderr, /--release is the full level|unknown option/)
+        assert.doesNotMatch(lint.stdout + lint.stderr, /RELEASE_GATE_NOT_HARNESS|unknown option/)
     } finally {
         rmSync(outside, { recursive: true, force: true })
     }

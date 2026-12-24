@@ -50,7 +50,7 @@ A change to a package therefore reruns its steps and those of every node whose c
 
 ## Who reuses what
 
-- **The lane gate.** `starci lane gate` of a harness lane runs `starci check --level dev`, which trusts the work tree's records, as an app's host run
+- **The lane gate.** `starci lane gate` of a harness lane runs `starci check`, which trusts the work tree's records, as an app's host run
   does: a step with a green record under its key reports `reused`, and the installs and builds no running step needs are skipped with it, so a lane that
   touched one leaf package runs that package's steps alone. With `--push` a green gate commits the records it wrote (`chore(cache): harness check records
   (lane gate)`, `commitCacheRecords` of `cli/src/core/landing/lane-generated.ts`, which the landing runs again before it merges) before it pushes, so the lane lands its records with its code. The harness gate commits the records it wrote after every finished run, a check-only or red one too, and its last step is a
@@ -58,7 +58,7 @@ A change to a package therefore reruns its steps and those of every node whose c
   settles the records an earlier gate left modified before it merges `origin/dev`: when every tracked change is a cache record it commits them (`LANE_GATE_CACHE_DIRTY` when it cannot), and a merge git
   still stops on uncommitted files is `LANE_GATE_DIRTY` with the files, not a generic abort. A lane never
   edits a record by hand; `trackedWorkChanges` and the landing's cleanup count `.cache/` as records, never work.
-- **The full gate.** `starci check --release` (`--level full`) trusts the committed records by the newest finished `cache-verify.yml` run of `main`, or of the
+- **The full gate.** `starci check --release` trusts the committed records by the newest finished `cache-verify.yml` run of `main`, or of the
   gated sha: green, or none yet, trusts every record; a red run trusts every record but the steps it did not verify (below, "The nightly verify");
   an unreadable run list, or a red run whose verdict says anything else, trusts none and runs every step. The report's `cache:` line says which. `--fresh`
   ignores the cache at either level and rewrites the records.

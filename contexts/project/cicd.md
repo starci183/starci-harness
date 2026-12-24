@@ -247,7 +247,7 @@ The invariant holds with or without the flag: **a landed lane has been inside a 
 
 **The harness's own dev and main.** The harness repository has the same two lines ([branches.md](branches.md) PROJECT-BRANCH-3; owner:
 "bản thân .claude cũng tách thành dev main được không? dev code xong merge nhanh để xài local"). Harness lanes land on its `dev` with
-`lane gate --push --land` under the harness profile (the FAST gate `starci check --level dev`: builds, typechecks, publish checks and the
+`lane gate --push --land` under the harness profile (the FAST gate `starci check`: builds, typechecks, publish checks and the
 `npm test` of each affected package, as CI's package jobs, never the CLI's suite; then the squashed commit with `git push`), and each landing that changed a published package goes to the local registry as the dev line and
 into the apps' dev checkouts by their debounced syncs. npm sees only the
 train, which runs by itself after every green `ci` of `dev` (promote.yml): the dev tip passes `starci check --release`, `main` moves to it through

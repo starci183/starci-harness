@@ -89,7 +89,7 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
 export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
     git: gitOutcome,
     check: async () => {
-        const run = await checkVerb.run(context, { release: true, level: undefined, base: undefined, verdict: undefined, fresh: false })
+        const run = await checkVerb.run(context, { release: true, base: undefined, verdict: undefined, fresh: false })
         return { green: (run.exitCode ?? 0) === 0, message: run.message }
     },
     backMerge: (root, remote) => backMergeSettled({ root, remote, execute: true, say: context.progress }),

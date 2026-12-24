@@ -41,6 +41,3 @@ exceptions:
       brings a dev checkout to origin/dev with git, installs and builds, and converts no code; becomes lane pull and lane pull-runner when it moves into lane. Without a local
       overlay no tracked file changes; with one, the pins of package.json and the lockfiles do, uncommitted, until the next plain run
     commands: [dev sync, dev sync-runner]
-  - rule: HARNESS-CLI-7
-    why: an old spelling that still runs, or a text that offers one; removed when cli/src/core moves
-    commands: [check --release]

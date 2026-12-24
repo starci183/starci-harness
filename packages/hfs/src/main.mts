@@ -208,7 +208,7 @@ import type { Presets } from '../managed/index.mjs';
 type Dynamic = any;
 
 /** The flags a verb takes, by kind. */
-interface FlagTable { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[]; retired?: readonly string[] }
+interface FlagTable { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[] }
 /** The parsed arguments of a verb: the operands and each flag by name. */
 interface Opts { positional: string[]; [flag: string]: string | boolean | string[] | undefined }
 /** A value flag as parse stores it: the string given, else undefined. */
@@ -295,8 +295,8 @@ const PLACEHOLDERS: Record<string, string> = {
 const flagUsage = (flag: string, { value = false, repeat = false, placeholders = PLACEHOLDERS }: { value?: boolean; repeat?: boolean; placeholders?: Record<string, string> } = {}): string => `[${flag}${value ? ` ${placeholders[flag] ?? `<${flag.slice(2)}>`}` : ''}]${repeat ? '...' : ''}`;
 const line = (...parts: unknown[]): string => parts.flat().filter(Boolean).join(' ');
 /** The flags of a { boolean, value, list } spec as usage text. */
-const specUsage = ({ boolean = [], value = [], list = [], retired = [] }: FlagTable, placeholders: Record<string, string> = PLACEHOLDERS): string[] => [
-  ...boolean.filter((flag) => !retired.includes(flag)).map((flag) => flagUsage(flag)),
+const specUsage = ({ boolean = [], value = [], list = [] }: FlagTable, placeholders: Record<string, string> = PLACEHOLDERS): string[] => [
+  ...boolean.map((flag) => flagUsage(flag)),
   ...value.map((flag) => flagUsage(flag, { value: true, placeholders })),
   ...list.map((flag: string) => flagUsage(flag, { value: true, repeat: true, placeholders })),
 ];

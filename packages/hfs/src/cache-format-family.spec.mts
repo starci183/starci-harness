@@ -39,7 +39,7 @@ function tree(files: Record<string, string>): string {
 test('a full run formats every file and records the verdicts, clean files included', async (t) => {
   const root = tree({ 'a.ts': 'ok\n', 'b.ts': 'bad;;\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const session = createFakeSession({ files: { 'a.ts': 'ok\n', 'b.ts': 'bad;;\n' }, mode: 'full', fullReason: '--full' });
+  const session = createFakeSession({ files: { 'a.ts': 'ok\n', 'b.ts': 'bad;;\n' }, mode: 'full', fullReason: '--fresh' });
   const prettier = fakePrettier();
   const { findings, report } = await runFormatFamily({ ...session, root }, { files: ['a.ts', 'b.ts'], prettier });
   assert.deepEqual(findings.map((f) => f.path), ['b.ts']);
@@ -47,7 +47,7 @@ test('a full run formats every file and records the verdicts, clean files includ
   assert.equal(report.newFindings, 1);
   const records = session.replaced.get(FORMAT_FOLDER) ?? [];
   assert.deepEqual(records.map((r) => [r.path, r.findings.length]), [['a.ts', 0], ['b.ts', 1]]);
-  assert.equal(familyLine(report), 'format: full (--full), checked 2, reused 0; findings 1 new, 0 known, 0 fixed');
+  assert.equal(familyLine(report), 'format: full (--fresh), checked 2, reused 0; findings 1 new, 0 known, 0 fixed');
 });
 
 test('a diff run reuses the verdict of an unchanged file and formats the changed and the added', async (t) => {

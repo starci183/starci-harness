@@ -394,7 +394,7 @@ test('a spec that did not report, and a file edited while the specs ran, are not
   assert.deepEqual([...run.result.failed].sort(), ['be/src/a.service.spec.ts', 'be/src/b.service.spec.ts']);
 });
 
-test('--full runs every spec and ignores the records; a deleted spec drops its record', async () => {
+test('--fresh runs every spec and ignores the records; a deleted spec drops its record', async () => {
   const w = world();
   const first = await runOnce(w, []);
   w.ran = [];

@@ -74,7 +74,7 @@ const WRAPPED = new Set(['npm', 'npx']);
  * The cache use of the release check (contexts/project/check-cache.md, "The release"): by default every row runs diff-only against the warm committed cache the
  * release commit carries, trusted only while the newest cache verify of the default branch or of the release's own sha is green (or none has run yet,
  * cache-verify-lock.mts). A red or unreadable verify, or an explicit `--fresh`, runs the `app-check` row as `starci app check --env prod --fresh`: every family
- * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged. `--full` no longer means fresh.
+ * is recomputed from scratch and the records are rewritten, so the rows after it reuse what it just judged.
  * The reuse is real (`coveredBy`): a row `app check` already judges runs no child and takes the verdict of the `app-check` row of the same run, on the same sha.
  */
 export const APP_CHECK_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'check', '--env', 'prod'];
@@ -653,9 +653,6 @@ export interface CachePlan {
   readonly cache: { readonly use: 'diff' | 'partial' | 'fresh'; readonly because: 'verify-green' | 'verify-partial' | 'asked' | 'verify-locked' | 'verify-unread'; readonly verify: string | null; readonly families?: readonly string[] };
 }
 
-/** The plan line `--full` adds: it is accepted, and it changes nothing. */
-export const FULL_NOTE = 'full           --full changes nothing: the release check always runs every row, and it no longer means --fresh (pass --fresh to recompute every family)';
-
 /**
  * The cache use of one release check (contexts/project/check-cache.md "The release"): `--fresh` recomputes every family and reads no verify; else the verify
  * lock decides: open (green, or no verify yet) reuses the committed records diff-only, locked or unread runs fresh, never refuses.
@@ -677,7 +674,7 @@ export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string,
  */
 export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, options: {
   execute?: boolean; source?: string | boolean | undefined; tagPrefix?: string | boolean | undefined; platform?: string; backfill?: string | boolean | undefined; openTicket?: unknown;
-  fresh?: boolean; full?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
+  fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock;
 } = {}): Promise<VerbResult> {
   // The gates the app declares off (PROJECT-LINT-4) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
@@ -707,7 +704,6 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   // The check reuses the warm cache by default, trusted only while the cache verify is green (or none has run yet); a red or unreadable verify, or --fresh, runs fresh.
   const { fresh, freshFamilies, line: cacheLine, cache } = cachePlan(ctx, config.defaultBranch, facts.head, options);
   plan.push(cacheLine);
-  if (options.full === true) plan.push(FULL_NOTE);
   const data = { ...base, cache };
   if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...data, red: [], executed: false } };
   const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh, freshFamilies });

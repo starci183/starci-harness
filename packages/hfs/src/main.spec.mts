@@ -76,7 +76,7 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
 });
 
 /** The flag lists a verb's parser table may carry. */
-interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[]; retired?: readonly string[] }
+interface FlagsSpec { boolean?: readonly string[]; value?: readonly string[]; list?: readonly string[] }
 
 // HARNESS-CLI-10 (contexts/harness/cli.md): the actions behind `starci app`; cli/src/command/check/registry.test.ts holds the commands themselves.
 test('no verb, action or flag is named after migrating or syncing code; the named ones change no code', () => {
@@ -105,7 +105,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   const { BASELINE_OPTIONS } = await import('../runtime/scripts/hfs/db-baseline-verb.mjs');
   const { RESTAMP_OPTIONS } = await import('../runtime/scripts/hfs/db-restamp-verb.mjs');
   const db = Object.fromEntries(await Promise.all(['migrate', 'post-cutover', 'dump', 'new', 'drift'].map(async (verb: string): Promise<[string, FlagsSpec]> => [verb, (await import(`../db/${verb}.mjs`)).SPEC])));
-  const flagsOfSpec = (spec: FlagsSpec) => [...(spec.boolean ?? []), ...(spec.value ?? []), ...(spec.list ?? [])].filter((flag) => !(spec.retired ?? []).includes(flag));
+  const flagsOfSpec = (spec: FlagsSpec) => [...(spec.boolean ?? []), ...(spec.value ?? []), ...(spec.list ?? [])];
   const lines = (prefix: string) => out.split('\n').filter((text) => text.startsWith(`starci app ${prefix} `) || text === `starci app ${prefix}`);
   const expect = (prefix: string, flags: readonly string[]) => {
     const text = lines(prefix).join('\n');

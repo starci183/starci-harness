@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## Unreleased
 
+- Removed: `starci app check --release --full`, which changed nothing. The release check always runs every row; `--fresh` recomputes every family. App follow-up: none, no app passes it.
 - Changed: `monitoring.alerts.telegram` of `application-stacks.yaml` needs `owner` beside `member`; a sealed `ALERTS_TELEGRAM_CHAT_ID` is read nowhere. App follow-up: none, no app declares `monitoring.alerts` on dev.
 - Fixed: rethrown errors carry their cause: an unreadable `@starci/jest-preset`, a manifest outside the repository, a schema rollback that failed. The package lints its own source (`npm run lint`, in `npm test`).
 - Fixed: on Windows a `tsconfig.json` that is no valid JSON no longer ends `starci app check` with TypeScript's "Debug Failure"; the check goes on and names the file.

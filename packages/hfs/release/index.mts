@@ -41,8 +41,8 @@ export interface VerbIo {
   harness?: { version?: string | undefined; role?: string | undefined; openTicket?: ((ticket: unknown) => unknown) | undefined } | undefined;
 }
 
-/** The flags of one verb ({ boolean, value }); the parser refuses every other. `retired` names accepted flags the usage no longer prints. */
-export interface FlagSpec { boolean: readonly string[]; value: readonly string[]; retired?: readonly string[] }
+/** The flags of one verb ({ boolean, value }); the parser refuses every other. */
+export interface FlagSpec { boolean: readonly string[]; value: readonly string[] }
 
 /** The parsed flags of a verb: a boolean flag is true, a value flag its string. */
 export type VerbFlags = Record<string, string | boolean | undefined>;
@@ -127,11 +127,10 @@ interface ReleaseAction { spec: FlagSpec; run: (ctx: VerbContext, flags: VerbFla
 
 /** The release check, `starci app check --release`. */
 const CHECK: ReleaseAction = {
-  // `--fresh` ignores the cache (every family recomputed); `--full` is accepted and changes nothing: the release check always runs every row, and it no longer
-  // means fresh (contexts/project/check-cache.md "The release").
-  spec: { boolean: ['--execute', '--json', '--fresh', '--full'], value: ['--sha', '--tag-prefix', '--backfill'], retired: ['--full'] },
+  // The release check always runs every row; `--fresh` ignores the cache (every family recomputed, contexts/project/check-cache.md "The release").
+  spec: { boolean: ['--execute', '--json', '--fresh'], value: ['--sha', '--tag-prefix', '--backfill'] },
   run: (ctx, flags, harness) => releaseGate(ctx, loadReleaseConfig(ctx.cwd), {
-    execute: flags.execute === true, source: flags.sha, tagPrefix: flags['tag-prefix'], backfill: flags.backfill, openTicket: harness?.openTicket, fresh: flags.fresh === true, full: flags.full === true,
+    execute: flags.execute === true, source: flags.sha, tagPrefix: flags['tag-prefix'], backfill: flags.backfill, openTicket: harness?.openTicket, fresh: flags.fresh === true,
   }),
 };
 
