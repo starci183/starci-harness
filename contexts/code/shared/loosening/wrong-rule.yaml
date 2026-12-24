@@ -4,7 +4,7 @@ answer: >-
   Change the package that refuses it, in its own task. A coding op reports it (`blocked`, naming package, rule and
   finding) and never adds a local rule, override, shim or exception.
 rows:
-  - { when: "a fixture, template or detector file, or a file a rule of the rule book covers", then: "the owner may add an entry to `contexts/checks/loosening.yaml`, pinned to the lines and citing the rule id: the only exception mechanism" }
+  - { when: "a fixture, template or detector file of the harness repository, or a file a rule of the rule book covers there (a run over an app has none)", then: "the owner may add an entry to `contexts/lane/data/loosening.yaml`, pinned to the lines and citing the rule id: the only exception mechanism" }
 why: A local workaround forks the standard silently, and the next app repeats the fight.
 held: ["`HFS_TOOL_CONFIG_LOCAL`: R16", "`HFS_RULE_OFF_WITHOUT_REPLACEMENT`: R17", "`HFS_REPO_LOCAL_CHECK`: R103",
   "the `loosening` gate: `EXCEPTION_STALE`, `EXCEPTION_KIND_REFUSED`, `EXCEPTION_RULE_UNKNOWN`"]

@@ -1,7 +1,0 @@
-ask: How does the canvas get the brand colours?
-answer: >-
-  It reads `.starcistacks/canvas/tokens.css`, generated from the brand file by `node
-  node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` (a stamp line, then the brand layer byte for byte).
-  After a brand change, run it and commit `tokens.css`.
-why: The canvas shows the brand the app ships.
-held: ["`FE_BRAND_CANVAS_TOKENS_STALE`: R445"]

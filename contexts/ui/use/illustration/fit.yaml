@@ -1,5 +1,5 @@
 ask: How does art sit in its box?
 answer: Art on a transparent ground takes `fit="contain"` so nothing is cut; the app bounds the width with a layout track (in a page-level `EmptyNotice` the Grammar
-  does). The first screen's art takes `loading="eager"`; the file is named by `src` or `staticsKey`.
+  does). The first screen's art takes `loading="eager"`; the file is named by `src` or `staticsKey`. Art beside a headline stands a section step (24) from it.
 held: [review]
 see: [ui/use/image/image.choose.source]

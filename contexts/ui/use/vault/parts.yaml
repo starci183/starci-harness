@@ -4,7 +4,7 @@ rows:
   then: '`VaultFrame` (`ribbon`, `left`, `center`, `centerHead`, `right`, `status`), filling its page; side panes open by own or app state, `leftLabel`, `rightLabel`
     name their phone sheets'
 - {when: the places, then: '`Ribbon`, `bottomItems` at the foot'}
-- {when: the folder tree, then: '`FileTree` with `onOpen`, `onMove`, `menuFor`, `onMenuAction`, `moveLabel`, rename by `renamingId`, `empty`'}
+- {when: the folder tree, then: '`FileTree` with `onOpen`, `onMove`, `menuFor`, `onMenuAction`, `moveLabel` (its submenu is the keyboard way to move), rename by `renamingId`, `empty`'}
 - {when: the open notes, then: '`NoteTabs` (`isDirty`, `isPinned`, `trailing`)'}
 - {when: the side views, then: '`SidePanel`, one per tab, each a glyph saying its view'}
 - {when: the foot, then: '`StatusBar` facts at `start` and `end`, `onPress` for a quiet button'}

@@ -4,6 +4,6 @@ answer: With `Markdown`; an app never hand-parses it into blocks or injects HTML
 rows:
 - {when: a `mermaid` fence stays code, then: pass the graph ext's diagram as `renderDiagram`}
 - when: highlighted code
-  then: the app's `renderCode({ language, value })` replaces only the body and returns `null` while loading; `react-shiki`, lazy near the viewport, in a `<div data-grammar-fenced-code-highlight="true">`
+  then: the app's `renderCode({ language, value })` replaces only the body and returns `null` while loading; `react-shiki`, lazy near the viewport, themed by the app''s theme (`material-theme-lighter` / `material-theme-darker`), in a `<div data-grammar-fenced-code-highlight="true">`
 held: ['stories HighlightedCodeSlot, CodeSlotFallback']
 see: [ui/pick/read/markdown.choose.renderer]

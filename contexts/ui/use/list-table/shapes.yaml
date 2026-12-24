@@ -4,7 +4,7 @@ rows:
 - when: a catalogue
   then: the toolbar stands between the region head and its groups; when the page title names it the region is headless (`ariaLabel`)
 - when: a timeline
-  then: numbered steps only read are a `StepSequence`; a run entry states its `status` (neither `status` nor `state` claims no outcome), a failed or pending one takes
+  then: numbered steps only read are a `StepSequence`; a run entry states its `status` (neither `status` nor `state` claims no outcome), a failed step or a pending approval takes
     `isAttention`, the title names the step with one meta line, no status word repeats the mark, an unreached step has no meta
 - {when: a stepper, then: 'one failed stage takes the error state; every stage is named while names fit, else only the current one'}
 - {when: a `ListBox`, then: 'an item is selectable or a link: a list whose items go somewhere is `selectionMode="none"` with `href` on each'}

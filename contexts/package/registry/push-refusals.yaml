@@ -6,4 +6,6 @@ rows:
   - { when: "a pin that only the registry holds", then: DEPS_PIN_UNPUBLISHED }
   - { when: "a pin on a member of the app's root `workspaces` at exactly that member's version", then: "allowed: `npm ci` links it (`\"link\": true`), and the member still publishes through the normal release" }
   - { when: "a member at another version, a lock installing the name from a registry, or a name that is no member and not on npm", then: refused }
+  - { when: "`hfs.json` declares `deps.devAllowsLocalRegistry` and the push goes to `dev` or a lane", then: "allowed (`package/registry/dev-pins`)" }
+see: [package/registry/dev-pins]
 held: ["DEPS_LOCAL_REGISTRY_COMMITTED", "DEPS_LOCK_INTEGRITY", "DEPS_PIN_UNPUBLISHED"]

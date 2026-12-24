@@ -2,7 +2,7 @@ ask: How is a logo asked for?
 answer: By name or exported constant when the Grammar holds it (files under `packages/grammar/src/core/`), else as the owner's own file in `src` or a node. A name
   belongs to its own set (`zalo` is a channel, not a diagram icon).
 rows:
-- {when: identity providers, then: '`leaf/BrandMark/index.tsx`, asked for by `SocialSignIn`, never placed by hand'}
+- {when: identity providers, then: '`leaf/BrandMark/index.tsx`, asked for by `SocialSignIn` or `Button startBrand`, never placed by hand'}
 - when: channels
   then: '`logos/channelLogos.ts` (`CHANNEL_LOGOS`; `email` is the Grammar''s envelope, no brand), asked for by `Avatar channel` and the badge on a person'
 - when: technologies
