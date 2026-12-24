@@ -1,4 +1,10 @@
 id: time-field
 ask: What does HeroUI's TimeField ship, and where does the Grammar depart?
 component: TimeField
+keep:
+  - 'the segments'
+  - 'the field frame'
+mayChange:
+  - 'fill, border'
 wrappers: [ { file: core/leaf/TimeField/index.tsx, wraps: [ TimeField ] } ]
+view: { page: heroui.md, heading: Input, order: 220 }

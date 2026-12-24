@@ -1,6 +1,13 @@
 id: chip
 ask: What does HeroUI's Chip ship, and where does the Grammar depart?
 component: Chip
+ships: >-
+  `color` says which fact, `variant` how loud. It is small because it labels and is no target.
+keep:
+  - 'the two axes, tone and emphasis'
+  - 'sizes below the scale of controls'
+mayChange:
+  - 'the paint of the tone'
 wrappers:
   - file: core/leaf/Badge/index.tsx
     wraps: [ Chip ]
@@ -17,3 +24,4 @@ wrappers:
       - kind: style
         target: "Chip.Root:radius"
         reason: "EdgeSlotContext Badge straddling a graph node border uses --grammar-radius-pill (A14-02 / Q03)"
+view: { page: heroui.md, heading: Chip, order: 165 }

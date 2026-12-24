@@ -1,6 +1,12 @@
 id: avatar
 ask: What does HeroUI's Avatar ship, and where does the Grammar depart?
 component: Avatar
+keep:
+  - 'Image and Fallback'
+  - 'the sizes `sm`, `md`, `lg`'
+mayChange:
+  - 'the ring'
+  - 'the paint of the fallback'
 wrappers:
   - file: core/leaf/Avatar/index.tsx
     wraps: [ Avatar ]
@@ -17,3 +23,4 @@ wrappers:
       - kind: style
         target: "Avatar.Root:background"
         reason: "an avatar in the current navigation item takes the item's exclusive mark"
+view: { page: heroui.md, heading: Avatar, order: 340 }

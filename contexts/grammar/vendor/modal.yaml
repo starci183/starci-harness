@@ -1,6 +1,17 @@
 id: modal
 ask: What does HeroUI's Modal ship, and where does the Grammar depart?
 component: Modal
+ships: >-
+  An overlay must be named and closable, so those parts are required. The variant is the backdrop, never the paint of the dialog.
+keep:
+  - 'the required Trigger, Dialog, Heading and CloseTrigger'
+  - 'the variants of the backdrop'
+  - 'size as a maximum width'
+  - 'the ways to scroll'
+  - 'focus held and given back, Escape'
+mayChange:
+  - 'the surface of the dialog'
+  - 'the paint of the backdrop'
 wrappers:
   - file: core/frame/Dialog/index.tsx
     wraps: [ Modal ]
@@ -44,3 +55,4 @@ wrappers:
   - file: core/leaf/Image/ImageLightbox.tsx
     wraps: [ Modal ]
     delegates: { Modal: [ CloseTrigger, Trigger, Header, Heading, Body, Footer ] }
+view: { page: heroui.md, heading: Modal, order: 285 }

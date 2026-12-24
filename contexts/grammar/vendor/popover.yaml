@@ -1,6 +1,11 @@
 id: popover
 ask: What does HeroUI's Popover ship, and where does the Grammar depart?
 component: Popover
+keep:
+  - 'Trigger, Content, Dialog and an optional Arrow'
+  - 'its placement'
+mayChange:
+  - 'surface, edge'
 wrappers:
   - file: core/PopoverPart.tsx
     wraps: [ Popover ]
@@ -13,3 +18,4 @@ wrappers:
       - kind: style
         target: "Popover.Dialog:padding"
         reason: "reaction picker popover hugs its emoji cells on the identity step"
+view: { page: heroui.md, heading: Modal, order: 300 }

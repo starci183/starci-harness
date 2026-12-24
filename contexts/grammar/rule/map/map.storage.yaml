@@ -1,0 +1,7 @@
+id: map.storage
+ask: Where does the package store the renderers of Common?
+scope: every grammar
+answer: "In `src/core/<tier>/`. The folder is the tier and `data-tier` stamps it; `core` there is storage, not the Core grammar."
+held: [FE_GRAMMAR_TIER_DIRECTION, FE_GRAMMAR_TIER_STAMP]
+see: [tier.choose.component]
+view: { page: README.md, heading: What a grammar is, order: 15 }

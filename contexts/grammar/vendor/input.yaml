@@ -1,6 +1,14 @@
 id: input
 ask: What does HeroUI's Input ship, and where does the Grammar depart?
 component: Input
+ships: >-
+  A white field on a white card disappears, so `secondary` has a neutral fill and no shadow. A smaller text makes iOS zoom on focus.
+keep:
+  - 'the variants `primary` on the page and `secondary` inside a surface'
+  - 'text of 16px on touch'
+mayChange:
+  - 'fill, border, the treatment of focus'
+  - 'the corner, the field role'
 wrappers:
   - file: core/branch/Input/index.tsx
     wraps: [ ErrorMessage, Input, InputGroup, Label, TextField ]
@@ -9,7 +17,7 @@ wrappers:
       - kind: style
         target: "ErrorMessage.Root:color"
         status: proposed
-        reason: "error text takes --danger-soft-foreground, as Field's does: --danger as text is under the 4.5:1 floor on the dark surface"
+        reason: "error text is painted by tone.by-ground"
       - kind: slot
         target: ".input-group"
         rule: starci-grammar/one-control-size
@@ -48,3 +56,4 @@ wrappers:
       - { kind: style, target: "Input.Root:background", reason: "input keeps Grammar focus ground" }
       - { kind: style, target: "Input.Root:border", reason: "input holds Grammar focus edge" }
       - { kind: style, target: "Input.Root:shadow", reason: "ComboBox and nested input clear duplicate vendor shadow" }
+view: { page: heroui.md, heading: Input, order: 190 }

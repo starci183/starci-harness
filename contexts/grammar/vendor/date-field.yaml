@@ -1,6 +1,11 @@
 id: date-field
 ask: What does HeroUI's DateField ship, and where does the Grammar depart?
 component: DateField
+keep:
+  - 'the segments'
+  - 'the field frame'
+mayChange:
+  - 'fill, border'
 wrappers:
   - file: core/leaf/DateField/index.tsx
     wraps: [ DateField ]
@@ -9,3 +14,4 @@ wrappers:
         target: ".date-input-group"
         rule: starci-grammar/one-control-size
         reason: "date field group aligns to Grammar 40px control height and field corner role"
+view: { page: heroui.md, heading: Input, order: 215 }

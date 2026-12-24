@@ -1,4 +1,7 @@
 id: form
 ask: What does HeroUI's Form ship, and where does the Grammar depart?
 component: Form
+keep:
+  - 'errors found by the name of the field'
 wrappers: [ { file: core/frame/Form/index.tsx, wraps: [ Form ] } ]
+view: { page: heroui.md, heading: Input, order: 230 }

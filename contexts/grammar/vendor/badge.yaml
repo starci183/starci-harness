@@ -1,0 +1,12 @@
+id: badge
+ask: What of HeroUI's Badge does every grammar keep?
+component: Badge
+ships: >-
+  Chip's tone and emphasis at a corner of something else. The Grammar's own Badge is a Chip.
+keep:
+  - 'its place on an Anchor'
+  - 'tone and emphasis'
+mayChange:
+  - 'the paint of the tone'
+  - 'the outline'
+view: { page: heroui.md, heading: Chip, order: 170 }

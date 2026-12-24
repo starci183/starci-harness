@@ -1,6 +1,13 @@
 id: drawer
 ask: What does HeroUI's Drawer ship, and where does the Grammar depart?
 component: Drawer
+keep:
+  - 'the anatomy of Modal with a Handle'
+  - 'the edge it comes from'
+mayChange:
+  - 'the surface'
+  - 'the direction of the shadow'
+  - 'the paint of the handle'
 wrappers:
   - file: core/frame/Drawer/index.tsx
     wraps: [ Drawer ]
@@ -33,3 +40,4 @@ wrappers:
         target: "Drawer.Footer:margin"
         reason: "header, body and footer are spaced by the drawer row gap alone (components-spacing.css)"
   - { file: core/frame/PaneGrid/index.tsx, wraps: [ Drawer ] }
+view: { page: heroui.md, heading: Modal, order: 295 }

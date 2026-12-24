@@ -1,6 +1,17 @@
 id: button
 ask: What does HeroUI's Button ship, and where does the Grammar depart?
 component: Button
+ships: >-
+  One root with no parts. The variants run from the accent fill down to nothing until hover, with a solid and a soft pair for danger; a press scales the button a little.
+keep:
+  - 'the names of the variants and their emphasis'
+  - 'the square of an icon-only button'
+  - 'the Spinner inside for a pending press'
+  - 'the pressed and focus states'
+mayChange:
+  - 'fill, border, shadow'
+  - 'font weight'
+  - 'the transform of a press'
 wrappers:
   - { file: offset-pop/composite/PickRow/index.tsx, wraps: [ Button ] }
   - { file: core/branch/BackToTop/index.tsx, wraps: [ Button ] }
@@ -60,3 +71,4 @@ wrappers:
         reason: "inline padding follows the size step (sm 8, md 12, lg 24), one step less on a glyph side"
   - { file: core/leaf/IconButton/index.tsx, wraps: [ Button, Link, Spinner ] }
   - { file: core/PlainPressable.tsx, wraps: [ Button ] }
+view: { page: heroui.md, heading: Button, order: 100 }

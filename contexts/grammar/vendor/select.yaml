@@ -1,6 +1,15 @@
 id: select
 ask: What does HeroUI's Select ship, and where does the Grammar depart?
 component: Select
+ships: >-
+  Its options are ListBox items as tall as the items of a menu, so every list of choices reads alike.
+keep:
+  - 'the required Trigger and Popover, the Value and the Indicator'
+  - 'the ListBox, Label and Description inside'
+mayChange:
+  - 'the paint of the trigger'
+  - 'the edge of the popover'
+  - 'the side of the indicator'
 wrappers:
   - file: core/branch/Select/index.tsx
     wraps: [ Description, Label, ListBox, Select, Spinner ]
@@ -33,3 +42,4 @@ wrappers:
       - { kind: style, target: "Select.Trigger:border", reason: "SchemaForm missing-field state paints warning border" }
       - { kind: style, target: "Select.Indicator:block-size", reason: "select caret uses Grammar text-icon size token" }
       - { kind: style, target: "Select.Indicator:color", reason: "select caret uses Grammar --muted secondary ink" }
+view: { page: heroui.md, heading: Select, order: 240 }

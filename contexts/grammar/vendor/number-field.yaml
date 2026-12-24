@@ -1,6 +1,11 @@
 id: number-field
 ask: What does HeroUI's NumberField ship, and where does the Grammar depart?
 component: NumberField
+keep:
+  - 'the buttons that step up and down'
+  - 'the field frame'
+mayChange:
+  - 'fill, border'
 wrappers:
   - file: core/leaf/NumberField/index.tsx
     wraps: [ NumberField ]
@@ -18,3 +23,4 @@ wrappers:
         reason: "number field takes Grammar --grammar-radius-item corner role"
       - { kind: style, target: "NumberField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
       - { kind: style, target: "NumberField.Group:border", reason: "SchemaForm missing-field state paints warning border" }
+view: { page: heroui.md, heading: Input, order: 210 }

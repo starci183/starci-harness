@@ -1,7 +1,16 @@
 id: tag-group
 ask: What does HeroUI's TagGroup ship, and where does the Grammar depart?
 component: TagGroup
+ships: >-
+  The interactive sibling of Chip.
+keep:
+  - 'the grid roles'
+  - 'the RemoveButton a removable tag must have'
+  - 'the selection modes'
+mayChange:
+  - 'the paint of a tag and of a selected one'
 wrappers:
   - file: core/composite/TagGroup/index.tsx
     wraps: [ Button, Spinner, Tag, TagGroup ]
     overrides: [ { kind: style, target: "Tag.Root:cursor", reason: "reorderable tag group sets grab/grabbing cursor on draggable tags" } ]
+view: { page: heroui.md, heading: Chip, order: 175 }

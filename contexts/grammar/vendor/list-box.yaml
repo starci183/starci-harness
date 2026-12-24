@@ -1,6 +1,13 @@
 id: list-box
 ask: What does HeroUI's ListBox ship, and where does the Grammar depart?
 component: ListBox
+keep:
+  - 'Item, ItemIndicator and Section'
+  - 'the variants `default` and `danger`'
+  - 'a row as tall as a menu item'
+mayChange:
+  - 'the paint of a row in each state'
+  - 'the side of the indicator'
 wrappers:
   - file: core/branch/ListBox/index.tsx
     wraps: [ Description, Header, Label, ListBox, Separator ]
@@ -9,3 +16,4 @@ wrappers:
         target: ".list-box-item"
         reason: "list-box option aligns with Grammar nested inset and 40px row height"
   - { file: core/composite/Sidebar/index.tsx, wraps: [ Button, Description, Header, Label, ListBox, Separator ] }
+view: { page: heroui.md, heading: Select, order: 250 }

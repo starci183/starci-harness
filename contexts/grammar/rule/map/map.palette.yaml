@@ -1,0 +1,7 @@
+id: map.palette
+ask: What does a page show when neither the app nor a family sets a palette?
+scope: every grammar
+answer: HeroUI's own colours. Common writes no fallback.
+held: [starci-grammar/no-literal]
+see: [theme.owner]
+view: { page: README.md, heading: What a grammar is, order: 14 }

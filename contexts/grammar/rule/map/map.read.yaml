@@ -1,0 +1,15 @@
+id: map.read
+ask: Which file of the grammar answers a need?
+scope: every grammar
+rows:
+  - { when: "a screen is asked for", then: "contexts/ui/think.md, then the app's family: its layout.md (the top and the nearest model page), its pick.md, one choice file for each part" }
+  - { when: "it is not clear how a thing looks", then: "the family's look.md" }
+  - { when: "it is not clear what a component must do", then: "contract.md" }
+  - { when: "it is about the root, space, type, icons, Fragment, an idiom or a shape", then: "common.md" }
+  - { when: "an app or a tenant is themed", then: "theme-contract.md" }
+  - { when: "a wrapper is written, or the meaning of a vendor variant is the question", then: "heroui.md" }
+  - { when: "it is not clear why a family looks as it does", then: "the family's README.md" }
+  - { when: "a screen is judged", then: "contexts/ui/audit.md" }
+  - { when: "the package is changed", then: "contexts/update" }
+held: [review]
+view: { page: README.md, heading: Files, order: 20 }

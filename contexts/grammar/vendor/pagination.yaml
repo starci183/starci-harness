@@ -1,6 +1,12 @@
 id: pagination
 ask: What does HeroUI's Pagination ship, and where does the Grammar depart?
 component: Pagination
+keep:
+  - 'Previous, Next, Item, Link, Ellipsis'
+  - 'the semantics of the current page'
+  - 'the sizes'
+mayChange:
+  - 'the paint of the current page'
 wrappers:
   - file: core/composite/Pagination/index.tsx
     wraps: [ Pagination ]
@@ -10,3 +16,4 @@ wrappers:
       - kind: style
         target: "Pagination.Summary:font"
         reason: "table-footer pagination summary uses Grammar 12px caption type role"
+view: { page: heroui.md, heading: Table, order: 320 }

@@ -1,0 +1,7 @@
+id: color-area
+ask: What of HeroUI's ColorArea does every grammar keep?
+component: ColorArea
+keep:
+  - 'steps of the keyboard on two channels'
+  - 'localized names of the channels'
+view: { page: heroui.md, heading: ColorSwatch, order: 135 }

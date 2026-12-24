@@ -1,9 +1,15 @@
 id: slider
 ask: What does HeroUI's Slider ship, and where does the Grammar depart?
 component: Slider
+keep:
+  - 'track, fill and thumb'
+  - 'the semantics of the value'
+mayChange:
+  - 'paint'
 wrappers:
   - file: core/leaf/Slider/index.tsx
     wraps: [ Slider ]
     overrides:
       - { kind: style, target: "Slider.Track:background", reason: "SchemaForm writing state paints secondary surface" }
       - { kind: style, target: "Slider.Track:border", reason: "SchemaForm missing-field state paints warning border" }
+view: { page: heroui.md, heading: Small members, order: 365 }

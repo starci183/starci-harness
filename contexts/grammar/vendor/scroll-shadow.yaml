@@ -1,6 +1,9 @@
 id: scroll-shadow
 ask: What does HeroUI's ScrollShadow ship, and where does the Grammar depart?
 component: ScrollShadow
+keep:
+  - 'the orientation'
+  - 'the fade at the edge'
 wrappers:
   - file: core/frame/VerticalScrollRegion/index.tsx
     wraps: [ ScrollShadow ]
@@ -13,3 +16,4 @@ wrappers:
         status: proposed
         reason: "a contained scroll region fills its parent's block size, so the parent owns the height cap and one owner scrolls each axis"
   - { file: core/HorizontalScrollFrame.tsx, wraps: [ ScrollShadow ] }
+view: { page: heroui.md, heading: Small members, order: 405 }

@@ -1,7 +1,12 @@
 id: fieldset
 ask: What does HeroUI's Fieldset ship, and where does the Grammar depart?
 component: Fieldset
+keep:
+  - 'the semantics of the legend'
+mayChange:
+  - 'paint'
 wrappers:
   - file: core/frame/Fieldset/index.tsx
     wraps: [ Fieldset ]
     overrides: [ { kind: style, target: "Fieldset.Actions:padding", reason: "fieldset actions row sits on Grammar spacing scale" } ]
+view: { page: heroui.md, heading: Input, order: 235 }

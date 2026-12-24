@@ -1,6 +1,14 @@
 id: table
 ask: What does HeroUI's Table ship, and where does the Grammar depart?
 component: Table
+ships: >-
+  Its density is fixed: small muted heads, roomier cells.
+keep:
+  - 'the required Content, Column, Row, Cell and ColumnResizer'
+  - 'the variants `primary` (a tray) and `secondary` (inside a surface)'
+  - 'the semantics of a header that sorts'
+mayChange:
+  - 'the paint of tray, header and row'
 wrappers:
   - file: core/branch/DataTable/index.tsx
     wraps: [ Checkbox, Link, Table ]
@@ -32,3 +40,4 @@ wrappers:
       - kind: style
         target: "Table.Footer:padding"
         reason: "table footer aligns inline to the table bleed and separates from rows by --grammar-row-gap"
+view: { page: heroui.md, heading: Table, order: 315 }

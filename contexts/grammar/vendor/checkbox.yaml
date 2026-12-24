@@ -1,6 +1,11 @@
 id: checkbox
 ask: What does HeroUI's Checkbox ship, and where does the Grammar depart?
 component: Checkbox
+keep:
+  - 'the control and its label'
+  - 'the state between'
+mayChange:
+  - 'the paint when checked'
 wrappers:
   - file: core/leaf/Checkbox/index.tsx
     wraps: [ Checkbox ]
@@ -12,3 +17,4 @@ wrappers:
       - kind: style
         target: "Checkbox.Control:opacity"
         reason: "a disabled checkbox dims its control only, so its label and reason stay readable"
+view: { page: heroui.md, heading: Small members, order: 350 }

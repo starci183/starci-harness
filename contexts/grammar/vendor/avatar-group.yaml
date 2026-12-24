@@ -1,6 +1,10 @@
 id: avatar-group
 ask: What does HeroUI's AvatarGroup ship, and where does the Grammar depart?
 component: AvatarGroup
+keep:
+  - 'the members and their count'
+mayChange:
+  - 'the ring'
 wrappers:
   - file: core/composite/AvatarGroup/index.tsx
     wraps: [ AvatarGroup ]
@@ -13,3 +17,4 @@ wrappers:
         reason: "the group identity is round and its member cells are square crops"
       - { kind: style, target: "AvatarGroup.Count:shadow", reason: "logo avatar inside group suppresses drop shadow" }
       - { kind: style, target: "AvatarGroup.Count:position", reason: "avatar status ring establishes positioning context" }
+view: { page: heroui.md, heading: Avatar, order: 345 }

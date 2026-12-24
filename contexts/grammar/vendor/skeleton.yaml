@@ -1,6 +1,10 @@
 id: skeleton
 ask: What does HeroUI's Skeleton ship, and where does the Grammar depart?
 component: Skeleton
+keep:
+  - 'a shape that follows what it stands for'
+mayChange:
+  - 'paint'
 wrappers:
   - file: core/leaf/Skeleton/index.tsx
     wraps: [ Skeleton ]
@@ -28,3 +32,4 @@ wrappers:
       - kind: role
         target: "core/branch/Video/index.tsx:radio"
         reason: "playback-rate radio option inside Video transport popover (M18)"
+view: { page: heroui.md, heading: Small members, order: 375 }

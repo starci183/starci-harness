@@ -1,6 +1,11 @@
 id: calendar
 ask: What does HeroUI's Calendar ship, and where does the Grammar depart?
 component: Calendar
+keep:
+  - 'the grid roles'
+  - 'the states of the selected day and of today'
+mayChange:
+  - 'the paint of a cell'
 wrappers:
   - file: core/branch/Calendar/index.tsx
     wraps: [ Calendar ]
@@ -20,3 +25,4 @@ wrappers:
       - kind: style
         target: "Calendar.Cell:radius"
         reason: "loading calendar cell matches Grammar --grammar-radius-item skeleton corner role"
+view: { page: heroui.md, heading: Select, order: 265 }

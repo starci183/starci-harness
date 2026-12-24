@@ -1,6 +1,11 @@
 id: search-field
 ask: What does HeroUI's SearchField ship, and where does the Grammar depart?
 component: SearchField
+keep:
+  - 'the clear button'
+  - 'the field frame'
+mayChange:
+  - 'fill, border'
 wrappers:
   - file: core/leaf/SearchField/index.tsx
     wraps: [ SearchField, Spinner ]
@@ -21,3 +26,4 @@ wrappers:
         reason: "search field takes Grammar --grammar-radius-item corner role"
       - { kind: style, target: "SearchField.Group:background", reason: "SchemaForm writing state paints secondary surface" }
       - { kind: style, target: "SearchField.Group:border", reason: "SchemaForm missing-field state paints warning border" }
+view: { page: heroui.md, heading: Input, order: 205 }

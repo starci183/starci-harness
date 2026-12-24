@@ -1,6 +1,11 @@
 id: progress-bar
 ask: What does HeroUI's ProgressBar ship, and where does the Grammar depart?
 component: ProgressBar
+keep:
+  - 'the semantics of the value'
+  - 'the label'
+mayChange:
+  - 'the paint of track and fill'
 wrappers:
   - file: core/leaf/Progress/index.tsx
     wraps: [ ProgressBar ]
@@ -9,3 +14,4 @@ wrappers:
       - kind: style
         target: "ProgressBar.Track:background"
         reason: "stepped progress track is transparent so equal segments read separately"
+view: { page: heroui.md, heading: Small members, order: 380 }

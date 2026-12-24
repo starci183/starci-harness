@@ -1,0 +1,6 @@
+id: map.default
+ask: Which grammar does an app use?
+scope: every grammar
+answer: The one `hfs.json` names in `sides.fe.grammar`. There is no default, and an unknown name fails.
+held: [starci hfs check]
+view: { page: README.md, heading: What a grammar is, order: 13 }

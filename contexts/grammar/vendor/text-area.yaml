@@ -1,6 +1,10 @@
 id: text-area
 ask: What does HeroUI's TextArea ship, and where does the Grammar depart?
 component: TextArea
+keep:
+  - 'the field frame'
+mayChange:
+  - 'fill, border'
 wrappers:
   - file: core/branch/Textarea/index.tsx
     wraps: [ TextArea, TextField ]
@@ -25,3 +29,4 @@ wrappers:
       - kind: style
         target: "TextArea.Root:shadow"
         reason: "composer-embedded textarea suppresses inner field shadow so the outer chat box owns elevation"
+view: { page: heroui.md, heading: Input, order: 200 }

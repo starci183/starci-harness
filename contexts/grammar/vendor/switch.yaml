@@ -1,6 +1,11 @@
 id: switch
 ask: What does HeroUI's Switch ship, and where does the Grammar depart?
 component: Switch
+keep:
+  - 'Control, Thumb, Content, Icon'
+  - 'the sizes'
+mayChange:
+  - 'the paint of track and thumb'
 wrappers:
   - file: core/leaf/Switch/index.tsx
     wraps: [ Switch ]
@@ -34,3 +39,4 @@ wrappers:
       - { kind: style, target: "Switch.Thumb:color", reason: "switch thumb glyph uses Grammar foreground token" }
       - { kind: style, target: "Switch.Thumb:shadow", reason: "switch thumb uses Grammar subtle elevation token" }
       - { kind: style, target: "Switch.Thumb:transition", reason: "switch thumb motion reads Grammar motion tokens" }
+view: { page: heroui.md, heading: Small members, order: 360 }

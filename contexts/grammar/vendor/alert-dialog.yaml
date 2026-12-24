@@ -1,6 +1,13 @@
 id: alert-dialog
 ask: What does HeroUI's AlertDialog ship, and where does the Grammar depart?
 component: AlertDialog
+keep:
+  - 'the anatomy of Modal'
+  - '`status`'
+  - 'no full size'
+mayChange:
+  - 'the surface of the dialog'
+  - 'the paint of the backdrop'
 wrappers:
   - file: core/frame/AlertDialog/index.tsx
     wraps: [ AlertDialog ]
@@ -40,3 +47,4 @@ wrappers:
       - kind: style
         target: "AlertDialog.Footer:margin"
         reason: "header, body and footer are spaced by the dialog row gap alone (components-spacing.css)"
+view: { page: heroui.md, heading: Modal, order: 290 }

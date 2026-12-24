@@ -1,6 +1,11 @@
 id: disclosure
 ask: What does HeroUI's Disclosure ship, and where does the Grammar depart?
 component: Disclosure
+keep:
+  - 'the trigger and its panel'
+  - 'the expanded state'
+mayChange:
+  - 'paint'
 wrappers:
   - file: core/branch/Disclosure/index.tsx
     wraps: [ Disclosure ]
@@ -12,3 +17,4 @@ wrappers:
       - kind: style
         target: "Disclosure.Indicator:margin"
         reason: "disclosure chevron aligns at the end of the trigger row"
+view: { page: heroui.md, heading: Card, order: 280 }

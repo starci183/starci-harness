@@ -1,6 +1,15 @@
 id: tabs
 ask: What does HeroUI's Tabs ship, and where does the Grammar depart?
 component: Tabs
+ships: >-
+  `primary` is a soft track with a segment that slides under the selected tab, `secondary` a line with a thin indicator. The bar comes out at the height of a button, so it needs no size prop.
+keep:
+  - 'the names: `primary` is the pill, `secondary` the underline'
+  - 'the required Indicator'
+  - 'panels owned by their tabs'
+  - 'the roving keyboard'
+mayChange:
+  - 'the paint of track, indicator and label'
 wrappers:
   - file: core/branch/Tabs/index.tsx
     wraps: [ Tabs ]
@@ -10,3 +19,4 @@ wrappers:
         reason: "underline tab row aligns to Grammar 14px tab scale and content edge (check:type)"
       - { kind: slot, target: ".tabs__tab", reason: "every tab uses Grammar 14px UI text and row-step padding (check:type)" }
       - { kind: slot, target: ".tabs__indicator", reason: "underline tab indicator lies flush on the separator hairline" }
+view: { page: heroui.md, heading: Tabs, order: 160 }

@@ -1,0 +1,7 @@
+id: map.dna
+ask: What is the DNA of a grammar?
+scope: every grammar
+answer: >-
+  Its material as code, `src/<id>/dna.ts` with its sheet, and the laws it keeps, each with its measurement in law/. The contexts explain the values and copy none.
+held: [starci dna check]
+view: { page: README.md, heading: What a grammar is, order: 16 }

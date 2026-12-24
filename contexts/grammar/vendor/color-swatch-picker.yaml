@@ -1,0 +1,8 @@
+id: color-swatch-picker
+ask: What of HeroUI's ColorSwatchPicker does every grammar keep?
+component: ColorSwatchPicker
+keep:
+  - 'the semantics of a list box'
+  - 'the selected state'
+  - 'accessible names of the colours'
+view: { page: heroui.md, heading: ColorSwatch, order: 145 }

@@ -47,3 +47,4 @@ wrappers:
       - kind: role
         target: "core/loadingState.tsx:alert"
         reason: "leaf-only ErrorView shared by branches and frames (tier direction R26 forbids importing composite Alert)"
+view: { page: heroui.md, heading: What HeroUI does not ship, order: 800 }
