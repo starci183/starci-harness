@@ -22,7 +22,8 @@ guideline:
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
   - do: "look for the drawing before you edit anything: `git log --oneline origin/<branch>.. -- .starcistacks/canvas` names its commit on this lane, or the canvas on `<branch>` shows
-      this very change. Neither, and `media/ui-change/applies-to` asks for one: back to `flows/design`, also for a small change and for a page never drawn"
+      this very change. Neither, and `media/ui-change/applies-to` asks for one: back to `flows/design`, also for a small change and for a page never drawn. Before you call an element
+      new, search the frames of the page at every width and their notes for it: the plan names the frame it was found in, or what you searched"
   - do: "look at the screen as it runs today and at its frames; they leave open what leads, what folds or what a part is for: settle that in the drawing first. A distance looks wrong:
       measure the running page before the mend and after it (`ui/structure/space/measure-page`)"
   - do: "a value the screen shows is computed, filtered, sorted or mapped, a form, a read or a route changes, or the copy of a page takes a new field: that code lies in a `.ts` file, so

@@ -12,9 +12,10 @@ steps:
   - do: "which server is meant: read `machines` in `.config/settings.yaml` and match its name, roles and host, and the names under `verify` in `.config/vps/<id>.yaml`, with what was said. Only one fits: say which
       and go on. More than one fits: ask which, naming them. None fits: it is not registered"
   - do: "its file `.config/vps/<id>.yaml` is missing: copy it there from the folder that has it, or write it by `machine/vps/install-file`; `starci vps plan <id>` then checks it without reaching the server"
-  - do: "the server is not registered: the owner adds it, `starci vps add <id> --host <address> --user <login> --roles <r1,r2>`; one that only takes a password is added without roles,
-      `starci vps add <id> --host <address> --os <os> --provider <name> --generate-key`, dry, then with `--execute`, and the owner pastes the printed key into its
-      `authorized_keys` through the provider's console or the panel. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
+  - do: "the server is not registered: the owner adds it, `starci vps add <id> --host <address> --user <login> --roles <r1,r2>`, which writes the entry at once. One that only takes a password is added without
+      roles, `starci vps add <id> --host <address> --os <os> --provider <name> --generate-key`: a dry run until `--execute`, and with it nothing is written before the owner has confirmed the fingerprint of its
+      host key against the provider's console (`machine/vps/host-key`), at the question or as `--fingerprint SHA256:<...>`. Then the owner pastes the printed key into its `authorized_keys` through that
+      console or the panel. A server is forgotten by taking its entry out of `.config/settings.yaml`; the server itself stays as it is"
   - do: >-
       it is registered and its entry has to change: `starci host config set <key> <value>`, one key a call, each key below `settings.machines.<id>`. Roles:
       `starci host config set settings.machines.<id>.roles app-host,starci` replaces them, `+ci` adds one, `-- -ci` takes one away, `+starci.sonar` or `-- -ci.jenkins` turns one

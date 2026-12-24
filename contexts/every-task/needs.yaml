@@ -20,6 +20,7 @@ rows:
   - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name its file and what it says in the report, at the end with its `kept`" }
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 never:
+  - "a truth read by its head, as with `head -c 600`, or from an output that was cut: what it forbids, and what it asks last, stands at its end. Read it again, whole"
   - a line of a chosen flow that stands in no row
   - "a folder as the place, its `about.yaml`, which only names what the folder holds and has no `ask`, or a file you did not open: a row is no proof of a reading, what the file says is"
   - "a last report with an empty `kept`: the work is not finished"

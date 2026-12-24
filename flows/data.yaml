@@ -18,9 +18,10 @@ steps:
       database that holds the old row and something pointing at it (`project/data/seed-natural-key`)"
   - do: "new content of a standard the app pins, or a field it does not carry yet: a stage in the repository of the standard comes first, then the pin moves in the app, by `flows/stack`
       (`project/data/pin-move`)"
-  - do: "a long chain to one: the owner first confirms that no database it runs on holds data to keep (`code/be/migration/one-baseline`); then on a rehearsal database, `starci app db
-      migrate --db-url-env <NAME> --execute`, then `starci app db baseline --squash --db-url-env <NAME> --stamp <ts14> --seed-tables <tables>`; read the report and repeat with
-      `--execute`. More than one database in the app: `--database <name>` in both, or `migrate` builds all of them at that one address"
+  - do: "a long chain to one: the owner first confirms that no database it runs on holds data to keep (`code/be/migration/one-baseline`); then a rehearsal database is built in the order
+      and by the logins `code/be/database/deploy-login` names for a database outside: `starci app db bootstrap --database <name> --db-url-env <NAME of the superuser's address>
+      --execute`, `starci app db migrate --database <name> --execute`, which reads the address of the migrator in `<N>_DB_URL`, and the bootstrap once more. Then `starci app db baseline
+      --squash --database <name> --db-url-env <NAME> --stamp <ts14> --seed-tables <tables>` on that database; read the report and repeat with `--execute`"
   - do: "a migration from another branch stands before one that is on `dev`, or shares its stamp: `starci app db restamp --map <restamp.yaml>`, with `--database <name>` when the app has
       more than one, dry, then with `--execute`. The map gives each old stamp `{ to: <new stamp>, applied: false }`, `to` after the last file of the chain; without `to` it moves by a
       second only, and without `applied` it is recorded as run. `applied: true` only where the database of `DATABASE_URL` ran it already. Then `starci app check --gate db`"
