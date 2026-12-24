@@ -56,6 +56,7 @@ const LIGHT: Readonly<Record<string, string>> = {
     "core/lane/gate.ts command.file": "a lane's gate: a process of this CLI, which queues its heavy work itself",
     "core/lane/gate.ts pushCommand.file": "git, or a process of this CLI",
     "core/lane/batch.ts process.execPath": "a lane's gate: a process of this CLI, which queues its heavy work itself",
+    "core/deps/packages.ts process.execPath": "reads the package manifests and prints the order they are installed in",
     "core/deps/pack-loads.ts process.execPath": "loads the modules of a packed CLI once and does no work of theirs",
     "core/dev/stack-stop.ts process.execPath": "asks an app's own CLI what of its stack runs",
     "core/app/hfs.ts process.execPath": "this same `app check` with its own heap: the second process books itself",
