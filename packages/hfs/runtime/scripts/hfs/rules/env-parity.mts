@@ -15,7 +15,8 @@
 // Findings: ENV_REQUIRED_UNSET a required read sits in neither S nor D; ENV_SEALED_UNREAD a sealed key sits in
 // neither R nor a declared consumer (a service credential, seed data that references its member, or the dev stack's own database passwords); ENV_DUPLICATE one app key in two members of one environment (the transport members, the operator's `deploy.remote.sealed` member and
 // `vps-ci`, never reach an app container and may both hold the SSH_GROUP keys, nothing else); ENV_PUBLIC_SEALED a NEXT_PUBLIC_* key in
-// custody; ENV_EXAMPLE_DRIFT a `*.env.example` key nothing reads; The rule judges the app root (`isRoot`): the whole
+// custody; ENV_EXAMPLE_DRIFT a `*.env.example` key nothing reads; ENV_PLAIN_UNREAD (env-plain.mts) a plain key a chart or its values pass to a
+// container whose code does not read it. The rule judges the app root (`isRoot`): the whole
 // tree `all` is its input.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,7 @@ import { memberOfName } from '../../lib/sealed-member.mjs';
 import { secretReferences, seedMemberFile } from '../stack-seeds-config.mjs';
 import { UNIT_PATH_SOURCE, UNIT_SOURCE, unitOfPath } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
+import { plainEnvFindings } from './env-plain.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
 
 export const ENV_REQUIRED_UNSET = 'ENV_REQUIRED_UNSET';
@@ -423,8 +425,9 @@ function addExampleFindings(repoRoot: string, all: string[], reads: Parsed, find
 /** The findings of R248 over the tracked paths `all` of an app judged at its root scope. */
 export function envParityFindings({ repoRoot, all = [], isRoot }: { repoRoot: string; all?: string[]; isRoot: boolean }) {
   if (!isRoot) return [];
-  const reads = collectEnvReads(repoRoot, all);
-  if (reads === null) {
+  const ts = typescriptFor(repoRoot);
+  const reads = collectEnvReads(repoRoot, all, ts);
+  if (ts === null || reads === null) {
     return [found(ENV_REQUIRED_UNSET, 'be/', 'the env-key parity cannot be judged: no TypeScript resolves from the app; install the app\'s dependencies', { missing: ['typescript'] })];
   }
   const sealed = sealedKeys(repoRoot, all);
@@ -441,5 +444,6 @@ export function envParityFindings({ repoRoot, all = [], isRoot }: { repoRoot: st
   addRequiredFindings(reads, sealed, declared, findings);
   addSealedFindings(sealed, reads, declared, transportMembers(repoRoot), findings, serviceConsumer);
   addExampleFindings(repoRoot, all, reads, findings);
+  findings.push(...plainEnvFindings(repoRoot, all, stacks, ts));
   return findings;
 }

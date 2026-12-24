@@ -41,7 +41,7 @@ may switch those gates off ([project/lint.md](../project/lint.md) PROJECT-LINT-4
 | R179 | `sides.be.kinds` exactly the kinds in use, with their patterns | a | `rules/kinds.mts:14` |
 | R213 | a pending reset baseline (hfs.json `db.baselineReset`) carries every active migration of the base as one source, unchanged and in stamp order | a | `rules/database-reset.mts` (`resetSourceFindings`, `DB_BASELINE_SHAPE`) |
 | R245, R289, BE-CONFIG-1 | `<app>.env.ts`, `<app>.options.ts`, `compose/`, `app.module.ts` per app | a | `rules/app-env-required.mts:6` |
-| R248 | every required environment read is sealed or declared, every sealed key read | a | `rules/env-parity.mts:34` |
+| R248 | every required environment read is sealed or declared, every sealed key read, every plain key of a chart read by its service | a | `rules/env-parity.mts:34` |
 | R262, BE-AUTH-8 | distinct live and ready signals | a | eslint `ready-real`, `health-signals` |
 | R267 | images lock, release pointers, health assertions, backup per Swarm environment | a | `rules/stacks-release.mts:68`, `:80` |
 | R268 | a jobs declaration per scheduler | a | `rules/stacks-release.mts:37` |

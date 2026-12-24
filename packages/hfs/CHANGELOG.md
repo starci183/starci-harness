@@ -33,6 +33,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.78 - 2026-12-24
 
+- New finding of R248, `ENV_PLAIN_UNREAD`: a plain key that a chart of `deploy.k3s` or its value files pass to a container of the app is named by the code of that service. Before, only sealed keys were judged, so a chart could pass `MESSAGE_NATS_URL` to code that reads `NATS_URL`. Not judged: a container whose image is no app of the repository, an app with an import that does not resolve, and the keys Node.js, npm, Next.js, the operating system, libpq, the AWS SDK, OpenTelemetry or the harness CLI read themselves.
+- The bundled canon pins name `@starci/bus` 0.1.5 (a NATS outage is logged and readiness sees it).
 - Fixed: a job whose worker died is not lost. A delivery that met the live claim of a dead worker was completed, and BullMQ dropped a job in silence after its second stop; the delivery is now put back until the claim ends (`job_held_until`), a stop counts as an attempt, and a job whose worker stopped on every attempt is parked with its alert. An app with an older jobs table takes `jobs-held-until.sql.tpl` as a migration.
 - Changed: `JobsModule` and `QueueModule` take `schema`; the migrations, the worker and the cli are written with the schema hfs.json declares. `starci app add queue|cli` also writes what its files import.
 - Fixed: a back-end cli command that fails exits non-zero. nest-commander swallowed the failure and the process exited 0, so a failed migration or seed read as done; the template logs it once and sets exit code 1, and the check refuses an entry that does not (`BE_CLI_FAILURE_EXIT`).
