@@ -1,0 +1,6 @@
+ask: May I await inside a loop?
+rows:
+  - { when: the steps do not depend on each other, then: "no: `Promise.all`" }
+  - { when: they must run in order, then: "no: `eachInOrder` of `platform/primitives`" }
+  - { when: the loop polls without end (`for (;;)`), then: "yes, this one only" }
+held: [ "no-await-in-loop: R235" ]

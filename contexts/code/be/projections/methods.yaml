@@ -1,0 +1,10 @@
+code: BE-PROJECTIONS-2
+ask: Which methods may a projection have?
+rows:
+  - when: "`recompute*`"
+    then: "writes: an upsert by a natural key from the source facts, the same when repeated, able to start from nothing. A reactor, a job or a cli command
+      calls it"
+  - { when: "`get*`", then: reads. An api feature calls only these }
+  - { when: anything else, then: "none; the index exports the class and its contracts, never the entity" }
+why: A closed set of names keeps every write replayable and the request path away from the writes.
+held: [ "projection-shape: R162" ]

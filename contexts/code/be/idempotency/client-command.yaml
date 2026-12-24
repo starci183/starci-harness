@@ -1,0 +1,10 @@
+code: BE-IDEMPOTENCY-3
+ask: How may a client repeat a command that has an effect?
+rows:
+  - when: the app declares the pattern `idempotency`
+    then: mark the command with `Effectful()` of `platform/inbox` and give it a required, bounded `idempotencyKey`; the service returns `inbox.runClient({
+      principalId, operation, idempotencyKey, request }, manager, effect)`
+  - when: it does not, and a public operation takes an `Idempotency-Key`
+    then: the domain binds the key in its own table under a unique key
+why: After a timeout a client cannot know whether its change was committed; the receipt binds what it asked to the durable result.
+held: [ "mutation-idempotent: R310, judges marked commands", "proof-lane: R155" ]

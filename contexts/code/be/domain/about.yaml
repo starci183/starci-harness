@@ -1,0 +1,2 @@
+holds: a capability and its tables, call now or enqueue
+slots: [be.domain, be.domain.messages]

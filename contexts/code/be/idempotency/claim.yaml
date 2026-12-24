@@ -1,0 +1,18 @@
+code: BE-IDEMPOTENCY-1
+ask: What does a service do first with a delivery that may come twice?
+answer: Inside its transaction it awaits `inbox.claim(source, eventId, manager)` of the `Inbox` port (`@InjectInbox()`) and returns when the answer is
+  `false`. The claim, its writes and its outbox rows commit together; a door claims nothing.
+rows:
+  - { when: "`source`", then: names the door or the publisher }
+  - when: "`eventId`"
+    then: the sender's id of the delivery, or a stable key derived from the operation; never one the receiver makes
+  - { when: a receipt is recorded with it, then: the fourth argument of `claim` }
+example: |
+  await this.entityManager.transaction(async (manager) => {
+      if (!(await this.inbox.claim(PROVIDER, deliveryId, manager, { insert: INSERT_RECEIPT, payload: body }))) return
+      await this.outbox.write(manager, DELIVERY_QUEUE, { deliveryId }, { dedupeKey: `${DELIVERY_QUEUE}:${deliveryId}` })
+  })
+why: A sender without a timely answer sends again and a parked flow is resumed; in one transaction the effect and its claim are one fact, so a repeat
+  does nothing.
+held: [ "inbox-dedupe-required: R80", "infra-needs-injector: R85" ]
+see: [ code/be/resilience/flow ]

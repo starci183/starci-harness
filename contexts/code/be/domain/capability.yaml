@@ -1,0 +1,22 @@
+code: BE-DOMAIN-1
+ask: What does a domain capability own?
+answer: Its rules, its tables and its transaction. Its service is the only writer of its tables and works through the injected `EntityManager` with
+  the constants of `persistence/*.sql.ts`, never through a repository or a store class.
+example: |
+  @Injectable()
+  /** The orders of a workspace: the only writer of the orders table. */
+  export class OrdersService {
+      constructor(
+          @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+          @InjectClock() private readonly clock: Clock,
+      ) {}
+
+      /** Cancels a draft and answers it; null when the order is no longer a draft, so a repeat changes nothing. */
+      async cancel(workspaceId: string, orderId: string): Promise<OptionalOrder> {
+          const rows = returnedRows(await this.entityManager.query(CANCEL_ORDER, [workspaceId, orderId]), isOrderRow)
+          return rows[0] ?? null
+      }
+  }
+why: One writer for each table keeps every invariant in one reviewed place, and the capability changes without asking anyone.
+held: [ "context-owner: R174", "sql-owner: R86", "no-repository-class: R83", "must-inject-entity-manager: R83" ]
+see: [ code/be/folder/capability, BE-PERSISTENCE-8 ]

@@ -1,0 +1,12 @@
+holds: claim a delivery, the inbox table, a repeated client command
+slots:
+  [
+    be.transport.message,
+    be.feature.reactors,
+    be.integrations,
+    be.feature.application,
+    be.transport.graphql,
+    be.transport.http,
+    be.platform,
+    be.domain.messages
+  ]

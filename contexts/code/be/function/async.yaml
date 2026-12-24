@@ -1,0 +1,8 @@
+code: BE-FUNCTION-9
+ask: When is a method `async`, and what does it declare?
+rows:
+  - { when: it awaits, then: "`async`" }
+  - { when: it only passes a promise on, then: not `async`; it returns the promise }
+  - { when: "it is a handler, or a public method of a provider or a door", then: "it declares its return type, whether async or not" }
+why: A declared return type keeps a contract from changing unseen.
+held: [ "async-needs-await: R73", "explicit-handler-return-type: R75" ]

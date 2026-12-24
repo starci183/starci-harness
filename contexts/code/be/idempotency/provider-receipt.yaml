@@ -1,0 +1,6 @@
+ask: How is the receipt of a provider's delivery stored?
+answer: "As an entity row in the transaction of the claim: `claimRow(source, eventId, manager, { entity, row })` of the `EntityInbox` port
+  (`@InjectEntityInbox()`). `row(deliveryId)` builds the row; only the winning claim inserts it and answers its id. The method awaits it first and
+  returns on `undefined`."
+held: [ "inbox-dedupe-required: R80" ]
+see: [ BE-WEBHOOK-3 ]

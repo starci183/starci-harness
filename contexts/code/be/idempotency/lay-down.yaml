@@ -1,0 +1,3 @@
+ask: How do the inbox and the client receipts get into an app?
+answer: "`starci app add webhook <name>` lays `platform/inbox` and `platform/idempotency` down when they are missing."
+held: [ review ]

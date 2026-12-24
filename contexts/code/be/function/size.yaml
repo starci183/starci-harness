@@ -1,0 +1,7 @@
+ask: How large may a function or a file be?
+rows:
+  - { when: lines of a function, then: at most `ruleParams.common.functionLines` }
+  - { when: parameters, then: "at most seven, a constructor that injects excepted; more become one named `<Name>Params` object" }
+  - { when: a file, then: the budget of its slot; one that is over it never grows }
+why: A budget keeps every unit small enough to review.
+held: [ "function-line-budget: R291", "max-params: R235", "file-size-growth: R20" ]

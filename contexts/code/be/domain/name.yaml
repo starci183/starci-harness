@@ -1,0 +1,4 @@
+ask: How is a domain capability named, and when does it split?
+answer: "For what the business can do, never for a layer. A large one keeps its name and splits into services: `OrdersService` writes,
+  `OrdersReadService` serves the authenticated reads."
+held: [ review ]

@@ -1,0 +1,4 @@
+ask: What may a domain service answer?
+answer: A view or a type of its contracts, which its mapper makes from the row. A row type never leaves through a door.
+held: [ "no-entity-in-contract: R37" ]
+see: [ BE-TYPING-2 ]
