@@ -1,6 +1,7 @@
 // spec-temp.mts - loaded ahead of a spec run of this repository (`node --import <this file> --test ...`): the run and every process it starts get one
 // temporary folder of their own, removed when the run ends, green or red. A spec then leaves nothing in the machine's temporary folder, and neither does
-// the code it runs. A run that was killed cannot remove its folder: the next run removes it, by the process id in its name.
+// the code it runs. It loads spec-end.mts too, which turns a spec file red that did not come to its end. A run that was killed cannot remove its folder: the next run removes it, by the process id in its name.
+import "./spec-end.mts"
 import { mkdtempSync, readdirSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, join } from "node:path"

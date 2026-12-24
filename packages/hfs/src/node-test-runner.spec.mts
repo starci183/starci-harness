@@ -43,7 +43,25 @@ test('a file that is not read to its end is red and named: a test after a top-le
   assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-late-test\.mts: .*top-level `await`/u);
 });
 
-test('a file whose process is gone with exit code 0 is red and named', { timeout: 90_000 }, () => {
+test('a file whose code calls process.exit(0) in a test is red and named: the tests after it never ran', { timeout: 90_000 }, () => {
+  const result = run('end-exit-zero.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-exit-zero\.mts: .*ended the process with code 0/u);
+});
+
+test('a process that leaves without an `exit` event is judged as well', { timeout: 90_000 }, () => {
+  const result = run('end-no-event.mts');
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stdout + result.stderr, /SPEC_ENDED_EARLY .*end-no-event\.mts: .*ended the process with code 0/u);
+});
+
+test('a process a spec forks and a worker it starts may end as they like: only the spec is judged', { timeout: 90_000 }, () => {
+  const result = run('end-forks.mts');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SPEC_/u);
+});
+
+test('a file the run has no word of is red and named, whatever node says of it', { timeout: 90_000 }, () => {
   const result = run('end-no-word.mts');
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /SPEC_NOT_ENDED .*end-no-word\.mts/u);

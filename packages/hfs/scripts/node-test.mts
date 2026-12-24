@@ -8,7 +8,7 @@
 // Nothing may hang the run: `--test-timeout` fails a test that outlives STARCI_TEST_TIMEOUT_MS (default 10 minutes, the longest legitimate spec is a
 // real Jest run) and `--test-force-exit` ends a spec process whose tests are done but whose event loop is held open (a child, a socket, a timer left
 // running). Without them `node --test` waits for such a process for ever: managed-prettier.spec.mts held a gate for 50 minutes until its worker was killed.
-// A process ended that way must not lose the last tests of its file: .github/scripts/spec-end.mts writes the results at once and turns a file that ended early
+// A process ended that way must not lose the last tests of its file: spec-end.mts, which spec-temp.mts loads, writes the results at once and turns a file that ended early
 // red, and a file this run was given that never came to its end is red here (SPEC_NOT_ENDED), whatever node itself says of the run.
 // The run has one temporary folder of its own, removed when it ends (.github/scripts/spec-temp.mts).
 import { spawnSync } from 'node:child_process';
@@ -25,11 +25,10 @@ const env = heapMb > 0 ? { ...base, NODE_OPTIONS: `${inherited.replaceAll(/--max
 const concurrency = Number.isInteger(workers) && workers > 0 ? [`--test-concurrency=${String(workers)}`] : [];
 const timeoutMs = Number(process.env.STARCI_TEST_TIMEOUT_MS);
 const timeout = Number.isInteger(timeoutMs) && timeoutMs > 0 ? timeoutMs : 600_000;
-const preload = (name: string): string[] => ['--import', new URL(`../../../.github/scripts/${name}`, import.meta.url).href];
 const asked = process.argv.slice(2);
 const folder = mkdtempSync(path.join(tmpdir(), 'spec-ends-'));
 const ends = path.join(folder, 'ends');
-const run = spawnSync(process.execPath, [...preload('spec-temp.mts'), ...preload('spec-end.mts'), '--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...asked], { stdio: 'inherit', env: { ...env, STARCI_SPEC_ENDS: ends } });
+const run = spawnSync(process.execPath, ['--import', new URL('../../../.github/scripts/spec-temp.mts', import.meta.url).href, '--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...asked], { stdio: 'inherit', env: { ...env, STARCI_SPEC_ENDS: ends } });
 const ended = new Set(existsSync(ends) ? readFileSync(ends, 'utf8').split('\n') : []);
 rmSync(folder, { recursive: true, force: true });
 const files = globSync(asked.filter((word) => !word.startsWith('-')).map((pattern) => pattern.replaceAll('\\', '/'))).map((file) => realpathSync(file));

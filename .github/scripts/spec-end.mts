@@ -1,12 +1,16 @@
-// spec-end.mts - loaded ahead of a spec run that ends with `--test-force-exit` (packages/hfs/scripts/node-test.mts), into the run and each of its spec
-// processes. That flag calls process.exit() as soon as every test known so far has run, which loses two things without a word:
-//   - what still waits in the output pipe: on Linux a pipe is written in the background, so the results of the last tests of a file never reach the run;
-//   - a test registered after an `await` at the top of its file: it does not run at all, and the run stays green even when that test would fail.
-// So the pipe is written at once here, as node does on Windows by itself, and a spec process that ends early all the same is red and says why. Each spec
-// process that ends writes the path of its file to the file STARCI_SPEC_ENDS names, for the run to compare with the files it was given.
+// spec-end.mts - loaded by spec-temp.mts into each spec process of a run (node loads no preload into the run itself): a file that did not come to its end is red.
+// Node takes a spec process that ended with code 0 for a passed file, whatever became of its tests. Three things are lost that way without a word:
+//   - the results still waiting in the output pipe when a process is ended by process.exit(), which `--test-force-exit` calls: on Linux a pipe is written in the
+//     background. So the pipe is written at once here, as node does on Windows by itself;
+//   - a test registered after an `await` at the top of its file, under `--test-force-exit`: the process ends before it is known (SPEC_ENDED_EARLY);
+//   - every test after a call that ended the process with code 0, in a test or in the code it runs (SPEC_ENDED_EARLY).
+// A runner that is a process of its own (packages/hfs/scripts/node-test.mts) names a file in STARCI_SPEC_ENDS: each spec process writes the path of its spec to
+// it at its end, and the runner compares them with the files it was given.
 import { appendFileSync, realpathSync, writeSync } from "node:fs"
 import { registerHooks } from "node:module"
+import { after } from "node:test"
 import { pathToFileURL } from "node:url"
+import { isMainThread } from "node:worker_threads"
 
 /** The two calls of node's own pipe handle this needs; node gives no public name for either. */
 interface PipeHandle {
@@ -25,10 +29,19 @@ const pipes = [pipeOf(process.stdout), pipeOf(process.stderr)].filter((pipe) => 
 for (const pipe of pipes) pipe.setBlocking(true)
 
 const READ = Symbol.for("starci.spec.read")
+const LEDGER = "STARCI_SPEC_ENDS"
+const PARENT = "STARCI_SPEC_PARENT"
 const entry = process.argv[1]
 
-if (process.env.NODE_TEST_CONTEXT?.startsWith("child") === true && entry !== undefined) {
-    const url = pathToFileURL(realpathSync(entry)).href
+const say = (file: string, why: string): void => {
+    writeSync(2, `SPEC_ENDED_EARLY ${file}: ${why}\n`)
+    process.exitCode = 1
+}
+
+/** In a spec process: what is wrong with the way it ends; nothing of a process that fails already, which node reports by itself. */
+const judgeSpec = (file: string): void => {
+    const url = pathToFileURL(realpathSync(file)).href
+    let finished = false
     // The last line of the spec file says that everything above it, each top-level `await` included, has run.
     registerHooks({
         load: (asked, context, next) => {
@@ -38,13 +51,32 @@ if (process.env.NODE_TEST_CONTEXT?.startsWith("child") === true && entry !== und
             return { ...loaded, source: `${text}\n;globalThis[Symbol.for("${READ.description ?? ""}")] = true\n` }
         },
     })
-    process.on("exit", (code) => {
-        const faults = [
-            ...(code === 0 && Reflect.get(globalThis, READ) !== true ? ["the tests known so far were done before the file was read to its end, so a test after a top-level `await` never ran: register every test before the first one, or put the await into a test"] : []),
-            ...(pipes.some((pipe) => pipe.writeQueueSize > 0) ? ["its last results did not reach the run"] : []),
-        ]
-        for (const fault of faults) writeSync(2, `SPEC_ENDED_EARLY ${entry}: ${fault}\n`)
-        if (faults.length > 0) process.exitCode = 1
-        if (process.env.STARCI_SPEC_ENDS !== undefined) appendFileSync(process.env.STARCI_SPEC_ENDS, `${realpathSync(entry)}\n`)
+    // Node's own exit comes after its root hooks; a call of process.exit() inside a test comes before them.
+    after(() => { finished = true })
+    // The way out that tells nobody: with no `exit` event the judgement below would never run.
+    const leave = Reflect.get(process, "reallyExit") as (code?: number) => never
+    let told = false
+    Object.defineProperty(process, "reallyExit", {
+        configurable: true,
+        writable: true,
+        value: (code?: number) => {
+            if (!told) process.emit("exit", code ?? 0)
+            return Reflect.apply(leave, process, [told && process.exitCode !== undefined ? Number(process.exitCode) : (code ?? 0)])
+        },
     })
+    process.on("exit", (code) => {
+        told = true
+        if (code === 0 && Reflect.get(globalThis, READ) !== true) say(file, "the process ended before the file was read to its end, so a test after a top-level `await` never ran: register every test before the first one, or put the await into a test")
+        else if (code === 0 && !finished) say(file, "a test, or the code it runs, ended the process with code 0, so the tests after it never ran: run that code in a child process")
+        if (pipes.some((pipe) => pipe.writeQueueSize > 0)) say(file, "its last results did not reach the run")
+        const ledger = process.env[LEDGER]
+        if (ledger !== undefined) appendFileSync(ledger, `${realpathSync(file)}\n`)
+    })
+}
+
+// A process a spec forks inherits this preload and the run's environment, and is no spec: its parent is a process that loaded this file, a spec's parent is the run.
+if (isMainThread) {
+    const forked = process.env[PARENT] === String(process.ppid)
+    process.env[PARENT] = String(process.pid)
+    if (!forked && process.env.NODE_TEST_CONTEXT?.startsWith("child") === true && entry !== undefined) judgeSpec(entry)
 }
