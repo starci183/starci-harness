@@ -1,4 +1,5 @@
 ask: How are runners put on a machine?
+answer: "Registering them changes the settings of the repository, so the owner does it, or says yes to it."
 do:
   - "`starci vps set <name> --roles +ci` (`-ci.jenkins` keeps the runners alone)."
   - "`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>` (`count`, `labels` have defaults)."
