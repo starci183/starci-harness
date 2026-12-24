@@ -8,6 +8,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.18 - 2026-12-24
 
+- Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`; no rule judges anything new. App follow-up: none.
 - Changed: one Grammar lint package. `@starci/eslint-grammar-common`, `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` are this package, `@starci/eslint-grammar`; its factories are `grammarConfig` and `grammarPackagesConfig` and take the family from the hfs view (no `family` argument). Rules, ids, levels and finding codes are unchanged. There is no re-export under the old names.
   App follow-up: in the root `package.json`, remove `@starci/eslint-grammar-core` or `@starci/eslint-grammar-offset-pop` (every place, `overrides` included) and add `"@starci/eslint-grammar": "0.64.18"` to `devDependencies`. In `fe/eslint.config.mjs` write `import { grammarConfig } from "@starci/eslint-grammar"` for the `coreGrammarConfig` or `offsetPopGrammarConfig` import and `...grammarConfig({ hfs })` for its call. In the root `eslint.config.mjs` (an app with root packages) write `grammarPackagesConfig` from `@starci/eslint-grammar` for `coreGrammarPackagesConfig` or `offsetPopGrammarPackagesConfig`. The managed templates of the matching `@starci/hfs` print these files.
 - A rule cites its law in the `contexts/` page that states it; the package no longer ships `runtime/`. App follow-up: none.

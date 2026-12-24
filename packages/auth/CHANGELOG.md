@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.3 - 2026-12-24
+
+- Changed: the README and a comment name the truth that answers, `contexts/<folder>/<question>.yaml`; what it does is unchanged. App follow-up: none.
+
 ## 0.9.2 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.
