@@ -1328,22 +1328,6 @@ rules:
     failureCodes: ["BE_ASYNC_NO_AWAIT"]
     enforcers:
       - {kind: eslint-be, id: async-needs-await}
-  - id: R74
-    code: "BE_MIGRATION_REVERSIBLE"
-    docs: [docs/microservices.md#r74]
-    templateNa: "The scaffold writes database migrations as SQL files rather than TypeORM MigrationInterface classes; reversible TypeORM up/down bodies are application-authored."
-    proves:
-      - {"path":"packages/eslint/be/migration-down-reversible-proof.spec.mjs","codes":["BE_MIGRATION_REVERSIBLE"]}
-    exemplifiedBy:
-      - {"path":"packages/eslint/be/migration-down-reversible-proof.spec.mjs","codes":["BE_MIGRATION_REVERSIBLE"]}
-    witness:
-      - {"path":"packages/eslint/be/migration-down-reversible-proof.spec.mjs","codes":["BE_MIGRATION_REVERSIBLE"]}
-    law: "Every migration declares a `down()` that reverses its `up()`; never empty, never a bare throw."
-    kinds: [lint, codemod]
-    gates: [pre-commit, settle, land, ci]
-    failureCodes: ["BE_MIGRATION_REVERSIBLE"]
-    enforcers:
-      - {kind: eslint-be, id: migration-down-reversible}
   - id: R75
     code: "BE_RETURN_TYPE"
     docs: [docs/microservices.md#r75]

@@ -972,17 +972,6 @@ BE_MEMBER_DOC_MISSING:
   nextStep_vi: "Thêm một khối JSDoc tiếng Anh ngay trên thành viên, nói nó dùng để làm gì hoặc gọi nó gây ra điều gì; private, protected, constructor và property gán hằng không cần. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
-BE_MIGRATION_REVERSIBLE:
-  title: "Migration that cannot be undone"
-  title_vi: "Migration không có down đảo ngược được"
-  meaning_vi: "Một migration có up() nhưng thiếu down(), down() rỗng hoặc chỉ ném lỗi, nên bản phát hành cần quay lui không có đường đi và bảng migration ghi đã hoàn tác trong khi lược đồ vẫn đổi."
-  causes_vi:
-    - "Không có phương thức down"
-    - "down() rỗng"
-    - "down() chỉ throw"
-  nextStep_vi: "Viết down() là phép đảo ngược đúng của up(); khi up() xoá dữ liệu thì down() dựng lại cấu trúc và ghi rõ phần dữ liệu mất trong chú thích migration. Sửa theo thông báo của bộ kiểm tra."
-  kind: check-finding
-
 BE_MODULE_DEFINITION_MISSING:
   title: "A Nest module has no module definition or is registered without register"
   title_vi: "Module Nest thiếu module-definition hoặc được đăng ký không qua register"

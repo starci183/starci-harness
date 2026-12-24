@@ -1,5 +1,5 @@
 /**
- * The rules that hold HFS schema authority and the persistence boundary (catalog R34, R37, R74).
+ * The rules that hold HFS schema authority and the persistence boundary (catalog R34, R37).
  *
  * The schema changes by migration and by nothing else, and the SQL that touches it lives in one place:
  *
@@ -432,53 +432,14 @@ export const noEntityInContract: RuleModule = {
     },
 }
 
-// -- R74 -------------------------------------------------------------------------------------------
-
-const methodNamed = (klass: TSESTree.ClassDeclaration, name: string) =>
-    klass.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && !member.computed && keyName(member.key) === name)
-
-/** Whether a `down` body does nothing but refuse. */
-const onlyThrows = (body: TSESTree.BlockStatement) => body.body.length > 0 && body.body.every((statement) => statement.type === "ThrowStatement")
-
-/** A migration can be undone. */
-export const migrationDownReversible: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A migration declares a `down()` that reverses its `up()`." },
-        schema: [],
-        messages: {
-            missing: "This migration has an `up()` and no `down()`. A release that must roll back has no way to. Write `down()` as the exact inverse of `up()`.",
-            empty: "`down()` is empty, so a rollback leaves the schema changed while the migration table says it was undone. Write the inverse of `up()`.",
-            throws: "`down()` only throws. A rollback then fails halfway through a deploy. Write the inverse of `up()`; when `up()` drops data, `down()` recreates the structure and the data loss is stated in the migration's comment.",
-        },
-    },
-    create(context) {
-        const filename = context.filename
-        if (isDeclarationFile(filename) || !isMigrationFile(hfsOf(context), filename)) return {}
-        const check = (node: TSESTree.ClassDeclaration) => {
-            if (!node.body) return
-            const up = methodNamed(node, "up")
-            if (!up) return
-            const down = methodNamed(node, "down")
-            const downBody = down?.value.body
-            if (!down) context.report({ node: node.id ?? node, messageId: "missing" })
-            else if (downBody?.body.length === 0) context.report({ node: down.key, messageId: "empty" })
-            else if (downBody && onlyThrows(downBody)) context.report({ node: down.key, messageId: "throws" })
-        }
-        return { ClassDeclaration: check }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "no-runtime-schema": noRuntimeSchema,
     "no-entity-in-contract": noEntityInContract,
-    "migration-down-reversible": migrationDownReversible,
 } satisfies Rules
 
-/** All three start at error: HFS keeps no baseline and the schema migration lanes clear the debt first. */
+/** Both start at error: HFS keeps no baseline and the schema migration lanes clear the debt first. */
 export const recommended: Recommended = {
     "starci-be/no-runtime-schema": "error",
     "starci-be/no-entity-in-contract": "error",
-    "starci-be/migration-down-reversible": "error",
 }

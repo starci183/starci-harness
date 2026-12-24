@@ -28,7 +28,7 @@ rules:
     hfsRules: [R175, R176, R174, R30]
     requirement: |-
       A capability folder holds `index.ts`, `<capability>.module.ts`, `<capability>.service.ts` with its `<capability>.service.spec.ts` beside it,
-      `<capability>.contracts.ts`, `errors/`, `messages/` and `persistence/` (its entities, migrations, SQL and rows on the connection of its
+      `<capability>.contracts.ts`, `errors/`, `messages/` and `persistence/` (its entities, SQL and rows on the connection of its
       context). A service opens one transaction on that connection and publishes its events inside it (`eventBus.publish(event, tx)`, event-bus.yaml).
       No relation, foreign key or import reaches a capability of another context; contexts are coupled by events only.
     rationale: |-
@@ -75,7 +75,7 @@ rules:
 files:
   - path: src/modules/domain/<capability>/index.ts
     slot: be.domain
-    role: The public surface (services, contracts, errors and the entity and migration arrays), never an entity class used elsewhere.
+    role: The public surface (services, contracts, errors and the entity array), never an entity class used elsewhere.
     rules: [BE_PUBLIC_SURFACE]
   - path: src/modules/domain/<capability>/<capability>.module.ts
     slot: be.domain
@@ -98,13 +98,14 @@ files:
     role: The keyed vi and en text of the capability.
   - path: src/modules/domain/<capability>/persistence/connection.ts
     slot: be.persistence
-    role: The entity and migration arrays the apps register on the connection of the context.
+    role: The entity array the apps register on the connection of the context.
   - path: src/modules/domain/<capability>/persistence/entities/<table>.entity.ts
     slot: be.persistence
     role: One table of the capability; no relation to another context.
     rules: [BE_CONTEXT_COUPLING]
-  - path: src/modules/domain/<capability>/persistence/migrations/<epochMs13>-<name>.ts
-    slot: be.persistence
+  - path: db/migrations/<database>/<stamp>_<name>.sql
+    root: app
+    slot: app.db.migrations
     role: One migration; no foreign key onto another context.
     rules: [BE_CONTEXT_COUPLING]
   - path: src/modules/domain/<capability>/persistence/<name>.sql.ts

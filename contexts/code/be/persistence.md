@@ -20,7 +20,7 @@ run.
 
 The roles that run and use the schema, and the schema a module writes: BE-PERSISTENCE-28.
 
-Enforced by: `no-runtime-schema` (R34), `migration-down-reversible` (R74), R213, R257, R332 (migration path,
+Enforced by: `no-runtime-schema` (R34), R213, R257, R332 (migration path,
 shape and baseline), R375 (`HFS_SEEDS_SHAPE`: a seed that changes the schema); entities are checked against the migrated schema by `starci app db drift` (BE_ENTITY_SCHEMA_DRIFT, R333).
 
 ## BE-PERSISTENCE-2 The cli applies migrations; serving apps never do

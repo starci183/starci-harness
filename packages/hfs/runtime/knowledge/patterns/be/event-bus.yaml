@@ -262,9 +262,6 @@ files:
   - path: src/modules/platform/event-bus/persistence/event-bus.sql.ts
     slot: be.persistence
     template: event-bus/platform/persistence/event-bus.sql.ts.tpl
-  - path: src/modules/platform/event-bus/persistence/migrations/<epochMs13>-create-event-outbox.ts
-    slot: be.persistence
-    template: event-bus/platform/persistence/migrations/1789800009000-create-event-outbox.ts.tpl
   - path: src/modules/events/<service>/index.ts
     slot: be.events
   - path: src/modules/events/<service>/<event>.event.ts

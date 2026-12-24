@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.81 - 2026-12-24
 
+- Removed: R74 (`BE_MIGRATION_REVERSIBLE`) and the TypeORM migrations among the pattern templates: `be.persistence` forbids their folder. The inbox tables come from the SQL migration of `starci app add webhook`, the event bus is pgmq and has no outbox table, and the projection pattern carries its table as `db/migrations/<database>/<stamp>_create-<name>.sql`. App follow-up: none, no app has a TypeORM migration.
 - Removed: `starci app check --release --full`, which changed nothing. The release check always runs every row; `--fresh` recomputes every family. App follow-up: none, no app passes it.
 - Changed: `monitoring.alerts.telegram` of `application-stacks.yaml` needs `owner` beside `member`; a sealed `ALERTS_TELEGRAM_CHAT_ID` is read nowhere. App follow-up: none, no app declares `monitoring.alerts` on dev.
 - Fixed: rethrown errors carry their cause: an unreadable `@starci/jest-preset`, a manifest outside the repository, a schema rollback that failed. The package lints its own source (`npm run lint`, in `npm test`).

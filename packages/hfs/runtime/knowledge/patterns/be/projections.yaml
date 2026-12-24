@@ -30,8 +30,8 @@ rules:
     hfsRules: [R161, R86]
     requirement: |-
       The entity of a projection (`<name>.projection-entity.ts`) is written only by `<name>.projection.ts` of the same folder:
-      no domain service, handler, reactor, job or other projection writes it. Its table, migrations and connection registration
-      sit in `modules/projections/<name>/persistence/`, on the connection of the context that owns the read model.
+      no domain service, handler, reactor, job or other projection writes it. Its connection registration
+      sits in `modules/projections/<name>/persistence/` and its table in a migration of `db/migrations/<connection>/`, on the connection of the context that owns the read model.
     rationale: |-
       A read model with one writer can always be rebuilt from its sources; a second writer makes the table a source of truth that
       replay would destroy.
@@ -163,9 +163,11 @@ files:
   - path: src/modules/projections/<name>/persistence/connection.ts
     slot: be.persistence
     template: projections/persistence.connection.ts.tpl
-  - path: src/modules/projections/<name>/persistence/migrations/<epochMs13>-create-<name>.ts
-    slot: be.persistence
-    template: projections/migration.ts.tpl
+  - path: db/migrations/<connection>/<stamp>_create-<name>.sql
+    root: app
+    slot: app.db.migrations
+    template: projections/migration.sql.tpl
+    role: The migration that creates the read-model table; no foreign key onto another context.
   - path: src/features/reactors/<name>-projection/transport/message/<event>.consumer.ts
     slot: be.transport.message
     role: The reactor door that triggers a recompute.

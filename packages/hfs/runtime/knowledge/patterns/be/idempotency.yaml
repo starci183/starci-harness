@@ -72,14 +72,13 @@ rules:
     kind: mandatory
     hfsRules: [R80, R35, R34]
     requirement: |-
-      `platform/inbox` owns one table, `inbox_claims(source varchar(200), event_id varchar(200),
-      claimed_at timestamptz not null, request_fingerprint varchar(64) null, outcome jsonb null)`, with a composite primary key on `(source, event_id)`, created by a migration under
-      `platform/inbox/persistence/migrations/`. `Inbox.claim(source, eventId, tx?)` inserts atomically on the supplied
+      `platform/inbox` owns one table, `public.inbox(id uuid primary key, source text, event_id text,
+      claimed_at timestamptz not null, request_fingerprint varchar(64) null, outcome jsonb null)`, unique on `(source, event_id)`, created by a
+      forward-only migration of `db/migrations/<database>/`. `Inbox.claim(source, eventId, tx?)` inserts atomically on the supplied
       transaction manager, or on the configured manager when no caller transaction is supplied. A conflict-safe insert
       (`ON CONFLICT (source, event_id) DO NOTHING RETURNING event_id`) returns `true` for a new row and `false` for a
       duplicate without aborting the caller's transaction. It never reads first and writes after, which races two concurrent
-      deliveries of the same event. It uses the existing `public.inbox` table with the same client receipt columns,
-      owned by a forward-only db migration. A client receipt extends this table; no capability creates another
+      deliveries of the same event. A client receipt extends this table; no capability creates another
       dedupe table or unique request-key constraint to compete with it.
     rationale: |-
       One shared table with one owner keeps the guarantee "this (source, event id) claims at most once" in one place, and
@@ -87,7 +86,7 @@ rules:
     cases:
       - id: case-1
         when: The migration
-        write: 'The platform inbox migration creates inbox_claims with PRIMARY KEY (source, event_id); its client-operation migration adds request_fingerprint and outcome to that same table.'
+        write: 'The platform inbox migration creates public.inbox with UNIQUE (source, event_id); its client-operation migration adds request_fingerprint and outcome to that same table.'
       - id: case-2
         when: The adapter
         write: 'async claim(source, eventId, tx?) { const manager = tx ?? this.managers[0]; const rows = await manager.query(CLAIM_EVENT, [source, eventId, this.clock.now()]); return rows.length > 0 } // CLAIM_EVENT is the conflict-safe insert in the inbox owner persistence file.'
@@ -239,12 +238,6 @@ files:
   - path: src/modules/platform/inbox/persistence/entities/inbox-claim.entity.ts
     slot: be.persistence
     template: idempotency/platform/inbox/persistence/entities/inbox-claim.entity.ts.tpl
-  - path: src/modules/platform/inbox/persistence/migrations/1789800005000-create-inbox-claims.ts
-    slot: be.persistence
-    template: idempotency/platform/inbox/persistence/migrations/1789800005000-create-inbox-claims.ts.tpl
-  - path: src/modules/platform/inbox/persistence/migrations/1792800000000-client-operation-outcomes.ts
-    slot: be.persistence
-    template: idempotency/platform/inbox/persistence/migrations/1792800000000-client-operation-outcomes.ts.tpl
 adapter:
   summary: >-
     The Inbox port and the transaction-owned client receipt API stay on the existing public.inbox
