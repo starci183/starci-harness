@@ -3,8 +3,10 @@ rows:
   - { when: "every `*.service.ts`, every `*.cli.ts`, the door of a webhook or of realtime", then: yes }
   - when: another file of a logic role (`policy`, `mapper`, `client`, `guard`, `schema`, `processor`, `step`), or a file its slot lists under `logic`
     then: it may have one
+  - when: "a cell (`<name>.cell.ts`) or a flow (`<name>.workflow.ts`) of a business package"
+    then: "yes, beside it: `project/business-repo/coverage`"
   - { when: "a handler, resolver, controller, module, an app file or anything else", then: "none: a spec there is refused" }
   - when: a spec grows over its budget of lines
     then: split by facet, `<name>.<role>.<facet>.spec.ts`, beside the main spec and the same subject; a facet without them is an orphan
-held: [ "unit-test-colocated: R47", "spec-placement: R102", "test-topology: R47" ]
+held: [ "unit-test-colocated: R47", "HFS_NIVOOS_SPEC_MISSING: R436", "spec-placement: R102", "test-topology: R47" ]
 see: [ code/be/test/feature-tier, code/be/test/coverage ]
