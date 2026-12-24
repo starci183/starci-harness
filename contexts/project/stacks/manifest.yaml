@@ -11,7 +11,7 @@ rows:
   - { when: "`data`", then: "stores kept, components rebuilt, data sets (`project/data/`)" }
   - { when: "`tests`", then: "`{integration, e2e: {workers: 1..8}}`, absent is 1 (BE-TEST-17)" }
   - { when: "`ci`, `services`", then: "what CI reads, the delivery services, `ci.runner`" }
-  - { when: "`branches`", then: "a `dev` branch that lowers a polish gate (PROJECT-LINT-2)" }
+  - { when: "`branches`", then: "a `dev` branch that lowers a polish gate (`lane/lint/branch-profile`)" }
   - { when: "remote APIs", then: "each with its owner (`project/stacks/remote-api`)" }
 held: [HFS_STACKS_SHAPE]
 paths: ['.starcistacks/application-stacks.yaml']

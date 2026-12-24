@@ -4,13 +4,3 @@ answer: >-
   `{store, entry}` by `recordEntry` or `blobEntry` of `@starci/seed`, its store an id of `data.stores`); `adapter/main.ts` is one line,
   `process.exitCode = await runStandardAdapter(convert, process.argv.slice(2))`. It reads `raw/` and writes nothing else.
 held: ['R434: HFS_DATA_ADAPTER_DRIFT']
-example: |
-  export function convert(rawDir: string): StandardContent {
-      const dir = join(rawDir, "lessons")
-      const entries: StoredEntry[] = []
-      for (const file of readdirSync(dir).filter((name) => name.endsWith(".md")).sort()) {
-          const text = readFileSync(join(dir, file), "utf8")
-          entries.push({ store: "database", entry: recordEntry("lessons", file.slice(0, -3), { body: text }) })
-      }
-      return { format: "shop-seed-standard", project: "shop", entries }
-  }

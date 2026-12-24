@@ -1,6 +1,6 @@
 ask: May a project add its own completeness rule to a data set?
 answer: >-
-  Yes: `completeness: ext:<check id>` names a check of `ext/manifest.json` (PROJECT-LINT-3). The project's document and layout then live in that
+  Yes: `completeness: ext:<check id>` names a check of `ext/manifest.json` (`lane/lint/own-rules`). The project's document and layout then live in that
   repository (plain data plus one sealed credential file per environment, for instance); the harness judges name, pin, purpose and the force rule,
   the project reads it with `pinRepository` and its check judges completeness.
 held: [R427]

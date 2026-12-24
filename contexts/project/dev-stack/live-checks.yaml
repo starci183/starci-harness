@@ -4,5 +4,5 @@ answer: >-
   line, a database that cannot be read is a warning of the same code. An unapplied migration passes every static check and fails at run time.
 rows:
   - { when: "`STACK_PENDING_MIGRATIONS` (R393)", then: "a migration file the database has not recorded; apply with `starci app stack up --env <env> --execute`" }
-  - { when: "`STACK_DEAD_LETTER_REPEAT` (R394)", then: "a queue or job dead-lettered more than once in the last 24h of the api log (BE-RESILIENCE-2)" }
+  - { when: "`STACK_DEAD_LETTER_REPEAT` (R394)", then: "a queue or job dead-lettered more than once in the last 24h of the api log (`code/be/resilience/flow`)" }
 held: ['packages/hfs/stack/local-live-checks.mts']
