@@ -1,5 +1,5 @@
 ask: Something happened or is wrong. Who tells the reader?
-look: [whether the reader just did it, whether it is about a field, whether the thing it concerns was read]
+look: [whether the reader just did it, whether it is about a field, whether the thing it concerns was read, whether the act can be undone]
 rows:
   - row: field
     when: what the reader typed in one field is not accepted
@@ -27,7 +27,7 @@ rows:
     story: leaves--badge
     see: chip.choose.repeat:progress
   - row: toast
-    when: the reader's own act just ended, well or badly, and no field and no part of the page says so
+    when: the reader's own act just ended and no field and no part of the page says how, or it can be undone and the toast holds the way back
     use: Toast
     how: "one line with the result, at most one action; an error or one with an action stays until closed; app writes go through `modules/toast`"
     not: { Alert: "it stays after the news is old", AlertDialog: "it stops the reader, and nothing is left to decide" }
