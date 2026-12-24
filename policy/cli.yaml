@@ -43,4 +43,4 @@ exceptions:
     commands: [dev sync, dev sync-runner]
   - rule: HARNESS-CLI-7
     why: an old spelling that still runs, or a text that offers one; removed when cli/src/core moves
-    commands: [app alerts, app alerts --action, check --release]
+    commands: [check --release]

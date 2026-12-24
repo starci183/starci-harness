@@ -10,8 +10,8 @@ import { forServer, resolveImages } from "./policy.js"
 import type { ManagedServer, VpsPolicy } from "./policy.js"
 import { fqdnOf, routerOf, SWARM_DNS_SEARCH } from "./plan.js"
 import type { StepSecret, VpsPlan } from "./plan.js"
-import { adminsPlaceholder, alertBotLines, alertRouting, ALERTMANAGER_CONFIG_ENV, BOT_CONFIG_ENV, BOT_WEBHOOK_PORT, chatPlaceholder, tokenEnvOf, tokenFile } from "./alerts.js"
-import type { AlertBot, FilledFile } from "./alerts.js"
+import { adminsPlaceholder, alertBotLines, alertRouting, BOT_CONFIG_ENV, BOT_CONFIG_FILE, BOT_WEBHOOK_PORT, tokenEnvOf, tokenFile } from "./alerts.js"
+import type { AlertBot } from "./alerts.js"
 import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
@@ -174,8 +174,6 @@ export interface MonitorRender {
     readonly doors: readonly { readonly component: string; readonly url: string; readonly target: string }[]
     /** The bots whose members the server opens before the deploy (their order is their slot). */
     readonly alertBots: readonly AlertBot[]
-    /** The files the server fills from their `.tmpl` with the bots' chat ids (alertmanager.yml, or the monitor bot's config). */
-    readonly filled: readonly FilledFile[]
 }
 
 /** The daily report of the monitor bot: 08:00 Asia/Ho_Chi_Minh (UTC+7, no daylight saving), the owner's zone. */
@@ -215,10 +213,9 @@ export const botConfig = (policy: VpsPolicy, server: string, bots: readonly Aler
         reportHour: BOT_REPORT.hour,
         reportOffsetMinutes: BOT_REPORT.offsetMinutes,
         state: BOT_STATE_FILE,
-        bots: bots.map((bot, slot) => ({ slot, project: bot.project, env: bot.env, stack: bot.stack, tokenFile: `/run/secrets/${tokenFile(slot)}`, chat: chatPlaceholder(slot), owner: bot.owner, admins: adminsPlaceholder(slot) })),
+        bots: bots.map((bot, slot) => ({ slot, project: bot.project, env: bot.env, stack: bot.stack, tokenFile: `/run/secrets/${tokenFile(slot)}`, owner: bot.owner, admins: adminsPlaceholder(slot) })),
     }
-    // The chat id is a JSON number (or null) once filled: its placeholder is written unquoted.
-    return `${JSON.stringify(config, null, 2).replaceAll(/"(__STARCI_ALERTS_CHAT_\d+__)"/g, "$1")}\n`
+    return `${JSON.stringify(config, null, 2)}\n`
 }
 
 /** The env name a stack's file reads a secret's swarm name from. */
@@ -350,27 +347,16 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[]), ...ingest.alerts]
         files["alerts.yml"] = header + stringify({ groups }, { lineWidth: 0 })
     }
-    // With the monitor bot on, Alertmanager's receivers are webhooks to it and the bot holds the tokens and chat ids; else the receivers are
-    // Alertmanager's own telegram_configs. Either way the chat ids are filled on the server from the opened members (alertBotLines).
-    const viaBot = on("monitor-bot")
-    // Alertmanager's own telegram receivers need the sealed chat; a bot that has only its owner username is routed by the monitor bot alone
-    // (the run holds it by name otherwise: alerts.ts routableAlerts).
-    if (!viaBot && facts.alertBots.some((bot) => !bot.chat)) throw new Refusal("INFRA_INVALID", "an alert bot with an owner username and no sealed chat needs the monitor bot (routableAlerts holds it)")
+    // Alertmanager's receivers are webhooks to the monitor bot, which holds the tokens and learns the chats; the admin ids of its config are
+    // filled on the server from the opened members (alertBotLines). Without it the run holds every bot by name (alerts.ts routableAlerts).
     const bots = facts.alertBots.length > 0
-    const filled: FilledFile[] = []
-    if (on("alertmanager")) {
-        const routing = alertRouting(facts.alertBots, viaBot, `${self.stack}_monitor-bot`)
-        const onServer = bots && !viaBot
-        files[onServer ? "alertmanager.yml.tmpl" : "alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), routing, "alertmanager.yml")
-        if (onServer) filled.push({ rel: "alertmanager.yml", env: ALERTMANAGER_CONFIG_ENV })
-    }
-    if (viaBot) {
+    if (bots && !on("monitor-bot")) throw new Refusal("INFRA_INVALID", "an alert bot needs the monitor bot (routableAlerts holds it)")
+    if (on("alertmanager")) files["alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), alertRouting(facts.alertBots, `${self.stack}_monitor-bot`), "alertmanager.yml")
+    if (on("monitor-bot")) {
         Object.assign(files, botCodeFiles())
         files["monitor-bot/package.json"] = `${JSON.stringify({ name: "starci-monitor-bot", private: true, type: "module" })}\n`
-        files[bots ? "monitor-bot/config.json.tmpl" : "monitor-bot/config.json"] = botConfig(policy, serverName, facts.alertBots, { loki: on("loki"), grafana: on("grafana") ? (doorTokens["door.grafana.url"] ?? null) : null })
-        if (bots) filled.push({ rel: "monitor-bot/config.json", env: BOT_CONFIG_ENV })
+        files[bots ? `${BOT_CONFIG_FILE}.tmpl` : BOT_CONFIG_FILE] = botConfig(policy, serverName, facts.alertBots, { loki: on("loki"), grafana: on("grafana") ? (doorTokens["door.grafana.url"] ?? null) : null })
     }
-    const tokenHolder = viaBot ? "monitor-bot" : "alertmanager"
     if (on("grafana")) {
         const datasources = parse(readText(dir, "grafana/datasources.yaml")) as { apiVersion: number; datasources: unknown[] }
         const own = fillDeep(datasources.datasources, tokensOf("grafana"), "grafana/datasources.yaml") as unknown[]
@@ -398,8 +384,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const code = name === "monitor-bot" ? botFiles.map((rel): [string, string] => [rel.replace(/\.tmpl$/, ""), `/app/${posix.basename(rel.replace(/\.tmpl$/, ""))}`]) : []
         return [...own, ...boards, ...code].map(([rel, mount]) => {
             const key = configKey(rel)
-            const onServer = filled.find((file) => file.rel === rel)
-            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : swarmConfigName(`${self.stack.replaceAll("-", "_")}_${key}`, hash(files[rel] ?? "")) }
+            configs[key] = { file: `./${rel}`, name: bots && rel === BOT_CONFIG_FILE ? `\${${BOT_CONFIG_ENV}}` : swarmConfigName(`${self.stack.replaceAll("-", "_")}_${key}`, hash(files[rel] ?? "")) }
             return { source: key, target: mount, mode: 0o444 }
         })
     }
@@ -416,7 +401,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const text = JSON.stringify(service)
         if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("INFRA_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounted = Object.entries(component.secrets ?? {}) as [MonitorSecret, string][]
-        const botMounts = name === tokenHolder ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
+        const botMounts = name === "monitor-bot" ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
         for (const [secret] of mounted) secrets.add(secret)
         const ownNetworks = component.networks.filter((network) => !(local && network === "edge"))
         for (const network of ownNetworks) networks.add(network)
@@ -468,17 +453,17 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         networks: Object.fromEntries([...networks].sort((left, right) => left.localeCompare(right)).map((network) => [network, networkSpec[network]])),
         ...(volumes.size > 0 ? { volumes: Object.fromEntries([...volumes].sort((left, right) => left.localeCompare(right)).map((volume) => [volume, {}])) } : {}),
         ...(Object.keys(configs).length > 0 ? { configs } : {}),
-        ...(secrets.size + (on(tokenHolder) ? facts.alertBots.length : 0) > 0
+        ...(secrets.size + facts.alertBots.length > 0
             ? {
                   secrets: {
                       ...Object.fromEntries([...secrets].map((secret) => [fileOf(secret), { external: true, name: `\${${secretEnvOf(secret, kind)}}` }])),
-                      ...(on(tokenHolder) ? Object.fromEntries(facts.alertBots.map((_bot, slot) => [tokenFile(slot), { external: true, name: `\${${tokenEnvOf(slot)}}` }])) : {}),
+                      ...Object.fromEntries(facts.alertBots.map((_bot, slot) => [tokenFile(slot), { external: true, name: `\${${tokenEnvOf(slot)}}` }])),
                   },
               }
             : {}),
     }
     files["stack.yml"] = `# Written by \`starci vps up\`: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
-    return { files, secrets: [...secrets], doors, alertBots: on(tokenHolder) ? facts.alertBots : [], filled }
+    return { files, secrets: [...secrets], doors, alertBots: facts.alertBots }
 }
 
 /** The files a run of the stack writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `vps up`. */
@@ -529,7 +514,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
                     `mkdir -p ${shellQuote(base)}; chmod 700 ${shellQuote(base)} 2>/dev/null || true`,
                     ...secretLines,
                     ...writes,
-                    ...alertBotLines(render.alertBots, base, marker, render.filled),
+                    ...alertBotLines(render.alertBots, base, marker),
                     `docker stack ls --format '{{.Name}}' | grep -qx ${stack} || C=changed`,
                     // --prune removes a component turned off. Configs and secrets of an older hash stay, so a rollback finds them.
                     `if [ "$C" = changed ]; then docker stack deploy --quiet --prune -c ${shellQuote(`${base}/stack.yml`)} ${stack} >/dev/null; fi`,

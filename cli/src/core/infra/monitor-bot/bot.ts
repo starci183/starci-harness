@@ -1,8 +1,8 @@
 /**
  * One polled bot of the monitor bot service: the app environments that share its token, the updates it answers and the notifications it
- * posts. Only the owner chat of an environment is answered; every other chat is ignored. The owner chat is the one the member seals
- * (ALERTS_TELEGRAM_CHAT_ID, legacy), or the private chat of the owner username (`monitoring.alerts.telegram.owner`) learned when he first writes
- * to the bot (owners.ts): the bot confirms the connection and posts the alerts that waited for it. A write (a silence) needs
+ * posts. Only the owner chat of an environment is answered; every other chat is ignored. The owner chat is the private chat of the owner
+ * username (`monitoring.alerts.telegram.owner`), learned when they first write to the bot (owners.ts): the bot confirms the connection and posts
+ * the alerts that waited for it. A write (a silence) needs
  * an admin (config.ts accessOf) and a confirmation button pressed by an admin within 5 minutes; the confirmation lives in memory only, so a
  * restart drops it, and updates older than 2 minutes (a backlog after a restart) are skipped, never replayed.
  */
@@ -80,7 +80,7 @@ const highest = (accesses: readonly Access[]): Access => (accesses.includes("wri
 /** A bot serving the entries of one token: its update handler, its alert poster and its daily report. */
 export interface MonitorBot {
     readonly entries: readonly BotEntry[]
-    /** The owner chats known now: the sealed ones and the learned ones. */
+    /** The owner chats learned so far. */
     readonly chats: () => number[]
     /** Answers one update; an error is logged, never thrown (the poller goes on). */
     readonly handle: (update: Update) => Promise<void>
@@ -98,11 +98,11 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
     const offers = new Map<string, Offer>()
     const store = deps.store ?? memoryStore(new Map(), null)
     const queue = deps.queue ?? alertQueue()
-    /** The owner chat of an entry: sealed, else learned for its owner username, else none yet. */
-    const chatOf = (entry: BotEntry): number | null => entry.chat ?? (entry.owner === null ? null : store.get(ownerKey(entry), entry.owner))
+    /** The owner chat of an entry, learned for its owner username, or none yet. */
+    const chatOf = (entry: BotEntry): number | null => store.get(ownerKey(entry), entry.owner)
     const chats = (): number[] => [...new Set(entries.map(chatOf).filter((chat): chat is number => chat !== null))]
     const entriesOf = (chat: number): BotEntry[] => entries.filter((entry) => chatOf(entry) === chat)
-    const access = (chat: number, from: number | undefined): Access => highest(entriesOf(chat).map((entry) => accessOf({ chat: chatOf(entry), admins: entry.admins }, chat, from)))
+    const access = (chat: number, from: number | undefined): Access => highest(entriesOf(chat).map((entry) => accessOf(chatOf(entry), entry.admins, chat, from)))
     const now = (): number => deps.sources.now()
 
     const prune = (): void => {
@@ -176,7 +176,7 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
     const learn = async (message: NonNullable<Update["message"]>): Promise<void> => {
         const username = message.from?.username?.toLowerCase()
         if (username === undefined || message.chat.type !== "private" || message.from?.id !== message.chat.id) return
-        const waiting = entries.filter((entry) => entry.chat === null && entry.owner === username && chatOf(entry) === null)
+        const waiting = entries.filter((entry) => entry.owner === username && chatOf(entry) === null)
         if (waiting.length === 0) return
         for (const entry of waiting) store.set(ownerKey(entry), username, message.chat.id, now())
         deps.log(`learned the owner chat of ${waiting.map(ownerKey).join(", ")} from @${username}`)
@@ -278,7 +278,7 @@ export const createBot = (entries: readonly BotEntry[], deps: BotDeps): MonitorB
             if (chat === null) {
                 // The owner has not written to the bot yet: the notification waits, accepted, so Alertmanager does not retry it.
                 queue.push(ownerKey(entry), payload)
-                deps.log(`${ownerKey(entry)}: an alert waits for @${entry.owner ?? "?"} to /start the bot (${String(queue.size(ownerKey(entry)))} waiting)`)
+                deps.log(`${ownerKey(entry)}: an alert waits for @${entry.owner} to /start the bot (${String(queue.size(ownerKey(entry)))} waiting)`)
                 return
             }
             await post(chat, payload)

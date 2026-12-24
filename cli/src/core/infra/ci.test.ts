@@ -49,7 +49,7 @@ void test("the CI stack renders Jenkins alone: its service, config as code, pinn
     assert.match(host, new RegExp(`^jenkins-${server.id}\\.`))
     assert.equal(door?.target, "starci-ci_jenkins:8080")
     assert.deepEqual(rendered.secrets, ["jenkins"])
-    assert.deepEqual([rendered.alertBots, rendered.filled], [[], []])
+    assert.deepEqual(rendered.alertBots, [])
     interface Service { image: string; entrypoint: string[]; environment: Record<string, string>; volumes: string[]; networks: string[]; ports?: unknown[]; configs: { source: string; target: string }[]; secrets: { source: string; target: string }[]; healthcheck: { test: string[] }; deploy: { resources: { limits: { memory: string } }; update_config: { order: string; failure_action: string }; rollback_config: { order: string }; labels?: string[] } }
     const stack = parse(rendered.files["stack.yml"] ?? "") as { services: Record<string, Service>; networks: Record<string, { external?: boolean; name?: string }>; volumes: Record<string, unknown>; secrets: Record<string, { external: boolean; name: string }>; configs: Record<string, { name: string; file: string }> }
     assert.deepEqual(Object.keys(stack.services), ["jenkins"])
