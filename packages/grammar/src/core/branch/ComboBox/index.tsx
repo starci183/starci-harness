@@ -43,7 +43,7 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly isPending?: boolean
     /** When the list opens: while typing (default), on focus, or only from the trigger/arrow keys. */
     readonly menuTrigger?: "input" | "focus" | "manual"
-    /** Initial unresolved content (contexts/ui/state/loading-and-failed.yaml): the same anatomy, inert, its control painted as a Skeleton. */
+    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -60,8 +60,8 @@ export type ComboBoxProps = NoChildren & FieldControlProps & FieldSizeProps & {
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ComboBoxInner = ({ isLoading = false, ...props }: ComboBoxProps) => isLoading
     ? <FieldSkeletonScope component="ComboBox" field={props} control={{ kind: "field" }} />
@@ -149,7 +149,7 @@ const ComboBoxControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const ComboBox = withRegionLoading(ComboBoxInner)

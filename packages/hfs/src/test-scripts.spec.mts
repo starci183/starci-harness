@@ -1,5 +1,5 @@
 // proves: managed package scripts of the app profile name the world kinds the app runs
-// An app has the e2e slot (contexts/code/be/test/no-own-world.yaml), so its managed scripts carry `test:e2e` beside `test:integration`; they come from the template, and the
+// An app has the e2e slot (contexts/code/be/test/place.yaml), so its managed scripts carry `test:e2e` beside `test:integration`; they come from the template, and the
 // app has no `test:world` or `test:browser`. Every world script typechecks the tests first and selects one jest project.
 import test from 'node:test';
 import assert from 'node:assert/strict';

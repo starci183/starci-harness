@@ -1,4 +1,4 @@
-/** The recipient policy of every app's sealed members (R451, contexts/project/secrets/sealed-form.yaml): a security guard over the rule, init and the SOPS_AGE_KEY guard. */
+/** The recipient policy of every app's sealed members (R451, contexts/project/secrets/recipients.yaml): a security guard over the rule, init and the SOPS_AGE_KEY guard. */
 // proves: HFS_SOPS_RECIPIENTS
 // proves: HFS_SOPS_RECIPIENT_UNDECLARED
 // proves: HFS_SOPS_CATCH_ALL

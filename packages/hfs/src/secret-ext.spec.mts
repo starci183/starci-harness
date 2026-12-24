@@ -1,4 +1,4 @@
-/** `starci app secret set|unset|list --env <env> --ext <target>` and R429 (contexts/project/secrets/sealed-form.yaml): a sealed file the project's ext/manifest.json declares. */
+/** `starci app secret set|unset|list --env <env> --ext <target>` and R429 (contexts/project/secrets/outside-stack.yaml): a sealed file the project's ext/manifest.json declares. */
 // proves: HFS_SECRET_TARGET_MISSING
 // proves: HFS_SECRET_TARGET_MISSING
 // proves: HFS_SECRET_TARGET_UNSEALED

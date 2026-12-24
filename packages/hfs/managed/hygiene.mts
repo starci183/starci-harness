@@ -175,7 +175,7 @@ function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefus
 
 /** The bypass markers (R303) of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already): an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
 function bypassGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
-  // The jobs of the managed ci.yml the staged gate declaration idles are its render (contexts/lane/lint/gate-off.yaml), not a bypass; the commit records that declaration.
+  // The jobs of the managed ci.yml the staged gate declaration idles are its render (contexts/lane/lint/gate-off-shown.yaml), not a bypass; the commit records that declaration.
   const declared = stagedText(cwd, `${STACK_ROOT}/application-stacks.yaml`);
   let doc: unknown = null;
   try { doc = declared === null ? null : parseYaml(declared); } catch { doc = null; }

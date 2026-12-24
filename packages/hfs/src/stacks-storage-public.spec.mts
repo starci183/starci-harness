@@ -10,7 +10,7 @@ import { storagePublicFindings } from '../runtime/scripts/hfs/rules/stacks-stora
 type Json = any;
 const codes = (doc: Json): string[] => storagePublicFindings(doc).map((finding) => finding.code);
 
-/** The smallest example of contexts/project/ingress/object-store-route.yaml: one object store, one tunnel route to its S3 port, the api with its two values. */
+/** The smallest example of contexts/project/ingress/object-store-declaration.yaml: one object store, one tunnel route to its S3 port, the api with its two values. */
 const local = (): Json => ({
   ports: { api: 4301, storage: 4393, 'storage-console': 4394 },
   services: [{ name: 'storage', wait: 'tcp', port: 'storage', kind: 'object-store', console: 'storage-console' }],

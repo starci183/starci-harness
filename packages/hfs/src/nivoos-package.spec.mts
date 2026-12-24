@@ -1,4 +1,4 @@
-/** The nivoos packages a project declares (contexts/project/business-repo/repository-contents.yaml, R436): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
+/** The nivoos packages a project declares (contexts/project/business-repo/declare.yaml, R436): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_UNDECLARED

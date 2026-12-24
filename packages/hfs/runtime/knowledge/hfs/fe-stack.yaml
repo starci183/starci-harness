@@ -24,7 +24,7 @@ concerns:
     tier: opt
     packages: [graphql-ws]
     home: [fe.transport.client, fe.package.api.client]
-    pattern: contexts/code/fe/realtime/push-to-cache.yaml
+    pattern: contexts/code/fe/realtime/door.yaml
     forbids: []
     why: the subscription transport of a GraphQL subscription door (be.feature.realtime.graphql); only the Apollo clients folder imports it (GraphQLWsLink of @apollo/client/link/subscriptions), a subscription operation runs on that client and a useSubscribe hook of hooks/swr reads it.
   - id: codegen
@@ -80,9 +80,9 @@ concerns:
     tier: opt
     packages: [socket.io-client, eventemitter2]
     home: [fe.hooks.socketio]
-    pattern: contexts/code/fe/realtime/push-to-cache.yaml
+    pattern: contexts/code/fe/realtime/door.yaml
     forbids: [subscriptions-transport-ws, '@supabase/realtime-js', pusher-js, ably]
-    why: one socket.io-client singleton per namespace and one side-effect component that dispatches to redux and SWR; the gateway runs in the be api process. A one-way channel served as server-sent events is the event-stream concern below (contexts/code/fe/realtime/push-to-cache.yaml).
+    why: one socket.io-client singleton per namespace and one side-effect component that dispatches to redux and SWR; the gateway runs in the be api process. A one-way channel served as server-sent events is the event-stream concern below (contexts/code/fe/realtime/door.yaml).
   - id: event-stream
     tier: opt
     packages: ['@starci/event-stream']

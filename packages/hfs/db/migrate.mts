@@ -233,7 +233,7 @@ const fileOf = (model: MigrationModel, version: string): string => model.files.f
 
 /* ---- phases: expand before the services update, contract after accept */
 
-/** True for a contract migration, a file named `<stamp>_..contract_...sql` (contexts/code/be/migration/policy.yaml): destructive DDL that runs only after the release is accepted. */
+/** True for a contract migration, a file named `<stamp>_..contract_...sql` (contexts/code/be/migration/drop.yaml): destructive DDL that runs only after the release is accepted. */
 export const isContractMigration = (file: string): boolean => /^\d{14}_(?:[A-Za-z0-9-]+_)?contract_[A-Za-z0-9_-]+\.sql$/u.test(file);
 
 /**

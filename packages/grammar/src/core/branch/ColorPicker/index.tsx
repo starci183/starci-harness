@@ -44,7 +44,7 @@ export type ColorPickerProps = NoChildren & FieldControlProps & {
     readonly openLabel?: string
     /** The accessible name of the preset list. Defaults to the open label. */
     readonly presetsLabel?: string
-    /** Unresolved (contexts/ui/state/loading-and-failed.yaml): the ready anatomy as geometry, inert and `aria-busy`, label and description kept. */
+    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -147,8 +147,8 @@ const ColorPickerControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside `FieldSkeletonScope` (inert,
- * `aria-busy`, the control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const ColorPickerRegion = ({ isLoading = false, ...props }: ColorPickerProps) => isLoading
     ? <FieldSkeletonScope component="ColorPicker" field={props} control={{ kind: "field" }} />

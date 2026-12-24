@@ -1,4 +1,4 @@
-// declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (contexts/project/data/seed-copies.yaml, contexts/project/data/store-adapters.yaml):
+// declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (contexts/project/data/seed-copies.yaml, contexts/project/data/data-block.yaml):
 // the stores with the argv of the app command that serves each, the seed-backup sets, and the label of each unit (its `short` name, else its slug
 // `<env>-<stack>`: a repository name carries no slash).
 // R426 and R427 judge the declaration; this reads what they accepted and refuses what a verb cannot act on.
@@ -10,7 +10,7 @@ import { readDeclaration } from '../release/index.mjs';
 import { refusal } from '../stack/errors.mjs';
 import { declaredUnits, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
-/** The age, in minutes, a backup may have and still protect a target from a sync (contexts/project/stacks/operations.yaml, the reset rule). */
+/** The age, in minutes, a backup may have and still protect a target from a sync (contexts/project/stacks/database-reset.yaml, the reset rule). */
 export const DEFAULT_MAX_AGE_MINUTES = 1440;
 
 /** A store of `data.stores` with the argv that serves it (null when it declares none). */

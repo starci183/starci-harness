@@ -98,7 +98,7 @@ const installMail = (root: string) => {
 /** The entity base of platform/database and the entity of the table `add table` writes over a postgres connection. */
 const ENTITY_BASE = 'src/modules/platform/database/abstract.entity.ts';
 const TABLE_ENTITY = 'src/modules/domain/widgets/persistence/entities/widgets.entity.ts';
-/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (contexts/code/be/infra/library-owner.yaml, contexts/project/data/store-adapters.yaml). */
+/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (contexts/code/be/infra/library-owner.yaml, contexts/project/data/store-module.yaml). */
 const SEED_INTEGRATION = 'src/modules/integrations/seed/**/*.ts';
 
 /**

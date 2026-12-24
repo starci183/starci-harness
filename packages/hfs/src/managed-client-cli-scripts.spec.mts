@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { appScripts, imageApps } from '../managed/index.mjs';
 import { loadSlotManifest, resolveAppDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
-// The root scripts and the images of an app that holds a client cli beside its ops cli (contexts/code/be/cli/client.yaml): the root `cli` and `migrate`
+// The root scripts and the images of an app that holds a client cli beside its ops cli (contexts/code/be/cli/package.yaml): the root `cli` and `migrate`
 // scripts are the ops cli's, the client cli gets `build:<app>` and neither a start script nor an image.
 
 const manifest = loadSlotManifest();

@@ -1,4 +1,4 @@
-/** The developer documentation sites an app declares (contexts/project/docs/sites.yaml, R452): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
+/** The developer documentation sites an app declares (contexts/project/docs/declare.yaml, R452): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
 // proves: HFS_DOCS_SITE_UNDECLARED
 // proves: HFS_DOCS_SITE_MISSING
 // proves: HFS_DOCS_SITE_STACK

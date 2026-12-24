@@ -30,7 +30,7 @@ export function isLocalEnvironment(repoRoot: string, env: string): boolean {
 export const isAdvisoryRow = (name: string): boolean => name === 'gallery' || name.startsWith('gallery-');
 
 /**
- * The screenshot gallery as a native process of the environment (R395, contexts/media/gallery/app.yaml): an app that declares `local.basePort` and carries
+ * The screenshot gallery as a native process of the environment (R395, contexts/media/gallery/port.yaml): an app that declares `local.basePort` and carries
  * `gallery/package.json` gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
  * install, a readiness row and an origin, so `stack up` starts it, `stack down` ends it and `stack status` lists it. A process the app declares
  * itself under the name `gallery` (or a port or setup of that name) is kept untouched.
@@ -59,7 +59,7 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const environment = declaration?.environments?.[env];
   if (!environment) throw refusal('STACKS_DEPLOY_ENV_UNKNOWN', `${STACKS_FILE} declares no environment ${env}`);
   if (environment.runtime !== 'docker-compose') throw refusal('STACK_LOCAL_NOT_DEV', `environment ${env} runs ${environment.runtime}; up, down, doctor and logs run a docker-compose dev environment`);
-  if (environment.local === undefined) throw refusal('STACK_LOCAL_UNDECLARED', `environment ${env} has no local block in ${STACKS_FILE}: declare the ports, services, processes and probes the dev environment runs (contexts/project/stacks/operations.yaml)`);
+  if (environment.local === undefined) throw refusal('STACK_LOCAL_UNDECLARED', `environment ${env} has no local block in ${STACKS_FILE}: declare the ports, services, processes and probes the dev environment runs (contexts/project/dev-stack/dev-verbs.yaml)`);
   const appProject = String(JSON.parse(fs.readFileSync(path.join(repoRoot, 'hfs.json'), 'utf8')).project);
   const { config, problems } = normalizeLocal(environment.local, { project: appProject, env });
   if (!config) {

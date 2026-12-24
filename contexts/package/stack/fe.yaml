@@ -24,7 +24,7 @@ data:
       tier: opt
       packages: [graphql-ws]
       home: [fe.transport.client, fe.package.api.client]
-      pattern: code/fe/realtime/push-to-cache
+      pattern: code/fe/realtime/door
       forbids: []
       why: the GraphQL subscription door, imported only by the Apollo clients folder.
     - id: codegen
@@ -80,7 +80,7 @@ data:
       tier: opt
       packages: [socket.io-client, eventemitter2]
       home: [fe.hooks.socketio]
-      pattern: code/fe/realtime/push-to-cache
+      pattern: code/fe/realtime/door
       forbids: [subscriptions-transport-ws, '@supabase/realtime-js', pusher-js, ably]
       why: the two-way message door; one socket per namespace and one side-effect component.
     - id: event-stream

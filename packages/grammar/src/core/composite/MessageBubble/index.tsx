@@ -300,9 +300,9 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
 /**
  * One message of a conversation. The app owns the thread (order, grouping, day dividers with `Divider label`, scroll with
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
- * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
- * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar. With `isLoading` it draws inert geometry instead, one bubble or a
+ * actions. A family draws both faces its own way (contexts/grammar/rule/talk/message.faces.yaml). Common: incoming is the flat surface pair (edge line, no shadow), outgoing
+ * the brand fill (the accent pair; inline content inherits its foreground), and two bubbles of one run square the corners where they meet, on the sender's side. Core: the
+ * reader's own message is the one bubble, one corner on every side, and everyone else's is plain words. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 const MessageBubbleInner = (props: MessageBubbleProps) => {
@@ -325,9 +325,9 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
 /**
  * One message of a conversation. The app owns the thread (order, grouping, day dividers with `Divider label`, scroll with
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
- * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
- * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar. With `isLoading` it draws inert geometry instead, one bubble or a
+ * actions. A family draws both faces its own way (contexts/grammar/rule/talk/message.faces.yaml). Common: incoming is the flat surface pair (edge line, no shadow), outgoing
+ * the brand fill (the accent pair; inline content inherits its foreground), and two bubbles of one run square the corners where they meet, on the sender's side. Core: the
+ * reader's own message is the one bubble, one corner on every side, and everyone else's is plain words. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 export const MessageBubble = withRegionLoading(MessageBubbleInner)

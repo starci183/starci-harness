@@ -3,7 +3,7 @@
 The dev environment is one command: `starci app stack up --env dev/app --execute`. It checks the machine, opens the dev custody, runs the setup
 commands, starts the dependencies in Docker Linux containers (the `db` service: the digest-pinned StarCi PostgreSQL with pgvector and pgmq; the `mail` service: Mailpit, the dev mail sink; the `storage` service: MinIO, the dev object store), gives the environment its own database role, migrates, applies the seed levels `.starcistacks/seeds/` then `.starcistacks/dev/app/seeds/`, starts the api and web
 processes natively and waits for readiness. What it runs is the `local` block of `environments.dev/app` in `.starcistacks/application-stacks.yaml`
-(`contexts/project/stacks/operations.yaml` in contexts/project/stacks/home.yaml); this runbook never carries a docker command, an agent never runs docker by hand.
+(`contexts/project/dev-stack/dev-verbs.yaml`); this runbook never carries a docker command, an agent never runs docker by hand.
 
 **A new machine.** Install what `starci app stack doctor --env dev/app` reports missing (it prints the exact winget, brew or apt step per tool; Node
 from `.nvmrc`, npm, git, Docker with Compose v2 running Linux containers, WSL2 on Windows, sops and age), then run `up`. A fresh clone needs

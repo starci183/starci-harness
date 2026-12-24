@@ -32,9 +32,8 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
     /** Accessible name of the clear button. Pass the app's localized "clear" copy. */
     readonly clearLabel?: string
     /**
-     * Initial unresolved content (contexts/ui/state/loading-and-failed.yaml), with skeleton parity: the ready anatomy at the same props (label,
-     * description, control box, options) inside an inert, `aria-busy` scope, its control box painted as a Skeleton and its
-     * value or mark not drawn, so the loading field keeps the ready box. Nothing is invalid or pending while it loads.
+     * Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control box and the description are inert Skeleton shapes,
+     * with no words, value or mark, and the loading field keeps the ready box. Nothing is invalid or pending while it loads.
      */
     readonly isLoading?: boolean
     /** Focus left the input. */
@@ -57,8 +56,8 @@ export type SearchFieldProps = NoChildren & FieldControlProps & FieldSizeProps &
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const SearchFieldInner = ({ isLoading = false, ...props }: SearchFieldProps) => {
     useRefuseInCardActions("SearchField")
@@ -129,7 +128,7 @@ const SearchFieldControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` renders the ready anatomy at the same props inside
- * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
+ * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const SearchField = withRegionLoading(SearchFieldInner)

@@ -1,4 +1,4 @@
-/** A seed-standard with raw/ and an adapter/ is the adapter's output, byte for byte (contexts/project/data/seed-copies.yaml, R434): the commit hook and CI judge the index, the bring-up's seed step judges the pinned commit. */
+/** A seed-standard with raw/ and an adapter/ is the adapter's output, byte for byte (contexts/project/data/adapter-guard.yaml, R434): the commit hook and CI judge the index, the bring-up's seed step judges the pinned commit. */
 // proves: HFS_DATA_ADAPTER_DRIFT
 // proves: STACK_SEED_ADAPTER_DRIFT
 // proves: STACK_SEED_ADAPTER_INSTALL

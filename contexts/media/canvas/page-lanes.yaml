@@ -1,0 +1,10 @@
+ask: Who draws when a canvas has several pages to draw?
+answer: >-
+  One agent for each page, side by side in the lead's checkout, each writing one file: the fragment of its page. A single page is drawn by the lead.
+  The lead alone writes the kit, the briefs and `design.json`, and commits.
+never:
+  - a commit, an `npm install` or a run of python by an agent that draws a page
+  - a write to the file of another page's agent
+held: [review]
+see: [every-task/brief, media/canvas/files, media/canvas/drawing-review]
+paths: ["<app>/.starcistacks/canvas/pages/*.html"]

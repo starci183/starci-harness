@@ -12,7 +12,7 @@
 // resolve it the scaffold fails (HFS_SCAFFOLD_LOCK_FAILED), names the step and unlinks its own generated entries. Replaced or
 // occupied entries are retained with a cleanup message. The only existing root accepted is an empty unborn main Git repository; a
 // new path is made one first (git init, branch main). Once written, the verb records the app as the first commit of main and checks
-// out dev at it (settleScaffoldBranches, contexts/lane/branch/app-branches.yaml).
+// out dev at it (settleScaffoldBranches, contexts/lane/branch/first-push.yaml).
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -294,7 +294,7 @@ export function starterDeclaration(name: string, manifest = loadSlotManifest(), 
   };
 }
 
-/** The root dependencies only a front end needs (its canon, styles, React types), left out of a project without fe (contexts/project/shape/project.yaml). */
+/** The root dependencies only a front end needs (its canon, styles, React types), left out of a project without fe (contexts/project/shape/start-without-side.yaml). */
 const FE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@starci/eslint-canon-fe', '@starci/stylelint-canon', '@tailwindcss/postcss', '@types/react', '@types/react-dom', 'eslint-plugin-react-hooks', 'postcss-value-parser', 'stylelint', 'tailwindcss']));
 /** The root dependencies only a back end needs: its runtime and its test and build tools, left out of a project without be. */
 const BE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@nestjs/testing', '@starci/eslint-canon-be', '@starci/test-world', '@types/express', 'ts-node-dev', 'tsc-alias', 'tsconfig-paths']));
@@ -473,7 +473,7 @@ const declaresCliApp = (app: SkeletonApp) => app.sides!.be.apps.some(entry => en
 
 /**
  * The be files a generator writes when it first needs them, never the starter, so a fresh app carries no file and no export that
- * nothing reads (R25): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/entity.yaml), written by
+ * nothing reads (R25): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/base-entity.yaml), written by
  * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners, the in-order
  * relay, and the sql tag of platform/database, which only the table, queue, jobs and webhook capabilities call; a fresh app reads and
  * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (R334).
@@ -771,7 +771,7 @@ export function scaffoldApp({ name, into, presets, harness, sides = ['be', 'fe']
   if (!['public', 'private'].includes(registryVisibility)) throw new ScaffoldError('HFS_SCAFFOLD_REGISTRY_VISIBILITY', `--registry-visibility accepts public or private (got ${registryVisibility})`);
   if (!sides.length || sides.some(side => !PROJECT_SIDES.includes(side))) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', `a project declares a non-empty set of ${PROJECT_SIDES.join(', ')} (got ${sides.join(', ') || 'none'})`);
   if (contract === 'rest' && !sides.includes('be')) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', 'contract rest is the contract of the be api app, and the project declares no be side');
-  // A project without be is lawful (contexts/project/shape/project.yaml) but has no starter yet: its stack declaration, test world and contract source are be-shaped.
+  // A project without be is lawful (contexts/project/shape/start-without-side.yaml) but has no starter yet: its stack declaration, test world and contract source are be-shaped.
   if (!sides.includes('be')) throw new ScaffoldError('HFS_SCAFFOLD_SIDES', `a project of ${sides.join(' and ')} without be is lawful in hfs.json but has no starter yet (its stack declaration, test world and contract source assume a back end)`);
   if (!pins[HARNESS_PACKAGE]) throw new ScaffoldError('HFS_SCAFFOLD_PIN_MISSING', `${HARNESS_PACKAGE} has no pin: an app pins the CLI that scaffolds it, so run the scaffold through it (starci app scaffold)`);
   const original = existing ?? bornRepository(root, initGit);

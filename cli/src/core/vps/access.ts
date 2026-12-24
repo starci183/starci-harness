@@ -146,12 +146,12 @@ const APP_AND_ENV = {
 
 /**
  * `starci vps grant <id> --app <path> --env <env> [--execute]`: a deploy user of that project and environment on the server, with a
- * key made here, sealed into the app's `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` through `starci app secret set` (contexts/project/secrets/sealed-form.yaml:
+ * key made here, sealed into the app's `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` through `starci app secret set` (contexts/project/secrets/deploy-transport.yaml:
  * VPS_HOST, VPS_USER, privateKey, knownHosts). A second grant replaces the key.
  */
 export const vpsGrantVerb = defineVerb({
     path: ["vps", "grant"],
-    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/sealed-form.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
+    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (contexts/project/secrets/deploy-transport.yaml); a grant again rotates the key; with --service <name>: seal that shared service's key into the environment's member through `app secret set` instead, which reaches no server (the environment opts in with `services.<name>`); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-grant",
