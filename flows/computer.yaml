@@ -24,6 +24,6 @@ steps:
       `starci host config set settings.machines.local.settings.backup.pull.to <folder>`. The owner runs
       `starci host backup login --app <app> --execute`; then `starci vps up local --execute` and `starci host backup run --execute`. `starci host backup` shows the last good copy of each app.
       To take the job off: `starci host config set settings.machines.local.roles -- -backup`, then `starci vps up local --execute`
-  - do: "a new installation: `starci host config set lanes.root <dir>`; the first `starci host config set` of a machine writes `.config/settings.yaml`, whose keys `.config.example/settings.example.yaml` shows; the owner copies `.config.example/secret.env.example` to `.config/secret.env` and fills it;
+  - do: "a new installation: `starci host config set lanes.root <dir>`; on a new machine that call also writes `.config/settings.yaml`, whose keys `.config.example/settings.example.yaml` shows; the owner copies `.config.example/secret.env.example` to `.config/secret.env` and fills it;
       its servers by the flow `server`; the alerts: the owner writes to the bot, then `starci host telegram discover-chat`"
   - do: "no command does a step: write it as a script and run `starci host exec --script <file>`; with `--execute` only on the owner's yes"

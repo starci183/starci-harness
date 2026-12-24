@@ -76,6 +76,8 @@ export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>>
      * runs in the caller's directory; every other verb runs as if started in that folder.
      */
     readonly flags: F
+    /** What the verb refuses in the values of its flags that no flag spec can say (one flag needed by the value of another), without doing anything; undefined when they are in order. */
+    readonly demands?: (flags: RawFlagValues) => string | undefined
     /**
      * An @starci/hfs verb (`starci app <verb>`): the CLI hands it every argument after its path as typed (`--help` included) in
      * its one `rest` flag, and @starci/hfs owns the flags and the help; the CLI's own `--json` and `--cwd` are taken out first.

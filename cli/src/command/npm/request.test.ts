@@ -11,9 +11,9 @@ import type { RunRequest, RunResult } from "../../shared/heavy/index.js"
 import { doorOn, ownStore, steadyMachine } from "../../shared/heavy/virtual-host-fixture.js"
 import { timeoutMsOf } from "../../shared/outcome.js"
 import { resolveKind, scriptKind, toolKind } from "./kind.js"
-import { npmExec } from "./exec.js"
+import { npmExec, npmExecVerb } from "./exec.js"
 import { execRequest, scriptRequest } from "./request.js"
-import { npmRun } from "./run.js"
+import { npmRun, npmRunVerb } from "./run.js"
 
 const store = ownStore("starci-npm-door-")
 test.after(store.remove)
@@ -169,4 +169,14 @@ void test("npmRun returns a script's output and exit code the same way", async (
     assert.match(result.stdout, /^ran$/mu)
     assert.equal(result.exitCode, 5)
     assert.equal(result.label, "npm run test")
+})
+
+void test("both commands declare that a command which does not say its kind needs --kind", () => {
+    const run = (script: string, kind?: string): string | undefined => npmRunVerb.demands?.({ script, kind })
+    const exec = (command: readonly string[], kind?: string): string | undefined => npmExecVerb.demands?.({ command, kind })
+    assert.match(run("codegen") ?? "", /"npm run codegen" does not say what kind of work it is/)
+    assert.match(run("build", "test") ?? "", /is build/)
+    assert.match(run("codegen", "much") ?? "", /--kind takes one of/)
+    assert.match(exec(["playwright", "test"]) ?? "", /"npm exec playwright" does not say/)
+    for (const right of [run("build"), run("codegen", "build"), exec(["node", "--test", "a.js"]), exec(["playwright", "test"], "uat")]) assert.equal(right, undefined)
 })

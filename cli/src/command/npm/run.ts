@@ -1,5 +1,6 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { run } from "../../shared/heavy/index.js"
+import { kindFault, scriptKind } from "./kind.js"
 import { SHARED, answer, callOf, perform, scriptRequest } from "./request.js"
 import type { NpmCall, NpmResult } from "./request.js"
 
@@ -18,5 +19,6 @@ export const npmRunVerb = defineVerb({
         args: { kind: "rest", summary: "the script's own arguments, after --, handed over as they are" },
         ...SHARED,
     },
+    demands: ({ script, kind }) => (typeof script === "string" ? kindFault(scriptKind(script), kind, `npm run ${script}`) : undefined),
     run: async (context, flags) => answer(context, await npmRun({ ...callOf(context, flags), script: flags.script, args: flags.args }), flags.smoke),
 })

@@ -40,7 +40,7 @@ const GREEN: Files = {
 }
 
 const verb = (path: readonly [string, string], effect: "read" | "local-write"): AnyVerb =>
-    defineVerb({ path, summary: "x", effect, roles: ["coordinator"], schema: "starci/x", flags: { push: { kind: "boolean", summary: "x" } }, run: () => Promise.resolve({ data: {}, message: "" }) }) as unknown as AnyVerb
+    defineVerb({ path, summary: "x", effect, roles: ["coordinator"], schema: "starci/x", flags: { names: { kind: "rest", summary: "x" }, push: { kind: "boolean", summary: "x" } }, run: () => Promise.resolve({ data: {}, message: "" }) }) as unknown as AnyVerb
 const GATE = verb(["lane", "gate"], "local-write")
 
 const inTree = <T>(files: Files, use: (knowledge: string) => T): T => {

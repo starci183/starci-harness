@@ -10,7 +10,7 @@ import type { TruthFinding } from "./truth-gate.js"
 
 /**
  * Judges flows/ and hooks/ and holds the commands of this build to them: they say when to call a command, `--help` what it takes, its refusal
- * what to do next. So they send their reader only to folders, flows, hooks, commands and flags that are there, every command that changes
+ * what to do next. So they send their reader only to folders, flows, hooks, commands and flags that are there, in a form the command takes, every command that changes
  * something is called by one or by a program (program-callers.ts), and a truth of contexts/ names no command, but for harness/cli/, which says how the CLI is built.
  */
 
@@ -81,13 +81,55 @@ const flagsOf = ({ words }: Call): string[] => {
     return (end < 0 ? words : words.slice(0, end)).flatMap((word) => /^\[?--([a-z][\w-]*)/.exec(word)?.[1] ?? [])
 }
 
-/** What a call names that this build has not. */
+/** The values a call gives the flags of `verb`: a name to fill in is one word, a `[...]` is left to the caller, and words after `--` are positionals. */
+const givenBy = ({ said }: Call, verb: AnyVerb): { readonly flags: Readonly<Record<string, string>>; readonly words: readonly string[] } => {
+    const words = said.replace(/\[[^\]]*\]/g, " ").replace(/<[^>]*>/g, (name) => name.replace(/\s+/g, "-")).trim().split(/\s+/).slice(1 + verb.path.length)
+    const flags: Record<string, string> = {}
+    const loose: string[] = []
+    for (let at = 0; at < words.length; at += 1) {
+        const word = words[at] ?? ""
+        if (word === "--") return { flags, words: [...loose, ...words.slice(at + 1)] }
+        const [, name, value] = /^--([a-z][\w-]*)(?:=(.*))?$/.exec(word) ?? []
+        if (name === undefined) {
+            loose.push(word)
+            continue
+        }
+        const takes = name === "cwd" || verb.flags[name]?.kind === "string" || verb.flags[name]?.kind === "list"
+        const next = words[at + 1]
+        if (value === undefined && takes && next?.startsWith("--") === false) at += 1
+        flags[name] = value ?? (takes && next?.startsWith("--") === false ? next : "")
+    }
+    return { flags, words: loose }
+}
+
+/** What `verb` refuses in the words of a call, by its own declaration: a value or a flag it needs, a word it has no place for, what its `demands` says. */
+const formFaults = (call: Call, verb: AnyVerb): string[] => {
+    const { flags, words } = givenBy(call, verb)
+    const specs = Object.entries(verb.flags)
+    const places = specs.filter(([, { kind, positional }]) => positional === true || kind === "rest")
+    const missing = [
+        ...places.filter(([, { required }], at) => required === true && words[at] === undefined).map(([name]) => `needs <${name}>`),
+        ...specs.filter(([name, { kind, positional, required }]) => required === true && positional !== true && kind !== "rest" && flags[name] === undefined).map(([name]) => `needs --${name}`),
+        ...specs.filter(([name, { kind }]) => (kind === "string" || kind === "list") && flags[name] === "").map(([name]) => `needs a value after --${name}`),
+    ]
+    const extra = places.some(([, { kind }]) => kind === "rest") ? [] : words.slice(places.length).map((word) => `has no place for ${word}`)
+    if (missing.length > 0 || extra.length > 0) return [...missing, ...extra]
+    const values = Object.fromEntries(places.map(([name, { kind }], at) => [name, kind === "rest" ? words.slice(at) : words[at]]))
+    return [words[0] ?? "", ...Object.values(flags)].some((one) => PLACEHOLDER.test(one)) ? [] : [verb.demands?.({ ...flags, ...values }) ?? []].flat()
+}
+
+/** What a call names that this build has not, and a form its command refuses; a truth may say a command's bare name. */
 const callFindings = (call: Call, verbs: ReadonlyMap<string, AnyVerb>): TruthFinding[] => {
     const { found, lost } = namedBy(call, verbs)
     if (lost) return [finding("command-unknown", call.file, `calls \`${call.said}\`, and no command has that name: \`starci explain\` lists them`)]
+    const bare = call.words.length <= (found[0]?.path.length ?? 0) && call.file.startsWith(OF_THE_CLI)
     return found
         .filter((verb) => verb.forward !== true)
-        .flatMap((verb) => flagsOf(call).filter((flag) => !COMMON_FLAGS.has(flag) && !(flag in verb.flags)).map((flag) => finding("command-unknown", call.file, `calls \`${call.said}\`, and \`starci ${spellingOf(verb)}\` has no --${flag}`)))
+        .flatMap((verb) => {
+            const unknown = flagsOf(call).filter((flag) => !COMMON_FLAGS.has(flag) && !(flag in verb.flags)).map((flag) => `has no --${flag}`)
+            const faults = unknown.length > 0 || bare ? unknown : formFaults(call, verb)
+            return faults.map((fault) => finding("command-unknown", call.file, `calls \`${call.said}\`, and \`starci ${spellingOf(verb)}\` ${fault}`))
+        })
 }
 
 /** The commands a text names: a word of the registry after `starci`, or a whole command in backticks. */

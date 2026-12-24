@@ -2,7 +2,7 @@ import { existsSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
 import { readManifest } from "../../core/deps/packages.js"
 import type { Manifest } from "../../core/deps/packages.js"
-import { Refusal, UsageError, EXIT_USAGE } from "../../shared/errors.js"
+import { Refusal, UsageError, EXIT_USAGE, asRefusal } from "../../shared/errors.js"
 import { RUN_KINDS, SMOKE_KINDS } from "../../shared/heavy/index.js"
 import type { Kind } from "../../shared/heavy/index.js"
 
@@ -62,6 +62,16 @@ export const resolveKind = (certain: Kind | undefined, flag: string | undefined,
     }
     if (flag === undefined || flag === certain || (certain === "build" && flag === "appBuild")) return flag ?? certain
     throw new Refusal("RUN_KIND_CONTRADICTED", `"${words}" is ${certain} (${MEANS[certain]}), not ${flag}; leave --kind out`, EXIT_USAGE)
+}
+
+/** What `resolveKind` would refuse, as text: what `npm run` and `npm exec` demand of a command line before anything runs. */
+export const kindFault = (certain: Kind | undefined, flag: unknown, words: string): string | undefined => {
+    try {
+        resolveKind(certain, typeof flag === "string" ? flag : undefined, words)
+        return undefined
+    } catch (error: unknown) {
+        return asRefusal(error).message
+    }
 }
 
 /** What rewrites sources: a fixer's or a snapshot's flag, or a generator by name. `--fix-dry-run` counts too: a cap booked for nothing costs less than a half-written tree. */

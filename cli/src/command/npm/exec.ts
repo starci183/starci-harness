@@ -1,5 +1,6 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { run } from "../../shared/heavy/index.js"
+import { kindFault, toolKind } from "./kind.js"
 import { SHARED, answer, callOf, execRequest, perform } from "./request.js"
 import type { NpmCall, NpmResult } from "./request.js"
 
@@ -17,5 +18,6 @@ export const npmExecVerb = defineVerb({
         command: { kind: "rest", required: true, summary: "the program and its arguments, after --; tsc, eslint, stylelint, jest, vitest, node --test, next build and vite build say their kind, any other needs --kind" },
         ...SHARED,
     },
+    demands: ({ command, kind }) => (Array.isArray(command) ? kindFault(toolKind(command as readonly string[]), kind, `npm exec ${String(command[0])}`) : undefined),
     run: async (context, flags) => answer(context, await npmExec({ ...callOf(context, flags), command: flags.command }), flags.smoke),
 })
