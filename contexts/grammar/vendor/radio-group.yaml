@@ -14,5 +14,6 @@ wrappers:
       - kind: style
         target: "Radio.Control:shadow"
         reason: "unselected and row-focused radio indicator keeps Grammar border ring"
+      - { kind: style, target: "Radio.Control:border", reason: "a mark in error has one ring, the danger one: the vendor's outline beside it drew two" }
       - { kind: style, target: "Radio.Root:border", reason: "radio-rows appearance draws a card row border" }
 view: { page: heroui.md, heading: Small members, order: 355 }

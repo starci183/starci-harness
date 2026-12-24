@@ -217,7 +217,7 @@ Drawn by `core/branch/Tabs/index.tsx`; 3 declared departure(s), each with its re
 
 **What does HeroUI's Label ship, and where does the Grammar depart?** ([vendor.label](vendor/label.yaml))
 
-Drawn by `core/leaf/Field/index.tsx`; 11 declared departure(s), each with its reason, in [vendor.label](vendor/label.yaml).
+Drawn by `core/leaf/Field/index.tsx`; 10 declared departure(s), each with its reason, in [vendor.label](vendor/label.yaml).
 
 **What of HeroUI's TextField does every grammar keep?** ([vendor.text-field](vendor/text-field.yaml))
 
@@ -240,7 +240,7 @@ A custom grammar may change:
 - fill, border, the treatment of focus
 - the corner, the field role
 
-Drawn by `core/branch/Input/index.tsx`; 17 declared departure(s), each with its reason, in [vendor.input](vendor/input.yaml).
+Drawn by `core/branch/Input/index.tsx`; 16 declared departure(s), each with its reason, in [vendor.input](vendor/input.yaml).
 
 **What does HeroUI's InputGroup ship, and where does the Grammar depart?** ([vendor.input-group](vendor/input-group.yaml))
 
@@ -438,7 +438,7 @@ A custom grammar may change:
 
 - the edge of the popover
 
-Drawn by `core/branch/ComboBox/index.tsx`; 1 declared departure(s), each with its reason, in [vendor.combo-box](vendor/combo-box.yaml).
+Drawn by `core/branch/ComboBox/index.tsx`; 2 declared departure(s), each with its reason, in [vendor.combo-box](vendor/combo-box.yaml).
 
 **What does HeroUI's ListBox ship, and where does the Grammar depart?** ([vendor.list-box](vendor/list-box.yaml))
 
@@ -453,7 +453,7 @@ A custom grammar may change:
 - the paint of a row in each state
 - the side of the indicator
 
-Drawn by `core/branch/ListBox/index.tsx`, `core/composite/Sidebar/index.tsx`; 1 declared departure(s), each with its reason, in [vendor.list-box](vendor/list-box.yaml).
+Drawn by `core/branch/ListBox/index.tsx`, `core/composite/Sidebar/index.tsx`; 2 declared departure(s), each with its reason, in [vendor.list-box](vendor/list-box.yaml).
 
 **What does HeroUI's DatePicker ship, and where does the Grammar depart?** ([vendor.date-picker](vendor/date-picker.yaml))
 
@@ -743,7 +743,7 @@ A custom grammar may change:
 
 - the paint when checked
 
-Drawn by `core/leaf/Checkbox/index.tsx`; 3 declared departure(s), each with its reason, in [vendor.checkbox](vendor/checkbox.yaml).
+Drawn by `core/leaf/Checkbox/index.tsx`; 4 declared departure(s), each with its reason, in [vendor.checkbox](vendor/checkbox.yaml).
 
 **What does HeroUI's RadioGroup ship, and where does the Grammar depart?** ([vendor.radio-group](vendor/radio-group.yaml))
 
@@ -756,7 +756,7 @@ A custom grammar may change:
 
 - the paint when checked
 
-Drawn by `core/composite/RadioGroup/index.tsx`; 3 declared departure(s), each with its reason, in [vendor.radio-group](vendor/radio-group.yaml).
+Drawn by `core/composite/RadioGroup/index.tsx`; 4 declared departure(s), each with its reason, in [vendor.radio-group](vendor/radio-group.yaml).
 
 **What does HeroUI's Switch ship, and where does the Grammar depart?** ([vendor.switch](vendor/switch.yaml))
 

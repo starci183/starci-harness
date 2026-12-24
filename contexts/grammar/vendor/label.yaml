@@ -5,10 +5,6 @@ wrappers:
   - file: core/leaf/Field/index.tsx
     wraps: [ Description, FieldError, Label, Skeleton ]
     overrides:
-      - kind: style
-        target: "FieldError.Root:color"
-        status: proposed
-        reason: "error text is painted by tone.by-ground"
       - { kind: slot, target: "label", reason: "the label of a field takes its type role (type.role) and stands the inline gap above its control" }
       - { kind: slot, target: "field-error", reason: "field error sits on Grammar spacing scale under the control" }
       - { kind: slot, target: "error-message", reason: "field error message sits on Grammar spacing scale under the control" }

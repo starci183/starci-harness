@@ -14,6 +14,7 @@ wrappers:
         target: ".checkbox__control"
         reason: "checkbox indicator aligns with Grammar corner role and focus ring"
       - { kind: style, target: "Checkbox.Control:shadow", reason: "unselected checkbox indicator keeps Grammar border ring" }
+      - { kind: style, target: "Checkbox.Control:border", reason: "a mark in error has one ring, the danger one: the vendor's outline beside it drew two" }
       - kind: style
         target: "Checkbox.Control:opacity"
         reason: "a disabled checkbox dims its control only, so its label and reason stay readable"

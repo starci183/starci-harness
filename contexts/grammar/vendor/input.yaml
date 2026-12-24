@@ -14,10 +14,6 @@ wrappers:
     wraps: [ ErrorMessage, Input, InputGroup, Label, TextField ]
     delegates: { InputGroup: [ TextArea ] }
     overrides:
-      - kind: style
-        target: "ErrorMessage.Root:color"
-        status: proposed
-        reason: "error text is painted by tone.by-ground"
       - kind: slot
         target: ".input-group"
         rule: starci-grammar/one-control-size

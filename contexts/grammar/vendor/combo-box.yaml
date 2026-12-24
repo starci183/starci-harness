@@ -13,4 +13,5 @@ wrappers:
       - kind: slot
         target: ".combo-box__popover"
         reason: "combo-box popover binds Grammar overlay corner role and surface elevation"
+      - { kind: slot, target: ".combo-box__input-group", reason: "the frame in error draws the one danger line; its input draws none" }
 view: { page: heroui.md, heading: Select, order: 245 }

@@ -15,5 +15,6 @@ wrappers:
       - kind: slot
         target: ".list-box-item"
         reason: "an option takes the nested inset (space.inset) and the height of a control (token.size)"
+      - { kind: slot, target: "list-box-item-indicator", reason: "the check of a chosen option that is disabled dims with its row" }
   - { file: core/composite/Sidebar/index.tsx, wraps: [ Button, Description, Header, Label, ListBox, Separator ] }
 view: { page: heroui.md, heading: Select, order: 250 }
