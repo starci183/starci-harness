@@ -1,0 +1,7 @@
+ask: What is a developer documentation site of an app?
+answer: >-
+  Built, served pages that explain the app's packages, command line and concepts to the developers who use or extend it. An app may carry any
+  number, each a folder `docs/<site>/` of the root declared in `hfs.json`, built with one of two stacks and written in two languages. Rule R452
+  holds the tree (`runtime/scripts/hfs/docs-sites.mts` holds the shapes).
+held: [R452]
+code: PROJECT-DOCS-1

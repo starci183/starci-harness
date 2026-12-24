@@ -1,0 +1,7 @@
+ask: Which of the app's gates judge a documentation site?
+answer: >-
+  None of its code: its `package.json` is read by neither the one-version rule (R14) nor the canon pins (R15), typecheck, lint, test and coverage
+  reach only sides and workspaces, and the formatter skips the folder. Build output is the slot `app.docs-site-build`, ignored through the managed
+  `.gitignore`. `starci app check` never builds a site, so run its own `npm run build` before committing a change to it.
+held: [review]
+paths: ["<app>/docs/**"]

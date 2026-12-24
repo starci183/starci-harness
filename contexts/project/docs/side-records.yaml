@@ -1,0 +1,6 @@
+ask: Is a side's `docs/` folder a documentation site?
+answer: >-
+  No: `be/docs/` and `fe/docs/` (slot `repo.docs`) hold the decision records, runbooks and guides of one side, read in the repository beside the code.
+  A site is the published developer documentation under the root `docs/`. The two never share a folder, and a site page links to a record instead
+  of copying it.
+held: [review]

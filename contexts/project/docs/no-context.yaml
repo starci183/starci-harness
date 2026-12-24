@@ -1,0 +1,8 @@
+ask: May a documentation site hold its own CLAUDE.md or build output?
+answer: >-
+  No: no `CLAUDE.md`, `AGENTS.md` or `.claude/` at any depth, tracked or not (one a tool writes is deleted), and nothing its build or install
+  writes is tracked. Either is `HFS_DOCS_SITE_FORBIDDEN`.
+why: A second harness context would give an agent working in the site other rules than the repository's.
+held: [R452]
+code: PROJECT-DOCS-6
+paths: ["<app>/docs/**"]
