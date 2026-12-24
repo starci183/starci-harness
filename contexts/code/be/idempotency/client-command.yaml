@@ -8,7 +8,8 @@ rows:
   - when: "the app does not declare the pattern `idempotency` yet"
     then: "the same change declares it and lays its folder down (`code/be/mechanism/pattern`, `code/be/idempotency/lay-down`); no key table of the domain instead"
   - when: the command is published already and takes no key
-    then: "the key comes in as any required input does (`code/be/transport/evolve`): for one release it is optional and the command not marked"
+    then: "by who sends it (`code/be/transport/evolve`): our own page sends the key in the same change, and it is required at once; while a program we cannot change calls
+      the command, the key stays optional and the command is not marked"
   - { when: the client sends it again, then: "the same key for every try of one intent, a new key for a new intent" }
 why: After a timeout a client cannot know whether its change was committed; the receipt binds what it asked to the durable result.
 held: [ "mutation-idempotent: R310, judges marked commands", "proof-lane: R155" ]
