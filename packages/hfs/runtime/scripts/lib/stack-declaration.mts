@@ -67,7 +67,7 @@ export function declaredStack(entry: unknown): DeclaredStack | null {
 /**
  * The gates of a run: every gate `starci app check --gate` selects, and the three steps and checks that run inside another gate or beside the app check and have a
  * mode of their own: `checks` (the project's own ext checks, inside the hfs run), `coverage` (the per-file threshold proof, inside the test run) and `deps`
- * (`starci deps check`, the pre-push pin check).
+ * (the pre-push pin check of `starci app check --push-refs`).
  */
 export const PROFILE_GATES = Object.freeze(['hfs', 'format', 'db', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'codecov', 'build', 'audit', 'checks', 'coverage', 'deps', 'uiaudit'] as const);
 /** One gate a branch profile names. */

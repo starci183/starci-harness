@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { callerOf, ownsCwd, profileOf } from "./call.js"
-import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./command-line.js"
-import type { CommandLine } from "./command-line.js"
+import { callerOf, ownsCwd, profileOf } from "./shared/orchestrate/call.js"
+import { forwardedOf, quietProgram, register, splitGlobals, usageOf } from "./shared/command-line.js"
+import type { CommandLine } from "./shared/command-line.js"
 import { coordinate } from "./shared/heavy/index.js"
 import { syncBudgets } from "./shared/heavy/figure.js"
 import { connectHeavy, heavyRules } from "./shared/heavy/host.js"
@@ -22,7 +22,7 @@ import { hooksReminder } from "./core/worktree/worktree.js"
 import type { AnyVerb, VerbContext } from "./shared/verb.js"
 
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
-const HOOKS_REMINDED = new Set(["slot run", "app check", "lane gate"])
+const HOOKS_REMINDED = new Set(["npm run", "npm exec", "slot run", "app check", "lane gate"])
 
 /** Hook checks are kept apart from the full check that learns and writes the app's budgets. Never an argument beyond these. */
 const coordinatorLabel = (key: string, args: readonly string[]): string => {
@@ -60,7 +60,7 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
         }
         connectHeavyWork(mode === "json")
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress, call: callerOf({ cwd, verbs }) }
-        const profile = process.argv.includes("--help") || process.argv.includes("-h") ? undefined : profileOf(verb)
+        const profile = process.argv.includes("--help") || process.argv.includes("-h") ? undefined : profileOf(verb, flags)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
         const reminder = HOOKS_REMINDED.has(key) ? await hooksReminder(cwd) : undefined

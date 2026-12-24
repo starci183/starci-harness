@@ -85,7 +85,7 @@ const remind = async (root: string, packages: readonly WorkspacePackage[], other
  * Refuses RELEASE_VERSION_NOT_BUMPED for each public package whose content the lane changed against `onto` (the land branch it merged) while its number is already
  * taken: npm serves it with other content, or `onto` holds it. npm unreachable refuses DEPS_REGISTRY_UNREACHABLE for such a package, as the gate's fetch and every
  * other registry question of the harness do: an unknown is never a yes. With `say`, the packages the lane did not change are compared too, as reminders only.
- * An app's lane is not judged: its packages are pins, judged by `deps check`.
+ * An app's lane is not judged: its packages are pins, judged by the deps gate (core/deps/push-gate.ts).
  */
 export const assertLaneVersions = async (given: { readonly root: string; readonly profile: LandProfileName; readonly onto: string; readonly say?: (line: string) => void }, ask?: LaneQuestions): Promise<void> => {
     const { root, profile, onto, say } = given

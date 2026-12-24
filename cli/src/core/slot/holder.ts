@@ -23,6 +23,16 @@ export const laneHolder = async (cwd: string, flag: string | undefined): Promise
     throw new Refusal("SLOT_LANE_UNSET", `name the lane with --lane or ${LANE_ENV} (the branch is ${branch ?? "none"}, not lane/<lane>): a slot always names its real lane`)
 }
 
+/** The lane the caller works in, or undefined outside one: for a command that takes no lane's slot and only records whose it is. */
+export const laneIfAny = async (cwd: string): Promise<string | undefined> => {
+    try {
+        return await laneHolder(cwd, undefined)
+    } catch (error: unknown) {
+        if (error instanceof Refusal && error.code === "SLOT_LANE_UNSET") return undefined
+        throw error
+    }
+}
+
 /** A `--wait <s>` value as seconds, or undefined (wait until free). */
 export const waitSeconds = (flag: string | undefined): number | undefined => {
     if (flag === undefined) return undefined

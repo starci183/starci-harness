@@ -13,8 +13,8 @@ import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
 import { cancelLaneGate } from "../landing/supersede.js"
 import { harnessProfile, profileNameFor } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
-import { devSyncForRepo, landBranchSchema, landIntoForRepo, loadDevSettings } from "../services/machines.js"
-import { installWorktree } from "../landing/lane-install.js"
+import { landBranchSchema, landIntoForRepo } from "../services/machines.js"
+import { devSyncCheckoutOf, installWorktree } from "../landing/lane-install.js"
 import { laneHolder, waitSeconds } from "../slot/holder.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { landLane } from "./land-direct.js"
@@ -66,16 +66,6 @@ export interface LaneGate {
     readonly cleanup: LandCleanup | null
 }
 
-
-/** The dev checkout this machine's local settings name for the repository of `root` (the dev sync's), when they name one. */
-const devSyncCheckoutOf = (root: string): string | undefined => {
-    try {
-        const main = captureGitSync(["worktree", "list", "--porcelain"], root).stdout.split(/\r?\n/).find((line) => line.startsWith("worktree "))?.slice("worktree ".length).trim()
-        return devSyncForRepo(loadDevSettings().devSync, main ?? root).checkout
-    } catch {
-        return undefined
-    }
-}
 
 /** The branch a lane of the repository at `repo` lands into: `--into` (refused CLI_USAGE when it is no land branch), else the local settings' landInto. */
 export const landInto = (flag: string | undefined, repo: string): string => {

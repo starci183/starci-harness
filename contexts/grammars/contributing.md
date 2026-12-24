@@ -241,7 +241,7 @@ it. A minor moves the range, and with it the whole family. Which one a change is
 - **An hfs minor:** `eslint-grammar-common` peers `@starci/hfs` by a same-minor range, so every hfs minor cuts the family as a patch
   whose peer range names the new hfs line, in the commit that raises hfs ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). A
   Grammar change cut on a branch of an older hfs minor serves that line only; the newer line takes its own patch with the change merged
-  (`deps publish-local` warns `PUBLISH_LOCAL_PEER_LINE` on the first and refuses `PUBLISH_LOCAL_PEER_ORPHAN` on an hfs no Grammar
+  (`starci npm publish-local` warns `PUBLISH_LOCAL_PEER_LINE` on the first and refuses `PUBLISH_LOCAL_PEER_ORPHAN` on an hfs no Grammar
   release installs beside).
 
 No release check judges it; the author does. The three packages keep one version either way ([packages/README.md](../../packages/README.md) "Grammar family versions").

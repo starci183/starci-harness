@@ -82,10 +82,16 @@ import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
 import { configInitVerb } from "./core/config/init.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
-import { depsCheckVerb } from "./core/deps/check.js"
-import { depsPublishLocalVerb } from "./core/deps/publish-local.js"
-import { depsPublishDevVerb } from "./core/deps/publish-dev.js"
-import { depsInstallLocalVerb } from "./core/deps/install-local.js"
+import { dockerBuildVerb } from "./command/docker/build.js"
+import { dockerDownVerb } from "./command/docker/down.js"
+import { dockerUpVerb } from "./command/docker/up.js"
+import { npmCiVerb } from "./command/npm/ci.js"
+import { npmInstallVerb } from "./command/npm/install.js"
+import { npmExecVerb } from "./command/npm/exec.js"
+import { npmRunVerb } from "./command/npm/run.js"
+import { npmPublishLocalVerb } from "./command/npm/publish-local.js"
+import { npmPublishDevVerb } from "./command/npm/publish-dev.js"
+import { npmInstallLocalVerb } from "./command/npm/install-local.js"
 import { pkgBranchVerb } from "./core/pkg/branch.js"
 import { pkgHandoffVerb } from "./core/pkg/handoff.js"
 import { pkgTestVerb } from "./core/pkg/test.js"
@@ -223,10 +229,16 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     configSetVerb,
     configInitVerb,
     dnaCheckVerb,
-    depsInstallLocalVerb,
-    depsPublishLocalVerb,
-    depsPublishDevVerb,
-    depsCheckVerb,
+    npmInstallLocalVerb,
+    npmPublishLocalVerb,
+    npmPublishDevVerb,
+    npmCiVerb,
+    npmInstallVerb,
+    npmRunVerb,
+    npmExecVerb,
+    dockerBuildVerb,
+    dockerUpVerb,
+    dockerDownVerb,
     pkgBranchVerb,
     pkgHandoffVerb,
     pkgTestVerb,

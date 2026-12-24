@@ -1,9 +1,10 @@
-import { readFileSync, writeFileSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { writeFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { mayStopPartWay, packageAt, scriptKind, scriptText, toolKind } from "../../command/npm/kind.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import type { Kind } from "../../shared/heavy/index.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
@@ -11,71 +12,34 @@ import { isServer } from "../../shared/heavy/server.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
-/** Name the invoked tool, never a package being installed or a word in the tool's arguments. */
-const npmTool = (argv: readonly string[]): string | undefined => {
+/** The words of an npm or npx command from the script or tool it names, never a package being installed or a word in the tool's arguments. */
+const npmNames = (argv: readonly string[]): { readonly script?: string; readonly tool?: readonly string[] } => {
     let at = 1
     if (argv[0] === "npm") {
         if (argv[at] === "--prefix") at += 2
         const subcommand = argv[at++]
-        if (subcommand === "run" || subcommand === "run-script") return argv[at]
-        if (subcommand === "test") return "test"
-        if (subcommand !== "exec") return undefined
-    } else if (argv[0] !== "npx") return undefined
+        const script = argv[at]
+        if (subcommand === "test") return { script: "test" }
+        if (subcommand === "run" || subcommand === "run-script") return script === undefined ? {} : { script }
+        if (subcommand !== "exec") return {}
+    } else if (argv[0] !== "npx") return {}
     while (["--no-install", "--yes", "-y", "--offline", "--quiet"].includes(argv[at] ?? "")) at++
     if (argv[at] === "--") at++
-    const tool = argv[at]
-    if ((tool === "next" || tool === "vite") && argv[at + 1] === "build") return "appBuild"
-    return tool
+    return { tool: argv.slice(at) }
 }
 
-/** A slot limits concurrent launches. A known command uses its own memory budget inside that slot. */
+/** A slot limits concurrent launches. A known command uses its own memory budget inside that slot (command/npm/kind.ts says which). */
 export const npmWorkload = (argv: readonly string[], fallback: Kind = "build"): Kind | "stylelint" => {
-    const tool = npmTool(argv)
-    if (tool === "eslint" || tool === "lint") return "eslint"
-    if (tool === "stylelint") return "stylelint"
-    if (tool === "tsc" || tool === "typecheck") return "tsc"
-    if (tool === "jest" || tool === "vitest" || tool === "test") return "test"
-    if (tool === "build" || tool === "appBuild") return tool
-    return fallback
+    const { script, tool } = npmNames(argv)
+    if (tool?.[0] === "stylelint") return "stylelint"
+    return (script === undefined ? toolKind(tool ?? []) : scriptKind(script)) ?? fallback
 }
 
-/** The manifest of the package an npm argv runs in (its `--prefix`, else `cwd`), or undefined when it cannot be read. */
-const manifestOf = (argv: readonly string[], cwd: string): { readonly scripts: Readonly<Record<string, string>>; readonly world: boolean } | undefined => {
-    const dir = argv[0] === "npm" && argv[1] === "--prefix" && argv[2] !== undefined ? resolve(cwd, argv[2]) : cwd
-    try {
-        const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
-        const names = [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {})]
-        return { scripts: manifest.scripts ?? {}, world: names.includes("@starci/test-world") }
-    } catch {
-        return undefined
-    }
-}
-
-/** The text of an npm script and of every `npm run` script it names in turn, each once. */
-const scriptText = (scripts: Readonly<Record<string, string>>, name: string, seen: Set<string> = new Set()): string => {
-    if (seen.has(name)) return ""
-    seen.add(name)
-    const text = scripts[name] ?? ""
-    return [text, ...[...text.matchAll(/npm(?:\.cmd)? run(?:-script)? ([\w:.-]+)/gu)].map((match) => scriptText(scripts, match[1] ?? "", seen))].join("\n")
-}
-
-const FIXES = /(?:^|\s)--(?:fix|write)(?=[\s=]|$)/mu
-const WORLD_SUITE = /\b(?:integration|e2e|contract)\b/u
-
-/**
- * Whether a governed npm or npx command may be stopped part way and run again (RunRequest `restartable`, a smoke of shared/heavy): not when it, or
- * the script it runs, rewrites sources (`--fix`, `--write`), nor a test run of a package with a test world (`@starci/test-world`) unless it selects only the
- * unit project, since a world's globalSetup starts containers and migrates databases that a stop leaves behind. Pure but for the manifest it reads.
- */
+/** Whether a governed npm or npx command may be stopped part way and run again, by its own words and those of the script it runs (command/npm/kind.ts). */
 export const restartableArgv = (argv: readonly string[], cwd: string, kind: Kind): boolean => {
-    const manifest = manifestOf(argv, cwd)
-    const at = argv[0] === "npm" && argv[1] === "--prefix" ? 3 : 1
-    const verb = argv[0] === "npm" ? argv[at] : undefined
-    const script = verb === "test" ? "test" : verb === "run" || verb === "run-script" ? argv[at + 1] : undefined
-    const text = [argv.join(" "), script === undefined || manifest === undefined ? "" : scriptText(manifest.scripts, script)].join("\n")
-    if (FIXES.test(text)) return false
-    if (kind !== "test" || manifest?.world !== true) return true
-    return !WORLD_SUITE.test(text) && /--selectProjects[ =]unit(?![\w,-])/u.test(text)
+    const dir = argv[0] === "npm" && argv[1] === "--prefix" && argv[2] !== undefined ? resolve(cwd, argv[2]) : cwd
+    const { script } = npmNames(argv)
+    return mayStopPartWay([argv.join(" "), script === undefined ? "" : scriptText(packageAt(dir)?.scripts ?? {}, script)].join("\n"), dir, kind)
 }
 
 /** Other programs govern their own heavy children. */
@@ -108,7 +72,7 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
  */
 export const slotRunVerb = defineVerb({
     path: ["slot", "run"],
-    summary: "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
+    summary: "run one command while holding a machine-wide slot of a kind (a dev stack under stack, a full gate or push under gate; npm's slots are taken by starci npm alone): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/slot-run",
@@ -121,6 +85,8 @@ export const slotRunVerb = defineVerb({
         dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (context, flags) => {
+        // An install in here would skip what keeps another checkout's packages safe, and the rest needs no slot.
+        if (flags.kind === "npm") throw new Refusal("SLOT_NPM_OWNED", "the npm slots belong to starci npm: use starci npm ci, npm install <package>, npm run <script> or npm exec -- <program>")
         const rules = loadSlotRules()
         const root = slotRoot(flags.dir, rules)
         const kind = slotKind(rules, flags.kind)

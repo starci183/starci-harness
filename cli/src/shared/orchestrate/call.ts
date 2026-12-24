@@ -1,27 +1,31 @@
 import { resolve } from "node:path"
-import { readCommandLine } from "./command-line.js"
-import { UsageError } from "./shared/errors.js"
-import { coordinate } from "./shared/heavy/index.js"
-import type { CoordinatorKind } from "./shared/heavy/index.js"
-import { heavyRules } from "./shared/heavy/host.js"
-import { STEP_FACTS } from "./shared/orchestrate/index.js"
-import type { CallCommand, Called, CommandStep, StepFacts } from "./shared/orchestrate/index.js"
-import { locateTree } from "./shared/tree.js"
-import { spellingOf } from "./shared/verb.js"
-import type { AnyVerb, VerbContext, VerbResult } from "./shared/verb.js"
+import { readCommandLine } from "../command-line.js"
+import { UsageError } from "../errors.js"
+import { coordinate } from "../heavy/index.js"
+import type { CoordinatorKind } from "../heavy/index.js"
+import { heavyRules } from "../heavy/host.js"
+import { STEP_FACTS } from "./index.js"
+import type { CallCommand, Called, CommandStep, StepFacts } from "./index.js"
+import { locateTree } from "../tree.js"
+import { spellingOf } from "../verb.js"
+import type { AnyVerb, RawFlagValues, VerbContext, VerbResult } from "../verb.js"
 
 /** Whether a verb declares the CLI's `--cwd` as its own flag, and so runs in the caller's directory. */
 export const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
 
 /** What kind of coordinator a verb is: the row its runs hang from. A verb that only reads, that has nothing to start, or that orchestrates (shared/orchestrate writes its row) has none here. */
-export const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
+export const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
     const key = spellingOf(verb)
     if (key === "lane batch") return "batch"
     if (["lane gate", "release gate", "app push", "check"].includes(key)) return "gate"
     if (["hotfix land", "dev promote"].includes(key)) return "land"
-    if (verb.path[0] === "check" || ["app check", "app emit", "deps check", "dna check", "contract check"].includes(key)) return "check"
-    if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
+    // Refused by name (core/slot/run.ts), so it opens no row.
+    if (key === "slot run" && flags.kind === "npm") return undefined
+    if (verb.path[0] === "check" || ["app check", "app emit", "dna check", "contract check"].includes(key)) return "check"
+    if (["test", "release", "pkg"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
+    // Each of these is one command, which judges its words and then queues for itself (shared/heavy), so a refused one opens no row.
+    if (["npm ci", "npm install", "npm run", "npm exec"].includes(key) || verb.path[0] === "docker") return undefined
     if (["lane hooks", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
     return "task"
 }
@@ -55,7 +59,7 @@ export const callerOf = (from: { readonly cwd: string; readonly verbs: readonly 
                 step: factsOf(step),
             }
             const perform = (): Promise<VerbResult<unknown>> => verb.run(context, flags)
-            const profile = profileOf(verb)
+            const profile = profileOf(verb, flags)
             // `app check` still judges inside its own process, so it books that, as it does when typed (main.ts).
             const ownMb = step.command === "app check" ? heavyRules().checkMb : undefined
             return calledOf(await (profile === undefined ? perform() : coordinate({ kind: profile, label: step.command, cwd, ownMb }, perform)))

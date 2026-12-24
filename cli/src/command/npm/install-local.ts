@@ -5,12 +5,12 @@ import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
-import { integrityMismatches } from "./lock-integrity.js"
-import { localReferences, NPMJS_FLAGS } from "./local-refs.js"
-import { lockedHere, lockedPackages, withoutLocked } from "./lockfile.js"
-import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "./local-registry.js"
-import { npmCopy } from "./npm-copy.js"
-import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "./packages.js"
+import { integrityMismatches } from "../../core/deps/lock-integrity.js"
+import { localReferences, NPMJS_FLAGS } from "../../core/deps/local-refs.js"
+import { lockedHere, lockedPackages, withoutLocked } from "../../core/deps/lockfile.js"
+import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registryVersions } from "../../core/deps/local-registry.js"
+import { npmCopy } from "../../core/deps/npm-copy.js"
+import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "../../core/deps/packages.js"
 
 /** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and an app holds no `.starciwork` there. */
 export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")
@@ -28,7 +28,7 @@ const recordSchema = z.object({
     ),
 })
 
-/** What `deps install-local` recorded: each package at its local version and the requirements it replaced. */
+/** What `starci npm install-local` recorded: each package at its local version and the requirements it replaced. */
 export type InstallRecord = z.infer<typeof recordSchema>
 
 /** One package asked for: its name and, when given, the exact version of the registry. */
@@ -45,17 +45,17 @@ export const parseRequested = (argument: string): Requested => {
     return { name: packageName(argument.slice(0, at)), version: version === "" ? undefined : version }
 }
 
-/** The version to install for each requested package: the one named (the registry must list it), or the one `deps publish-local` published last; refuses INSTALL_LOCAL_NONE when the registry holds none. */
+/** The version to install for each requested package: the one named (the registry must list it), or the one `starci npm publish-local` published last; refuses INSTALL_LOCAL_NONE when the registry holds none. */
 const versionsFor = async (root: string, requested: readonly Requested[], port: number): Promise<{ readonly name: string; readonly version: string }[]> => {
     const resolved: { name: string; version: string }[] = []
     for (const one of requested) {
         if (one.version !== undefined) {
-            if (!(await registryVersions(one.name, port, root)).includes(one.version)) throw new Refusal("INSTALL_LOCAL_NONE", `${registryUrl(port)} holds no ${one.name}@${one.version}; starci deps publish-local --execute --package ${one.name} publishes one`)
+            if (!(await registryVersions(one.name, port, root)).includes(one.version)) throw new Refusal("INSTALL_LOCAL_NONE", `${registryUrl(port)} holds no ${one.name}@${one.version}; starci npm publish-local --execute --package ${one.name} publishes one`)
             resolved.push({ name: one.name, version: one.version })
             continue
         }
         const latest = await latestLocal(one.name, port, root)
-        if (latest === undefined) throw new Refusal("INSTALL_LOCAL_NONE", `${registryUrl(port)} holds no local publish of ${one.name}; run starci deps publish-local --execute --package ${one.name} in the harness checkout first`)
+        if (latest === undefined) throw new Refusal("INSTALL_LOCAL_NONE", `${registryUrl(port)} holds no local publish of ${one.name}; run starci npm publish-local --execute --package ${one.name} in the harness checkout first`)
         resolved.push({ name: one.name, version: latest })
     }
     return resolved
@@ -193,7 +193,7 @@ interface InstallLocalData {
     readonly record: string | undefined
 }
 
-const RESTORE_STEP = "before a commit, put the npm pins back: starci deps install-local --restore"
+const RESTORE_STEP = "before a commit, put the npm pins back: starci npm install-local --restore"
 
 /** Runs npm in one install unit's folder: the repository root or a subfolder package with its own lockfile. */
 export type UnitNpm = (folder: string, args: readonly string[], label: string) => Promise<void>
@@ -235,7 +235,7 @@ export const applyInstall = async (root: string, plan: InstallPlan, port: number
 
 /** Installs the local versions into the app like npm and records the pins they replaced. */
 export const installLocal = async (root: string, requested: readonly Requested[], port: number, execute: boolean, npm: UnitNpm = appNpm): Promise<{ readonly data: InstallLocalData; readonly message: string }> => {
-    if (!(await registryAnswers(port))) throw new Refusal("LOCAL_REGISTRY_NOT_READY", `${registryUrl(port)} does not answer; start the local-registry service (starci host up local-registry) and publish with starci deps publish-local --execute`)
+    if (!(await registryAnswers(port))) throw new Refusal("LOCAL_REGISTRY_NOT_READY", `${registryUrl(port)} does not answer; start the local-registry service (starci host up local-registry) and publish with starci npm publish-local --execute`)
     const versions = await versionsFor(root, requested, port)
     const before = readInstallRecord(root)
     const plan = await planInstall(root, versions, before)
@@ -336,8 +336,8 @@ export const restoreLocal = async (root: string, npm: UnitNpm = appNpm): Promise
 }
 
 /**
- * `starci deps install-local <package>[@version]...`: the app side of the local registry. For each named package it takes the version
- * `deps publish-local` published last (or the one named), sets every requirement of the package in the app's manifests to it (an
+ * `starci npm install-local <package>[@version]...`: the app side of the local registry. For each named package it takes the version
+ * `starci npm publish-local` published last (or the one named), sets every requirement of the package in the app's manifests to it (an
  * `overrides` entry for a package nothing requires), drops the package's lock entries so npm resolves it again, runs `npm install` with
  * `@starci` resolving from the registry on this machine (and, for `starci-harness`, the registry named for that command alone), every resolved
  * host kept (`--replace-registry-host=never`), and records the replaced pins in the untracked tool cache (`install-local.json` beside the check
@@ -345,12 +345,12 @@ export const restoreLocal = async (root: string, npm: UnitNpm = appNpm): Promise
  * the command, so the lockfile holds npm's `resolved` and integrity and no file naming the machine is committed (`DEPS_LOCAL_REGISTRY_COMMITTED`,
  * `DEPS_LOCK_INTEGRITY`). An install is dry until `--execute`; the restore acts at once.
  */
-export const depsInstallLocalVerb = defineVerb({
-    path: ["deps", "install-local"],
+export const npmInstallLocalVerb = defineVerb({
+    path: ["npm", "install-local"],
     summary: "install the version the local registry's last publish-local gave each named @starci package into the app like npm and record the pins they replace (dry until --execute); --restore puts the npm pins back and reinstalls from npmjs before a commit",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/deps-install-local",
+    schema: "starci/npm-install-local",
     flags: {
         packages: { kind: "rest", summary: "the packages (grammar or @starci/grammar; starci-harness for the CLI), each with an optional @<version> the registry lists; default the version published last" },
         execute: { kind: "boolean", summary: "apply a local install (without --execute a local install only prints the plan)" },
@@ -359,7 +359,7 @@ export const depsInstallLocalVerb = defineVerb({
     run: async (context, flags) => {
         const port = PORT
         if (flags.restore && flags.packages.length > 0) throw new UsageError("--restore takes no package: it puts back every pin the install recorded")
-        if (!flags.restore && flags.packages.length === 0) throw new UsageError("name the packages to install (starci deps install-local grammar), or pass --restore")
+        if (!flags.restore && flags.packages.length === 0) throw new UsageError("name the packages to install (starci npm install-local grammar), or pass --restore")
         const root = await repositoryRoot(context.cwd)
         assertNpm(root)
         if (flags.restore) return restoreLocal(root)

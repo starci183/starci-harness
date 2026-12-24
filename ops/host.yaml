@@ -124,7 +124,7 @@ services:
       kind: none
     requires: [sonar, sonar-bootstrap]
   - id: local-registry
-    summary: the npm registry on 127.0.0.1:4873 that `deps publish-local` publishes to (container starci-local-registry, Verdaccio; its config in ops/host/stack/, its storage the named volume starci-local-registry-storage)
+    summary: the npm registry on 127.0.0.1:4873 that `starci npm publish-local` publishes to (container starci-local-registry, Verdaccio; its config in ops/host/stack/, its storage the named volume starci-local-registry-storage)
     platform: any
     stack: starci
     check:

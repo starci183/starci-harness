@@ -47,7 +47,7 @@ test('a host that cannot write a portable cache refuses the push and names the r
   const root = repo(t);
   const [unportable] = freshnessFindings({ root, ...portable, portable: false, localReasons: ['@starci/hfs runs from a local folder (hfs)'] });
   assert.equal(unportable?.code, UNPORTABLE);
-  assert.match(unportable?.message ?? '', /@starci\/hfs runs from a local folder \(hfs\).*starci deps install-local --restore/u);
+  assert.match(unportable?.message ?? '', /@starci\/hfs runs from a local folder \(hfs\).*starci npm install-local --restore/u);
   assert.match(freshnessFindings({ root, ...portable, portable: false, localReasons: [] })[0]?.message ?? '', /\(a local package\)/u);
   // The integrity-side findings stay errors in every run, push gate or not: only the unwarmed one was ever a fact about the commit.
   for (const pushGate of [false, true]) assert.equal(freshnessFindings({ root, ...portable, portable: false, localReasons: [], pushGate })[0]?.level, 'error');

@@ -23,7 +23,7 @@ tag CI deploys every `deploy.auto` environment. To release, a lane raises the ve
    [Dev and prod](../../contexts/project/cicd.md#dev-and-prod) for the install and npm pins.
    Prepare the clean checkout before the manual release check, as `inAppWorktree` does for auto-release. After installation,
    run the declared scripts in [prepareTree order](../../cli/src/core/dependencies/prepare-tree.ts), `codegen` then `build:modules`,
-   each with the pinned CLI (`starci slot run npm -- npm run <script> --silent --if-present`). Stop on failure.
+   each with the pinned CLI (`starci npm run <script>`, with `--kind` when the refusal asks for one; skip a script the package does not have). Stop on failure.
    Lint reads generated types during cache warm-up, before the typecheck can generate missing outputs.
 2. From that checkout use its pinned CLI. Run `npx --no-install starci app check --release --execute`.
    Follow [the cache procedure](../../contexts/project/check-cache.md#the-operating-procedure). On refusal fix the

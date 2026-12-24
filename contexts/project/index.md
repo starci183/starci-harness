@@ -185,21 +185,21 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
 - [harness/host-config.md](../harness/host-config.md) · 18 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
-- [harness/host.md](../harness/host.md) · 32 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
+- [harness/host.md](../harness/host.md) · 31 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
 - [harness/managed-vps.md](../harness/managed-vps.md) · 45 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
   - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Backup copies · Remote BuildKit · Doors under the owner's domain · Who may run what
 - [harness/presence-audit.md](../harness/presence-audit.md) · 12 KB — A law that says an app must contain something, or a round must produce something, is enforced only when a check refuses its absence as well as a wrong one.
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 7 KB
-- [harness/rules.md](../harness/rules.md) · 11 KB — These hold for every role and every task.
+- [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
 - [harness/run-ledger.md](../harness/run-ledger.md) · 9 KB — Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in `core.sqlite`, written before its ...
   - sections: Nothing of a run reaches a public page · Columns · States · Is a running row true · Queries · The log · How long they stay
-- [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
+- [harness/state.md](../harness/state.md) · 5 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
-- [hfs/harness.yaml](../hfs/harness.yaml) · 22 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
+- [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
   - ids: cache.check, charts.chart, charts.config, charts.readme, cli.core-fixtures, cli.entry, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output, never.cli-js and 44 more
 - [hfs/rules.yaml](../hfs/rules.yaml) · 206 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 312 more
@@ -215,14 +215,14 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app · PROJECT-BRAND-2 An AI image is its basePrompt plus a subject, and its prompt file says which basePrompt · PROJECT-BRAND-3 A design or image brief reads the brand folder first · PROJECT-BRAND-4 The brand is one source: the site, the app and the canvas read the same colours · PROJECT-BRAND-5 One module loads the typeface, `<body>` carries it, and the app serves it
 - [project/business-repo.md](../project/business-repo.md) · 12 KB — How one business is built on StarCi: one repository that holds the business's own services as an app, the business package its agents run from, and the seed standard that gives a ...
   - sections: PROJECT-BUSINESS-1 A business is one repository: an app, its nivoos package and its seed standard
-- [project/check-cache.md](../project/check-cache.md) · 90 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
+- [project/check-cache.md](../project/check-cache.md) · 91 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
   - sections: The operating procedure · The command surface · Progress and the run log · When a run is full · Layout and format · The journal · The fingerprint · Trust · Which step reuses what · ESLint · Unit coverage · Sonar and Codecov · CI parity · Orchestration · The memory plan · The slot, the templates and adoption · The law · Edge cases · Flags, CI and side keys · The harness's own cache · Read with
   - ids: Machine-local
 - [project/cicd.md](../project/cicd.md) · 89 KB — Every StarCi app gets one delivery pipeline in its `.github/`, rendered by `starci app sync` from the `@starci/hfs` templates: a release push builds the release's images and ...
   - sections: Dev and prod · Triggers and what runs · The runner · The pipeline graph · Promotion · Database migrations · Secrets and access · Gates · Records · Sources · Read with
 - [project/desktop.md](../project/desktop.md) · 12 KB — A project that offers its web app as an installable program (macOS, Windows, Linux) declares a desktop app.
   - sections: PROJECT-DESKTOP-1 The desktop app is a Tauri shell around the deployed web app · PROJECT-DESKTOP-2 The tree: rendered files, owned files, ignored files · PROJECT-DESKTOP-3 Building: locally with Rust, in CI for a release · PROJECT-DESKTOP-4 Keys and certificates: CI secrets, never files · What a project needs to adopt it
-- [project/docs.md](../project/docs.md) · 7 KB — An app repository may carry any number of developer documentation sites: built, served pages that explain its packages, its command line and its concepts to the developers who use ...
+- [project/docs.md](../project/docs.md) · 8 KB — An app repository may carry any number of developer documentation sites: built, served pages that explain its packages, its command line and its concepts to the developers who use ...
   - sections: PROJECT-DOCS-1 An app declares each docs site in hfs.json and keeps it under docs · PROJECT-DOCS-2 A site is built with Nextra or Docusaurus and holds the files its stack needs · PROJECT-DOCS-3 Every site carries Vietnamese and English page for page · PROJECT-DOCS-4 A site is its own npm project outside the app's workspaces · PROJECT-DOCS-5 A site is written from the app's own sources and changes with them · PROJECT-DOCS-6 A site holds no harness context and no build output
 - [project/edition.md](../project/edition.md) · 43 KB — What the one app edition runs beyond the shared project model (README.md): the code structure, the front-end standard, the queue (BullMQ on Redis) and the three realtime doors are ...
   - sections: Shape of production · Backing services · Patterns · Infrastructure the project runs · Deploy targets · What CI runs · Work and custody · Squashing a chain on an empty production database · Resetting the chain to one baseline · Read with

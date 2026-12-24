@@ -20,8 +20,8 @@ For a lane, a lead, an app session and CI alike:
 
    The two environments judge the same code: hfs, format, db, wiring, lint, types, tests, coverage, build and audit are identical and
    blocking in both, and a lint, type or test error is red in both. They differ only in the findings about whether the run is fit to
-   commit, push or release, which a developer iterating on locally built harness packages (`starci deps install-local`) cannot satisfy
-   until `starci deps install-local --restore`. Those are the codes marked `localOnly: true` in `modules/core/failure-codes.yaml`, the one
+   commit, push or release, which a developer iterating on locally built harness packages (`starci npm install-local`) cannot satisfy
+   until `starci npm install-local --restore`. Those are the codes marked `localOnly: true` in `modules/core/failure-codes.yaml`, the one
    list (`packages/hfs/runtime/scripts/hfs/check-env.mts`), and only the instance a local-registry build alone causes:
    `HFS_CANON_PIN_DRIFT` of a pin whose version the lockfile resolved from the local registry, and `HFS_CHECK_CACHE_UNPORTABLE` of a local-registry install whose
    package carries no source digest ([The fingerprint](#the-fingerprint)). `--env local` lists them marked `LOCAL, REPORT ONLY`, never red, writes no
@@ -295,12 +295,12 @@ leaves that family's next run full). A lane then sees tracked cache files as del
 rewrite the folders and commit the rewrite with the change; `git checkout -- .starcistacks` restores records the next run removes again.
 
 A harness or tool package is keyed by its source, never by the version string or integrity of one build. When a `@starci` package or
-`starci-harness` is packed (`release publish` in CI and `deps publish-local` alike, `packStamped`), its manifest gets `starciSource`: the sha256 of the
+`starci-harness` is packed (`release publish` in CI and `starci npm publish-local` alike, `packStamped`), its manifest gets `starciSource`: the sha256 of the
 tracked files of its folder, by path and content, with a changed work-tree file named by its bytes so a dirty build never claims a commit's digest
 (`packages/hfs/cache/fingerprint.mts` `SOURCE_FIELD`; `cli/src/core/deps/pack-stamped.ts`). The `hfs` and `pkg:@starci/*` parts, the install digest
 of every package a record's reads name (`package-closure.mts`) and the lint import graph's install digests use that digest when the installed manifest
 carries one. The local-registry build of a source (published under the version committed in git) and the npm build of the same commit therefore yield identical parts and identical keys, so a run on
-the local build writes records that stay valid after `starci deps install-local --restore`, and CI, which trusts the committed cache at its base
+the local build writes records that stay valid after `starci npm install-local --restore`, and CI, which trusts the committed cache at its base
 ([Trust](#trust)), reruns nothing for them; a different source yields different keys.
 
 **A pure-data file that only always-run rules read is a part of its own.** The source digest covers every tracked file of the package, so a Grammar-only release that

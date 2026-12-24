@@ -145,7 +145,7 @@ roles:
             endpoint: https://sonar.starci.org
             probe: {kind: http, url: "http://127.0.0.1:9010/api/system/status", status: 200, json: {path: status, equals: UP}}
       registry:
-        summary: the local npm registry (Verdaccio) `deps publish-local` publishes to
+        summary: the local npm registry (Verdaccio) `starci npm publish-local` publishes to
         default: false
         on:
           local:

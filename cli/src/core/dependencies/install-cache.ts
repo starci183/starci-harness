@@ -310,12 +310,18 @@ export const linkCachedInstall = (dir: string): boolean => {
 
 const MODULES_DEPTH = 4
 
+/** What a node_modules folder set aside during an install is named after (command/npm/detach.ts): beside it, and never walked as part of the checkout. */
+export const ASIDE_PREFIX = "node_modules.starci-"
+
+/** Whether a folder walk of a checkout leaves this name out. */
+const unwalked = (name: string): boolean => name === ".git" || name.startsWith(ASIDE_PREFIX)
+
 /** The node_modules folders of a checkout, relative to it, down to a few levels (a linked one included), never inside one another or inside .git. */
 export const modulesFolders = (root: string, at = root, depth = MODULES_DEPTH): string[] => {
     if (depth < 0 || !existsSync(at)) return []
     const found: string[] = []
     for (const entry of readdirSync(at, { withFileTypes: true })) {
-        if (entry.name === ".git") continue
+        if (unwalked(entry.name)) continue
         const path = join(at, entry.name)
         if (entry.name === "node_modules" && (entry.isDirectory() || entry.isSymbolicLink())) found.push(toSlash(relative(root, path)))
         else if (entry.isDirectory()) found.push(...modulesFolders(root, path, depth - 1))
@@ -328,7 +334,7 @@ export const lockfileFolders = (root: string, at = root, depth = MODULES_DEPTH):
     if (depth < 0 || !existsSync(at)) return []
     const found = existsSync(join(at, "package-lock.json")) ? [toSlash(relative(root, at)) || "."] : []
     for (const entry of readdirSync(at, { withFileTypes: true })) {
-        if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") found.push(...lockfileFolders(root, join(at, entry.name), depth - 1))
+        if (entry.isDirectory() && !unwalked(entry.name) && entry.name !== "node_modules") found.push(...lockfileFolders(root, join(at, entry.name), depth - 1))
     }
     return found
 }
@@ -362,6 +368,21 @@ export const unlinkInstallLinks = (checkout: string, links: readonly string[] = 
     }
 }
 
+/** Removes one node_modules folder, link only when it is a link; the package links of a real one are unlinked first, so the delete reaches nothing they name. */
+export const removeModules = (modules: string): void => {
+    const stat = lstatSync(modules, { throwIfNoEntry: false })
+    if (stat === undefined) return
+    if (stat.isSymbolicLink()) {
+        unlinkFolder(modules)
+        return
+    }
+    for (const name of entriesOf(modules)) unlinkFolder(join(modules, name))
+    rmSync(modules, { recursive: true, force: true })
+}
+
+/** The links a real node_modules folder holds at its package level, by path. */
+export const packageLinks = (modules: string): string[] => entriesOf(modules).map((name) => join(modules, name)).filter((path) => lstatSync(path).isSymbolicLink())
+
 /** One install folder reinstallStale made anew: the lockfile folder (relative to the checkout) and what its install did. */
 export interface Reinstalled extends CachedInstall {
     readonly folder: string
@@ -386,13 +407,7 @@ export const reinstallStale = async (checkout: string, expected: readonly string
     const done: Reinstalled[] = []
     await inOrder(stale, async (folder) => {
         const dir = join(checkout, folder)
-        const modules = join(dir, "node_modules")
-        const stat = lstatSync(modules, { throwIfNoEntry: false })
-        if (stat?.isSymbolicLink() === true) unlinkFolder(modules)
-        else if (stat !== undefined) {
-            for (const name of entriesOf(modules)) unlinkFolder(join(modules, name))
-            rmSync(modules, { recursive: true, force: true })
-        }
+        removeModules(join(dir, "node_modules"))
         done.push({ folder, ...(await cachedInstall(dir, options)) })
     })
     return done
