@@ -1328,7 +1328,7 @@ export const CATALOG = {
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ and the anatomy slices are as generated (drift or a gap exits 1); --execute writes the generated files, --slice prints one slice",
+          "summary": "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ is as generated (drift or a gap exits 1); --execute writes it",
           "flags": [
             {
               "name": "execute",

@@ -193,7 +193,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
     const fork = (await gitOut(root, ["merge-base", "HEAD", base])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
-    // The generated contexts files (the slices, the section indexes) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
+    // The generated contexts files (contexts/index/) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
     await commitGenerated(root, say)
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)

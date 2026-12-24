@@ -9,8 +9,8 @@ import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit, isCacheRecordPath, trac
 import type { LandProfileName } from "./land-profile.js"
 
 /**
- * The generated files of a harness lane (contexts/lane/land/refused.yaml): the slices of the anatomy, the section
- * indexes and the `pick.md` of each grammar repeat the slot catalog, a document's headings and the pick files, so a lane that edits one of those makes them stale, and the full release
+ * The generated files of a harness lane (contexts/lane/land/refused.yaml): contexts/index/ repeats the questions of the truths and the `when` of
+ * the flows and hooks, so a lane that edits one of those makes it stale, and the full release
  * gate (`contexts anatomy`) goes red on the first stale line after forty minutes. `lane gate` of a harness lane therefore regenerates
  * them in its own worktree before it gates and commits what changed as part of the lane. A lane that changed nothing generated commits nothing.
  * The writer is the lane's own CLI, built from its tree, since that is the CLI whose `contexts anatomy` then judges them: a lane may change the generator itself.
