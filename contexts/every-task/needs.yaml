@@ -7,6 +7,7 @@ rows:
   - { when: "a truth says so in `free`", then: "free: choose what it lets you choose, within its bounds, and ask nobody" }
   - { when: "none, after every place of `every-task/where-to-look`", then: "missing: do not invent it. `missing: stop` asks before any work; `missing: leave` does the rest, leaves that piece out and names it in the
       report with the question that would close it" }
+  - { when: "only the result of one flow shows that another is needed", then: "the lines of that other flow are added when it does, and settled before it begins" }
   - { when: "the stage has the hook `small`", then: "no table: open the truth of what you change, and name it in the report" }
   - { when: "the task is a big one", then: "split it first, one table for each piece: `every-task/improve` or `every-task/build-new`" }
 why: What nobody wrote down looks like freedom to whoever did not look. The answer to a question becomes a truth, so nobody asks twice.
