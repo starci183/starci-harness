@@ -13,8 +13,6 @@ export interface Verdict {
     readonly action: Action
     readonly reason: string
     readonly code?: string
-    /** The copy npm serves of this version has no content digest (published before packages carried one): the gitHead judgement is all that can be said (publish.ts judgeBumped). */
-    readonly legacy?: boolean
 }
 
 /** What the judgement of one package reads. */
@@ -55,9 +53,8 @@ const short = (digest: string): string => digest.slice(0, 12)
  *   - this version is not on npm and the newest published one carries the same content: `unchanged` (the bump was not needed; nothing publishes);
  *   - this version is not on npm otherwise: `publish`;
  *   - this version is on npm with the same content: `published`;
- *   - this version is on npm, or on the land branch, with other content: `refused`, naming the next free number. No other package is named: one that requires it is judged by its own content;
- *   - this version is below the one the land branch holds: `refused`, the same;
- *   - this version is on npm from before packages carried a content digest: `published`, `legacy` (the commit it was published from is the only witness left).
+ *   - this version is on npm, or on the land branch, with other content or without a digest: `refused`, naming the next free number. No other package is named: one that requires it is judged by its own content;
+ *   - this version is below the one the land branch holds: `refused`, the same.
  */
 export const judgeContent = (facts: ContentFacts): Verdict => {
     const { name, version, content, served, tagged, held } = facts
@@ -77,7 +74,6 @@ export const judgeContent = (facts: ContentFacts): Verdict => {
         }
         return { action: "publish", reason: `version not on npm; content differs from ${tagged.version}` }
     }
-    if (served.content === undefined) return { action: "published", reason: "on npm (no content digest on that copy; judged by its commit)", legacy: true }
     if (served.content === content) return { action: "published", reason: "on npm, same content" }
-    return { action: "refused", reason: `content differs from the ${version} on ${served.holder ?? "npm"} (${short(served.content)} against ${short(content)}); ${raise}` }
+    return { action: "refused", reason: `content differs from the ${version} on ${served.holder ?? "npm"} (${served.content === undefined ? "no content digest" : short(served.content)} against ${short(content)}); ${raise}` }
 }

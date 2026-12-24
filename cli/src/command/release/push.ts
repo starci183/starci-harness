@@ -65,7 +65,7 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
     if (previous !== null && !(await isAncestor(root, previous, head))) throw new Refusal("PUSH_NOT_FAST_FORWARD", `${remoteRef} has commits this branch lacks; merge or rebase onto it first`)
     const base = previous ?? EMPTY_TREE
     await assertNoSecretsAdded(root, head, previous)
-    const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root, head, previous) : undefined
+    const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root) : undefined
     const commits = previous === null ? Number(await git(root, ["rev-list", "--count", head])) : Number(await git(root, ["rev-list", "--count", `${base}..${head}`]))
     if (!dryRun) await git(root, ["push", remote, `HEAD:refs/heads/${branch}`])
     const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }

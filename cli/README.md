@@ -354,8 +354,8 @@ The require-ci gate (`shared/check/ci.ts`) reads a commit's verdict from `gh run
 verdict is `pending` while any of those runs is not completed, `red` when any concluded in anything but success, skipped or cancelled (a failed `ci`
 and a failed `publish` alike), `cancelled` when the only blemish is a cancelled run (a `ci` superseded by a newer push, a `publish` replaced in its
 queue), `green` otherwise, `none` without a run and `unreadable` when GitHub cannot be asked; only `green` exits 0, so `requireCi` actions never act on
-a commit that was cancelled, still publishing or failed to publish. `release promote` and CI's plan measure from the head of the last `ci` run on main
-whose conclusion is `success` (`ciBase`, the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
+a commit that was cancelled, still publishing or failed to publish. CI's plan measures from the head of the last `ci` run on main
+whose conclusion is `success` (the `base` step of ci.yml): a cancelled run never counts, so the next run diffs from the last tested commit and
 `release publish` plans every version not yet on npm, however many runs were cancelled between. `release publish --tarballs <dir>` publishes
 the `npm pack` tarballs a CI job packed after its tests (`name-version.tgz`, stamped with the commit's source digest and `gitHead`, never rebuilt;
 a package without one is packed in place), up to four `npm publish` at a time (`pooled`), and reads them back together; `--execute` accepts a

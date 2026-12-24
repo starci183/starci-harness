@@ -59,11 +59,6 @@ export const CATALOG = {
               "summary": "only these packages (a folder or name; repeat for several, published as one batch)"
             },
             {
-              "name": "base",
-              "type": "string",
-              "summary": "refuse RELEASE_VERSION_NOT_BUMPED for a package changed since this commit (empty: any package) whose version is on npm"
-            },
-            {
               "name": "tarballs",
               "type": "string",
               "summary": "a folder of `npm pack` tarballs (name-version.tgz) to publish as they are, stamped, instead of packing the package again; a package without one is packed here"

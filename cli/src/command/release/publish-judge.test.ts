@@ -56,10 +56,10 @@ void test("a number the land branch has passed is refused, the one it holds or a
     assert.deepEqual([at("1.0.4"), at("1.0.5"), at("1.0.6")], ["refused", "publish", "publish"])
 })
 
-void test("a version on npm from before content digests is judged by its commit (legacy)", () => {
+void test("a copy on npm without a content digest shows no equal content, so its number is taken", () => {
     const verdict = judgeContent(facts({ served: copy(undefined) }))
-    assert.equal(verdict.action, "published")
-    assert.equal(verdict.legacy, true)
+    assert.equal(verdict.action, "refused")
+    assert.match(verdict.reason, /no content digest against .*raise @s\/a to 1\.0\.2/)
 })
 
 const scratch = (t: { after: (fn: () => void) => void }): string => {
@@ -104,7 +104,7 @@ const world = (served: Record<string, NpmCopy>, newest: Record<string, TaggedCop
 })
 
 void test("judgePlan: an unchanged bump is a finding and does not publish; a changed package publishes", async () => {
-    const rows = await judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "2.0.0")], undefined, world({}, { a: tagged("1.0.0", "same"), b: tagged("1.9.0", "old") }, { a: "same", b: "new" }))
+    const rows = await judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "2.0.0")], world({}, { a: tagged("1.0.0", "same"), b: tagged("1.9.0", "old") }, { a: "same", b: "new" }))
     assert.deepEqual(rows.map((row) => [row.package, row.action]), [["a", "unchanged"], ["b", "publish"]])
     assert.match(planTable(rows), /a\s+1\.0\.1\s+unchanged\s+RELEASE_UNCHANGED_UNDER_NEW_VERSION/)
 })
@@ -116,25 +116,25 @@ void test("judgePlan: the stable CLI is planned on latest even when alpha has a 
         tagged: (_name, tag) => Promise.resolve(tag === "alpha" ? tagged("1.1.0-alpha.283", "stable") : tagged("1.0.0-alpha.1", "old")),
         content: () => Promise.resolve("stable"),
     }
-    const rows = await judgePlan("/nowhere", [pkg(name, "1.0.0")], undefined, asked)
+    const rows = await judgePlan("/nowhere", [pkg(name, "1.0.0")], asked)
     assert.deepEqual(rows.map((row) => [row.version, row.distTag, row.action]), [["1.0.0", "latest", "publish"]])
 })
 
 void test("judgePlan: a sibling that requires an unchanged version is refused, since npm will never serve it", async () => {
     const world1 = world({}, { a: tagged("1.0.0", "same"), b: tagged("1.0.0", "old") }, { a: "same", b: "new" })
-    await assert.rejects(judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "1.0.1", { a: "1.0.1" })], undefined, world1), (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_DEPENDENCY_UNPUBLISHED")
+    await assert.rejects(judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "1.0.1", { a: "1.0.1" })], world1), (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_DEPENDENCY_UNPUBLISHED")
 })
 
 void test("judgePlan: changed content under a version npm serves is refused with the next version, and a package that requires it is not named", async () => {
     const asked = world({ "a@1.0.0": copy("old"), "b@1.0.0": copy("keep") }, {}, { a: "new", b: "keep" })
     await assert.rejects(
-        judgePlan("/nowhere", [pkg("a", "1.0.0"), pkg("b", "1.0.0", { a: "1.0.0" })], undefined, asked),
+        judgePlan("/nowhere", [pkg("a", "1.0.0"), pkg("b", "1.0.0", { a: "1.0.0" })], asked),
         (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_VERSION_NOT_BUMPED" && error.message.includes("raise a to 1.0.1") && !error.message.includes("requires it") && error.message.includes("refused"),
     )
 })
 
 void test("judgePlan: a version on npm with its content is published already and passes", async () => {
-    const rows = await judgePlan("/nowhere", [pkg("a", "1.0.0")], undefined, world({ "a@1.0.0": copy("same") }, {}, { a: "same" }))
+    const rows = await judgePlan("/nowhere", [pkg("a", "1.0.0")], world({ "a@1.0.0": copy("same") }, {}, { a: "same" }))
     assert.equal(rows[0]?.action, "published")
     assert.match(planTable(rows), /no package to publish/)
 })

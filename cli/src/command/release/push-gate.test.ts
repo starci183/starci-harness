@@ -30,11 +30,11 @@ void test("a repository that holds no CLI and declares no kind is not a harness 
 void test("a dangling anchor in the pushed tree refuses the push", () =>
     harness("# Contexts\n\nSee [other](other.md#no-such-heading).\n", async (root) => {
         assert.equal(isHarnessCheckout(root), true)
-        await assert.rejects(judgeHarnessPush(root, "0".repeat(40), null), (error: unknown) => error instanceof Error && "code" in error && error.code === "PUSH_ANCHORS_RED")
+        await assert.rejects(judgeHarnessPush(root), (error: unknown) => error instanceof Error && "code" in error && error.code === "PUSH_ANCHORS_RED")
     }))
 
 void test("a tree whose anchors all resolve passes the judgement", () =>
     harness("# Contexts\n\nSee [other](other.md#other).\n", async (root) => {
-        const said = await judgeHarnessPush(root, "0".repeat(40), null)
+        const said = await judgeHarnessPush(root)
         assert.match(said, /anchors green/)
     }))

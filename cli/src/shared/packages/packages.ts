@@ -230,7 +230,7 @@ export const sourceDigest = async (root: string, relativeDir: string): Promise<s
 /** A path of a package folder under one of its test folders, which never ship. */
 const TEST_FOLDER = /(?:^|\/)(?:test|tests|__tests__)\//
 /** Whether a path inside a package folder never ships: its specs and test folders. */
-export const unshipped = (path: string): boolean => TEST_FOLDER.test(path) || SPEC_FILE.test(path)
+const unshipped = (path: string): boolean => TEST_FOLDER.test(path) || SPEC_FILE.test(path)
 
 /** A package's own changelog, which a version bump always edits and which is no part of what the package does. */
 const CHANGELOG_FILE = /^CHANGELOG(?:\.md)?$/iu

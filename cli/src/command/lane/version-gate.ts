@@ -6,12 +6,12 @@ import type { WorkspacePackage } from "../../shared/workspace.js"
 import { assertRegistryAnswers } from "../../shared/packages/npm-copy.js"
 import { committedContent, isContent } from "../../shared/packages/packages.js"
 import type { LandProfileName } from "../../shared/lane/land-profile.js"
-import { askTheWorld, judgeVersions, refusedLine } from "../../shared/release/version-questions.js"
+import { askTheWorld, planOf, refusedLine } from "../../shared/release/version-questions.js"
 import type { PlanRow, PublishQuestions } from "../../shared/release/version-questions.js"
 
 /**
  * The version comparison of a harness lane, run by `lane gate` right after its merge and by the re-check of a landing whose branch moved
- * (contexts/lane/check/harness-gate.yaml). The rule is the release train's own (publish.ts judgeVersions, the version step of judgePlan), asked before the
+ * (contexts/lane/check/harness-gate.yaml). The rule is the release train's own (version-questions.ts planOf, the version step of judgePlan), asked before the
  * landing instead of after it, when one slip already blocks every release. What it adds is whose slip it is: a package the lane changed refuses, one that dev
  * already held unraised is a reminder, so one lane's slip never stops the others.
  */
@@ -81,7 +81,7 @@ const remind = async (root: string, others: readonly WorkspacePackage[], ask: La
     try {
         await ask.reachable()
         await inOrder(batches, async (batch) => {
-            for (const row of await judgeVersions(root, batch, "", ask)) {
+            for (const row of await planOf(ask, batch)) {
                 if (row.action === "refused") say(`REMINDER: RELEASE_VERSION_NOT_BUMPED ${refusedLine(row)}. This lane did not change it, so it does not block the lane, but it blocks the next release`)
             }
         })
@@ -111,7 +111,7 @@ export const assertLaneVersions = async (given: { readonly root: string; readonl
     const mine = publics.filter((pkg) => changed.has(pkg.name))
     try {
         if (mine.length > 0) await questions.reachable()
-        const rows = await judgeVersions(root, mine, fork, withLandBranch(questions, root, fork, onto, packages))
+        const rows = await planOf(withLandBranch(questions, root, fork, onto, packages), mine)
         const blocked = rows.filter((row) => row.action === "refused")
         if (blocked.length > 0) {
             throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `the lane changes a published package under a number that is already taken: ${blocked.map((row) => blockedLine(row, changed.get(row.package) ?? [])).join("; ")}. Raise each version in its package.json, add its CHANGELOG entry, commit, then run lane gate again (a README counts: npm serves it). How: contexts/update/harness/change-code.yaml`)

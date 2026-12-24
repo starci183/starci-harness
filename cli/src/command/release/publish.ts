@@ -21,7 +21,7 @@ import { meetsPin } from "../../shared/release/pin-range.js"
 import { peerSkews } from "../../shared/release/peer-range.js"
 import { shapeFindings, trainGaps } from "../../shared/release/publish-shape.js"
 import { stackPinVersions, unservedPins } from "./pin-served.js"
-import { askTheWorld, planOf, withStale, refusedLine } from "../../shared/release/version-questions.js"
+import { askTheWorld, planOf, refusedLine } from "../../shared/release/version-questions.js"
 import type { PlanRow, PublishQuestions } from "../../shared/release/version-questions.js"
 
 interface PublishData {
@@ -198,9 +198,9 @@ export const planTable = (rows: readonly PlanRow[]): string => {
 
 /**
  * The plan judgement of CI's publish step, one function for `release publish` and `release promote`: every package's row, the
- * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
+ * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and the packages whose number npm serves with other content.
  */
-export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
+export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
     const rows = await planOf(ask, packages)
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
@@ -210,11 +210,10 @@ export const judgePlan = async (root: string, packages: readonly WorkspacePackag
     const skewed = peerSkews(rows, packages, pins)
     if (skewed.length > 0) throw new Refusal("RELEASE_PEER_RANGE_EXCLUDES_PIN", `a peer range excludes the version an app installs: ${skewed.join("; ")}; raise the peer range in the commit that raises the pin, or the pin to a version the peer admits`)
     if (unserved.length > 0) throw new Refusal("RELEASE_PIN_UNPUBLISHED", `${STACK_PINS} pins ${unserved.join(", ")}: npm does not serve it and this run does not publish it, so an app cannot install the pinned set; pin the version the package folder holds, or the one npm serves`)
-    const settled = await withStale(rows, root, base)
-    const refused = settled.filter((row) => row.action === "refused")
+    const refused = rows.filter((row) => row.action === "refused")
     if (refused.length > 0) {
         const named = refused.map(refusedLine)
-        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry (contexts/update/harness/change-code.yaml)\n${planTable(settled)}`)
+        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry (contexts/update/harness/change-code.yaml)\n${planTable(rows)}`)
     }
     return rows
 }
@@ -236,7 +235,7 @@ export const onMainOrFollowsIt = async (root: string, head: string): Promise<boo
 
 /**
  * `starci release publish`: plans which package versions are missing from npm and judges the plan (each due package requires its
- * siblings at their versions here, published or due; with `--base`, no package changed since it is on npm at its old version); with
+ * siblings at their versions here, published or due; no package has other content than npm serves under its number); with
  * --execute it publishes them, a dependency before its dependent, from a clean commit on the remote main and reads each back. CI's
  * publish workflow (publish.yml) runs it for every ci run of a push to main; from a workstation it is Debug's fallback.
  */
@@ -249,7 +248,6 @@ export const releasePublishVerb = defineVerb({
     flags: {
         execute: { kind: "boolean", summary: "perform the plan (default: a dry run that prints it only)" },
         package: { kind: "list", summary: "only these packages (a folder or name; repeat for several, published as one batch)" },
-        base: { kind: "string", summary: "refuse RELEASE_VERSION_NOT_BUMPED for a package changed since this commit (empty: any package) whose version is on npm" },
         tarballs: { kind: "string", summary: "a folder of `npm pack` tarballs (name-version.tgz) to publish as they are, stamped, instead of packing the package again; a package without one is packed here" },
     },
     run: async (context, flags) => {
@@ -259,7 +257,7 @@ export const releasePublishVerb = defineVerb({
         const packages = all.filter((pkg) => named.length === 0 || named.includes(pkg.relativeDir) || named.includes(pkg.name))
         const unknown = named.filter((name) => !all.some((pkg) => pkg.relativeDir === name || pkg.name === name))
         if (unknown.length > 0 || packages.length === 0) throw new Refusal("RELEASE_PACKAGE_UNKNOWN", `no package matches ${unknown.length > 0 ? unknown.join(", ") : "this repository"}`)
-        const everyRow = await judgePlan(root, all, flags.base)
+        const everyRow = await judgePlan(root, all)
         const rows = everyRow.filter((row) => packages.some((pkg) => pkg.name === row.package))
         const due = publicationOrder(rows.filter((row) => row.action === "publish"), all)
         const gaps = trainGaps(due.map((row) => ({ package: row.package, action: row.action })), everyRow.map((row) => ({ package: row.package, action: row.action })), all)
