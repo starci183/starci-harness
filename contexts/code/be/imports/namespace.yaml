@@ -1,0 +1,3 @@
+ask: May I import a whole module as a namespace?
+answer: Yes; it uses only the members the file reads, so the others still need a consumer of their own.
+held: [ "dead-exports: R25" ]

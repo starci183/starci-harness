@@ -1,0 +1,11 @@
+code: BE-ERROR-4
+ask: Where is a failure logged?
+answer: Once, at the one place that answers it. Features, domain and integrations throw and log nothing.
+rows:
+  - { when: "a declared refusal, a `DomainError`", then: "nowhere: it is an answer, not a failure" }
+  - { when: any other failure of a request, then: "in `ErrorsFilter` of `platform/errors`, with the correlation id of the request" }
+  - when: any other failure of a CQRS handler or a job
+    then: in the base class of the handler (`platform/cqrs`, `platform/jobs`), which throws it on
+why: A failure logged at every layer it crosses, or a refusal logged as an error, buries the one line an alert should fire on.
+held: [ "no-domain-error-logged: R40", "catch-must-account: R40, refuses a catch that logs and throws outside the places above" ]
+see: [ code/be/error/client-answer, BE-LOGGING-1 ]

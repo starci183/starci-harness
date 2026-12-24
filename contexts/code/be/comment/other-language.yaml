@@ -1,0 +1,10 @@
+code: BE-COMMENT-7
+ask: Where may a letter of another language stand in back-end code?
+answer: Only in the bundles `messages/<owner>.messages.ts` and in `src/tests/fixtures/i18n/`. Specs and other fixtures are source like any other.
+rows:
+  - { when: "the letter is written as an escape (`\\u`, `\\u{...}`, `\\x`) in a string or template", then: it counts as the letter }
+  - when: an escape of a control, whitespace or zero-width character, or a regex literal
+    then: it is no letter and may stand anywhere
+why: The catalog is the one place where translations are reviewed.
+held: [ "no-non-ascii-source: R89" ]
+see: [ code/shared/comment/english-source, code/be/messages/bundle ]

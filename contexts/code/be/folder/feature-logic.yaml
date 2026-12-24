@@ -1,0 +1,4 @@
+ask: May a feature hold business logic?
+answer: "No, under no suffix: a feature file declares data, types and mappings, and the logic goes into a capability with its spec."
+held: [ "feature-logic-role: R264" ]
+see: [ code/be/domain/capability ]

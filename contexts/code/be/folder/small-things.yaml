@@ -1,0 +1,9 @@
+ask: Where does a type, a constant or a small helper go?
+answer: Never into a folder named `types`, `constants`, `utils`, `helpers`, `shared`, `common` or `exceptions`.
+rows:
+  - { when: a type, then: "`<name>.contracts.ts` of its owner" }
+  - { when: a constant, then: beside its owner }
+  - { when: a pure helper with an owner, then: "`code/be/function/helper`" }
+  - { when: a pure helper without an owner, then: "`platform/primitives`" }
+why: A folder that catches everything hides who owns what.
+held: [ "slot-undeclared: R01" ]

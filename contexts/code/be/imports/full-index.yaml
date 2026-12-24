@@ -1,0 +1,8 @@
+ask: What do I do when an index outgrows its budget?
+answer: Split the owner. Never merge contract types, move them to a wider owner, or raise the budget.
+rows:
+  - when: many REST operations press on it
+    then: "a door adds only one name to its feature; the pressure lands on the domain module they import, so split that by bounded context: one module for
+      each aggregate or noun, each with its own index"
+why: A module wide enough to fill its index is several contexts behind one door.
+held: [ "owner-export-bypass: R30" ]

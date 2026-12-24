@@ -1,0 +1,17 @@
+code: BE-IMPORTS-1
+ask: What may the index of an owner export?
+answer: An owner (a capability, a feature, a queue) has one `index.ts`, at its root, with nothing but named `export { }` and `export type { }` lines,
+  at most the `budget.indexExports` of its slot.
+rows:
+  - { when: the owner is a feature, then: "only its transport modules: the app composes nothing else" }
+  - { when: "a symbol is used only by a test, or an error code only by its own kind table", then: "nothing: it is dead, delete it" }
+why: A second or an oversized index is public surface nobody reviews, and a symbol only tests use is surface nobody maintains.
+held:
+  [
+    "no-folder-reexport: R30",
+    "no-self-module-alias: R30",
+    "no-relative-capability-escape: R30",
+    "owner-export-bypass: R30",
+    "dead-exports: R25",
+    "unused-symbol: R280, a dead enum member, queue constant, error code or catalog key"
+  ]

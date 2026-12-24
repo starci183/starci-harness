@@ -1,0 +1,11 @@
+code: BE-COMMENT-1
+ask: Where does the docblock of a decorated class stand?
+rows:
+  - { when: a class, then: between its decorators and `export class` }
+  - { when: a method, then: above its decorators }
+example: |
+  @Injectable()
+  /** The authenticated read side of workspace orders. */
+  export class OrdersReadService {
+why: An editor attaches a block to the declaration it precedes, so it shows wherever the class is used.
+held: [ "require-export-jsdoc: R89" ]
