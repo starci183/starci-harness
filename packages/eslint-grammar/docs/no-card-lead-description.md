@@ -1,6 +1,6 @@
 # A card has no description
 
-Law module: `no-card-lead-description.ts`. Finding code: `FE_NO_CARD_LEAD_DESCRIPTION`. Knowledge: `contexts/ui/components/card.md#look`.
+Law module: `no-card-lead-description.ts`. Finding code: `FE_NO_CARD_LEAD_DESCRIPTION`. Knowledge: `contexts/ui/components/card.md#what-stands-in-and-under-a-card`.
 
 A card head is its label, a count chip, one fact and one end action. It has no description or subtitle (the `SurfaceCard` type has no such prop). A line that explains the card's data (a legend, a source, a period) is the card `note`; a line that explains a row is that row's subtitle.
 

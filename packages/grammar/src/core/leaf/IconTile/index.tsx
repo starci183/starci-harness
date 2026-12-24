@@ -43,7 +43,7 @@ type IconTileShared = NoChildren & {
 }
 
 /**
- * The tiles of the icon table, picked by one question (chốt; contexts/ui/components/identity-mark.md "IconTile sizes"): can the
+ * The tiles of the icon table, picked by one question (tile.size): can the
  * reader press what it leads? `head` 48: the identity beside a page title or in an empty state. `row` 40: a row pressed or selected in a list
  * (an accordion section's head, a navigation row). `item` 20: a mark riding one line of content the reader only reads (a procedure's steps, a
  * run's stages, conditions, what a lesson teaches, the parts of an open row). Pressable 40, read only 20, page head 48.
@@ -177,7 +177,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
 
 /**
  * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table; round since 2026-11-29), with its tone pair and loading geometry.
- * With `state` it is the status mark (B) of the status-mark rule, contexts/ui/components/identity-mark.md; with `activity` the subject tile (C);
+ * With `state` it is a status mark, with `activity` the subject tile (contexts/ui/components/identity-mark.md "Status marks");
  * with `step` the step tile (D), its number on the identity plate.
  */
 export const IconTile = (props: IconTileProps) => {

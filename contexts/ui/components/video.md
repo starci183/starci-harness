@@ -36,30 +36,11 @@ Choice `video.choose.captions`: what the speech has.
 Choice `video.choose.ratio`: `16:9` (the default) for a landscape recording, `9:16` for a phone recording, `1:1` for a square one; the ratio
 of the file, never a crop.
 
-`CompositionPlayer` fills its container's width at the composition's ratio, draws no controls and never autoplays under reduced motion. Its props are `label`, `component`,
-`inputProps`, `durationInFrames`, `fps`, `compositionWidth`, `compositionHeight`, `playbackRate`, `initialFrame`, `loop`, `autoPlay` and `ref`; `npm run check:libraries` keeps the
-library inside the ext. The frame inset of both players is 0, `Video`'s controls stand inline 8 apart, and `Video` requires a `title`, its accessible name.
+A picture drawn by code instead of read from a file is a `CompositionPlayer` ([contract](../../grammar/contract.md#compositionplayer)): it has no controls of its own, so the app's own controls drive its `ref`.
 
-## Variants
-`ratio`, `controls`, `chapters`, `rates`, `caption`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a
-`staticsKey` (see [image](image.md) `image.choose.source`); the poster does too.
-
-## Size
-No size scale: the box takes its host's width and holds the ratio; the app bounds the width with its layout. The corner is the Grammar's one
-radius.
-
-## States
-Before attaching: the poster in the ratio box (`preload="none"`, no network) with a play cue when `controls !== false`. Loading: a shimmer
-over the poster until the first frame. Ready: Grammar-owned transport controls (play/pause, time, seek scrubber, mute, captions toggle when
-`tracks` exist, optional `rates` radiogroup and `chapters` progress strip) when `controls !== false`, or a bare video frame when
-`controls={false}`. Error: the stream or file failed, and unsupported: no listed source can play here; each draws a neutral notice with a
-glyph and one line, in the box, with controls disabled and the app's words through `labels` (English by default). `autoPlay` is muted and
-inline by construction and does nothing when the reader prefers reduced motion. Region loading draws the ready box under a shimmer.
-
-## Owner split
-- **Grammar owns:** the source pick, lazy attach, the dynamic load of hls.js and dash.js, the destroy on unmount, the states, the ratio box.
-- **Knowledge decides:** the source order, the behaviour, the track kinds (the tables above).
-- **App author decides:** the files, the captions, the labels in its locale, the poster.
+## Use
+A source, a track and the poster name their file by `src` or by a `staticsKey` ([image](image.md) `image.choose.source`). `title` is the video's accessible name. The app bounds the width with its layout, and passes the words of the
+notices in `labels` in its locale (English by default).
 
 ## Rules
 A11Y-2, MOTION-2; lint `starci-grammar/no-raw-media` (R442).

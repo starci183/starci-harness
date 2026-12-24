@@ -1,6 +1,6 @@
 # Schema form and agent surfaces: SchemaForm, ApprovalCard, ConflictCard
 
-Contract: [schema-form](../../grammar/contract.md) and `agent-surfaces` of [contract.yaml](../../grammar/contract.yaml). Vendor: none of its own; the controls are [text-field](text-field.md), [select](select.md) and [upload](upload.md), the cards are [card](card.md).
+Contract: [SchemaForm and ApprovalCard](../../grammar/role/schema-form.yaml), [ConflictCard](../../grammar/role/agent-surfaces.yaml). The controls are [text-field](text-field.md), [select](select.md) and [upload](upload.md), the cards are [card](card.md).
 
 ## Job
 Let a person and an agent fill ONE structured result together, and read what an agent knows. The result's shape is a schema (the JSON Schema a zod schema emits), so no screen draws that form by hand.
@@ -9,10 +9,9 @@ Let a person and an agent fill ONE structured result together, and read what an 
 
 Which component: [pick/choose/schema-form.surface](../pick/choose/schema-form.surface.yaml) `schema-form.choose.surface`. A request that waits for a yes: [pick/act/action-group.kind](../pick/act/action-group.kind.yaml) `action-group.choose.kind`.
 
-- **`SchemaForm`** draws one control per field of the schema, the label over the control; `meters` reads a limit against an array's items (15 of 15 seconds).
-- **`ApprovalCard`** is a `SurfaceCard` with the facts as words (`SchemaForm layout="kv" readOnly`), the one solid action Approve and the way into the full editor as a text
-  button.
-- **`ConflictCard`** draws the two sides as named groups and the ways to settle at the foot, none of them the solid one.
+- **`SchemaForm`**: `meters` reads a limit against an array's items (15 of 15 seconds).
+- **`ApprovalCard`** says the facts as words and has one solid action, Approve, with the way into the full editor beside it.
+- **`ConflictCard`** names the two sides and the ways to settle, none of them the solid one.
 
 Choice `schema-form.choose.control`: how a field of the schema is drawn. The first row that applies wins; the schema decides, the author never picks a control.
 
@@ -27,19 +26,16 @@ Choice `schema-form.choose.control`: how a field of the schema is drawn. The fir
 | upload | `format` is `image` or `file` | the `upload` slot, else a `FileDropzone` that hands the files to `onUpload` | judgement |
 | text | anything else | `Textarea` for `format="textarea"`, else `Input` (`email` and `tel` take their keyboard) | judgement |
 
-## The states of a form two hands fill
-- **Edited by the person** (`marks[path] = "edited"`): the label ends with a muted marker (the pencil and the app's "You edited"). It is how the agent knows to leave the field alone; the app keeps the rule, the form shows it.
-- **Being written by the agent** (`"writing"`): the field is read-only on the secondary ground and its label ends with the typing dots and "Claude is writing"; the status is announced.
-- **Proposed** (`proposals[path]`): under the field, the value now (struck, the diff's removed tone) over the suggested one (the added tone), with Accept and Reject as `border` buttons; `onProposal(path, decision)`. The form changes nothing until the app applies the decision.
-- **Missing**: a required field left empty draws the warning edge and the app's "Needed" under it; `schemaFormMissing(schema, value)` returns the paths for the app's sticky foot ("2 places missing"). The words are never colour alone.
-- **Focused**: the field's own ring (the field tokens); the form adds none.
-The form keeps no copy of the value: it hands the whole new value to `onChange(value, { path })`.
+## A form two hands fill
+- **Edited by the person** (`marks[path] = "edited"`): how the agent knows to leave the field alone. The app keeps the rule, the form shows it.
+- **Being written by the agent** (`"writing"`): the field is read-only while it lasts.
+- **Proposed** (`proposals[path]`): the value now over the suggested one, with Accept and Reject; `onProposal(path, decision)`. The form changes nothing until the app applies the decision.
+- **Missing**: `schemaFormMissing(schema, value)` returns the paths for the app's sticky foot ("2 places missing").
+
+The form keeps no copy of the value: it hands the whole new value to `onChange(value, { path })`. The app owns every word (`labels`), the schema, who is allowed to write which field, what an upload is, and the decisions.
 
 ## The quick edit of an approval card
-`editable` lists the paths a person may fix without the full editor. Quick edit opens only those as controls, with Save and Cancel under the facts; Approve is disabled while it is open, so nobody approves what they have not saved; Cancel drops the draft. The note under the card says what quick edit does and what opening the editor keeps.
-
-## Owner split
-Grammar owns the controls, the markers, the diff and the layout. The app owns every word (`labels`), the schema, who is allowed to write which field, what an upload is, and the decisions.
+`editable` lists the paths a person may fix without the full editor. Approve is disabled while quick edit is open, so nobody approves what they have not saved; Cancel drops the draft. The note under the card says what quick edit does and what opening the editor keeps.
 
 ## Rules
-`DNA-COMMON-ONE-ACCENT-FILL` (the approval is the card's one solid action); a loading form is inert and keeps its boxes.
+`DNA-COMMON-ONE-ACCENT-FILL` (the approval is the card's one solid action), STATE-8.

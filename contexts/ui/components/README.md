@@ -1,20 +1,15 @@
 # Components
 
-One page per component role: **when and how** to use it. What the role *is* in every grammar (anatomy,
-variants, the four Button looks, the size set, states, what a grammar keeps or may change) is the grammar
-contract's entry for that role ([../../grammar/contract.md](../../grammar/contract.md)); what HeroUI ships
-underneath is [../../grammar/heroui.md](../../grammar/heroui.md). These pages link both and restate neither.
-
-Every page has the same sections, so a hardening always has one place to land:
+One page per component role: **when and how** to use it. What the role *is* in every grammar is the
+[contract](../../grammar/contract.md)'s, how a family draws it is that family's look ([core](../../grammar/core/look.md),
+[offset-pop](../../grammar/offset-pop/look.md)), what HeroUI ships underneath is [heroui](../../grammar/heroui.md), and a prop's name, type and
+default are its types'. A page links them and restates none: a size, a token, a slot list or a sentence on how a thing looks does not belong here.
 
 | Section | Holds |
 | --- | --- |
 | Job | the one thing the role is for |
 | Choose | every decision the author makes about the role, each one decision table (format below) |
-| Variants | which declared fact or context picks the variant, and why; never a decision the Choose tables own |
-| Size | its steps on [../scale.md](../scale.md) |
-| States | which carriers it holds |
-| Owner split | grammar owns / knowledge decides / app author decides |
+| Use, or a section named for one need | what an app has to know to use it: which prop answers which need, what it must pass, what it never builds itself |
 | Rules | rule ids and lint ids, never their text |
 
 ## The Choose format
@@ -44,7 +39,7 @@ Rules of the format:
   page's decision links its anchor and does not copy its rows. Composition rules (`CTA-*`, `COLLECTION-*`) state
   the law; the table that applies it lives on the component page.
 - **Measured rows move down.** A `candidate` row whose measure lands in a DNA gate turns into `DNA-...`; the row
-  stays as the choice and the law moves to [contract.yaml](../../grammar/contract.yaml) `mustKeep`.
+  stays as the choice and the law is its own file in `contexts/grammar/law/`.
 
 The anchors are found by their opening line; no list of them is kept by hand. Two decisions live outside this
 folder because they are not about one role: `scale.choose.step` ([../scale.md](../scale.md#the-ramp)) and

@@ -1,90 +1,53 @@
 # Toast and Alert
 
-Contract: [Toast and Alert](../../grammar/contract.md#alert). Vendor: [Alert](../../grammar/heroui.md#alert).
+Contract: [Toast and Alert](../../grammar/contract.md#alert). Vendor: [Alert](../../grammar/heroui.md#alert). How they are drawn: [core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice).
 
 ## Job
-Report an outcome or a standing notice. Where it appears follows FEEDBACK: the smallest owner that can be
-corrected or recovered.
+Report an outcome or a standing notice. Where it appears follows FEEDBACK: the smallest owner that can be corrected or recovered.
 
 ## Choose
 
 Which component: [pick/state/toast-alert.owner](../pick/state/toast-alert.owner.yaml) `toast-alert.choose.owner`.
 
-- An `Alert` stands on the page only when content was read and says something is broken, unpaid, blocked or stale. It stands on the canvas at the top of what it concerns, before the collection (HIERARCHY-3); two with one cause are one.
+- An `Alert` stands on the canvas at the top of what it concerns, before the collection (HIERARCHY-3); two with one cause are one.
 - What could not be read is no alert: the failure stands where the content would stand, at its size ([empty-state](empty-state.md#a-read-that-failed)). A route that failed keeps its chrome and page title (STATE-8).
-- A toast is announced once and pauses on hover and focus. It never carries running work that has a place on the page (UX-4), and never alone a result that matters later (FEEDBACK-3).
+- A toast never carries running work that has a place on the page (UX-4), and never alone a result that matters later (FEEDBACK-3).
 - A failed write is a toast in the error tone, through the app's `modules/toast` (FE-TOAST); a failure of one field is on that field (FEEDBACK-1).
 
-How an `Alert` is drawn, its ground, its box and its mark, is the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice); bare Common keeps the tone's soft pair). In every family the mark is an outline glyph or
-a sign of the tone, pending's is a spinner; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
-the built-in info tone (never the accent pair: an accent close to danger reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, never `--accent` or `--default-soft`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` ([core](../../grammar/core/look.md#progress), [offset-pop](../../grammar/offset-pop/look.md#progress)). An alert's buttons take the look the banner gives them: see "Buttons in a banner" below.
+Choice `toast-alert.choose.tone`: which tone says it. The tone reports a real outcome (ACCENT-5) and never decorates.
 
-## Alert form slot
-An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| good | it worked, or is in good standing | `affirmative` | judgement |
+| bad | it failed, is broken or blocked | `negative` | judgement |
+| care | it needs care, or will go wrong | `cautionary` | judgement |
+| running | its outcome is not known yet | `pending` | judgement |
+| fact | a fact with no outcome | `informative`, or `neutral`; `kind="callout" tone="accent"` for a brand note that is no announcement | judgement |
 
-## Variants
-Tone reports a real outcome (ACCENT-5); informative uses the info meaning tone (never brand `--accent`) and spends none of the brand accent budget (accent budget: [composition.md](../composition.md) ACCENT-6). The action's variant per tone is the
-contract's. A toast holds at most one action.
+## A decision inside an alert
+An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), with `secondaryAction` ("Reject") and `action` ("Approve") under it. Not with an `action` of `kind: "row"`. Story `Overlays/Alert form slot (0.46.2)`.
 
-## Size
-Width follows its region; no size prop. Its parts stand inline 8 apart.
+## Buttons in a banner
+The banner paints its buttons, so an app passes no look for them. Pass them through the slots, which lay them out and stack them on a phone.
 
-## States
-A toast persists long enough to read and never auto-dismisses one that carries an action; the queue and timing are
-the grammar's.
+| Prop | For |
+| --- | --- |
+| `action` | the one thing the banner offers ("Thử lại", "Nạp thêm"); a negative banner's retry is this |
+| `secondaryAction` | a second decision beside `action` ("Từ chối" beside "Duyệt") |
+| `actions` | several EQUAL actions ("Nhắn Quảng cáo / Nhắn Chăm sóc khách / Nhắn Mạng xã hội"), none primary; never beside the other two |
 
-## Owner split
-- **Grammar owns:** alert anatomy and appearances, tone paint, the toast queue, timing, announcement.
-- **Knowledge decides:** which owner reports which outcome, surface vs soft, toast vs durable owner.
-- **App author decides:** the words, the tone from authority, the one action.
+Each takes `onAction` (a command) or `href` (a destination). `isDestructive` only on an action that destroys; a destructive decision belongs to an `AlertDialog`, never to a banner. Story `Overlays/Alert actions in tone (0.55.1)`.
+
+## Toast
+`Toaster` is mounted once, with the shared `toastQueue`.
+
+- **Words:** a one-line title that says the result; at most one description line, the reason or the next step (`DNA-COMMON-TOAST-TYPE`). `meta` joins the description. `moreLabel(n)` is the app's words for the toasts not drawn ("+2 thông báo").
+- **Action:** at most one; it closes the toast.
+- **One act is one toast.** `toastQueue.add(...)` answers an id: a check that starts `pending` is updated in place to its result with `update(id, ...)` or `replace(id, ...)`. A pending toast is for an act whose outcome is itself a toast; work that has a place on the page keeps the
+  initiator's pending (UX-4).
+- **Timing and placement** are the grammar's: a toast with an action, an error and a pending one stay until closed.
+
+Stories `Overlays/Toast Error`, `Toast Success`, `Toast stack (5 toasts, +N row)`, `ToasterWithMeta`.
 
 ## Rules
 FEEDBACK-1..3, ACCENT-5, STATE-8. Proof: TRUTH-3, UX-4, UX-6, TASTE-5.
-
-## Buttons in a banner
-A button inside an `Alert` (info, warning, danger, success, and the accent, neutral or an app's own pair alike)
-is painted by the banner, so it parts from the banner's ground and an app passes no look for it ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)). Its label is at the button label
-weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so light and dark both hold.
-A banner's button is never the danger fill unless the press destroys something.
-
-| prop | for | look |
-| --- | --- | --- |
-| `action` | the one thing the banner offers ("Thử lại", "Nạp thêm") | the banner's button, the `border` rank |
-| `secondaryAction` | a second decision beside `action` ("Từ chối" beside "Duyệt") | the banner's button, the `border` rank |
-| `actions` | several EQUAL actions ("Nhắn Quảng cáo / Nhắn Chăm sóc khách / Nhắn Mạng xã hội") | each the same, in order, none primary |
-| any, `isDestructive` | the action destroys | `danger` |
-
-Each takes `onAction` (a command) or `href` (a destination, an anchor). `actions` never stands beside `action` or `secondaryAction` (the types refuse it,
-and a development error names it). The dismiss stays the `border` icon button. No banner action carries a start icon. The paint is the stylesheet's (`.starci-core-alert .starci-core-button`), so a Grammar `Button` an app writes in
-the banner's copy takes it too; still, pass the buttons through `action` or `actions`, the slot that lays them out and stacks them on a phone. A
-negative banner's retry ("Thử lại") is its `action`, the one look of a recovery in a banner; a destructive decision belongs to an
-`AlertDialog`, never to a banner's action. Story `Overlays/Alert actions in tone (0.55.1)`.
-
-## Toast
-One toast look: `Toaster` with `toastQueue`. Every toast renders Grammar's `Toast` on one shared
-queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s, the first
-`Toaster` draws and the others render nothing, so a toast never appears twice.
-
-| Kind | Tone | Mark (Heroicons 24 outline) | Stays |
-| --- | --- | --- | --- |
-| error | negative | `x-circle` | until closed |
-| success | affirmative | `check-circle` | 5 s |
-| warning | cautionary | `exclamation-triangle` | 5 s |
-| info | informative, neutral, unavailable | `information-circle` | 5 s |
-| pending | pending | the 24px spinner | until updated or closed |
-
-- **Look:** the ground, the edge and what the mark stands in are the family's ([core](../../grammar/core/look.md#notice), [offset-pop](../../grammar/offset-pop/look.md#notice)); the mark is the glyph of the tone, never a dot.
-- **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
-  cut with an ellipsis (`DNA-COMMON-TOAST-TYPE`).
-- **Action:** at most one, the `border` button, whatever the ground; pressing it runs the action and closes the toast.
-- **Close:** the `border` `IconButton`, named by the app (`dismissLabel`); Escape on a focused toast closes it too.
-- **Timing:** a success, warning or info toast closes after 5 s; an error, a pending toast and any toast that carries an action stay until
-  closed (WCAG 2.2.1). The timer pauses while the stack is hovered or holds focus, or the page is hidden.
-- **Stack:** at most `maxVisible` (3) toasts are drawn, the newest nearest the screen edge (at the bottom of a bottom stack); the rest collapse
-  into one row whose words are the app's, `moreLabel(n)` ("+2 thông báo"; plain `+N` when the app gives none).
-- **Placement:** bottom end on a desktop (`bottom-end` / `bottom end`), the full-width bottom band inside the page inset on a phone (390).
-  While a dialog or a drawer with a footer is open on a phone, the band stands at the top instead, so a toast never covers the overlay's commands. The Toaster does it; an app passes nothing.
-- **Announcement:** an error is announced assertively, every other toast politely, once per update.
-
-`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, meta?, tone?, action?, timeout? })` answers an id (`meta` joins the description after a middle dot); `update(id, partial)` merges, `replace(id, options)` turns the toast into another (one act is one toast: a check that starts pending is updated in place to its result), `dismiss(id)`, `clear()`. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOAST-TYPE`. Stories `Overlays/Toast Error`, `Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToasterWithMeta`.

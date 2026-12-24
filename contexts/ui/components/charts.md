@@ -1,49 +1,22 @@
 # Charts: BarChart, LineChart, AreaChart, DonutChart, Sparkline (`@starci/grammar/core/ext/recharts`)
 
-Contract: [Charts](../../grammar/contract.md#charts). Vendor: [small members](../../grammar/heroui.md#small-members) (Skeleton). Library: recharts, pinned in `contexts/stack/pins.yaml`.
+Contract: [Charts](../../grammar/contract.md#charts). Library: recharts, an optional peer pinned in `contexts/stack/pins.yaml`: an app that draws charts installs it.
 
 ## Job
-Draw a measure over a category or a date as a chart or a sparkline, in the grammar's tokens. Use for charts only.
-Apps use this extension for EVERY chart and sparkline: never hand-drawn SVG, never `recharts` imported directly
-(`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`, lint `starci-grammar/ext-boundary` and `starci-grammar/no-graph-or-animation-library`).
-
-## Where it lives
-An ext of the core grammar: `import { AreaChart, BarChart, DonutChart, LineChart, Sparkline } from "@starci/grammar/core/ext/recharts"`. It imports
-core's components and tokens; core never imports it. `recharts` is an OPTIONAL peer dependency of `@starci/grammar`
-(`peerDependenciesMeta.optional`): an app that draws charts installs it at the pinned version.
+Draw a measure over a category or a date as a chart or a sparkline, in the grammar's tokens. Apps use this extension for EVERY chart and sparkline: never hand-drawn SVG, never `recharts` imported directly (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`).
 
 ## Choose
 
-Which component: [pick/measure/data-views.view](../pick/measure/data-views.view.yaml) `data-views.choose.view` (rows `trend`, `bars`, `activity`, `line`, `shares`). Which props of
-the one you picked: the API below.
+Which component: [pick/measure/data-views.view](../pick/measure/data-views.view.yaml) `data-views.choose.view` (rows `trend`, `bars`, `activity`, `line`, `shares`). Which props of the one you picked: the API below.
 
 ## API
 - `data` (rows), `xKey`, `yKey`: the keys read from each row.
-- `tone`: `default | accent | info | success | warning | danger`, painted by that tone's token, or a group hue (`group-1` to `group-5`) for a series that is only different, never good or bad. Default `accent`.
+- `tone`: a state tone only when the series is good or bad; a group hue (`group-1` to `group-5`) for a series that is only different. Default `accent`.
 - `ariaLabel` (required): the chart is one image named by it. `emptyLabel` (required): the words shown when `data` is empty.
-- `xAxisLabel`, `yAxisLabel`, `seriesLabel` (tooltip), `formatX`, `formatY`: words and number/date formatting come from the app, never from the chart.
-- `height` (px, default 240; width is the container's). `Sparkline` has no axes, grid or tooltip, no `tone` and no `emptyLabel`, and a fixed height; it takes the full width of its box, in a figure cell too (`Figure.trendChart`), so it needs no fixed-width wrapper. Its line is always the neutral muted colour, never a status colour: the words beside it carry the direction, and the status colour stands on those words only (`Figure.trend`). No data, or a series of zeros only, draws no line and no box (a flat line on the floor reads as "dropping"): the figure is words only ("Same as yesterday").
-- `BarChart highlightLast`: the latest period apart, the last bar in the full tone and the others in its soft pair (`chartToneSoftColor`); the chart's name ends with the latest value (`ariaLabel`, then `formatX` and `formatY` of the last row). Use it for a weekly or daily series whose question is the latest period.
-- `BarChart highlight` sets CHOSEN bars apart (a list of x values, or a test on a row): they take `highlightTone` (default `tone`) and the others the muted step; `capacity` (`value`, `label`) draws a dashed line across the chart at a level the bars are read against, the scale always reaches it and the chart's name ends with it; `showValues` writes each bar's value above it so the reading never depends on the grid; `quiet` is the quiet colour mode. `highlight` replaces `highlightLast` when both are given.
-- The y axis takes round ticks (steps of 1, 2 or 5 times a power of ten) from 0. `AreaChart` takes the same `capacity` level line as `BarChart`.
-- The quiet colour mode (`quiet`): the series the reader follows is the foreground (`CHART_QUIET_INK`) and everything else the muted step (`CHART_QUIET_MUTED`), both mixes of the foreground into the surface, so a chart adds no accent of its own. A screen spends its accent on at most a tenth of what it draws: use `quiet` on every chart of a screen that already has its accent mark (a chosen bar in `highlightTone`, a primary button), and leave the accent mode for a screen whose one chart is its subject. `SegmentBar` and `FunnelChart` take the same `quiet`.
-- `isLoading` draws a Grammar `Skeleton` of the chart's box; inside a loading region it follows the region.
-- `AreaChart`: the `LineChart` props (`data`, `xKey`, `yKey`, `tone`, the axis words) plus `series` (further `{ key, label, tone? }`
-  of the same rows, an untoned one taking the next of the group hues, `group-2` first: see [graph](graph.md#group-colours)) and
-  `stacked`. With more than one series a legend names each under the image, and the tooltip lists each series.
-- `DonutChart`: `data` of `{ label, value, tone? }` (a part that is not positive is left out), `ariaLabel`, `emptyLabel`, `isLoading`,
-  `centerFigure` (the `figure` role, e.g. a total or "68%") and `centerCaption` (`caption`), `otherLabel` (the app's copy, e.g.
-  "Khác"; default "Other"), `maxSegments` (2 to 6, default 6), `formatValue`, `formatShare` (given whole percents that add up to 100)
-  and `size` (the ring's diameter, default 160). Past `maxSegments` the largest parts stay in the app's order and the rest fold into
-  Other, last and muted. `donutSlices` returns the parts the ring draws.
-
-## Look
-Series are tone tokens; grid and axis lines are `--separator`; ticks and axis titles are muted text at the `caption` role;
-the tooltip is a Grammar surface with a separator hairline and NO shadow. An area's fill is its own series token through a top-down
-gradient from `--grammar-opacity-faded` to none (to `--grammar-opacity-dimmed` when stacked). A donut's untoned parts take the group hues in order, split
-by a 2px `--surface` stroke; Other is the muted tone. The drawing is the one named image; a legend (names `body`, values `body`
-strong, shares `caption`) and a donut's centre are real text beside it, so every value the image draws is read as text too. The box keeps its height in every state. At 390 the chart
-is the same drawing, narrower.
-
-Spacing is the component's: bars stand inline 8 apart; a `Sparkline` 4 under its value; an `AreaChart` legend inline 8 under the drawing;
-a donut's ring and legend 16 apart, wrapping on a phone, its legend rows 8 apart.
+- `xAxisLabel`, `yAxisLabel`, `seriesLabel` (tooltip), `formatX`, `formatY`: words and number or date formatting come from the app, never from the chart.
+- `quiet`: the series the reader follows in the foreground and everything else muted, so a chart adds no accent of its own. Use it on every chart of a screen that already has its accent mark (a chosen bar in `highlightTone`, a primary button), and leave the accent for a screen whose one chart is its subject. `SegmentBar` and `FunnelChart` take the same.
+- `Sparkline` takes no axes, `tone` or `emptyLabel`: the words beside it carry the direction, and a status colour stands on those words only (`Figure.trend`). A series of zeros only draws nothing: the figure is words ("Same as yesterday").
+- `BarChart highlightLast`: a weekly or daily series whose question is the latest period.
+- `BarChart highlight`: CHOSEN bars apart (a list of x values, or a test on a row), in `highlightTone`; `highlight` replaces `highlightLast`. `capacity` (`value`, `label`) is a level the bars or an area are read against. `showValues` writes each bar's value above it, so the reading never depends on the grid.
+- `AreaChart`: `series` (further `{ key, label, tone? }` of the same rows; an untoned one takes the next group hue: [graph](graph.md#group-colours)) and `stacked`.
+- `DonutChart`: `data` of `{ label, value, tone? }`, `centerFigure` (a total or "68%") and `centerCaption`, `otherLabel` (the app's "Khác"), `maxSegments` (2 to 6: the smallest parts past it fold into Other), `formatValue`, `formatShare` (given whole percents that add up to 100).

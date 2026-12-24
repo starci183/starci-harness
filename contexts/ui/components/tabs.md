@@ -1,6 +1,6 @@
 # Tabs
 
-Contract: [Tabs](../../grammar/contract.md#tabs). Vendor: [Tabs](../../grammar/heroui.md#tabs).
+Contract: [Tabs](../../grammar/contract.md#tabs). Vendor: [Tabs](../../grammar/heroui.md#tabs). How each strip is drawn: [core](../../grammar/core/look.md#tabs-and-navigation), [offset-pop](../../grammar/offset-pop/look.md#tabs-and-navigation).
 
 ## Job
 Switch which **panel of content** is shown. Each tab owns a panel; one controlled value selects it (STATE-6).
@@ -9,81 +9,40 @@ Switch which **panel of content** is shown. Each tab owns a panel; one controlle
 
 Which component: [pick/go/tabs.role](../pick/go/tabs.role.yaml) `tabs.choose.role`. The choices below are inside `Tabs`.
 
-**The look rule**: `appearance="secondary"` (called the underline below) is for views and for filters with counts; `appearance="primary"` (the pill) is ONLY a period or mode toggle of two to four options with no count and no navigation.
+- **Views** (`panels`): anything that navigates (changes the route or URL) or switches a block's views ("Board / Calendar / List / Figures") is the default `appearance`. Never a row of chips.
+- **The switch** (`switch`, "7 days / 30 days", "Auto | Ask") stands loose in no page body, pane or drawer. Lint `starci-grammar/tabs-switch-zone`; `starci-fe/no-primary-tabs-misuse` (R380).
+- **The filter strip** (`filter`): the number goes in the tab's `count`, never into the label as "· N", and `isAttention` ONLY on a tab of work waiting for the owner (to handle, to approve, an error). A filter tab keeps a neutral 0; a page tab hides the count at 0. A
+  filter strip never folds into a "+n" menu, which hides groups at 390.
+- **Presets**: `kind="filter" shape="pill"` is for a short row of saved views ("All", "Mine", "Overdue") where choosing reads as picking a view; tabs of statuses in a table's filter row keep the default. Story `Navigation & Data/Filter pills (0.46.2)`.
 
-**The switch** (`tabs.choose.role:switch`, "7 days / 30 days", "Day / Week / Month") is HeroUI's primary variant. It is the `action` of the `Section` that holds the data it switches, at the end of its head row, or, for the mode of one row ("Auto | Ask" on an ability row), that row's `control`; never loose in a page body, a pane or a drawer, never joined buttons. `starci-grammar/tabs-switch-zone` refuses it elsewhere; `starci-fe/no-primary-tabs-misuse` (R380) refuses items beyond two to four, a `count`, an `href` or `isAttention`: the type refuses `href` too, and a development throw catches what the type cannot see.
-
-**The filter strip** (`tabs.choose.role:filter`) is drawn as the page tabs, except in the toolbar tier (`tabs.choose.placement:toolbar`), where level 2 is compact: 8 between labels, no line of its own, its target 40 like every control.
-- Its `count` is a 12px chip in the tab's `count` slot, never written into the label as "· N". It is neutral, selected or not; the accent soft pair is ONLY for a tab marked `isAttention`, work waiting for the owner (to handle, to approve, an error).
-- A filter tab keeps a neutral 0; a page tab at layers 1 and 2 hides the chip at 0.
-- A strip wider than its row scrolls sideways inside its own scroller with fading edges, every tab kept, the selected one scrolled into view; one tab is always selected. It never folds into a "+n" menu, which hides groups at 390.
-
-**The names say the role, the family draws it**: between the pages of an app, the second layer of `TopBar` (`subnavigation`) is one strip on one line across the whole bar; inside a page (`Page header.tabs`, a region, a filter) "underline" names the strip whatever a family draws, a line or a track ([core](../../grammar/core/look.md#tabs-and-navigation), [offset-pop](../../grammar/offset-pop/look.md#tabs-and-navigation)). An app with no sidebar gives the bar `measure="page"`, so the mark, the tabs and the page title start on one edge.
-
-**Views are secondary**: anything that navigates (changes the route or URL) or switches a block's views ("Board / Calendar / List / Figures") is the underline, `appearance="secondary"` (the default) with `kind="views"`. Never a row of chips.
-
-Choice `tabs.choose.placement`: where a tab bar stands, decided by what the tabs switch. The first row that applies wins. Two full-width
-underline rows are never stacked, and there is no level 3: a third choice is a dropdown in the toolbar.
+Choice `tabs.choose.placement`: where a tab bar stands, decided by what the tabs switch. The first row that applies wins. There is no level 3: a third choice is a dropdown in the toolbar.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| pane | the page is split panes (`PaneGrid`) | each pane applies `page` and `toolbar` to itself with the same tuple: `Pane head={{ title, actions?, tabs?: [views] \| [views, filter] }}`, its own fixed head (pane top 12, the title, 8, row 1 flush to the pane edges and the divider on its line, then row 2 on the pane's toolbar tier and one closing hairline, 8, the content); each pane body scrolls on its own. A row 2 that narrows one pane lives in that pane's head; a filter that narrows every pane (a 7 / 30 day period) is the page header's row 2 or `toolbar` | judgement |
-| page | the tabs switch the whole page (level 1) | row 1 of `Page header.tabs` (`[views]`; the one-row object is the same row): flush on the band's ONE line, edge to edge of the region, the tab text on the content edge, no gap between tabs and line, no second border between header and tabs; fixed with the band | lint `starci-grammar/page-tabs-in-header` |
-| toolbar | the tabs filter inside the view row 1 shows (level 2) | row 2 of the tuple, `Page header.tabs: [views, { kind: "filter", ... }]`: compact underline filter tabs, no full-width line of their own, sharing the row with `end` (dropdowns, a search) pushed to its end, closed by one hairline; a label that adds information (`lead`, "Phiên bản 3") stands left of them on the same row behind a short vertical divider; fixed with the header. On a page with no views, a strip that narrows one list stands in that list's `Section`, as its `filter` or as a `PageToolbar` right above its table; only one that narrows the whole page is a `PageToolbar` in `header.toolbar` | type (a tuple of at most two rows) |
-| section | the tabs switch only one section of a multi-section page | that `Section`'s `filter` row holding the strip alone: 8 under the section title, the line section-wide, 12 to the content, scrolling with the page; a period or mode toggle there is the pill, the head's `action` at its end | judgement |
+| pane | the page is split panes (`PaneGrid`) | each pane applies `page` and `toolbar` to itself with the same tuple: `Pane head={{ title, actions?, tabs?: [views] \| [views, filter] }}` ([pane-grid](pane-grid.md)) | judgement |
+| page | the tabs switch the whole page (level 1) | row 1 of `Page header.tabs` (`[views]`) | lint `starci-grammar/page-tabs-in-header` |
+| toolbar | the tabs filter inside the view row 1 shows (level 2) | row 2 of the tuple, `Page header.tabs: [views, { kind: "filter", ... }]`. On a page with no views, a strip that narrows one list stands in that list's `Section`, as its `filter` or as a `PageToolbar` right above its table; only one that narrows the whole page is a `PageToolbar` in `header.toolbar` | type (a tuple of at most two rows) |
+| section | the tabs switch only one section of a multi-section page | that `Section`'s `filter` row holding the strip alone; a period or mode toggle there is the head's `action` | judgement |
 | filter | the tabs narrow one list inside a list pane | inside the list pane, under its search field and above its rows: `Tabs kind="filter"` | judgement |
 
-Choice `tabs.choose.level`: page tabs or region tabs. A set nested inside another set's panel is region tabs;
-two sets of the same level never nest, and a page stacks at most two underline layers (`TABS-DEPTH`): the page tabs and one
-region set.
+Choice `tabs.choose.level`: page tabs or region tabs. A set nested inside another set's panel is region tabs; two sets of the same level never nest.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| region | the tabs switch a panel inside a drawer, dialog, card or rail, or the views of one page tab; never reflected in the URL | region tabs, placed inside that surface; for a filter of one page tab, row 2 of `Page header.tabs` (level 2, compact, on the band's toolbar tier under row 1's line, no full-width line of its own; `header.subTabs` is its deprecated alias), or a set in the page tab's panel, which draws its own separator | lint `starci-grammar/tabs-depth` (a third underline layer in one file) |
-| page | the tabs switch the page's main area under the page header and may reflect the URL; one set per page | page tabs, `header.tabs` of the `Page` (they stand on its band's separator) | lint `starci-grammar/page-tabs-in-header`; candidate: at most one page set per page |
+| region | the tabs switch a panel inside a drawer, dialog, card or rail, or the views of one page tab; never reflected in the URL | region tabs, placed inside that surface; for a filter of one page tab, row 2 of `Page header.tabs`, or a set in the page tab's panel | lint `starci-grammar/tabs-depth` (`TABS-DEPTH`: a page stacks at most two layers) |
+| page | the tabs switch the page's main area under the page header and may reflect the URL; one set per page | page tabs, `header.tabs` of the `Page` | lint `starci-grammar/page-tabs-in-header`; candidate: at most one page set per page |
 
 ## Variants
-The role is the choice (`tabs.choose.role`): the grammar draws page, region and filter (`kind="filter"`) tabs as one
-look, standing on the content edge they share with the title above and the box below
-([contract](../../grammar/contract.md#tabs), [presentation](../presentation.md#space) Text edge), and a mode or
-period switch as the pill of `appearance="primary"`. `Tabs` takes no `variant` to pass.
+The role is the choice: `Tabs` takes no size and no width, on a phone or on a wide screen. An app with no sidebar gives the bar `measure="page"`, so the mark, the tabs and the page title start on one edge.
 
-## Tabs with progress
-An auto-advancing strip (a reel of demos, a story, a carousel of cases: each view plays and hands over to the next) gives every tab its `progress`,
-a share from 0 to 1 of how far that view has run (0.64.65). Each tab then draws a 2px empty track where the selected underline would lie, filled
-from the reading start in the underline colour by the share; the fill is the selection's mark, so the strip's own travelling underline is not drawn.
-The app owns the clock (its player's time, a timer) and passes the share as it changes; the Grammar clamps it, eases the fill between two values
-and steps it under reduced motion, where the app also stops advancing on its own. The line is decoration (`aria-hidden`): the player carries its
-state for assistive technology. Underline tabs only (`appearance="primary"` refuses it); it works in a strip that scrolls, the playing tab kept
-in view. Stories `Navigation/Tabs advance`, `TabsProgress*`.
-
-## Filter presets as pills
-`Tabs kind="filter" shape="pill"` draws a filter strip as pills on a track. The decision: there is ONE pill look in the grammar, HeroUI's primary variant (the track and the pill) that `appearance="primary"` already draws, so the filter pill reuses that drawing and adds none; `shape` only picks which of the two looks a filter strip wears. The underline stays the default and the answer for tabs of statuses that stay in a table's `Section` filter row; the pill is for a short row of PRESETS (saved views: "All", "Mine", "Overdue") where choosing reads as picking a view. What a filter strip has stays (a `count` chip per tab, `isAttention`, the sideways scroll with the selected tab always visible, never a "+n" fold); what the pill has stays (no line under it). `appearance="primary"` is still the mode or period switch of two to four options with no count and no destination (R380); `shape="pill"` needs `kind="filter"` (a development error otherwise). Story `Navigation & Data/Filter pills (0.46.2)`.
-
-## Width on a phone and on a wide screen
-A strip of tabs inside a page (`Page header.tabs`, a region, a filter, the switch) fills the width on a phone, its tabs in equal shares; when the labels do not fit the strip scrolls instead, and no label is cut or wrapped.
-On a wide screen it hugs its labels. The app passes nothing for either. The strip of `TopBar subnavigation`, between the pages of an app, is not one of these. How each family draws it: [core](../../grammar/core/look.md#tabs-and-navigation), [offset-pop](../../grammar/offset-pop/look.md#tabs-and-navigation).
-
-## Size
-No size prop. The bar, the line, the scrolling strip and the space under it are the contract's ([Tabs](../../grammar/contract.md#tabs)).
-
-## States
-Selected is a persistent value with a non-colour cue (indicator geometry); hover and focus never carry it
-(ACCENT-3). Loading keeps the tab labels as real text (STATE-8).
-An unavailable tab carries `isDisabled` on its item; HeroUI keeps it out of selection and keyboard traversal and
-blocks its link navigation. When an operation locks panel switching, disable every item while retaining the
-controlled selection and its panel.
-
-## Owner split
-- **Grammar owns:** both looks, the nesting-based default, indicator motion, page inset, overflow carets, for
-  link tabs the selected tab from the current path, and for page tabs the page body as the one panel every tab controls
-  (`Page` names it by the tab list). Region tabs name their panels with `panelId`, one id for a single swapped panel or
-  a function from the tab key to its panel's id.
-- **Knowledge decides:** tabs vs select vs tags vs list ([pick/go](../pick/index.yaml)); page vs region placement; one page set per page.
-- **App author decides:** the items, their labels and panels, whether page tabs reflect the URL. Tabs that reflect
-  the URL are link tabs: every item carries its `href`, and a server page passes them as data with no
-  `selectedKey` or `onSelect`; other tabs are controlled by `selectedKey` and `onSelect`.
+## Use
+- **Tabs that reflect the URL** are link tabs: every item carries its `href`, and a server page passes them as data with no `selectedKey` or `onSelect`. Other tabs are controlled by both.
+- **Region tabs name their panels** with `panelId`, one id for a single swapped panel or a function from the tab key to its panel's id.
+- **An operation that locks panel switching** disables every item (`isDisabled`) and keeps the controlled selection and its panel.
+- **While it loads** the tab labels stay real (STATE-8).
+- **A strip that plays itself** (a reel of demos, a story, a carousel of cases): `advance`, or a `progress` per tab when a player owns the clock; the app then stops advancing under reduced motion, and the player carries its state for assistive technology.
+  Stories `Navigation/Tabs advance`.
 
 ## Rules
-STATE-6, CTA-1, ACCENT-3, HIERARCHY-3. Lint: `starci-grammar/tabs-switch-zone`, `starci-grammar/tabs-depth`, `starci-grammar/tabs-in-well`,
-`starci-fe/no-primary-tabs-misuse`, `starci-grammar/page-tabs-in-header`. Proof: FOCUS-2 (arrow traversal), COLOR-3, UX-7 (tab survives reload).
+STATE-6, CTA-1, ACCENT-3, HIERARCHY-3. Lint: `starci-grammar/tabs-switch-zone`, `starci-grammar/tabs-depth`, `starci-grammar/tabs-in-well`, `starci-fe/no-primary-tabs-misuse`, `starci-grammar/page-tabs-in-header`. Proof: FOCUS-2 (arrow
+traversal), COLOR-3, UX-7 (tab survives reload).

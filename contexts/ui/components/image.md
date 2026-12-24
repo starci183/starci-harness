@@ -9,8 +9,7 @@ Show one picture that carries content, in a box that holds its ratio before the 
 
 Which component: [pick/read/image.element](../pick/read/image.element.yaml) `image.choose.element`.
 
-`MediaRow` stands its media section 24 from the copy (`mediaPosition: "start" | "end"`) and stacks media first on a narrow container. Its media is a `Video`, an `Image`, an `Illustration` or a product frame.
-`Image measure` bounds a picture to the reading width.
+`MediaRow` holds a `Video`, an `Image`, an `Illustration` or a product frame. `Image measure` bounds a picture to the reading width.
 
 Choice `image.choose.ratio`: which ratio the box claims. The first row that applies wins.
 
@@ -37,34 +36,17 @@ Choice `image.choose.source`: where the file is named.
 | url | the URL is data already resolved: an upload, a record's `imageUrl` | `src` | judgement |
 | sizes | several widths of the file exist | `renditions` (`{ src or staticsKey, width }`, or `density`) and `sizes`, with the file of the smallest width as the source | judgement |
 
-## Variants
-`caption` makes the picture a `figure` with a `figcaption` in the muted caption step; `zoom` (the open and close labels) opens the picture
-larger in a lightbox. Both are the author's facts; the grammar owns how they look. `plate="none"` keeps cut-out art with an alpha channel
-directly on its surface (a logo).
-
-## Size
-No size scale: the box takes its host's width and holds the `ratio`; an app bounds the width with its layout (a column, a grid track). The
-corner is the Grammar's one radius (`--radius`).
-
-## States
-Loading draws a shimmer over the plate in the ready box; `isLoading` (or the region's) draws the ready box unseen under the one shimmer, and
-the box never changes size. A picture that fails draws a neutral glyph on the plate in the same box, named by `alt` (`role="img"`), and
-`onLoadStateChange` reports `loading`, `loaded` and `error`. The picture is `loading="lazy"` and `decoding="async"` by default; the first
-screen's picture takes `loading="eager"`.
+## Use
+- `caption` makes the picture a figure; `zoom` (the open and close labels) lets the reader open it larger. `plate="none"` is for cut-out art with an alpha channel (a logo).
+- The app bounds the width with its layout (a column, a grid track); the picture takes its host's width.
+- `alt` is the words a person who cannot see it needs; `""` only for a picture the words already state.
+- **The first screen's picture** takes `loading="eager"`, which paints with its bytes and waits for no script, so an app needs no global CSS to show its hero early. `fetchPriority="high"` is for the one picture that is the page's largest paint, `low` for
+  an eager picture that can wait.
 
 ## A collection of files: MediaGrid
 
-`MediaGrid` (common) draws the files of a collection: `layout="grid"` square previews (an `Image`, a `Video` that plays in place, a sound's player, the kind's glyph for a document) or `layout="list"` hairline rows with a small preview. Each item is `{ id, kind, name, src | null, mime?, poster?, meta?, source?: { label, href }, badge? }`: the name is the button that opens the app's detail (`onOpen`), `meta` one line of facts, `source` the link back to the record that uses the file. `selectedId` marks the open one; `empty` is required; `isLoading` draws tiles of the loaded size. The detail is the app's `Drawer`, never a card in the grid.
-
-## Owner split
-- **Grammar owns:** the ratio box, the shimmer and error states, `srcset` and `sizes`, the figure, the lightbox and its focus return, the
-  radius, the statics resolution.
-- **Knowledge decides:** which component ([pick/read/image.element](../pick/read/image.element.yaml) `image.choose.element`), the ratio and the fit.
-- **App author decides:** the file, its `alt` (the words a person who cannot see it needs; `""` only for a picture the words already
-  state), the renditions, the caption and the zoom labels, the `StaticsProvider` base URL.
+`MediaGrid` draws the files of a collection as previews (`layout="grid"`) or as rows (`layout="list"`). The item's name is the button that opens the app's detail (`onOpen`); `meta` is one line of facts, `source` the link back to the record that uses the file,
+`selectedId` marks the open one. The detail is the app's `Drawer`, never a card in the grid.
 
 ## Rules
 A11Y-2, MOTION-2; lint `starci-grammar/no-raw-media` (R442) (R338).
-
-## Eager pictures and the fetch priority
-`loading="eager"` paints with its bytes, before the page hydrates: no shimmer is drawn over it and it is never held at opacity 0 waiting for script, so an app needs no global CSS to show its hero early. `fetchPriority` (`high` | `low` | `auto`) is the `fetchpriority` hint: `high` for the one picture that is the page's largest paint, `low` for an eager picture that can wait. A lazy picture keeps its shimmer and fade. Story `Surfaces/Figures, rows, bands and pages (0.48.0)` (ImageEagerPaint).
