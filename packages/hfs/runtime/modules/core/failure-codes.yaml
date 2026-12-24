@@ -869,8 +869,8 @@ BE_KIND_DECLARATION:
   meaning_vi: "`sides.be.kinds` của hfs.json không khớp với các loại feature đang có: thiếu một loại đang dùng, khai báo một loại không có feature nào, thiếu pattern mà loại đó cần, hoặc thiếu platform capability của pattern đó."
   causes_vi:
     - "Vi phạm luật R179: mỗi loại chỉ được sinh ra khi dùng đến (không có boilerplate rỗng), và loại nào đang dùng thì hạ tầng platform của nó phải có (jobs cần platform/jobs và platform/queue, reactors cần platform/event-bus)."
-    - "Feature được tạo tay thay vì bằng `starci app add`, hoặc loại cuối cùng đã bị xoá mà khai báo vẫn còn."
-  nextStep_vi: "Dùng `starci app add <loại> <tên>` để tạo thành viên đầu tiên cùng platform capability và khai báo, hoặc xoá khai báo của loại không còn dùng khỏi `sides.be.kinds`."
+    - "Thành viên đầu tiên của loại được thêm mà không khai báo loại, hoặc thành viên cuối cùng đã bị xoá mà khai báo vẫn còn."
+  nextStep_vi: "Khai báo loại vào `sides.be.kinds` và pattern của nó vào `sides.be.patterns` trong cùng thay đổi tạo thành viên đầu tiên, hoặc xoá khai báo của loại không còn dùng khỏi `sides.be.kinds`."
   kind: check-finding
 
 BE_KIND_EMPTY:
@@ -910,7 +910,7 @@ BE_SSE_DOOR_PLACEMENT:
   causes_vi:
     - "Vi phạm luật R457: cửa SSE là phương thức `@Sse` duy nhất của `<kênh>.controller.ts` trong kênh realtime, để chỗ cô lập topic theo principal chỉ có một nơi."
     - "Luồng sự kiện được viết trong controller api hoặc trong một module khác."
-  nextStep_vi: "Chuyển luồng vào một kênh realtime (`starci app add realtime <kênh>`)."
+  nextStep_vi: "Chuyển luồng vào một kênh realtime; tệp của kênh viết bằng tay, theo `contexts/code/be/realtime/channel.yaml`."
   kind: check-finding
 
 BE_KIND_ISOLATION:

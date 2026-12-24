@@ -8,7 +8,7 @@ data:
   profiles: [be]
   path: "src/features/webhooks/<provider>/"
   presence: opt-in # a provider webhook intake: verifies the signature and replay window, then hands the delivery to ONE domain intake method
-  pattern: webhooks # declaring the pattern (hfs.json sides.be.patterns) enables the kind (contexts/code/be/webhooks/)
+  pattern: webhooks # the pattern in sides.be.patterns of hfs.json opens this folder; the kind is declared beside it in sides.be.kinds (contexts/code/be/folder/feature)
   trigger: webhooks
   tracked: tracked
   tier: feature

@@ -4,7 +4,7 @@ data:
   profiles: [be]
   path: "src/features/realtime/<channel>/"
   presence: opt-in # a push channel: reads and pushes only (an SSE controller, a socket gateway or a GraphQL subscription), no domain write
-  pattern: realtime # declaring the pattern (hfs.json sides.be.patterns) enables the kind (contexts/code/be/realtime/)
+  pattern: realtime # the pattern in sides.be.patterns of hfs.json opens this folder; the kind is declared beside it in sides.be.kinds (contexts/code/be/folder/feature)
   trigger: realtime
   tracked: tracked
   tier: feature

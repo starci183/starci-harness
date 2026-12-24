@@ -136,7 +136,7 @@ function sseDoorFindings(files: string[], repoRoot: string | undefined) {
   for (const file of files) {
     if (!BE_SOURCE.test(file) || /\.spec\.[cm]?ts$/.test(file) || file.startsWith('be/src/tests/') || SSE_DIR.test(file)) continue;
     const text = readText(repoRoot, file);
-    if (text !== null && SSE_DOOR.test(withoutComments(text))) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel (\`starci app add realtime <channel>\`).`));
+    if (text !== null && SSE_DOOR.test(withoutComments(text))) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel, whose files are written by hand as contexts/code/be/realtime/channel.yaml says.`));
   }
   return findings;
 }
@@ -152,7 +152,7 @@ function kindUsageOf(files: string[], kindFolders: Parsed) {
     const [first, second] = rest;
     if (first === CLI) { roots.add(CLI); continue; }
     if (rest.length === 2) {
-      findings.push(found(KIND_EMPTY, file, `${file} sits directly in the kind folder ${FEATURES}${first}/, which holds only instance folders (${first}/<name>/); an empty kind folder is never kept: run \`starci app add\` to create the first member.`, { kind: first }));
+      findings.push(found(KIND_EMPTY, file, `${file} sits directly in the kind folder ${FEATURES}${first}/, which holds only instance folders (${first}/<name>/); an empty kind folder is never kept: remove the file, or write the first member of the kind.`, { kind: first }));
       continue;
     }
     if (!instances.has(first)) instances.set(first, new Set());
@@ -166,7 +166,7 @@ function kindUsageOf(files: string[], kindFolders: Parsed) {
 function emptyInstanceFindings(sources: Parsed) {
   const findings = [];
   for (const [key, count] of sources) {
-    if (count === 0) findings.push(found(KIND_EMPTY, `${FEATURES}${key}/`, `${FEATURES}${key}/ holds no TypeScript source: a kind member without code is an empty folder; add its files with \`starci app add\` or remove the folder.`, { kind: key.split('/')[0] }));
+    if (count === 0) findings.push(found(KIND_EMPTY, `${FEATURES}${key}/`, `${FEATURES}${key}/ holds no TypeScript source: a kind member without code is an empty folder; add its files or remove the folder.`, { kind: key.split('/')[0] }));
   }
   return findings;
 }
@@ -174,7 +174,7 @@ function emptyInstanceFindings(sources: Parsed) {
 function undeclaredKindFindings(present: Parsed, declared: Parsed) {
   const findings = [];
   for (const kind of [...present].sort(byCodeUnit)) {
-    if (!declared.has(kind)) findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds does not declare the kind \`${kind}\`, which ${FEATURES}${kind}/ uses; declare every kind in use (\`starci app add\` registers it).`, { kind }));
+    if (!declared.has(kind)) findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds does not declare the kind \`${kind}\`, which ${FEATURES}${kind}/ uses; the change that adds the first feature of a kind declares it (contexts/code/be/folder/feature.yaml).`, { kind }));
   }
   return findings;
 }
@@ -184,7 +184,7 @@ function kindPatternFindings(kind: string, { kindPatterns, patterns, platform, t
   for (const pattern of kindPatterns[kind] ?? []) {
     if (!patterns.has(pattern)) findings.push(found(KIND_DECLARATION, 'hfs.json', `the kind \`${kind}\` needs the pattern \`${pattern}\`, which hfs.json sides.be.patterns does not declare.`, { kind, pattern }));
     for (const capability of platform.get(pattern) ?? []) {
-      if (!tracked.has(`be/src/modules/platform/${capability}/index.ts`)) findings.push(found(KIND_DECLARATION, `be/src/modules/platform/${capability}/`, `the kind \`${kind}\` needs the platform capability \`${capability}\` (pattern ${pattern}), which is not tracked at be/src/modules/platform/${capability}/; \`starci app add\` generates it with the first member of the kind.`, { kind, pattern, capability }));
+      if (!tracked.has(`be/src/modules/platform/${capability}/index.ts`)) findings.push(found(KIND_DECLARATION, `be/src/modules/platform/${capability}/`, `the kind \`${kind}\` needs the platform capability \`${capability}\` (pattern ${pattern}), which is not tracked at be/src/modules/platform/${capability}/; it is laid down with the first member of the kind.`, { kind, pattern, capability }));
     }
   }
   return findings;
@@ -194,7 +194,7 @@ function declaredKindFindings({ declared, present, kindPatterns, patterns, platf
   const findings = [];
   for (const kind of [...declared].sort(byCodeUnit)) {
     if (present.has(kind)) findings.push(...kindPatternFindings(kind, { kindPatterns, patterns, platform, tracked }));
-    else findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds declares \`${kind}\` but no feature of that kind exists; a kind is declared only when it is used, so remove it or add its first member with \`starci app add\`.`, { kind }));
+    else findings.push(found(KIND_DECLARATION, 'hfs.json', `hfs.json sides.be.kinds declares \`${kind}\` but no feature of that kind exists; a kind is declared only when it is used, so remove it or add its first member.`, { kind }));
   }
   return findings;
 }

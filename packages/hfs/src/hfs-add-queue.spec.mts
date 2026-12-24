@@ -14,6 +14,7 @@ import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { addKind } from '../scaffold/add.mjs';
+import { addNounSides } from '../runtime/scripts/hfs/side-gate.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
 import { YamlBlockEdit } from '../scaffold/yaml-block-edit.mjs';
 
@@ -104,6 +105,26 @@ test('the adapter gate refuses only the adapted topics the package carries no te
   assert.throws(() => refuseUntemplatedAdapter({ topics, command: 'add saga', templated: ['jobs', 'queues'] }),
     (error: CodedError) => error instanceof AdapterRefusal && /no templates for saga;/.test(error.message));
   assert.doesNotThrow(() => refuseUntemplatedAdapter({ topics: topics.slice(0, 2), command: 'add job', templated: ['jobs', 'queues'] }));
+});
+
+/** The nouns a finding or a failure code tells an author to hand to `starci app add`. */
+const nounsNamedByFindings = (): string[] => {
+  const runtime = path.resolve(import.meta.dirname, '..', 'runtime');
+  const rules = path.join(runtime, 'scripts', 'hfs', 'rules');
+  const files = [path.join(runtime, 'modules', 'core', 'failure-codes.yaml'), ...fs.readdirSync(rules).filter((name) => name.endsWith('.mts')).map((name) => path.join(rules, name))];
+  return [...new Set(files.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/`?starci app add ([a-z]+)/g)].map((match) => match[1]!)))];
+};
+
+test('no finding sends an author to a noun `starci app add` refuses for want of templates', (t) => {
+  const root = liteApp(t);
+  const options = { service: 'DemoService=@modules/domain/demo', connection: 'core', event: 'demo-paid', from: 'demo', owner: 'demo', failed: 'demo-failed', done: 'demo-done' };
+  const refused = (noun: string): boolean => {
+    if (addNounSides(noun).length === 0) return true;
+    try { addKind({ repoRoot: root, noun, name: 'probe', options, now: () => SCAFFOLDED + 60_000 }); } catch (error) { return error instanceof AdapterRefusal; }
+    return false;
+  };
+  assert.equal(refused('realtime'), true, 'the probe sees a refused noun');
+  assert.deepEqual(nounsNamedByFindings().filter(refused), []);
 });
 
 test('a stack edit that does not reproduce the expected document refuses before writing', () => {

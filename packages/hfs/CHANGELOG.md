@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.81 - 2026-12-24
 
+- Fixed: `BE_SSE_DOOR_PLACEMENT` no longer advises `starci app add realtime`, which the command refuses, and `BE_KIND_DECLARATION` and `BE_KIND_EMPTY` say what to declare instead of naming the command. App follow-up: none.
 - Changed: `BE_SCHEMA_OWNER` sends a migration to `db/migrations/<connection>/<stamp>_<name>.sql`: a file in a `migrations/` folder of the back end and a class implementing `MigrationInterface` are refused wherever they sit, `persistence/migrations/` included. `BE_SOURCE_FORM` takes no migration name, and `BE_CONTEXT_COUPLING` reads no foreign key out of TypeScript: `DB_CROSS_SCHEMA_REFERENCE` judges it in the SQL. App follow-up: none, no app has a TypeORM migration.
 - Removed: the event-bus pattern templates (outbox, relay, Kafka transport). `starci app add webhook` writes the event bus of an app. App follow-up: none, no command wrote them.
 - Removed: R74 (`BE_MIGRATION_REVERSIBLE`) and the TypeORM migrations among the pattern templates: `be.persistence` forbids their folder. The inbox tables come from the SQL migration of `starci app add webhook`, the event bus is pgmq and has no outbox table, and the projection pattern carries its table as `db/migrations/<database>/<stamp>_create-<name>.sql`. App follow-up: none, no app has a TypeORM migration.
