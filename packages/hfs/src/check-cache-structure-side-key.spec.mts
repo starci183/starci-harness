@@ -1,5 +1,5 @@
 // The whole-program steps of the structure pass (the architecture machine and the unused-symbol analysis of a side) are reused by the side key, which covers the untracked program
-// inputs of the side (generated code the tsconfig includes): contexts/project/check-cache.md "Which step reuses what". Each test runs the real pass over a small two-sided app in a temp git
+// inputs of the side (generated code the tsconfig includes): contexts/lane/cache/what-is-reused.yaml. Each test runs the real pass over a small two-sided app in a temp git
 // repository, with the machine and the contract emit as doubles that count their runs; the fe side includes a git-ignored generated file, the case that never reused its steps.
 import test from 'node:test';
 import assert from 'node:assert/strict';

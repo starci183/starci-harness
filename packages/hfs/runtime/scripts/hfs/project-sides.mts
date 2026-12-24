@@ -1,4 +1,4 @@
-// project-sides.mts - the sides a project declares (contexts/project/README.md PROJECT-1): hfs.json `sides` holds any non-empty subset
+// project-sides.mts - the sides a project declares (contexts/project/shape/project.yaml): hfs.json `sides` holds any non-empty subset
 // of `be` (the back end, be/), `fe` (the front end, fe/) and `packages` (the root workspace packages, packages/, declared `packages: {}`).
 // Each side is the folder of its name; a side's checks run only when it is declared, and a rule that joins two sides only when both are.
 // `sides.nivoos` (nivoos-side.mts) is a declaration over the packages folder, not a fourth folder: a project that declares nivoos packages has the packages side.

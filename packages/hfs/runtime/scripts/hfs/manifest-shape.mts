@@ -283,7 +283,7 @@ export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !
 const strList = (v: Parsed) => stringList(v);
 
 const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'since', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'templateNa', 'exemplifiedBy', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'renders', 'managedWhenSides', 'managedWhen'];
-/** The roles a file slot may play that a rule reads (`role`): the entity registry of persistence.md BE-PERSISTENCE-3 (architecture/entity-registry.mts). */
+/** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/be/persistence/entity.yaml (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
 /** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
 const RUNTIME_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'minInstances', 'requires', 'allows', 'forbids', 'budget', 'rules', 'goesTo', 'why', 'since', 'generatedBy', 'parent', 'coverage'];

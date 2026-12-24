@@ -1,5 +1,5 @@
 // check-untracked.spec.mts - `starci app check` judges the index (trackedFiles), the tree a commit carries; untrackedFiles names the files git
-// neither tracks nor ignores, which the run counts as not judged (contexts/project/check-cache.md "The command surface").
+// neither tracks nor ignores, which the run counts as not judged (contexts/lane/app-check/run.yaml).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// gallery-explain.mts - the reader of a gallery page's explanation (R395, contexts/project/gallery.md PROJECT-GALLERY-2): `gallery/pages/<area>/<page>/explain.md` has a
+// gallery-explain.mts - the reader of a gallery page's explanation (R395, contexts/media/gallery/explain-regions.yaml): `gallery/pages/<area>/<page>/explain.md` has a
 // front matter (`title`, `route`, `area`) and one `## <region name>` per visible region of the page, each with the lines `Vì sao:`, `Luật:` and `Grammar:`.
 // Pure functions; nothing here touches the disk. The managed gallery app reads the same file with `templates/app/gallery/gallery/src/explain.js`, which holds this logic
 // in plain JavaScript (the browser cannot import this module); `src/app-gallery.spec.mts` runs both over the same texts and requires equal answers.

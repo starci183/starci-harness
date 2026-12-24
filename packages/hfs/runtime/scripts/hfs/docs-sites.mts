@@ -1,4 +1,4 @@
-// docs-sites.mts - the developer documentation sites an app declares (contexts/project/docs.md PROJECT-DOCS-1..6, R452): hfs.json `docs` holds
+// docs-sites.mts - the developer documentation sites an app declares (contexts/project/docs/sites.yaml and its neighbours, R452): hfs.json `docs` holds
 //   "docs": { "sites": [ { "name": "<site>", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" } ] }
 // one entry per site at `docs/<site>/` of the app root (slot app.docs-site, declaredBy docs; its build output is slot app.docs-site-build). A site
 // is its own npm project, outside the root workspaces, built with one of two stacks, and carries the two locales, Vietnamese the default.

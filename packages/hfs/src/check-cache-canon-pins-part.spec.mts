@@ -1,4 +1,4 @@
-// `knowledge/hfs/canon-pins.yaml` is a part of its own in the fingerprint (check-cache.md "The fingerprint"): a package's source digest covers every tracked file, so a
+// `knowledge/hfs/canon-pins.yaml` is a part of its own in the fingerprint (contexts/lane/cache/invalidated-by.yaml): a package's source digest covers every tracked file, so a
 // Grammar-only release that moved the pins used to make the `hfs` part differ and re-run every hfs-run family (NIVO's full gate after such a bump logged `hfs structure
 // reused 0 checked 12868`, 8m25s). The packed manifest now carries the digest in parts (`starciSourceParts`: `core` and `canon-pins`); the `hfs` part is the core, the pins a part
 // no family's records read, because the pin rules (canon-pins.mts, pin-findings.mts, the pipeline rule's hfs pin) judge them every run and nothing cached derives from them.

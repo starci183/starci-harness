@@ -1,5 +1,5 @@
-// secret-standard.mts - the app secrets standard (contexts/project/stacks.md
-// PROJECT-STACKS-5) judged and repaired: `audit` names every deviation, `split` divides a member into one member per provider or per the
+// secret-standard.mts - the app secrets standard (contexts/project/secrets/sealed-form.yaml)
+// judged and repaired: `audit` names every deviation, `split` divides a member into one member per provider or per the
 // owner's --group, each sealed to its environment's recipients (or merged into an existing member); one target for every key moves the whole member. A member every key of which the stack declares in it is a deliberate group, not a mix. The dry run
 // reads only envelope key names and recipients; an executed move decrypts in memory through the sops seam and seals again,
 // never writing plaintext to disk or printing a value.

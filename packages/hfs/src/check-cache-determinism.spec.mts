@@ -1,4 +1,4 @@
-// The committed check cache is a function of the commit (contexts/project/check-cache.md "Two checkouts, one cache"): two checkouts of one commit write
+// The committed check cache is a function of the commit (contexts/lane/cache/machine-local.yaml): two checkouts of one commit write
 // byte-identical records into .starcistacks/cache whatever each built or fetched. One checkout is clean; the other has what a framework build leaves (a
 // git-ignored environment declaration that imports the build folder's route types, the types themselves, one of them ill-typed) and remote refs that
 // moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc, the db family and a project

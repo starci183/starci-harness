@@ -1,4 +1,4 @@
-// codex.mts - one picture from the Codex CLI of this machine (contexts/project/brand.md PROJECT-BRAND-6). The person's own Codex sign-in draws it: this module reads no key and no sign-in file, hands the
+// codex.mts - one picture from the Codex CLI of this machine (contexts/media/brand/one-road.yaml). The person's own Codex sign-in draws it: this module reads no key and no sign-in file, hands the
 // child no API key, and has no second road when Codex is missing or gives nothing. Codex keeps what it draws under `<codex home>/generated_images/<session id>/`; only that one session's folder is opened.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -8,7 +8,7 @@
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_MISSING
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_STALE
 // proves: HFS_APP_GALLERY_DESIGN_SHOT_STALE
-// R395, the design pass drawn before code (rules/gallery-design.mts; contexts/project/gallery.md PROJECT-GALLERY-6): .starcistacks/canvas/design.json records each screen's design status
+// R395, the design pass drawn before code (rules/gallery-design.mts; contexts/media/canvas/manifest.yaml): .starcistacks/canvas/design.json records each screen's design status
 // (drafted, approved, built, matches); a built page has its screen and the sha256 of its 1440 and 390 shots, recorded after the approval and equal to the shots in the work tree
 // wherever they exist; a screen needs no owner approval to be built. The manifest's shape is an error; the rest are `local` (report-only in `--env local`).
 import { test } from 'node:test';

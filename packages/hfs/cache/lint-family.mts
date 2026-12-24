@@ -1,4 +1,4 @@
-// lint-family.mts - the `lint` family of the app check cache (contexts/project/check-cache.md, ESLint and stylelint): the per-file results of ESLint
+// lint-family.mts - the `lint` family of the app check cache (contexts/lane/cache/edit-reach.yaml): the per-file results of ESLint
 // and stylelint, judged again only for what a change can have altered, on the records of `.starcistacks/cache/lint/<side>/`.
 //
 // ESLint's own `--cache` is not used. A file's result is reused when the side key is unchanged, or when the file is outside the dirty set:

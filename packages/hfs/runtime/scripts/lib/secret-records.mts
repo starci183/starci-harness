@@ -1,5 +1,5 @@
-// secret-records.mts - the contract of the secrets family's records in the committed check cache (contexts/project/check-cache.md, "The secrets
-// records"). The cache is committed, so what the secrets family writes may never be secret material: a record holds codes, paths, positions
+// secret-records.mts - the contract of the secrets family's records in the committed check cache (contexts/lane/cache/secrets-in-records.yaml).
+// The cache is committed, so what the secrets family writes may never be secret material: a record holds codes, paths, positions
 // and hashes. The finding's rule is one of the family's codes, its message is the sha256 prefix of the message the run printed (the identity
 // the new / known / fixed comparison needs), and the record carries no `data`. The cache writer (hfs cache/secret-records.mts) projects its
 // records to this form; the secret judgement of R06 (scripts/hfs/rules/secrets.mts, shared by `starci app check` and the commit hook) judges a

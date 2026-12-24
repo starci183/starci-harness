@@ -1,5 +1,5 @@
 // The whole-program analyses of the structure step (cache/side-analysis.mts): each runs in a node child of its own that the runner is handed as a `tsc`, and what the
-// child answers is what the analysis answers in process. contexts/project/check-cache.md "What runs in a child".
+// child answers is what the analysis answers in process. contexts/lane/app-check/run.yaml.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

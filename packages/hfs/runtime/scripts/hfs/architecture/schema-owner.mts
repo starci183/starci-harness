@@ -63,7 +63,7 @@ interface FoundView {
  * its views, built by generated migrations and reached through the engine's own schemas) need no entity per table, but belong to
  * the declared capability alone: an `@Entity` of any other capability that maps one of them is refused.
  *
- * An app (persistence.md BE-PERSISTENCE-3) has entities and no be migration: the
+ * An app (contexts/code/be/persistence/entity.yaml) has entities and no be migration: the
  * capability's `persistence/entities/index.ts` declares `<c>Entities`, its `index.ts` exports that one persistence name, and
  * `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of the database it belongs to (`CORE_ENTITIES` for the
  * database `core` of hfs.json `databases`), the list the app composition registers on that connection.

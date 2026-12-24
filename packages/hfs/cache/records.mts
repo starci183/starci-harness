@@ -103,8 +103,7 @@ const spellings = (root: string): string[] => [...new Set([root, root.split('\\'
 
 /**
  * A tool's result made portable for a committed record: every path under `root` it names (a resolved module, a loaded file, the folder it judged)
- * starts with APP_ROOT_TOKEN and uses forward slashes, so one commit writes the same bytes in every checkout and on CI (check-cache.md "Layout and
- * format": no absolute paths). `hostData` turns it back into this checkout's paths when the record is served.
+ * starts with APP_ROOT_TOKEN and uses forward slashes, so one commit writes the same bytes in every checkout and on CI (contexts/lane/cache/machine-local.yaml: no absolute paths). `hostData` turns it back into this checkout's paths when the record is served.
  */
 export function portableData(value: JsonValue, root: string): JsonValue {
   const forms = spellings(root);

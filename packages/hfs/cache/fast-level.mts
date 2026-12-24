@@ -1,4 +1,4 @@
-// fast-level.mts - `starci app check --level dev`, the FAST level of the two-level gate (contexts/project/cicd.md "Gate levels"). The levels split by COST
+// fast-level.mts - `starci app check --level dev`, the FAST level of the two-level gate (contexts/lane/check/levels.yaml). The levels split by COST
 // (gate-cost.mts): every static gate (the hfs rules, the plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, Prettier, the
 // database rules, the ui-audit list; file reads that settle in seconds against the committed cache) runs here as it runs at the main cut, and of the heavy ones
 // only what breaks dev for everyone at once: the type check (the packages it reads built and the app's codegen first, as the types family does) and the lane's own

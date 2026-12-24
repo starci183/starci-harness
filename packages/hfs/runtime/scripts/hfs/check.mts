@@ -265,7 +265,7 @@ interface ContentRuleInput {
 
 /**
  * The rules whose findings for a file depend on that file alone (and the files `deps` names), so the result cache keeps them per file by content hash
- * (contexts/project/check-cache.md "Which step reuses what"): the plaintext secrets (R06 and the custody L17), the bypass markers (R303).
+ * (contexts/lane/cache/what-is-reused.yaml): the plaintext secrets (R06 and the custody L17), the bypass markers (R303).
  * Each rule's findings carry the path of the file they judge; `check-cache-structure-rules.spec.mts` proves that and the declared `deps` under a file-system recorder.
  */
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {

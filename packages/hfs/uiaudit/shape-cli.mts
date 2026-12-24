@@ -1,5 +1,5 @@
 // shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
-// (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
+// (contexts/media/shape/review-commands.yaml, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
 // a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record in an older schema is written again by hand (PROJECT-GALLERY-12).
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
 import fs from 'node:fs';

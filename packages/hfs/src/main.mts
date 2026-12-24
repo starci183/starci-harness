@@ -14,7 +14,7 @@
 //                                            front-end and back-end source rules), each violation a finding with its why.
 //                                            ESLint executes once per side through the installed managed config; the FE config composes
 //                                            the universal canon and the explicitly selected Grammar-family canon.
-//                                            The results are committed in .starcistacks/cache/ (cache/, contexts/project/check-cache.md): a run with no selector
+//                                            The results are committed in .starcistacks/cache/ (cache/, contexts/lane/cache/what.yaml): a run with no selector
 //                                            runs every family diff-only against the cache (reusing every valid record and recomputing what a change or a moved pin
 //                                            invalidated), the CI-parity families (build, audit) and CI's coverage step, writes what it judged back, and reports a
 //                                            tree whose committed cache that run changed or that holds uncommitted cache files (HFS_CHECK_CACHE_UNWARMED: info, an error only in the pre-push hook's run, STARCI_PUSH_GATE=1), a host
@@ -39,7 +39,7 @@
 //                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
-//                                            .starcistacks/application-stacks.yaml; contexts/project/lint.md PROJECT-LINT-2): a gate the profile reports runs and records,
+//                                            .starcistacks/application-stacks.yaml; contexts/lane/lint/branch-profile.yaml): a gate the profile reports runs and records,
 //                                            its findings marked `report` and outside the verdict; an off gate does not run; each prints one notice. Where lint
 //                                            reports, the lint ratchet (lint/ratchet.mts) refuses the commits since the base that add lint findings to a file they touch.
 //                                            --profile prints the profile (with one --gate, only that gate's mode: the word the pre-commit hook reads);
@@ -66,7 +66,7 @@
 //   starci app add spec <file>.service.ts [--cwd <dir>]  the spec skeleton of an existing service, read from its constructor with the repository's TypeScript
 //                                            (service, spec and image take only what is written here: an option another noun takes is refused, as --inject is on every other noun)
 //   starci app desktop init | doctor | build [--target <os>] [--debug] [--bundles <list>] | dev | keygen --out <file>   the desktop app of a project that declares sides.desktop (desktop/cli.mts,
-//                                            contexts/project/desktop.md): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
+//                                            contexts/project/desktop/declare.yaml): a Tauri shell around the deployed web app; init declares and renders it, build runs on a machine with Rust, CI builds every system.
 //   starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json]   the local test world (the installed @starci/test-world cli), on request
 //   starci app stack <action> --env <env> [--execute]
 //                                            the Swarm deploy tooling of stack/ (dry run unless --execute; never prints a secret value; see docs/application-stacks.md).
@@ -1187,8 +1187,8 @@ async function scaffoldMain(opts: Opts, { cwd, harness, presets, lock, settleBra
   out(`${base.line}\n`);
   const branches = (settleBranches ?? settleScaffoldBranches)(created, name);
   out(branches.branch === 'dev'
-    ? 'git: the app is the first commit of main and dev is checked out at it; work on dev (and branches cut from it), main moves only by a release, and the first push sends both: git push -u origin main dev (contexts/project/branches.md PROJECT-BRANCH-1)\n'
-    : `git: ${branches.committed ? 'the app is the first commit of main, but dev is not checked out' : 'every file is staged on unborn main, not committed'} (${branches.detail}); ${branches.committed ? '' : 'commit it, then '}run git switch --create dev and work there (contexts/project/branches.md PROJECT-BRANCH-1)\n`);
+    ? 'git: the app is the first commit of main and dev is checked out at it; work on dev (and branches cut from it), main moves only by a release, and the first push sends both: git push -u origin main dev (contexts/lane/branch/app-branches.yaml)\n'
+    : `git: ${branches.committed ? 'the app is the first commit of main, but dev is not checked out' : 'every file is staged on unborn main, not committed'} (${branches.detail}); ${branches.committed ? '' : 'commit it, then '}run git switch --create dev and work there (contexts/lane/branch/app-branches.yaml)\n`);
   out('next: npm ci (the lockfile, then the git hooks through npm run prepare; after npm ci --ignore-scripts run npm run prepare), then npx starci app check (npm run lint is its lint gate alone)\n');
   return 0;
 }

@@ -1,5 +1,5 @@
 // ci-runner.mts - where the jobs of the managed workflows run: the `runs-on` value the managed templates render from `ci.runner` of
-// .starcistacks/application-stacks.yaml (contexts/project/cicd.md "The runner"). Absent, the render is the GitHub-hosted image, as before.
+// .starcistacks/application-stacks.yaml (contexts/release/runner/choose.yaml). Absent, the render is the GitHub-hosted image, as before.
 
 // reason: the stack declaration is YAML parsed from disk; each field is read where the runner needs it
 type Declaration = any;

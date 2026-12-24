@@ -1,4 +1,4 @@
-// The cached results of the hfs-run and CI-parity families are keyed on what their tool read (check-cache.md, "Which step reuses what"): the boot proof on the
+// The cached results of the hfs-run and CI-parity families are keyed on what their tool read (contexts/lane/cache/what-is-reused.yaml): the boot proof on the
 // back-end side and the packages its workers loaded; a CI build step on its command, the files it builds and the lockfile installs its manifests resolve; the
 // database step on the migration chain, the entity list's closure and the hfs that judges. Each keeps its verdict while that holds and runs again when it moves.
 import type { CommandRun } from '../cache/steps.mjs';

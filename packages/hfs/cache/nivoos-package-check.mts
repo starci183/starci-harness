@@ -1,4 +1,4 @@
-// nivoos-package-check.mts - the nivoos package check of `starci app check` (R436, contexts/project/business-repo.md PROJECT-BUSINESS-1): for each package
+// nivoos-package-check.mts - the nivoos package check of `starci app check` (R436, contexts/project/business-repo/declare.yaml): for each package
 // hfs.json `sides.nivoos.packages` declares, `nivoos package check <entry> --out <out>` run from the package folder with this Node, through the heavy governor
 // (a `build` child of the step's parity port). The nivoos CLI type-checks the entry under the package's own tsconfig, loads it, builds the seed document in memory and
 // fails when the committed seed document or secrets template differs from that fresh build. It runs inside the `checks` step, beside the project checks

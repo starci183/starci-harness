@@ -1,4 +1,4 @@
-// ci-runner.spec.mts - where the managed workflows run (contexts/project/cicd.md "The runner"): `ci.runner` of application-stacks.yaml renders every
+// ci-runner.spec.mts - where the managed workflows run (contexts/release/runner/choose.yaml): `ci.runner` of application-stacks.yaml renders every
 // runs-on of ci.yml, images.yml, stack-deploy.yml and cache-verify.yml. Absent (or `use: github`) the render is the text the templates always held; `self-hosted`
 // asks the app's own runner by labels; `variable` lets the repository variable STARCI_CI_RUNNER decide at each run; a pull_request run stays on the hosted image.
 import test from 'node:test';

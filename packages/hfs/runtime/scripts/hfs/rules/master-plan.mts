@@ -1,5 +1,5 @@
 // master-plan.mts - R449: the Master Plan of a project, `.starcistacks/master-plan.yaml` (schema `starci/master-plan`,
-// contexts/project/work.md PROJECT-MASTER-PLAN-1). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
+// contexts/project/plan/what-it-holds.yaml). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);

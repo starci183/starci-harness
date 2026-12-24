@@ -1,4 +1,4 @@
-// picture-frame.mts - what `starci app draw` does to a picture after Codex drew it (contexts/project/brand.md PROJECT-BRAND-6). Words do not give a drawing model a margin: asked for 10 %, it leaves
+// picture-frame.mts - what `starci app draw` does to a picture after Codex drew it (contexts/media/brand/margin.yaml). Words do not give a drawing model a margin: asked for 10 %, it leaves
 // 0 to 3 %. So the margin of the brand sheet is measured in the pixels: a subject that stands too close to an edge is cut out, made to fit and set in the middle, on the picture's own ground. A copy
 // in WebP under the size limit of a static follows. The image library is the app's own `sharp` (Next brings it); hfs ships none.
 import { createRequire } from 'node:module';

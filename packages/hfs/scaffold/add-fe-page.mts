@@ -4,14 +4,14 @@
 //   starci app add page settings/billing --blocks item-list-block
 //   starci app add page settings --tabs profile,billing   header.tabs: Profile at /settings, Billing at /settings/billing
 //
-// The route files only adapt (contexts/code/fe function.md FE-FUNCTION-5, architecture.md FE-ARCHITECTURE-1, boundaries.md
-// FE-BOUNDARY-1). The page owner `features/pages/<Name>Page` is a server component that resolves its copy and draws one Grammar
+// The route files only adapt (contexts/code/fe/function/route-metadata.yaml, contexts/code/fe/architecture/route-owner.yaml,
+// contexts/code/fe/boundaries/boundary-files.yaml). The page owner `features/pages/<Name>Page` is a server component that resolves its copy and draws one Grammar
 // `Page` (R325) whose header carries the trail and the heading (page commands and page tabs go to the header, R324), and whose body
 // composes the `--blocks` (blocks of components/blocks that already exist), or the page's empty sentence when none is named. With
-// `--tabs`, the header carries the page tabs as link tabs (contexts/ui/components tabs.md `level:page`): the first tab is the route
+// `--tabs`, the header carries the page tabs as link tabs (contexts/ui/use/tabs/tabs.choose.level.yaml `page`): the first tab is the route
 // itself and every other one its sub-route `<route>/<tab>`, which the author adds as its own page; Grammar selects the tab of the
 // current path, so the server owner passes no state and no handler. The
-// owner also exports the route's loading view, the same page drawn with `isLoading` (contexts/ui composition.md STATE-8), and
+// owner also exports the route's loading view, the same page drawn with `isLoading` (contexts/ui/state/loading-and-failed.yaml), and
 // `<Name>ErrorPage` keeps the page and puts one negative Alert where the first region would be. The bodies are
 // templates/fe/units/page/; the stories pair the page with its loading view for the DNA gate.
 import fs from 'node:fs';

@@ -1,6 +1,6 @@
 // scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
 // specs included, and the store adapters of integrations/seed (the data standard, R426) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
-// the first `starci app add table` writes (persistence.md BE-PERSISTENCE-3).
+// the first `starci app add table` writes (contexts/code/be/persistence/entity.yaml).
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
 // and cannot fix. The starter is scaffolded into a temp folder and every file under its src/modules/platform is linted, typed, with the
 // starci-be rules of @starci/eslint-canon-be (the sibling package's built entry, typed by its declarations: the factory the rendered

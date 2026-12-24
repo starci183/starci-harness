@@ -1,4 +1,4 @@
-// databases.mts - R454: the databases an app declares by name (hfs.json `databases`, databases.mts, contexts/code/be/persistence.md BE-PERSISTENCE-27) agree
+// databases.mts - R454: the databases an app declares by name (hfs.json `databases`, databases.mts, contexts/code/be/database/names.yaml) agree
 // with its tree and its environments, each way:
 //   DB_DATABASES_MISSING      the project declares a be side and keeps a database (it tracks db/ or hfs.json declares `db`), but hfs.json has no `databases`;
 //                             there is no default database: the app names each one;
@@ -28,7 +28,7 @@ export const DB_ENV_KEY_MISSING = 'DB_ENV_KEY_MISSING';
 export const DB_ENV_KEY_UNDOCUMENTED = 'DB_ENV_KEY_UNDOCUMENTED';
 export const DB_LEGACY_PRIMARY = 'DB_LEGACY_PRIMARY';
 
-const RULE = 'contexts/code/be/persistence.md BE-PERSISTENCE-27';
+const RULE = 'contexts/code/be/database/names.yaml';
 const STACKS = '.starcistacks/application-stacks.yaml';
 /** The KEYS.md roster of a unit, `.starcistacks/<env>/<stack>/runtime/env/KEYS.md`, capturing the unit id. */
 const ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');

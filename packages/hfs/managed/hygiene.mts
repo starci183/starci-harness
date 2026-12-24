@@ -156,7 +156,7 @@ const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], p
 
 /**
  * The per-file rules of `app check` (check.mts perFileRules: a file's findings depend on that file alone) and the judgement of the staged level that runs each
- * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/project/cicd.md "Gate levels"), and
+ * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/lane/check/levels.yaml), and
  * `check-fast-level.spec.mts` asserts that every member of perFileRules is listed here.
  */
 export const STAGED_FILE_RULES: Readonly<Record<string, string>> = Object.freeze({

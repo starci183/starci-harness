@@ -1,4 +1,4 @@
-// import-graph.mts - the resolved local import graph of one lint side, and the dirty set a change in it implies (check-cache.md, ESLint, kind 1).
+// import-graph.mts - the resolved local import graph of one lint side, and the dirty set a change in it implies (contexts/lane/cache/edit-reach.yaml).
 //
 // A type-aware rule's result on a file depends on the files whose types it reads, so ESLint's own per-file cache cannot be trusted. The cache records
 // for every file of a side its content hash and the local files it imports (TypeScript `preProcessFile` and `resolveModuleName` under the side's

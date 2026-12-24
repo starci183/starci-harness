@@ -1,4 +1,4 @@
-// font-load.mts - R464 FE_FONT_LOAD: the typeface of a web app is loaded by `next/font` from the app's own origin (contexts/project/brand.md PROJECT-BRAND-5).
+// font-load.mts - R464 FE_FONT_LOAD: the typeface of a web app is loaded by `next/font` from the app's own origin (contexts/media/brand/typeface-module.yaml).
 // Three faults that are certain from the source alone, each an error in every environment (never localOnly):
 //   - a Google Fonts URL (`//fonts.googleapis.com`, `//fonts.gstatic.com`) in a string, JSX, stylesheet, HTML or SVG file, or either host in a policy: the page
 //     would fetch its face from another origin. A comment is not judged.
@@ -14,7 +14,7 @@ import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Repo, Ts } from './rule-types.mjs';
 
 export const FE_FONT_LOAD = 'FE_FONT_LOAD';
-const RULE = '(R464, contexts/project/brand.md PROJECT-BRAND-5)';
+const RULE = '(R464, contexts/media/brand/typeface-module.yaml)';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = /\.(?:[cm]?[jt]sx?)$/u;
 const DECLARATION = /\.d\.[cm]?ts$/u;

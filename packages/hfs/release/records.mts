@@ -56,7 +56,7 @@ export function greenRow(dir: string, head: string, name: string, command: strin
   return row && row.log && fileSha256(row.log) === row.logSha256 ? row : null;
 }
 
-/** The trailer keys an urgent release writes into its tag annotation (WP3 of contexts/project/cicd.md): the tag's CI run reads them to back-fill the record. */
+/** The trailer keys an urgent release writes into its tag annotation (WP3 of contexts/release/deploy/urgent-after.yaml): the tag's CI run reads them to back-fill the record. */
 export const URGENT_TRAILER = 'Starci-Urgent';
 export const URGENT_REASON_TRAILER = 'Starci-Urgent-Reason';
 

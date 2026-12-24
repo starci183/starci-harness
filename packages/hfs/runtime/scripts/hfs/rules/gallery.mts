@@ -1,4 +1,4 @@
-// gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/project/gallery.md PROJECT-GALLERY-1, PROJECT-GALLERY-2). The files are managed
+// gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, PROJECT-GALLERY-2). The files are managed
 // (the managed templates render them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
 //   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app check` and apply what it shows;
 // and the explanation every page carries (`<pages>/<area>/<screen>/explain.md`, read from the work tree because the shots are never tracked):

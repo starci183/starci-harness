@@ -1,6 +1,6 @@
 // cli.mts - `starci app audit [--omit-dev] [--level <info|low|moderate|high|critical>] [--from <report.json>] [--cwd <dir>]`: the production dependency
 // audit of the managed CI (the fast job's `production dependency audit` step) and of the pre-push CI parity (which runs that same step's command), judged
-// against the app's time-boxed exceptions (.starcistacks/security/audit-exceptions.yaml, contexts/project/lint.md PROJECT-LINT-5).
+// against the app's time-boxed exceptions (.starcistacks/security/audit-exceptions.yaml, contexts/lane/lint/audit-exception.yaml).
 // It runs `npm audit [--omit=dev] --json` itself (npm exits non-zero on a vulnerability; the report on stdout is what is judged, and a run that printed no
 // report fails AUDIT_REPORT_UNREADABLE), then audit/judge.mts judges the report with package-lock.json and the exceptions file. `--from` judges a saved
 // report instead of running npm (a spec, a proof). Exit 0 passed (active exceptions are still printed: AUDIT_EXCEPTION_ACTIVE), 1 a finding failed, 2 bad usage.

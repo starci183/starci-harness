@@ -1,4 +1,4 @@
-// data-stores.mts - R426: every store that must be kept has an adapter (contexts/project/data.md PROJECT-STACKS-14), over the `data:` member
+// data-stores.mts - R426: every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml), over the `data:` member
 // of .starcistacks/application-stacks.yaml:
 //   DATA_STORE_INVALID  the one code of R426; its message names which of these it is:
 //     - a stateful component or declared backing (the one definition of stateful-components.mts, shared with R267) is the

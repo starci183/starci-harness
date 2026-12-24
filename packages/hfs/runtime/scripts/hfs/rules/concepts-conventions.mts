@@ -1,4 +1,4 @@
-// concepts-conventions.mts - the presence of an app's concepts (contexts/project/work.md PROJECT-WORK-7), read from the tracked tree and the
+// concepts-conventions.mts - the presence of an app's concepts (contexts/project/concept/what-it-holds.yaml), read from the tracked tree and the
 // catalog `.starcistacks/concepts/README.md` only, never a concept's content, which is held by review:
 //   HFS_CONCEPT_CONVENTIONS_MISSING (R433)  every app keeps a `conventions` concept: `.starcistacks/concepts/conventions.md` is tracked and the
 //                                            catalog has a row that links it (the app's own naming, data model and code conventions, read before

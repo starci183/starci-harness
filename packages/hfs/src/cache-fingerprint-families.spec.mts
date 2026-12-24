@@ -1,4 +1,4 @@
-// The fingerprint of the app check cache is judged per family (check-cache.md, "The fingerprint"): a part invalidates only the families that read it, the
+// The fingerprint of the app check cache is judged per family (contexts/lane/cache/invalidated-by.yaml): a part invalidates only the families that read it, the
 // lockfile counts per tool family by the toolchain it resolves and is no part of any other, and a library bump reaches ESLint only through the files that import
 // the library (the records that loaded it carry it themselves: package-closure.mts).
 import { test } from 'node:test';

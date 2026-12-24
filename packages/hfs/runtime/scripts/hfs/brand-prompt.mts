@@ -1,4 +1,4 @@
-// brand-prompt.mts - a picture's prompt from its two sheets (contexts/project/brand.md PROJECT-BRAND-2): a base of the brand folder, then one shot. The base is `{ version, text }`, a block written
+// brand-prompt.mts - a picture's prompt from its two sheets (contexts/media/brand/base-fields.yaml): a base of the brand folder, then one shot. The base is `{ version, text }`, a block written
 // by hand, or `{ version, medium, line, colour, ... }`, the art direction field by field, rendered here to its block in one fixed order. R437 (rules/brand.mts) and `starci app draw`
 // (emit/brand-draw.mts) read this one module, so the prompt a picture is drawn from and the prompt the check expects never differ. Pure: no disk, no process.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';

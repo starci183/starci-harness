@@ -67,7 +67,7 @@ export function checkSurfaceNesting(input: Pick<CheckInput, 'graph'> & { context
     if (found.has(key)) return;
     found.set(key, {
       ruleId: RULE, ...where, kind, crossFile: outer !== null && outer.file !== element.file,
-      message: `${message} (${chainOf(ancestors, stack)}). A card carries its own label and stands on the page or on a canvas pane; a table stands on the page; a grid stands in Page chrome="panes" (contexts/ui/components/card.md).`,
+      message: `${message} (${chainOf(ancestors, stack)}). A card carries its own label and stands on the page or on a canvas pane; a table stands on the page; a grid stands in Page chrome="panes" (contexts/ui/use/card/content.yaml).`,
     });
   };
 

@@ -52,7 +52,7 @@ export const declaredImageMaxParallel = (value: unknown): number => (typeof valu
 /**
  * The failures an image job retries, the one list: a network error, a builder connection that did not come up, a registry that answered 5xx or 429.
  * Each is an extended regular expression alternative that `grep -E` reads in the tail of the failed attempt's output; anything else (a compile or type error, a failing test, a
- * Dockerfile error) fails the step at once. Documented in contexts/project/cicd.md "Transient failures".
+ * Dockerfile error) fails the step at once. Documented in contexts/release/image/retry.yaml.
  */
 export const TRANSIENT_FAILURE_PATTERNS: readonly string[] = [
   // network
@@ -1039,7 +1039,7 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
 export const preflightUnits = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => isK3s(environment) && environment.approval !== 'reviewers' && (environment.auto || (environment.actors ?? []).length > 0));
 
 /**
- * The preflight of ci.yml (contexts/project/production.md "Deploy targets"): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
+ * The preflight of ci.yml (contexts/release/target/preflight.yaml): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
  * tag run only, and the images job waits for every one of them, so a cluster that cannot take the release (a chart that does not render, a Secret or key missing, a
  * probe that fails, a server tool missing) fails the run with a named reason before anything is built. On any other run the preflight jobs are skipped and the
  * images job runs as before; without a k3s unit nothing changes. A unit the plan found pending its cutover (cutoverVariables) is not preflighted either:
@@ -1080,7 +1080,7 @@ function ciPreflightVariables(environments: readonly DeployEnvironment[]): Recor
 const notPending = (unit: string): string => `!contains(needs.plan.outputs.cutover, '"${unit}":')`;
 
 /**
- * The cutovers of ci.yml (contexts/project/stacks.md PROJECT-STACKS-20): on a release tag the plan job asks `starci app stack cutover` which units wait for
+ * The cutovers of ci.yml (contexts/project/cutover/cutover-release.yaml): on a release tag the plan job asks `starci app stack cutover` which units wait for
  * their cutover, and no job of the run contacts one of them. The question is asked at run time because its answer changes without a sync: a declaration
  * expires, and the runbook removes it. So the steps are rendered for every app whose release reaches a unit, whatever it declares at the sync. An expired or
  * unsound declaration fails the plan, so no job that reaches a server, builds an image or reads a secret starts. Empty when a release reaches no unit:

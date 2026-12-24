@@ -1,4 +1,4 @@
-// Spec: `app check --env local|prod` and the source key of a harness package (check-cache.md "The fingerprint", "Trust", "The operating procedure").
+// Spec: `app check --env local|prod` and the source key of a harness package (contexts/lane/app-check/env.yaml, contexts/lane/cache/trust.yaml).
 //  - a harness or tool package is keyed by the source digest its manifest carries, so the local-registry build and the npm build of one source yield identical keys, a source change yields different ones,
 //    and a run on the local build leaves records that stay valid after `starci npm install-local --restore`, which CI trusts;
 //  - a local-registry install without a digest (an old build) has no portable fingerprint;

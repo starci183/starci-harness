@@ -1,4 +1,4 @@
-// The result cache of the structure pass (`--gate hfs`) and of the secrets family: contexts/project/check-cache.md "Which step reuses what". Every test runs the real pass
+// The result cache of the structure pass (`--gate hfs`) and of the secrets family: contexts/lane/cache/what-is-reused.yaml. Every test runs the real pass
 // (the content rules, the managed files, the unused-symbol analysis) over a small two-sided app in a temp git repository, with the architecture machine and the contract emit
 // as doubles that count their runs. The app has a git-ignored generated input the fe program includes, the case that never reused its whole-program steps.
 import test from 'node:test';

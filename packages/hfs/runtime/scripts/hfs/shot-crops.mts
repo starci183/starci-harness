@@ -1,4 +1,4 @@
-// shot-crops.mts - the full-resolution crops of a gallery shot that `starci audit run` writes beside it (contexts/project/gallery.md PROJECT-GALLERY-8): the FIRST VIEWPORT (what a
+// shot-crops.mts - the full-resolution crops of a gallery shot that `starci audit run` writes beside it (contexts/media/screen-record/run.yaml): the FIRST VIEWPORT (what a
 // visitor sees before scrolling) and the HEADER REGION of `1440.png` and `390.png`, each cut from the shot at its own pixel density, never scaled. An auditor that opens only a
 // full-page shot sees it shrunk to fit and misses a wrapped label or a 32px button; the crops are small enough to be read at 1:1. Pure Node (zlib), no image library.
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-// db-grants.mts - the grants between databases (slot app.db.grants, `db/grants/<name>.sql`, contexts/code/be/persistence.md BE-PERSISTENCE-28): what no migration
+// db-grants.mts - the grants between databases (slot app.db.grants, `db/grants/<name>.sql`, contexts/code/be/database/roles.yaml): what no migration
 // may write, because a migration names only the roles and the objects of its own database (R255, R459), and what the managed db/bootstrap.sql does not hold.
 // A file is a list of one-line statements in three forms, each `grant ... to` or `revoke ... from` one role, and nothing else:
 //   grant execute on function <schema>.<function> to <app role>;     a SECURITY DEFINER door of another declared database (every signature of that name)

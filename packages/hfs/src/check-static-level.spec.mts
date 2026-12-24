@@ -1,4 +1,4 @@
-// The level split by cost (cache/gate-cost.mts, contexts/project/cicd.md "Gate levels"): every static gate (a file read that settles in seconds against the
+// The level split by cost (cache/gate-cost.mts, contexts/lane/check/levels.yaml): every static gate (a file read that settles in seconds against the
 // committed cache) runs at every level, the fast level of a landing on dev, the pre-push hook and, for the rules a file alone decides, the staged level of the
 // commit; heavy gates run once at the main cut. The law: a release check that finds a finding of a static gate the fast level would not have run is a harness
 // defect. These specs hold it from the declarations, so a new family, step or per-file rule that is not placed is red here, and they prove that the fast level's

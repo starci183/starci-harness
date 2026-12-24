@@ -1,4 +1,4 @@
-// R395 coverage and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/project/gallery.md PROJECT-GALLERY-4):
+// R395 coverage and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/media/gallery/route-coverage.yaml):
 // every `page.tsx` route of the front end has a gallery screen whose explain.md `route` matches it (or a reasoned exclusion in gallery/routes.json), judged from the explain.md
 // files alone. The finding is `local`: report-only in `--env local`, errors in `--env prod`.
 import { test } from 'node:test';
