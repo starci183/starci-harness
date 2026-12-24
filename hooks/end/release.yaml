@@ -19,8 +19,9 @@ steps:
   - do: "CI cannot run the train of the harness: only then by hand. In a clean checkout of the tip of `dev`, `starci release promote` says what the train would do; with `--execute` it
       runs the whole check, commits the record and fast-forwards `main`; when it only brought `main` back into `dev`, run it again at the new tip. Wait until every run of the commit is
       green. `starci release publish` prints the plan: the owner says yes to those packages and versions, then with `--execute`. Last `starci release back-merge --execute`"
-  - do: "production is down and CI cannot be waited for: the owner runs `starci app stack deploy --env <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the
-      full gate on that commit, by the CI of its tag or `starci app check --release --backfill <tag>`"
+  - do: "production on Swarm is down and CI cannot be waited for (a k3s unit refuses `--urgent`: it goes back to its last good release, or waits for a new tag): the owner runs `starci
+      app stack deploy --env <env>/<stack> --urgent --reason \"<what is broken>\" --execute`. Afterwards the full gate on that commit, by the CI of its tag or `starci app check --release
+      --backfill <tag>`"
   - do: "a worktree you opened for a release by hand: `starci lane remove <worktree> --execute`, from outside it"
   - do: "report the table of `contexts/every-task/needs.yaml`, the commit, the tag, the links of the runs, the revision that runs, the answer of each address, and what is open. A run
       that has not ended is reported as pending"

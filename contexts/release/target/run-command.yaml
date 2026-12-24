@@ -1,5 +1,5 @@
 ask: "How does an app create its first account without anybody seeing the password?"
 answer: >-
   The app declares the command in `deploy.k3s.commands.<name>`. It runs there with a password made on the server, which comes back encrypted to the
-  declared age recipients. Only the declared arguments come from the caller.
+  declared age recipients. Only the declared arguments come from the caller; who that is says `release/target/k3s-who-deploys`.
 held: [STACK_RUN_COMMAND_UNDECLARED, STACK_RUN_COMMAND_ARG, "`packages/hfs/stack/run-command.mts`"]

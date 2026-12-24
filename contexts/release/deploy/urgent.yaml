@@ -1,5 +1,5 @@
 ask: "How is production mended when CI cannot be waited for?"
 answer: >-
-  By the owner, from their machine, with the reason written down. The types and the build run, the commit is tagged, its images are built there and
+  A Swarm unit by the owner, from their machine, with the reason written down; a k3s unit refuses it (`STACK_K3S_UNSUPPORTED`). The types and the build run, the commit is tagged, its images are built there and
   deployed.
 see: [release/deploy/urgent-floor, release/deploy/urgent-after]

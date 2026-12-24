@@ -1,2 +1,14 @@
 ask: "How is an automatic deploy stopped?"
-answer: Set `STARCI_DEPLOY_PAUSED=true` in the GitHub Environment of the unit. The job then ends green with a notice; a dispatch still deploys.
+answer: On Swarm by a variable. On k3s no switch exists, only the release itself can be held back.
+rows:
+  - { when: "a Swarm unit", then: "`STARCI_DEPLOY_PAUSED=true` in its GitHub Environment, or the repository variable `STARCI_DEPLOY_PAUSED_<ENV>_<STACK>` under `deploy.custody: ci-key`.
+      The job then ends green with a notice; a dispatch still deploys" }
+  - { when: "a k3s unit with `deploy.auto`", then: "the variable does nothing: `k3s-deploy.yml` does not read it, and the release is deployed all the same" }
+  - { when: "that k3s unit, before the tag", then: "leave the version of `dev` as it is, and nothing is released; or the change that raises it takes `deploy.auto` out first" }
+  - { when: "that k3s unit, once the tag is pushed", then: "cancel the run of the tag before its deploy job begins: that job waits for the verdict and the images. Once it upgrades, let it
+      end and take the release back (`release/deploy/roll-back`)" }
+  - { when: "that k3s unit with `deploy.approval: reviewers`", then: "it waits for a reviewer by itself (`release/deploy/approval`)" }
+  - { when: "a k3s unit without `deploy.auto`", then: "nothing to stop: it waits until someone starts it" }
+never: ["to call a k3s unit paused because the variable is set"]
+held: ["`packages/hfs/templates/app/ci-workflows/github/workflows/stack-deploy.yml`, the only one that reads the variable", review]
+see: [release/target/k3s-who-deploys, release/train/app-release]

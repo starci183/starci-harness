@@ -1,4 +1,6 @@
-ask: "Who may deploy a k3s unit?"
+ask: "Who may deploy a k3s unit, or change it in another way?"
+answer: "Its declaration decides. With `deploy.dispatch` a rollback, a new login password and a declared command are operations of the same workflow as the deploy, `k3s-deploy.yml`, and one of the `actors`
+  starts each; the plain `starci` command is for the other units. Reading is free to whoever reaches the server."
 rows:
   - { when: no `deploy.remote`, then: "only someone on the server itself: the verbs refuse `STACK_K3S_NO_REMOTE`" }
   - { when: "`deploy.auto: true` and `deploy.dispatch.actors`", then: every green release tag that one of these logins pushed }
@@ -8,4 +10,5 @@ rows:
 why: >-
   CI deploys a cluster only from inside a GitHub Environment, so `deploy.auto` also needs `deploy.remote` and custody `environment`, never
   `ci-key`.
-held: [R294, R251]
+held: [R294, R251, "the first step of every job of `k3s-deploy.yml`: the actor", "review: a command from a machine, which the CLI does not refuse"]
+see: [release/deploy/roll-back, release/target/rotate-login, release/target/run-command]

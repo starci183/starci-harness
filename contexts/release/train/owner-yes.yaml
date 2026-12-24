@@ -1,5 +1,5 @@
 ask: "Which release waits for a person?"
 answer: >-
-  None that is green. Only what is switched to wait does: a unit with `STARCI_DEPLOY_PAUSED=true`, one with `deploy.approval: reviewers`, one that
+  None that is green. Only what is switched to wait does: a Swarm unit with `STARCI_DEPLOY_PAUSED=true` (a k3s unit does not read it, `release/deploy/pause`), a unit with `deploy.approval: reviewers`, one that
   waits for its cutover, and a unit without `deploy.auto`, which someone dispatches.
 see: [release/deploy/pause, project/stacks/deploy-runners, project/cutover/cutover-release]
