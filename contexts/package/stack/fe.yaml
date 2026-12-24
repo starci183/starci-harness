@@ -195,6 +195,13 @@ data:
       home: [fe.components]
       forbids: [prismjs, react-syntax-highlighter, highlight.js, '@uiw/react-codemirror', codemirror]
       why: one highlighter and one editor, the editor loaded lazily.
+    - id: rich-text
+      tier: opt
+      packages: ['@tiptap/core', '@tiptap/react', '@tiptap/pm', '@tiptap/starter-kit', '@tiptap/extensions', '@tiptap/extension-list', '@tiptap/extension-table', '@tiptap/extension-bubble-menu', '@tiptap/markdown', '@tiptap/suggestion']
+      home: [fe.components]
+      pattern: grammar/rule/change/app.gap
+      forbids: []
+      why: "the one editor for text a person formats; the app takes the packages it uses, all at one version, and reaches ProseMirror only through @tiptap/pm. The check (R288) does not list them, so an app declares each in hfs.json `sides.fe.extraPackages` with its reason."
     - id: diagrams
       tier: opt
       packages: [mermaid]
