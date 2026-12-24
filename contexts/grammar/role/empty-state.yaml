@@ -2,28 +2,10 @@ id: empty-state
 title: EmptyState
 ui: ui/components/empty-state.md
 renderers: [ EmptyNotice ]
-slots:
-  - "media: icon (an in-page state) or illustration (the 404 and the 500 only, with systemPage: a statics key or src, optional compact crop,
-    assetSlot, drawn by Illustration at the state step)"
-  - "actions: one primary (label, onAction or actionHref, pending) and at most one secondary (label, href or onPress)"
 variants:
-  scope:
-    values: [ region, page ]
-    chosenBy: "app by empty-state.choose.scope: page for a whole-page state (first visit, empty page, paywall, 404, 500), region for every state inside a page"
-    default: region
-    compiler: "the type allows an illustration with systemPage only"
-  media: { values: [ icon, illustration ], chosenBy: "icon always; illustration on the 404 and the 500" }
-  reason:
-    values: [ failed, offline, forbidden, missing ]
-    chosenBy: "app by empty-state.choose.mark, with isError; Grammar draws the icon and reads the browser's offline state itself"
-    default: failed
-  action: { values: [ none, one, two ], chosenBy: app when a real next step exists; the second is a secondary and never a second primary }
-sizes:
-  values:
-    icon: the Icon tile md on the accent soft pair
-    in a circle: null
-    illustration: "--grammar-illustration-state 160px, --grammar-illustration-state-compact 120px below 48rem"
-states: [ action-pending, illustration loading, illustration failed (the stack stays) ]
-grammarMayChange: [ glyph and text paint ]
+  scope: { chosenBy: "app, by `empty-state.choose.scope`" }
+  reason: { chosenBy: "app, with `isError`; the Grammar draws its icon and reads the browser's offline state itself" }
+  actions: { chosenBy: "app, when a real next step exists" }
+states: [ ready, action pending, picture loading, picture failed ]
+grammarMayChange: [ the paint of glyph and text ]
 dna: [ DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-RETRY-ONE-LOOK ]
-provenance: "an illustration carries the asset-slot props of Image (assetSlot, assetSha256, assetPrompt); lint R338 admits generated art through Illustration"

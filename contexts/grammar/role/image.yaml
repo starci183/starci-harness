@@ -2,34 +2,11 @@ id: image
 title: Image
 ui: ui/components/image.md
 renderers: [ Image ]
-slots:
-  - "source: src (URL or inline data: URI) or staticsKey (exactly one)"
-  - "alt (required; empty only for decorative art)"
-  - "renditions: src or staticsKey with width or density, and sizes"
-  - "zoom: openLabel, closeLabel"
-  - "provenance: assetSlot, assetSha256, assetPrompt"
-  - "measure: full | compact | reading"
 variants:
-  ratio: { values: [ "1:1", "4:3", "3:4", "16:9", "9:16", "21:9", auto ], chosenBy: app by image.choose.ratio, default: auto }
-  fit: { values: [ cover, contain ], chosenBy: app by image.choose.fit, default: cover }
-  loading:
-    values: [ lazy, eager ]
-    chosenBy: "app: eager for the first screen only; inline data: URIs paint synchronously without shimmer"
-    default: lazy
-  measure:
-    values: [ full, compact, reading ]
-    chosenBy: "app on Image: full container width (default), compact spot picture/QR, or reading column figure"
-    default: full
-  inFramedGround:
-    values: [ mascot, link ]
-    meaning:
-      mascot: "inside Mascot (FramedGroundContext): drops plate and corner radius in Image's own CSS section"
-      link: "inside media Link (FramedGroundContext): keeps unclipped plate-less corners in Image's own CSS section"
-    chosenBy: context
-states:
-  - loading (shimmer in the ready box)
-  - loaded
-  - "error (a neutral glyph on the plate, the alt kept)"
-  - isLoading (the ready box under a shimmer)
-  - "zoom open (a lightbox)"
-grammarMayChange: [ plate paint, glyph, radius from the theme token ]
+  ratio: { chosenBy: "app, by `image.choose.ratio`" }
+  fit: { chosenBy: "app, by `image.choose.fit`" }
+  loading: { chosenBy: "app: `eager` on the first screen alone" }
+  measure: { chosenBy: "app: the host's width, a spot picture, or the reading column" }
+  plate: { chosenBy: "context: none inside a media link or a mascot" }
+states: [ loading, loaded, failed, zoomed ]
+grammarMayChange: [ the paint of plate and glyph, "the corner, from the theme" ]

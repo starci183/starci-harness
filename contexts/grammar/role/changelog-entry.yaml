@@ -2,17 +2,6 @@ id: changelog-entry
 title: Changelog entry
 ui: ui/components/editorial.md
 renderers: [ ChangelogEntry ]
-slots:
-  - "date (visible release date)"
-  - "dateTime (ISO 8601 <time>)"
-  - "headingLevel (2, 3 or 4)"
-  - "summary (optional muted prose)"
-  - "category (optional Badge label and tone)"
-  - "version (optional monospace release tag)"
-  - "items (optional change bullet list)"
-  - "id (optional anchor)"
-variants: {}
-states: [ ready, loading (skeleton lines inside the article container) ]
-grammarMayChange: [ top hairline and meta paint through tokens ]
-dna: []
+states: [ ready, loading ]
+grammarMayChange: [ "the paint of the hairline and the meta line, through tokens" ]
 lint: [ starci-grammar/tier-props ]

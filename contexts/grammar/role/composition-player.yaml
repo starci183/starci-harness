@@ -2,14 +2,6 @@ id: composition-player
 title: CompositionPlayer
 ui: ui/components/video.md
 renderers: [ CompositionPlayer ]
-slots:
-  - "label (the region's accessible name)"
-  - "component (the Remotion composition) and inputProps (its data)"
-  - "durationInFrames, fps, compositionWidth, compositionHeight (the aspect ratio the box keeps)"
-  - "playbackRate, initialFrame, loop, autoPlay (dropped under reduced motion), acknowledgeRemotionLicense"
-  - "ref: CompositionPlayerRef, Remotion's PlayerRef (play, pause, toggle, seekTo, getCurrentFrame, isPlaying, addEventListener): the app's own
-    controls drive it"
-variants: {}
-states: [ paused, playing, "still (reduced motion: no autoplay, the initialFrame shown)" ]
-grammarMayChange: [ { nothing: the composition paints itself } ]
+states: [ paused, playing, still under reduced motion ]
+grammarMayChange: [ "nothing: the composition paints itself" ]
 dna: [ DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]

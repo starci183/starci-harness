@@ -2,13 +2,9 @@ id: vault-graph
 title: Vault graph
 ui: ui/components/vault.md
 renderers: [ GraphView, KnowledgeGraph ]
-slots:
-  - "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels;
-    settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact"
-  - "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX
-    minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"
-variants: { graph: { values: [ full, compact ], chosenBy: "app from the place: the page or a side panel" } }
-states: [ "graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)" ]
-grammarMayChange: [ node and link paint through tokens ]
+variants:
+  compact: { chosenBy: "app, from the place: the page or a side panel" }
+states: [ neighbours lit, node pinned, settings open, title cut ]
+grammarMayChange: [ "the paint of node and link, through tokens" ]
 dna: [ DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY ]
 lint: [ starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library ]

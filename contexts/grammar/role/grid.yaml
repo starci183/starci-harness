@@ -2,29 +2,9 @@ id: grid
 title: Grid
 ui: ui/composition.md
 renderers: [ Grid ]
-slots:
-  - "children: peer cards, aligned fields, independent named working sections, or seven consecutive day regions"
-  - "label: required accessible region name for week kinds"
-  - "leading and trailing: required two portions for pair"
-  - "leading, featured and trailing: required focus and symmetric support for featured"
 variants:
-  kind:
-    values: [ cards, form, main-rail, sections, pair, featured, week, week-summary ]
-    chosenBy: app from grid.choose.content
-    never the desired breakpoint: null
-  weekLayout:
-    values: [ agenda then seven tracks, summaries in one then four then seven tracks ]
-    chosenBy: kind and the grid container width
-  isDivided:
-    values: [ false, true ]
-    chosenBy: "app: a main-rail whose two columns are separate subjects of one page (the work beside the agents) takes the rule between them"
-    default: false
-  gap:
-    values: [ section, row ]
-    chosenBy: "app: a form's fields stand a section step apart; row (12) for the fields of one repeated row under its own name (FIELD-5)"
-    default: section
-    applies: form
-sizes: track thresholds and gaps owned by packages/grammar/src/common/styles.css
-states: [ day content and its loading or empty states remain in the day region ]
-grammarMayChange: [ "nothing; tracks, reading order and spacing are Common" ]
-dna: []
+  kind: { chosenBy: "app, by `grid.choose.content`" }
+  isDivided: { chosenBy: "app, from the fact that the two columns are separate subjects of one page" }
+  gap: { chosenBy: "app: a form's fields, or the fields of one repeated row under its own name" }
+states: [ each region keeps its own loading and empty state ]
+grammarMayChange: [ "nothing: tracks, order and spacing are Common's" ]

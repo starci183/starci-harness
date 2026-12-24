@@ -2,23 +2,8 @@ id: tabs
 title: Tabs
 ui: ui/components/tabs.md
 renderers: [ Tabs ]
-slots:
-  - "items: label, leading, count, href, isDisabled, progress (0..1, an auto-advancing strip's per-tab line; underline tabs only)"
-  - "advance: { every, isPaused? } (auto-advances enabled underline tabs on a fixed ms interval, drawing the active tab's progress line automatically
-    and pausing on hover, focus, hidden document, isPaused, and prefers-reduced-motion)"
-  - panels
 variants:
-  kind:
-    values: [ views, filter ]
-    meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar
-      tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a
-      value of a form is a `Select` or `RadioGroup`, never a tab bar"
-    chosenBy: app by tabs.choose.role
-  width:
-    values: [ content, fill ]
-    chosenBy: "Grammar: a tab track fills its row under 48rem, its tabs in equal shares never narrower than their words; it hugs its labels on a wide
-      screen, beside an `end`, and in the TopBar subnavigation"
-sizes: { steps: none, bar: md }
-states: [ selected, focus-visible, disabled ]
-grammarMayChange: [ track, indicator and label paint; current label reads accent text ]
-dna: []
+  kind: { chosenBy: "app, by `tabs.choose.role`" }
+  width: { chosenBy: "Grammar: a track fills its row under 48rem and hugs its labels on a wide screen" }
+states: [ selected, focus-visible, disabled, loading ]
+grammarMayChange: [ "the paint of track, indicator and label" ]

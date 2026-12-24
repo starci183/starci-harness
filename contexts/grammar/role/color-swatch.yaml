@@ -2,14 +2,7 @@ id: color-swatch
 title: ColorSwatch
 ui: ui/components/color-swatch.md
 renderers: [ ColorSwatch ]
-slots:
-  - "color: the vendor's typed actual color data (exclusive with token)"
-  - "token: registered CSS custom property name `--*` painted from the active theme (exclusive with color)"
-  - "label: required accessible color name"
-  - "description: optional role caption on a token swatch"
-  - "copiedLabel: optional copy-feedback prefix; when supplied, pressing copies the computed colour"
-variants: { mode: { values: [ literal, token ], chosenBy: app from whether the colour is content data (`color`) or a theme token (`token`) } }
-sizes: small square vendor preview for literal mode; framed swatch card for token mode
-states: [ ready, copied feedback when copyable, loading with the same inert geometry ]
-grammarMayChange: []
-dna: []
+variants:
+  color or token: { chosenBy: "app, by `color-swatch.source`" }
+states: [ ready, copied, loading ]
+grammarMayChange: [ nothing ]

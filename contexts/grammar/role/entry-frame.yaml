@@ -2,16 +2,7 @@ id: entry-frame
 title: EntryFrame
 ui: ui/components/entry-frame.md
 renderers: [ EntryFrame ]
-slots:
-  - "label: required main landmark name"
-  - "artwork: app-owned asset composition"
-  - "intro: contextual headline and copy"
-  - "identity: compact identity when the context pane is hidden"
-  - "tools: entry settings"
-  - "footer: supporting navigation"
-  - "children: bounded form or outcome"
-variants: {}
-sizes: fixed form measure and responsive split owned by packages/grammar/src/common/entry-frame.css and ramps.css
-states: [ form loading, failure and outcomes remain in the same frame slots ]
-grammarMayChange: [ "nothing; the tracks, form measure, reading order and spacing are Common" ]
-dna: []
+variants:
+  layout: { chosenBy: "app: a context pane beside the task, or the task alone" }
+states: [ "each state of the form, in the same slots" ]
+grammarMayChange: [ "nothing: the tracks, the form's measure, the order and the spacing are Common's" ]

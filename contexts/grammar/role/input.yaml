@@ -2,25 +2,10 @@ id: input
 title: Input
 ui: ui/components/text-field.md
 renderers: [ Input, Textarea, SearchField, NumberField, DateField, TimeField, Field, OtpInput, Grid ]
-slots:
-  - prefix
-  - suffix
-  - "Textarea composer: send (its own 40px commit Button after the box), startAction (one sm icon button inside the box at its start)"
 variants:
-  variant: { values: [ primary, secondary ], meaning: { primary: on the canvas, secondary: inside a surface }, chosenBy: context }
-  inComposer:
-    values: [ false, true ]
-    meaning:
-      true: "inside a framed composer box (AiChat via ComposerContext); Textarea stamps data-grammar-in-composer and drops its outer field chrome in its own
-        CSS section (no appearance look prop)"
-    chosenBy: context
-    applies: Textarea
-  formColumns: { values: [ 1, 2 ], meaning: { 2: Grid kind=form rows of two once its own width holds them }, chosenBy: app }
-  formLayout:
-    values: [ stack, inline ]
-    meaning: { stack: "vertical column (default)", inline: "single wrapping row (e.g. email + submit)" }
-    chosenBy: "app on Form"
-sizes: { steps: [ md ], default: md }
-states: [ rest, focus-visible, invalid, disabled, "Form isDisabled (wraps controls in a disabled fieldset and blocks submit)", read-only, skeleton ]
-grammarMayChange: [ fill, border, focus treatment ]
+  composer: { chosenBy: "context: inside a chat's box a Textarea drops its own frame" }
+  columns: { chosenBy: "app: rows of two once the form's own width holds them" }
+  layout: { chosenBy: "app on a Form: a column, or one row of a field and its submit" }
+states: [ rest, focus-visible, invalid, disabled, read-only, loading ]
+grammarMayChange: [ fill, border, the drawing of focus ]
 dna: [ DNA-COMMON-FIELD-NAME-IS-LABEL ]

@@ -2,21 +2,11 @@ id: dialog
 title: Dialog
 ui: ui/components/dialog-drawer.md
 renderers: [ Dialog, AlertDialog, Drawer, Popover, Tooltip ]
-slots: [ body ]
 variants:
-  dialogSize: { values: [ sm, md, lg, full ], chosenBy: app }
-  presentation:
-    values: [ modal, inline ]
-    default: modal
-    chosenBy: "app: inline draws the dialog's panel in place with no backdrop, portal or trap, for a demo frame, a reel or a design board"
-    applies: Dialog
-  progress:
-    values: "0..1 (clamped)"
-    chosenBy: "app: on presentation=inline only, scrubs the inline backdrop dimming, dialog opacity and rise/scale entrance through --_dialog-progress"
-    applies: Dialog
-  drawerPlacement: { values: [ left, right, top, bottom ], chosenBy: app }
-  alertTone: { values: PresentationState, chosenBy: app }
-sizes: dialogSize is a max inline size, not a control size
-states: [ open, closed, confirm-pending ]
-grammarMayChange: [ surface paint and edge, backdrop paint, shadow direction ]
+  dialogSize: { chosenBy: "app, from the width of the content" }
+  presentation: { chosenBy: "app: the overlay, or a picture of it in a demo, a reel or a design board" }
+  drawerPlacement: { chosenBy: app }
+  alertTone: { chosenBy: "app, from the consequence" }
+states: [ open, closed, confirm pending ]
+grammarMayChange: [ the paint and edge of the surface, the paint of the backdrop, the direction of the shadow ]
 dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-DIALOG-NAMED ]

@@ -1,17 +1,11 @@
 id: speech
 title: Speech
-ui: grammar/offset-pop/components/speech.md
+ui: grammar/offset-pop/part.md
 renderers: [ SpeechBubble, SpeakerTag, Narration, ReplyTray ]
-slots:
-  - "SpeechBubble (offset-pop only): text or body, or typingLabel for think; reactions, onReact, status (MessageStatus props), labels"
-  - "SpeakerTag: name, src, time, isAgent, agentLabel"
-  - "Narration: children (Markdown, CodeBlock, a list)"
-  - "ReplyTray: replies, choices (with isWrong), placeholder, onSend, onStop, labels"
 variants:
-  voice: { values: [ say, think, shout, whisper ], default: say, chosenBy: app by speech.choose.voice }
-  side: { values: [ start, end ], default: start, chosenBy: whose words they are }
-  mode: { values: [ replies, choices, compose, stop ], chosenBy: app by speech.choose.tray }
-states: [ ready, wrong (a choice), loading (the same shape, dashed) ]
-grammarMayChange: [ outline, fills and shadow through tokens ]
-dna: []
+  voice: { chosenBy: "app, by `offset-pop.part.speech.voice`" }
+  side: { chosenBy: "app: whose words they are" }
+  mode of the tray: { chosenBy: "app, by `speech.choose.tray`" }
+states: [ ready, wrong, loading ]
+grammarMayChange: [ offset-pop only ]
 lint: [ starci-grammar/tier-props ]

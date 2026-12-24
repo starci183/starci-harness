@@ -2,9 +2,5 @@ id: agent-surfaces
 title: Agent surfaces
 ui: ui/components/schema-form.md
 renderers: [ ConflictCard ]
-slots: [ "ConflictCard: title, current, proposed (label, text, source), choices, note, isLoading" ]
-variants: {}
 states: [ ready, loading ]
-grammarMayChange: [ "card gaps through the spacing tokens" ]
-dna: []
-lint: []
+grammarMayChange: [ card gaps through the spacing tokens ]

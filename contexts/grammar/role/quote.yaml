@@ -2,14 +2,5 @@ id: quote
 title: Quote
 ui: ui/components/quote.md
 renderers: [ Quote, Inset ]
-slots:
-  - children (the words)
-  - { source (a short word: Brain }
-  - Chat
-  - Template)
-  - byline (where and when)
-  - "Inset: children (rows or a block), label, isLoading"
-variants: none
-states: [ skeleton ]
-grammarMayChange: [ ground tint through tokens ]
-dna: []
+states: [ ready, loading ]
+grammarMayChange: [ the ground of an Inset, the paint of the quote's rule and mark ]

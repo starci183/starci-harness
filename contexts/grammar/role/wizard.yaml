@@ -2,24 +2,8 @@ id: wizard
 title: Wizard
 ui: ui/components/wizard.md
 renderers: [ Wizard ]
-slots:
-  - "label: required region name"
-  - "steps: ordered WizardStep items (id, label, title, description, content, isNextDisabled, nextDisabledReason, state, isDisabled)"
-  - "labels: app-owned progress/back/next/finish/restart/stepOf copy"
-  - "result: optional outcome panel rendered on completion"
 variants:
-  allowStepSelect:
-    values: [ false, true ]
-    meaning:
-      false: "strictly sequential flow drawing Stepper kind=bar"
-      true: "jumpable milestones drawing interactive Stepper markers"
-    chosenBy: app
-    default: false
-sizes: card surface padding and section rhythm owned by packages/grammar/src/common/components-wizard.css
-states:
-  - "active (data-grammar-wizard-state=active: progress, active step body, Back/Next/Finish bar)"
-  - "result (data-grammar-wizard-state=result: completed result panel with optional restart)"
-  - "submitting (Finish pending, Back disabled)"
-  - "loading (aria-busy, Stepper loading, controls disabled)"
-grammarMayChange: [ surface edge and corner radius via Common root tokens; child Stepper and Button own their own look ]
+  allowStepSelect: { chosenBy: "app, from the fact that a later step may be read first" }
+states: [ active, submitting, result, loading ]
+grammarMayChange: [ the surface's edge and corner ]
 dna: [ DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT ]

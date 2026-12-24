@@ -2,30 +2,8 @@ id: vault
 title: Vault
 ui: ui/components/vault.md
 renderers: [ VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar ]
-slots:
-  - "VaultFrame: ribbon, left, center, centerHead, right, status, leftLabel, rightLabel, closeLabel, isLeftOpen, isRightOpen, onSideOpenChange,
-    defaultLeftWidth, defaultRightWidth, onWidthChange"
-  - "Ribbon: items and bottomItems of id, icon, label, badge, tone danger; activeId, onSelect"
-  - "FileTree: nodes of id, name, kind folder|note|record, children, tone danger, hint, icon, isDraggable, isDropTarget; selectedId, expandedIds or
-    defaultExpandedIds with onExpandedChange, onOpen, onMove, menuFor and onMenuAction, moveLabel, renamingId with onRename and onRenameCancel, empty,
-    isLoading"
-  - "NoteTabs: tabs of id, title, icon, isDirty, isPinned; activeId, onSelect, onClose, closeLabel, trailing"
-  - "SidePanel: tabs of id, icon, label, count, content; activeId, onSelect"
-  - "StatusBar: start and end items of id, content, tone neutral|danger|success, onPress"
-variants: { sides: { values: [ "panes: desktop, resizable, collapsible", "sheets: below 48rem" ], chosenBy: viewport width } }
-sizes: ribbon glyph buttons 40; side panel strip tabs 44 (the strip's height, sharing its width); tree rows and side panel list rows the one nav item
-  (--grammar-nav-item-height 40, the one control size), row "..." 40; note tabs 44 (--grammar-vault-tab-row, the touch size); status bar 24
-states:
-  - pane collapsed
-  - pane resized
-  - sheet open
-  - tree loading
-  - tree empty
-  - row selected
-  - drop target
-  - menu open
-  - renaming
-  - tab dirty
-  - tab pinned
-grammarMayChange: [ "nothing; the frame, panes, rows, tabs and their mechanics are Common" ]
+variants:
+  panes or sheets: { chosenBy: "Grammar, from the width of the window" }
+states: [ pane folded, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab changed, tab pinned ]
+grammarMayChange: [ "nothing: the frame, panes, rows and tabs are Common's" ]
 dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER ]

@@ -2,14 +2,8 @@ id: select
 title: Select
 ui: ui/components/select.md
 renderers: [ Select, ComboBox, DatePicker, DateRangePicker ]
-slots:
-  - "options: label, description, leading"
-  - "Select options: logo (a core logo by name, any other of the registry by its constant, decorative, drawn before the label in the list and in the
-    trigger)"
-  - "Select icon: a decorative glyph at the start of the trigger, before prefix and value"
-  - "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"
-variants: { variant: { values: [ primary, secondary ], chosenBy: context } }
-sizes: { steps: [ md ], default: md }
-states: [ open, selected, focus-visible, invalid, disabled, pending, skeleton ]
-grammarMayChange: [ trigger and option paint, popover edge, arrangement indicatorSide ]
+variants:
+  nowrap in a filter row: { chosenBy: context }
+states: [ open, selected, focus-visible, invalid, disabled, pending, loading ]
+grammarMayChange: [ the paint of trigger and options, the popover's edge, the side of the option's mark ]
 dna: [ DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-NAME-IS-LABEL ]

@@ -2,16 +2,8 @@ id: editor-menus
 title: Editor menus (`CaretMenu` and `SelectionToolbar`)
 ui: ui/components/menu.md
 renderers: [ CaretMenu, SelectionToolbar ]
-slots:
-  - "CaretMenu: label, isOpen, items (CaretMenuItem), activeId, onSelect, onDismiss, anchor (EditorAnchorRect), isLoading, emptyContent"
-  - "SelectionToolbar: label, isOpen, actions (SelectionToolbarAction), inlinePrompt (SelectionToolbarPrompt), anchor (EditorAnchorRect), onDismiss"
-variants: {}
-sizes: floating overlay panel and compact action row owned by packages/grammar/src/common/components-editor-menus.css
-states:
-  - "open / closed"
-  - "floating (anchor coordinates provided; portalled into nearest .grammar-common-root)"
-  - "hosted (anchor omitted; rendered inside an editor-managed portal)"
-  - "SelectionToolbar actions / prompt modes"
-  - "CaretMenu loading / empty"
-grammarMayChange: [ overlay surface, border edge, corner radius and popover elevation via Common root tokens ]
+variants:
+  anchor: { chosenBy: "app: it floats at the caret or the selection, or stands in a portal the editor manages" }
+states: [ closed, open, the toolbar's prompt, loading, empty ]
+grammarMayChange: [ "the overlay's surface, edge, corner and elevation, through tokens" ]
 dna: [ DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-SELECTION-TOOLBAR-ROLE ]

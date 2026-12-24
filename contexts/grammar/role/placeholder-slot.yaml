@@ -2,9 +2,7 @@ id: placeholder-slot
 title: PlaceholderSlot
 ui: ui/components/color-swatch.md
 renderers: [ PlaceholderSlot ]
-slots: [ "kind='mark': label, optional tag", "kind='card': required tag, eyebrow, meta, headline, summary, footnote" ]
-variants: { kind: { values: [ mark, card ], chosenBy: app from whether the unfilled slot holds a mark frame or a story-card format } }
-sizes: fills its grid cell
-states: [ ready, loading with inert skeleton ]
-grammarMayChange: [ dashed boundary colour through `--separator` and card radius ]
-dna: []
+variants:
+  kind: { chosenBy: "app, from what the empty slot will hold: a mark or a story card" }
+states: [ ready, loading ]
+grammarMayChange: [ the paint of the dashed edge, the corner ]

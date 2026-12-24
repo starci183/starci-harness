@@ -2,15 +2,8 @@ id: link
 title: Link
 ui: ui/components/button.md
 renderers: [ Link ]
-slots:
-  - "children: string text label, exclusive with media"
-  - "media: existing ImageProps data, no arbitrary node"
-  - "label: required destination name for media"
-contextHosts: [ "LinkHostContext (row/footer host typography and pressable hit-area stretching owned in Link's own CSS section)" ]
 variants:
-  content: { values: [ text, media ], chosenBy: app from the destination's content; compiler rejects mixing the forms }
-  kind: { values: [ internal, external ], chosenBy: app from the destination }
-sizes: Image owns media dimensions and aspect
-states: [ rest, hover, focus-visible, disabled, image loading, image loaded, image error ]
-grammarMayChange: [ link colour and underline through the existing link treatment ]
-dna: []
+  children or media: { chosenBy: "app, from what the destination is shown by" }
+  kind: { chosenBy: "app, from the destination: internal or external" }
+states: [ rest, hover, focus-visible, disabled, "picture loading, loaded or failed" ]
+grammarMayChange: [ the colour and the underline ]

@@ -2,14 +2,7 @@ id: schema-form
 title: Schema form
 ui: ui/components/schema-form.md
 renderers: [ SchemaForm, ApprovalCard ]
-slots:
-  - "SchemaForm: label, schema (the JSON Schema subset a zod schema emits), value, onChange, labels, marks (edited, writing), proposals, onProposal,
-    meters, upload, onUpload, readOnly, editable, layout (form, kv), showMissing"
-  - "ApprovalCard: title, meta, schema, value, editable, onSave, formLabels, labels, marks, proposals, onProposal, meters, approve, open, menu, note,
-    tone"
-  - "every form: isLoading"
-variants: { layout: { values: [ form, kv ], chosenBy: the form is a form to fill (form) or a card of facts (kv) } }
+variants:
+  layout: { chosenBy: "app: a form to fill, or a card of facts" }
 states: [ ready, loading ]
-grammarMayChange: [ "control paint through the field tokens, the gap of the rows" ]
-dna: []
-lint: []
+grammarMayChange: [ "the paint of the controls, through the field tokens", the gap of the rows ]

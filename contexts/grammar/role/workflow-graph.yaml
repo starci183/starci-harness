@@ -2,31 +2,11 @@ id: workflow-graph
 title: Workflow graph
 ui: ui/components/graph.md
 renderers: [ StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph ]
-slots:
-  - "the ONE top slot (rule 7): status (run view, InlineStatus via EdgeSlotContext) or tags with tagLabels (editor, Badge via EdgeSlotContext, one by
-    priority problem, changed, new); status wins"
-  - "triggers with triggerLabel: the chip centred on the bottom border (core Badge via EdgeSlotContext when read-only; button when onTriggersPress is
-    given), the out port at its bottom"
-  - "mode with modeLabels: core Badge in the body's footer row"
-  - "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step"
-  - "PlacedGraph: caller-placed node/edge/edge-label slots, camera bridge (onCamera, followId), client router callback (onNavigate), and height facts
-    (frame, content, inline, panel, stage, pane) with no className or style"
-  - "PlacedGraph reader (A21): nodesLabel, nodes of id, text, isCurrent (a visually hidden ordered list, one keyed item per node, the current one
-    aria-current=step), edgesLabel, edges of id, text"
-  - "StepCard actions (A21): id, label, source, onPress, isDisabled; ghost icon buttons in the footer row before the mode badge"
-  - "stepCardFrame(status, flash, facts): facts isSelected, isDimmed, isPlaceholder stamped on the frame"
-variants: {}
-sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
-states:
-  - setup
-  - editor (edit tag)
-  - run (status)
-  - not reached (dashed
-  - neutral)
-  - "selected (stepCardFrame facts.isSelected: accent line and ring)"
-  - "dimmed (facts.isDimmed: faded)"
-  - "placeholder (facts.isPlaceholder: a step not set up yet, dashed neutral line)"
-grammarMayChange: [ chip and outline paint through tokens ]
+variants:
+  top slot: { chosenBy: "Grammar: the status of the run, else the one tag of the editor" }
+  height: { chosenBy: "app, from the place of the graph" }
+states: [ set up, edited, running, not reached, selected, dimmed, placeholder ]
+grammarMayChange: [ "the paint of chip and outline, through tokens" ]
 dna:
   - DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
   - DNA-COMMON-STEP-FRAME-SELECTED-ACCENT

@@ -2,27 +2,12 @@ id: section
 title: Section
 ui: ui/components/list-table.md
 renderers: [ Section ]
-slots:
-  - "eyebrow (optional short kicker line drawn directly above the section title, Q04=B)"
-  - "title (the heading and landmark name; a region, a list or a figures strip the surrounding heading already names takes ariaLabel instead and draws
-    none)"
-  - "id (in-page jump target with sticky-header scroll clearance)"
-  - "filter (Tabs kind=filter, a SearchField and its Selects: one flat wrapping row under the head, the controls on one bottom edge; below the narrow
-    step the tabs and the search a line each, compact selects sharing the next at their content width; on kind list it narrows the rows, on kind
-    region everything the section holds)"
-  - "items (kind list: typed rows; kind figures: shared Figure data)"
-  - "children (kind region)"
-  - "action (the page command, at the end of the titled head row)"
-  - "empty (required for list) and error (ErrorData)"
 variants:
-  kind: { values: [ region, list, figures ], chosenBy: app from list-table.choose.role or card.choose.role for contained figures }
-  sectionRole:
-    values: [ content, callout, brand ]
-    chosenBy: "app: content role of a full-width top-level page section (content primary reading/document flow with adjacent content bands alternating
-      automatically in CSS under Page chrome=document, callout emphasis/commitment region, brand call-to-action region); keeps overflow visible for
-      sticky descendants"
-states: [ ready, loading (isLoading), error (the error slot), { empty (kind list: required) } ]
-grammarMayChange: [ heading weight ]
+  kind: { chosenBy: "app, by `list-table.choose.role`" }
+  sectionRole: { chosenBy: "app, by `section.role`" }
+  layout, trail: { chosenBy: "app, from what a row says" }
+states: [ ready, loading, error, empty ]
+grammarMayChange: [ the weight of the heading ]
 dna:
   - DNA-COMMON-SECTION-ROLE-OVERFLOW
   - DNA-COMMON-SECTION-ANCHOR-OFFSET

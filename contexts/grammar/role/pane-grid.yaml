@@ -2,33 +2,20 @@ id: pane-grid
 title: PaneGrid
 ui: ui/components/pane-grid.md
 renderers: [ PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader ]
-slots:
-  - "Pane children: PaneSection bands (or one nested PaneGrid), placed by area"
-  - "collapseLabel, openLabel, closeLabel: the drawer a collapsing pane becomes"
-  - "PaneSection children: the band's content, at the pane inset"
-  - "PaneHeader: title, description, mark, status, actions, back (label, onPress): the head band of one pane"
-  - "ChatFrame: label (the thread's name), header (a PaneHeader and, for a customer chat, the owner row in the same zone), children (the thread:
-    MessageBubbles and day Dividers, oldest first), footer (the composer or the decision actions), empty (what an empty thread shows, centred in the
-    thread), scrollRef, isLoading, error: the one chat on a Pane content=chat, a Drawer body or a page section"
 variants:
-  surface: [ true, false ]
-  scroll: [ true, false ]
-  collapse: [ drawer ]
-  inset: { values: [ content, flush ], chosenBy: app from pane-grid.choose.page }
-  content:
-    values: [ cards, full, chat ]
-    chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat; the pane takes no footer, head, surface or inset)"
-  section: { values: [ grow, scroll, align, bleed, gap, as ], chosenBy: app from pane-grid.choose.band }
-  headingLevel: { values: [ 1, 2 ], chosenBy: app from the fact that the pane holds the page's subject }
-  track: [ auto, fill, fill-2, fill-3, compact, standard, wide, list ]
-  breakpoint: [ base, medium, wide ]
-sizes: { fills: "its host's block and inline size" }
-states: [ drawer-open, head-loading ]
-grammarMayChange: [ "nothing: the grid, the dividers, the one white ground, the pane inset and the drawer are Common's" ]
-dna: []
+  areas, tracks: { chosenBy: "app, for each width of the grid" }
+  content: { chosenBy: "app, from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame" }
+  surface, scroll, collapse: { chosenBy: "app, from the pane's job" }
+  inset: { chosenBy: "app, by `pane-grid.choose.page`" }
+  band: { chosenBy: "app, by `pane-grid.choose.band`" }
+  headingLevel: { chosenBy: "app, from the fact that the pane holds the page's subject" }
+states: [ drawer open, head loading ]
+grammarMayChange: [ "nothing: the grid, its dividers, the pane's inset and the drawer are Common's" ]
 lint:
-  - starci-grammar/pane-grid-children
-  - starci-grammar/pane-children
-  - starci-grammar/no-pane-section-padding
-  - starci-grammar/pane-grid-page
-  - starci-fe/no-hand-built-panes
+  [
+    starci-grammar/pane-grid-children,
+    starci-grammar/pane-children,
+    starci-grammar/no-pane-section-padding,
+    starci-grammar/pane-grid-page,
+    starci-fe/no-hand-built-panes
+  ]

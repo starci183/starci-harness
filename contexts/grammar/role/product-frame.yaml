@@ -2,17 +2,6 @@ id: product-frame
 title: ProductFrame
 ui: ui/components/product-frame.md
 renderers: [ ProductFrame ]
-slots:
-  - "children: the framed product screen rendered at its design viewport (width x height)"
-  - "width, height: positive CSS pixel dimensions of the design viewport"
-  - "label: optional accessible region name"
-  - "title: optional window bar title"
-  - "actions: optional trailing controls in the window bar"
-  - "footer: optional footer band below the viewport"
-variants: {}
-sizes: max-inline-size capped at design width; viewport aspect-ratio equals width / height; inner stage scales proportionally via ResizeObserver (<= 1)
-states:
-  - "full (scale = 1 when host width >= design width)"
-  - "scaled (scale < 1 when host width < design width, data-grammar-product-frame-scaled=true)"
-grammarMayChange: [ surface edge, corner radius and elevation shadow via Common root tokens ]
+states: [ at full size, scaled ]
+grammarMayChange: [ "the surface's edge, corner and elevation, through tokens" ]
 dna: [ DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS ]

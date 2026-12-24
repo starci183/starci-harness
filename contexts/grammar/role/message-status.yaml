@@ -2,12 +2,8 @@ id: message-status
 title: Message status
 ui: ui/components/message-bubble.md
 renderers: [ MessageStatus ]
-slots: [ "label: localized visible status", "readers: typed people with localized overflow and more labels, only for seen receipts" ]
 variants:
-  kind: { values: [ receipt, transport ], chosenBy: the authority that reports the message fact }
-  receipt: { values: [ sent, delivered, seen ], chosenBy: actual delivery or read acknowledgement }
-  transport: { values: [ queued, sent, failed, unknown ], chosenBy: actual transport outcome }
-sizes: shared metadata ramp
-states: [ polite atomic status announcement ]
-grammarMayChange: [ semantic marks and status paint through tokens ]
-dna: []
+  kind: { chosenBy: "app: a receipt or a transport fact" }
+  state: { chosenBy: the authority that acknowledged it }
+states: [ polite announcement ]
+grammarMayChange: [ "the paint of its marks, through tokens" ]

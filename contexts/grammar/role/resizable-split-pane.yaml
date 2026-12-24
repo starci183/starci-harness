@@ -2,14 +2,7 @@ id: resizable-split-pane
 title: Resizable split pane
 ui: ui/components/pane-grid.md
 renderers: [ ResizableSplitPane ]
-slots:
-  - "children: primary flexible pane"
-  - "leading: optional start resizable pane config"
-  - "trailing: optional end resizable pane config"
-  - "onDraggingChange, label"
-variants: {}
-sizes: "leading and trailing tracks clamped between minWidth and maxWidth; primary takes minmax(0, 1fr)"
-states: [ rest, dragging, keyboard-focused separator ]
-grammarMayChange: [ separator hairline, hover/drag accent and focus ring through tokens ]
+states: [ rest, dragging, separator focused ]
+grammarMayChange: [ "the separator, its accent and its focus ring, through tokens" ]
 dna: [ DNA-COMMON-SPLIT-PANE-SEPARATOR ]
 lint: [ starci-grammar/tier-props ]

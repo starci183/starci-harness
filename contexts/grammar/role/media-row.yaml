@@ -2,10 +2,8 @@ id: media-row
 title: Media row
 ui: ui/components/image.md
 renderers: [ MediaRow ]
-slots: [ "media, children, mediaPosition (start | end)" ]
-variants: { mediaPosition: { values: [ start, end ], chosenBy: which side the media stands on when side by side, default: start } }
-sizes: "media beside copy from 24rem container width; stacks media-first below"
-states: [ side-by-side, stacked ]
-grammarMayChange: [ gap through spacing tokens ]
-dna: []
+variants:
+  mediaPosition: { chosenBy: "app: the side the media stands on" }
+states: [ side by side, stacked ]
+grammarMayChange: [ "the gap, through the spacing tokens" ]
 lint: [ starci-grammar/tier-props ]
