@@ -225,6 +225,15 @@ void test("a command a program calls needs no flow: a workflow, a hook, a script
     for (const [file, text] of Object.entries(spoken)) only({ [file]: text }, "command-unnamed", "flows", /call `starci npm patch` nowhere/, patch)
 })
 
+void test("a command of three words is named by all three", () => {
+    const set = { ...verb(["host", "config"], "local-write"), path: ["host", "config", "set"] } as unknown as AnyVerb
+    const calls = changed(CLOSE, "red: mend it", "`starci host config set <key>`, then mend it")
+    assert.deepEqual(judged(calls, [GATE, set]), [])
+    only({ ...calls, ...changed(LAND, "commit the change", "\"`host config set lanes`\"") }, "command-in-truth", LAND, /`host config set`/, [GATE, set])
+    only({}, "command-unnamed", "flows", /`starci host config set`/, [GATE, set])
+    assert.deepEqual(judged({ "cli/src/core/a.ts": 'run([cli, "host", "config", "set", key])\n' }, [GATE, set]), [])
+})
+
 void test("a truth names no command, in a field or in a comment, but for harness/cli/", () => {
     const verbs = [GATE, verb(["npm", "install"], "read")]
     for (const said of ["`starci lane gate x --push`", "starci lane", "`lane gate --push`", "`npx starci-harness lane gate`"]) only(changed(LAND, "commit the change", `"${said}"`), "command-in-truth", LAND, /only flows\/ and hooks\/ call a command/, verbs)

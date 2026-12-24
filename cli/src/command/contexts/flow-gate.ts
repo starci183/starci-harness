@@ -23,7 +23,7 @@ const RUN = /^(?:npx )?starci(?:-harness)? (.+)$/
 /** The CLI and the word after it, wherever a text says them. */
 const SPOKEN = /(?<![\w@/.-])starci(?:-harness)? ([a-z][a-z-]*)/g
 /** Any text in backticks: `lane gate` is a command there, and in plain words it may be English. */
-const SPAN = /`([a-z][\w-]* [a-z][\w-]*)[^`]*`/g
+const SPAN = /`([a-z][\w-]*(?: [a-z][\w-]*)+)[^`]*`/g
 /** The groups named after a tool of their own, whose `npm install` is that tool's. */
 const TOOLS: ReadonlySet<string> = new Set(["npm", "docker"])
 /** The flags every command takes. */
@@ -55,6 +55,9 @@ const callsOfLine = (file: string, line: string): Call[] =>
 /** The commands a step calls: each of a `run`, and what a `do` names in backticks. */
 const callsOfStep = (file: string, step: Step): Call[] => ("do" in step ? quotedCalls(file, step.do) : callsOfLine(file, step.run))
 
+/** The command `words` begin with, the longest first: `host config set` before `host config`. */
+const beginning = (words: readonly string[], verbs: ReadonlyMap<string, AnyVerb>): AnyVerb | undefined => verbs.get(words.slice(0, 3).join(" ")) ?? verbs.get(words.slice(0, 2).join(" "))
+
 /** The commands a call names: `lane gate`, each of `vps up|down`; a group alone (`npm`) names none and is there when a command is of it. */
 const namedBy = ({ words }: Call, verbs: ReadonlyMap<string, AnyVerb>): { readonly found: readonly AnyVerb[]; readonly lost: boolean } => {
     const [first = "", second = ""] = words
@@ -63,6 +66,8 @@ const namedBy = ({ words }: Call, verbs: ReadonlyMap<string, AnyVerb>): { readon
     if (second === "" || second.startsWith("-") || PLACEHOLDER.test(second)) {
         return { found: alone === undefined ? [] : [alone], lost: alone === undefined && ![...verbs.keys()].some((name) => name.startsWith(`${first} `)) }
     }
+    const whole = beginning(words, verbs)
+    if (whole !== undefined) return { found: [whole], lost: false }
     const pairs = second.split("|").map((one) => verbs.get(`${first} ${one}`))
     const found = pairs.filter((one) => one !== undefined)
     if (found.length === pairs.length) return { found, lost: false }
@@ -87,7 +92,7 @@ const callFindings = (call: Call, verbs: ReadonlyMap<string, AnyVerb>): TruthFin
 /** The commands a text names: a word of the registry after `starci`, or a whole command in backticks. */
 const spokenIn = (text: string, verbs: ReadonlyMap<string, AnyVerb>, groups: ReadonlySet<string>): string[] => {
     const spoken = [...text.matchAll(SPOKEN)].filter((match) => groups.has(match[1] ?? "")).map((match) => text.slice(match.index).split(/[`"\\]/)[0]?.split(/\s+/).slice(0, 3).join(" ") ?? "")
-    const quoted = [...text.matchAll(SPAN)].flatMap((match) => match[1] ?? []).filter((one) => verbs.has(one) && !TOOLS.has(one.split(" ")[0] ?? ""))
+    const quoted = [...text.matchAll(SPAN)].flatMap((match) => beginning((match[1] ?? "").split(" "), verbs) ?? []).map(spellingOf).filter((one) => !TOOLS.has(one.split(" ")[0] ?? ""))
     return [...new Set([...spoken, ...quoted])]
 }
 
