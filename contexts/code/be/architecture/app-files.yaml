@@ -13,9 +13,9 @@ held:
   [
     "app-composition-only: R32",
     "entrypoint-only-in-apps: R33",
-    app-options-composition-free,
-    app-file-budget,
-    app-composition-typed,
+    "app-options-composition-free: R245",
+    "app-file-budget: R246",
+    "app-composition-typed: R265",
     app-env-required,
     app-module-list-inline
   ]

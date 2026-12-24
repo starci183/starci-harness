@@ -7,5 +7,5 @@ rows:
   - { when: another environment, then: its own key }
   - { when: usage must be told apart by caller, then: the app's own usage events say it }
 why: A leaked client key is replaced without touching a provider, and both callers live in one stack and trust.
-held: [ review ]
+held: [ "R344: review" ]
 see: [ code/be/config/secret ]

@@ -1,0 +1,9 @@
+ask: Where may a route for a provider's calls stand?
+answer: "`@Public({ reason: PublicReason.SignedWebhook })` stands on a `<provider>.webhook.ts` door, or on a method its HTTP module names in `webhookVerifiers`; nowhere else."
+rows:
+  - { when: "a public route has `webhook`, `callback` or `events` in its path", then: "it is a webhook and moves into such a door" }
+  - when: "a sign-in provider sends the browser back: a `GET` with `PublicReason.AuthHandshake`, no `webhook` or `events` in its path"
+    then: a plain route; there is no signature to verify
+why: Only that door is checked for its signature and its inbox, so an open route elsewhere takes deliveries nobody proves.
+held: [ "webhook-scope: R263" ]
+see: [ code/be/webhooks/door, code/be/webhooks/verifier ]
