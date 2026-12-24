@@ -1,4 +1,4 @@
-when: "you change what an app runs: a service, a port, a domain, a secret, an environment, a side, the image it is built into, a workflow of its CI; or you start an app"
+when: "you change what an app runs: a service, a port, a domain, a secret or another key its code reads from outside, an environment, a side, the image it is built into, a workflow of its CI; or you start an app"
 paths:
   - "<app>/hfs.json"
   - "<app>/**/.sops.yaml"
@@ -11,9 +11,7 @@ paths:
   - "<app>/.starcistacks/{dev,staging,prod}/**/{infra,runtime,secrets}/**"
   - "<app>/.starcistacks/{dev,staging,prod}/**/environment.json"
   - "<app>/.starcistacks/images/**"
-  - "<app>/desktop/**"
-  - "<app>/{charts,terraform}/**"
-  - "<app>/deploy/**"
+  - "<app>/{charts,terraform,deploy,desktop}/**"
 guideline:
   - { know: "what an app may be made of, how a unit and a remote service are declared for each environment, and how a unit takes a shared service (`machine/shared-services`) or the monitoring (`machine/monitoring`) of its server",
       where: project/stacks, missing: stop }
@@ -54,6 +52,9 @@ steps:
       for hot reload; `starci app stack restart --env <dev unit> --process <name> --execute` for one process; `starci app stack verify --env <dev unit>` for its journeys; `starci app
       stack down --env <dev unit> --execute` to stop it. What runs: `starci app stack status --env <dev unit>`; the log of one: `starci app stack logs --env <dev unit> --service <name>`"
   - do: "somebody outside this computer shall reach the dev stack: a door that is not declared yet needs the owner's yes first, and is closed again after (`project/dev-stack/publish`)"
+  - do: "an image shall not be built again by your change, or you look for what moves its key: in the root of the app `starci app artifact key --kind image --name <image> --file
+      <Dockerfile>` before the change and after it, with the same flags. The same key means the build is reused (`release/image/reuse`); a refusal names what leaves the image without
+      one. The key of CI is another one, since it adds the build arguments and the platforms: compare yours with yours"
   - do: "images of a unit built by hand: `starci app stack build --env <unit>`, dry, then with `--execute`; `--builder-host <ssh destination>` builds on the remote builder, `--push`
       sends them to the registry"
   - do: name in your report what only the owner can do (a value, a name server, a server) and which unit waits for it; a unit on a server gets the change by the flow `release`

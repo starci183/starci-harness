@@ -11,8 +11,10 @@ steps:
   - do: open every picture at full size, 390 before 1440, and write down what you see and each fault with the truth it breaks
   - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev: take the pictures of its records with `starci test shoot --port <web port> --shapes
       <kind>s/<Name> --local-web <origin>`, of a gallery without shapes with `starci test shoot --port <web port> --screens <area>/<screen>`"
-  - do: "open the round, and hand its brief to an agent that did not build the screen, and nothing else. Of a gallery without shapes it is `starci test ui-audit <area>/<screen> --builder
-      <agent> --auditor <agent> --out <brief.md>`. After the fourth round of a screen, `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
+  - do: "open the round for each record the change reaches, one call each: `starci test ui-review <kind>s/<Name> --builder <model> --reviewer <model> --out <brief.md>`, and hand its
+      brief to an agent that did not build the screen, and nothing else. `--all --out <folder>` opens one for every record of the gallery that has no settled review: only when the whole
+      gallery is reviewed, as after a new version of the Grammar. Of a gallery without shapes it is `starci test ui-audit <area>/<screen> --builder <agent> --auditor <agent> --out
+      <brief.md>`. After the fourth round of a screen, `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
   - do: "a journey only a walk proves: `starci test uat <script.mjs> --forward <port> --env <NAME>`, with a script that writes nothing the owner has not allowed"
   - do: "the round passed and its pictures were compared with the frames of the canvas: set the page `matches` in `design.json`. The one who built the page never does"
   - do: "the canvas follows the mend, never the finding: `flows/fe-ui` changes the code, then the frames and the note, and the next round compares its pictures with those"
