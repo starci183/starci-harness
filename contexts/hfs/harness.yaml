@@ -330,7 +330,7 @@ slots:
           [
             affected-follow.test.ts, affected.test.ts, affected.ts, back-merge-step.ts, back-merge.test.ts, back-merge.ts, check-cache.test.ts,
             check-cache.ts, check-rename.test.ts, cut-from.test.ts, cut.ts, gate-selection.test.ts, gate.test.ts, gate.ts, grammar-proof.ts,
-            harness-checkout.ts, package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
+            package-choice.ts, peer-range.test.ts, peer-range.ts, pin-range.ts, pin-served.test.ts, pin-served.ts,
             promote.test.ts, promote.ts, publish-judge.test.ts, publish-judge.ts, publish-shape.test.ts, publish-shape.ts, publish-tarballs.test.ts,
             publish-workflow.test.ts, publish.ts, push-gate.test.ts, push-gate.ts, push.ts
           ]

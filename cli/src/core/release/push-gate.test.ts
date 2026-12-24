@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { isHarnessCheckout, judgeHarnessPush } from "./push-gate.js"
+import { isHarnessCheckout } from "../../shared/harness-checkout.js"
+import { judgeHarnessPush } from "./push-gate.js"
 
 const harness = (readme: string, then: (root: string) => Promise<void>): Promise<void> => {
     const root = mkdtempSync(join(tmpdir(), "starci-push-gate-"))
