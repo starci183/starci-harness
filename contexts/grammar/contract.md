@@ -209,6 +209,7 @@ Held by `types`.
 | --- | --- |
 | it leads a row | `row`, the height of a control |
 | it stands beside a page title or in an empty state | `head` |
+| it is the number or the mark of one line that is only read, as in a checklist | `item`; inside a `StepSequence` the host sets the size |
 
 Held by `types`. See [icon.size](rule/icon/icon.size.yaml).
 

@@ -4,6 +4,7 @@ scope: every grammar
 rows:
   - { when: "it leads a row", then: "`row`, the height of a control" }
   - { when: "it stands beside a page title or in an empty state", then: "`head`" }
+  - { when: "it is the number or the mark of one line that is only read, as in a checklist", then: "`item`; inside a `StepSequence` the host sets the size" }
 held: [types]
 see: [icon.size]
 view: { page: contract.md, heading: Avatar, order: 61 }
