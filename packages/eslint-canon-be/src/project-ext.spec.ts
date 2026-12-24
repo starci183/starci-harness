@@ -1,5 +1,5 @@
 /**
- * The lint rules of a project's extension (ext/manifest.json and ext/lint/, contexts/project/lint.md PROJECT-LINT-3): the canon factory loads them, so a
+ * The lint rules of a project's extension (ext/manifest.json and ext/lint/, contexts/lane/lint/own-rules.yaml): the canon factory loads them, so a
  * project adds a lint law without a local rule in its tool config, and a refused extension stops the lint run instead of being guessed around.
  */
 import assert from "node:assert/strict"

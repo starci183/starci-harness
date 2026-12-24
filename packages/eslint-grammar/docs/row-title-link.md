@@ -27,4 +27,4 @@ A row that does not open may hold a link in its title. A Link in the description
 <DataTable onRowAction={open} renderCell={(row) => <Text isStrong>{row.name}</Text>} … />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

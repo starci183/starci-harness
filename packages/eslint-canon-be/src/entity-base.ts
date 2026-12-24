@@ -1,5 +1,5 @@
 /**
- * The entity-base law (catalog R342 `BE_ENTITY_EXTENDS_BASE`; contexts/code/be/persistence.md BE-PERSISTENCE-3):
+ * The entity-base law (catalog R342 `BE_ENTITY_EXTENDS_BASE`; contexts/code/be/persistence/entity.yaml):
  * columns every table shares are inherited, never repeated. `platform/database/abstract.entity.ts` holds `AbstractEntity`
  * (`created_at`, `updated_at`, which the database sets) and `UuidAbstractEntity` (those plus the generated uuid `id`); an entity
  * whose table has those columns extends the base, imported from `@modules/platform/database`.

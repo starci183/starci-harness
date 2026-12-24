@@ -136,7 +136,7 @@ the first-statement proof.
 A subscription provider may have one GET handler beside the one POST. Its first statement calls a declared domain verifier
 and it echoes exactly that result, for example `const challenge = this.verifier.challenge(query); return challenge`.
 The awaited form is required for an async verifier. GET has no intake and no other computed response. Both handlers carry
-the signed-webhook public reason and strict rate tier. See `contexts/code/be/webhooks.md` for the full Meta-style
+the signed-webhook public reason and strict rate tier. See `contexts/code/be/webhooks/` for the full Meta-style
 door, receipt and reactor file tree.
 
 ## Companion
@@ -169,14 +169,14 @@ in `src/lib/hfs-view.ts`, which is emitted, so the published declarations of `lo
 untyped runtime file. `fixtures/` is spec data and stays JavaScript with
 `.d.mts` contracts, because the front-end canon and the Grammar lint families import its helpers by path.
 
-The [explicit exported surface](../../contexts/code/shared/typing.md) (R368, SHARED-TYPING-5) is `explicit-export-surface`
+The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (R368, SHARED-TYPING-5) is `explicit-export-surface`
 (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
 written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
 `undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
-[Imports first](../../contexts/code/shared/imports.md) (R462, SHARED-IMPORTS-4) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (R462, SHARED-IMPORTS-4) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
 of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
 another statement.
 

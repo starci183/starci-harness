@@ -1,6 +1,6 @@
 # Icons are outline only
 
-Law module: `outline-icons.ts`. Finding code: `FE_OUTLINE_ICONS_ONLY`. Knowledge: `contexts/ui/components/card.md#icons-are-outline-icons-outline`.
+Law module: `outline-icons.ts`. Finding code: `FE_OUTLINE_ICONS_ONLY`. Knowledge: `contexts/ui/use/card/lone-icon.yaml`.
 
 Never a filled or solid icon. An icon that stands alone as the mark of a row, a card, an empty state or a graph step sits in an icon tile (a soft-tone square holding an outline icon); an icon inline with text (a status beside a label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile; a status is a tone-coloured outline icon with no tile.
 
@@ -24,4 +24,4 @@ import { CheckIcon } from "@heroicons/react/16/solid"
 import { CheckCircleIcon } from "@heroicons/react/24/outline"
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

@@ -1,6 +1,6 @@
 /**
  * The rules that hold model calls behind the ai-router gateway (catalog R326 `BE_AI_KEY_CUSTODY`, R327
- * `BE_AI_GATEWAY_CLIENT`; contexts/code/be/ai.md BE-AI-1 and BE-AI-3).
+ * `BE_AI_GATEWAY_CLIENT`; contexts/code/be/ai/gateway.yaml and BE-AI-3).
  *
  *   - `provider-key-custody` keeps every upstream provider key inside the gateway's custody owner, `integrations/ai-gateway`,
  *     the one owner that registers `@starci/ai-router` with the provider pool. Anywhere else a provider key variable

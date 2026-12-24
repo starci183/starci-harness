@@ -1,5 +1,5 @@
 /**
- * The proof that `crossFileInputs` is complete (contexts/project/check-cache.md, ESLint and stylelint, kind 3).
+ * The proof that `crossFileInputs` is complete (contexts/lane/cache/edit-reach.yaml).
  *
  * Static: every source file of this canon that reads the disk is named by a declaration or accounted for below. Dynamic: each reader runs under
  * the file-system recorder of the shared fixtures (../../eslint-canon-be/fixtures/fs-audit.ts) and every read it makes below the repository must

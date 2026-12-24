@@ -1,4 +1,4 @@
-// The entity registry (persistence.md BE-PERSISTENCE-3, slot be.platform.database.entities, role entity-registry): the one platform
+// The entity registry (contexts/code/be/persistence/entity.yaml, slot be.platform.database.entities, role entity-registry): the one platform
 // file that imports a capability's `<c>Entities` from its index.ts, and the one file reached by deep path, only from app composition
 // and the test world. Every other import of the same shapes stays refused,.
 import test from "node:test"

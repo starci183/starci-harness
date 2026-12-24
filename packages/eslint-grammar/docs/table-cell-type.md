@@ -1,6 +1,6 @@
 # Table and row type
 
-Law module: `table-cell-type.ts`. Finding code: `FE_TABLE_CELL_TYPE`. Knowledge: `contexts/ui/presentation.md#type`.
+Law module: `table-cell-type.ts`. Finding code: `FE_TABLE_CELL_TYPE`. Knowledge: `contexts/ui/structure/type/same-line.yaml`.
 
 The text of a table cell or a list row is read in a column of equals, so it takes the size of body copy (`sm` equals `md`), and the small one only for small names (`<Text size="xs" tone="muted">`: meta, count, timestamp). A larger Text (`lg`, `xl`, `figure`), a `Heading`, a `Label` or an `h1`-`h6` there is a heading drawn in a list.
 
@@ -29,4 +29,4 @@ A row list declared elsewhere and passed by name is not followed. A `figure` Tex
 <Section kind="list" items={rows.map((r) => ({ id: r.id, title: r.name, description: r.note }))} />
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

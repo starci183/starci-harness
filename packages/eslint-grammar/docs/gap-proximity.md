@@ -1,6 +1,6 @@
 # Children stand closer than their container's siblings
 
-Law module: `gap-proximity.ts`. Knowledge: `contexts/ui/presentation.md#laws`. Finding code: `FE_GAP_PROXIMITY`.
+Law module: `gap-proximity.ts`. Knowledge: `contexts/ui/structure/space/nested-gap.yaml`. Finding code: `FE_GAP_PROXIMITY`.
 
 Inside any container, its children stand at least one step closer than the container stands to its siblings. The gap roles rise strictly: identity 4, inline 8, row 12, section 24, region 32.
 
@@ -28,4 +28,4 @@ Left alone: a `SurfaceCard`, `Drawer`, `Dialog`, `AlertDialog` or `Popover` rese
 
 The message names the child and its role, the parent and its role, and the role to use: one step below the parent (a `Section` or a `Grid` fixes its own role, so the parent steps up or the element is not nested there).
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

@@ -27,4 +27,4 @@ the element. An element with a spread attribute is not judged: the spread may ca
 
 **Finding code:** `FE_ILLUSTRATION_ASSET_SLOT_MISSING`
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

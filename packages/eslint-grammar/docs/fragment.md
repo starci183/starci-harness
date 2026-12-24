@@ -4,7 +4,7 @@ Law module: `fragment.ts` (the three rules), `lib/fragment-inventory.ts` (the re
 
 Fragment is Common's: the law holds in every grammar, so all of it is in this package. The stylesheet half of the law, stylelint `starci/fragment-scope` (what a `*.fragment.css` file may hold), runs in `@starci/stylelint-canon`, the one stylelint package.
 
-`<Fragment reason="...">` from `@starci/grammar` is the escape hatch: a region where any markup, any class name and any library may be used because no Grammar component fits. See `contexts/ui/components/fragment.md`.
+`<Fragment reason="...">` from `@starci/grammar` is the escape hatch: a region where any markup, any class name and any library may be used because no Grammar component fits. See `contexts/ui/use/fragment/write.yaml`.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 

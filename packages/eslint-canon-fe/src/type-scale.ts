@@ -7,7 +7,7 @@
  * `textTransform` style, is a typography decision that skipped the scale: it does not move with the grammar, drifts from the
  * other screens and breaks the label / content hierarchy.
  *
- * THE FACE IS THE BRAND'S (contexts/project/brand.md PROJECT-BRAND-5, HFS R464). A font family is named in no component or page: not by a style, an SVG
+ * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS R464). A font family is named in no component or page: not by a style, an SVG
  * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`). `next/font` is
  * imported by the one brand font module (`brand/font.ts`, `packages/brand/src/font.mts`) or the root layout alone (`next-font-owner`).
  *

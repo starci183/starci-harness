@@ -1,6 +1,6 @@
 # A card is one object
 
-Law module: `card-is-object.ts`. Finding code: `FE_CARD_IS_OBJECT`. Knowledge: `contexts/ui/composition.md#collection-2-a-card-is-one-object`.
+Law module: `card-is-object.ts`. Finding code: `FE_CARD_IS_OBJECT`. Knowledge: `contexts/ui/structure/collection/card-object.yaml`.
 
 A `SurfaceCard` is ONE object: a customer, an agent, a provider, a plan, a message, an approval, a dialog or an overlay. Its body holds the object's name, its facts and a control. A collection (a list, a table, facts, figures, disclosures, a choice), a form and a placeholder stand flat: in a `Section`, or on their own. This rule refuses those shapes written as the body of a card.
 
@@ -53,4 +53,4 @@ filter), a lone field, a `Fieldset`, a `Section` holding the form, and every col
 <SurfaceCard><Form label="Contact"><Stack gap="section">{fields}<Button variant="primary" type="submit">Send</Button></Stack></Form></SurfaceCard>
 ```
 
-Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).
+Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/ownership/placement.yaml).

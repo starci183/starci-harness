@@ -117,7 +117,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "table-cell-type": tableCellType,
 }
 
-defineFamilyRules(rules, "contexts/ui/presentation.md#type")
+defineFamilyRules(rules, "contexts/ui/structure/type/same-line.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
