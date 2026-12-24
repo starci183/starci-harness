@@ -1,3 +1,15 @@
 ask: What does an app do while the Grammar lacks something?
-answer: It waits. The gap is filled in the Grammar first and the app follows; no app fills it "for now".
+answer: >-
+  It waits when the Grammar should draw the missing thing itself. An engine from outside that draws its own surface is no gap, and the app embeds it.
+rows:
+  - when: "the Grammar already wraps the engine (a chart, a graph, a map, a video)"
+    then: "its component or ext, never the engine itself"
+  - when: "an engine draws and runs a surface of its own, and the Grammar wraps none (a code editor: Monaco)"
+    then: >-
+      embedded inside `Fragment`, in one composite the whole app shares: the engine `package/stack/fe` names for the job, or else one declared as
+      `code/fe/folder/dependency` says. The label, the error, the toolbar and the buttons round it are the Grammar's, and the engine takes its colours from the
+      tokens, in light and in dark
+  - when: "anything else: a control or a look (a `BoardColumn` that loads more of its cards)"
+    then: "a gap. It is filled in the Grammar first and the app follows; no app fills it \"for now\""
 held: ["starci-grammar/fragment-reason-form: in an app"]
+see: [grammar/rule/ext/ext.when, grammar/rule/fragment/fragment.use, code/fe/folder/dependency]

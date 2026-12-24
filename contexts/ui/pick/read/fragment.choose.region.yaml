@@ -2,13 +2,13 @@ ask: Is this region drawn by hand?
 look: [whether any other choice fits it]
 rows:
   - row: grammar
-    when: a component or a composition of the Grammar expresses it (charts, graphs and long markdown have theirs)
+    when: a component or a composition of the Grammar expresses it (charts, graphs, maps, video and long markdown have theirs)
     use: none
     how: use that component, with no Fragment round it
     not: { Fragment: "the region stops following the theme, dark mode and later repairs" }
     check: lint no-hand-built-lookalike, fragment-only-library
   - row: fragment
-    when: "it shows another company's product (ChatGPT, Zalo), or embeds its editor (Tiptap, Monaco)"
+    when: "it shows another company's product (ChatGPT, Zalo), or embeds an engine that `grammar/rule/change/app.gap` lets in"
     use: Fragment
     how: "round that region only, `reason=\"external: <product>\"`; its CSS in `<name>.fragment.css`, never in `globals.css`"
     story: surfaces-fragment-the-escape-hatch-0-49-0--own-plain-region
