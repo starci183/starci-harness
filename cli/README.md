@@ -148,14 +148,15 @@ books nothing and never waits. Where the store cannot be written (a deployment's
 heap (`ownMb` in `main.ts`), because it still judges inside its own process.
 
 **The figure.** Best evidence first: the average of the command's last `historySize` successful peaks times `safetyFactor`; what the app declares in
-`heavyMemoryMiB` of .starcistacks/application-stacks.yaml; its family's highest peak in the same folder, or in `cold.peers` other folders, times `cold.factor`; else its
-kind's cap, or the weight `tools` gives a program that takes no heap cap (helm, terraform). The family of a command is the words of its label up to the first operand.
+`heavyMemoryMiB` of .starcistacks/application-stacks.yaml; its family's highest peak in the same folder, or in `cold.peers` other folders, times `cold.factor`; else what
+95 of 100 jobs of its kind on this host stay under, once `cold.jobs` were measured; else its kind's cap. The heap limit stays the cap in every case. A test run nothing measured is
+planned from its workers, and `tools` gives the weight of a program that takes no heap cap (helm, terraform). The family of a command is the words of its label up to the first operand.
 Cache and no-cache runs have separate figures, and so have worker counts; a warm reading never lowers a cold start. A run that ends within `shortRun.maxMs`,
 before three samples, is recorded as at most `shortRun.mb`. A failed run teaches nothing; one that ran out of heap raises the figure. The peak is that of the process tree. A
 docker client only asks its daemon, so its own tree is never its figure: a container's peak is read from its cgroup, and without one nothing is recorded.
 An editable local app check on a lane publishes the learned figures into `heavyMemoryMiB`, where another host starts from them; CI, staged, prod and release checks do not.
 
-**The smoke.** A command only its cap speaks for is smoked: it starts at once, ahead of the queue and past the sum, while the host has `smoke.minFreeMb` free (a
+**The smoke.** A command neither its own readings, its declaration nor its family speak for is smoked: it starts at once, ahead of the queue and past the sum, while the host has `smoke.minFreeMb` free (a
 quarter of a machine smaller than four times that), the floors hold and no other smoke runs. If it ends by itself it is a finished run like any other. At
 `smoke.maxSeconds`, or when the free commit falls under `commitFloorMb`, its process tree is killed and it runs again for real, as a new row, booked at its peak so far
 times `smoke.margin`. That figure is a first estimate only: no sample, no evidence for another command, never published, and the first complete run replaces it. A smoke may
@@ -169,7 +170,7 @@ it yet. A figure larger than the pool books all of it and runs alone.
 The pool books cores beside MiB, all the machine has less one: a test run its workers, any other child one, a command that waits for its own child none. A test run is given the cores that are
 free, at least one, and hears how many through `onStart`; everything else waits until a core is free. The rows are `heavy_slots` of core.sqlite, one store per host that every checkout, worktree and
 installed copy resolves alike, and the store's lock serialises the admissions. A row names its holder and its child, each with its start, and goes the moment the command ends; the row of a dead
-holder is dropped at the next admission.
+holder is dropped at the next admission, and so is one whose pid the OS has given to a later process (asked by the command next in line, once a minute).
 
 A CI job has a pool too, of the job's own size: its processes share it, an unmeasured command books its cap, and one that is alone starts on what there is.
 
@@ -179,6 +180,12 @@ another. Every row that fits beside those ahead of it starts in the same pass. O
 until it does, provided that what runs in the pool would make room for it. One that waits for memory outside the pool holds nobody, except that nothing new starts for
 `outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out; while no command is at work there is nothing to drain, and they pass. There is no limit to the wait. Only a proven deadlock is
 refused, `HEAVY_DEFERRED`: every running command waits for one in the queue and none of those fits; the youngest gives way.
+What a running command gives back is what its tree takes now (`taken_mb`, written every 15 seconds), not what it booked, and a verb that only calls others gives nothing back at a time anyone could wait for.
+
+**Older copies in the same queue.** The apps move one by one, so copies from 1.0.12 on share the pool with this one: each counts what the others' rows hold. Their queues stay apart, because each would judge
+the other's turn by its own sums and settings, and two that wait for each other never start. An older copy starts a row only while no row whose `state` is `waiting` is ahead of it, so a row of this copy waits as
+`waits`, which it lists and does not queue behind. This copy waits for no older row either, except that room which the end of a running command would give is kept for the first of them every other
+`backfillSeconds`. `mixed-queue.test.ts` holds this with the admission the older copies shipped (`older-queue-fixture.ts`), in every order of rows and with settings that differ.
 
 **A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure
 it was admitted with. From `server.upSeconds` on it books what its tree takes times `server.margin`, read again every `server.measureSeconds`. One that used less than

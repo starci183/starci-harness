@@ -17,7 +17,7 @@ import { heavyPorts, ledgerHost, liveMachine, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
 import { ledgerOn } from "./ledger.js"
 import { pruneRunLogs, runLogOn } from "./log.js"
-import { acquire, bookedOf, holds, poolCapOf, rebook, recordChild, release } from "./pool.js"
+import { acquire, bookedOf, holds, poolCapOf, rebook, recordChild, recordTaken, release } from "./pool.js"
 import type { Admitted, Booking } from "./pool.js"
 import { HEAVY_PRIORITY, heapFor, kindTimeoutMs, machineWorkers, plannedMb, smokeFreeMb, testRunSizing } from "./rules.js"
 import type { HeavyRules } from "./rules.js"
@@ -170,7 +170,12 @@ interface ChildRun {
     readonly spawned?: ((pid: number) => void) | undefined
     /** Whether its row was taken from under it (`starci slot kill`). */
     readonly killed?: (() => boolean) | undefined
+    /** What its process tree takes, every `TAKEN_MS`. */
+    readonly takes?: ((mb: number) => void) | undefined
 }
+
+/** How often a run says what it takes: each time is a commit of the host store, and those who wait for it to end judge by minutes. */
+const TAKEN_MS = 15_000
 
 /** How far past a smoke's limit the deadline of its child lies: the watch stops it, the deadline only makes the child lead its process group (POSIX). */
 const SMOKE_SLACK_MS = 60_000
@@ -201,6 +206,10 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
             request.onOutput?.(chunk, stream)
         },
     }
+    const telling = given.takes === undefined ? undefined : setInterval(() => {
+        const mb = probe.now()
+        if (mb !== undefined) given.takes?.(mb)
+    }, TAKEN_MS)
     const before = Date.now()
     let output: Ended["output"] = { stdout: "", stderr: "" }
     let end: Omit<RunEnd, "peakMb">
@@ -223,6 +232,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     }
     const smoke = watch?.stopped()
     watch?.end()
+    clearInterval(telling)
     const elapsedMs = Date.now() - before
     const tree = probe.finish()
     if (end.state === "failed" && wasInterrupted()) end = { state: "stopped", exitCode: null, reason: INTERRUPTED }
@@ -297,6 +307,8 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
             ran = await runChild({
                 host, prepared: given, parents: [...parents, id], smoking, freeMb, log,
                 killed: () => !holds(id),
+                // A server's booking follows what it takes already, and a container's memory is not its client's.
+                takes: request.server === true || request.containerPeakMb !== undefined || asksDaemon(prepared.program) ? undefined : (mb) => { recordTaken(id, mb) },
                 spawned: (pid) => {
                     recordChild(id, pid)
                     ledger.start(id, { ...thisProcess(), pid, startedAt: new Date().toISOString() }, smoking ? "smoke" : undefined)
