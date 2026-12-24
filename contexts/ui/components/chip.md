@@ -9,7 +9,7 @@ The words and the tone of a chip already say its state, so an app never adds a d
 | --- | --- | --- |
 | `Badge` (display chip) | say the state of the thing it stands beside, settled by authority: `state` for work, `tone` for a business status; `isDot` marks a link that stays up, `isLive` the state of a live feed | no |
 | `StatusDot` | state an entity's status as a dot alone, with the words as its name | no |
-| `TagGroup` | values the user entered, to remove, order, or append to | yes |
+| `TagGroup` | what the user entered, one tag each | yes |
 | (none) | things to say or ask in one press are never a chip: they are `border` Buttons ([button](button.md) `button.choose.role:suggest`) | no |
 
 ## Choose

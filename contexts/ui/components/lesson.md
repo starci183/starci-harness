@@ -21,6 +21,7 @@ Choice `lesson.choose.outline-form`: which form the outline takes. The first row
 - **`GradedChoice`**: `picks` with `onPicksChange` when the learner's answers are saved, else `defaultPicks`. Every answer carries its reason.
 - **`Sidenotes`**: `foldLabel(n)` ("Terms (3)") names the fold a narrow frame shows in place of the margin.
 - **`TableOfContents`**: `items` or `groups`, an `offset` (the height of a sticky bar above) and a `footer`.
+- **Each part of a lesson or an article** stands in a `Section` with an `id` and its name as `ariaLabel`, and no `title`: the Markdown draws the visible heading, and the contents list finds the part.
 
 ## Code palette
 Code has its own colours, the `--grammar-code-*` tokens (`packages/grammar/src/common/tones-code.css`). They never borrow a status tone or the brand: a red brand never turns keywords red, and red is only the removed side of a diff. An app may set its own values and never points them at its brand. Stories
