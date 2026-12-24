@@ -1,6 +1,6 @@
 when: you write back-end code or its tests
 paths: ["<app>/be/**/*.ts"]
-after: [package, stack, data]
+after: [package, stack, design, data]
 guideline:
   - { know: "how an operation is declared: what is sent, what comes back, how its contract is published", where: code/be/transport, missing: stop, cli: starci app emit }
   - { know: "what a command, a query and its handler do", where: code/be/api, missing: stop }
@@ -13,10 +13,12 @@ guideline:
   - { know: "how any line of code is written: types, names, imports, comments", where: code/shared, missing: stop }
   - { know: "what proves it", where: code/be/test, missing: stop, cli: starci app check }
 steps:
+  - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
   - do: "a new api feature, webhook, queue, job or cli group: `starci app add <kind> <name>` lays its files down and registers them. The files of a reactor, a saga, a projection or a realtime channel you write yourself"
+  - do: "a fault: write the spec that shows it first, and see it red for exactly that cause"
   - do: write the rule in its domain service, then the command or query, then the door
-  - do: "write the spec of every changed file that owes one. When the code is done, not while you edit, run once the specs that reach the changed files, in `be/`:
+  - do: "write the spec of every changed file that owes one, and run the specs that reach the changed files, never the whole suite, in `be/`:
       `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>`"
   - do: "it has to be seen before it lands: `starci lane lock stack -- <the command that starts the api>`, and only as long as you look"
   - run: starci app emit
