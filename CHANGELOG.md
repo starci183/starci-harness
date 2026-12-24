@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## Unreleased
 
+- Removed: the packages `@starci/swarm` and `@starci/kubernetes`, which no app installs or imports; the published versions stay on npm. The Swarm and k3s deploy targets of `starci app stack` are unchanged.
+
 - Removed: `starci app sync`, `starci shape migrate` and `starci app secret migrate`. No command converts an app's code or writes its files from a template (HARNESS-CLI-10): `starci app check` prints the difference, or the whole text of a missing file, and the agent edits it. `dev sync` and `dev sync-runner` keep their names until they become `lane pull` and `lane pull-runner`.
 - Changed: a landing on dev whose lockfile names the local registry carries `[skip ci]`, says why and watches no run: GitHub cannot reach 127.0.0.1, so its `npm ci` could only fail. This holds for `lane gate --land`, `lane batch`, `hotfix land` and `dev promote`; the lane's `ci` verdict is `skipped`. main, a tag and a release refuse such a commit as before.
 
