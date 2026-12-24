@@ -9,7 +9,7 @@ rows:
       (`code/be/database/grants`). Each is a job of the ops `cli` image, on Helm a hook whose weight rises in that order. Never SQL written by hand"
   - when: that database already holds tables of the app while its own ledger is empty
     then: "it is adopted before it is migrated, as the migrator, or the migration is refused (`DB_MIGRATE_NOT_ADOPTED`): `code/be/database/adopt`. With `--if-pending` that
-      step does nothing on an empty or an already migrated database, so the migrate job of a chart always runs it first"
+      step does nothing on an empty or an already migrated database, so a chart runs it every time (`release/migration/chart-hook`)"
   - when: the server is not on the loopback of the command
     then: "every one of these commands that applies something, the migration and the adoption as well as the bootstrap, needs `STARCI_DB_ARMED=1` (`DB_NOT_ARMED`); a dry
       run does not"
