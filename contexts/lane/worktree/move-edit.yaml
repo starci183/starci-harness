@@ -1,0 +1,17 @@
+ask: "How does an edit I have not committed leave a checkout others use too?"
+answer: "Kept first, taken out last: at every moment your work lies in two places, and no line of somebody else is touched. The patch and the copies lie in a folder of your own outside every repository."
+do:
+  - "Save it: `git diff --binary --output=<patch> HEAD -- <your files>`, and a copy of each new file. A file holds a change that is not yours: cut its hunks out of the patch. Yours and theirs stand in one
+    hunk: leave the file as it is and settle it with them."
+  - "Read the patch: all of your edit is in it, and nothing else."
+  - "It goes on in a lane: open the worktree from `dev` (`lane/worktree/lane`), there `git apply --3way <patch>`, put the new files in their places, and see by `git diff HEAD --stat` that it is all there. Commit
+    it. It does not go on: name the path of the patch in the report."
+  - "Only now take your hunks out of the checkout: `git apply --reverse --check <patch>`, then the same without `--check`; a new file goes by its name. Refused: somebody changed those lines since, so leave them
+    and say so."
+  - "`git status` and `git diff` there still show every change that is not yours."
+never:
+  - "`git checkout`, `git restore` or `git reset` of the file, or `git stash`: they take the change of somebody else with yours"
+  - an edit taken out before its patch was read
+why: An edit nobody committed exists once; whatever puts the file back ends it, and no git command brings it back.
+held: [review]
+see: [every-task/dirty-tree, every-task/shared-checkout, lane/hotfix/limits]

@@ -23,7 +23,8 @@ steps:
       `starci app stack preflight --env <env>/<stack> --tag <tag> --execute`, then `starci app stack deploy --env <env>/<stack> --tag <tag> --rollback-on-fail`, read, then with
       `--execute`"
   - do: "take a release back: `starci app stack rollback --env <env>/<stack>`, read what it would do and what the migrations since then did, then with `--execute`"
-  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
+  - do: "restore data, on the owner's yes with the time of data it loses: stop what writes, keep what stands there now with `starci app db dump --passphrase-env <NAME> --out <folder>`,
+      then `starci app db restore <file> --passphrase-env <NAME>`, dry, then with `--execute`"
   - do: "a one-off job of a unit: `starci app stack task <name> --env <env>/<stack>` on Swarm, `starci app stack run-command --env <env>/<stack> --command <name>` on k3s (its first
       account too), dry, then with `--execute`. What the app declares besides runs by its own workflow and runbook; a command it does not declare is declared first, by the flow `stack`;
       which ones it owes says `project/stacks/one-off-commands`. Jobs of its queues: `starci app stack jobs failed --env <env>/<stack>` lists them, `starci app stack jobs retry <id>

@@ -5,4 +5,5 @@ steps:
   - do: "stand in the dev checkout of the repository (`checkout` of its entry under `devSync` in `.config/settings.yaml`). No worktree, no flow and no table, but every rule holds: open
       the truth of what you change first; its file and what it says for this change go into the report"
   - do: "`git status` shows no change of somebody else in the files you will touch, and `starci lane pull-runner --status --dir <checkout>` shows no sync at work"
-  - do: "it grows past the limits or needs thinking while you work: take the edit back as `stopped` of `hooks/end/small` says, then `hooks/start/worktree`"
+  - do: "it grows past the limits or needs thinking while you work: it becomes a lane. Save the edit first, open the lane with `hooks/start/worktree`, put the edit in there, and only
+      then take it out here, in the order of `contexts/lane/worktree/move-edit.yaml`"

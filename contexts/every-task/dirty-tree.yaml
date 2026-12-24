@@ -1,4 +1,4 @@
 ask: What do I never do in a checkout that holds somebody's uncommitted work?
-answer: "`git stash`, `reset --hard`, `checkout -- .`, `clean -f` or a branch switch. Work in a worktree of your own."
+answer: "`git stash`, `reset --hard`, `checkout -- .`, `clean -f`, a branch switch, or `git checkout` and `git restore` of a file that holds a change not yours. Work in a worktree of your own; an edit of yours that lies there already leaves by `lane/worktree/move-edit`."
 held: [review]
-see: [every-task/public-action, lane/worktree/lane]
+see: [every-task/public-action, lane/worktree/lane, lane/worktree/move-edit]
