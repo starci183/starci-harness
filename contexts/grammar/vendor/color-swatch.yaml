@@ -2,7 +2,8 @@ id: color-swatch
 ask: What does HeroUI's ColorSwatch ship, and where does the Grammar depart?
 component: ColorSwatch
 ships: >-
-  It previews a colour that is content, not a tone of the theme, and names it for assistive technology.
+  It previews a colour that is content, not a tone of the theme, and names it for assistive technology. The name and the value one reads beside it
+  are the app's words.
 keep:
   - 'the actual colour value'
   - 'the checkerboard behind a transparent one'

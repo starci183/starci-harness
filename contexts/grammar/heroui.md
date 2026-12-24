@@ -105,7 +105,7 @@ Drawn by `core/frame/Section/FigureCells.tsx`, `core/leaf/Link/index.tsx`; 1 dec
 
 **What does HeroUI's ColorSwatch ship, and where does the Grammar depart?** ([vendor.color-swatch](vendor/color-swatch.yaml))
 
-HeroUI ships: It previews a colour that is content, not a tone of the theme, and names it for assistive technology.
+HeroUI ships: It previews a colour that is content, not a tone of the theme, and names it for assistive technology. The name and the value one reads beside it are the app's words.
 
 Every grammar keeps:
 
@@ -935,3 +935,21 @@ Held by [`DNA-COMMON-VENDOR-PARITY`](law/DNA-COMMON-VENDOR-PARITY.yaml).
 | an override matches no departure any more | `stale` |
 
 Held by `packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts`.
+
+**What makes a departure from HeroUI a declared one?** ([heroui.override](rule/heroui/heroui.override.yaml))
+An entry of `overrides` in the vendor file of the component, with its reason, and the rule it applies under `rule` where one decides it. Without an entry the part returns to what HeroUI ships.
+
+| When | Then |
+| --- | --- |
+| the CSS targets a class or a `data-slot` of HeroUI | kind `slot` |
+| the CSS paints or sizes a part of HeroUI anew (fill, border, font, margin) | kind `style` |
+| a prop replaces a default of HeroUI | kind `default` |
+| the role itself departs from HeroUI's | kind `role` |
+| the owner has not said yes yet | `status: proposed` beside it |
+
+Held by `packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts`. See [heroui.finding](rule/heroui/heroui.finding.yaml).
+
+**What if a wrapper leaves out a part that HeroUI's component has?** ([heroui.delegate](rule/heroui/heroui.delegate.yaml))
+Its vendor file names the part under `delegates` when the caller or a sibling draws it. A part that is neither drawn nor delegated is a dropped one, and that is a finding.
+
+Held by `packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mts`. See [heroui.finding](rule/heroui/heroui.finding.yaml).

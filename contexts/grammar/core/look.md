@@ -99,7 +99,7 @@ See [ui/presentation.md#radius](../../ui/presentation.md#radius).
 **Which typeface does the family stand in?** ([core.look.type.face](look/type.face.yaml))
 `--font-sans`: drawn for Inter, which the app loads; without it, the system face.
 
-See [PROJECT-BRAND-5](../../project/brand.md#project-brand-5-one-module-loads-the-typeface-body-carries-it-and-the-app-serves-it).
+See `PROJECT-BRAND-5`.
 
 **Which words leave the size or weight that Common gives them?** ([core.look.type.role](look/type.role.yaml))
 
