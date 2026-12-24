@@ -1,0 +1,11 @@
+ask: When does a mark take a tone?
+answer: A tile is neutral and takes a status tone only when it reports a real outcome, never accent for identity. The plate of initials says whose the mark is, never
+  decoration.
+rows:
+- {when: the brand's own mark, then: '`tone="solid"` (`IdentityLockup markTone="solid"`), one per screen'}
+- {when: the signed-in person among others, then: '`tone="strong"`'}
+- {when: a quiet brand plate, then: '`tone="accent"`'}
+- when: the app's own palette for teams, rooms or agents
+  then: '`tone={{ soft, ink }}` (a `ToneSlot`); the app keeps palette, picker and contrast tests, and a status never rides a slot'
+held: [story Catalog/Avatar AvatarPlates]
+see: [ui/structure/accent/identity]

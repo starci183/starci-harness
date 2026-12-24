@@ -1,0 +1,11 @@
+ask: What is an illustration for?
+answer: 'Decorative and generated mascot art: it says nothing the words beside it do not, and the page reads the same without it. A working page carries none.'
+held: [review, starci-grammar/no-raw-media]
+see:
+- ui/pick/recognise/illustration.choose.place
+- grammar/rule/recognise/illustration.box
+- grammar/rule/recognise/illustration.decorative
+- ui/judge/source/mascot
+- ui/structure/rank/signature-moment
+- ui/structure/rank/generated-picture
+- ui/judge/accessibility/icon-name

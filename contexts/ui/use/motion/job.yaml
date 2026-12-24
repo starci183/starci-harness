@@ -1,0 +1,12 @@
+ask: What is the marketing motion for?
+answer: A public marketing page's movements (rising sections, a loop of names, a counting figure, a pinned scene, layers) without the page holding keyframes, timing
+  or observers.
+held: [review]
+see:
+- ui/pick/talk/motion.choose.piece
+- ui/pick/talk/motion.choose.cover
+- grammar/rule/motion/motion.pieces
+- grammar/rule/motion/motion.static-first
+- ui/judge/motion/still-frame
+- ui/judge/motion/reduced
+- ui/judge/motion/timing

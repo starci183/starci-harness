@@ -1,0 +1,6 @@
+ask: Which tracks does a video carry?
+rows:
+- {row: spoken, when: speech or relevant sounds, then: 'a `captions` WebVTT track, `isDefault` on the app''s language'}
+- {row: translated, when: speech translated, then: one `subtitles` track per language with `srcLang`}
+- {row: silent, when: nothing said or heard, then: 'no track, never a placeholder'}
+held: [review]

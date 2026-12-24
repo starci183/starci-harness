@@ -1,0 +1,4 @@
+ask: Which `appearance` and `icon` does a `Select` take?
+answer: 'The default fills its form column, `"compact"` is the trigger in a toolbar, pane head or `Section` filter row, as wide as its value (never a smaller height).
+  `icon` is decorative, never the name: `label` stays visible.'
+held: [types]

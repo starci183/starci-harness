@@ -1,0 +1,6 @@
+ask: What stands as the control at a list row's end?
+code: CHOICE-ROW-CONTROL
+answer: 'One Grammar control: a `Switch`, `Badge`, `Checkbox`, or two to four short names as a `Tabs` pill; elsewhere such a value is a `RadioGroup`. Never fold it,
+  shorten a name or set its width; name the control itself (the Tabs `label` is the row title), and never raw elements with handlers.'
+held: [starci-grammar/tabs-switch-zone, review]
+see: [ui/pick/go/tabs.choose.role]

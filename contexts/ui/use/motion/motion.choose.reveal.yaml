@@ -1,0 +1,6 @@
+ask: What does a `Reveal` wrap?
+rows:
+- {row: rise, when: 'one region (a section, a split, a closing band)', then: '`kind="rise"`: it rises as one piece'}
+- {row: stagger, when: 'peers read as a set (cards, steps, plans)', then: '`kind="stagger"`: each child a beat after the last'}
+- {row: above-fold, when: the first screen, then: no `Reveal`}
+held: [review]

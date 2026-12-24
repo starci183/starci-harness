@@ -1,0 +1,4 @@
+ask: What holds a card that leaves the stages?
+answer: '`endBand`, one more place after the last stage (a lost lead, an archived item) that exists only while a card is dragged. No app writes its own drag: mouse,
+  touch, keyboard and screen reader share the Grammar''s path.'
+held: [review]

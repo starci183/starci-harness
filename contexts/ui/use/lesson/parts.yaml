@@ -1,0 +1,11 @@
+ask: What does the app give each lesson part?
+rows:
+- when: '`CodeBlock`'
+  then: '`scheme` follows the page or forces dark or light; `tokens` are Shiki''s from the server''s `highlightCode`; `maxLines` scrolls inside; fold with `isCollapsed`
+    and `onCollapsedChange` or `defaultCollapsed`, else none'
+- {when: '`GradedChoice`', then: '`picks` with `onPicksChange` when answers are saved, else `defaultPicks`; every answer carries its reason'}
+- {when: '`Sidenotes`', then: '`foldLabel(n)` ("Terms (3)") names the fold a narrow frame shows'}
+- {when: '`TableOfContents`', then: '`items` or `groups`, an `offset` for a sticky bar above, a `footer`'}
+- when: a part of a lesson or article
+  then: 'a `Section` with an `id` and its name as `ariaLabel`, no `title`: the Markdown draws the heading and the contents list finds the part'
+held: [review]

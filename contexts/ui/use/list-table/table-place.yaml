@@ -1,0 +1,5 @@
+ask: Where does a table stand?
+answer: Flat in a `Section` (title, count, one action), filters in its `filter`, source or period in its `caption`, summary figures as a `Section kind="figures"`
+  above; never in a card.
+held: [R351]
+see: [ui/structure/collection/owner-by-kind]

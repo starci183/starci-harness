@@ -1,0 +1,3 @@
+ask: What shows while a party writes?
+answer: Its bubble holds `TypingDots` as the body, and the answer replaces it in place.
+held: [review]

@@ -1,0 +1,3 @@
+ask: What does an app install to upload?
+answer: The optional peer pinned in `contexts/stack/pins.yaml`.
+held: [review]

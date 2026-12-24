@@ -1,0 +1,15 @@
+ask: Which `activity` does a workflow's tile take?
+answer: Several look alike, so the status words beside the tile (a toned `Badge` or an inline status) tell them apart. A run's mark state maps through `MARK_STATE_ACTIVITY`;
+  an app keeps no map of its own.
+rows:
+- {when: in progress by the system, then: '`running`'}
+- {when: 'a person is on it over hours or days (a lesson, a milestone, a skill)', then: '`inProgress`'}
+- {when: 'it waits for the reader to approve, choose or fill in', then: '`needsYou`'}
+- {when: the agent asks the reader back, then: '`ask`; the glyph may be the app''s own mark'}
+- {when: 'it waits on something else (a customer, a time, a payment)', then: '`pending`'}
+- {when: finished with a result, then: '`done`'}
+- {when: a step failed, then: '`error`'}
+- {when: a wait for the reader ran out, then: '`expired`'}
+- {when: a person or a rule stopped it, then: '`stopped`'}
+- {when: 'at rest, not run yet', then: '`idle`'}
+held: [review]

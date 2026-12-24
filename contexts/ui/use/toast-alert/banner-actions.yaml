@@ -1,0 +1,9 @@
+ask: How are an alert's buttons passed?
+answer: Through its slots, which paint, lay out and stack them on a phone; no look is passed. `isDestructive` only on an action that destroys, and a destructive decision
+  is an `AlertDialog`, not a banner.
+rows:
+- {when: the one thing offered ("Thử lại"), then: '`action`'}
+- {when: a second decision beside it, then: '`secondaryAction`'}
+- {when: 'several equal actions, none primary', then: '`actions`, never beside the other two'}
+- {when: a decision needing fields, then: '`form` with the draft''s fields under `secondaryAction` and `action` (not with `kind: "row"`)'}
+held: [stories Overlays/Alert actions in tone (0.55.1), Overlays/Alert form slot (0.46.2)]

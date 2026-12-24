@@ -1,0 +1,10 @@
+ask: How is course content arriving as markdown drawn?
+code: CODE-BLOCK-LANGUAGE
+answer: With `Markdown`; an app never hand-parses it into blocks or injects HTML. The article's title stands above, and an h1 in the string is demoted. Every word
+  comes from `labels`; `lines` names a fence with no language.
+rows:
+- {when: a `mermaid` fence stays code, then: pass the graph ext's diagram as `renderDiagram`}
+- when: highlighted code
+  then: the app's `renderCode({ language, value })` replaces only the body and returns `null` while loading; `react-shiki`, lazy near the viewport, in a `<div data-grammar-fenced-code-highlight="true">`
+held: ['stories HighlightedCodeSlot, CodeSlotFallback']
+see: [ui/pick/read/markdown.choose.renderer]

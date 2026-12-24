@@ -1,0 +1,5 @@
+ask: What keeps a person's avatar colour and picture stable?
+answer: A stable seed (the member id or agent key), not the display name; letters come from the display name, first and last word, and an app never picks the colour.
+  A new `src` with the same origin and path is the same picture, so a changed picture takes a new path.
+held: [review]
+see: [grammar/rule/recognise/avatar.fallback]

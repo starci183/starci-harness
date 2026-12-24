@@ -1,0 +1,7 @@
+ask: What does the app give a frame or stage?
+rows:
+- {when: '`ProductFrame`', then: '`width` and `height` the screen was drawn for, not the size taken; it fills its host'}
+- when: '`DemoStage`'
+  then: '`DemoStageScene` children each holding a real screen, and overlays each driven by its own `progress` or `presence` (0 to 1), placed by the stage''s own coordinates'
+held: [review]
+see: [grammar/rule/motion/demo.carry, grammar/rule/motion/demo.overlays]

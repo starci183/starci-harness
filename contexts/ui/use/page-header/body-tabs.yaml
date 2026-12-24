@@ -1,0 +1,6 @@
+ask: Where do a page's tabs and filters stand?
+answer: In the header, never a toolbar or tabs opening the body, which leaves a dead band. Tabs of one section stand in that `Section` head, split panes give each
+  head the same tuple. `lead` shows only when it adds information, and the app sets no `z-index`; `measure` of `Page` is the one measure, and `isLoading` goes to
+  `Page` while body blocks own theirs.
+held: [stories Compositions/Page header tiers, Compositions/Page sub tabs]
+see: [ui/pick/go/tabs.choose.role, grammar/rule/frame/page.band]

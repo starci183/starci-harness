@@ -1,0 +1,4 @@
+ask: May an app recolour code?
+answer: 'It may set its own values for the `--grammar-code-*` tokens, and never points them at its brand: code colours borrow no status tone or brand, and red is
+  only the removed side of a diff.'
+held: [story Content/Code palette (0.55.1)]

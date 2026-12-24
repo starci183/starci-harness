@@ -1,0 +1,9 @@
+ask: What is a `Video` for?
+answer: Playing one video in a box holding its ratio, loading nothing until it is near the reader.
+held: [starci-grammar/no-raw-media]
+see:
+- ui/pick/read/video.choose.player
+- grammar/rule/read/video.load
+- grammar/rule/read/media.native
+- ui/judge/accessibility/icon-name
+- ui/judge/motion/reduced

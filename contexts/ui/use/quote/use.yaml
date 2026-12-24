@@ -1,0 +1,4 @@
+ask: What goes with a quote?
+answer: '`source` and `byline` are optional; with neither it is the words alone. Two sources that disagree stand side by side in a `Cluster`, each naming its source.
+  A replied-to chat message is a `ReplyStrip`, never a `Quote`.'
+held: [review]

@@ -1,0 +1,14 @@
+ask: What is a text field for?
+answer: Typing one value, or taking away one the product holds, with a persistent label, an optional description under the control and its own error.
+held: [starci-fe/no-native-form-control, starci-grammar/field-label]
+see:
+- ui/pick/choose/text-field.choose.role
+- ui/pick/choose/text-field.choose.date
+- ui/state/field-error
+- ui/structure/collection/list-owner
+- ui/structure/width/what-survives
+- ui/judge/source/layers
+- ui/judge/accessibility/field-name
+- ui/judge/ux/correct
+- ui/judge/ux/forms
+- ui/judge/focus/visible

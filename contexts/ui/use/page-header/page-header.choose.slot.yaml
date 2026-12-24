@@ -1,0 +1,29 @@
+ask: Which header slot carries a fact about the page?
+answer: Each fact has one carrier.
+rows:
+- {row: trail, when: every page of an app console, then: '`breadcrumbs`, the whole trail, or `"root"` on the root page'}
+- {row: identity, when: the page is one subject with a mark, then: '`mark`: a decorative `Avatar`, `IconTile` or provider mark'}
+- row: status
+  when: a state settled about the subject (test mode, disconnected)
+  then: '`status`, one chip at most; what is normal takes none'
+- row: summary
+  when: short neutral facts identifying the subject
+  then: '`meta`, one line; labelled facts are `DescriptionList`, a person or agent leads with `avatar`'
+- {row: explanation, when: a sentence on what the page is for, then: '`description`, one line'}
+- row: command
+  when: a command on the whole page
+  then: '`actions`: one `primary`, the rest `border`, the overflow a `border` `IconButton` menu'
+- {row: views, when: the main area switches views, then: 'row 1 of `header.tabs`, never a `Tabs` first in the body'}
+- {row: sub-views, when: a filter inside the view of row 1, then: 'row 2: `{ kind: "filter", ... }`, `collapse` on a phone'}
+- {row: filters, when: filters that are not tabs and no row 2, then: '`header.toolbar`, usually one `PageToolbar` row'}
+- {row: level-3, when: a third choice under row 2, then: 'a dropdown in row 2''s `end`, never a third row'}
+held:
+- review
+- starci-grammar/page-breadcrumbs (trail)
+- starci-grammar/page-tabs-in-header (views)
+- starci-grammar/tabs-depth (sub-views)
+see:
+- ui/pick/state/chip.choose.repeat
+- ui/use/button/button.choose.variant
+- ui/pick/go/tabs.choose.role
+- grammar/rule/frame/page.band

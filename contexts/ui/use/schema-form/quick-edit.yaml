@@ -1,0 +1,4 @@
+ask: How is a proposed value fixed without the full editor?
+answer: '`editable` lists the paths a person may fix in place. Approve is disabled while quick edit is open, Cancel drops the draft, and the note under the card says
+  what quick edit does and what opening the editor keeps.'
+held: [review]

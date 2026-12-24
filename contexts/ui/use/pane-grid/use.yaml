@@ -1,0 +1,14 @@
+ask: What does the app give a `PaneGrid`?
+rows:
+- when: arrangement
+  then: '`areas` keyed `base`, `medium`, `wide`, mobile first; a pane missing at a width is hidden there or becomes a drawer with `collapse="drawer"`, opened by `PaneHeader
+    drawerOpener`'
+- when: what a pane holds
+  then: a side or editor pane `content="full"`, a main reading area `cards`, a conversation `chat`; `scroll` needs a `label`
+- {when: height, then: the host gives a definite one or `Page chrome="panes"` measures it; a page writes no scroll or height CSS}
+- {when: a fixed action bar, then: '`Pane footer={<PaneSection as="footer">}`'}
+- {when: a title at the top of a side pane, then: '`PaneHeader` or `Pane head={{ title, ... tabs }}`, never a `Section` title'}
+- {when: a filter, then: 'one narrowing one pane lives in its head, one narrowing all panes in the page header'}
+- {when: fixed heads and own scroll per column, then: a `PaneGrid`; one page scroll => `Grid kind="main-rail"` with `Section` heads}
+held: [story Surfaces/Pane grid stacked]
+see: [grammar/rule/frame/page.chrome]

@@ -1,0 +1,16 @@
+ask: What does the app give a table for each behaviour?
+rows:
+- when: sorting
+  then: '`allowsSorting` on a column with `sort` and `onSortChange`; the app orders the rows, and a standing order (overdue first) is the default, not a press'
+- {when: paging, then: the `footer` slot with `Pagination` and its `summary` ("1-4 of 8 results")}
+- {when: a filter matches nothing, then: add its clear-filter command}
+- {when: opening a row, then: '`href`, or `onRowAction` for a drawer'}
+- {when: editing a value in place, then: the column `editor`}
+- when: column widths
+  then: 'the first text column fills and numeric ones fit; `width: "fill"` or `"fit"`; numbers take `align="end"` or `isNumeric`'
+- {when: narrow tables, then: '`hideBelow` drops a column, `priority="low"` lets it fold, `isRowHeader` marks the title column on a phone'}
+- {when: totals, then: '`totals` for figures of columns; other stats stay a `Section kind="figures"`'}
+- {when: a status the whole row answers, then: '`groundTone` (may stand with `edgeTone`), the status still a word in a cell'}
+- {when: selecting on a phone, then: 'it starts with a long press: give `selectRowLabel` and `selectedCountLabel`'}
+- {when: filling a height, then: '`fill` in a `Section fill` cell of a stretched `Grid`'}
+held: [review]

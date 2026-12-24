@@ -1,0 +1,13 @@
+ask: Where is a pane grid mounted?
+rows:
+- row: page
+  when: a tabbed app page whose body is panes
+  then: '`Page chrome="panes"` with the band or trail, tabs in `header.tabs`, and exactly one `PaneGrid` element written as its child (a component rendering it is
+    not one)'
+- {row: nested, when: one pane is itself several panes, then: a `PaneGrid` as the one child of a `Pane inset="flush"`}
+- row: single
+  when: one column and no working area (settings, versions, a run list)
+  then: 'none: content on the ground; a tabbed page takes `chrome="panes"` only while a canvas, thread or editor tab is open'
+- {row: region, when: a grid inside a page of cards, then: 'none: use `SurfaceCard`s or `Grid kind="main-rail"`'}
+held: [starci-grammar/pane-grid-page (page), judgeFirstView (single)]
+see: [ui/structure/surface/bare-or-surface]

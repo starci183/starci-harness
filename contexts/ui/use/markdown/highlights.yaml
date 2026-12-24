@@ -1,0 +1,4 @@
+ask: How are passages of a document marked?
+answer: '`highlights` of `{ id, start, end, note?, tone? }` with character offsets into `source` (end exclusive) as `parse` records them; with `onHighlightPress`
+  every mark is a button, `ref.scrollToHighlight(id)` jumps to one. Code blocks are not marked.'
+held: [review]

@@ -1,0 +1,5 @@
+ask: Which side does a message take?
+rows:
+- {row: mine, when: 'the reader wrote it, or a draft the reader may send', then: '`side="outgoing"`; a draft says so in `meta` or `status`'}
+- {row: theirs, when: anyone else wrote it, then: '`side="incoming"` (the default)'}
+held: [review]

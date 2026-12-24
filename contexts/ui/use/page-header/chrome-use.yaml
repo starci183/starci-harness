@@ -1,0 +1,9 @@
+ask: How is each `chrome` of a `Page` filled?
+rows:
+- {when: '`panes`', then: 'the band or trail alone, then exactly one `PaneGrid`; a routed tab renders its own inside a `flush` pane'}
+- {when: '`bleed`', then: the surface fills the region; `header` is the trail alone or the band}
+- when: '`document`'
+  then: each part brings its own measure; with no `header` only a plain wrapper with no role, landmark or aria name may stand between
+- {when: a page in a bounded frame, then: '`fill="container"`, so no height override'}
+held: [lint starci-grammar/pane-grid-page, check-page-document.mts]
+see: [grammar/rule/frame/page.chrome, grammar/rule/frame/page.fill]

@@ -1,0 +1,8 @@
+ask: Which ratio does art take?
+rows:
+- {when: beside a headline, then: '`1:1` or `4:3`'}
+- {when: a band, then: '`16:9` or `21:9`'}
+- {when: art that takes the whole box of its host, then: '`fill`'}
+- when: a phone needs another crop
+  then: '`compact`, another file and, when its shape differs, its own `ratio`, drawn below 48rem through a `picture` source'
+held: [review]

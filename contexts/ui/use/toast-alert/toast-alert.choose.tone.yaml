@@ -1,0 +1,10 @@
+ask: Which tone does a notice take?
+answer: The tone reports a real outcome and never decorates.
+rows:
+- {row: good, when: it worked or is in good standing, then: '`affirmative`'}
+- {row: bad, when: 'it failed, is broken or blocked', then: '`negative`'}
+- {row: care, when: it needs care or will go wrong, then: '`cautionary`'}
+- {row: running, when: the outcome is not known yet, then: '`pending`'}
+- {row: fact, when: a fact with no outcome, then: '`informative` or `neutral`; `kind="callout" tone="accent"` for a brand note'}
+held: [review]
+see: [ui/structure/accent/status-colour]

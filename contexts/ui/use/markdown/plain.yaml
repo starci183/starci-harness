@@ -1,0 +1,4 @@
+ask: How is a plain markdown string drawn?
+answer: Core `<Markdown source={...} />` from `@starci/grammar/common`.
+held: [review]
+see: [grammar/rule/read/markdown.kinds]

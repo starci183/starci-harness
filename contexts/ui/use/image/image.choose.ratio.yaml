@@ -1,0 +1,11 @@
+ask: Which ratio does a picture's box claim?
+answer: The first row that applies.
+rows:
+- {row: square, when: 'an avatar-like or catalogue-grid picture, a logo', then: '`1:1`'}
+- {row: photo, when: a photo or a screenshot of a landscape page, then: '`4:3`, or `16:9` for a wide scene or video still'}
+- {row: tall, when: 'a phone screenshot, a portrait, a story', then: '`3:4`, or `9:16` for a full-height phone frame'}
+- {row: banner, when: a strip across a page head or a promotion, then: '`21:9`'}
+- row: unknown
+  when: the file's shape is not known when the page is written (an upload) and a jump on arrival is acceptable
+  then: '`auto`'
+held: [review]

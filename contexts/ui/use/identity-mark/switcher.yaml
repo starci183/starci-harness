@@ -1,0 +1,4 @@
+ask: How is a workspace switcher built?
+answer: 'Composed: a `DropdownMenu` or `Popover` whose `trigger` is an `IdentityLockup`, in the bar''s `brand` slot. It is no `Button`, since a switcher is not a
+  command, and the lockup draws no caret.'
+held: [review]

@@ -1,0 +1,4 @@
+ask: Which graph shows a vault's notes?
+answer: '`KnowledgeGraph`; the server measures each title and gives its box. A column of the app''s own takes the vault''s item box.'
+held: [review]
+see: [grammar/rule/ext/knowledge-graph.place, grammar/rule/ext/vault.nav-item]

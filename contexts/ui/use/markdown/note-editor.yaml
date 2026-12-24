@@ -1,0 +1,4 @@
+ask: Where does an app's own note editor stand?
+answer: 'In `RichNoteSurface` of `.../markdown/react`: it fills its pane and scrolls, `children` the editor''s content host, `overlays` its menus, `isReadOnly` on
+  the scroller. The editor names what it draws with `RICH_NOTE_CLASS`; pickers are `CaretMenu`, the format bar `SelectionToolbar`, both hosted (no `anchor`).'
+held: [review]

@@ -1,0 +1,14 @@
+ask: What is a menu for?
+answer: 'Commands or choices that do not each deserve a visible button: overflow row actions, the account menu, a language list.'
+held: [starci-grammar/destructive-menu-entry-needs-danger-tone]
+see:
+- ui/pick/act/menu.choose.placement
+- ui/pick/act/menu.choose.anchor
+- grammar/rule/act/menu.danger
+- ui/structure/action/destructive
+- ui/structure/action/one-effect
+- ui/structure/shell/bar-end
+- ui/structure/width/phone-controls
+- ui/judge/focus/order
+- ui/judge/focus/modal
+- ui/judge/accessibility/icon-name

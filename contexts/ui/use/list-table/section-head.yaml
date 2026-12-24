@@ -1,0 +1,5 @@
+ask: What may stand at the end of a section head?
+answer: 'At most one thing: the pill that shows the section''s data another way, a `Link variant="head"` to where it leads, an info `IconButton`, or a `border` `Button`
+  without an icon ("Gắn thêm provider"). Never the commit. A count is a chip only when it is work waiting.'
+held: [starci-grammar/section-head-action]
+see: [grammar/rule/read/section.head, ui/pick/state/chip.choose.repeat, ui/pick/go/tabs.choose.role]

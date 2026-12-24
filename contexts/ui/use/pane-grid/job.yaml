@@ -1,0 +1,21 @@
+ask: What is a `PaneGrid` for?
+answer: Dividing a full-bleed bounded area into named panes so that every field, row and bar starts at the same edge. An app chooses areas and bands, never an inset,
+  class or style.
+held:
+- starci-grammar/pane-grid-children
+- starci-grammar/pane-children
+- starci-grammar/no-pane-section-padding
+- starci-grammar/pane-grid-page
+- starci-fe/no-hand-built-panes
+see:
+- ui/pick/go/pane-grid.choose.frame
+- grammar/rule/go/pane-grid.inset
+- grammar/rule/go/pane-grid.narrow
+- ui/structure/space/padding-stamps
+- ui/structure/space/padding-stamps
+- ui/structure/surface/line
+- ui/structure/space/space.choose.gap
+- ui/structure/width/overflow
+- ui/structure/region/count
+- ui/structure/width/start-edge
+- ui/structure/width/query-owner

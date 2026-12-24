@@ -1,0 +1,10 @@
+ask: What stands in a menu?
+rows:
+- {when: per item, then: at most one visible command; the icon button opening the rest is named for its item ("More actions for X")}
+- {when: several entries, then: grouped in sections; a destructive one takes the danger tone and still confirms}
+- when: a setting that takes effect at once
+  then: 'a `{ kind: "switch" }` entry, never a one-item multiple-selection section or a `Switch` inside an item'
+- when: a line the menu only says (who is signed in)
+  then: 'an item with `description`, `isDisabled: true` and no icon, action, link or submenu'
+held: [review]
+see: [grammar/rule/act/menu.danger, grammar/rule/act/editor-menu.focus]

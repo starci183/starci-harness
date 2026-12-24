@@ -1,0 +1,14 @@
+ask: What does the tile that leads a row carry?
+answer: It depends on the reader's question; the status word never repeats what the tile says.
+rows:
+- when: '"how far along is it?": the steps of one thing (a run''s steps, a setup checklist)'
+  then: the status glyph (`IconTile state` with no `source`); the step name is the subject, time or meta trails
+- when: '"which thing is which?": different things side by side (runs, notifications, run cards)'
+  then: 'the subject''s icon on the state''s plate (`IconTile source state`, `leading: { icon, state }`), trailing the inline status then the time'
+- when: the reader's own current step in a setup checklist
+  then: 'in progress, nothing spins; the step the system works on is `state: "running"`'
+- when: a numbered flow with one step waiting on the reader
+  then: '`Stepper marks` sets the flow (`number` or `symbol`) and the step''s own `mark` wins; what to do stands in the step''s `action`, never in a row under the
+    steps'
+held: [review]
+see: [ui/pick/recognise/identity-mark.choose.status]

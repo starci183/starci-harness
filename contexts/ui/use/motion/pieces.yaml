@@ -1,0 +1,12 @@
+ask: What does the app give each moving piece?
+rows:
+- {when: '`Reveal` on a band mostly on screen', then: '`finishBy="10vh"`'}
+- {when: '`Marquee`', then: enough items to fill the width once; it repeats them}
+- {when: '`CountUp`', then: the app's `locale` and `Intl.NumberFormat` options in `format`}
+- {when: '`StickyStory`', then: 'two or more `steps`; a `panel` is drawn twice, so it holds no `id`'}
+- when: '`ScrollStage`'
+  then: two or more `steps`, the scene drawn for the step told, and every step's content at once when `onReducedMotionChange` says so
+- {when: '`LayerStack`', then: 'the child of a `ScrollStage`, its step mapped to `spread` and `activeId`'}
+- {when: any piece, then: 'content the page already has, so it waits for no read; only `LayerStack` takes `isLoading`'}
+held: [review]
+see: [grammar/rule/motion/scroll-stage.scene]

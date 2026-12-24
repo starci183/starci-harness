@@ -1,0 +1,8 @@
+ask: Which `layout` does a row of facts or settings take?
+rows:
+- when: facts with a state or command at their end
+  then: '`layout="keyValue"`, `title` the key and `value` the content; never title and subtitle for facts'
+- {when: facts only read, then: a `DescriptionList`}
+- {when: settings, then: '`layout="settings"` with the control in `control`'}
+held: [review]
+see: [ui/structure/collection/owner-by-kind]

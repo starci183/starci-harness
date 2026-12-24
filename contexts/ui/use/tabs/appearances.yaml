@@ -1,0 +1,9 @@
+ask: What does each `appearance` of `Tabs` take?
+rows:
+- {when: views that navigate or switch a block's views, then: '`panels`, the default; never a row of chips'}
+- {when: '`switch` ("7 days / 30 days")', then: 'never loose in a page body, pane or drawer'}
+- when: '`filter`'
+  then: the number in the tab's `count`, never in the label; `isAttention` only on work waiting; a filter tab keeps a neutral 0, a page tab hides it; never a "+n"
+    menu
+- {when: 'saved views ("All", "Mine")', then: '`kind="filter" shape="pill"`; statuses in a table''s filter row keep the default'}
+held: [story Navigation & Data/Filter pills (0.46.2), starci-grammar/tabs-switch-zone, R380]

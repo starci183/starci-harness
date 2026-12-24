@@ -1,0 +1,14 @@
+ask: What reports an outcome or a standing notice?
+answer: A toast or an `Alert`, in the smallest owner that can be corrected or recovered.
+held: [review]
+see:
+- ui/pick/state/toast-alert.choose.owner
+- ui/state/field-error
+- ui/state/retry
+- ui/state/claim-done
+- ui/structure/accent/status-colour
+- ui/state/loading-and-failed
+- ui/judge/truth/progress
+- ui/judge/ux/answers-in-time
+- ui/judge/ux/dead-end
+- ui/judge/taste/colour

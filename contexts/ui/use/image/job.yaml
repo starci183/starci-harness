@@ -1,0 +1,9 @@
+ask: What is an image component for?
+answer: One picture that carries content, in a box that holds its ratio before the bytes arrive.
+held: [starci-grammar/no-raw-media]
+see:
+- ui/pick/read/image.choose.element
+- grammar/rule/read/image.box
+- grammar/rule/read/media.native
+- ui/judge/accessibility/icon-name
+- ui/judge/motion/reduced

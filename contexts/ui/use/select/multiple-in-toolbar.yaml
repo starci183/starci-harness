@@ -1,0 +1,4 @@
+ask: How are several values of a filter picked in a toolbar?
+answer: 'With a `DropdownMenu` and a `multiple` selection group behind a compact trigger: `Select` has no multiple selection.'
+held: [types]
+see: [ui/pick/act/menu.choose.placement]

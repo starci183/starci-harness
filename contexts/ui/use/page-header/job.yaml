@@ -1,0 +1,18 @@
+ask: What does a page header name?
+answer: 'One page: where it sits (trail), what it is (heading, mark, status, summary), what can be done to it (commands) and which view shows (tabs). A route page
+  is one `Page`.'
+held:
+- starci-grammar/page-tabs-in-header
+- starci-grammar/route-page-is-one-page
+- starci-grammar/page-breadcrumbs
+- starci-grammar/tabs-depth
+see:
+- ui/pick/read/page-header.choose.head
+- ui/structure/rank/reading-order
+- ui/structure/type/rank
+- ui/structure/action/primary-count
+- ui/structure/action/button-look
+- ui/state/peer-choice
+- ui/state/loading-and-failed
+- ui/structure/surface/line
+- ui/structure/width/start-edge

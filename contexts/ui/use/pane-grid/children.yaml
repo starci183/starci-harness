@@ -1,0 +1,3 @@
+ask: What may be a direct child of a `Pane` or `PaneGrid`?
+answer: 'Their own parts: never a raw element, a wrapper component or another Grammar component, and no padded wrapper as the outermost element of a band.'
+held: [starci-grammar/pane-children, starci-grammar/pane-grid-children]

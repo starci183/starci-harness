@@ -1,0 +1,4 @@
+ask: What words go with an `AvatarGroup`?
+answer: None beside it, since pressing or pointing lists every member; inside a whole-card link pass `hasMemberList={false}`, for a link holds no control. The group
+  is named by the app's `label` or `describe` ("A, B và 3 người khác"); the Grammar writes no sentence.
+held: [review]

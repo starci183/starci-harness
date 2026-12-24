@@ -1,0 +1,12 @@
+ask: How is a field of the schema drawn?
+answer: The first row that applies; the schema decides and no author picks a control.
+rows:
+- {row: choice, when: '`enum` or `oneOf`', then: '`Select` with the titles of `oneOf`'}
+- {row: rows, when: an array of objects, then: 'numbered rows with move, remove and an add button (`addLabel`, `maxItems` with its note)'}
+- {row: list, when: an array of strings, then: 'the same rows, one line each'}
+- {row: group, when: an object inside the object, then: a fieldset titled by the field}
+- {row: number, when: '`number` or `integer`', then: '`NumberField` without steppers, unit in the label'}
+- {row: switch, when: '`boolean`', then: '`Switch kind="compact"`'}
+- {row: upload, when: '`format` `image` or `file`', then: 'the `upload` slot, else `FileDropzone` with `onUpload`'}
+- {row: text, when: anything else, then: '`Textarea` for `format="textarea"`, else `Input` (`email`, `tel` take their keyboard)'}
+held: [review]

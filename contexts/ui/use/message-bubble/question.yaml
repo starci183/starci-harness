@@ -1,0 +1,4 @@
+ask: How is a question with answers shown?
+answer: 'As one `ChoiceCard` in a card''s body: it never lists the answers again or asks for a number, `other` is the last cell and focuses the composer, the app
+  posts the choice as the reader''s message, and a destructive answer asks once more. Never a row of buttons under a text bubble.'
+held: [review]

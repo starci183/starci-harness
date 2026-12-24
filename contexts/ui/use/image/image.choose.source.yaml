@@ -1,0 +1,10 @@
+ask: Where is a picture's file named?
+rows:
+- row: static
+  when: it is one of the app's statics (`statics/` at the repository root)
+  then: '`staticsKey`, resolved by the `StaticsProvider` mounted once'
+- {row: url, when: 'the URL is already data: an upload, a record''s `imageUrl`', then: '`src`'}
+- row: sizes
+  when: several widths of the file exist
+  then: '`renditions` (`{ src or staticsKey, width }` or `density`) and `sizes`, the smallest width as the source'
+held: [STATICS_KEY_UNRESOLVED (static)]

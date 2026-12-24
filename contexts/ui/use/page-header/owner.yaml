@@ -1,0 +1,8 @@
+ask: Who draws the `Page` of a route?
+answer: The page owner or its pure half, or, when client data builds a header a server owner may not, the one connected block it renders as its root, one level only.
+  Nothing sits beside it, no second `Page` in it; a page that only redirects, 404s or returns null draws none.
+rows:
+- {when: a segment, then: its `layout` draws the one `Page` with link tabs (`href`) and the routed page as body}
+- {when: an auth page, then: 'mounted only under `(auth)`, whose layout draws the frame'}
+held: [lint starci-grammar/route-page-is-one-page]
+see: [code/fe/function/page-root]

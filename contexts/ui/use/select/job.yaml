@@ -1,0 +1,12 @@
+ask: What are the choosing controls for?
+answer: 'Picking one value or several in a form or toolbar: `Select` and `ComboBox` open a list; `RadioGroup`, `CheckboxGroup` and `Switch` show what there is without
+  a press. Views and filters are tabs, settled first. A family without `Select` says in its README what it picks with.'
+held: [starci-fe/no-native-form-control, starci-grammar/one-control-size]
+see:
+- ui/pick/choose/select.choose.role
+- ui/pick/go/tabs.choose.role
+- ui/state/field-error
+- ui/state/peer-choice
+- ui/judge/accessibility/field-name
+- ui/judge/focus/order
+- ui/judge/ux/forms

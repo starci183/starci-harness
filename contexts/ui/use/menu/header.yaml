@@ -1,0 +1,5 @@
+ask: How is a site header's three-line menu built?
+answer: 'It is the overflow of its row, not a second navigation: `TopBar fit={{ navigationItems, actionItems, overflowLabel }}` takes links and actions as data and
+  moves what does not fit, the primary last. More than one primary action means the wrong page; never wrap a label, scroll the row or hand-build it.'
+held: [review]
+see: [grammar/rule/phone/phone.actions, ui/structure/width/phone-controls]

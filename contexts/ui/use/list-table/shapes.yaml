@@ -1,0 +1,15 @@
+ask: What does each list shape ask of the app?
+rows:
+- {when: a list, then: the rows draw their own lines and surface; never a list of blocks divided by `Divider` by hand}
+- when: a catalogue
+  then: the toolbar stands between the region head and its groups; when the page title names it the region is headless (`ariaLabel`)
+- when: a timeline
+  then: numbered steps only read are a `StepSequence`; a run entry states its `status` (neither `status` nor `state` claims no outcome), a failed or pending one takes
+    `isAttention`, the title names the step with one meta line, no status word repeats the mark, an unreached step has no meta
+- {when: a stepper, then: 'one failed stage takes the error state; every stage is named while names fit, else only the current one'}
+- {when: a `ListBox`, then: 'an item is selectable or a link: a list whose items go somewhere is `selectionMode="none"` with `href` on each'}
+- {when: a check list, then: it only tells and takes no press; checks the reader ticks are a `CheckboxGroup`; never a hand-styled `<ul>`}
+- when: key figures
+  then: '`Section kind="figures"`, with `ariaLabel` under a heading or `title` of its own; a figure that leads somewhere takes `href`'
+held: [review]
+see: [grammar/rule/scan/figure.destination, grammar/rule/read/checklist.mark]

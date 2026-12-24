@@ -1,0 +1,8 @@
+ask: What is a `Text`?
+answer: 'A run of words at one step of the type scale, `isStrong` for emphasis inside it: the leaf every sentence is made of, never a layout and never a heading.'
+held:
+- starci-grammar/same-line-size
+- starci-grammar/table-cell-type
+- starci-grammar/text-inline-only
+- starci-grammar/no-text-heading
+see: [ui/pick/read/text.choose.role, ui/structure/type/one-size, ui/structure/type/same-line, ui/structure/type/in-a-list]

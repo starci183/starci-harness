@@ -1,0 +1,8 @@
+ask: How is a form two hands fill marked?
+answer: 'The form keeps no value: `onChange(value, { path })` hands the whole new one, and the app owns words, schema, who may write what, uploads and decisions.'
+rows:
+- {when: edited by the person, then: '`marks[path] = "edited"`, so the agent leaves it'}
+- {when: being written by the agent, then: '`"writing"`, read-only while it lasts'}
+- {when: proposed, then: '`proposals[path]`: old over new with Accept and Reject, `onProposal`; nothing changes until the app applies it'}
+- {when: missing, then: '`schemaFormMissing(schema, value)` returns paths for the app''s sticky foot'}
+held: [types]

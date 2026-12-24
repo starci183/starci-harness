@@ -1,0 +1,4 @@
+ask: When is a `CaretMenu` or `SelectionToolbar` used?
+answer: 'For a rich editor (Tiptap, the vault): `anchor` is the rect of the caret or selection in the viewport.'
+held: [review]
+see: [ui/pick/act/menu.choose.anchor]

@@ -1,0 +1,7 @@
+ask: Where does a `Quote` stand?
+rows:
+- {row: pane, when: the words sit in a `PaneSection` band, then: 'directly in the band, on no card'}
+- {row: card, when: they belong to a card's subject, then: in the card's content}
+- {row: drawer, when: they are part of a task beside the page, then: in the drawer body}
+held: [review]
+see: [grammar/rule/read/quote.words]

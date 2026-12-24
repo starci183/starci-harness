@@ -1,0 +1,10 @@
+ask: What does a message hold?
+rows:
+- {when: its own words, then: 'the body: plain words, a link, a mention (`Text isStrong`), code, a muted line'}
+- {when: 'an attachment, an approval card, reactions', then: '`footer`'}
+- when: its sender
+  then: '`avatar` on every bubble of both sides, `author`, `isAgent`; `groupPosition` the app computes from sender and time gap'
+- when: the message it answers
+  then: '`ReplyStrip` as the body''s first line with `onPress` to scroll and ring it; no strip when the answer directly follows'
+- {when: the one message a link jumped to, then: '`isHighlight`'}
+held: [R359, one-highlight-per-render]
