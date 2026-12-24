@@ -24,10 +24,10 @@ const factLines = (facts: ScanFacts): string[] => [
     `build keys ${facts.buildKeys.join(", ") || "none"}`,
 ]
 
-/** `starci vps scan <id>`: the facts of a box, read-only, for the skill /install-vps to read. */
+/** `starci vps scan <id>`: the facts of a box, read-only, for the flow `server` to read. */
 export const vpsScanVerb = defineVerb({
     path: ["vps", "scan"],
-    summary: "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the skill /install-vps decides)",
+    summary: "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the flow server decides)",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-scan",
